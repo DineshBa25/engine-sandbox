@@ -3,11 +3,19 @@ import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const slew=(v:number,to:number,rate:number)=>v+clamp(to-v,-rate,rate);
+const rollRate=2.87;
 
 // Control demands are normalized. Flex is tip displacement in metres,
 // relative to the unloaded aircraft, rather than a clock-driven animation.
 export class Actuators{
   roll=0;
+  middleRoll=0;
+  // Airbus Safety First 14, flight-test tuning below 300 kt. Keep
+  // 350 ms of the inboard response at 10 ms spacing, including the
+  // current endpoint. Do not delay common droop or ground lift dump.
+  private history=new Float64Array(36);
+  private cursor=0;
+  private phase=0;
   pitch=0;
   yaw=0;
   spoilers=0;
@@ -23,14 +31,36 @@ export class Actuators{
   spoiler(z:number,index=8){
     // Panels 1 and 2 are speed brakes and ground spoilers only.
     if(index<=2)return this.spoilers;
-    return Math.max(this.spoilers,Math.max(0,-Math.sign(z)*this.roll-.085)*.65);
+    // Limit buffet in small corrections. The outermost panels carry
+    // more of a strong demand. The breakpoint and distribution are
+    // estimates, while speed brake commands still reach all panels.
+    const demand=clamp((-Math.sign(z)*this.roll-.085)/.915,0,1);
+    const gentle=(3*Math.PI/180)/.91,limit=.595-.039*(8-index);
+    const deploy=demand<.42 ? gentle*demand/.42:gentle+(limit-gentle)*(demand-.42)/.58;
+    return Math.max(this.spoilers,deploy);
   }
   aileron(side:number,index:number,flaps:number){
-    const normal=-this.roll*side*(.42-.028*index)-droop(flaps);
+    const roll=index===1 ? this.middleRoll:index===2 ? .4*this.roll:this.roll;
+    const normal=-roll*side*.42-droop(flaps);
     return normal+this.dump*(.43-normal);
   }
   tip(z:number){
     return this.flex+(z<0 ? -this.differential:this.differential);
+  }
+
+  private rollCommand(target:number,dt:number){
+    const start=this.roll;
+    this.roll=slew(start,target,dt*rollRate);
+    const elapsed=this.phase+dt*100;
+    const steps=Math.floor(elapsed+1e-9);
+    for(let i=1;i<=steps;i++){
+      this.cursor=(this.cursor+1)%this.history.length;
+      this.history[this.cursor]=slew(start,target,(i-this.phase)*rollRate/100);
+    }
+    this.phase=Math.max(0,elapsed-steps);
+    const first=(this.cursor+1)%this.history.length;
+    const a=this.history[first],b=this.history[(first+1)%this.history.length];
+    this.middleRoll=a+(b-a)*this.phase;
   }
 
   advance(s:Circuit,dt:number,oldPitch:number,oldBank:number,oldClimb:number){
@@ -42,7 +72,7 @@ export class Actuators{
     const roll=c ? c.roll:-bankRate*4.8;
     const pitch=c ? c.pitch+(f?.trim??0)*.032:pitchRate*13+s.pitch*1.31;
     const yaw=c ? c.yaw:flying ? .26*roll:-s.steering;
-    this.roll=slew(this.roll,clamp(roll),dt*2.87);
+    this.rollCommand(clamp(roll),dt);
     this.pitch=slew(this.pitch,clamp(pitch),dt*2.3);
     this.yaw=slew(this.yaw,clamp(yaw),dt*2.4);
     // On release, keep the cascade exposed during fan rundown.
@@ -76,7 +106,7 @@ export class Actuators{
 
     // A separate damped response allows the two sides to rebound through
     // neutral on release. A bank held without roll input stays symmetric.
-    const split=pressure*(.29*this.roll+.22*(starboard-port));
+    const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port));
     this.differentialRate+=dt*((split-this.differential)*44-7.1*this.differentialRate);
     this.differential+=dt*this.differentialRate;
     if(Math.abs(this.differentialRate)+Math.abs(split-this.differential)<.0001){

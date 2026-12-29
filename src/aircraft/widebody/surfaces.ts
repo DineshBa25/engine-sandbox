@@ -5,6 +5,7 @@ import {axis,finish,mint,navy,paint,shadow,signal,silver,steel,teal,wing,type V}
 export {deflection,gradient} from "./wingPlan";
 import {deflection,flapHinge,flapSpans,flapTracks,fowler,gradient,section,sections,skin,spoilerPanels,trackDrop,travelScale,type Section} from "./wingPlan";
 import {flapCover,flapDrive,flapLeaf,flapSocket,type LinkPose} from "./fowler";
+import {aileron,ailerons,hingeAxis} from "./ailerons";
 import {span} from "./dimensions";
 import {fullFlap,fullSlat} from "./highLift";
 import {Actuators} from "./actuators";
@@ -18,7 +19,7 @@ function rows(a:number,b:number,table=sections){
 }
 
 type Pose=(f:number,s:Actuators)=>number;
-type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;leading?:boolean;slide?:"flap"|"aileron";vertical?:boolean;tail?:boolean;link?:LinkPose;
+type Motion={start:number;end:number;angle:Pose;axis:(z:number)=>V;leading?:boolean;slide?:"flap";vertical?:boolean;tail?:boolean;link?:LinkPose;
   servo?:{hx:number;hy:number;armX:number;armY:number;closed:number;rod:number}};
 
 // Fixed skin bends without hinge rotation or rail travel. Only its height
@@ -71,12 +72,12 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
     }
   }
   let prior:Limit|undefined;
-  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastPitch=0,lastYaw=0,lastBrake=0,lastDump=0;
+  let lastPort=NaN,lastStarboard=0,lastFlap=0,lastSlat=0,lastRoll=0,lastMiddle=0,lastPitch=0,lastYaw=0,lastBrake=0,lastDump=0;
   return (f:number,s:Actuators,slats:number)=>{
     const port=s.tip(1),starboard=s.tip(-1);
-    if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastPitch===s.pitch &&
+    if(lastPort===port && lastStarboard===starboard && lastFlap===f && lastSlat===slats && lastRoll===s.roll && lastMiddle===s.middleRoll && lastPitch===s.pitch &&
        lastYaw===s.yaw && lastBrake===s.spoilers && lastDump===s.dump)return;
-    lastDump=s.dump;
+    lastDump=s.dump;lastMiddle=s.middleRoll;
     lastPort=port;lastStarboard=starboard;
     lastFlap=f;lastSlat=slats;lastRoll=s.roll;lastPitch=s.pitch;lastYaw=s.yaw;lastBrake=s.spoilers;
     const limit=s.spoiler(-1) || s.spoiler(1) ? undefined:f ? extended:clean;
@@ -90,7 +91,7 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
       const link=m.link?.(f);
       const a=link ? link.angle:m.angle(m.leading ? slats:f,s);
       const offsetX=link?.x??0,offsetY=link?.y??0;
-      const slide=m.slide==="flap" ? stroke:m.slide==="aileron" ? .14*f:0;
+      const slide=m.slide==="flap" ? stroke:0;
       let c=Math.cos(a),h=Math.sin(a),extension=0;
       if(m.servo){
         // Resolve the rotating blade lug relative to its fixed lower pin.
@@ -477,10 +478,10 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
       if(!extension)fit();
       else if(!parked)tracks.push(fit);
     }
-    for(const [i,[a,b]] of [[26.07,30.39],[30.46,34.66],[34.73,38.78]].entries()){
+    for(const i of ailerons.keys()){
       const start=moving.vertices;
-      panel(moving,rows(a,b),side,.727,1,"#aebfce");
-      joint(start,.72,(f,s)=>s.aileron(side,i,f),"aileron");
+      aileron(fixed,moving,side,i);
+      parts.push({start,end:moving.vertices,axis:hingeAxis,angle:(f,s)=>s.aileron(side,i,f)});
     }
     panel(tail,tailplane,side,0,.72,wing);
     panel(tail,rows(0,2.32,tailplane),side,.722,1,silver);

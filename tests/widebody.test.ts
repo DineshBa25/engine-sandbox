@@ -18,6 +18,7 @@ import {b3,bodyGear,engines,length,noseGear,parkingNose,span,trucks} from "../sr
 import {HighLift,droop} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
+import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
 import {flapSpans,flapTracks,section,travelScale} from "../src/aircraft/widebody/wingPlan";
 
 import {Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
@@ -221,6 +222,69 @@ test("380 roll transfers lift to the opposite wing and the two tips settle on re
     f.manual!.inputs.roll=side;
     f.step(.8);
     assert.equal(f.controls.tip(1),f.controls.tip(-1));
+  }
+});
+
+test("380 centre ailerons follow roll by 350 ms while common droop and lift dump stay together",()=>{
+  for(const dt of [.05,.025,1/60]){
+    const f=new Circuit();
+    f.practice(true);
+    const c=f.controls,stick=f.manual!.inputs;
+    function run(duration:number){
+      while(duration>1e-8){const t=Math.min(dt,duration);f.step(t);duration-=t;}
+    }
+    const near=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-8,a+" vs "+b);
+    stick.roll=1;
+    run(.35);
+    near(c.roll,1);near(c.middleRoll,0);
+    for(const side of [-1,1]){
+      const offset=c.aileron(side,1,f.flaps);
+      near(offset,-droop(f.flaps));
+      near(c.aileron(side,0,f.flaps)-offset,2.5*(c.aileron(side,2,f.flaps)-offset));
+    }
+    run(.1);near(c.middleRoll,.287);
+    run(.25);near(c.middleRoll,1);
+    stick.roll=-1;run(.45);
+    assert.ok(c.roll<0 && c.middleRoll>0);
+    near(c.middleRoll,.713);
+    c.dump=1;
+    for(const side of [-1,1])for(let i=0;i<3;i++)near(c.aileron(side,i,f.flaps),.43);
+    f.practice();run(.6);near(f.controls.middleRoll,0);
+  }
+});
+
+test("380 roll spoilers limit gentle corrections, favour the tip and still follow the air brake",()=>{
+  const s=new Circuit().controls;
+  s.roll=.45;
+  for(let i=3;i<=8;i++)assert.ok(s.spoiler(-1,i)*.91<=3*Math.PI/180);
+  s.roll=1;
+  for(let i=4;i<=8;i++)assert.ok(s.spoiler(-1,i)>s.spoiler(-1,i-1));
+  s.spoilers=.7;
+  for(let i=1;i<=8;i++)for(const side of [-1,1])assert.equal(s.spoiler(side,i),.7);
+});
+
+test("380 aileron edges rotate at constant radius on a stationary wing as the centre catches up",()=>{
+  const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
+  const mesh=root.getObjectByName("High lift, spoilers, ailerons, elevators and rudders") as Mesh;
+  const p=mesh.geometry.attributes.position,rest=p.clone(),s=new Circuit().controls;
+  assert.deepEqual(ailerons.map(panel=>panel[2].length),[4,4,5]);
+  s.roll=-1;
+  move(1,s);
+  const first=p.clone();
+  s.middleRoll=1;
+  move(1,s);
+  for(const side of [-1,1])for(const [j,[a,b]] of ailerons.entries()){
+    let checked=0;
+    for(let i=0;i<p.count;i++){
+      const z=side*rest.getZ(i);
+      if(z<a+.02 || z>b-.02 || rest.getX(i)<section(z)[2]-.005)continue;
+      const [x,y]=hingeAxis(z);
+      const radius=(q:typeof p)=>Math.hypot(q.getX(i)-x,q.getY(i)-y);
+      assert.ok(Math.abs(radius(p)-radius(rest))<.00001);
+      assert.equal(first.getY(i)!==p.getY(i),j===1);
+      checked++;
+    }
+    assert.ok(checked>=8);
   }
 });
 

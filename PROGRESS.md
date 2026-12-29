@@ -2872,3 +2872,11 @@ The production build and all 965 tests passed. Touch emulation at 320 × 480 cov
 ### A380 wing CPU pass
 
 The production build and 965 tests passed after switching the wing deformation loops to packed attribute access. The comparison against 76714fa produced identical vertex positions, normals and update ranges over 1,058 active and parked poses. All 44 corresponding screenshots were byte identical across the daytime wing checks, touch sequence with pause and reversal, and rainy night guided flight through stand return and reboarding.
+
+### A380 roll response
+
+Select **Final 27R** and the **Ailerons** camera. Compare the [first 200 ms of a right roll](docs/380-aileron-onset.jpg) and a [reversal after 900 ms of right stick](docs/380-aileron-reversal.jpg). At the second frame, 400 ms into the reversal, the middle panel still deflects up as its neighbours drop. The roll history continues after the stick centres. The same release, reversal and catch-up ran with [touch in rain on a 320-pixel phone layout](docs/380-aileron-rain.jpg). A 1366 × 768 desktop run used keyboard input without touch emulation.
+
+A [close view of the pin recesses](docs/380-aileron-hinges.jpg) exposed shadow stripes on the spar lips and dots along the slots. Reorienting the faces and leaving material above and below the pins reduced these artifacts. The sampled clearance check on one wing found only the intended rib and pin contacts against the surrounding geometry over 101 poses. The production build and 968 tests passed, including roll timing at 20, 40 and 60 simulation steps per second.
+
+In the rainy night guided circuit the [ailerons and spoilers rose together on rollout](docs/380-aileron-rollout.jpg). The aircraft cleared 27R via E2, parked at B3, shut down and connected both bridges. The upper-deck walk into the terminal and back completed without browser errors.

@@ -2488,3 +2488,9 @@ Each side combines the six contact positions using distance and the current wing
 ### A380 wing vertex updates
 
 The fixed and moving batches use the packed three-component floating point attributes produced by the harbor model builder and wheel-well cutter. The flight update reads the original positions and normals and writes just the coordinates that can change. The wing box changes Y and the normal's Z. The rudders rotate in XZ, and the other hinged surfaces retain their original span station. All three cases retain the same buffer objects, draw ranges and upload rules.
+
+### A380 aileron response and hinges
+
+[Airbus Safety First 14, p. 12](https://safetyfirst.airbus.com/app/themes/mh_newsdesk/pdf/safety_first_14.pdf#page=12) describes the flight-test tuning below 300 kt. The outer panel gets 40% of the inner panel's roll component. The centre follows the inner with a 350 ms delay. A 36-sample history stores the actual rate-limited response at 10 ms intervals and interpolates at the delayed time. It advances with the aircraft, so a paused frame cannot advance the delay. The history influences the differential wing bend. Flap droop and ground lift dump apply to all three panels together. Small roll corrections get up to 3° of spoiler assistance. At greater demand the outer spoilers carry more of the command, with wake audio following each panel's angle.
+
+The [ATA 51 outer wing description](https://www.scribd.com/document/349573854/Level-III-Ata-51-Structure) gives four hinges on each inner and centre panel and five on each outer panel. Each pin, shoulder and spar fitting stays with the flexing wing. The panels rotate around those axes, with notches in their rounded leading edges and room for the knuckles. The common view picker includes Ailerons for checking a reversal.

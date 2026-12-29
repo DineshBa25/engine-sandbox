@@ -573,3 +573,7 @@ The shared shaft and local track audio now respond to the wing pose, travel spee
 ### A380 optimized wing
 
 The wing update now preserves the dense Fowler mechanism at lower CPU cost. The next visual inspection should cover the three outboard ailerons per wing, particularly the hinge line during a reversal with full flap and the transition to lift dumping on touchdown. Keep separate evidence for flex, roll and flap motion.
+
+### A380 roll and landing
+
+The inner, centre and outer panels now have distinct responses and individual hinge fittings. The outboard view exposes timing during a reversal. Further work needs high-altitude roll data and reliable dimensions for the actuator attachments and internal hinges. Keep the measured low-speed behaviour and direct common lift-dump command.

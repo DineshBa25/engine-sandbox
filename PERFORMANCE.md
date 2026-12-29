@@ -3669,3 +3669,11 @@ Node 24.22.3, one thread in the cloud runner. The comparison rotated the order o
 | Flaps and roll moving together | 1.019 | 1.536 | 0.880 |
 
 Full extension took 41% less time than the initial detailed implementation. It remains about 0.06 ms above the former simpler wing at this setting. The denser wing still submits additional triangles. These measurements cannot predict overall device frame rates.
+
+### A380 ailerons and roll spoilers
+
+The 26 fittings, recessed spar lips and hinged control surfaces added 12,672 submitted triangles including shadow passes in each of four matching 900 × 460 Controls views. On Final 27R at 138 kt with full flap and centred input, 51bb433 used 273,258 triangles and this change used 285,930 (+4.6%). The draw calls held at 84. After 0.9 seconds of right stick both builds used 76 calls. The centre roll history adds 288 bytes of floating point samples per aircraft.
+
+The Ailerons view was also used for a seeded eight-second stereo comparison at 44.1 kHz. A fine right roll command (0.34) from 0.7 to 3.5 seconds gave −23.43 dBFS RMS before and −24.01 after in the 1.2–3.4 s interval. Subtracting a matching run with spoiler assistance disabled gave −31.25 and −36.99 dBFS, about 5.7 dB less in that difference signal. The corresponding full-stick comparison at 5.6–6.5 s gave −25.97 and −26.51 dBFS. Subtraction includes any secondary changes in wing bend and mix dynamics. The levels are from the simulator before playback gain.
+
+Repeating the 23-batch wing CPU comparison after the hinge work gave median times of 0.458 ms clean, 0.740 ms full and 1.108 ms for simultaneous flap and roll changes. The detailed wing before packed attribute access measured 0.542, 0.998 and 1.205 ms respectively in the same run. Batch times varied, with clean and full 95th percentiles of 3.13 and 2.13 ms for the new wing. The extra geometry still needs a hardware frame-time check.

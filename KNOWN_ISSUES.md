@@ -596,3 +596,7 @@ The shaft pitch, roller resonance and propagation through the cabin are synthesi
 ### A380 buffer layout
 
 The wing deformation loop expects packed floating point XYZ positions and normals. If the wing builder or wheel-well cutter changes to interleaved or compressed attributes, update the loop and rerun the parked and active pose comparisons.
+
+### A380 roll control
+
+The simulator uses the published sub-300 kt aileron ratios throughout its flight envelope. High-Mach retuning is unresolved. Maximum angles, selection of strong roll demand, hinge positions, local profiles, and the contribution of each control to wing bend are estimates. The model does not reproduce the full Airbus control laws or servo hydraulics. The manual bank controller still uses the pilot's roll demand.
