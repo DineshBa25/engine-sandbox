@@ -213,7 +213,7 @@ export class Circuit{
       seconds-=dt;this.advance(dt,wet);
       if(!this.manual?.failed)this.gearState.advance(this,dt,wet,speed,climb);
       if(!this.manual?.failed)this.controls.advance(this,dt,pitch,bank,climb,rain);
-      if(!this.manual?.failed)this.wingWake.advance(this,rain);
+      if(!this.manual?.failed)this.wingWake.advance(this,rain,dt);
     }
   }
   private advance(dt:number,wet:number){

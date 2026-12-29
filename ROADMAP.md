@@ -627,3 +627,5 @@ Wing sections and nacelles now twist with the load. Next, compare the engine not
 The run-up and power reduction have matched recordings at both decks. Check how wet approach cues track the moving flap edges in banks and lift dump, then listen for balance between the airframe and fan tones in rain.
 
 The moving flap and tip vortices now follow flight history in rain. Compare upper-surface moisture near the engine strakes with approach imagery, especially from the forward window, before adding any broader condensation effects.
+
+All four strakes now shed visible condensation at high incidence in rain. The wet approach exposed a mismatch at the nose. The cockpit blades sweep while the exterior blades remain parked. Check both windscreens, the sound from the captain’s seat and blade parking as the weather clears.

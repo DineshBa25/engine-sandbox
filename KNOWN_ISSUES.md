@@ -670,3 +670,7 @@ The gas path uses estimated response times, rotor trims, temperature and acousti
 ### A380 visible wake
 
 Rain approximates air close to saturation. The simulator estimates intensity from incidence, flap extension, wing loading and spoiler deployment. It lacks a measured humidity profile and cannot predict wake separation distances. The 1.38 s visual history represents short-lived condensation only. Atmospheric circulation can last much longer.
+
+### Engine strake condensation
+
+The streamlines are visual approximations of the attached vortices over the leading edge. Rain stands in for high humidity. The model estimates the local pressure drop from wing loading and incidence. It does not predict icing or calculate the change in stall margin.

@@ -107,7 +107,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const jet=widebody(),tug=towModel(scene);
   const contact=tireShadows(scene,jet.wheels);
   const mist=tireMist(scene);
-  const vortices=condensation(scene);
+  const vortices=condensation(scene,jet.root);
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
   const signals=signalLights(jet.root);

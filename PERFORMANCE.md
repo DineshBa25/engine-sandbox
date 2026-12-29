@@ -3793,3 +3793,7 @@ A 44.1 kHz stereo Chromium OfflineAudioContext render updated the simulation and
 ### A380 approach condensation
 
 Matched daytime rain on Final 27R in Chromium software WebGL, Chase at 900 × 460 and 837 ft. Adding the four trails took the frame from 185 draws and 454,262 submitted triangles to 186 draws and 454,472 triangles. During a right bank the extra draw used 180 triangles. The strips are bounded by 46 samples each and share a 64 × 1 opacity texture. Clear air skips the draw once the wake expires. These are submission counts, without a physical-device frame-rate measurement.
+
+### Engine strake condensation
+
+At 138 kt and 841 ft on wet Final 27R, the 900 × 460 Wing view in Chromium went from 321,148 to 321,372 submitted triangles. Both captures used 61 draws. The four streams share the existing wake mesh. Each has 29 sample positions and uses at most 56 triangles. In clear weather the paths stay idle.

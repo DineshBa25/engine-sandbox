@@ -87,17 +87,23 @@ export function mapCowl(g:T.BufferGeometry,ranges:[number,number][]){
 
 // One swept strake on the fuselage-facing side of each intake. At
 // 52.5 degrees the root follows a vertex row of the 48-sided barrel.
-export function strake(b:ReturnType<typeof model>,[x,y,z]:V){
+const stations=[[.598,.011,.017],[.657,.047,.048],[.838,.199,.06],
+  [1.07,.342,.063],[1.2,.398,.064],[1.32,.419,.054],[1.37,.412,.046],
+  [1.406,.023,.036],[1.423,.008,.012]];
+function strakePoint([x,y,z]:V,a:number,h:number,t:number):V{
   const angle=7*Math.PI/24,s=Math.sin(angle),c=Math.cos(angle),side=-Math.sign(z);
-  function point(a:number,h:number,t:number):V{
-    const r=1.959+(a-1.2)*(a<1.2 ? .075/.655:.011/1.25)+h;
-    return [x+a,y+r*s+t*c,z+side*(r*c-t*s)];
-  }
+  const r=1.959+(a-1.2)*(a<1.2 ? .075/.655:.011/1.25)+h;
+  return [x+a,y+r*s+t*c,z+side*(r*c-t*s)];
+}
+export function strakeTip(at:V){
+  const [a,h]=stations[6];
+  return strakePoint(at,a,h,0);
+}
+export function strake(b:ReturnType<typeof model>,at:V){
+  const point=(a:number,h:number,t:number)=>strakePoint(at,a,h,t);
   // Cross sections of the mounting shoe, thin airfoil and bright
   // leading edge, from the nose of the strake to its trailing edge.
-  const rows=[[.598,.011,.017],[.657,.047,.048],[.838,.199,.06],
-    [1.07,.342,.063],[1.2,.398,.064],[1.32,.419,.054],[1.37,.412,.046],
-    [1.406,.023,.036],[1.423,.008,.012]].map(([a,h,w])=>{
+  const rows=stations.map(([a,h,w])=>{
     const t=Math.min(w*.29,.016),foot=Math.min(.027,h*.55);
     return [point(a,-.012,-w),point(a,foot,-w*.76),point(a,foot+.002,-t),
       point(a,h,-t*.47),point(a,h,t*.47),point(a,foot+.002,t),

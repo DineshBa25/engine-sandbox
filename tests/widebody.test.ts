@@ -12,6 +12,8 @@ import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
 import {Flyby} from "../src/aircraft/widebody/flyby";
+import {strakeWake} from "../src/aircraft/widebody/strakeWake";
+import {strake} from "../src/aircraft/widebody/cowl";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,tipMach} from "../src/aircraft/widebody/fan";
@@ -703,6 +705,39 @@ test("380 wet wake follows both moving flap edges and leaves the old air behind 
   f.practice();
   f.speed=70;f.step(.3,1,1);
   assert.equal(f.wingWake.until,0);
+});
+
+test("380 condensation starts on the four tilted strakes and responds to incidence and unloading",()=>{
+  const s=new Circuit(),streams=engines.map(strakeWake);
+  s.practice(true);
+  s.step(.6,1,0);
+  assert.ok(streams.every(w=>!w.update(s)));
+  s.step(.6,1,1);
+  s.manual!.inputs.roll=1;
+  s.step(.8,1,1);
+  for(const [i,stream] of streams.entries()){
+    assert.ok(stream.update(s));
+    const e=engines[i],b=model();
+    strake(b,[0,0,e.z]);
+    const m=pylonPose(e,s.controls.tip(e.z)),mount=new Group();
+    mount.position.set(m.x,m.y,m.z);
+    mount.rotation.set(m.angle,0,m.twist,"XYZ");
+    mount.updateMatrix();
+    const p=b.finish().translate(0,0,-e.z).attributes.position;
+    let gap=Infinity;
+    const vertex=new Vector3();
+    for(let j=0;j<p.count;j++)gap=Math.min(gap,stream.samples[0].point.distanceTo(
+      vertex.fromBufferAttribute(p,j).applyMatrix4(mount.matrix)));
+    // Half the thickness of the bright trailing edge of the fin.
+    assert.ok(Math.abs(gap-.046*.29*.47)<.00001);
+    assert.equal(stream.samples.at(-1)!.alpha,0);
+  }
+  const strength=streams.map(w=>Math.max(...w.samples.map(p=>p.alpha)));
+  assert.ok(strength[0]>strength[3] && strength[1]>strength[2]);
+  s.manual!.inputs.roll=0;
+  s.manual!.inputs.pitch=-1;
+  s.step(1,1,1);
+  assert.ok(streams.every(w=>!w.update(s)));
 });
 
 test("380 centre ailerons follow roll by 350 ms while common droop and lift dump stay together",()=>{

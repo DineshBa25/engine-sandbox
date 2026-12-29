@@ -24,12 +24,15 @@ export class WingWake{
   readonly trails=[filament(-1,true),filament(1,true),filament(-1,false),filament(1,false)];
   head=0;
   until=0;
+  strakes=0;
+  distance=0;
   private next=0;
 
-  advance(s:Circuit,rain:number){
+  advance(s:Circuit,rain:number,dt:number){
     // Rain approximates near-saturation. Wet pavement alone produces
     // spray from the tires but no visible vortex. End shedding on contact.
     const density=s.height>0 && !s.gearState.rolling ? unit((rain-.46)/.54)*unit((s.airspeed-47)/19):0;
+    this.strakes=0;
     if(!density && s.elapsed>=this.until)return;
     if(s.elapsed>=this.next){
       this.head=(this.head+1)%wakeSamples;
@@ -42,6 +45,10 @@ export class WingWake{
     const cp=Math.cos(s.gearState.pitch),sp=Math.sin(s.gearState.pitch);
     const alpha=s.pitch-Math.atan2(s.climbRate,s.airspeed);
     const incidence=unit((alpha-.015)/.09);
+    // The shorter strake vortices need a higher incidence. Their
+    // irregularities travel with the air, even at a different replay rate.
+    this.strakes=density*unit((alpha-.037)/.055)*(.2+.8*s.slats);
+    this.distance+=dt*s.airspeed;
     for(const {side,flap,frame,history} of this.trails){
       const lift=s.controls.tip(side),p=history[this.head];
       const point=frame.set(lift).point(flap ? tx:tipX,flap ? ty:tipY);

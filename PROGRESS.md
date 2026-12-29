@@ -2992,3 +2992,9 @@ The production build and 988 tests passed. A Chromium night rain flight at 10× 
 Compare [before](docs/380-vortices-before.jpg) and [after](docs/380-vortices-after.jpg) on Final 27R. In a [right roll](docs/380-vortices-roll.jpg), the raised right spoilers unload that wing and its flap trail fades. In three simulated wet circuits with 1/60, 0.04 and 0.05 s steps, the main wheels took the load before the height readout reached zero. The last trails disappeared within a second of zero height.
 
 The production build and 989 tests passed. Chromium checks covered dry daylight, daylight rain and night rain, including both banks and an audible 568 × 320 approach. Window views in rain ran at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 in browser emulation.
+
+### A380 condensation above the leading edge
+
+In the Wing view, compare the [earlier approach](docs/380-strakes-before.jpg) with the [four moving strake vortices](docs/380-strakes-after.jpg). The [upper deck window](docs/380-strakes-upper.jpg) looks down across the port engines. The streaks are strongest on the loaded wing in rain and disappear when the pilot pushes the nose down. Ray checks across three slat positions and three flex settings kept all four paths clear of the wing in the sampled poses.
+
+The build and 990 tests passed. Chromium checks covered both decks, the Wing view at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768, a daylight approach with pitch and roll inputs, and rain at night at 568 × 320.
