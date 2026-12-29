@@ -20,6 +20,7 @@ import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
 import {signalLights} from "./signals";
 import {tireShadows} from "./contact";
+import {tireMist} from "./tireMist";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
 import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
@@ -103,6 +104,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   scene.add(aircraft,world,sky,fill,key);
   const jet=widebody(),tug=towModel(scene);
   const contact=tireShadows(scene,jet.wheels);
+  const mist=tireMist(scene);
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
   const signals=signalLights(jet.root);
@@ -347,6 +349,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     apron.intensity=light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
     const night=light.lamps.value;
+    mist(s,camera,night);
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     jet.lamps?.update(camera,lamps,!person && view==="Gear bay");

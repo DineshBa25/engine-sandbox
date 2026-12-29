@@ -9,7 +9,7 @@ import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
-import {EngineSample} from "../src/aircraft/widebody/engineHistory";
+import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
 import {Flyby} from "../src/aircraft/widebody/flyby";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
@@ -314,7 +314,7 @@ test("380 passing engine pitch follows closing speed only in Flyby",()=>{
 
 test("380 Flyby hears each starter and light-off after propagation, including after a camera cut",()=>{
   const s=new Circuit(),out=new EngineSample();
-  const hear=(delay:number,i=1)=>s.engineHistory.read(s,i,delay,out);
+  const hear=(delay:number,i=1)=>s.soundHistory.engine(s,i,delay,out);
   s.command();s.step(10);s.command();s.step(82);
   s.start(1);
   s.step(.5);
@@ -335,6 +335,34 @@ test("380 Flyby hears each starter and light-off after propagation, including af
   s.step(1);
   assert.ok(hear(1.5).n1>s.n1[1]+10);
   assert.equal(hear(0).n1,s.n1[1]);
+});
+
+test("380 Flyby keeps separate main and nose events, even within a 25 ms sound sample",()=>{
+  const f=new Circuit(),out=new WheelSample();
+  f.practice(true);
+  const g=f.gearState,log=f.soundHistory;
+  log.record(f);
+  f.height=.48;f.pitch=.061;
+  f.elapsed=.01;
+  g.advance(f,.01,1,f.speed,-1.5);
+  log.record(f);
+  assert.equal(g.bodyContacts,2);
+  assert.equal(g.wingContacts,0);
+  f.manual!.throttle=0;
+  f.controls.advance(f,.01,f.pitch,f.bank,f.climbRate);
+  assert.ok(f.controls.dump>0 && f.controls.spoilers>0);
+  f.elapsed=.02;f.height=f.pitch=0;
+  g.advance(f,.01,1,f.speed,-1.5);
+  log.record(f);
+  f.elapsed=.03;
+  const hear=(d:number)=>f.soundHistory.wheels(f,d,out);
+  assert.equal(hear(.021).main,0);
+  assert.equal(out.mainSlip,0);
+  assert.ok(hear(.018).main>0 && out.mainSlip>0 && out.wet===1);
+  assert.ok(!out.noseDown && !out.nose && !out.noseSlip);
+  assert.ok(hear(.009).noseDown && out.noseSlip>0 && out.nose>0);
+  f.practice(true);
+  assert.equal(hear(.5).main+out.nose+out.wet,0);
 });
 
 test("380 door interlocks hold through a gear reversal while the body trucks clear the wing doors",()=>{
@@ -642,7 +670,7 @@ test("380 aileron edges rotate at constant radius on a stationary wing as the ce
   }
 });
 
-test("380 phases lift dumping with wing contact, then raises the ailerons and cancels at power",()=>{
+test("380 phases both ailerons and spoilers from the first main contact and cancels at power",()=>{
   const f=new Circuit();
   f.practice(true);
   const gear=f.gearState,c=f.controls,m=f.manual!;
@@ -656,8 +684,10 @@ test("380 phases lift dumping with wing contact, then raises the ailerons and ca
   };
   hold();
   assert.equal(gear.wingContacts,1);
-  assert.ok(c.spoilers>0 && c.spoilers<.5 && !c.dump);
-  assert.ok(c.aileron(1,0,f.flaps)<0);
+  assert.ok(c.spoilers>0 && c.spoilers<.5 && c.dump>0 && c.dump<.5);
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+    assert.ok(c.aileron(side,i,f.flaps)>-droop(f.flaps) && c.aileron(side,i,f.flaps)<.12);
+  }
   f.height=f.bank=f.climbRate=0;
   m.touchdown=260;
   hold();
@@ -975,6 +1005,37 @@ test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rol
     return slip;
   }
   assert.ok(contact(1)>contact(0));
+});
+
+test("380 spin-up smoke stays at the tire tracks and spray stops at liftoff",()=>{
+  const f=new Circuit();
+  f.practice(true);
+  f.step(1);
+  f.height=.48;f.pitch=.061;f.elapsed+=.01;
+  const g=f.gearState,wake=g.wake;
+  g.advance(f,.01,0,f.speed,-1.5);
+  const first=wake.particles.filter(p=>p.life>0);
+  assert.deepEqual(first.map(p=>Number((p.v-f.v).toFixed(3))),[-2.632,2.632]);
+  assert.ok(first.every(p=>!p.water));
+  const station=first[0].u;
+  f.height=f.pitch=0;
+  for(let i=0;i<60;i++){
+    f.u-=f.speed*.01;f.elapsed+=.01;
+    g.advance(f,.01,0,f.speed,0);
+  }
+  assert.equal(first[0].u,station);
+  assert.ok(wake.particles.every(p=>p.time<first[0].time+.4));
+  f.elapsed+=2;
+  assert.ok(f.elapsed>wake.until);
+  g.advance(f,.01,1,f.speed,0);
+  assert.equal(wake.particles.filter(p=>p.water).length,5);
+  const until=wake.until;
+  f.height=10;f.elapsed+=.3;
+  g.advance(f,.01,1,f.speed,0);
+  assert.equal(wake.until,until);
+  f.practice();
+  f.step(.5,1);
+  assert.equal(f.gearState.wake.until,0);
 });
 
 test("380 blocker doors pivot inside the translating bypass duct and clear the core",()=>{

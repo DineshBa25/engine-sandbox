@@ -108,19 +108,19 @@ export class Actuators{
     // A new deployment while cancelling a stow continues from that pose.
     const unloading=this.reversers===1 && !flying && Math.max(s.n1[1],s.n1[2])>36;
     this.reversers=slew(this.reversers,s.reverseSelected || unloading ? 1:0,dt*.58);
-    // A380 phased lift dumping. On an uneven arrival one wing truck can
-    // touch well before the other. Wait for load on both sides before
-    // commanding all six ailerons up. Releasing reverse alone keeps the
-    // surfaces up until taxi speed. Advancing power cancels the command.
+    // ATA 27 p.44. The aft body trucks can touch before the wing gear.
+    // Begin the partial command on either kind of main truck. All six
+    // ailerons share it, independently of the delayed centre roll order.
+    // Full travel requires all four. Rates and fractions are estimates.
     const selected=f ? f.reverse || (f.throttle<.13 && (f.touchdown!==undefined ||
       s.climbRate<0 || (f.throttle<.07 && f.inputs.brakes>.5))) : s.phase==="land" || s.phase==="flare";
     const {wingContacts,bodyContacts}=s.gearState;
     const armed=selected && s.gear===1 && s.speed>12;
     const full=armed && wingContacts===2 && bodyContacts===2;
-    const partial=armed && !full && wingContacts>0;
+    const partial=armed && !full && wingContacts+bodyContacts>0;
     const brakes=Math.max(flying ? (c?.brakes??0)*.51:0,full ? 1:partial ? .28:0);
     this.spoilers=slew(this.spoilers,brakes,dt*(partial ? .64:brakes ? 1.7:1.24));
-    this.dump=slew(this.dump,full && this.spoilers>.16 ? 1:0,dt*1.47);
+    this.dump=slew(this.dump,full ? 1:partial ? .29:0,dt*(partial ? .78:1.47));
 
     const load=flying ? (1+clamp((s.climbRate-oldClimb)/(dt*9.81),-.65,.8))/Math.cos(s.bank):
       clamp((s.airspeed/88)**2,0,1)*(.51+s.pitch*3.38);

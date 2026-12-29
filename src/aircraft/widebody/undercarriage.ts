@@ -1,6 +1,7 @@
 import type {Circuit} from "./circuit";
 import {bodyGear,noseGear,trucks} from "./dimensions";
 import {GroundLoad} from "./groundLoad";
+import {TireWake} from "./tireWake";
 import {pivot} from "./taxiPath";
 
 const unit=(x:number)=>Math.max(0,Math.min(1,x));
@@ -18,12 +19,15 @@ export type Leg=ReturnType<typeof newLeg>;
 export class Undercarriage{
   readonly legs=trucks.map(newLeg);
   readonly pavement=new GroundLoad();
+  readonly wake=new TireWake();
   revision=0;
   pitch=0;
   lift=0;
   slip=0;
   mainScrub=0;
+  wet=0;
   rolling=1;
+  mainRolling=1;
   wingContacts=2;
   bodyContacts=2;
   mains=0;
@@ -35,6 +39,7 @@ export class Undercarriage{
   private lastPitch=0;
 
   advance(s:Circuit,dt:number,wet:number,oldSpeed:number,sink:number){
+    this.wet=wet;
     const ground=s.height===0 && s.gear===1;
     if(ground && this.airborne)this.rate=Math.max(-2.6,Math.min(0,sink));
     this.airborne=s.height>0;
@@ -110,8 +115,12 @@ export class Undercarriage{
       if(supported && x===bodyGear)this.bodyContacts++;
     }
     this.mainScrub=Math.sqrt(sliding/10);
-    this.pavement.advance(s,this.legs,dt,sink);
     this.rolling=loaded/11;
+    this.mainRolling=(loaded-Number(this.legs[0].axles[0].contact))/10;
+    // GroundLoad must see this step's support on the first frame after
+    // flight. It sets the axle stations used by the tire wake below.
+    this.pavement.advance(s,this.legs,dt,sink);
+    this.wake.advance(s,this.legs,wet);
     if(changed)this.revision++;
   }
 }

@@ -3769,3 +3769,9 @@ A Node run of 46,200 flight steps at 60 Hz took a median of 110 ms before and 10
 In Chromium, ten batches of 400 changing wing poses measured the CPU time to update the geometry. With the clean wing the median rose from 0.24 to 0.37 ms. At 80% extension with air brakes out it fell from 0.77 to 0.45 ms. The first version of the revised motion took 0.98 ms in that extended pose. Caching each panel’s angle, local height and normal removed repeated actuator calculations. These measurements exclude GPU work.
 
 The parked B3 aircraft and bridges from the same rear quarter used ten draws and six textures before and after. The triangle count grew from 145,363 to 147,515 for both fences, lamps and the eight moving discharge wicks per wing. The two moving wing meshes still share the airframe material.
+
+### A380 wheel effects
+
+Matched 139 kt Chromium Flyby frames at 900 × 460 in daylight went from 95 draws and 337,062 triangles to 96 and 337,162. In night rain at 568 × 320 the count went from 97 draws and 375,724 triangles to 98 and 375,848. The 128 × 128 mist map and 208 slots cover both effects. An inactive batch submits no draw. At 60 Hz the median process CPU time for 46,200 guided steps was 102 ms before and 112 ms after across eleven Node trials. That includes the wheel sound history. It excludes rendering.
+
+In two 8 s stereo renders at 44.1 kHz the dry Flyby reached 0.190 peak and the wet Flyby 0.210. Relative to the previous recordings, average spectral power in the dry spin-up band (890–1,550 Hz, 2.98–3.45 s) rose 1.7 dB. The wet hiss band (2–5 kHz, 5.6–7.6 s) rose 2.8 dB. Both comparisons use the same noise seed and Hann window. These are changes to the mix, not calibrated aircraft sound levels.
