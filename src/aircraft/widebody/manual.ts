@@ -1,5 +1,5 @@
 import {acceleration} from "./runway";
-import {airportIsland,bay} from "../gannet";
+import {bay,onAirportIsland} from "../gannet";
 import {noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} from "./wingLoad";
@@ -359,8 +359,7 @@ export class ManualFlight{
       }
       // The entire airport island supports a ground roll. Only leaving
       // the island itself puts the aircraft in the bay.
-      if(!this.failed && (s.u< -airportIsland.end || s.u>bay.length+airportIsland.end ||
-        s.v< -airportIsland.side || s.v>bay.separation+airportIsland.side))this.failed="Water contact";
+      if(!this.failed && !onAirportIsland(s.u,s.v))this.failed="Water contact";
     }
   }
 }

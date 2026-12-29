@@ -298,8 +298,8 @@ test("a short rudder input leaves time for a manual go-around on either side of 
     assert.ok(s.height>29 && s.height<=30.48 && Math.abs(s.z)>strip.halfWidth);
     const missed=structuredClone(s);
     advanceJet(missed,c,10);
-    assert.equal(missed.failed,"Runway excursion");
-    assert.equal(jetAlert(missed),missed.failed);
+    assert.ok(!missed.failed && !missed.height && missed.touchdown>0 && missed.grass===1);
+    assert.equal(jetAlert(missed),undefined);
     // Allow time to notice the warning and operate two controls on a phone.
     advanceJet(s,c,2.5);
     s.throttle=1;
@@ -934,7 +934,8 @@ test("final approach, reverser interlock, rejected gear-up landings and runway e
   const off=jetFlight("runway");
   off.z=strip.halfWidth;
   advanceJet(off,c,.01);
-  assert.equal(off.failed,"Runway excursion");
+  assert.equal(off.failed,"");
+  assert.equal(off.grass,.44);
 });
 
 function singleEngineRoll(off:number,yaw=0,grip=1) {

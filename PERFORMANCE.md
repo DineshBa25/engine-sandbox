@@ -4220,3 +4220,11 @@ At 900 × 460 facing the nearest mast, the daytime view increased from 97 to 100
 Against 10d8497 the twelve initial A380 scripts grew by 2,199 bytes, 696 bytes with per-file gzip level 6. The first simulated minute of a wet manual takeoff at 60 steps/s used a median 17.08 µs of Node CPU per step before and 18.30 µs after (15 alternating pairs after five warm-ups, concurrent browser load). Sixteen reusable samples are indexed at manual takeover, with no particle or audio history duplication. There are no extra render passes.
 
 In the matched 320 × 480 night rain approach the cockpit kept 139 draws and 246,562 triangles at 67 ft. The stopped Chase view at impact used 187 draws and 576,648 triangles on both builds. The two recovery actions left 89.1% to 97.2% of the canvas clear in Chromium at 320 × 480, 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. The Web Audio output returned from silence to −29.6 dBFS RMS after retry in Chase. These are emulated displays with sampled software rendering. They do not establish hardware frame rates or perceived audio quality.
+
+### 738 grass recovery
+
+At a starting speed of 26 m/s with idle thrust, the simulated dry stopping distance under full braking grew from 90.1 m on pavement to 123.2 m on grass. With the wet grip multiplier at 0.74 the corresponding distances were 119.9 m and 153.0 m. After six seconds coasting without brakes the speeds were 25.97 m/s on pavement, 24.20 m/s on dry grass and 23.70 m/s on wet grass. These are simulator comparisons, not certified landing figures.
+
+The 320 × 480 Chromium practice run before and after the new contact model used 528 and 527 draws at 55 kt in Chase, with 1,565,724 and 1,565,992 triangles. The ground calculations add no render passes.
+
+The fourteen scripts linked by jet.html grew by 270 bytes over 38e09d4, or 106 bytes with per-file gzip level 6. TypeScript, Vite and all 242 focused checks passed after applying the same contact check to the tow tractor.

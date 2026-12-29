@@ -1,20 +1,10 @@
-import {airportIsland,apronGrid,bay,bayPaved} from "../gannet";
+import {apronGrid,bay,grassAt} from "../gannet";
 import type {Circuit} from "./circuit";
 import type {Leg} from "./undercarriage";
 import {pivot} from "./taxiPath";
 
 const {near,far,west,east,slab}=apronGrid;
 const unit=(x:number)=>Math.min(1,Math.max(0,x));
-
-// A taxiway is still pavement at takeoff speed. Include the runway
-// shoulders, which lie outside the painted strip.
-export function grassAt(u:number,v:number){
-  const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
-  if(u>=0 && u<=bay.length && inset<=bay.width/2+airportIsland.shoulder)return false;
-  // Both parallel taxiways are on the terminal side.
-  if(v<0 || v>bay.separation)return true;
-  return !bayPaved(bay.x+v,bay.z-u,0,true);
-}
 
 export function grassBump(u:number,v:number){
   return Math.sin(.32*u+.17*v)+.48*Math.sin(.43*v-.23*u);

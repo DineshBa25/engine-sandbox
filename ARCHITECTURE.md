@@ -2990,3 +2990,9 @@ On the A380, a manual wind at taxi speeds below 25 kt selects ground speed on th
 The pilot holds sixteen rolling checkpoints, one per simulated second starting at manual takeover. FlightHistory indexes the flight model's fixed numeric fields and switches once, including the high-lift drives, wing and engine dynamics, fuel, brakes, linkages, wheel marks and struts. A rewind writes back to the same objects. No scene, DOM, keyboard, gamepad, or audio node is saved. Wind and weather selections stay current while the aircraft's lateral motion returns to the checkpoint. The input layer releases held controls, and the delayed sound samples and spray and vortex trails are discarded.
 
 The new branch starts from the restored state even if the pilot changes the thrust lever immediately. Changing dispatch fuel, accepting a tow, restarting or leaving manual flight ends that history. Merely crossing a shoulder does none of these things.
+
+### 738 wheel support during excursions
+
+The flight integrator and pushback use wheelSurface. It transforms the nose axle and both main trucks from the 738 body frame into airport coordinates. The estimated supported shares are 12%, 44% and 44%. Grass adds rolling resistance and reduces the grip available for braking, wheel spin and turning. The footprint does not change classification at 25 kt. The stricter onJetPavement predicate remains available for route clearance checks. A separate check protects the occupied stands. Port Alder uses the city water mask and Gannet uses the same island, runway shoulders and taxiway boundaries as the A380.
+
+The [FAA Airplane Flying Handbook, chapter 9](https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook) describes the extra resistance on soft fields. The numerical coefficients here are gameplay estimates. A soft-field discussion for light aircraft cannot supply 738 or A380 off-runway performance data.

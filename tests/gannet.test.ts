@@ -10,6 +10,22 @@ import {beginLineup,beginTaxiIn,beginTaxiOut} from "../src/aircraft/jet/taxiGuid
 import {navigationData} from "../src/aircraft/jet/navigation";
 import {crossFuel} from "../src/aircraft/jet/crossing";
 
+test("738 rolls over Gannet shoulders and grass on both runways and stops at the shore",()=>{
+  for(const axis of [0,bay.separation]){
+    const side=axis ? 1:-1;
+    const s={...jetFlight("runway"),heading:Math.PI/2,z:bay.z-1000,brake:false,speed:32};
+    for(const [offset,grass] of [[33,0],[51,1],[20,0],[96,1]]){
+      s.x=bay.x+axis+side*offset;
+      advanceJet(s,sticks(),.2);
+      assert.equal(s.grass,grass);
+      assert.ok(!s.failed && s.speed>30);
+    }
+    s.x=bay.x+axis+side*400;
+    advanceJet(s,sticks(),.1);
+    assert.equal(s.failed,"Water contact");
+  }
+});
+
 test("Gannet Bay supports both strips, keeps landings off the parallel and follows the E2 fillets",()=>{
   for(const v of [0,bay.separation]){
     assert.ok(bayPaved(...bayPoint(450,v),3.6,false));

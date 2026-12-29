@@ -869,3 +869,7 @@ Retain the stopped 318° heading check near the north side of 27R. The low-speed
 ### Retrying a landing
 
 Keep the manual 27R retry in the approach checks. Branch into a go-around and a landing from a similar height, watch for stale touchdown sounds and spray and check the lever position. Include interrupted thumb and gamepad inputs on a physical phone. A grass crossing should always leave the choice of steering back or requesting a tow with the A380 pilot.
+
+### Keeping control beyond the runway edge
+
+Repeat the runway 36 left excursion with a real touch screen and pedals in dry conditions and rain. Include a high-speed pass across an exit, steering from a runway shoulder onto grass and back at Gannet, and clearance around the parked aircraft at J1. Keep ground recovery separate from the airborne go-around and gear warnings.

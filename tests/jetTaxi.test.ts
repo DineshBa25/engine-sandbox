@@ -17,6 +17,38 @@ test("738 tiller assistance fades to pedal travel by 25 knots",()=>{
   assert.ok(taxiSteering(1,60/knots)<7*rad);
 });
 
+test("738 can steer off runway 36 at 75 knots, return to asphalt and stop without restarting",()=>{
+  const s=jetFlight("runway");
+  s.brake=false;s.throttle=1;
+  const run=(n:number,yaw=0,brakes=0)=>advanceJet(s,{...sticks(),yaw,brakes},n);
+  run(10.5);run(1.7,-1);s.throttle=0;run(3.7);
+  assert.ok(s.speed*knots>75 && s.z>20 && !s.failed);
+  assert.equal(taxiCue(s),"Grass · Steer back");
+  const coast=structuredClone(s);
+  coast.z=0;coast.heading=0;
+  const turf={...structuredClone(coast),z:40};
+  advanceJet(coast,sticks(),2);advanceJet(turf,sticks(),2);
+  assert.ok(coast.speed>turf.speed+.5);
+  run(4.8,1);run(2.2);run(2.2,-1);
+  assert.ok(!s.grass && s.speed*knots>65);
+  run(11,0,1);
+  assert.ok(!s.failed && !s.speed && Math.abs(s.z)<6 && s.elapsed>35);
+});
+
+test("turf affects wet and dry wheel braking but leaves water and aircraft stands protected",()=>{
+  function roll(z:number,grip:number){
+    const s={...jetFlight("runway"),z,x:-400,speed:26,brake:false};
+    advanceJet(s,{...sticks(),brakes:1},3,grip);
+    return s;
+  }
+  for(const grip of [1,.74]){
+    const grass=roll(50,grip),strip=roll(0,grip);
+    assert.ok(!grass.failed && !strip.failed && grass.speed>strip.speed);
+  }
+  assert.equal(roll(-99,1).failed,"Stand collision");
+  assert.equal(roll(-1500,1).failed,"Water contact");
+});
+
 test("a taxi exit supports all three gears only at ground taxi speeds",()=>{
   for(const exit of exits){
     const s={...jetFlight("runway"),x:exit.x,z:-31,heading:Math.PI/2,speed:4};

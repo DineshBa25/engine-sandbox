@@ -930,3 +930,7 @@ Windsock curvature, flutter, illumination, mast positions and ground markings ar
 ### A380 retry boundaries
 
 Rewind flight is an optional practice aid. It restores roughly 15 to 16 simulated seconds, less on a fresh handoff. The oldest point can already be off the runway if the aircraft has been on the grass that long. Steering and the optional Back to runway tow still work. Rewinding does not restore old weather settings or other traffic. The controls have been exercised in Chromium emulation. Multitouch release, controller rearming and audio transitions still need physical device checks.
+
+### 738 field limits
+
+Outside the airport pavement masks the rolling model approximates clear land as turf, including distant roads and fields. It does not model mud depth, rutting or damage from soil ingestion. The field model gives steering back to the pilot on grass. Water contact, occupied stands, terrain collisions, strikes and damaging landings can still end the 738 flight. The optional tow to the runway and the manual rewind belong to the A380.

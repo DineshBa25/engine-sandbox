@@ -4,7 +4,7 @@ import {jetStand,taxi,tugBay} from "../taxiways";
 import {clamp} from "./engines";
 import type {Jet} from "./flight";
 import {approachTug,frontAxle,rearAxle} from "./tugApproach";
-import {atGate,mainStation,noseStation,onJetPavement,standPosition,wheelbase} from "./taxi";
+import {atGate,mainStation,noseStation,standPosition,wheelbase,wheelSurface} from "./taxi";
 
 // Start with a towbar attached and steering bypassed. The tug, not the
 // aircraft brakes, regulates speed until the crew calls for the brake.
@@ -181,5 +181,5 @@ export function advanceTug(s:Jet,t:Tug,dt:number,hold:boolean){
   s.mainSpin.speed=s.speed;
   s.noseSpin.speed=s.speed ? noseDistance/dt:0;
   s.ias=s.speed*knots;
-  if(!onJetPavement(s,true))s.failed="Taxiway excursion";
+  wheelSurface(s);
 }

@@ -3436,3 +3436,9 @@ The public a200dd1 build was separately flown off the runway on a 320 × 480 vie
 The old [hard landing prompt](docs/380-retry-before.jpg) offered two restarts. [Rewind flight](docs/380-retry-after.jpg) now returns to the same approach, and it is available from the flight menu before an accident. No intervention is required for a simple excursion. The quick restart choices are still in the menu.
 
 In night rain on a simulated 320 × 480 phone, the retry [restored the approach](docs/380-retry-approach.jpg) at 138 kt with full flaps, 42% thrust and a northerly, then [climbed to 448 ft](docs/380-retry-climb.jpg) after raising the gear. A daylight retry with the crosswind set before final [landed at 488 fpm](docs/380-retry-roll.jpg) and braked to zero. [Airbus Safety First on landing flare](https://safetyfirst.airbus.com/a-focus-on-the-landing-flare/) informed the go-around scenario. The rewind is a simulator convenience.
+
+### 738 recovery at Port Alder and Gannet Bay
+
+At 75 kt in the [earlier runway 36 test](docs/738-grass-before.jpg) the HUD removed steering and offered Try again. The same left turn now [keeps the controls on grass](docs/738-grass-free.jpg). A pilot can [steer across the edge](docs/738-grass-return.jpg), [rejoin the runway](docs/738-grass-back.jpg) and [brake to zero](docs/738-grass-stop.jpg) in one flight. Both broad Gannet shoulders support the wheels outside the runway edge lines. Ordinary ground handling and the pushback tractor no longer treat pavement departure as a crash.
+
+The public A380 release at 38e09d4 also passed the 320 × 480 hard landing and rewind scenario. Chromium verified the public files, tapped Rewind flight, held full power and climbed through 448 ft. The gear was selected up and sound was active. Both phone tests used browser emulation and software WebGL.

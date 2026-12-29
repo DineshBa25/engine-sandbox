@@ -4,6 +4,10 @@ export const bay={x:-3900,z:-76000,length:3800,width:60,separation:1600,
   parallel:207,exit:1560,gate:2070,stop:310,radius:32};
 // Grass extends well beyond the paved shoulders and thresholds.
 export const airportIsland={end:400,side:390,shoulder:7.5};
+export function onAirportIsland(u:number,v:number){
+  return u>=-airportIsland.end && u<=bay.length+airportIsland.end &&
+    v>=-airportIsland.side && v<=bay.separation+airportIsland.side;
+}
 export const bayPoint=(u:number,v:number)=>[bay.x+v,bay.z-u] as const;
 export const atBay=(s:{z:number})=>s.z<bay.z/2;
 export const bayRange=(s:{x:number;z:number})=>Math.hypot(s.x-bay.x,s.z-bay.z)/1852;
@@ -78,6 +82,16 @@ export function bayPaved(x:number,z:number,margin:number,taxi:boolean){
   if(inset>parallel || v<0 || v>bay.separation)return false;
   const extent=exitHalfWidth(inset)-margin;
   return taxiExits.some(d=>Math.abs(u-d)<=extent);
+}
+
+// A taxiway is still pavement at takeoff speed. Include the runway
+// shoulders, which lie outside the painted strip.
+export function grassAt(u:number,v:number){
+  const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
+  if(u>=0 && u<=bay.length && inset<=bay.width/2+airportIsland.shoulder)return false;
+  // Both parallel taxiways are on the terminal side.
+  if(v<0 || v>bay.separation)return true;
+  return !bayPaved(bay.x+v,bay.z-u,0,true);
 }
 
 // Flight corridor centred on the 09L extended centreline. Stations are

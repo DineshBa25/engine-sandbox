@@ -12,7 +12,7 @@ import {atBay,bay} from "../gannet";
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
 import {circuitSpeed,director,flareHeight,flarePull,type Leg} from "./guidance";
-import {mainStation,noseStation,maxCurvature,onJetPavement,taxiSteering,wheelbase} from "./taxi";
+import {mainStation,noseStation,maxCurvature,wheelSurface,taxiSteering,wheelbase} from "./taxi";
 import {advanceTug,standZ,towing,tugAtStand} from "./pushback";
 import {jetStand} from "../taxiways";
 import {spinWheels,wheelSpin} from "./wheelSpin";
@@ -82,7 +82,7 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     heading:b2 ? Math.PI:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     recoveryWind:false,missed:false,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
-    groundRoll:0,groundYaw:0,noseRoll:0,mainSpin:wheelSpin(),noseSpin:wheelSpin(),
+    groundRoll:0,groundYaw:0,noseRoll:0,grass:0,mainSpin:wheelSpin(),noseSpin:wheelSpin(),
     elapsed:0,lampTime:0,airborneTime:0,landingTime:-20,touchdown:0,flareActive:false,stalled:false,warning:false,
     auto:start==="departure" || start==="gannet" || final,leg:(final ? "Final":air ? "City":"Departure") as Leg,
     failed:"",turnBias:0,phase:0,overspeed:false,
@@ -381,6 +381,11 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   s.steer=follow(s.steer,ground ? guidance?.steering ?? taxiSteering(s.rudder,s.speed):0,.24,dt);
   s.yawRate=follow(s.yawRate,turn,ground ? groundYawTime:.234,dt);
   const braking=s.pedal*brakeFriction;
+  // Estimated soft-field rolling resistance and grip. Saturated turf
+  // drags more, but the tires can transmit less brake and cornering force.
+  const grass=ground ? s.grass:0;
+  const rolling=.014+grass*(.032+.035*(1-grip));
+  grip*=1-.36*grass;
   if(ground){
     // The tire force circle shrinks as the wings unload the wheels.
     // Rolling resistance and reverse thrust are independent of braking.
@@ -392,7 +397,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   // Tire slip decays on the ground without yawing the nose back into
   // the airborne crab. Only wheel steering and engine yaw turn it.
   s.heading+=s.yawRate*dt+(ground ? 0:s.slip-prevSlip);
-  const resistance=gravity*supported*(.014+braking*grip);
+  const resistance=gravity*supported*(rolling+braking*grip);
   const accel=(thrust*Math.cos(s.alpha)-q*cd)/mass-gravity*Math.sin(gamma)-resistance;
   const old=s.speed;
   s.speed=Math.max(0,s.speed+accel*dt);
@@ -445,8 +450,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
     s.slip=Math.atan2(lateral,forward);
     s.windZ=0;
   }
-  if(!s.failed && s.height===0 && !onJetPavement(s,ground))
-    s.failed=s.z< -strip.halfWidth && ground && s.speed*knots<=25 ? "Taxiway excursion":"Runway excursion";
+  wheelSurface(s);
   landingSpeedBrake(s);
 }
 

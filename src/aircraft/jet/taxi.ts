@@ -1,4 +1,5 @@
-import {atBay,bay,bayPaved,e4} from "../gannet";
+import {atBay,bay,bayPaved,e4,grassAt,onAirportIsland} from "../gannet";
+import {inWater} from "../../city/plan";
 import {knots,strip} from "../flight";
 import {arrivalExit,exits,jetStand,paved,taxi} from "../taxiways";
 import {clamp,rad} from "./engines";
@@ -30,7 +31,42 @@ export function atGate(s:Jet){
 }
 
 function clearOfStands(x:number,z:number){
-  return z>=-92 || (Math.abs(x-jetStand.x)<=jetStand.halfWidth && z>=-115);
+  return x<taxi.minX || x>taxi.maxX || z>=-92 || (Math.abs(x-jetStand.x)<=jetStand.halfWidth && z>=-115);
+}
+
+function hitsStands(s:Jet,cos:number,sin:number){
+  if(s.z>=-70 || s.z< -136)return false;
+  // The swept wingtips pass behind the main axle on the turn to J1.
+  const tipX=s.x+5.3*cos,tipZ=s.z+5.3*sin;
+  return !clearOfStands(tipX+17.9*sin,tipZ-17.9*cos) ||
+    !clearOfStands(tipX-17.9*sin,tipZ+17.9*cos) ||
+    !clearOfStands(s.x-18.7*cos,s.z-18.7*sin) ||
+    !clearOfStands(s.x+20.77*cos,s.z+20.77*sin);
+}
+
+function soft(remote:boolean,x:number,z:number){
+  return remote ? grassAt(bay.z-z,x-bay.x):!paved(x,z,0);
+}
+
+// Approximate static load shares. A nose wheel reaching the edge should
+// not put both main trucks on grass, or take control away from the pilot.
+export function wheelSurface(s:Jet){
+  s.grass=0;
+  if(s.height || s.failed)return;
+  const remote=atBay(s);
+  if(remote ? !onAirportIsland(bay.z-s.z,s.x-bay.x):inWater(s.x,s.z)){
+    s.failed="Water contact";
+    return;
+  }
+  const cos=Math.cos(s.heading),sin=Math.sin(s.heading);
+  if(!remote && hitsStands(s,cos,sin)){
+    s.failed="Stand collision";
+    return;
+  }
+  const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
+  if(soft(remote,x-mainOffset*sin,z+mainOffset*cos))s.grass+=.44;
+  if(soft(remote,x+mainOffset*sin,z-mainOffset*cos))s.grass+=.44;
+  if(soft(remote,s.x+noseStation*cos,s.z+noseStation*sin))s.grass+=.12;
 }
 
 export function onJetPavement(s:Jet,taxiing:boolean){
@@ -42,20 +78,11 @@ export function onJetPavement(s:Jet,taxiing:boolean){
       && bayPaved(x+mainOffset*sin,z-mainOffset*cos,.44,true)
       && bayPaved(s.x+noseStation*cos,s.z+noseStation*sin,.31,true);
   }
-  // Keep high speed and touchdown checks on the runway. A paved exit
-  // cannot rescue an off-strip landing or a high-speed excursion.
+  // Strict clearance for planned operations. Free rolling uses wheelSurface.
   if(!taxiing || s.speed*knots>25)
     return s.x>=strip.end && s.x<=strip.start && Math.abs(s.z)<=strip.halfWidth-3.6;
   const cos=Math.cos(s.heading),sin=Math.sin(s.heading);
-  if(s.z< -70){
-    // Keep the extremities out of the occupied light-aircraft row. The
-    // wingtips are aft of the main axle on this swept wing.
-    const tipX=s.x+5.3*cos,tipZ=s.z+5.3*sin;
-    if(!clearOfStands(tipX+17.9*sin,tipZ-17.9*cos) ||
-       !clearOfStands(tipX-17.9*sin,tipZ+17.9*cos) ||
-       !clearOfStands(s.x-18.7*cos,s.z-18.7*sin) ||
-       !clearOfStands(s.x+20.77*cos,s.z+20.77*sin))return false;
-  }
+  if(hitsStands(s,cos,sin))return false;
   const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
   return paved(x-mainOffset*sin,z+mainOffset*cos,.44)
     && paved(x+mainOffset*sin,z-mainOffset*cos,.44)
@@ -76,6 +103,7 @@ export function standPosition(s:Jet){
 }
 
 export function taxiCue(s:Jet){
+  if(!s.height && !s.failed && s.grass)return "Grass · Steer back";
   if(s.height>0 || s.auto || s.failed || s.speed*knots>25)return;
   if(atBay(s)){
     if(atGate(s))return "B2 · Parked";
