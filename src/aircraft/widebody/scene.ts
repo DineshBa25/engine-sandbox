@@ -76,8 +76,14 @@ type Preset=keyof typeof views|DeckView|CabinView|"Flyby";
 function interior(target:Preset):target is DeckView|CabinView{return target!=="Flyby" && !(target in views);}
 function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck" || target==="Wing seat";}
 export type Camera=Preset|"Tour";
-function guided(s:Circuit):Preset{
+function guided(s:Circuit,rate:number):Preset{
   if(s.manual)return "Cockpit";
+  // Keep one continuous shot on accelerated playback. A chosen
+  // inspection, cockpit or window camera always stays with its user.
+  if(s.check.axis){
+    if(rate>1)return "Controls";
+    return s.check.axis==="pitch" ? "Elevators":s.check.axis==="roll" ? "Controls":"Tail";
+  }
   if(s.phase==="parking" || s.phase==="parked")return "Cockpit";
   if(s.phase==="coast" && s.u>4800 && s.u<10400)return "Strait";
   if(s.phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
@@ -222,7 +228,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   function look(target:Camera){
     camera.near=.28;
     tour=target==="Tour";
-    view=tour ? guided(s):target as Preset;
+    view=tour ? guided(s,rate):target as Preset;
     startView=tour && s.phase==="start" && view==="Engines";
     pointer=undefined;
     section=undefined;
@@ -397,7 +403,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(prior!==s.phase || s.manual?.failed || now-refresh>=110){
       notify();refresh=now;
     }
-    if(tour && view!==guided(s))look("Tour");
+    if(tour && view!==guided(s,rate))look("Tour");
     if(person){
       passengerView(camera,{x,z},person);
       if(view==="Flap drive")jet.flaps(s.flaps,s.controls,s.slats);

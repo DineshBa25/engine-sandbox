@@ -4,6 +4,7 @@ import {model} from "../../city/harbor/model";
 import {mesh} from "../geometry";
 import {type V} from "../jet/shape";
 import {edge,fascia,ivory,round,rubber,trim} from "./panel";
+import {inceptors} from "./inceptors";
 
 export function shell(scene:T.Scene,paint:T.Material){
   const b=model();
@@ -42,33 +43,24 @@ export function shell(scene:T.Scene,paint:T.Material){
     quad(fascia,roof,aft,[s*1.8,-.61,1.5],[s*1.61,.6,1.5]);
     quad("#323e4c",shoe,foot,[s*.825,-.215,-.66],[0,-.215,-.66]);
     quad(trim,[s*.825,-.215,-.66],[s*.825,-1.28,-.66],[s*1.16,-1.28,-1],[s*1.16,-.32,-1]);
-    quad(trim,foot,sill,[s*.884,-.35,-.069],[s*.825,-.215,-.66]);
-    quad(fascia,sill,aft,[s*1.02,-.363,1.04],[s*.884,-.35,-.069]);
-    quad(fascia,[s*.825,-.215,-.66],[s*.884,-.35,-.069],[s*.884,-1.28,-.069],[s*.825,-1.28,-.66]);
-    quad(trim,[s*.884,-.35,-.069],[s*1.02,-.363,1.04],[s*1.02,-1.28,1.04],[s*.884,-1.28,-.069]);
+    // A level side console behind the instrument panel. The former
+    // diagonal wall covered most of the tiller and the stick boot.
+    const consoleFront:V=[s*.825,-.215,-.66],elbow:V=[s*.825,-.406,-.539],rear:V=[s*.834,-.406,-.069];
+    const corner:V=[s*1.27,-.406,-.539];
+    quad(trim,foot,corner,elbow,consoleFront);
+    b.faces(trim,[foot,sill,corner]);
+    quad(trim,corner,sill,rear,elbow);
+    quad(fascia,sill,aft,[s*1.02,-.363,1.04],rear);
+    quad(fascia,consoleFront,elbow,[s*.825,-1.28,-.539],[s*.825,-1.28,-.66]);
+    quad(fascia,elbow,rear,[s*.834,-1.28,-.069],[s*.825,-1.28,-.539]);
+    quad(trim,rear,[s*1.02,-.363,1.04],[s*1.02,-1.28,1.04],[s*.834,-1.28,-.069]);
     b.span(edge,[s*.136,.464,-1.074],[s*1.04,.428,-.702],.026);
     for(let i=0;i<6;i++){
       const t=(i+1)/7;
       b.addOwned(new T.CylinderGeometry(.006,.006,.01,8).rotateX(Math.PI/2),
         edge,[s*(1.27-.086*t)*.974,-.407+.875*t,-.918+.361*t]);
     }
-    // Armrests, sidestick, tiller and rudder pedals.
-    round(b,trim,[s*.993,-.543,-.124],[.23,.3,.737],.026);
-    round(b,fascia,[s*.995,-.405,-.273],[.195,.034,.369],.014);
-    b.addOwned(new T.TorusGeometry(.068,.012,7,22).rotateX(1.08),rubber,[s*.981,-.321,-.366]);
-    b.addOwned(new T.CylinderGeometry(.023,.031,.07,14),edge,[s*.981,-.357,-.366]);
-    for(let k=0;k<5;k++)b.addOwned(new T.CylinderGeometry(.039-k*.004,.039-k*.004,.012,12),
-      k%2 ? trim:rubber,[s*.963,-.39+k*.012,-.152]);
-    b.span(rubber,[s*.963,-.35,-.152],[s*.95,-.213,-.184],.035);
-    round(b,rubber,[s*.948,-.218,-.18],[.059,.059,.067],.019);
-    b.addOwned(new T.SphereGeometry(.012,10,8),"#e33329",[s*.935,-.209,-.149]);
-    for(const k of [-1,1]){
-      const x=s*.523+k*.105;
-      b.span(trim,[x,-1.216,-.731],[x,-1.056,-.625],.043);
-      b.box(edge,[x,-1.046,-.611],.116,.181,.034);
-      for(let j=0;j<6;j++)b.box(rubber,[x,-1.101+j*.022,-.59],.092,.009,.009);
-      round(b,trim,[s*.565+k*.244,-.535,.027],[.067,.095,.389],.027);
-    }
+    for(const k of [-1,1])round(b,trim,[s*.565+k*.244,-.535,.027],[.067,.095,.389],.027);
     round(b,trim,[s*.565,-.799,.079],[.49,.176,.584],.061);
     round(b,"#84909a",[s*.565,-.689,.039],[.462,.098,.499],.047);
     round(b,trim,[s*.565,-.424,.265],[.508,.753,.159],.058);
@@ -87,7 +79,7 @@ export function shell(scene:T.Scene,paint:T.Material){
       }
     }
   }
+  const controls=inceptors(scene,paint,b);
   mesh(scene,b.finish(),paint);
-
-  return cockpitWipers(scene,panes);
+  return {controls,wipers:cockpitWipers(scene,panes)};
 }

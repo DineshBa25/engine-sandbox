@@ -4144,3 +4144,9 @@ Matched Chromium WebGL captures at 900 × 460 with the same view, wheel speed an
 | Engines, 54 kt | 84 | 375,632 | 383,908 |
 
 One main wheel uses 1,710 triangles up close and 716 in the distant range. A nose wheel uses 1,646 and 700 respectively. Both ranges returned zero collapsed triangles in the mesh check. In an isolated render of the parked B3 body truck, adding the tread texture increased draw calls from eight to nine at the same 189,915 triangles. The texture takes 512 KiB as RGBA8 before mipmaps. These results describe geometry and submissions on software WebGL. Physical phone frame times remain unmeasured.
+
+### A380 control check at B3
+
+Chromium with SwiftShader, 900 × 460, same instant 16.7 seconds into the taxi from B3. Controls stayed at 91 submitted draws. Opening the spoiler bays increased submitted triangles from 400,766 to 417,694. The stowed view at 24.4 seconds was unchanged at 89 draws and 391,910 triangles. The captain's left view at full left stick went from 37 draws and 117,888 triangles to 39 and 120,166. Counts include secondary passes. These controlled captures do not measure phone FPS.
+
+A seeded 44.1 kHz stereo Web Audio comparison between 7 and 11 seconds of the recording showed a 3.24 dB rise in the 490–570 Hz band near the right wing during the check. The 18-second render peaked at 0.252 of full scale there and 0.053 at the rear window. These are signal levels in the simulation.

@@ -9,6 +9,7 @@ import {AuxiliaryPower} from "./apu";
 import {CabinAir} from "./cabinAir";
 import {CabinRide} from "./cabinRide";
 import {Actuators} from "./actuators";
+import {ControlCheck} from "./controlCheck";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
@@ -116,6 +117,7 @@ export class Circuit{
   bank=0;
   gear=1;
   readonly controls=new Actuators();
+  readonly check=new ControlCheck();
   readonly wingWake=new WingWake();
   readonly windshield=new Windshield();
   readonly gearState=new Undercarriage();
@@ -173,6 +175,7 @@ export class Circuit{
   }
   takeControls(){
     if(!this.canTakeControls)return;
+    this.check.cancel();
     this.manual=new ManualFlight(this);
     this.change("manual");
   }
@@ -290,10 +293,11 @@ export class Circuit{
       return;
     }
     const knots=this.airspeed*1.94384;
-    if(this.phase==="taxi")this.highLift.select(2,knots);
+    if(this.phase==="idle" || this.phase==="taxi")this.highLift.select(2,knots);
     if((this.phase==="climb" && this.height>255) || this.phase==="exit")this.highLift.select(0,knots);
     if(this.phase==="final")this.highLift.select(4,knots);
     this.highLift.advance(dt,knots,this.height>0,this.pitch-Math.atan2(this.climbRate,this.airspeed));
+    this.check.advance(this,dt);
     const oldYaw=this.yaw,oldHeight=this.height;
     switch(this.phase){
       case "bridges":

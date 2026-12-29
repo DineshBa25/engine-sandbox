@@ -829,3 +829,7 @@ Keep the dry and wet 27R rollouts, manual stop and synchronized upper deck repla
 ### A380 wheel and door inspection
 
 Retain matched Bogie and Nose gear views, a side angle looking through the steering axle and the B3 visitor as visual checks. Compare the exposed feed lines with the rotating rim throughout axle travel and steering. Check the closed door seams and the opening behind each wheel when retracting and extending, including an interrupted cycle on a narrow screen.
+
+### A380 after-start reference
+
+Keep the parked check, a taxi start partway through flap travel and manual takeover at full left as reference runs. Listen for pump load at the nacelles as the two hydraulic systems supply the moving surfaces. Check the flush fit of the wing-root landing and taxi lights in the same lighting as the surrounding panels.

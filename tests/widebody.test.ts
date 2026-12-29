@@ -862,6 +862,44 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   assert.equal(f.controls.flex,0);
 });
 
+test("380 guided control check confirms both banks and both tail axes without steering",()=>{
+  for(const hz of [20,60,120]){
+    const s=new Circuit(),c=s.controls,q=s.check;
+    for(const seconds of [10,81,42]){s.command();s.step(seconds);}
+    if(hz!==60)s.command();
+    const stops=new Set<string>();
+    for(let frame=0;frame<26*hz && !q.done;frame++){
+      s.step(1/hz);
+      if(!q.axis)continue;
+      assert.deepEqual([s.highLift.flap,s.highLift.slat,s.steering],[17,20,0]);
+      if(!q.reached)continue;
+      stops.add(q.axis+q.target);
+      assert.ok(c.pitch===q.pitch && c.yaw===q.yaw && c.middleRoll===q.roll);
+      for(const side of [-1,1]){
+        const up=side*q.roll<0;
+        assert.equal(c.raised(side),up);
+        if(up)assert.ok(c.spoiler(side,8)>.59 && c.aileron(side,0,s.flaps)>.33);
+      }
+    }
+    assert.ok(q.done);
+    assert.deepEqual([...stops],["pitch1","pitch-1","pitch0","roll-1","roll1","roll0","yaw-1","yaw1","yaw0"]);
+    if(hz===60){s.command();s.step(18);assert.ok(q.done);}
+  }
+});
+
+test("380 taking over mid-check cancels the order without snapping a spoiler shut",()=>{
+  const s=new Circuit();
+  for(const t of [10,81,42,16.6]){s.command();s.step(t);}
+  const opening=s.controls.spoiler(-1,8);
+  assert.ok(opening>.5);
+  s.takeControls();
+  assert.equal(s.check.axis,undefined);
+  assert.equal(s.controls.spoiler(-1,8),opening);
+  s.manual!.inputs.roll=-1;
+  s.step(1.7);
+  assert.ok(s.controls.spoiler(1,8)>.59 && !s.controls.raised(-1));
+});
+
 test("380 trim drives the stabilizer without using up elevator travel",()=>{
   const s=new Circuit();
   s.practice();

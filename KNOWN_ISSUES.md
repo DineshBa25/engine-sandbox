@@ -888,3 +888,7 @@ See Airbus on [braking and DECEL](https://safetyfirst.airbus.com/is-it-a-loss-of
 ### A380 wheel references
 
 The wheel installation follows [Airbus airport planning data](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=72). The [nose wheel](https://commons.wikimedia.org/wiki/File:British_Airways_Airbus_A380-841_F-WWSK_PAS_2013_11_Nose_landing_gear.jpg), [body truck](https://commons.wikimedia.org/wiki/File:British_Airways_Airbus_A380-841_F-WWSK_PAS_2013_08_main_landing_gear.jpg) and [hydraulic hardware](https://commons.wikimedia.org/wiki/File:A6-EEV_Main_Gear_Emirates_Airbus_A380-861_@_Berlin_Airshow_ILA_-_24.05.2014_(15826288106).jpg) were visual references. No photographs ship with the model. Paint, hardware dimensions, bolt patterns, hose routing and installed valve positions are approximations. Tires on the aircraft parked at B3 use a lower resolution version of the tread artwork.
+
+### A380 control check
+
+The pilot stroke and hold times, control dimensions and combined F/CTL page are approximations. The check can finish on the first taxi straight if the player requests taxi early. Manual takeover cancels the remaining steps. The simulation does not diagnose hydraulic failures or require a checklist acknowledgement. The first officer's separate stick stays at rest. Mobile checks used browser emulation.

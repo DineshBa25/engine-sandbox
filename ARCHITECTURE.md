@@ -2908,3 +2908,9 @@ The two wheel instance sets share lathed surfaces and vertex colours between the
 The tire shader cancels the hub rotation on the flattened tread and rotates the UVs instead. Both pilots and the parked aircraft at B3 use the same installation angles. For the static aircraft, the stand builder rotates only the rigid vertices and their normals and offsets the tire UVs before combining the 22 wheels in one batch. A single 512 × 256 texture contains both sizes.
 
 The Bogie and Nose gear cameras use the same reversible parameter as the door and leg animation. Both follow the horizontal motion and rise of their own gear toward the doors. The side view lowers below the wing as the main wheels disappear. Orbiting upward progressively removes that downward offset.
+
+### A380 after-start controls
+
+The [Airbus preflight check article](https://safetyfirst.airbus.com/the-importance-of-the-pre-flight-flight-controls-check/) explains the reason for exercising the surfaces. The [A380X after-start guide](https://docs.flybywiresim.com/pilots-corner/a380x/a380x-beginner-guide/04_engine-start-taxi/) informed the order and pedal disconnect. The guided crew selects configuration 2 at idle. Once the flaps and slats reach their stops, `ControlCheck` moves the captain's stick and pedals one axis at a time. It waits for the elevator drives, delayed ailerons, both banks of spoilers or the rudder servo before counting the dwell. Pedal travel during the check leaves steering on the taxi path. Pausing freezes the simulation. Taking over clears the pilot order and preserves actuator position and velocity.
+
+The 3D controls follow the pilot, including toe braking in manual flight. The temporary F/CTL page uses the achieved angles. The existing valve, seat and tail sounds follow physical travel. Only Tour directs the camera. Accelerated playback uses one wing shot to avoid fast cuts.

@@ -122,7 +122,8 @@ export class Actuators{
     const bankRate=(s.bank-oldBank)/dt,pitchRate=(s.pitch-oldPitch)/dt;
     // The guided circuit uses the actual rate of turn entry and recovery.
     // A held bank needs little aileron once established.
-    const roll=f ? f.rollOrder(s):-bankRate*4.8;
+    const check=s.check.axis ? s.check:undefined;
+    const roll=f ? f.rollOrder(s):check?.roll??-bankRate*4.8;
     // Guided trim follows configuration and sustained angle of attack.
     // Leave fast rotation and flare inputs on the four elevators.
     if(!f){
@@ -131,8 +132,8 @@ export class Actuators{
       this.trimTo(Math.round(trim*4)/4,dt);
     }
     // Manual flight has already integrated the stroke alongside pitch.
-    if(!c)this.elevators.advance(pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0),dt);
-    if(!c)this.moveRudder(flying ? .26*roll:-s.steering,dt);
+    if(!c)this.elevators.advance(check?.pitch??(pitchRate*13+s.pitch*1.31-(flying ? this.stabilizer*.022:0)),dt);
+    if(!c)this.moveRudder(check?.yaw??(flying ? .26*roll:-s.steering),dt);
     this.rollCommand(clamp(roll),dt);
     // On release, keep the cascade exposed during fan rundown.
     // A new deployment while cancelling a stow continues from that pose.

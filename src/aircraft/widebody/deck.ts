@@ -29,7 +29,7 @@ export function flightDeck(){
   flood.position.set(0,.295,-.245);
   scene.add(fill,key,flood);
   const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
-  const wipers=shell(scene,paint);
+  const {wipers,controls}=shell(scene,paint);
   const front=panel(scene,paint),centre=pedestal(scene,paint);
   const ray=new T.Raycaster(),mouse=new T.Vector2();
   let view:DeckView="Cockpit",focus:T.Mesh|undefined,pan=0,tilt=0;
@@ -105,6 +105,7 @@ export function flightDeck(){
     flood.intensity=night*.234;
     front.update(s,night);
     centre.update(s,night);
+    controls(s);
     wipers(s.windshield,s.elapsed,night);
     renderer.autoClear=false;
     renderer.clearDepth();

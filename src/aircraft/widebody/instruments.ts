@@ -171,7 +171,43 @@ function engines(c:Pen,s:Circuit){
   }
 }
 
+// Use the existing lower system display for the after-start check.
+// Blue is the requested check, green the achieved surface positions.
+function controlPage(c:Pen,s:Circuit){
+  const a=s.controls,q=s.check;
+  text(c,"F/CTL",144,19,21);
+  path(c,grey,2,9,37,279,37);
+  text(c,q.axis!.toUpperCase()+"   "+q.label.toUpperCase(),144,55,19,q.reached ? green:blue);
+  text(c,"SPLR",144,89,15);
+  text(c,"AIL",144,175,15);
+  text(c,"ELEV",144,253,15);
+  const gauge=(x:number,y:number,angle:number)=>{
+    const h=y-.92*angle;
+    path(c,grey,4,x,y-29,x,y+32);
+    for(const dy of [-29,0,32])path(c,white,2,x-6,y+dy,x+6,y+dy);
+    path(c,green,3,x+9,h-4,x,h,x+9,h+4);
+    text(c,String(Math.round(angle)),x,y+49,16,green);
+  };
+  for(const side of [-1,1]){
+    for(let i=1;i<=8;i++){
+      const x=144-side*(22+i*13),y=96+3*i;
+      fill(c,white,x-5,y,10,2);
+      const h=36*a.spoiler(side,i);
+      if(h>.5)fill(c,green,x-3,y-h,6,h);
+    }
+    for(let i=0;i<3;i++)gauge(144-side*(48+33*i),166,deg*a.aileron(side,i,s.flaps));
+    for(let i=0;i<2;i++)gauge(144-side*(49+44*i),258,a.elevators.drives[i].angle);
+  }
+  path(c,white,2,55,344,55,335,233,335,233,344);
+  path(c,white,2,144,330,144,340);
+  const x=144+89*a.yaw;
+  path(c,green,3,x-6,348,x,338,x+6,348);
+  const angle=Math.round(rudderDegrees(a.yaw));
+  text(c,"RUD   "+Math.abs(angle)+"°"+(angle ? angle>0 ? " R":" L":""),144,366,18,green);
+}
+
 function systems(c:Pen,s:Circuit){
+  if(s.check.axis)return controlPage(c,s);
   const {gear,flap,slat}=readings(s);
   text(c,"WHEEL    /    F CTL",144,21,20);
   const b=s.brakes;
@@ -255,6 +291,7 @@ export function instruments(){
     last=s.elapsed;
     const next=[s.phase,s.u,s.v,s.height,s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.reversers,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
+      s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,
       s.controls.spoilerRevision,s.parkBrake,s.brakes.limited,s.brakes.achieved,s.brakes.target,
       ...s.brakes.pairs.map(p=>Math.round(p.indicated)*100+Math.round(48*p.pressure)),
       s.apu.mode,Math.round(s.apu.n1),...s.n1,

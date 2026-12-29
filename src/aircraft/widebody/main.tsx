@@ -145,7 +145,8 @@ function Flight(){
   const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,windZ:flight?.wind??0};
   const label=captions[s.phase];
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
-  const status=s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
+  const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
+    s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
     view==="Main deck" || upper ? "Tap for aisle or window":
     view==="Panel" ? "Tap a display":view==="Pedestal" ? "Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
