@@ -619,3 +619,5 @@ Flyby now samples all four engines at emission time. Compare the timing of tire 
 The outer wing now turns and contracts with flex, including the fence, ailerons and lamps. Recheck the first fraction of a second of lift dumping against ATA 27 page 44. The first version waited for the last main truck before raising the ailerons.
 
 First contact now drives the partial command and wheel effects. The wet rollout revealed a bright wash on the nose gear doors. Check the beam origin, forward lamps and door clearance against the A380 exterior lighting diagrams.
+
+The forward lights now sit in the fixed leading edges and on the nose gear. Check the turnoff pair from the captain’s seat at E2 during a slow turn. Revisit how the runway reflections and spray look from outside as the nose settles.

@@ -2966,3 +2966,11 @@ In **Final 27R**, choose **Ailerons** and hold right for a moment, then reverse 
 Compare the [previous touchdown](docs/380-touch-before.jpg) with [tire spin-up](docs/380-touch-after.jpg), [spray at wheel level](docs/380-touch-wet.jpg) and the [wet rollout from Chase](docs/380-touch-chase.jpg). In a 100 Hz guided arrival the aft body trucks touched 0.11 s before the wing trucks. Spoilers and all six ailerons now begin partial deployment at that first contact. On an uneven manual landing the first and last main trucks touched 0.24 s apart. The same control order worked in the dry and wet runs.
 
 Listen in stereo [before](docs/380-touch-before.mp3) and [after](docs/380-touch-after.mp3) at the same gain. The first eight seconds are dry. The next eight repeat the pass in rain. Listen for the brief tire chirp and the longer wet hiss. These procedural recordings use the same +10 dB listening gain. The production build and 985 tests passed. In Chromium with sound on, a guided flight returned to B3, shut down and docked both bridges. The night rain check followed landing through reverse thrust and camera switches.
+
+### A380 night operations
+
+The [nose gear before](docs/380-nose-light-before.jpg) shows the landing beam striking its own door. In the [new taxi view](docs/380-nose-light-after.jpg) the light clears the doors. Compare the left seat [before](docs/380-beam-before.jpg) and [after](docs/380-beam-after.jpg). The centreline and surface ahead are visible in the rain. From [directly ahead](docs/380-wing-lamps.jpg) both wing-root clusters are visible. A [low angle](docs/380-nose-lamps.jpg) shows the takeoff row and two angled turnoff lamps on the leg.
+
+The production build and 986 tests passed. A night rain run covered taxi power, advancing the thrust lever, the cockpit and nose views, a roll to 31 kt and retraction from Final 27R. Chromium viewport checks covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Additional daylight checks covered the powered strut at 568 × 320. These checks used browser emulation.
+
+After sharing the pavement projection calculation, the 738 rendered the wet Port Alder runway from Cockpit and Chase with no browser errors.

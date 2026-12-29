@@ -5,6 +5,7 @@ import {mint,shadow,signal,silver,type V} from "../jet/shape";
 import type {Circuit} from "./circuit";
 import {beaconX,length,scanStations,span} from "./dimensions";
 import {inspectionPower} from "./inspection";
+import {forwardLenses,forwardPower,rootLights} from "./forwardLights";
 import {WingBend} from "./wingPlan";
 
 // Airbus AC A380 §2-10-0. Stations are estimates from the three views.
@@ -30,6 +31,7 @@ export function bodySignals(b:Batch){
 }
 
 export function wingSignals(b:Batch,side:number){
+  rootLights(b,side);
   // All three parts share the bending wing box. The strobe faces
   // forward and the coloured position lens wraps around the fence.
   dome(b,[47.035,6.412,side*(tip-.128)],silver,.342,.116,.148);
@@ -68,18 +70,21 @@ export function signalLights(root:T.Group){
   add(3,[length+.06,tailNav[1],0]);
   add(4,[length+.06,tailFlash[1],0]);
   for(const [x,y,z] of beacons)add(5,[x,y+(z ? .152:-.152),z]);
+  forwardLenses(add);
   const geo=new T.BufferGeometry();
   const points=new T.Float32BufferAttribute(positions.flat(),3);
   geo.setAttribute("position",points);
   geo.setAttribute("channel",new T.Float32BufferAttribute(channels,1));
   const pulse=new T.Uniform(new T.Vector4()),lenses=new T.Vector4();
+  const forward=new T.Uniform(new T.Vector4());
   const exposure=new T.Uniform(new T.Vector2());
   const material=new SceneShader({
-    uniforms:{pulse,exposure},
+    uniforms:{pulse,exposure,forward},
     transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`
       attribute float channel;
       uniform vec4 pulse;
+      uniform vec4 forward;
       uniform vec2 exposure;
       varying vec3 tint;
       void main(){
@@ -106,10 +111,20 @@ export function signalLights(root:T.Group){
         }else if(channel<4.5){
           power=pulse.z*2.1*smoothstep(-.13,.36,eye.x);
           size=2.15;
-        }else{
+        }else if(channel<5.5){
           power=pulse.w*1.85;
           tint=vec3(1.,.018,.005);
           size=2.42;
+        }else{
+          bool turn=channel>8.5;
+          float onState=channel<6.5?forward.x:channel<7.5?forward.y:turn?forward.w:forward.z;
+          float incidence=turn ? -.802*eye.x+.597*outward:-eye.x;
+          power=onState*(.21*smoothstep(.28,.92,incidence)+.83*smoothstep(.88,1.,incidence));
+          tint=vec3(1.,.958,.857);
+          size=channel<7.5?.84:.55;
+          // Keep the luminous centre just in front of the bevel at
+          // oblique angles. Preserve normal occlusion by the airframe.
+          view.xyz-=normalize(view.xyz)*.06;
         }
         float px=exposure.x*projectionMatrix[1][1]/max(1.,-view.z);
         gl_PointSize=clamp(size*max(px,10.),6.,70.);
@@ -149,7 +164,7 @@ export function signalLights(root:T.Group){
     }
     exposure.value.set(height,night);
     pulse.value.set(flash.wing,levels.scan,flash.tail,flash.beacon);
-    return {night,...levels,...flash,lenses};
+    return {night,...levels,...flash,lenses,forward:forwardPower(s,forward.value)};
   };
 }
 export type ExteriorLights=ReturnType<ReturnType<typeof signalLights>>;

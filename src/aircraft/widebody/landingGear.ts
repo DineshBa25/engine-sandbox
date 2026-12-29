@@ -1,6 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
-import {axis,finish,place,shadow,silver,steel} from "../jet/shape";
+import {finish,place,shadow,silver,steel} from "../jet/shape";
+import {noseLights} from "./forwardLights";
 import {wheelSet} from "./wheel";
 import {bodyGear,noseGear,trucks} from "./dimensions";
 import type {wheelWells} from "./bays";
@@ -88,16 +89,11 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     for(const y of [.37,.49,.67]){
       oleo.addOwned(new T.CylinderGeometry(.36*r,.36*r,.081,12),shadow,[0,-reach*y,0]);
     }
-    if(nose)oleo.box(steel,[-.084,-reach*.55,0],.132,.121,.53);
+    if(nose)noseLights(oleo,height);
     for(const sign of [-1,1]){
       oleo.span("#996d39",[0,-reach*.12,sign*r*.317],[0,-reach*.71,sign*r*.317],.032);
       oleo.span(shadow,[-.088,-reach*.17,sign*r*.28],[-.088,-reach*.77,sign*r*.28],.024);
       oleo.span(shadow,[-.088,-reach*.77,sign*r*.28],[0,-reach*.95,sign*r*.297],.024);
-      if(nose){
-        const lamp:[number,number,number]=[-.247,-reach*.55,sign*.184];
-        oleo.addOwned(axis([[.135,.068],[.07,.104],[0,.104],[0,.088],[.026,.081]],16),steel,lamp);
-        oleo.addOwned(axis([[.011,.09],[-.006,.06],[-.01,0]],16),"#fff5d4",lamp);
-      }
     }
     const damper=shock(oleo,r,reach);
     const leg=finish(pivot,damper.geometry,metal,"Oleo, torque links and drag brace");

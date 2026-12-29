@@ -6,6 +6,7 @@ import {Circuit} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState,signalLights} from "../src/aircraft/widebody/signals";
+import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
 import {gustLoads} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow} from "../src/aircraft/widebody/engineSound";
@@ -118,6 +119,30 @@ test("380 inspection switch is independent of automatic fin lighting and gear po
   assert.deepEqual(inspectionPower(s,0),{scan:1,logo:0});
   s.practice();
   assert.deepEqual(inspectionPower(s,0),{scan:0,logo:0});
+});
+
+test("380 wing lights stay fixed as the five nose lamps switch off at gear unlock",()=>{
+  const s=new Circuit();
+  const lamps=()=>forwardPower(s).toArray();
+  assert.deepEqual(lamps(),[0,0,0,0]);
+  s.practice();
+  assert.deepEqual(lamps(),[0,1,0,1]);
+  s.manual!.throttle=1;
+  assert.deepEqual(lamps(),[1,1,1,1]);
+  s.height=20;s.climbRate=5;
+  s.gearState.advance(s,.02,0,80,5);
+  assert.deepEqual(lamps(),[1,1,1,0]);
+  s.gear=.99;
+  assert.deepEqual(lamps(),[1,0,0,0]);
+  s.practice(true);
+  assert.deepEqual(lamps(),[1,0,0,0]);
+  const count=[0,0,0,0];
+  forwardLenses((group,[x,y,z])=>{
+    count[group-6]++;
+    if(group<8)assert.ok(Math.abs(z)>3.8 && Math.abs(z)<4.95 && y>4 && x>21);
+    else assert.ok(x<noseGear && y<2.2 && Math.abs(z)<.4);
+  });
+  assert.deepEqual(count,[4,2,3,2]);
 });
 
 test("380 fans clear the barrel, merge highlights per engine and recover blade position on pause",()=>{

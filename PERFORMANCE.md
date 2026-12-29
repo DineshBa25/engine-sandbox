@@ -3775,3 +3775,9 @@ The parked B3 aircraft and bridges from the same rear quarter used ten draws and
 Matched 139 kt Chromium Flyby frames at 900 × 460 in daylight went from 95 draws and 337,062 triangles to 96 and 337,162. In night rain at 568 × 320 the count went from 97 draws and 375,724 triangles to 98 and 375,848. The 128 × 128 mist map and 208 slots cover both effects. An inactive batch submits no draw. At 60 Hz the median process CPU time for 46,200 guided steps was 102 ms before and 112 ms after across eleven Node trials. That includes the wheel sound history. It excludes rendering.
 
 In two 8 s stereo renders at 44.1 kHz the dry Flyby reached 0.190 peak and the wet Flyby 0.210. Relative to the previous recordings, average spectral power in the dry spin-up band (890–1,550 Hz, 2.98–3.45 s) rose 1.7 dB. The wet hiss band (2–5 kHz, 5.6–7.6 s) rose 2.8 dB. Both comparisons use the same noise seed and Hann window. These are changes to the mix, not calibrated aircraft sound levels.
+
+### A380 forward lights
+
+Matched 900 × 460 night rain captures in Chromium retained 77 draws from Nose gear at rest and 87 from Front. The landing fixtures, taxi lamps and larger nose cluster added 2,104 submitted triangles in both views. The pavement shader shares its coordinates and wet response with the 738. The scene still uses one spotlight for forward spill.
+
+On the original nose door, 58.8% of a 33 × 32 pixel patch beginning at (434, 88) exceeded 250 in 8-bit grayscale. The new image measured 0% there. In the paired cockpit images, median grayscale in a 96 × 34 patch of runway beginning at (404, 198) rose from 8 to 78. These are screenshot measurements from software rendering. They do not measure real illuminance.

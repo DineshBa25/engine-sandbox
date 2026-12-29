@@ -20,6 +20,7 @@ import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
 import {signalLights} from "./signals";
 import {tireShadows} from "./contact";
+import {runwayBeams} from "./forwardLights";
 import {tireMist} from "./tireMist";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {Circuit} from "./circuit";
@@ -108,10 +109,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   aircraft.add(jet.root);
   jet.root.position.x=-pivot;
   const signals=signalLights(jet.root);
-  const landing=new T.SpotLight(0xfff3df,0,157,.47,.64,1.58);
-  landing.position.set(7-pivot,2.4,0);
-  landing.target.position.set(-31-pivot,0,0);
-  aircraft.add(landing,landing.target);
+  const beams=runwayBeams(light.front,aircraft,jet.root);
   const apron=new T.SpotLight(0xffdba0,0,108,1.04,.76,1.68);
   const [mast,stand]=bayPoint(b3.u-29,318);
   apron.position.set(mast,17.4,stand);
@@ -353,13 +351,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const lamps=signals(s,paused || s.manual?.failed ? 0:dt,canvas.height,night);
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     jet.lamps?.update(camera,lamps,!person && view==="Gear bay");
-    // Use taxi power off the runway. Switch off at the turn onto B3
-    // to avoid dazzling the stand crew and washing out the gallery.
-    const taxi=s.phase==="taxi" || s.phase==="exit" || s.phase==="inbound" ||
-      (s.manual && s.height===0 && s.speed<13 && s.manual.throttle<.5);
-    const dark=s.parkBrake || s.tow!==1 || !enginesOn || s.phase==="parking" ||
-      s.phase==="hold" || s.phase==="clearRunway";
-    landing.intensity=dark ? 0:light.lamps.value*s.gear*(taxi ? 2450:8500);
+    beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;
     const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));
     rain(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter);

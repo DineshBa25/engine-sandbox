@@ -654,3 +654,7 @@ Wing rise still comes from a damped load model. Section rotation and shortening 
 ### A380 landing cues
 
 The partial command fractions and surface rates are estimates. Tire puffs represent a pair of wheels on one axle and wet spray represents a whole truck. Density and spread are visual approximations. The simulation has no measured water depth, crosswind transport of mist or engine ingestion. The nose and mains are separate sound sources, with the four main trucks mixed at a common station.
+
+### A380 forward lighting
+
+The automatic schedule approximates crew selection for the circuit. It does not model independent switch positions, lamp warm-up or failures. Lamp placement, beam widths and output are estimates. The two landing reflectors at each root share one projected beam, as do the three takeoff reflectors on the nose gear. The detailed footprints and wet reflections apply to registered airfield surfaces. Other scenery receives only the weaker forward spill.
