@@ -44,7 +44,9 @@ const views={
   Bridges:[-10,22,40,-22,5,9,34],
   Engines:[-32,5,-26,-8,3.5,-17,39],
   Intake:[-22.55,3.61,-16.52,-12.58,2.66,-14.8,39],
-  Reverse:[-7.28,3.56,-21.02,-10.05,3.08,-14.8,42],
+  // The plug ends 4 m aft of the aim point. A 6.81 m orbit needs a
+  // horizontal half angle above 36 degrees even on a portrait phone.
+  Reverse:[-7.28,3.56,-21.02,-10.05,3.08,-14.8,50],
   Gear:[12,-8,-14,1.5,1.84,-1,40],
   "Gear bay":[6.26,-1.38,-3.09,3.7,.53,-2.63,52],
   Bogie:[4.72,1.37,-10.2,1.87,.57,-2.63,36],
@@ -145,7 +147,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const pass=new Flyby(),velocity=new T.Vector3();
   let gain=1;
   let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
-  let wingLookDown=0,shortIntake=0;
+  let wingLookDown=0,shortEngine=0;
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
   let section:ReturnType<typeof cabin>|undefined;
@@ -187,13 +189,14 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     // tip in the extra vertical field. Portrait already has ample room.
     const wide=view==="Wing" ? T.MathUtils.smoothstep(camera.aspect,.95,1.73):0;
     wingLookDown=.134*wide;
-    shortIntake=view==="Intake" ? (1-T.MathUtils.smoothstep(h,320,460))*T.MathUtils.smoothstep(camera.aspect,1,1.7):0;
+    shortEngine=(1-T.MathUtils.smoothstep(h,320,460))*T.MathUtils.smoothstep(camera.aspect,1,1.7);
     if(interior(view))(section??deck)!.resize(camera.aspect,h);
     else if(view!=="Flyby"){
       // Include the trailing edge at full stick even above the short
       // landscape thrust and gear controls.
       const extra=view==="Elevators" ? (h<400 ? 15:4)*T.MathUtils.smoothstep(camera.aspect,1,1.7):
-        view==="Intake" ? 12*shortIntake:
+        view==="Intake" ? 12*shortEngine:
+        view==="Reverse" ? 4*shortEngine:
         view==="Flap drive" && h<400 ? 11*T.MathUtils.smoothstep(camera.aspect,1,1.7):
         view==="Ailerons" && h<400 ? 6*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
       camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,1.76/camera.aspect)));
@@ -308,7 +311,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // The gate prompt sits above the parked inlet. The park brake
       // and rotation cues sit below it on a short screen. Follow the
       // bridges through the transition so the camera never snaps.
-      if(view==="Intake")focus.y+=T.MathUtils.lerp(-.23-.32*shortIntake,.64+.16*shortIntake,s.bridge);
+      if(view==="Intake")focus.y+=T.MathUtils.lerp(-.23-.32*shortEngine,.64+.16*shortEngine,s.bridge);
       if(view==="Ailerons")focus.y+=.52*s.controls.tip(-1);
       if(wing){
         focus.y+=.33*s.controls.tip(-1);

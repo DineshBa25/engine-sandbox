@@ -2812,3 +2812,5 @@ The seat uses the same wheel impulses along with pitch acceleration, lateral for
 The acoustic origin follows the primary nozzle on each moving pylon. The blade count and N1 drive a periodic wave and a band of filtered noise. The sound uses the nozzle's emission time, including the delayed N3 on a pass. The hot flow responds to the difference in core and fan load. The two inboard reversers divert bypass air independently of this sound.
 
 For low Reverse orbits, `exteriorEye` keeps the camera below the flexible wing panels before tracing out of the engine volumes. The gear camera passes underneath both wings and engines. The other exterior views retain their free orbit.
+
+The Reverse orbit uses a 50° vertical field at the reference aspect. The field widens by up to 4° on short landscape screens. Intake and Reverse use the same smooth height and aspect weighting, leaving the flight controls and close inspection zoom intact.
