@@ -2,6 +2,7 @@ import {droop} from "./highLift";
 import {gustLoads,reliefTarget} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
+import {outboardSpoilerLimit} from "./wingPlan";
 import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
@@ -58,7 +59,7 @@ export class Actuators{
     // more of a strong demand. The breakpoint and distribution are
     // estimates, while speed brake commands still reach all panels.
     const demand=clamp((-Math.sign(z)*this.roll-.085)/.915,0,1);
-    const gentle=(3*Math.PI/180)/.91,limit=.595-.039*(8-index);
+    const gentle=(3*Math.PI/180)/outboardSpoilerLimit,limit=.595-.039*(8-index);
     const deploy=demand<.42 ? gentle*demand/.42:gentle+(limit-gentle)*(demand-.42)/.58;
     return Math.max(this.commonSpoiler(index),deploy);
   }

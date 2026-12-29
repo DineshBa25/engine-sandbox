@@ -11,6 +11,7 @@ import {fullFlap,fullSlat} from "./highLift";
 import {Actuators} from "./actuators";
 import {wingSignals} from "./signals";
 import {empennage} from "./tailplane";
+import {wingFinish,WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
 const stations=[0,.002,.006,.017,.034,.065,.096,.122,.14,.31,.54,.68,.72,.8,.91,.997,1];
@@ -181,8 +182,8 @@ function upperSkin(b:Batch,side:number){
 }
 
 function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:string,
-  surface:"plain"|"walkway"|"recess"|"slat"="plain"){
-  const recess=surface==="recess";
+  surface:"plain"|"walkway"|"slat"|WingUV="plain"){
+  const recess=surface instanceof WingUV;
   const chord=surface==="walkway" ? walkway:[from,...stations.filter(u=>u>from && u<to),to];
   const point=(s:Section,u:number,face:number)=>{
     const p=skin(s,u,side,face);
@@ -196,8 +197,15 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
       upperSkin(b,side);
       continue;
     }
-    b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),
-      recess && face===1 ? "#687d8d":color,[0,0,0]);
+    if(recess && face===1){
+      for(const {a,b:end} of spoilerPanels){
+        const tray=rows(a-.03,end+.03);
+        surface.mark(b.vertices,"pocket",tray,chord);
+        b.addOwned(loft(tray.map(s=>chord.map(u=>point(s,u,1))),undefined,side>0),"#9eacb5",[0,0,0]);
+      }
+      continue;
+    }
+    b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),color,[0,0,0]);
   }
   for(const s of [span[0],span[span.length-1]]){
     if(!s[0])continue;
@@ -225,15 +233,18 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
   }
 }
 
-function spoiler(b:Batch,span:Section[],side:number){
+function spoiler(b:Batch,span:Section[],side:number,uv:WingUV){
   const point=(s:Section,u:number,h:number):V=>{
     const p=skin(s,u,side);
     p[1]+=h;
     return p;
   };
   const chord=[.542,.68,.714];
-  for(const h of [0,-.064])b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,h))),undefined,(h===0)===(side>0)),
-    h===0 ? "#a4b5c2":"#8193a1",[0,0,0]);
+  for(const h of [0,-.064]){
+    uv.mark(b.vertices,h ? "lower":"upper",span,chord);
+    b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,h))),undefined,(h===0)===(side>0)),
+      h===0 ? "#a4b5c2":"#a5b6c3",[0,0,0]);
+  }
   const end=(s:Section,u:number)=>[point(s,u,0),point(s,u,-.064)];
   for(const s of [span[0],span[span.length-1]])b.addOwned(loft(chord.map(u=>end(s,u))),steel,[0,0,0]);
   for(const u of [.542,.714])b.addOwned(loft(span.map(s=>end(s,u))),steel,[0,0,0]);
@@ -246,7 +257,47 @@ function spoilerHinge(station:number):V{
   const [x,y,z]=skin(section(station),.542,1);
   return [x+.08,y-.032,z];
 }
-function spoilerDrive(b:Batch,parts:Motion[],a:number,endZ:number,side:number,angle:Pose){
+// The paired lines follow the actual chord of the pocket floor. Fit
+// the motor/pump and electrical feed only to the two EBHAs on each wing
+// (ATSB AO-2010-089). The packaging and dimensions are estimates.
+function hydraulics(b:Batch,station:number,side:number,backup:boolean){
+  const floor=(dz:number,u:number,height:number):V=>{
+    const s=section(station+dz);
+    const start=u<.68 ? .541:.68,end=u<.68 ? .68:.72;
+    const [x,y,z]=skin(s,start,side),[a,h]=skin(s,end,side);
+    const t=(u-start)/(end-start);
+    return [x+(a-x)*t,y+(h-y)*t-pocketDepth(s)+height,z];
+  };
+  for(const dz of [-.154,.154]){
+    const pipe=(u:number)=>floor(dz,u,.051);
+    b.span(dz<0 ? "#b79259":silver,pipe(.559),pipe(.68),.031);
+    b.span(steel,pipe(.68),pipe(.697),.036);
+    b.box(shadow,pipe(.559),.096,.116,.091);
+    b.box(steel,pipe(.697),.109,.13,.086);
+    for(const u of [.587,.655]){
+      b.box("#687889",floor(dz,u,.029),.042,.071,.104);
+      b.box(silver,floor(dz,u,.067),.039,.026,.072);
+    }
+    b.span(steel,pipe(.559),floor(0,.556,.064),.039);
+  }
+  b.box("#697d90",floor(0,.556,.052),.137,.106,.234);
+  if(!backup)return;
+  const base=floor(.407,.602,.119);
+  const pitch=Math.atan2(floor(.407,.68,0)[1]-base[1]+.119,floor(.407,.68,0)[0]-base[0]);
+  const casing=(color:string,profile:[number,number][])=>{
+    b.addOwned(axis(profile,10).rotateZ(pitch),color,base);
+  };
+  casing(steel,[[-.226,0],[-.218,.073],[-.172,.088],[-.157,.088]]);
+  casing("#567c87",[[-.157,.082],[.126,.082]]);
+  casing(silver,[[.126,.093],[.147,.093],[.149,.071],[.204,.071],[.216,0]]);
+  for(const u of [.591,.612])b.box(shadow,floor(.407,u,.032),.059,.082,.208);
+  b.box(steel,floor(.407,.635,.082),.213,.179,.189);
+  b.box(silver,floor(.407,.635,.174),.189,.025,.154);
+  b.span("#b79259",floor(.407,.635,.11),floor(.154,.645,.054),.042);
+  b.span(shadow,floor(.407,.584,.127),floor(.498,.571,.052),.036);
+  b.span(shadow,floor(.498,.571,.052),floor(.498,.543,.047),.035);
+}
+function spoilerDrive(b:Batch,parts:Motion[],a:number,endZ:number,side:number,angle:Pose,backup:boolean){
   const station=(a+endZ)/2,s=section(station);
   const [x,y,z]=skin(s,.542,side),depth=pocketDepth(s);
   const center:V=[x+.106,y-depth+.089,z];
@@ -261,24 +312,24 @@ function spoilerDrive(b:Batch,parts:Motion[],a:number,endZ:number,side:number,an
   // Aft spar lugs, hinge pins and the two pressure lines. Tie these to
   // the flexing wing box, independently of the spoiler deflection.
   for(const h of hinges){
-    const [u,v,w]=spoilerHinge(h[0]),d=pocketDepth(h);
-    b.box(steel,[u,v-d*.5,w*side],.083,d,.09);
+    const w=h[0],d=pocketDepth(h);
     const pin=(dz:number):V=>{
       const [i,j,k]=spoilerHinge(w+dz);
       return [i,j,k*side];
     };
-    b.span(silver,pin(-.125),pin(.125),.034);
+    // Keep the thin end concentric with the swept hinge. A straight
+    // upright would break through the forward skin as it rotates.
+    b.addOwned(loft([-.043,.043].map(dz=>{
+      const [x,y,z]=pin(dz);
+      return [[x-.036,y-d,z],[x-.009,y-.007,z],[x+.009,y-.007,z],
+        [x+.06,y-d,z],[x-.036,y-d,z]];
+    })),steel,[0,0,0]);
+    b.span(silver,pin(-.125),pin(.125),.024);
   }
-  for(const sign of [-1,1]){
-    b.box(steel,[center[0],center[1]-.046,z+sign*.071],.15,.191,.035);
-    const line=(u:number)=>{
-      const p=skin(s,u,side);p[1]-=depth-.031;p[2]+=sign*.145;return p;
-    };
-    b.span("#c29d59",line(.552),line(.68),.033);
-    b.span(steel,line(.68),line(.704),.043);
-  }
+  hydraulics(b,station,side,backup);
+  for(const sign of [-1,1])
+    b.box(steel,[center[0],center[1]-.025,z+sign*.078],.134,.166,.03);
   b.span(silver,[center[0],center[1],z-.105],[center[0],center[1],z+.105],.065);
-  b.box(shadow,[x+.198,y-depth+.045,z],.111,.108,.371);
   parts.push({start:mount,end:b.vertices,axis:()=>center,angle:()=>0});
   const blade=b.vertices;
   for(const h of hinges){
@@ -298,9 +349,10 @@ function spoilerDrive(b:Batch,parts:Motion[],a:number,endZ:number,side:number,an
   parts.push({start:blade,end:b.vertices,angle,axis:spoilerHinge});
   const start=b.vertices,neck=closed-.107;
   const shell=(color:string,profile:[number,number][])=>b.addOwned(axis(profile,10),color,center);
-  shell(steel,[[-.045,0],[-.027,.047],[.045,.055],[.065,.055]]);
-  shell("#be8b41",[[.065,.049],[neck-.034,.049]]);
-  shell(shadow,[[neck-.034,.056],[neck,.056],[neck,.026]]);
+  shell(steel,[[-.045,0],[-.027,.047],[.045,.055],[.063,.062],[.078,.062]]);
+  shell("#c18b41",[[.078,.053],[neck-.065,.053]]);
+  shell(silver,[[neck-.065,.063],[neck-.031,.063],[neck-.027,.051]]);
+  shell(shadow,[[neck-.027,.051],[neck,.048],[neck,.026]]);
   const rod=b.vertices;
   shell("#e2ebef",[[neck-.016,.026],[closed-.039,.026]]);
   shell(steel,[[closed-.04,.033],[closed-.024,.047],[closed+.022,.047],[closed+.04,0]]);
@@ -361,6 +413,7 @@ function slatTracks(b:Batch,a:number,end:number,side:number){
 
 export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeometry)=>T.BufferGeometry,parked=false){
   const fixed=model(),moving=model(),parts:Motion[]=[];
+  const wingMetal=wingFinish(metal),frameUV=new WingUV(),panelUV=new WingUV();
   const drives:(()=>void)[]=[],tracks:(()=>void)[]=[];
   for(const side of [-1,1]){
     const joint=(start:number,hinge:number,angle:Pose,slide?:Motion["slide"],face=0)=>{
@@ -370,8 +423,8 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
     panel(fixed,wingStations,side,.14,.54,wing,"walkway");
     // Recess only the strip below the eight spoiler blades.
     panel(fixed,rows(2.3,5.86),side,.541,.72,wing);
-    panel(fixed,rows(5.87,31.96),side,.541,.72,wing,"recess");
-    panel(fixed,rows(31.97,lastRib),side,.541,.72,wing);
+    panel(fixed,rows(5.87,31.97),side,.541,.72,wing,frameUV);
+    panel(fixed,rows(31.98,lastRib),side,.541,.72,wing);
     // Two hinged inboard noses and six translating slats. The fixed
     // islands leave room for the two pylons on each leading edge.
     for(const [a,b] of [[2.3,4.95],[14.23,15.41],[25.12,26.27],[38.83,lastRib]])
@@ -388,7 +441,7 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
         parts.push({start,end:moving.vertices,leading:true,angle:l=>l*slatAngle,axis:slatPivot});
       }
     }
-    for(const {a,b,index,limit} of spoilerPanels){
+    for(const {a,b,index,limit,backup} of spoilerPanels){
       // Two ribs in each spoiler pocket. Follow the section breaks to
       // stay between the recessed wing skin and the stowed blade.
       for(const t of [.19,.81]){
@@ -400,13 +453,13 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
         fixed.span(steel,rib(.68),rib(.707),.071);
       }
       const start=moving.vertices;
-      spoiler(moving,rows(a,b),side);
+      spoiler(moving,rows(a,b),side,panelUV);
       const angle:Pose=(_,s)=>limit*s.spoiler(side,index);
       parts.push({start,end:moving.vertices,angle,axis:spoilerHinge});
-      if(!parked)drives.push(()=>spoilerDrive(moving,parts,a,b,side,angle));
+      if(!parked)drives.push(()=>spoilerDrive(moving,parts,a,b,side,angle,backup));
     }
     for(const [a,b] of [[2.3,5.81],[38.83,lastRib]])panel(fixed,rows(a,b),side,.722,1,silver);
-    flapSocket(fixed,side);
+    flapSocket(fixed,side,frameUV);
     for(const [a,b] of flapSpans){
       const start=moving.vertices;
       flapLeaf(moving,a,b,side);
@@ -440,8 +493,8 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   for(const fit of tracks)fit();
   const extended=limit();
   for(const fit of drives)fit();
-  const flex=wingBox(root,metal,cut(fixed.finish()));
-  const animate=drive(root,metal,moving.finish(),parts,clean,extended);
+  const flex=wingBox(root,wingMetal,cut(frameUV.apply(fixed.finish())));
+  const animate=drive(root,wingMetal,panelUV.apply(moving.finish()),parts,clean,extended);
   const neutral=new Actuators();
   animate(0,neutral,0);
   return (f:number,s=neutral,slats=f)=>{flex(s);animate(f,s,slats);tail(s);};

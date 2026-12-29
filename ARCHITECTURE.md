@@ -2632,3 +2632,7 @@ A short filtered tire strike and two damped strut modes play at each leg, with d
 ### A380 fan discharge
 
 Each bypass outlet has its own band of rotor wake and guide vane noise. The center follows 2.2 times the fan blade passage frequency from the delayed nozzle sample. Level grows with squared fan speed and projects aft. The inboard channels attenuate with actual reverser opening as the forward cascade sound builds. [NASA’s fan prediction overview](https://ntrs.nasa.gov/citations/20120012957) distinguishes inlet and discharge sources. [The QF-1B measurements](https://ntrs.nasa.gov/citations/19770026169) inform the estimated broadband peak.
+
+### A380 spoiler pockets
+
+The wing material uses one 768 × 768 atlas for two faces of each spoiler, the floor under it and the access panels over the flap drives. The loft assigns the coordinates before well cutting and wing flex. The far stand preserves those coordinates when it combines the parked aircraft. Hinge feet taper along the swept pin axis. The indicated travel used here is 35° on the inner pair and 50° on the other six. The exposed drive includes a backup pump on numbers 5 and 6, per [ATSB AO-2010-089, appendix B](https://www.atsb.gov.au/sites/default/files/media/4173625/ao-2010-089_final.pdf#page=243) and SAE AIR4253B table 22B.

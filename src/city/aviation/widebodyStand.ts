@@ -6,6 +6,7 @@ import {alloy,finish,paint,place,shadow,silver,steel,teal,tire} from "../../airc
 import {galleries} from "../../aircraft/widebody/galleries";
 import {b3,mainDoor,upperDoor,parkingNose} from "../../aircraft/widebody/dimensions";
 import {widebody} from "../../aircraft/widebody/airframe";
+import {wingMaterialName} from "../../aircraft/widebody/wingFinish";
 
 const glazing="#558294",stripe="#f7be49";
 // Two independent rotundas. Local x runs towards the runway, local z
@@ -63,8 +64,8 @@ export function widebodyStand(parent:T.Group,visitor:boolean){
   }};
 }
 
-// Keep the parked cowls' UVs and inlet coordinates separate from the
-// rotor shader and plain metal. Only the full, stationary fans are visible.
+// The wing atlas and nacelle markings have different UVs and materials.
+// Keep both separate from the rotor shader and plain metal.
 function visitorPlane(root:T.Group){
   const craft=widebody(true);
   craft.root.updateMatrixWorld(true);
@@ -73,7 +74,8 @@ function visitorPlane(root:T.Group){
     if(!(node instanceof T.Mesh) || !node.material.vertexColors)return;
     const g=node.geometry;
     const name=g.hasAttribute("cowlStation") ? "Parked nacelles":
-      g.hasAttribute("fanBlade") ? "Parked fans":"Parked 380";
+      g.hasAttribute("fanBlade") ? "Parked fans":
+      node.material.name===wingMaterialName ? "Parked wings":"Parked 380";
     let batch=batches.get(name);
     if(!batch)batches.set(name,batch={pieces:[],frozen:[]});
     if(node instanceof T.InstancedMesh){

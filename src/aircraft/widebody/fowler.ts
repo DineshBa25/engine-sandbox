@@ -4,6 +4,7 @@ import {loft} from "../geometry";
 import {axis,shadow,silver,steel,wing,type V} from "../jet/shape";
 import {flapHinge,flapTracks,fowler,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
 import {fullFlap} from "./highLift";
+import type {WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
 const origin:V=[0,0,0];
@@ -25,7 +26,7 @@ function arc(s:Section,side:number,leaf:boolean){
   ]);
 }
 
-export function flapSocket(b:Batch,side:number){
+export function flapSocket(b:Batch,side:number,uv:WingUV){
   const openings=flapTracks.map(([z])=>{
     const half=.239*section(z)[4];
     return [z-half,z+half];
@@ -34,7 +35,16 @@ export function flapSocket(b:Batch,side:number){
   const stations=[5.86,...breaks.filter(z=>z>5.86 && z<26).sort((a,b)=>a-b),26].map(z=>section(z));
   const chord=[.721,.8,.831];
   const face=(s:Section,f:number)=>chord.map(u=>skin(s,u,side,f));
-  b.addOwned(loft(stations.map(s=>face(s,1)),undefined,side>0),wing,origin);
+  // A shroud over each track. Both neighbours use the exact same
+  // section at a service joint, including when the tip is loaded.
+  const joints=flapTracks.map(([z],i)=>i ? (flapTracks[i-1][0]+z)/2:5.86);
+  joints.push(26);
+  for(let i=1;i<joints.length;i++){
+    const a=joints[i-1],end=joints[i];
+    const rows=[section(a),...stations.filter(s=>s[0]>a && s[0]<end),section(end)];
+    uv.mark(b.vertices,"cove",rows,chord);
+    b.addOwned(loft(rows.map(s=>face(s,1)),undefined,side>0),wing,origin);
+  }
   // Line the drive openings instead of running the linkage through a
   // solid rear spar. The lower edge opens into the fairing underneath.
   let start=stations[0][0];

@@ -649,3 +649,7 @@ Checked separate body, wing and nose strikes and the transition to wet rolling n
 ### A380 engine and landing review
 
 Compared full-power output at the intake, wing and nozzle. Rechecked wet manual rollout and an accelerated gate circuit. Continue the airframe review with the exposed flap drive and adjacent belly panels visible in the low Gear camera while the trucks settle.
+
+### A380 flap tracks and spoilers
+
+The moving wing now exposes individual fasteners, service covers, valves and hydraulic runs. Match each cylinder to the published stroke and rates, then drive the valve noise with the measured movement through roll, touchdown and stow.

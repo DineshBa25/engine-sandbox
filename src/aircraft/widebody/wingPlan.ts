@@ -114,9 +114,11 @@ export class WingBend{
 
 // The model and the aeroacoustic sources use the same panel areas,
 // positions and deflection limits. Stations run from the root outwards.
+export const outboardSpoilerLimit=50*Math.PI/180;
 export const spoilerPanels=[[5.9,9.52],[9.58,13.38],[13.44,17.11],[17.17,20.56],
   [20.62,23.92],[23.98,26.96],[27.02,29.54],[29.60,31.94]].map(([a,b],i)=>{
     const [z,lead,end,y,t]=section((a+b)/2);
     const chord=(end-lead)*(.714-.542);
-    return {a,b,index:i+1,limit:i<2 ? .76:.91,x:lead+.628*(end-lead),y:y+.69*t,z,chord,area:chord*(b-a)};
+    return {a,b,index:i+1,limit:i<2 ? 35*Math.PI/180:outboardSpoilerLimit,
+      backup:i===4 || i===5,x:lead+.628*(end-lead),y:y+.69*t,z,chord,area:chord*(b-a)};
   });

@@ -3036,3 +3036,9 @@ The production build and 993 tests passed. A guided night and rain run at 10× l
 [Outlet before](docs/380-outlet-before.mp3) · [Outlet after](docs/380-outlet-after.mp3) · [Main deck before](docs/380-landing-before.mp3) · [Main deck after](docs/380-landing-after.mp3) · [Gear at touchdown](docs/380-wet-gear.jpg) · [Parked](docs/380-wet-stop.jpg)
 
 The build and 993 tests passed. The first manual script requested reverse with one foot remaining and the control stayed unavailable. A fresh 1024 × 600 Chromium desktop run took thrust to idle, flared, touched down at 413 ft/min and selected reverse on the runway. Brake pressure and reverse brought the aircraft to 0 kt. The pilot stowed reverse and set the parking brake. The touch run checked the engine close-ups, full power, pause, resume, 568 × 320 wing, 320 × 480 engine and deck, and 1280 × 720 wing views. No physical device was used.
+
+### A380 spoiler and flap access detail
+
+[Previous landing](docs/380-spoilers-before.jpg) · [Fitted drives](docs/380-spoilers-fitted.jpg) · [Flap tracks on a phone](docs/380-track-access.jpg)
+
+Replayed manual flap retraction, extension, roll reversals and runway lift dump. A triangle sweep caught straight hinge supports crossing the raised blades. After tapering the supports it found zero crossings in 2,016 spoiler hardware and 1,452 flap linkage comparisons across two bend loads. The build and 61 widebody tests passed. Chromium emulation checked the two detail views and button centres at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768.

@@ -29,7 +29,7 @@ import {HighLift,droop} from "../src/aircraft/widebody/highLift";
 import {flightSurfaces} from "../src/aircraft/widebody/surfaces";
 import {driveGeometry} from "../src/aircraft/widebody/fowler";
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
-import {flapSpans,flapTracks,lastRib,section,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
+import {flapSpans,flapTracks,lastRib,outboardSpoilerLimit,section,skin as wingSkin,spoilerPanels,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
 
 import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
@@ -845,7 +845,7 @@ test("380 centre ailerons follow roll by 350 ms while common droop and lift dump
 test("380 roll spoilers limit gentle corrections, favour the tip and still follow the air brake",()=>{
   const s=new Circuit().controls;
   s.roll=.45;
-  for(let i=3;i<=8;i++)assert.ok(s.spoiler(-1,i)*.91<=3*Math.PI/180);
+  for(let i=3;i<=8;i++)assert.ok(s.spoiler(-1,i)*outboardSpoilerLimit<=3*Math.PI/180);
   s.roll=1;
   for(let i=4;i<=8;i++)assert.ok(s.spoiler(-1,i)>s.spoiler(-1,i-1));
   s.spoilers=.7;
@@ -1011,6 +1011,16 @@ test("380 spoiler linkages follow six roll panels or all sixteen brakes and disa
   }
   s.roll=0;s.spoilers=1;move(0,s);
   assert.deepEqual([raised(-1),raised(1)],[8,8]);
+  assert.deepEqual(spoilerPanels.filter(p=>p.backup).map(p=>p.index),[5,6]);
+  // Measure the actual angle between stowed and deployed skin chords.
+  for(const sign of [-1,1])for(const {a,index} of spoilerPanels){
+    const [x,y,z]=wingSkin(section(a),.542,sign);
+    const i=rest.array.findIndex((v,i)=>i%3===0 && Math.abs(v-x)<.00001 &&
+      Math.abs(rest.array[i+1]-y)<.00001 && Math.abs(rest.array[i+2]-z)<.00001)/3;
+    assert.ok(i>=0);
+    const angle=(attr:typeof p)=>Math.atan2(attr.getY(i+2)-attr.getY(i),attr.getX(i+2)-attr.getX(i));
+    assert.ok(Math.abs((angle(p)-angle(rest))*180/Math.PI-(index<=2 ? 35:50))<.001);
+  }
   s.spoilers=0;move(0,s);
   assert.equal(drawRange.count,closed);
   assert.deepEqual(p.array,rest.array);

@@ -698,3 +698,7 @@ The strut resonances, airframe transmission and contact gain are estimates. Cont
 ### Bypass outlet sound
 
 The fan spectrum uses a research fan as a starting point. Exact Trent 900 spectra, levels, liner attenuation and directivity remain uncalibrated. In-browser measurements do not predict a physical phone’s speaker or audio-thread limits. Delivery through the production host requires a separate public bundle check after the Git push.
+
+### A380 wing hardware
+
+The rib, access cover and motor package dimensions are estimates. The backup pumps are visual details. The collision sweep checks the spoiler upper skin and flap panels at sampled loads and angles, excludes intentional flap lug and carriage yoke contacts, and does not cover the whole aircraft.
