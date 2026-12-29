@@ -403,7 +403,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
     const detail=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons";
-    const bay=view==="Gear bay" ? "gear":view==="Flap drive" && "flap";
+    const bay=view==="Gear bay" || view==="Bogie" || view==="Nose gear" ? "gear":view==="Flap drive" && "flap";
     jet.lamps?.update(camera,lamps,!person && bay,!person && (view==="Controls" ? "full":detail && "detail"));
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;

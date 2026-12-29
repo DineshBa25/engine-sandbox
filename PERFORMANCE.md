@@ -3990,3 +3990,9 @@ At 900 × 460 in Chromium, Controls at 142 kt held 112 draws and changed from 45
 In the 20 Hz guided runway test the first vertical rate changed from 10.88 to 0.001 m/s. Gear retraction still began above 16 m and took 13 s. The simulated round-out used to increase the sink rate from 3.77 to 6.57 m/s. It now begins at 3.76 m/s and eases toward 0.86 m/s. Touchdown occurred 516.8 s after the roll command in both builds.
 
 A Node comparison alternated six 300-step runs per build, with identical 60 Hz inputs through rotation. Process CPU time for the simulation step and control surface update had medians of 1.93 ms at `c71fee8` and 1.76 ms with both changes. The corresponding 95th percentiles were 7.62 and 6.60 ms. Other software-rendered checks shared the host. This measures CPU work only and the difference is too small to infer a hardware speedup.
+
+### A380 loaded tires
+
+Chromium software WebGL at 900 × 460 against `cca095b`, stationary on 27R. Bogie held 76 draws and went from 358,229 to 361,837 triangles. Gear bay held 184 draws and went from 478,653 to 482,349. Both radial detail levels sample the bottom of the tread. The interactive wheel meshes add one static four-float attribute per vertex and 352 bytes of per-instance data for the 22 wheels.
+
+Alternating six 300-step Node runs per build through manual landing at 60 Hz yielded median elapsed time of 0.0323 and 0.0346 ms for simulation plus landing gear pose. The pose alone measured 0.0174 and 0.0206 ms. The host was shared and these measurements exclude drawing. Peak right wingtip speed around manual rotation remained 0.669 m/s at both 20 and 60 Hz.

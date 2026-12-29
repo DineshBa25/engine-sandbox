@@ -1741,11 +1741,49 @@ test("380 trucks rock onto the runway and spin up before the nose lowers",()=>{
     if(g.nose>.1 && nose.axles[0].slip>0)noseImpact=true;
     for(const leg of g.legs)for(const a of leg.axles){
       const bottom=f.height+g.lift+(pivot-leg.x-leg.dx)*Math.sin(g.pitch)+
-        (leg.radius-leg.extension)*Math.cos(g.pitch)+a.offset*Math.sin(leg.tilt-g.pitch)-leg.radius;
+        (leg.radius-leg.extension)*Math.cos(g.pitch)+a.offset*Math.sin(leg.tilt-g.pitch)-leg.radius+a.deflection;
+      assert.ok(a.deflection>=0 && a.deflection<=leg.limit+.0001);
+      if(!a.contact)assert.equal(a.deflection,0);
       assert.ok(a.contact ? Math.abs(bottom)<.0001:bottom>0);
     }
   }
   assert.ok(rocking && mainOnly && noseImpact && g.rolling===1 && !f.tireSlip);
+});
+
+test("380 loaded tires flatten at B3, rebound at rotation and settle onto the runway axle by axle",()=>{
+  const gear=landingGear(new Group(),new MeshBasicMaterial(),()=>{},true);
+  for(const [i,set] of [gear.front,gear.main].entries()){
+    const p=set.geometry.attributes.position,t=trucks[i];
+    const height=t.radius-t.squash;
+    let patch=0,side=0;
+    for(let j=0;j<p.count;j++){
+      assert.ok(height+p.getY(j)>-1e-6);
+      if(Math.abs(height+p.getY(j))<1e-6)patch++;
+      side=Math.max(side,p.getZ(j));
+    }
+    assert.ok(patch>=9 && side>t.width/2+.015);
+  }
+  const f=new Circuit();
+  f.practice();
+  const main=f.gearState.legs[2].axles[0];
+  assert.equal(main.deflection,trucks[2].squash);
+  f.manual!.throttle=1;
+  f.step(31.8);
+  assert.ok(main.deflection>0 && main.deflection<trucks[2].squash);
+  f.manual!.inputs.pitch=1;
+  f.step(3.6);
+  assert.ok(f.height>0 && !main.contact && !main.deflection);
+  f.practice(true);
+  const [a,b,c]=f.gearState.legs[2].axles;
+  f.step(69);f.manual!.throttle=0;
+  let first=false,peak=0;
+  for(let i=0;i<240;i++){
+    f.step(.02);
+    if(a.deflection>.003 && !b.deflection && !c.deflection)first=true;
+    peak=Math.max(peak,a.deflection);
+  }
+  assert.ok(first && peak>b.deflection && b.deflection>.05);
+  assert.ok(Math.abs(a.deflection-c.deflection)<1e-6);
 });
 
 test("380 inside wheels travel less in a turn and only the rear body axle countersteers",()=>{
@@ -1758,6 +1796,7 @@ test("380 inside wheels travel less in a turn and only the rear body axle counte
   assert.equal(body.axles[0].yaw,0);
   assert.equal(inner.axles[1].yaw,0);
   assert.ok(outer.axles[0].distance>inner.axles[0].distance);
+  assert.ok(nose.axles[0].split>0 && outer.axles[0].split>0 && body.axles[2].split>0);
 });
 
 test("380 steering hardware follows both rear wheel pairs independently and returns to centre",()=>{

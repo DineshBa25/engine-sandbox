@@ -2782,3 +2782,9 @@ Ground interaction depends on capture area, speed and intake height. Wet vortex 
 The runway bend target and manual lift calculation now use the same airfoil coefficient. Ground incidence follows pitch, with separate contributions from the moving slats and flaps. The ground target reaches full weight as the trucks unload. Existing actuator losses, runway impulses, outer-wing inertia and pylon response still act on that motion. In flight, the common load follows the change in vertical velocity.
 
 The guided circuit records the actual departure station. The integrated gradient ramps over 600 m, blends through the cruise ceiling and eases into the glide. A quadratic flare matches the 3° slope at entry and carries a finite sink rate to contact. Pitch follows path angle plus a trim calculation shared with manual flight. Replaying faster still traverses the same intermediate stations.
+
+### A380 load at the tire
+
+The axle support solve uses the free tire radius first. Each leg then divides the available stroke between the oleo and its tires. The hub drops with the rigid beam. Each axle compresses only after taking up its own remaining gap. Wheel spin integrates the effective rolling radius and the two track lengths through a turn.
+
+The instanced wheels have two sampled rubber shapes. The shader holds the contact patch level and moves the tread texture with the rim, including the reversed wheels. The same deformation runs in the depth pass. The parked B3 aircraft bakes in the ramp load before batch merging. Wheel materials take the inspection lighting from the aircraft.

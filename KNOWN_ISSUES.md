@@ -806,3 +806,7 @@ The simulator uses lower-layer rain as a humidity proxy. Intake axial speed, gro
 ### A380 wing loading on the runway
 
 The [NASA lift equation](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/) and Airbus Safety First articles on [rotation](https://safetyfirst.airbus.com/a-focus-on-the-takeoff-rotation/) and [flare](https://safetyfirst.airbus.com/a-focus-on-the-landing-flare/) informed the motion checks. Mass, coefficients, bending response and transition lengths remain estimates. The guide prescribes a local circuit with an approximately 50 ft threshold crossing in the simulator’s height convention. It does not model the offset from a real aircraft’s glideslope antenna to each wheel.
+
+### A380 tire response
+
+The [Airbus aircraft characteristics manual](https://www.aircraft.airbus.com/sites/g/files/jlcbta126/files/2023-12/ac_a380_1223.pdf#page=288) gives the selected sizes. [Bridgestone radial specifications](https://www.bridgestone.com/products/aircraft/products/applications/pdf/BS_AC_Manual_2025_p100-107.pdf#page=4) give grown static loaded radius ranges for APR06912 and APR07011. Their midpoints bound the visual deformation here. Service load, effective rolling radius, time response and sidewall profile are estimates. Tire pressure and temperature are fixed. Each axle pair shares vertical loading and has independent rotation through turns. Handset rendering and hardware frame times remain unchecked.

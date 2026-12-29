@@ -757,3 +757,7 @@ Check wing rise against lift from actual slat travel, flap camber and pitch. Com
 ### A380 takeoff and landing follow-up
 
 Retain the 20 and 60 Hz rotation comparisons when refining the main struts and flexible wing. Check the transfer from wheel support to lift at different masses and crosswinds. Compare the guided and manual flare from the same seat, including a late go-around, and recheck the new intake sound on phone speakers.
+
+### A380 tire contact and touchdown
+
+Retain the dry 27R comparisons of Bogie, Gear bay and Nose gear, including the tilted trucks in the last metre of descent. Listen from the cabin and at the beam for changes in tire load, spin and runway texture as the spoilers rise. Follow the start and end of wheel slip on the pavement.

@@ -43,10 +43,12 @@ export function tireShadows(scene:T.Scene,wheels:ReturnType<typeof landingGear>)
         centre.setFromMatrixPosition(pose);
         centre.x-=pivot;
         centre.applyQuaternion(body.quaternion).add(body.position);
-        const gap=Math.max(0,centre.y+height-radius);
+        const clearance=centre.y+height-radius;
+        const gap=Math.max(0,clearance);
         if(gap>=.84)continue;
         axis.setFromMatrixColumn(pose,2).applyQuaternion(body.quaternion);
-        const a=radius*(1.13+gap),b=width*(1+gap),alpha=(1-gap/.84)**2;
+        const load=Math.min(1,Math.max(0,-clearance/trucks[k].squash));
+        const a=radius*(1.13+gap+.16*load),b=width*(1+gap+.12*load),alpha=(1-gap/.84)**2;
         for(let j=0;j<4;j++){
           const along=j===1 || j===2 ? a:-a,side=j<2 ? -b:b;
           position.setXYZ(used,centre.x+along*axis.z+side*axis.x,.016-height,centre.z-along*axis.x+side*axis.z);

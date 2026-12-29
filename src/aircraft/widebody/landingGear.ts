@@ -118,7 +118,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     const wheels=nose ? front:main;
     const first=nose ? 0:next;
     if(!nose)next+=axles.length;
-    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,state?:Leg)=>{
+    return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,pitch:number,state?:Leg)=>{
       pivot.visible=carrier.visible=motion.travel<1;
       const fold=wing ? motion.wingFold:motion.fold;
       const angle=fold*Math.PI/2;
@@ -130,7 +130,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
       const tilt=state?.tilt??0,roll=state?.roll??0;
       // Physics stores the centre axle height. The sliding piston ends
       // at the journal, so account for the arc between them as it rocks.
-      const stroke=(state?.extension??0)+journal*(1-Math.cos(tilt)*Math.cos(roll));
+      const stroke=(state?.extension??(parked ? truck.squash:0))+journal*(1-Math.cos(tilt)*Math.cos(roll));
       damper.slide(stroke);
       carrier.position.set(0,-length-stroke,0).applyQuaternion(pivot.quaternion).add(pivot.position);
       carrier.rotation.set(-roll,0,tilt,"XZY");
@@ -139,13 +139,18 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
         // Only the aft body axle steers, opposite the nose in tight turns.
         const axle=state?.axles[i],yaw=axle?.yaw??(nose ? steer*(1-fold):!wing && i===2 ? -.25*steer*(1-fold):0);
         if(i===axles.length-1)swivel?.(yaw);
-        pose.rotation.set(0,yaw,(axle?.distance??distance)/r,"YXZ");
+        const spin=axle?.spin??distance/r,split=axle?.split??0;
+        const turn=spin+tilt-pitch,flex=axle?.deflection??0;
+        wheels.load?.(2*(first+i),turn-split,flex);
+        wheels.load?.(2*(first+i)+1,-turn-split,flex);
+        pose.rotation.set(0,yaw,spin-split,"YXZ");
         pose.quaternion.premultiply(carrier.quaternion);
         pose.position.set(axles[i],0,0).applyQuaternion(carrier.quaternion).add(carrier.position);
         pose.translateZ(track[i]/2);
         pose.updateMatrix();
         wheels.setMatrixAt(2*(first+i),pose.matrix);
         pose.translateZ(-track[i]);
+        if(split)pose.rotateZ(2*split);
         pose.quaternion.multiply(halfTurn);
         pose.updateMatrix();
         wheels.setMatrixAt(2*(first+i)+1,pose.matrix);
@@ -161,7 +166,8 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     const motion=gearMotion(down);
     doors(motion);
     stay(motion.fold,down);
-    for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.legs[i]);
+    for(let i=0;i<legs.length;i++)legs[i](motion,steer,distance,state?.pitch??0,state?.legs[i]);
+    if(!parked)for(const wheel of [main,front])wheel.geometry.attributes.rollingFrame.needsUpdate=true;
     main.visible=front.visible=down>0;
     main.instanceMatrix.needsUpdate=front.instanceMatrix.needsUpdate=true;
   }

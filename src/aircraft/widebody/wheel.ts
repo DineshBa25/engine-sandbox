@@ -3,6 +3,7 @@ import {model} from "../../city/harbor/model";
 import {canvasMap} from "../geometry";
 import {axis,shadow,silver,steel,type V} from "../jet/shape";
 import type {trucks} from "./dimensions";
+import {fitRubber,footprint} from "./tireShape";
 
 type Wheel=typeof trucks[number];
 // Unwrap one revolution of the tread and the outboard sidewall. Paint
@@ -39,7 +40,9 @@ function rubber(nose:boolean){
 
 export function wheelSet(spec:Wheel,metal:T.Material,count:number,parked:boolean){
   const {width,rim,radius:r}=spec,nose=!spec.z,w=width/2;
-  const segments=28,b=model();
+  // Both the full and half-resolution tread must include the lowest
+  // vertex at a quarter turn, even when the tire is barely loaded.
+  const segments=32,b=model();
   // Reuse every second radial slice for distant views. Both index ranges
   // reference the same vertices, paint and UVs. Retain the bolt heads.
   const far:number[]=[];
@@ -79,6 +82,7 @@ export function wheelSet(spec:Wheel,metal:T.Material,count:number,parked:boolean
   band(shadow,[[-w*.62,rim-.055],[-w*.62,nose ? .081:.11]],16);
   if(nose)band(steel,[[-.48,.114],[-w*.55,.114]],12);
   const geometry=b.finish();
+  footprint(geometry,(segments+1)*tread.length,spec,parked);
   const near=geometry.index!.count;
   let material=metal;
   if(!parked){
@@ -89,15 +93,17 @@ export function wheelSet(spec:Wheel,metal:T.Material,count:number,parked:boolean
       uv.setXY(i*tread.length+k,i/segments,1-tread[k][2]/256);
     }
     geometry.setAttribute("uv",uv);
-    material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
-      map:rubber(nose),roughness:.69,metalness:.11});
+    const map=rubber(nose);
+    map.wrapS=T.RepeatWrapping;
+    material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,map,roughness:.69,metalness:.11});
   }
   const wheels=new T.InstancedMesh(geometry,material,count);
   wheels.name=nose ? "Nose wheels":"Main wheels";
   wheels.castShadow=wheels.receiveShadow=true;
   wheels.instanceMatrix.setUsage(T.DynamicDrawUsage);
   let close=true;
-  return Object.assign(wheels,{detail(pixelScale:number,distance:number){
+  const load=parked ? undefined:fitRubber(wheels,metal,spec);
+  return Object.assign(wheels,{load,detail(pixelScale:number,distance:number){
     if(parked)return;
     const size=pixelScale*r/Math.max(1,distance);
     // Hysteresis prevents repeated changes during small camera movements.

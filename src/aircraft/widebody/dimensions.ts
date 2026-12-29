@@ -22,9 +22,12 @@ export const engines=[
 ];
 // AC A380 §7-2-0. Track is the distance between the two tire centres
 // on each axle. The middle pair on the six-wheel trucks is set wider.
-const main={radius:.70,width:.53,rim:.2921};
+// Bridgestone APR06912 and APR07011. Use the midpoint of the published
+// grown static loaded radius range at rated load. Ramp squash is an
+// estimate for the lighter 395 t aircraft at service inflation pressure.
+const main={radius:.70,width:.53,rim:.2921,ratedRadius:22.975*.0254,squash:.078};
 export const trucks=[
-  {x:noseGear,z:0,axles:[0],track:[1.05],radius:.635,width:.455,rim:.2794},
+  {x:noseGear,z:0,axles:[0],track:[1.05],radius:.635,width:.455,rim:.2794,ratedRadius:21.025*.0254,squash:.083},
   ...[-1,1].flatMap(side=>[
     {x:wingGear,z:side*wingTrack,axles:[-.85,.85],track:[1.35,1.35],...main},
     {x:bodyGear,z:side*2.632,axles:[-1.7,0,1.7],track:[1.53,1.55,1.53],...main},
