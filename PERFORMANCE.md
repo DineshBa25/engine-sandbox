@@ -3944,3 +3944,9 @@ An alternating Node benchmark with an oscillating wingtip around 1.85 m and 180 
 The geometry sweep used 121 positions from clean to full flap. It checked 32,682 selected pairs of parts near the supports without flex. A second sweep tested the posed outer cover triangles against the flap undersides at −0.35, 0, 1.85 and 3.1 m tip displacement on all ten covers. None of the 4,840 comparisons detected an intersection. These are selected contact checks at discrete poses.
 
 On the revised 568 × 320 Wing seat approach at 839 ft and 138 kt the whole scene took 60 calls and 344,996 triangles, compared with 63 calls and 359,990 before the framing change. At 320 × 480 and 849 ft, both frames used 56 calls. Triangle count rose from 309,722 to 312,946. The moving aircraft and its shadow are both included. Both checks used Chromium software WebGL.
+
+### A380 upper wing condensation
+
+The production build passed 104 flight tests. In paired Chromium software WebGL captures at 900 × 460 in rain, Controls on 27R final moved from 90 draws and 407,258 triangles to 91 and 407,810. Wing seat changed from 65 and 400,542 to 66 and 401,104. With the spoilers up after landing both versions submitted 95 draws and 442,084 triangles. The one cloud batch allocates on demand and uses one 64 × 64 procedural texture.
+
+Night rain touch checks covered both stick directions and control hit targets at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. These are emulated viewports. Readback and controlled stepping do not establish device frame rates.

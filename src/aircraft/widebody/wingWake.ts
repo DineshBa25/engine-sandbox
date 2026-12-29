@@ -1,6 +1,7 @@
 import type {Circuit} from "./circuit";
 import {fullFlap} from "./highLift";
 import {pivot} from "./taxiPath";
+import {baseLift,liftSlope,maxLift} from "./wingLoad";
 import {flapHinge,flapSpans,fowler,lastRib,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
 
 // NASA 20080014303. At approach incidence the strongest vortex can
@@ -12,6 +13,24 @@ const [tipX,tipY]=skin(section(lastRib),1,1,0);
 const unit=(v:number)=>Math.max(0,Math.min(1,v));
 export const wakeLife=1.38;
 export const wakeSamples=46;
+
+// Gierens et al. (2009), JAS 66, 217–226. Isentropic cooling over
+// the wing can briefly saturate air in the approach layer. Estimate
+// peak suction from CL and use rain as a proxy for relative humidity.
+// The pressure ratio also lowers the vapour partial pressure.
+const saturation=(c:number)=>Math.exp(17.625*c/(243.04+c));
+export function cloudWater(s:Circuit,rain:number){
+  if(rain<.4 || s.height>=1020 || s.airspeed<35)return 0;
+  const incidence=s.pitch-Math.atan2(s.climbRate,s.airspeed);
+  const lift=Math.min(maxLift(s),baseLift(s)+liftSlope*incidence);
+  if(lift<=0)return 0;
+  const t=288.15-.0065*s.height;
+  const qOverP=.5*s.airspeed**2/(287.05*t);
+  const ratio=1-Math.min(.14,qOverP*lift*1.28);
+  const humidity=.53+.33*rain;
+  const rh=humidity*ratio*saturation(t-273.15)/saturation(t*ratio**(2/7)-273.15);
+  return unit((rh-1)/.13)*unit((1020-s.height)/330)*unit((rain-.4)/.32);
+}
 
 // Record in the same local world axes as the runway. Each sample is a
 // parcel of air, left behind even when the wing rolls or the camera cuts.
@@ -25,14 +44,21 @@ export class WingWake{
   head=0;
   until=0;
   strakes=0;
+  cloud=0;
   distance=0;
   private next=0;
 
   advance(s:Circuit,rain:number,dt:number){
-    // Rain approximates near-saturation. Wet pavement alone produces
-    // spray from the tires but no visible vortex. End shedding on contact.
+    // The attached cloud forms during rotation and clears as lift
+    // decays. Only the free vortex trails stop shedding on contact.
+    const water=cloudWater(s,rain)*(1-s.controls.dump);
+    if(water || this.cloud){
+      this.cloud+=(water-this.cloud)*(1-Math.exp(-dt/.132));
+      if(!water && this.cloud<.003)this.cloud=0;
+    }
     const density=s.height>0 && !s.gearState.rolling ? unit((rain-.46)/.54)*unit((s.airspeed-47)/19):0;
     this.strakes=0;
+    if(this.cloud || density || s.elapsed<this.until)this.distance+=dt*s.airspeed;
     if(!density && s.elapsed>=this.until)return;
     if(s.elapsed>=this.next){
       this.head=(this.head+1)%wakeSamples;
@@ -48,7 +74,6 @@ export class WingWake{
     // The shorter strake vortices need a higher incidence. Their
     // irregularities travel with the air, even at a different replay rate.
     this.strakes=density*unit((alpha-.037)/.055)*(.2+.8*s.slats);
-    this.distance+=dt*s.airspeed;
     for(const {side,flap,frame,history} of this.trails){
       const lift=s.controls.tip(side),p=history[this.head];
       const point=frame.set(lift,s.controls.twist(side)).point(flap ? tx:tipX,flap ? ty:tipY);

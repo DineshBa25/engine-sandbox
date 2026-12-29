@@ -2,6 +2,8 @@ import * as T from "three";
 import {canvasMap} from "../geometry";
 import type {Circuit} from "./circuit";
 import {wakeLife,wakeSamples} from "./wingWake";
+import {wingCloud} from "./wingCloud";
+import type {ExteriorLights} from "./signals";
 import {engines} from "./dimensions";
 import {strakeSamples,strakeWake} from "./strakeWake";
 
@@ -18,6 +20,7 @@ export function condensation(scene:T.Scene,root:T.Group){
   });
   const material=new T.MeshBasicMaterial({map,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide});
   material.forceSinglePass=true;
+  let cloud:ReturnType<typeof wingCloud>|undefined;
   const streams=engines.map(strakeWake);
   const capacity=(4*wakeSamples+streams.length*strakeSamples)*2;
   const points=new T.BufferAttribute(new Float32Array(3*capacity),3).setUsage(T.DynamicDrawUsage);
@@ -55,11 +58,13 @@ export function condensation(scene:T.Scene,root:T.Group){
     }
     first+=n*2;
   }
-  return (s:Circuit,camera:T.Camera,night:number)=>{
+  return (s:Circuit,camera:T.Camera,lamps:ExteriorLights)=>{
     const wake=s.wingWake;
+    if(root.visible && wake.cloud)cloud??=wingCloud(root);
+    cloud?.(s,camera,lamps);
     mesh.visible=false;
     if(!root.visible || (!wake.strakes && s.elapsed>=wake.until))return;
-    const tint=.94-.74*night;
+    const tint=.94-.74*lamps.night;
     first=count=0;
     if(wake.strakes){
       root.updateWorldMatrix(true,false);

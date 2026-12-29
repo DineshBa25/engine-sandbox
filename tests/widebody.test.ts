@@ -869,6 +869,30 @@ test("380 wet wake follows both moving flap edges and leaves the old air behind 
   assert.equal(f.wingWake.until,0);
 });
 
+test("380 upper wing cloud forms under load in rain and clears on lift dump or unloading",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  s.step(1,1,0);
+  assert.equal(s.wingWake.cloud,0);
+  s.step(.5,1,1);
+  const loaded=s.wingWake.cloud;
+  assert.ok(loaded>.8);
+  s.manual!.inputs.pitch=-1;
+  s.step(1.8,1,1);
+  assert.ok(s.wingWake.cloud<loaded*.3);
+  s.step(1,1,0);
+  assert.equal(s.wingWake.cloud,0);
+
+  s.practice(true);
+  s.step(69.1,.9,1);
+  s.manual!.throttle=0;
+  assert.ok(s.wingWake.cloud>.7);
+  s.step(2.6,.9,1);
+  assert.equal(s.controls.dump,1);
+  assert.equal(s.wingWake.cloud,0);
+  assert.ok(s.airspeed>65);
+});
+
 test("380 condensation starts on the four tilted strakes and responds to incidence and unloading",()=>{
   const s=new Circuit(),streams=engines.map(strakeWake);
   s.practice(true);

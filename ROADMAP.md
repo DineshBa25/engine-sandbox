@@ -729,3 +729,7 @@ The four inlet mixes, cap geometry and exposure-aware highlights now share the a
 ### A380 trailing edge from the cabin
 
 The five external fairings per wing now have blunt ends and track 5 carries a jettison outlet. Keep the clean and full-flap window views paired. Check the inner cover seals from ground level and the motion of the wing light on the rear fairings during a turn. Compare flap noise in an aft window seat and in the aisle while the landing gear extends.
+
+### A380 wet approach
+
+The loaded wing now develops a transient cloud in rain. Check the visual handoff to tire spray and the sound of the two inboard reversers from the wing seat and aisle. Retain separate flap, slat and actuator cues when the cabin filters change.

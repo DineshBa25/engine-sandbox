@@ -778,3 +778,7 @@ The conical cap, panel joints and blade finish use estimated dimensions. The day
 ### A380 aft cover profiles
 
 The fairing profiles, deployed hinge angles and outlet dimensions are visual estimates. The two outlets move with their covers. They have no fuel discharge controls or fluid simulation. The three outer covers are visible on the tested short landscape approach. The nearer covers can still disappear behind the window frame or centre controls, especially with a manual pan. Use Controls for a full-span view.
+
+### A380 approach condensation
+
+Rain estimates humidity below 1,020 m. The upper wing effect models short-lived droplets and omits wake ice and cruise contrails. The density field is sampled at the wing and projected using soft flattened shapes. Individual droplets, local pressure taps and light transport in the cloud are outside this approximation.

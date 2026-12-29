@@ -3154,3 +3154,7 @@ On 27R, choose Wing seat, retract to zero and then extend to FULL. The tapered c
 The new geometry passed the 103 flight and widebody tests and the production build. Compared the covers at zero and full flap using the same camera, then checked the revised passenger angle on the runway and on approach. In the 568 × 320 view the wingtip clears the selector and the three outer covers clear the gear control at 839 ft. Checked the passenger view with reversed roll commands in night rain at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 using Chromium touch emulation.
 
 Switched to the aisle and back, opened and closed the fourth drive and reversed the flap selection in flight. A separate unflared wet approach touched down at 136 kt and 751 fpm. This run checks motion on contact and intentionally omits a landing flare.
+
+### A380 wet wing on final
+
+On the 138 kt manual 27R approach, vapour forms over both bent wings, thins on the spoiler side through a right roll and returns as the controls move left. The effect clears at touchdown while the wheels still throw spray. Compared the same positions from Controls, Wing and Wing seat in daytime rain. Used the [Heathrow A380 approach in low cloud and rain](https://www.alamy.com/stock-photo-january-3rd-2015-heathrow-airport-london-low-cloud-and-rain-provide-77070045.html) for visual context. No photograph ships in the simulator.

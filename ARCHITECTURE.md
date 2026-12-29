@@ -2740,3 +2740,9 @@ The [ILA underside photograph](https://commons.wikimedia.org/wiki/File:ILA-A380-
 Each rear shell changes from a round channel to a rounded rectangle aft of the carriage. The tapered underside, rolled corners and end plate share the same hinge. A metal collar and open tube on track 5 ride the same transform before the wing bends. The five cover travel angles are fitted to the extended ground clearances in Airbus AC A380 §2-3-0. The flap angles and linkage travel are unchanged.
 
 In Wing seat, the upper-deck camera moves up to 39 mm closer to the window in landscape. On short screens it looks farther outboard to keep the tip clear of the flap selector. The passenger listener follows the seat position and yaw.
+
+### A380 upper wing vapour
+
+`WingWake` estimates the peak pressure drop from the manual lift curve and dynamic pressure. It applies isentropic cooling and compares the local water vapour pressure with saturation. The expansion follows [Gierens et al., JAS 66, 217–226](https://elib.dlr.de/58309/1/i1520-0469-66-2-217.pdf). The low-altitude pressure distribution, temperature and humidity are estimates. The same calculation runs on manual and guided legs.
+
+The upper wing cloud shares air distance with the strake trails. Its centres move with the local rib, its thickness in view depends on the angle to the wing and each spoiler weakens its own region. The white wing strobes and inspection lamps affect the night tint. The free trails keep their world history when the cloud clears.

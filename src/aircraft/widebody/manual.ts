@@ -2,7 +2,7 @@ import {inboard} from "./fan";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
-import {liftScale,liftSlope} from "./wingLoad";
+import {baseLift,liftScale,liftSlope,maxLift} from "./wingLoad";
 import {trimDown,trimUp} from "./actuators";
 import type {Circuit} from "./circuit";
 
@@ -114,9 +114,7 @@ export class ManualFlight{
       thrust+=power*(inboard(i) ? forward-(forward+reverse)*cascade:forward);
     }
     const q=liftScale(speed,density);
-    // Slats mainly raise the stall limit. The larger camber change
-    // and most of the drag come from the trailing-edge flaps.
-    const base=.39+.59*s.flaps+.06*s.slats,maxLift=1.42+.46*s.flaps+.36*s.slats;
+    const base=baseLift(s),limitCL=maxLift(s);
     if(ground){
       const turn=c.rudderHeld || c.yaw ? c.yaw:c.roll;
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
@@ -138,13 +136,13 @@ export class ManualFlight{
       const target=this.path+alpha+.132*c.pitch+trimPitch;
       s.pitch=move(s.pitch,clip(target,-.30,.284),dt*.095);
     }
-    const lift=clip(base+liftSlope*(s.pitch-this.path),-.6,maxLift);
+    const lift=clip(base+liftSlope*(s.pitch-this.path),-.6,limitCL);
     const load=q*lift*(1-.68*s.controls.spoilers-.12*s.controls.dump);
     const drag=q*(.021+.036*lift*lift+.051*s.flaps+.009*s.slats+.027*s.gear+.103*s.controls.spoilers);
     const wheel=ground ? (.148+c.brakes*(3.58-wet*1.08))*clip(1-load/g,.14,1):0;
     const accel=thrust-drag-wheel-g*Math.sin(this.path);
     s.speed=this.park ? 0:Math.max(0,s.speed+accel*dt);
-    this.stall=!ground && q*maxLift*Math.cos(s.bank)<g*1.12;
+    this.stall=!ground && q*limitCL*Math.cos(s.bank)<g*1.12;
     const flying=!ground || (s.pitch>.035 && load>g && !this.reverse && !this.park);
     if(flying){
       if(ground){
