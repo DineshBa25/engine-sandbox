@@ -4,9 +4,10 @@ import {inboard} from "./fan";
 
 export const pylonHeight=(z:number)=>Math.abs(z)>20 ? 6.25:5.34;
 export const rotorStation=1.08,nozzleStation=6.56;
+export const sleeveTravel=.73,cascadeStation=3.01+sleeveTravel*.5;
 
 // Tilt the entire nacelle about the wing attachment. Use the same
-// centreline for the visible parts and the two acoustic sources.
+// centreline for the visible parts, spray and acoustic sources.
 const mounts=new Map<number,{frame:WingBend,x:number,y:number}>();
 export function pylonFrame(z:number,tip:number,pitch=0){
   let mount=mounts.get(z);

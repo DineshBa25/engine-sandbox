@@ -3962,3 +3962,7 @@ In separate flap reversal and gear extension recordings the window measured 3.3 
 In two paired Node runs of 1,800 manual final steps per version, each step included physics and posing the wing meshes with alternating roll. Median CPU time changed from 1.79 to 1.87 ms and 1.73 to 2.02 ms. The respective 95th percentiles changed from 4.85 to 5.41 ms and 5.57 to 6.73 ms. These timings vary with host load and exclude drawing. Both versions retained 27,350 vertices in the fixed wing batch.
 
 At 900 × 460 the rendered reversal sample held at 77 draws and 404,967 triangles. The wing seat sample after spoiler deployment held at 78 draws and 432,722 triangles. The comparison used software WebGL with fixed flight inputs.
+
+### A380 reverser drives and spray
+
+At 900 × 460 in daytime rain, paired 114 kt Chase captures stayed at 193 draws. Triangles rose from 541,984 to 548,736 with both reversers deployed. The 113 kt Engines view held at 94 draws and grew from 427,226 to 432,348 triangles. Both versions used 185 draws and 529,292 triangles before reverse selection. The 100 kt Chase view after stow used 178 draws in both. These are WebGL counts in Chromium with software rendering. They exclude the cost of alpha blending on device GPUs.

@@ -741,3 +741,7 @@ Keep the matched landing and flap sequences when comparing cabin changes. Check 
 ### A380 rollout from the moving wing
 
 Compare the sleeve opening with the wet runway wake of engines 2 and 3. Keep the outer fans at forward idle. Check the inboard vanes, actuators and closure clearance in the Reverse view as the pilot selects and cancels reverse power.
+
+### A380 flap air noise
+
+Check the sound against the moving edge of the outer flap. Compare roll in both directions, a flap selection and lift dump from the Ailerons view, a seat at the wing and a passing camera. Keep drive sounds distinct at the gate.

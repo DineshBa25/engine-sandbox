@@ -2,10 +2,10 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {axis,finish,navy,shadow,silver,steel,tire,type V} from "../jet/shape";
+import {sleeveTravel} from "./pylon";
 
 type Batch=ReturnType<typeof model>;
 const origin:V=[0,0,0];
-const travel=.73;
 const cut=Math.PI/24;
 export const caseRadius=(x:number)=>1.97+(x-2.45)*(x<2.45 ? .011/1.25:-.158/1.87);
 const polar=(x:number,r:number,a:number):V=>[x,r*Math.sin(a),r*Math.cos(a)];
@@ -52,33 +52,74 @@ export function exhaust(b:Batch,at:V,sleeve?:Batch){
   return [skin,end] as [number,number];
 }
 
-// Both engines use the same vane geometry. Separate channels accommodate
-// the upper pylon and the lower latches. Turning vanes curve outwards and
-// forward. The ribs sit between the two sleeve lips throughout travel.
+// Three synchronized screw actuators per half-cowl (A380 ETRAS).
+// Split the vane rows at each drive so the rods have an open channel.
+// Angles and bracket sizes are estimates within the model's annular gap.
+const pitch=1.39/12;
+const driveRadius=1.674;
 function cascades(){
   const b=model();
-  for(const side of [-1,1]){
-    const start=(side>0 ? 0:Math.PI)-1.39,arc=2.78;
-    // A latch beam at six o'clock and the pylon at twelve o'clock.
-    if(side>0)b.addOwned(axis([[3.012,1.708],[3.738,1.632],[3.738,1.717],[3.012,1.793]],
-      5,start+arc+.022,Math.PI-arc-.044),"#444e57",origin);
+  for(const centre of [0,Math.PI]){
+    // Leave a latch beam at six o'clock and a gap for the pylon above.
+    if(!centre)b.addOwned(axis([[3.012,1.708],[3.738,1.632],[3.738,1.717],[3.012,1.793]],
+      5,1.412,Math.PI-2.824),"#444e57",origin);
     const rib=(a:number,x:number,r:number):V=>polar(x,r-(x-3.01)*.105,a);
-    for(let j=0;j<8;j++){
-      const x=3.035+j*.088;
-      b.addOwned(axis([[x+.063,1.692],[x+.045,1.726],[x,1.797]].map(([a,r])=>
-        [a,r-(a-3.01)*.105]),24,start,arc),"#73818a",origin);
-      b.addOwned(axis([[x,1.797],[x+.012,1.802]].map(([a,r])=>
-        [a,r-(a-3.01)*.105]),24,start,arc),silver,origin);
-    }
-    for(let i=0;i<=24;i++){
-      const angle=start+i*arc/24,frame=i%6===0;
-      const width=frame ? .022:.0085;
-      const section=(x:number)=>[rib(angle-width,x,1.69),rib(angle-width,x,1.815),
-        rib(angle+width,x,1.815),rib(angle+width,x,1.69)];
-      b.addOwned(loft([section(3.012),section(3.738)]),frame ? "#474e53":"#9aabb5",origin);
+    for(const [lo,hi] of [[-12,-8],[-8,0],[0,8],[8,12]]){
+      const start=centre+lo*pitch+(lo===-12 ? 0:.063);
+      const end=centre+hi*pitch-(hi===12 ? 0:.063);
+      // axis() measures the angle down from +Z. Use the same rows of
+      // vertices on each curved vane and its polished leading strip.
+      const vane=(profile:[number,number][],color:string)=>b.addOwned(axis(
+        profile.map(([x,r])=>[x,r-(x-3.01)*.105]),hi-lo,-end,end-start),color,origin);
+      for(let j=0;j<8;j++){
+        const x=3.035+j*.088;
+        vane([[x+.063,1.692],[x+.045,1.726],[x,1.797]],"#73818a");
+        vane([[x,1.797],[x+.012,1.802]],silver);
+      }
+      for(let i=lo;i<=hi;i++){
+        const angle=start+(end-start)*(i-lo)/(hi-lo),frame=i===lo || i===hi;
+        const width=frame ? .017:.0085;
+        const section=(x:number)=>[rib(angle-width,x,1.69),rib(angle-width,x,1.815),
+          rib(angle+width,x,1.815),rib(angle+width,x,1.69)];
+        b.addOwned(loft([section(3.012),section(3.738)]),frame ? "#474e53":"#9aabb5",origin);
+      }
     }
   }
-  return b.finish();
+  // Each fixed gland faces a pickup on the translating sleeve. Keep
+  // these rings in the existing draw, separate from the blocker hinges.
+  const moving:number[]=[];
+  for(const centre of [0,Math.PI])for(const n of [-8,0,8]){
+    const angle=centre+n*pitch,at=polar(0,driveRadius,angle);
+    const ring=(paint:string,profile:[number,number][])=>b.addOwned(axis(profile,10),paint,at);
+    ring(steel,[[3.01,.064],[3.061,.064],[3.082,.049],[3.136,.049]]);
+    ring("#b49251",[[3.136,.049],[3.15,.049],[3.154,.042]]);
+    ring(tire,[[3.154,.042],[3.164,.042],[3.164,.032]]);
+    // Only the far vertices of the polished tube travel. All the
+    // other moving vertices belong to the collar and its mounting shoe.
+    const first=b.vertices;
+    ring("#e2e5e8",[[3.164,.032],[3.223,.032]]);
+    ring(shadow,[[3.223,.032],[3.223,.049],[3.242,.055]]);
+    ring(steel,[[3.242,.055],[3.31,.055],[3.326,.04],[3.326,0]]);
+    const shoe=(x:number)=>[polar(x,1.599,angle-.019),polar(x,1.634,angle-.019),
+      polar(x,1.634,angle+.019),polar(x,1.599,angle+.019)];
+    b.addOwned(loft([shoe(3.248),shoe(3.304)]),steel,origin);
+    for(let i=first;i<b.vertices;i++)moving.push(i);
+  }
+  const geometry=b.finish(),p=geometry.getAttribute("position") as T.BufferAttribute;
+  const indices=moving.filter(i=>p.getX(i)>3.2),rest=indices.map(i=>p.getX(i));
+  let previous=-1;
+  function move(open:number){
+    if(previous===open)return;
+    previous=open;
+    for(let i=0;i<indices.length;i++)p.setX(indices[i],rest[i]+sleeveTravel*open);
+    p.clearUpdateRanges();
+    p.addUpdateRange(3*indices[0],3*(p.count-indices[0]));
+    p.needsUpdate=true;
+  }
+  // Bound both stops before the first render. The front wall remains
+  // fixed, so the fully deployed assembly encloses every intermediate.
+  move(1);geometry.computeBoundingSphere();move(0);
+  return {geometry,move};
 }
 
 const hingeX=3.074,hingeR=1.505,doorLength=.591;
@@ -127,13 +168,13 @@ function blockers(){
 export function reverseAssembly(metal:T.Material){
   const vanes=cascades(),doors=blockers();
   return (mount:T.Group,sleeve:T.Mesh)=>{
-    const fixed=finish(mount,vanes,metal,"Fixed cascade vanes");
+    const fixed=finish(mount,vanes.geometry,metal,"Fixed cascade vanes");
     const moving=finish(sleeve,doors.geometry,metal,"Bypass blocker doors");
     fixed.visible=moving.visible=false;
     return (open:number)=>{
-      sleeve.position.x=travel*open;
+      sleeve.position.x=sleeveTravel*open;
       fixed.visible=moving.visible=open>0;
-      doors.move(open);
+      vanes.move(open);doors.move(open);
     };
   };
 }

@@ -3168,3 +3168,9 @@ The production build and 106 flight tests passed. Flew the manual final, changed
 ### A380 tip motion during reversal and landing
 
 The panel beyond the outer pylon now bends independently under roll and ground loads. In a rainy manual reversal the added displacement peaked between 13.2 and 13.3 cm at 20, 60 and 120 simulation steps per second. In paired Ailerons captures the median row of the turquoise wingtip marking moved from 178 to 171 pixels at 900 × 460. In the upper deck touchdown sequence the difference was much smaller and settled with the rest of the wing. The production build and all 1,013 project tests passed, including spar length, inboard attachment and touchdown checks.
+
+### A380 visible reverse drives and spray
+
+Added six sliding actuators to each inboard reverser. Dry daytime checks showed the vanes and the polished rod appearing during opening and the sleeve covering them on closure. A 101-position geometry check found at least 13 mm between the sampled drive vertices and the channel walls, and 5 mm between the stationary grid vertices and the outer lip. These are model clearances.
+
+In daytime rain the two inboard engines now throw water beyond the wheel tracks. Compared 12 matching frames at touchdown, opening, full reverse and stow, including the views from ahead and behind. Used the [A380 runway spray photograph](https://www.flightaware.com/photos/view/926135-ba349b1d3d0f44e3c55154a2785f061fa2bac1a1) for visual context. The outer engines stay at forward idle. The production build and all 1,014 tests passed, including 109 flight tests. The preceding wing response release also passed a public Chromium wet landing check using 320 × 480 and 568 × 320 touch emulation.

@@ -6,6 +6,8 @@ export const bladesPerFan=24,fanRadius=116*.0254/2;
 export const fanHz=(n1:number)=>n1*2900/6000;
 export const inboard=(index:number)=>index===1 || index===2;
 
+// Fraction of nominal bypass velocity at full reverse.
+export const reverseSpeed=(n1:number)=>Math.min(1,Math.max(0,n1/55));
 export const speedOfSound=(height:number)=>Math.sqrt(1.4*287.05*(288.15-.0065*Math.min(11000,height)));
 
 // Supersonic blade-relative flow sends a train of shocks out of the

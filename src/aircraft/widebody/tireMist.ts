@@ -29,7 +29,7 @@ export function tireMist(scene:T.Scene){
   const g=new T.BufferGeometry().setAttribute("position",points).setAttribute("color",colors)
     .setAttribute("uv",uv).setIndex(indices);
   const cloud=new T.Mesh(g,material);
-  cloud.name="Tire smoke and spray";
+  cloud.name="Tire smoke, spray and reverser wash";
   cloud.frustumCulled=false;
   scene.add(cloud);
   const right=new T.Vector3(),up=new T.Vector3();
@@ -44,16 +44,21 @@ export function tireMist(scene:T.Scene){
     for(const p of wake.particles){
       const t=s.elapsed-p.time;
       if(t>=p.life)continue;
-      const x=p.v-s.v+p.dv*t,z=s.u-p.u-p.du*t;
+      const drift=p.rise ? -.29*Math.expm1(-t/.29):t;
+      const x=p.v-s.v+p.dv*drift,z=s.u-p.u-p.du*drift;
       // Spread fast near the contact patch, then dissipate. Make room
       // around close inspection cameras as they pass through the cloud.
       const remaining=1-t/p.life;
       const dx=x-camera.position.x,dz=z-camera.position.z;
-      const alpha=p.opacity*remaining*remaining*Math.min(1,(dx*dx+dz*dz)/21);
+      const build=p.rise ? .45+.55*Math.min(1,t/.053):1;
+      const alpha=p.opacity*build*remaining*remaining*Math.min(1,(dx*dx+dz*dz)/21);
       if(alpha<.002)continue;
       const radius=p.size*(1-remaining*remaining);
-      const width=2.7+5*radius,high=.38+radius*(p.water ? 2.7:3.97);
-      const y=.13+.56*high-s.height;
+      const width=p.rise ? 2.4+7*radius:2.7+5*radius;
+      // Keep the soft lower edge just above the pavement at low
+      // viewing angles. Looking down reveals more of the footprint.
+      const high=p.rise ? .23+p.rise*drift:.38+radius*(p.water ? 2.7:3.97);
+      const y=(p.rise ? high:.13+.56*high)-s.height;
       const h=high+(1-Math.abs(up.y))*(width-high);
       for(let i=0;i<4;i++){
         const a=i===1 || i===2 ? width:-width,b=i>=2 ? h:-h;

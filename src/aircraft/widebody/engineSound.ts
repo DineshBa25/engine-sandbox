@@ -1,4 +1,5 @@
-import {nozzleStation,pylonFrame,rotorStation} from "./pylon";
+import {reverseSpeed} from "./fan";
+import {cascadeStation,nozzleStation,pylonFrame,rotorStation} from "./pylon";
 import {coreLoad,fanLoad,type Core} from "./core";
 
 type Velocity={x:number;y:number;z:number};
@@ -39,7 +40,7 @@ export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:E
   const fan=source(rotorStation),jet=source(nozzleStation);
   // Centre of the exposed row of turning vanes, 3.01 m + half
   // the 0.73 m sleeve travel. Sample that point on a moving pass.
-  return {fan,jet,cascade:cascade ? source(3.375):undefined,
+  return {fan,jet,cascade:cascade ? source(cascadeStation):undefined,
     inlet:fan.gain*(1+.56*fan.front),rear:jet.gain*(1-.66*jet.front)};
 }
 
@@ -48,7 +49,7 @@ export function engineField(engine:{x:number;y:number;z:number},tip:number,ear:E
 // a velocity proxy and its 2.6 power for pressure. Directivity and
 // the relative level at idle are estimates for this installation.
 export function reversePressure(n1:number,open:number,front:number){
-  const velocity=Math.min(1,Math.max(0,n1/55));
+  const velocity=reverseSpeed(n1);
   return open*velocity**2.6*(1+.12*front-.14*front*front);
 }
 

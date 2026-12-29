@@ -790,3 +790,7 @@ Passenger filtering and the first lateral reflection approximate seating effects
 ### A380 outer bending estimates
 
 The support station, inertia, aerodynamic weights, response frequencies and damping are estimates. This models local motion for the wing, its equipment and wake. It does not predict flutter or feed extra forces back into the flight path. The wing seat shows only a few pixels of additional movement during landing at phone resolution.
+
+### A380 sleeve drive and wet wake limits
+
+The visible glands, collars, channel angles and feet use estimated dimensions. The motor, flexible shafts and internal ball screws are not visible. Both sleeves take the same travel command. Separate fan speeds can produce different sound and spray on the two sides. The water sheets use soft particles and estimated momentum. Local puddle depth, fluid ingestion and jet interaction with nearby vehicles are unmodelled.

@@ -2758,3 +2758,9 @@ The passenger path uses the distance to the glazing, a filtered direct path and 
 The outboard panel bends and twists about its moving support. The additional bend starts at station 26 m with zero offset and zero slope. Each wing retains its own vertical velocity as the main spar moves, then responds to the three ailerons, outer spoiler and ground dump. A damped response advances on every flight substep. Two adjoining quadratic sections share a continuous slope and account for span contraction by integrating the local slope on each side of the join.
 
 Wing skins, fences, lamps, wake release points, mist, camera clearances and the outer actuator sound positions use that deformation. See Claude Lelaie, [A380 flutter tests](https://safetyfirst.airbus.com/app/themes/mh_newsdesk/documents/archives/a380-flutter-tests.pdf), for the distinction between bending and torsional motion.
+
+### A380 inboard reversers on a wet runway
+
+The [A380 nacelle](https://web.safran-group.com/safran-on-board/en/a380.html) uses electric reverser actuation. Each half has three synchronized drives in the model. The fixed cascade has channels for the rods. Only the aft vertices of each polished tube, the collar and the mounting shoe follow the sleeve through 730 mm. The two lips pass outside and inside this assembly. See also [US20190136796A1, paragraph 16](https://patents.google.com/patent/US20190136796A1/en) for the actuator arrangement.
+
+Sound and spray use the same fan speed scale. At ground contact, each exposed inboard cascade projects onto the runway from its own flexed pylon. Spray strength varies with the square of the speed estimate, sleeve opening and pavement wetness. The water spreads forward and sideways, losing momentum in world space. The tire and engine wakes share one particle pool.

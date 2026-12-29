@@ -1811,6 +1811,34 @@ test("380 spin-up smoke stays at the tire tracks and spray stops at liftoff",()=
   assert.equal(f.gearState.wake.until,0);
 });
 
+test("380 wet reverse spray leaves the powered inboard cascade and drifts after stow",()=>{
+  const s=new Circuit();
+  s.practice();
+  const {wake,legs}=s.gearState;
+  s.controls.reversers=1;
+  s.n1.fill(55);
+  wake.advance(s,legs,0);
+  assert.equal(wake.until,0);
+  s.n1[1]=0;
+  s.elapsed+=.1;
+  wake.advance(s,legs,1);
+  const first=wake.particles.filter(p=>p.rise);
+  assert.equal(first.length,3);
+  assert.ok(first.every(p=>p.water && p.du<0 && Math.abs(p.v-s.v-engines[2].z)<4));
+  const snapshots=first.map(p=>({...p}));
+  s.n1[1]=55;s.n1[2]=21;s.elapsed+=.1;
+  wake.advance(s,legs,1);
+  const next=wake.particles.filter(p=>p.rise && p.time===s.elapsed);
+  assert.equal(next.length,6);
+  const strength=(sign:number)=>Math.max(...next.filter(p=>sign*(p.v-s.v)>0).map(p=>p.opacity));
+  assert.ok(strength(1)>5*strength(-1));
+  const end=wake.until;
+  s.u-=5;s.elapsed+=.1;s.controls.reversers=0;
+  wake.advance(s,legs,1);
+  assert.deepEqual(first,snapshots);
+  assert.ok(wake.until===end && end>s.elapsed);
+});
+
 test("380 blocker doors pivot inside the translating bypass duct and clear the core",()=>{
   const cowl=model();
   exhaust(model(),[0,0,0],cowl);
@@ -1821,7 +1849,16 @@ test("380 blocker doors pivot inside the translating bypass duct and clear the c
   for(let j=0;j<skin.count;j++)assert.ok(Math.abs(skin.getZ(j))>skin.getY(j)*.13);
   const move=reverseAssembly(new MeshBasicMaterial())(root,sleeve);
   const blocker=sleeve.getObjectByName("Bypass blocker doors") as Mesh;
-  const vanes=root.getObjectByName("Fixed cascade vanes")!;
+  const vanes=root.getObjectByName("Fixed cascade vanes") as Mesh;
+  const grid=vanes.geometry.attributes.position,rest=grid.clone();
+  move(1);
+  const followers=Array.from({length:grid.count},(_,i)=>i).filter(i=>grid.getX(i)>rest.getX(i)+.5);
+  // The collars group into three roughly 53° sectors on each half.
+  const drives=new Set(followers.map(i=>{
+    const z=grid.getZ(i),sector=Math.round(Math.atan2(grid.getY(i),Math.abs(z))/.93);
+    return Math.sign(z)*(sector+2);
+  }));
+  assert.equal(drives.size,6);
   const p=blocker.geometry.attributes.position;
   for(let step=0;step<=40;step++){
     const t=step/40;
@@ -1829,6 +1866,7 @@ test("380 blocker doors pivot inside the translating bypass duct and clear the c
     assert.equal(sleeve.position.x,.73*t);
     assert.equal(vanes.visible,t>0);
     assert.equal(blocker.visible,t>0);
+    for(const i of followers)assert.ok(Math.abs(grid.getX(i)-rest.getX(i)-sleeve.position.x)<1e-6);
     let min=Infinity;
     for(let i=0;i<p.count;i++){
       const r=Math.hypot(p.getY(i),p.getZ(i));
