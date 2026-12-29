@@ -862,3 +862,7 @@ The covered depth correction applies to the A380 structure and parked model. Che
 The wing uses a rigid cross section at each rib and a small clearance when stowed. It omits compressible seals. The fit checks sample the flap, linkage and surrounding fixed skin at selected bends. They cannot rule out every grazing contact or depth artifact elsewhere on the aircraft.
 
 Each wing combines the openings into one spatial sound with a separate voice for the flap edge. A listener very close to a drive may hear less local variation than on a real wing. The levels, spoiler shielding and frequency response still need comparison with recordings at known speeds and flap settings.
+
+### A380 drive timing
+
+The slat and flap acceleration times of 0.23 and 0.32 seconds are tuning estimates. The model assumes normal power and one transmission per system. It omits hydraulic loss, individual motor failures, shaft windup and asymmetric jams. Headphones or speakers with bass extension make the pitch change easier to hear during reversal.

@@ -3288,3 +3288,9 @@ Select **Final 27R** and **Wing seat**. Compare the [previous opening](docs/380-
 Listen from the window or **Flap tracks** as the aircraft approaches Gannet Bay. The rush through each slot follows the width of the opening, airspeed and the spoiler above it. At rest moving the flaps plays the mechanical drive alone. The previous and current stereo mixes were compared from the tracks, upper deck and ground.
 
 All 1,039 tests passed on the exterior and sound changes. After refitting the section rib and fasteners, the production build and focused A380 and Gannet Bay checks passed. In Chromium with software WebGL, touch extension and retraction worked at [320 × 480](docs/380-slot-phone.jpg), 390 × 844, 568 × 320, 768 × 1024 and 1,366 × 768. On [a rainy night approach](docs/380-slot-rain.jpg) the aircraft returned from Flaps 3 to FULL. These are browser measurements. Physical phone performance remains open.
+
+### A380 high lift motors
+
+Start **Fly 27R** and choose **Flap drive**. Select Flaps 3 and return to 2 before the carriage reaches the end. The crank and rollers decelerate, change direction and settle at the stop. Hear the gears fall in pitch as the brake takes hold. From Flaps 2, select 0 and then 2 again during travel to see the [slats](docs/380-drive-slats.jpg) change direction before the [flap carriage](docs/380-drive-reversal.jpg).
+
+The production build and 114 widebody, B3 and Sound Landing tests passed. Chromium touch emulation at night in rain covered 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1,366 × 768. At 320 px the meter moved from 2.417 to 2.435 after the reversal command, then dropped to 2.349 by 1.2 s and settled at 2. The 568 px approach reached 3 and FULL with sound running. The preceding wing build 072e931 also passed a public approach with asset verification in portrait and landscape.

@@ -52,8 +52,8 @@ function pinion(ctx:BaseAudioContext,out:AudioNode,side:number){
       return;
     }
     const ripple=1+.0026*Math.sin(187*extension+side)+.0041*Math.sin(57*extension-side);
-    const hz=.84*(184+41*Math.abs(velocity))*(velocity<0 ? .94:1);
-    shaft.frequency.setTargetAtTime(hz*pitch*ripple,now,.153);
+    const hz=.84*(111+114*Math.abs(velocity))*(velocity<0 ? .94:1);
+    shaft.frequency.setTargetAtTime(hz*pitch*ripple,now,.046);
     volume.gain.setTargetAtTime(.044*level,now,.081);
   };
 }

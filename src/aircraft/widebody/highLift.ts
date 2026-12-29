@@ -6,14 +6,57 @@ const slatAngles=[0,20,20,23,23];
 const vfe=[Infinity,222,220,196,182];
 export const flapRate=1.09,slatRate=1.36;
 export const fullFlap=33,fullSlat=23;
-function approach(a:number,b:number,step:number){
-  return a<b ? Math.min(a+step,b):Math.max(a-step,b);
+
+// Work in degrees at the surface. The point where the shaft would
+// stop under braking determines which way the motor must pull next.
+// Solve the acceleration, steady speed and braking phases exactly so
+// a reversal between two frames follows the same path at any speed.
+class Transmission{
+  angle=0;
+  rate=0;
+  private readonly acceleration:number;
+  constructor(private readonly speed:number,runup:number){
+    this.acceleration=speed/runup;
+  }
+
+  hold(angle=this.angle){
+    this.angle=angle;
+    this.rate=0;
+  }
+
+  move(target:number,dt:number){
+    if(dt<=0 || (this.angle===target && !this.rate))return;
+    const a=this.acceleration;
+    const stop=this.angle+this.rate*Math.abs(this.rate)/(2*a);
+    const dir=target<stop ? -1:1;
+    const v=dir*this.rate,d=dir*(target-this.angle);
+    // Distance for the two ramps is (2*peak² - v²)/(2*a).
+    const square=Math.max(0,a*d+.5*v*v);
+    const peak=Math.min(this.speed,Math.sqrt(square));
+    const cruise=Math.max(0,square-this.speed**2)/(a*this.speed);
+    const rise=(peak-v)/a;
+    const left=rise+cruise+peak/a-dt;
+    if(left<=1e-7)this.hold(target);
+    else if(dt<rise){
+      this.angle+=dir*dt*(v+.5*a*dt);
+      this.rate=dir*(v+a*dt);
+    }else{
+      const speed=Math.min(peak,a*left);
+      this.angle=target-dir*speed*(left-.5*speed/a);
+      this.rate=dir*speed;
+    }
+  }
 }
 
 export class HighLift{
   lever=0;
-  flap=0;
-  slat=0;
+  // ATSB AO-2010-089 pp. 221–222. The flaps and slats have separate
+  // drives and torque shafts. Estimate 320 ms and 230 ms respectively
+  // to reach full speed. Each shaft coasts down before reversing.
+  private readonly trailing=new Transmission(flapRate,.32);
+  private readonly leading=new Transmission(slatRate,.23);
+  get flap(){return this.trailing.angle;}
+  get slat(){return this.leading.angle;}
   relief=false;
   locked=false;
   private flapOne=false;
@@ -40,8 +83,8 @@ export class HighLift{
     this.lever=lever;
     this.flapOne=lever===1;
     this.relief=this.locked=false;
-    this.flap=this.flapTarget;
-    this.slat=this.slatTarget;
+    this.trailing.hold(this.flapTarget);
+    this.leading.hold(this.slatTarget);
   }
   advance(dt:number,knots:number,airborne:boolean,alpha:number){
     if(this.lever===1){
@@ -54,8 +97,11 @@ export class HighLift{
     this.relief=this.lever>1 && airborne && knots>limit+(this.relief ? -2.5:2.5);
     this.locked=airborne && !this.lever && this.slat>0 &&
       (knots<(this.locked ? 158:155) || alpha>(this.locked ? .15:.166));
-    this.slat=approach(this.slat,this.slatTarget,dt*slatRate);
-    this.flap=approach(this.flap,this.flapTarget,dt*flapRate);
+    // A low-speed lock arrests the leading edge immediately. Release
+    // from rest even if the lock came in during a retraction.
+    if(this.locked)this.leading.hold();
+    else this.leading.move(this.slatTarget,dt);
+    this.trailing.move(this.flapTarget,dt);
   }
   // Both 1 and 1+F share the first stop on the HUD. The two instrument
   // scales show the automatic flap movement between them separately.

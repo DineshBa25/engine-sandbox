@@ -4082,3 +4082,9 @@ The added sections cost 2,584 triangles per complete aircraft wing assembly incl
 Thirteen alternating batches of 66 moving poses in Node took a median 12.88 ms per update before and 9.28 ms after on a shared CPU, using thread time after three warmups each. The ranges overlapped substantially (4.99–18.09 and 6.39–17.11 ms). An earlier run measured about 4 ms for each, so the timing cannot establish a speedup or predict device frame rate.
 
 The 44.1 kHz stereo comparisons used matching random seeds and control updates every 40 ms. Near the right tracks with full flap, 260–550 Hz rose 2.94 dB in seconds 1–4, falling to a 0.72 dB difference with the speed brakes raised in seconds 13–15. Total level rose 1.37 and 0.39 dB respectively. At the window during retraction the band rose 2.28 dB in seconds 7–10. At rest the level matched to 0.01 dB during drive reversal. All five 19-second revised renders peaked at or below 0.708 of full scale before listening gain.
+
+### A380 high lift on reversal
+
+The two drives now solve a motion profile once per moving shaft per physics step. They reuse the existing animated batches and audio nodes. From clean at 60 updates per second the slats reached 23° at 17.15 s and the flaps reached 33° at 30.60 s. The tests at 20, 60 and 144 Hz found less than 0.002° error relative to the calculated stopping travel of 0.1564° for slats and 0.1744° for flaps.
+
+Compared with 072e931, the parked 30–100 Hz level increased 1.63 dB during steady travel (3–7.5 s). It fell 3.60 dB during the reversal (9.12–9.75 s). The first 1.25 s of idle matched to 0.01 dB. At the window in flight the same band changed by +1.25 and −0.70 dB in the two movement intervals. The new parked, window and outside approach Web Audio renders peaked at 0.316, 0.163 and 0.646 of full scale at 44.1 kHz, before encoding.

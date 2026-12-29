@@ -1633,6 +1633,47 @@ test("380 phases both ailerons and spoilers from the first main contact and canc
   assert.ok(!c.dump && !c.spoilers && c.aileron(1,0,f.flaps)<0);
 });
 
+test("380 slats and flaps brake separately before reversing, with the sound following the shaft",()=>{
+  for(const fps of [20,60,144]){
+    const h=new HighLift(),dt=1/fps;
+    h.select(2,0);
+    const step=()=>h.advance(dt,0,false,0);
+    step();
+    const first=flapMotion(0,h.flap,dt);
+    assert.ok(first.speed>0 && first.speed<.1);
+    for(let i=1;i<2*fps;i++)step();
+    const flap=h.flap,slat=h.slat;
+    h.select(0,0);
+    let split=false,peakF=flap,peakS=slat,previous=1;
+    for(let i=0;i<3*fps;i++){
+      const start=h.flap,front=h.slat;
+      step();
+      if(h.slat<front && h.flap>start)split=true;
+      const {speed,sign}=flapMotion(start,h.flap,dt);
+      assert.ok(Math.abs(speed*sign-previous)<dt/.32+.01);
+      previous=speed*sign;
+      peakF=Math.max(peakF,h.flap);peakS=Math.max(peakS,h.slat);
+    }
+    assert.ok(split && Math.abs(peakF-flap-.1744)<.002 && Math.abs(peakS-slat-.1564)<.002);
+    assert.deepEqual([h.slat,h.flap,previous],[0,0,0]);
+  }
+});
+
+test("380 low-speed lock arrests a moving slat and presets never inherit shaft speed",()=>{
+  const h=new HighLift();
+  h.preset(4);
+  h.select(0,170);
+  h.advance(1.1,170,true,.11);
+  const leading=h.slat,trailing=h.flap;
+  h.advance(.5,150,true,.11);
+  assert.ok(h.locked && h.slat===leading && h.flap<trailing);
+  h.advance(.05,170,true,.11);
+  assert.ok(!h.locked && h.slat<leading && h.slat>leading-.01);
+  h.preset(2);
+  h.advance(1,160,true,.11);
+  assert.deepEqual([h.slat,h.flap,h.position],[20,17,2]);
+});
+
 test("380 lever 1 keeps slats out while the flaps unload and re-extend independently",()=>{
   const h=new HighLift();
   h.select(1,210);

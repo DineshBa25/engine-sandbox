@@ -805,3 +805,7 @@ Tour now shows the first inboard engine and all three of its neighbours. Compare
 ### A380 high lift
 
 Compare the motion of the leading and trailing edges in a slow reversal. Look for a change in motor speed before the linkage moves the other way, and check that the slats can hold independently. Use a steady approach recording to check the balance between the flap slots, outboard wake and engine sound from the upper deck.
+
+### A380 drive calibration
+
+Time the first and last half-second of each flap and slat movement against video with a known frame rate. Compare a stop at a detent with a reversal before the detent. Check the change in pitch near the drive, inside at the wing and in a distant cabin row.

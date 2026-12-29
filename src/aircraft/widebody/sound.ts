@@ -467,12 +467,12 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   const transmission=ctx.createBiquadFilter();
   transmission.type="lowpass";transmission.Q.value=-2;
   transmission.connect(compress);
-  const leading=liftDrive(ctx,transmission,noise,true,(eye:Eye|undefined,deck:boolean)=>{
+  const leading=liftDrive(ctx,transmission,noise,true,(speed:number,eye:Eye|undefined,deck:boolean)=>{
     const dx=32-(eye?.x??35),dy=5.7-(eye?.y??6),dz=-(eye?.z??0);
     const d=Math.hypot(dx,dy,dz,2);
     const pan=eye ? (dx*eye.rightX+dz*eye.rightZ)/d:0;
-    return {pan:pan*(deck ? .4:.81),level:(deck ? .46:1)*12/(9+d)};
-  },{pitch:.84,noiseLevel:.36,toneLevel:1.88,runup:.23});
+    return {pan:pan*(deck ? .4:.81),level:(deck ? .46:1)*12/(9+d),pitch:.6+.4*speed};
+  },{pitch:.84,noiseLevel:.36,toneLevel:1.88,runup:.053});
   const rails=slatSound(ctx,direct,wall,transmission,wash);
   const trailing=flapSound(ctx,transmission,noise);
   let lastFlap=0,lastSlat=0,lastTime=-1;
@@ -503,7 +503,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     if(lastTime>=0 && dt>0 && dt<=1.21){
       const front=slat-lastSlat;
       velocity=Math.max(-1,Math.min(1,front/(dt*slatRate)));
-      leading.move(Math.sign(front),Math.abs(velocity),eye,deck);
+      leading.move(Math.sign(front),Math.abs(velocity),Math.abs(velocity),eye,deck);
       trailing.move(lastFlap,flap,dt,s.controls,eye,deck,sound);
     }
     lastTime=s.elapsed;lastSlat=slat;lastFlap=flap;
