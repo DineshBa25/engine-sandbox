@@ -5,7 +5,7 @@ import {edgeField,flapSound} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
 import {hydraulicSound,spoilerWake} from "./spoilerSound";
-import {aileronSound} from "./aileronSound";
+import {aileronEdges,aileronSound} from "./aileronSound";
 import {WingBend} from "./wingPlan";
 import {bladesPerFan,combinationTones,fanHz,flightInlet,groundIngestion,inboard,ingestionPulse,
   inletTones,lastStageBlades,outletTones,speedOfSound,tipMach,turbineTones} from "./fan";
@@ -309,6 +309,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     for(const p of [shear,eddy]){p.connect(direct);p.connect(wall);}
     const edge=wash(shear,side<0 ? .32:3.9,.89,side<0 ? 5.78:5.17);
     const curl=wash(eddy,side<0 ? 4.61:1.47,1.17,side<0 ? 5.36:5.93);
+    const split=ctx.createStereoPanner();
+    split.connect(direct);split.connect(wall);
+    const rush=wash(split,side<0 ? 2.18:4.91,1.47,side<0 ? 5.63:5.21);
+    const hiss=wash(split,side<0 ? 4.97:2.35,.91,side<0 ? 5.11:5.71);
     const brakes=ctx.createStereoPanner();
     brakes.connect(direct);brakes.connect(wall);
     const wake=wash(brakes,side<0 ? 1.97:5.52,1.07);
@@ -320,7 +324,7 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       const k=(i+(side<0 ? 7109:19713))%samples.length;
       return samples[k]+(samples[(k+1)%samples.length]-samples[k])*u*u*(3-2*u);
     };
-    let open=false,flowing=false;
+    let open=false,flowing=false,separated=false;
     return (s:Circuit,speed:number,eye?:Eye,sound?:number)=>{
       const flow=flowSpeed(speed);
       if(flow>.035 && s.flaps){
@@ -337,6 +341,19 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       }else if(flowing){
         edge(900,0);curl(220,0);
         flowing=false;
+      }
+      // Unlike the servo pump, this sound needs airspeed and can last
+      // after the actuators stop. Larger gaps shift the rush downwards.
+      const edges=flow>.08 && aileronEdges(s.controls,side,s.flaps,eye,sound);
+      if(edges){
+        const pressure=flow**2.5*edges.gain,t=s.elapsed;
+        set(split.pan,edges.pan,.023);
+        rush((54+145*speed/(.28+edges.gap))*edges.pitch,pressure*2.14*(1+.42*turbulence(7*t+385)));
+        hiss((810+1140*speed)*edges.pitch,pressure*.174*(1+.24*turbulence(16*t+1320)));
+        separated=true;
+      }else if(separated){
+        rush(180,0);hiss(1200,0);
+        separated=false;
       }
       const source=spoilerWake(s.controls,side,eye);
       if(source){

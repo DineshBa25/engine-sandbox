@@ -2814,3 +2814,11 @@ The acoustic origin follows the primary nozzle on each moving pylon. The blade c
 For low Reverse orbits, `exteriorEye` keeps the camera below the flexible wing panels before tracing out of the engine volumes. The gear camera passes underneath both wings and engines. The other exterior views retain their free orbit.
 
 The Reverse orbit uses a 50° vertical field at the reference aspect. The field widens by up to 4° on short landscape screens. Intake and Reverse use the same smooth height and aspect weighting, leaving the flight controls and close inspection zoom intact.
+
+### A380 roll response and wing finish
+
+In manual flight the stick requests a rate. The bank calculation samples the differential lift of the six actual ailerons, projected spoiler area weighted by span and differential wing twist at the start of each substep. A damped angular velocity carries the turn through a reversal. The controller remembers the requested angle separately, anticipates residual travel and makes a small opposite input as the pilot centres the stick. The controller has hysteresis to avoid cycling the servo at the edge of the neutral zone. The allowable held bank narrows below about 49 m. Guided flight continues to follow the route and uses bank rate to drive its surfaces.
+
+[Airbus AC A380 §2-3-0, pp. 6–7](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=41) identifies the inner and outer ends and both aileron joints. Each joint uses the angle difference and local hinge-to-trailing-edge length to estimate the exposed triangle. Place a source at its centroid, carry it with bending and twist, and combine the two sources on each wing by acoustic energy. The gap sets the lower frequency band. Airspeed sets pressure. [NASA's flap side-edge study](https://ntrs.nasa.gov/citations/19970022599) informs the qualitative model. Applying it to neighbouring ailerons is an extrapolation. Oil and pump sound remain independent.
+
+The right 384 pixels of the 1152 × 1344 wing atlas hold the walkway, inspection covers, tank doors and aileron finishes. Keep the lower skins outside the wet paint mask. The fixed skin uses one smooth loft per bay. Join the rear shroud above the outer aileron joint and keep matching ribs on its upper and lower edges. All markings use the wing's own triangles.

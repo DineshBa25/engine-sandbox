@@ -53,7 +53,8 @@ export function aileron(fixed:Batch,moving:Batch,side:number,index:number,uv:Win
     const strips=rows.map(r=>r[key]);
     // Wrap each face once across the full set of hinge cutouts. Keep
     // the conductive strip and static discharge shoes free of paint.
-    uv.mark(moving.vertices,key==="top" ? "upper":"lower",span,[.72,.806,.912,.983]);
+    const face=key==="bottom" ? "underside":index===2 ? "outer":"primary";
+    uv.skin(moving.vertices,face,span,[.72,.806,.912,.983],side>0);
     moving.addOwned(loft(strips.map(p=>p.slice(0,4)),undefined,flip),"#adbccc",origin);
     moving.addOwned(loft(strips.map(p=>p.slice(3)),undefined,flip),silver,origin);
   }

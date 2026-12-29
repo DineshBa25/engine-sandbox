@@ -4022,3 +4022,11 @@ With identical inputs in 900 × 460 Chromium software WebGL, a direct view of th
 Five matched 19 s stereo renders at 44.1 kHz used the same random seed and 40 ms control intervals. During the aft run-up, RMS changed from −16.67 to −16.56 dBFS with peak 0.895 in both. Idle energy from 912 to 1,075 Hz in the 0.40–1.40 s interval rose from −41.3 to −32.9 dBFS with a peak at 995 Hz. The cabin changed from −33.24 to −33.27 dBFS across the run. No source recording or additional audio asset is loaded.
 
 Widening the default Reverse camera from the framing in `809faa3` exposes more of the surroundings. On 27R at idle, the 320 × 480 view went from 78 draws and 347,411 triangles to 83 and 356,565. The 568 × 320 view went from 78 and 373,171 to 89 and 377,281. These are Chromium software WebGL counts. The camera adjustment adds no meshes or textures.
+
+### A380 bank response, wing skins and airflow
+
+Compared with d9d1ad4, the two wing batches with the wheel wells cut changed from 77,449 to 75,185 vertices. In Chromium software WebGL the Ailerons camera on 27R at 900 × 460 changed from 355,395 to 352,851 triangles at neutral and from 377,315 to 374,771 during left input. Both poses used 84 draws. The extra atlas column costs about 2.63 MiB per RGBA8 texture including mipmaps.
+
+In an alternating test of 1,800 wet manual flight steps per version, the median elapsed time to simulate one step and update the two wing batches went from 2.69 to 2.79 ms. The 95th percentile went from 19.21 to 17.43 ms. These timings were noisy under concurrent software rendering. The new controller kept at least one spoiler open in 98% of those frames versus 79% before. Average transformed and uploaded wing vertices rose from 74,125 to 74,875 despite the smaller meshes. This is a CPU comparison and does not measure device FPS.
+
+Five pairs of 8 s stereo renders used Chromium Web Audio at 44.1 kHz with matched random seeds and 40 ms updates. In the 120–390 Hz band between 4.0 and 4.7 s, the level near the hinge changed from −24.27 to −21.26 dBFS and the wing seat from −34.10 to −32.97 dBFS. The parked runs both measured −29.66 dBFS overall. The highest absolute sample across the revised recordings was 0.678. The 8 s flight clip used 100 game frames and a separate render of its matching input sequence.

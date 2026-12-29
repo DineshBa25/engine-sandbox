@@ -8,7 +8,7 @@ import {exposure,fanDrive,intake,rotor} from "../src/aircraft/widebody/intake";
 import {flashState,signalLights} from "../src/aircraft/widebody/signals";
 import {forwardLenses,forwardPower} from "../src/aircraft/widebody/forwardLights";
 import {gearCues,gearSource} from "../src/aircraft/widebody/gearSound";
-import {gustLoads,wingLoad} from "../src/aircraft/widebody/wingLoad";
+import {gustLoads,rollMoment,wingLoad} from "../src/aircraft/widebody/wingLoad";
 import {engineField,engineFlow,intakeFlow,reversePressure} from "../src/aircraft/widebody/engineSound";
 import {cabinTransmission,panePath} from "../src/aircraft/widebody/cabinSound";
 import {EngineSample,WheelSample} from "../src/aircraft/widebody/soundHistory";
@@ -20,7 +20,7 @@ import {edgeField,flapField,flapMotion} from "../src/aircraft/widebody/flapSound
 import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
-import {AileronFlow} from "../src/aircraft/widebody/aileronSound";
+import {aileronEdges,AileronFlow} from "../src/aircraft/widebody/aileronSound";
 import {bladesPerFan,combinationTones,fanHz,fanRadius,flightInlet,groundIngestion,inletTones,
   lastStageBlades,outletTones,tipMach,turbineTones} from "../src/aircraft/widebody/fan";
 import {inletCloud} from "../src/aircraft/widebody/moisture";
@@ -731,6 +731,11 @@ test("380 controls slew with the stick, unload the wing under speed brakes and r
   f.step(.6);
   assert.ok(c.spoilers>0 && c.spoilers<.2);
   f.step(.2);
+  // The pilot has released all controls. A small automatic correction
+  // is still available as the speed brakes finish retracting.
+  assert.deepEqual([c.pitch,c.yaw,c.spoilers],[0,0,0]);
+  assert.ok(Math.abs(c.roll)<.05);
+  f.step(2);
   assert.deepEqual([c.roll,c.pitch,c.yaw,c.spoilers],[0,0,0,0]);
   f.practice();
   assert.equal(f.controls.flex,0);
@@ -871,6 +876,54 @@ test("380 positive load relief uses only the outer three spoilers and leaves ful
   assert.equal(c.relief,0);
   f.speed=101;load(0);
   assert.equal(c.relief,0);
+});
+
+test("380 banks from real panel positions and arrests opposite roll requests at the commanded bank",()=>{
+  for(const hz of [20,60,120]){
+    const flight=new Circuit();
+    flight.practice(true);
+    const stick=flight.manual!.inputs,c=flight.controls;
+    function run(t:number){for(let i=0;i<Math.round(t*hz);i++)flight.step(1/hz);}
+    stick.roll=1;
+    run(.2);
+    assert.ok(flight.bank<0 && flight.bank>-.005 && rollMoment(c,1)>0);
+    run(.7);
+    const turn=flight.bank;
+    assert.ok(turn<-.11 && turn>-.13);
+    stick.roll=-1;
+    run(.3);
+    assert.ok(flight.bank<turn && c.middleRoll>0);
+    run(.6);
+    assert.ok(rollMoment(c,1)<0);
+    stick.roll=0;
+    run(4);
+    assert.ok(Math.abs(flight.bank)<.002 && !c.roll);
+    run(.5); // Let the delayed centre panel follow the last correction.
+    assert.ok(Math.abs(flight.bank)<.002 && !c.roll && !c.middleRoll);
+    stick.roll=-1;
+    run(1);
+    stick.roll=0;
+    run(4);
+    assert.ok(flight.bank>.20 && flight.bank<.24 && !c.roll);
+    stick.roll=-1;run(4);
+    assert.ok(flight.bank>.85 && flight.bank<=.91);
+    stick.roll=0;run(9);
+    assert.ok(Math.abs(flight.bank-33*Math.PI/180)<.002);
+  }
+});
+
+test("380 symmetrical lift dump is neutral and the lagging centre aileron and spoilers can roll independently",()=>{
+  const c=new Circuit().controls;
+  c.moveSpoilers(1,2);
+  c.dump=1;
+  assert.equal(rollMoment(c,1),0);
+  c.dump=0;c.moveSpoilers(0,2);
+  c.middleRoll=1;
+  assert.ok(rollMoment(c,1)>.25);
+  c.middleRoll=0;
+  c.roll=-1;c.moveSpoilers(0,2);
+  c.roll=0;
+  assert.ok(rollMoment(c,1)<-.19);
 });
 
 test("380 roll transfers lift to the opposite wing and the two tips settle on release",()=>{
@@ -1283,6 +1336,24 @@ test("380 outboard twist follows the moving ailerons under load and unwinds at t
   assert.equal(c.twist(-1),0);
 });
 
+test("380 aileron gap noise follows unequal panel travel, camera position and wing flex",()=>{
+  const c=new Circuit().controls,eye={x:48,y:10,z:-28,rightX:0,rightZ:-1};
+  assert.equal(aileronEdges(c,-1,1,eye),undefined);
+  c.roll=1;
+  const onset=aileronEdges(c,-1,1,eye)!;
+  assert.ok(onset.pan>0 && onset.gap>.5);
+  assert.ok(aileronEdges(c,1,1,eye)!.gain<onset.gain/4);
+  c.middleRoll=1;
+  const steady=aileronEdges(c,-1,1,eye)!;
+  assert.ok(steady.gain<onset.gain && steady.pan>onset.pan);
+  c.flex=3;
+  assert.ok(aileronEdges(c,-1,1,eye)!.gain>steady.gain);
+  c.roll=-1;
+  assert.ok(aileronEdges(c,-1,1,eye)!.gap>onset.gap);
+  c.dump=1;
+  assert.equal(aileronEdges(c,-1,1,eye),undefined);
+});
+
 test("380 aileron audio separates the outer pump from the delayed centre valve",()=>{
   const f=new Circuit();
   f.practice();
@@ -1610,8 +1681,8 @@ test("380 flap drive opens one inspection section and restores the wing when swi
 test("380 aft fairing crowns stay under the moving flap through partial travel and reversal",()=>{
   const root=new Group(),move=flightSurfaces(root,new MeshBasicMaterial(),g=>g);
   const {position:p,uv,color}=(root.getObjectByName("High lift, spoilers and ailerons") as Mesh).geometry.attributes;
-  // The fairing skins occupy the last strip of the wing atlas.
-  const crowns=Array.from({length:p.count},(_,i)=>i).filter(i=>uv.getY(i)>0 && uv.getY(i)<.2);
+  // The last strip also contains the aileron underside at the right.
+  const crowns=Array.from({length:p.count},(_,i)=>i).filter(i=>uv.getX(i)<2/3 && uv.getY(i)>0 && uv.getY(i)<.2);
   // The high visibility paint must follow the cone, including on a
   // reversal. Only the five external tracks have painted ends.
   const tips=crowns.filter(i=>color.getX(i)>5*color.getY(i));

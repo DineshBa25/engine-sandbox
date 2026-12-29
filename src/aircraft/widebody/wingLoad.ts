@@ -1,4 +1,6 @@
 import {DampedMode} from "./dampedMode";
+import {spoilerPanels} from "./wingPlan";
+import {fullRollSpoiler} from "./spoilerDrive";
 import type {Circuit} from "./circuit";
 import type {Actuators} from "./actuators";
 
@@ -19,6 +21,31 @@ export function liftCoefficient(s:Circuit,incidence:number){
 export function trimIncidence(s:Circuit,q:number,path:number){
   const level=9.80665*Math.cos(path)/Math.max(.2,q*Math.cos(s.bank));
   return Math.max(-.09,Math.min(.206,(level-baseLift(s))/liftSlope));
+}
+
+// First moment of projected spoiler area about the centreline. Normalise
+// by the one-sided full roll pose, not the much larger ground dump.
+const rollPanels=spoilerPanels.filter(p=>fullRollSpoiler(p.index)>0);
+const fullSpoilers=rollPanels.reduce((sum,p)=>sum+p.area*p.z*Math.sin(p.limit*fullRollSpoiler(p.index)),0);
+export const aileronThrow=.42,outerRatio=.4;
+const weights=[.48,.35,.17];
+const fullBlades=2*((weights[0]+weights[1])*Math.sin(aileronThrow)+weights[2]*Math.sin(outerRatio*aileronThrow));
+
+// Positive is right wing down. Use the positions at the start of this
+// integration step, including the delayed middle panels. A common droop,
+// symmetric speed brake or lift dump cannot turn the aircraft by itself.
+export function rollMoment(c:Actuators,flaps:number){
+  let blades=0,brakes=0;
+  for(let i=0;i<weights.length;i++){
+    blades+=weights[i]*(Math.sin(c.aileron(-1,i,flaps))-Math.sin(c.aileron(1,i,flaps)));
+  }
+  for(const {area,z,index,limit} of rollPanels){
+    const left=c.spoiler(1,index),right=c.spoiler(-1,index);
+    if(left!==right)brakes+=area*z*(Math.sin(limit*right)-Math.sin(limit*left));
+  }
+  // Twist changes local incidence in opposition to a sustained roll
+  // input. The relative aerodynamic effectiveness is estimated.
+  return .82*blades/fullBlades+.20*brakes/fullSpoilers+c.twist(-1)-c.twist(1);
 }
 
 // On the runway, incidence is pitch. The bogies carry the balance

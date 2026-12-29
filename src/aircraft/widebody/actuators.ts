@@ -1,6 +1,6 @@
 import {droop} from "./highLift";
 import {DampedMode} from "./dampedMode";
-import {gustLoads,OuterWing,reliefTarget,wingLoad} from "./wingLoad";
+import {aileronThrow,gustLoads,OuterWing,outerRatio,reliefTarget,wingLoad} from "./wingLoad";
 import {engines} from "./dimensions";
 import {EngineSupport} from "./pylon";
 import {SpoilerBank} from "./spoilerDrive";
@@ -8,7 +8,7 @@ import type {Circuit} from "./circuit";
 
 const clamp=(v:number,a=-1,b=1)=>Math.max(a,Math.min(b,v));
 const slew=(v:number,to:number,rate:number)=>v+clamp(to-v,-rate,rate);
-export const rollRate=2.87,aileronThrow=.42,outerRatio=.4;
+export const rollRate=2.87;
 // FAA A58NM p.5. The panel reads positive nose up. In our aft-positive
 // body frame this lowers the leading edge about the rear spar.
 export const trimDown=-2,trimUp=10;
@@ -107,7 +107,7 @@ export class Actuators{
     const bankRate=(s.bank-oldBank)/dt,pitchRate=(s.pitch-oldPitch)/dt;
     // The guided circuit uses the actual rate of turn entry and recovery.
     // A held bank needs little aileron once established.
-    const roll=c ? c.roll:-bankRate*4.8;
+    const roll=f ? f.rollOrder(s):-bankRate*4.8;
     // Guided trim follows configuration and sustained angle of attack.
     // Leave fast rotation and flare inputs on the four elevators.
     if(!f){

@@ -4,6 +4,8 @@ import type {V} from "../jet/shape";
 // SAE AIR4253B table 22B, normal hydraulic mode. All eight servos
 // have the same stroke. Their arms and angular travel are different.
 export const spoilerStroke=.116,extendSpeed=.100,returnSpeed=.080;
+// Panels are numbered from the root, starting at one.
+export const fullRollSpoiler=(index:number)=>index<3 ? 0:.595-.039*(8-index);
 export function spoilerHinge(station:number):V{
   const [x,y,z]=skin(section(station),.542,1);
   return [x+.08,y-.032,z];
@@ -57,7 +59,7 @@ export class SpoilerBank{
     for(let i=0;i<8;i++){
       // 1 and 2 are speed brakes and ground spoilers only. The outer
       // six assist roll. Only the last three provide load alleviation.
-      const limit=.595-.039*(7-i);
+      const limit=fullRollSpoiler(i+1);
       const assist=i<2 ? 0:demand<.42 ? gentle*demand/.42:gentle+(limit-gentle)*(demand-.42)/.58;
       const target=Math.max(brake,assist,i>=5 ? relief*(.101+.021*(i-5)):0);
       if(target!==this.positions[i]){

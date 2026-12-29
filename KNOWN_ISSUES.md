@@ -830,3 +830,7 @@ The [Airfield Marking Handbook, §4.2.3.1](https://www.icao.int/SAM/Documents/20
 [Airbus AC A380, figure 2-12-0-991-009-A01](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=112) gives the nacelle outline and 2.19 m dimension. [EASA E.012](https://www.easa.europa.eu/en/downloads/7779/en#page=8) describes the shaft arrangement. The visible fifth-stage count of 98, vane sections, internal clearances, heat staining and timing of highlight blur are model estimates. Only the last turbine stage is visible. The [NASA turbine study](https://ntrs.nasa.gov/citations/20100015634) informs the synthesis approach. Confirm pitch and level against identified Trent 900 recordings before treating them as measured data. Mobile checks use browser emulation.
 
 The wider inspection view fits the full nozzle at default zoom. Manual close-up zoom still permits partial views. The fixed on-screen controls cover the lower edge of the cowling on short landscape screens.
+
+### A380 manual turns
+
+The 33° neutral hold, approach envelope, roll damping, aerodynamic weights and speed schedule are simulator estimates. A commanded roll takes time to stop. To level out of a sustained turn, apply opposite stick. Near the runway the permitted bank narrows automatically. The hard bank limit and heading coordination remain simplified. Guided turns still follow the prescribed circuit. Panel markings, cover placement and airflow levels are illustrative. The sound comparison measures the simulator and has no calibration against a real A380 cabin.

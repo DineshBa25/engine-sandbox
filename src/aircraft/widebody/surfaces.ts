@@ -203,35 +203,30 @@ function drive(root:T.Group,metal:T.Material,g:T.BufferGeometry,parts:Motion[],c
   };
 }
 
-// Divide the top skin at the walkway boundaries and panel joints. Each
-// patch owns its triangles so the markings cannot fight a second skin.
+// Both faces keep the same rib stations at the slat, wing box and
+// hydraulic cutouts. Draw each complete bay as one smooth skin.
 const seams=[6.47,10.45,14.8,18.43,21.56,25.7,29.52,32.57,35.4];
-// Subdivide both sides of each joint at the same stations. Otherwise
-// the curved spar and the slat bend along different straight chords.
 const wingStations=[...sections.map(s=>s[0]),...leading.flat(),...railStations,15.41,25.12,26.27,38.83,
-  ...seams.flatMap(a=>[a,a+.036])].sort((a,b)=>a-b).map(z=>section(z));
+  ...seams].sort((a,b)=>a-b).map(z=>section(z));
 const walkway=[.14,.196,.1995,.31,.477,.4805,.54];
-function upperSkin(b:Batch,side:number){
-  const line="#606b77",joint="#909faa",walk="#b3bfca";
-  const spans=wingStations;
-  // A continuous leading margin, a non-slip centre and a narrow aft bar.
-  const panelColors=[wing,line,walk,walk,line,wing];
-  const end=seams[seams.length-1];
-  for(let i=1;i<spans.length;i++){
-    const inside=spans[i-1],outside=spans[i];
-    const mid=(inside[0]+outside[0])/2;
-    const seam=seams.some(z=>Math.abs(z-inside[0])<1e-6);
-    for(let j=0;j<panelColors.length;j++){
-      let color=inside[0]>end ? wing:panelColors[j];
-      if(seam && color!==line)color=mid>end && color===walk ? line:joint;
-      b.addOwned(loft([inside,outside].map(s=>[skin(s,walkway[j],side),skin(s,walkway[j+1],side)]),
-        undefined,side>0),color,[0,0,0]);
-    }
+const shroudRib=(ailerons[1][1]+ailerons[2][0])/2;
+const shroudRows=[...rows(31.98,shroudRib),...rows(shroudRib,lastRib).slice(1)];
+function sparSkin(b:Batch,side:number,face:number,uv:WingUV){
+  let start=0,bay=0;
+  for(let i=1;i<wingStations.length;i++){
+    const last=i===wingStations.length-1;
+    if(!last && Math.abs(wingStations[i][0]-seams[bay])>1e-6)continue;
+    const stations=wingStations.slice(start,i+1);
+    const paint=last ? "tip":[1,4,6].includes(bay) ? "service":"walk";
+    uv.skin(b.vertices,face>0 ? paint:"tank",stations,walkway);
+    const rows=stations.map(s=>walkway.map(u=>skin(s,u,side,face)));
+    b.addOwned(loft(rows,undefined,side*face>0),wing,[0,0,0]);
+    start=i;bay++;
   }
 }
 
 function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:string,
-  surface:"plain"|"walkway"|"droop"|"slat"|WingUV="plain",nose?:WingUV){
+  surface:"plain"|"walkway"|"shroud"|"droop"|"slat"|WingUV="plain",paint?:WingUV){
   const recess=surface instanceof WingUV;
   const chord=surface==="walkway" ? walkway:[from,...stations.filter(u=>u>from && u<to),to];
   const point=(s:Section,u:number,face:number)=>{
@@ -242,19 +237,31 @@ function panel(b:Batch,span:Section[],side:number,from:number,to:number,color:st
     return p;
   };
   for(const face of [-1,1]){
-    if(surface==="walkway" && face===1){
-      upperSkin(b,side);
+    if(surface==="walkway"){
+      sparSkin(b,side,face,paint!);
       continue;
     }
-    if(recess && face===1){
-      for(const {a,b:end} of spoilerPanels){
-        const tray=rows(a-.03,end+.03);
-        surface.mark(b.vertices,"pocket",tray,chord);
-        b.addOwned(loft(tray.map(s=>chord.map(u=>point(s,u,1))),undefined,side>0),"#9eacb5",[0,0,0]);
+    if(surface==="shroud"){
+      // Continue the rear spar past spoiler 8. Stop the shroud covers
+      // at the outer aileron joint and the final change in taper.
+      for(const [a,end] of [[31.98,shroudRib],[shroudRib,37.3],[37.3,lastRib]]){
+        const skinRows=rows(a,end);
+        paint!.mark(b.vertices,face>0 ? "upper":"cove",skinRows,chord);
+        b.addOwned(loft(skinRows.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),
+          "#b2c0cb",[0,0,0]);
       }
       continue;
     }
-    nose?.mark(b.vertices,"slat",span,chord);
+    if(recess){
+      for(const {a,b:end} of spoilerPanels){
+        const tray=rows(a-.03,end+.03);
+        surface.mark(b.vertices,face>0 ? "pocket":"cove",tray,chord);
+        b.addOwned(loft(tray.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),
+          face>0 ? "#9eacb5":wing,[0,0,0]);
+      }
+      continue;
+    }
+    paint?.mark(b.vertices,"slat",span,chord);
     b.addOwned(loft(span.map(s=>chord.map(u=>point(s,u,face))),undefined,side*face>0),color,[0,0,0]);
   }
   for(const s of [span[0],span[span.length-1]]){
@@ -416,11 +423,11 @@ export function flightSurfaces(root:T.Group,metal:T.Material,cut:(g:T.BufferGeom
   const detail={batch:fittings,attach:linkage(fittings,fittingParts)};
   const drives:(()=>void)[]=[],tracks:(()=>void)[]=[],rails:(()=>void)[]=[];
   for(const side of [-1,1]){
-    panel(fixed,wingStations,side,.14,.54,wing,"walkway");
+    panel(fixed,wingStations,side,.14,.54,wing,"walkway",frameUV);
     // Recess only the strip below the eight spoiler blades.
     panel(fixed,rows(2.3,5.86),side,.541,.72,wing);
     panel(fixed,rows(5.87,31.97),side,.541,.72,wing,frameUV);
-    panel(fixed,rows(31.98,lastRib),side,.541,.72,wing);
+    panel(fixed,shroudRows,side,.541,.72,wing,"shroud",frameUV);
     // Two hinged inboard noses and six translating slats. The fixed
     // islands leave room for the two pylons on each leading edge.
     for(const [a,b] of [[2.3,4.95],[14.23,15.41],[25.12,26.27],[38.83,lastRib]])

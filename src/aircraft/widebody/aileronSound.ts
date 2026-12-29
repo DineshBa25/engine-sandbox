@@ -1,7 +1,8 @@
-import {aileronThrow,outerRatio,rollRate,type Actuators} from "./actuators";
+import {rollRate,type Actuators} from "./actuators";
+import {aileronThrow,outerRatio} from "./wingLoad";
 import {ailerons,hingeAxis} from "./ailerons";
 import {soundField,type EngineEar} from "./engineSound";
-import {WingBend} from "./wingPlan";
+import {section,skin,WingBend} from "./wingPlan";
 
 // ATSB AO-2010-089, Fig B58. The inner and middle panels normally use
 // a central hydraulic supply. Both actuators on the outer panel are
@@ -11,6 +12,44 @@ const drives=ailerons.map(([a,b],i)=>{
   const rate=aileronThrow*rollRate*(i===2 ? outerRatio:1);
   return {x,y,frame:new WingBend(z),rate};
 });
+
+const joints=ailerons.slice(1).map(([a],i)=>{
+  const z=(a+ailerons[i][1])/2,[x,y]=hingeAxis(z);
+  const [ex,ey]=skin(section(z),1,1,0);
+  const dx=ex-x,dy=ey-y;
+  return {x,y,dx,dy,length:Math.hypot(dx,dy),frame:new WingBend(z)};
+});
+const defaultEar:EngineEar={x:35,y:6,z:0,rightX:0,rightZ:1};
+
+// Side-edge flow between adjacent ailerons. Equal droop leaves no
+// exposed wedge. On reversal, one joint opens while the other closes.
+// Approximate the radiating area by the triangle between trailing edges.
+export function aileronEdges(c:Actuators,side:number,flaps:number,eye=defaultEar,sound?:number){
+  let energy=0,azimuth=0,frequency=0,depth=0;
+  let inner=c.aileron(side,0,flaps);
+  for(let i=0;i<joints.length;i++){
+    const outer=c.aileron(side,i+1,flaps),difference=inner-outer;
+    const mean=(inner+outer)*.5;
+    inner=outer;
+    if(Math.abs(difference)<.002)continue;
+    const {x,y,dx,dy,length,frame}=joints[i];
+    const gap=2*length*Math.abs(Math.sin(difference*.5));
+    const spread=Math.cos(difference*.5);
+    const area=.5*length*gap*spread;
+    // Centroid of the wedge. Apply rotation before the wing bends, as
+    // on the rendered blades. The inner joint lies aft of spoiler 8.
+    const radius=2/3*spread;
+    const cos=radius*Math.cos(mean),sin=radius*Math.sin(mean);
+    const p=frame.set(c.tip(side),c.twist(side),c.outerBend(side)).point(x+dx*cos-dy*sin,y+dy*cos+dx*sin);
+    const ray=soundField(p.x,p.y,p.z*side,eye,false,sound);
+    const weight=area*ray.gain**2*(i===0 ? 1-.68*c.spoiler(side,8):1);
+    energy+=weight;
+    depth+=weight*gap;
+    azimuth+=weight*ray.pan;
+    frequency+=weight*ray.pitch;
+  }
+  if(energy)return {gain:Math.sqrt(energy),gap:depth/energy,pan:azimuth/energy,pitch:frequency/energy};
+}
 
 // Sample the actual three hinge motions independently. In a reversal
 // the centre blade can still be travelling in the opposite direction.

@@ -779,3 +779,7 @@ Use the 27R reversal, spoiler deployment and loaded wing-seat landing as referen
 Keep the B3 cold start, aft orbit, forward run-up and inboard reverse as comparison points for the four exhausts. For calibration, collect a matched set of exterior and over-wing recordings with known engine variant, speed and microphone location. Inspect the rotating blades under a moving light at low N1 and check sustained audio load on physical mobile hardware.
 
 Include the end of the exhaust plug and the outer inlet lip in future checks of the default Reverse camera. Verify on a short landscape phone as well as in portrait.
+
+### A380 wing and roll calibration
+
+Compare roll onset, sustained shallow bank, steep-bank recovery and an equal-duration reversal with time-aligned cockpit and wing footage at known airspeed and configuration. Keep a final approach with the speed brakes in the comparison. Check whether the automatic corrections remain comfortable with a physical phone and gamepad. Measure the effect of the larger wing atlas on texture memory on those devices.

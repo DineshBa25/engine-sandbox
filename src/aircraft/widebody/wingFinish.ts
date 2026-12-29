@@ -6,8 +6,10 @@ import {flapJoints,type Section} from "./wingPlan";
 // Doors and slats, flap skins, four wing tiles, then the track fairings.
 // The gutter leaves a white sample at (0,0) for unmarked parts.
 const tile={upper:0,lower:1,pocket:2,cove:3};
+const sheet={walk:0,service:1,tip:2,tank:3,primary:4,outer:5,underside:6};
 type Face=keyof typeof tile|"slat"|"flap";
 const size=768,strip=192,tilesY=strip*2,height=size+tilesY+strip,cell=size/2,border=12,run=cell-2*border;
+const width=size+cell;
 const head=size/3,headWidth=head-2*border,headHeight=strip-2*border;
 export const wingMaterialName="380 wing skin";
 
@@ -37,9 +39,10 @@ function wetPaint(metal:T.MeshStandardMaterial,film:T.Vector4){
           // Paint atlas rows in units of one strip. Exclude door
           // linings, lower panels, cove interiors and bare hardware.
           float row=(1.-vMapUv.y)*7.;
-          float mask=float((row<1. && vMapUv.x>.6667) ||
-            (row>=1. && row<2.) || (row>=2. && row<4. && vMapUv.x<.5));
-          vec2 uv=vec2(vMapUv.x*mix(4.,13.,step(2.,row)),row);
+          float x=vMapUv.x*1.5;
+          float mask=float(x>1. ? (row<3. || (row>=4. && row<6.)) :
+            ((row<1. && x>.6667) || (row>=1. && row<2.) || (row>=2. && row<4. && x<.5)));
+          vec2 uv=vec2(x*mix(4.,13.,step(2.,row)),row);
           float track=texture2D(trails,vec2(uv.x,uv.y*.18-wingWater.y)).r;
           float bead=texture2D(trails,vec2(uv.x*1.57,uv.y*2.1-wingWater.y)).r;
           float water=mix(bead,track,wingWater.z);
@@ -68,8 +71,8 @@ export function wingFinish(source:T.Material,film?:T.Vector4){
   metal.name=wingMaterialName;
   metal.onBeforeCompile=source.onBeforeCompile;
   if(film)wetPaint(metal,film);
-  metal.map=canvasMap(size,height,c=>{
-    c.fillStyle="#fff";c.fillRect(0,0,size,height);
+  metal.map=canvasMap(width,height,c=>{
+    c.fillStyle="#fff";c.fillRect(0,0,width,height);
     const rect=(x:number,y:number,w:number,h:number,color:string)=>{
       c.fillStyle=color;c.fillRect(x,y,w,h);
     };
@@ -89,6 +92,78 @@ export function wingFinish(source:T.Material,film?:T.Vector4){
         rect(a,b,1.8,2.4,"#929ca0");rect(a,b+2.4,1.8,1.1,"#fff");
       }
     };
+    // Seven strips beside the old atlas. Each spar bay has its own UV
+    // range. The joints, inspection covers and markings bend with it.
+    const random=seeded(3807);
+    for(const [name,k] of Object.entries(sheet)){
+      c.save();
+      c.translate(size+border,k*strip+border);
+      c.beginPath();c.rect(-3,-3,366,174);c.clip();
+      const dark="#536271",line="#919da6";
+      const joint=(y:number)=>{
+        rect(0,y,360,1.4,line);rect(0,y+1.4,360,1,"#fafafa");
+        rivets(9,y<90 ? y+4:y-6,32);
+      };
+      if(k<=sheet.tip){
+        gradient(-3,-3,366,174,true,["#b6c0c8","#fff","#eff3f7","#fafbfd","#c7d0d5"]);
+        if(name!=="tip"){
+          // The non-slip area ends inboard of the tip fence.
+          gradient(-3,24,366,119,true,["#cbd5dd","#dce3e8","#e4e8eb","#cdd6dc"]);
+          for(const y of [23,142])rect(-3,y,366,2.4,dark);
+          for(let i=0;i<280;i++){
+            rect(360*random(),26+113*random(),2+21*random(),.55,"#4c576711");
+          }
+        }else rect(0,23,4,121,dark);
+        for(const y of [9,155])joint(y);
+        for(const x of [88,179,270]){
+          gradient(x-6,25,13,117,false,["#ffffff00","#4f607515","#ffffff12","#ffffff00"]);
+          rivets(x,31,10,true);
+        }
+        if(name==="service"){
+          hatch(127,49,32,28,8,"#d7e0e7");
+          hatch(135,57,16,12,5,"#9fabb6");
+          for(const x of [201,228])rect(x,135,19,3,dark);
+          rect(219,128,10,10,dark);rect(221,130,6,6,"#e3e9ee");
+        }
+      }else if(name==="tank"){
+        gradient(-3,-3,366,174,true,["#a9b6c2","#f9fbfc","#ecf0f3","#edf2f3","#adbcc6"]);
+        for(const y of [11,46,132,157])joint(y);
+        for(const x of [87,273]){
+          hatch(x-31,70,62,36,17,"#c3cdd5");
+          hatch(x-25,74,50,28,14,"#e9edef");
+          rect(x-6,85,12,5,"#90999f");
+          for(const j of [-45,44])rivets(x+j,56,6,true);
+        }
+      }else{
+        // Dressed ends over each hinge fork, the conductive trailing
+        // strip and two flush access panels for the actuator fittings.
+        const lower=name==="underside";
+        gradient(-3,-3,366,174,true,["#8495a3","#dce4e9","#fff","#f3f5f7","#ccd5dc"]);
+        const pins=lower ? []:name==="outer" ? [28,104,180,256,332]:[28,113,241,332];
+        for(const x of pins){
+          gradient(x-8,0,16,145,false,["#ffffff00","#5764721f","#ffffff00"]);
+          rect(x-10,0,20,13,line);rect(x-8,0,16,11,"#d9dfe2");
+          for(const dx of [-5,4])rivets(x+dx,3,2,true);
+        }
+        for(const y of [19,139,158])joint(y);
+        for(const x of [68,292]){
+          const w=lower ? 46:26,h=lower ? 55:19;
+          hatch(x-w/2,31,w,h,6,lower ? "#c5cfd8":"#eaf0f4");
+          rect(x-4,28+h/2,8,4,line);
+        }
+        if(!lower){
+          c.fillStyle=dark;c.font="bold 10px sans-serif";c.textAlign="center";
+          c.fillText("NO STEP",180,42);
+          for(const x of [135,211])rect(x,38,14,2,dark);
+        }
+        rect(0,160,360,8,"#c6d0d7");
+      }
+      for(const x of [0,359]){
+        rect(x-1,0,2,168,"#7c8994");
+        rivets(x ? 352:5,9,14,true);
+      }
+      c.restore();
+    }
     // The fastener rows on the reverse of the gear doors
     // line up with the four physical stiffeners across each leaf.
     for(const inside of [false,true]){
@@ -264,6 +339,10 @@ export function wingFinish(source:T.Material,film?:T.Vector4){
 // wheel wells clip the skin and before any bending or actuator motion.
 export class WingUV{
   private patches:{start:number;face:Face;rows:Section[];chord:number[]}[]=[];
+  private sheets:{start:number;face:keyof typeof sheet;rows:Section[];chord:number[];reverse:boolean}[]=[];
+  skin(start:number,face:keyof typeof sheet,rows:Section[],chord:number[],reverse=false){
+    this.sheets.push({start,face,rows,chord,reverse});
+  }
   private shells:{start:number;columns:number;rings:{x:number;lip:number}[]}[]=[];
   private doors:{start:number;rows:number;columns:number;inside:boolean;width:number}[]=[];
   door(start:number,rows:number,columns:number,inside:boolean,width:number){
@@ -291,15 +370,15 @@ export class WingUV{
   }
   apply(g:T.BufferGeometry){
     const uv=new T.Float32BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
-    for(const {start,rows,columns,inside,width} of this.doors){
+    for(const {start,rows,columns,inside,width:doorWidth} of this.doors){
       const x=(inside ? head:0)+border;
       // Crop along the hinge on narrow leaves so the two catches do
       // not repeat on both sides of every articulated joint.
-      const h=inside ? headHeight:Math.min(headHeight,width*86);
-      const y=border+(width>1 ? headHeight-h:0);
+      const h=inside ? headHeight:Math.min(headHeight,doorWidth*86);
+      const y=border+(doorWidth>1 ? headHeight-h:0);
       let index=start;
       for(let i=0;i<rows;i++)for(let j=0;j<columns;j++)
-        uv.setXY(index++,(x+headWidth*i/(rows-1))/size,1-(y+h*j/(columns-1))/height);
+        uv.setXY(index++,(x+headWidth*i/(rows-1))/width,1-(y+h*j/(columns-1))/height);
     }
     for(const {start,face,rows,chord} of this.patches){
       const slat=face==="slat",flap=face==="flap";
@@ -310,13 +389,22 @@ export class WingUV{
       const w=(slat ? headWidth:flap ? size-2*border:run)/(rows[rows.length-1][0]-u);
       const h=(slat || flap ? headHeight:run)/(chord[chord.length-1]-v);
       let index=start;
-      for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/size,1-(y+h*(t-v))/height);
+      for(const [z] of rows)for(const t of chord)uv.setXY(index++,(x+w*(z-u))/width,1-(y+h*(t-v))/height);
+    }
+    for(const {start,face,rows,chord,reverse} of this.sheets){
+      const a=rows[0][0],b=rows[rows.length-1][0],lead=chord[0],edge=chord[chord.length-1];
+      const y=sheet[face]*strip+border;
+      let index=start;
+      for(const [z] of rows){
+        const x=size+border+run*(reverse ? b-z:z-a)/(b-a);
+        for(const t of chord)uv.setXY(index++,x/width,1-(y+headHeight*(t-lead)/(edge-lead))/height);
+      }
     }
     for(const {start,columns,rings} of this.shells){
       let index=start;
       for(const {x,lip} of rings)for(let i=0;i<columns;i++){
         const y=lip+(168-2*lip)*i/(columns-1);
-        uv.setXY(index++,x/size,1-(tilesY+size+border+y)/height);
+        uv.setXY(index++,x/width,1-(tilesY+size+border+y)/height);
       }
     }
     return g.setAttribute("uv",uv);

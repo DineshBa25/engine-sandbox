@@ -2,11 +2,12 @@ import {inboard} from "./fan";
 import {bay,bayPaved} from "../gannet";
 import {trucks,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
-import {liftCoefficient,liftScale,maxLift,trimIncidence} from "./wingLoad";
+import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence} from "./wingLoad";
 import {trimDown,trimUp} from "./actuators";
 import type {Circuit} from "./circuit";
 
 const g=9.80665,kt=1852/3600;
+const bankLimit=(height:number)=>Math.min(.91,.058+height/33);
 const clip=(n:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,n));
 const move=(from:number,to:number,max:number)=>from+clip(to-from,-max,max);
 export function onPavement(s:Circuit){
@@ -35,6 +36,9 @@ export class ManualFlight{
   reversePower:number;
   wind=0;
   private path:number;
+  private rollRate=0;
+  private commandedBank:number;
+  private correcting=false;
   // Normal force in g before losses from speed brakes and lift dump.
   unspoiledLoad=1;
   private stall=false;
@@ -42,6 +46,7 @@ export class ManualFlight{
   touchdown?:number;
   failed="";
   constructor(s:Circuit){
+    this.commandedBank=s.bank;
     // The reduced flight model already balances the current path at
     // neutral stick. Carry any existing trim through a guided handoff.
     this.balancedTrim=s.controls.stabilizer;
@@ -89,6 +94,24 @@ export class ManualFlight{
     if(this.touchdown!==undefined)return "Landing · "+this.touchdown+" fpm";
     if(s.speed>25 && this.throttle>.55)return s.airspeed>145*kt ? "Rotate":"Rotate at 145 kt";
   }
+  // In free flight neutral stick holds a moderate bank. Ease back from
+  // steeper turns and reduce the hold envelope approaching the ground.
+  // Lead the correction by the expected run-out of the moving surfaces.
+  rollOrder(s:Circuit){
+    const input=this.inputs.roll;
+    if(!s.height || Math.abs(input)>.01)this.correcting=false;
+    if(!s.height)return input;
+    const projected=s.bank+this.rollRate*.36;
+    let demand=input;
+    if(Math.abs(input)<=.01){
+      const error=(projected-this.commandedBank)*7.5;
+      // Do not repeatedly restart the servo at the edge of its dead band.
+      this.correcting=Math.abs(error)>(this.correcting ? .006:.014);
+      demand=this.correcting ? clip(error,-.8,.8):0;
+    }
+    const room=bankLimit(s.height)+Math.sign(demand)*projected;
+    return demand*clip(room/.12,0,1);
+  }
   // A reduced lift/drag model around the 395 t approach condition.
   // The control law holds flight path with neutral pitch and compensates
   // for bank until the wing reaches its lift limit. All angles in radians.
@@ -118,6 +141,8 @@ export class ManualFlight{
     const q=liftScale(speed,density);
     const limitCL=maxLift(s);
     if(ground){
+      this.rollRate=0;
+      this.commandedBank=0;
       const turn=c.rudderHeld || c.yaw ? c.yaw:c.roll;
       const limit=Math.min(1.02,Math.atan(74/Math.max(1,s.speed*s.speed)));
       s.steering=move(s.steering,-turn*limit,dt*.62);
@@ -129,9 +154,27 @@ export class ManualFlight{
       s.steering=move(s.steering,0,dt*.62);
       // Reduce roll authority near the ground. An outboard nacelle is
       // only 1.9 metres clear of the runway at a 25.7 metre lateral arm.
-      const limit=Math.min(.91,.058+s.height/33);
-      const bankRate=Math.abs(c.roll)>.01 ? -c.roll*.28:-s.bank*.48;
-      s.bank=move(s.bank,clip(s.bank+dt*bankRate,-limit,limit),dt*.34);
+      const limit=bankLimit(s.height);
+      // Integrate damped roll from differential lift. The speed schedule
+      // approximates dynamic pressure at low speed and limits the response
+      // at cruise. A stick reversal cannot reverse angular velocity.
+      const authority=clip(density*speed*speed/5000,0,1.06);
+      // Integrate the pilot's requested rate independently of the delayed
+      // airframe response, so equal opposite inputs cancel on release.
+      const hold=Math.min(33*Math.PI/180,Math.max(0,s.height-8)*.014);
+      if(Math.abs(c.roll)>.01){
+        const request=this.commandedBank-c.roll*.224*authority*dt;
+        // Bound accumulated demand if prolonged braking limits the
+        // available spoiler differential or the aircraft is slow.
+        this.commandedBank=clip(clip(request,s.bank-.22,s.bank+.22),-limit,limit);
+      }else this.commandedBank=clip(this.commandedBank,-hold,hold);
+      const steady=-.27*authority*rollMoment(s.controls,s.flaps);
+      const tau=.115/Math.max(.65,Math.sqrt(authority));
+      const delta=(steady-this.rollRate)*-Math.expm1(-dt/tau);
+      const next=s.bank+steady*dt-tau*delta;
+      this.rollRate+=delta;
+      if(Math.abs(next)>limit && next*this.rollRate>0)this.rollRate=0;
+      s.bank=move(s.bank,clip(next,-limit,limit),dt*.34);
       s.yaw+=dt*(g*Math.tan(s.bank)/Math.max(speed,40)-c.yaw*.026);
       const alpha=trimIncidence(s,q,this.path);
       const target=this.path+alpha+.132*c.pitch+trimPitch;
