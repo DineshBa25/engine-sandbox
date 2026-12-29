@@ -19,6 +19,9 @@ export function weatherFront(initial:Conditions) {
   const fog={value:Number(initial==="Fog")};
   const wet={value:rain.value};
   const clock={value:0};
+  // Local weather drift in world metres per second. Aircraft can
+  // override the city's prevailing breeze for a practice flight.
+  const wind={x:2.1,z:1.37};
   const snapshot=():SurfaceState=>({rain:rain.value,fog:fog.value,wet:wet.value});
   function restore(s:SurfaceState) {
     if(!s || ![s.rain,s.fog,s.wet].every(v=>Number.isFinite(v) && v>=0 && v<=1)
@@ -36,6 +39,6 @@ export function weatherFront(initial:Conditions) {
     wet.value=Math.max(rain.value,wet.value-Math.max(0,dt)/16);
     clock.value=seconds;
   }
-  return { rain,fog,wet,clock,step,snapshot,restore };
+  return { rain,fog,wet,wind,clock,step,snapshot,restore };
 }
 export type WeatherFront=ReturnType<typeof weatherFront>;

@@ -21,6 +21,7 @@ import {bayBuildings,type Solids} from "./bayBuildings";
 import {bayRidge} from "./bayRidge";
 import {bayFront} from "./bayFront";
 import {lenses} from "./bayLights";
+import {runwayWind} from "./windsock";
 import {bayPavement,surface} from "./bayPavement";
 import {terminal} from "./gannetTerminal";
 import {seaPassage} from "./soundIslands";
@@ -60,6 +61,7 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   bayPavement(root,light,0,lamp);
   yield;
   bayPavement(root,light,bay.separation,lamp);
+  const wind=runwayWind(root,light,lamp);
   yield;
   const shell=terminal(root,lamp);
   yield;
@@ -86,7 +88,7 @@ function* international(root:T.Group,light:Lighting,beams:ReturnType<typeof road
   const ferry=seaLark(transport,light);
   const landing=soundLanding(transport,light,solids);
   finish();
-  return {shell,detail,blocks,offshore,landing,ferry,elevation:(x:number,z:number)=>
+  return {shell,detail,blocks,offshore,landing,ferry,wind,elevation:(x:number,z:number)=>
     Math.max(ridge.elevation(x,z),east(x,z),offshore.elevation(x,z))};
 }
 
@@ -105,6 +107,7 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
     detail:ReturnType<typeof buildCauseway>;
     blocks:ReturnType<typeof bayBlocks>;
     offshore:ReturnType<typeof outerBay>;
+    wind:ReturnType<typeof runwayWind>;
     elevation:ReturnType<typeof bayRidge>["elevation"];
   }|undefined;
   let consoleView:ReturnType<typeof airportCab>|undefined;
@@ -133,6 +136,7 @@ export function coast(parent:T.Group,light:Lighting,solids:Solids){
     hub.visible=distance<19000;
     if(ready){
       ready.offshore.update(x,z,elapsed);
+      ready.wind(x-bay.x,z-bay.z,elapsed);
       const near=Math.hypot(x-bay.x-parkingNose,z-bay.z+b3.u)<3250;
       if(near){
         stand??=widebodyStand(hub,bridge===undefined);

@@ -15,7 +15,7 @@ export type FlightAdjustmentProps = {
 };
 type HudProps = {
   controls: Controls;
-  data: {ias:number; height:number; heading:number; climb:number; windZ:number; windSouthKt?:number};
+  data: {ias:number; taxiKnots?:number; height:number; heading:number; climb:number; windZ:number; windSouthKt?:number};
   guided: boolean;
   paused: boolean;
   pause?: ()=>void;
@@ -68,7 +68,9 @@ export function FlightHud({controls, data, guided, paused, pause, warning, advis
   const wind = guided && !data.windZ ? 0 : controls.options.windEastKt;
   const south=data.windSouthKt??0;
   const readings = <>
-    <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>
+    {data.taxiKnots!==undefined
+      ? <span aria-label="Ground speed" title="Ground speed in knots">{Math.round(data.taxiKnots)}<small>GS</small></span>
+      : <span aria-label="Airspeed">{Math.round(data.ias)}<small>KT</small></span>}
     <span aria-label="Heading">{String(course).padStart(3,"0")}°
       {south!==0 ? <small className="hud-wind" title={"Wind from the "+(south>0 ? "north":"south")}>{crosswindLabel(south)}</small>:
         wind!==0 && <small className="hud-wind" title={"Wind from the "+(wind>0 ? "west":"east")}>{windLabel(wind)}</small>}

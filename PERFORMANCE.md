@@ -4206,3 +4206,11 @@ The 12 A380 JavaScript resources grew from 1,465,544 bytes at a200dd1 to 1,469,5
 At 900 × 460 in rain, the earlier calm and new north wind runs each submitted 135 draws and 250,298 triangles in the cockpit and 186 draws and 544,830 triangles in Chase during the flare. Rollout used 187 draws with 566,006 and 565,994 triangles respectively. A 60 s manual departure replay at 60 Hz used median process CPU times of 13.10 and 13.96 µs per step over 15 alternating runs after five warmups. Results varied with concurrent work. Chromium used software WebGL and a controlled clock with intermediate draws skipped. This does not measure hardware FPS.
 
 The dry landing comparisons use the same random seed and a fixed listener near the main wheels. In ten seconds of 44.1 kHz stereo, peak absolute levels before MP3 encoding were 0.784 in calm air, 0.717 with assistance and 0.783 with pedals held centered. RMS levels were −18.21, −18.18 and −18.22 dBFS.
+
+### Gannet Bay wind indicators
+
+Compared with f3cc585, the 12 A380 scripts grew from 1,469,575 to 1,473,583 bytes. At gzip level 6 the total rose from 490,130 to 491,806 bytes. The four windsocks share geometry, materials and one sleeve with 304 vertices. Past 1,300 m the sleeve and pole are hidden and fabric work stops. Mast lights use existing lamp batches.
+
+In Node, replacing per-frame triangle normal calculations with the tube normals and caching still fabric reduced the median CPU time per update from 153.92 to 14.76 µs at 10 kt and from 103.73 to 0.24 µs in calm air. Both versions ran 13 alternating batches of 720 updates after five warmups. These are costs of the wind indicators only. They exclude GPU work and do not establish a frame rate.
+
+At 900 × 460 facing the nearest mast, the daytime view increased from 97 to 100 draws and from 379,897 to 381,179 triangles. The night rain view increased from 98 to 101 draws and from 416,705 to 417,987 triangles. These are WebGL submissions in Chromium using software rendering, with intermediate draws skipped.

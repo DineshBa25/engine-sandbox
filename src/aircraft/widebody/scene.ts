@@ -4,6 +4,7 @@ import {indoors} from "../jet/pier";
 import {passengerView} from "../jet/passengerView";
 import {tireGrip} from "../../city/weather/conditions";
 import {widebodySound} from "./sound";
+import {knot} from "./wind";
 import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {studioEnvironment} from "../../components/studioEnvironment";
@@ -446,6 +447,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     key.position.multiplyScalar(4.5);
     if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
     const eyeX=x+camera.position.x,eyeZ=z+camera.position.z;
+    const air=s.manual?.motion;
+    light.front.wind.x=(air?.south??0)*knot;
+    light.front.wind.z=-(air?.east??0)*knot;
     harbor.update(person ? eyeX:x,person ? eyeZ:z,person,s.elapsed,s.bridge);
     standGuide(s);
     apron.intensity=light.lamps.value*1860;

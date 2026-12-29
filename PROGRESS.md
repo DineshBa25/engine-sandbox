@@ -3420,3 +3420,13 @@ Compare the previous [calm flare](docs/380-wind-before.jpg) with [10 kt from the
 The dry [calm](docs/380-wind-calm.mp3), [assisted](docs/380-wind-assisted.mp3) and [pedals centered](docs/380-wind-pedals.mp3) recordings include the spinning tires, landing struts and lateral scrub in the exterior mix. Wheel noise begins around six seconds. These are offline Chromium audio renders.
 
 Chromium landed at 492 fpm and stopped under reverse and braking on both the wet 900 × 460 and [dry 320 × 480](docs/380-wind-end.jpg) runs. In a separate rainy run at 568 × 320, [26% right rudder](docs/380-wind-pedal.jpg) ended assistance at 23 ft and the pilot [climbed away](docs/380-wind-climb.jpg) at 142 kt. With larger controls selected, 68.5% of the phone portrait canvas, 69.1% of short landscape, 83.2% at 390 × 844, 86.7% at 768 × 1024 and 90.1% at 1366 × 768 remained clear. The production build, 206 focused tests and both other aircraft’s manual wind checks passed. Touch and screen sizes were emulated.
+
+### Seeing wind from the A380
+
+At a stop on the grass north of 27R, a 10 kt northerly used to show [7 kt on the HUD](docs/380-sock-before.jpg). The aircraft was facing 318° and stationary. The HUD now [shows ground speed zero](docs/380-sock-north.jpg). The [flight instruments](docs/380-sock-panel.jpg) show both speeds and the direction the wind blows. On a manual windy taxi, the HUD changes back to airspeed at 25 kt.
+
+Four lighted windsocks turn and fill with the same wind that carries the aircraft and rain. Compare [10 kt from the south](docs/380-sock-south.jpg), [calm](docs/380-sock-calm.jpg) and [the northerly in night rain](docs/380-sock-rain.jpg).
+
+The final 320 × 480 test kept Flaps 2 and the northerly through Back to runway. After releasing Park the A380 [moved at 20 kt](docs/380-sock-resume.jpg). A separate night arrival from Final 27R in a southerly reached a [full stop](docs/380-sock-stop.jpg) after touchdown at 492 fpm. The stationary view was also checked at 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. The production build and 225 focused tests passed. A 738 wet-turn regression held 4° after braking and applying right rudder for two seconds from 59 kt. All browser runs used Chromium with software rendering and emulated viewport sizes.
+
+The public a200dd1 build was separately flown off the runway on a 320 × 480 viewport. It reached 67 kt on the grass, rejoined at 63 kt, stopped under braking and took off again at 152 kt without a tow or restart. The f3cc585 push reached both Git branches. Vercel reported a production build rate limit for that push.

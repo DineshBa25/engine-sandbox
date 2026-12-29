@@ -860,4 +860,8 @@ Retain the 335, 395 and 495 t ground-clearance checks and compare the next chang
 
 ### Gannet Bay crosswind landings
 
-Repeat the 27R approach with both winds after changing wing or landing gear behaviour. Track nose heading separately from course, the first axle to touch, the rollout offset and steering after a grass crossing. Compare pilot takeover with a centred rudder on a physical phone. Next, tie visible windsocks and precipitation drift to the same wind and check a 09L approach before adding gusts.
+Repeat the 27R approach with both winds after changing wing or landing gear behaviour. Track nose heading separately from course, the first axle to touch, the rollout offset and steering after a grass crossing. Compare pilot takeover with a centred rudder on a physical phone. Check a 09L approach before adding gusts.
+
+### Wind from the flight deck
+
+Retain the stopped 318° heading check near the north side of 27R. The low-speed HUD and navigation display should agree on zero ground speed even with wind over the nose. Compare the runway indicators during a direction change in flight. Carry ground wind into the other aircraft’s airfield views and check close passes beside a mast before adding local wind variation.

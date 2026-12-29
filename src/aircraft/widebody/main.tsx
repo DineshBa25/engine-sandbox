@@ -6,6 +6,7 @@ import {CameraBar,SoundTool,Tool} from "../../components/SimulatorUI";
 import {FlightSetup,useFlightControls} from "../../controls/FlightPad";
 import {TouchButton} from "../../controls/TouchButton";
 import {FlightWeather} from "../FlightWeather";
+import {knot} from "./wind";
 import {FlightAdjustments,FlightHud} from "../FlightHud";
 import {ArmSpeedBrake} from "../AirlinerControls";
 import {flightShortcut} from "../flightKeys";
@@ -150,7 +151,11 @@ function Flight(){
     {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
   </FlightSetup>;
-  const data={ias:s.airspeed*3600/1852,height:s.height,heading:-s.yaw,climb:s.climbRate,
+  // A stationary aircraft can have a headwind. At taxi speeds make
+  // movement over the ground unambiguous without changing the PFD.
+  const taxiKnots=flight && (flight.motion.east || flight.motion.south) && !s.height && s.speed<25*knot
+    ? s.speed/knot:undefined;
+  const data={ias:s.airspeed/knot,taxiKnots,height:s.height,heading:-s.yaw,climb:s.climbRate,
     windZ:flight?.motion.east??0,windSouthKt:flight?.motion.south};
   const label=s.caption;
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;

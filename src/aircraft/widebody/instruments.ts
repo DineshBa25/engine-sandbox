@@ -101,6 +101,16 @@ export function relative(s:Circuit,u:number,v:number){
 function navigation(c:Pen,s:Circuit){
   const {heading}=readings(s),{drift,speed,track}=groundTrack(s);
   text(c,"GS "+Math.round(speed/knot),8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
+  const wind=s.manual?.motion;
+  if(wind && (wind.east || wind.south)){
+    // Wind is reported FROM a compass bearing. The arrow on the
+    // heading-up display points downstream, like the windsock.
+    const from=Math.atan2(-wind.east,wind.south);
+    text(c,course(from)+"°/"+Math.round(Math.hypot(wind.east,wind.south)),8,39,16,green,"left");
+    c.save();c.translate(29,62);c.rotate(from+s.yaw);
+    path(c,green,2.5,0,-13,0,12,-6,4,0,12,6,4);
+    c.restore();
+  }
   text(c,s.phase==="inbound" || s.phase==="parking" ? "B3":s.taxiingIn ? s.exitName:s.landingRunway,274,17,18,blue,"right");
   const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
   const scale=123/(1852*nm);

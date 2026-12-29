@@ -277,6 +277,10 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     rail=passage(seconds);
     shuttle.update(rail);
     lowlands(p.x,p.z);
+    if(events.jet){
+      light.front.wind.x=0;
+      light.front.wind.z=events.jet.windZ;
+    }
     crossing.update(p.x,p.z,person?.alder ? undefined:person,events.jet?.elapsed);
     scan(seconds,events.jet,person?.alder ? person:undefined);
     flights.update(seconds,driver,positions.plane,vehicle==="plane" || Date.now()-lastSeen.plane<2200,pedestrian);

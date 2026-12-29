@@ -50,6 +50,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
     [-1,0,0, 1,0,0, 1,1,0, -1,0,0, 1,1,0, -1,1,0],3));
   geometry.setAttribute("drop",new T.InstancedBufferAttribute(drops,4));
   const speed={value:new T.Vector2()};
+  const breeze={value:new T.Vector4()};
   const visibility={value:1};
   const trainX={value:0};
   const ferry={value:new T.Vector3()};
@@ -64,7 +65,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
     ))exposure=0.;`).join("");
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{speed,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
+    uniforms:{speed,breeze,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
       market:shelter(marketRoof),pumps:shelter(pumpRoof),
       stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
@@ -75,6 +76,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
     vertexShader:`
       attribute vec4 drop;
       uniform vec2 speed;
+      uniform vec4 breeze;
       uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps;
       uniform vec4 cover[${cover.value.length}];
       uniform int coverCount;
@@ -87,8 +89,9 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         float scale=length(modelMatrix[0].xyz);
         vec3 eye=(cameraPosition-modelMatrix[3].xyz)/scale;
         vec3 span=vec3(54.,24.,54.);
-        vec3 velocity=vec3(2.1,-11.-drop.w*4.,1.37);
-        vec3 local=mod((drop.xyz+.5)*span+velocity*seconds-eye,span)-.5*span;
+        vec3 velocity=vec3(breeze.x,-11.-drop.w*4.,breeze.y);
+        vec3 motion=vec3(breeze.z,velocity.y*seconds,breeze.w);
+        vec3 local=mod((drop.xyz+.5)*span+motion-eye,span)-.5*span;
         vec3 p=local+eye;
         float dist=length(local);
         float underCloud=1.-smoothstep(640.,980.,p.y);
@@ -162,6 +165,11 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   return (x:number,z:number,time:number,height:number,bus?:Bus,indoor=false,transmission=1)=>{
     visibility.value=transmission;
     const dt=time-last;
+    // Integrate lateral travel so changing wind only redirects the
+    // streaks. Multiplying a new velocity by total time jumps every drop.
+    const b=breeze.value,{wind}=front;
+    const elapsed=last<0 || dt<0 ? time:dt;
+    b.set(wind.x,wind.z,((dt<0 ? 0:b.z)+wind.x*elapsed)%54,((dt<0 ? 0:b.w)+wind.z*elapsed)%54);
     const dx=x-previous.x,dz=z-previous.y;
     if(last>=0 && dt>0 && dt<.4 && Math.hypot(dx,dz)<dt*94) {
       speed.value.x+=(dx/dt-speed.value.x)*Math.min(1,dt*8);

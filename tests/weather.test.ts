@@ -11,6 +11,8 @@ import { crowd } from "../src/city/people";
 import { entrance } from "../src/city/motors/lot";
 import { conditions, weatherFront, weather, setWeather, watchWeather, tireGrip } from "../src/city/weather/conditions";
 import { rainfall } from "../src/city/weather/rain";
+import { runwayWind } from "../src/city/aviation/windsock";
+import { bay } from "../src/aircraft/gannet";
 import { reflections } from "../src/city/weather/reflections";
 import { center, groundAt } from "../src/city/highlands/route";
 import { tireSpray } from "../src/city/weather/spray";
@@ -120,6 +122,39 @@ test("NPCs reduce speed progressively in rain and fog while tire travel follows 
     return sim.cars.reduce((sum,c)=>sum+c.odometer,0);
   });
   assert.ok(distance[0]>distance[1] && distance[1]>distance[2]);
+});
+
+test("the 27R wind cone and rain change direction without teleporting the fabric or drops",()=>{
+  const field=new T.Group(),light=lighting(),{front}=light;
+  const socks=runwayWind(field,light,()=>{});
+  const shower=rainfall(field,front);
+  const rain=field.getObjectByName("Port Alder precipitation") as T.Mesh<T.InstancedBufferGeometry,T.ShaderMaterial>;
+  const phase=rain.material.uniforms.breeze.value as T.Vector4;
+  const station=field.children.find(g=>g.position.z===300-bay.length && g.position.x<0)!;
+  const sleeve=station.children[1] as T.Mesh<T.BufferGeometry>;
+  const update=(time:number)=>{
+    socks(0,300-bay.length,time);
+    shower(0,0,time,0);
+  };
+  front.wind.x=5;front.wind.z=0;
+  update(80);
+  const east=phase.z;
+  assert.ok(station.visible && Math.cos(sleeve.rotation.y)>.99);
+  front.wind.x=-5;
+  update(80.01);
+  assert.ok(Math.abs(phase.z-east+.05)<1e-8);
+  assert.ok(Math.cos(sleeve.rotation.y)>.98);
+  update(83);
+  assert.ok(Math.cos(sleeve.rotation.y)<-.99 && phase.x===-5);
+  const fabric=sleeve.geometry;
+  fabric.computeBoundingBox();
+  const reach=fabric.boundingBox!.max.x;
+  front.wind.x=0;
+  update(86);
+  fabric.computeBoundingBox();
+  assert.ok(fabric.boundingBox!.max.x<reach-.5 && fabric.boundingBox!.min.y> -4.8);
+  socks(0,4000,87);
+  assert.ok(!station.visible);
 });
 
 test("rain wraps around the camera, not the pilot; dry weather has no live glint or rain draw calls",()=>{

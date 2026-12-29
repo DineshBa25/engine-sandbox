@@ -922,3 +922,7 @@ Loading is an instant practice setup at B3 or at rest before departure with the 
 ### A380 crosswind practice
 
 Select N or S before starting Final 27R for alignment assistance. Selecting wind in midair only changes the wind. The assistance will not fly the flare or manage thrust. Moving the yoke sideways or touching the rudder takes over for the rest of the approach. The 40 ft trigger, roll and yaw response, tire loads and wind drift are simulation estimates. The exercise assumes steady wind with no gusts or shear. The airfield, guided flight and other aircraft do not inherit this local north-south wind. Tire scrub is subtle in the full exterior mix.
+
+### Gannet Bay wind indicators
+
+Windsock curvature, flutter, illumination, mast positions and ground markings are modeled approximations. The sleeves share a single wind field with no local shielding. Their lightweight masts do not stop an aircraft crossing the grass. The 738 supplies airborne drift and reports zero wind on the ground. HUD ground speed on the A380 is labeled GS and uses knots. A headwind can still register airspeed on the primary flight display with the brakes set.
