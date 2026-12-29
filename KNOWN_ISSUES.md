@@ -856,3 +856,9 @@ The stream velocities, source offset, spectra and pressure are estimates. The st
 The four initial blade positions are chosen for the model. The spool-down constants approximate a ground stop in still air. They exclude crosswind rotation, damage and a midair restart. The guided camera changes to the paired inlets when shutting down at the pier. A manual close-up remains selected until the player changes views.
 
 The covered depth correction applies to the A380 structure and parked model. Check other aircraft and scenery separately for narrow faces leaking through their neighbours at grazing angles. The taxiway correction targets Gannet Bay.
+
+### A380 flap fit and airflow
+
+The wing uses a rigid cross section at each rib and a small clearance when stowed. It omits compressible seals. The fit checks sample the flap, linkage and surrounding fixed skin at selected bends. They cannot rule out every grazing contact or depth artifact elsewhere on the aircraft.
+
+Each wing combines the openings into one spatial sound with a separate voice for the flap edge. A listener very close to a drive may hear less local variation than on a real wing. The levels, spoiler shielding and frequency response still need comparison with recordings at known speeds and flap settings.

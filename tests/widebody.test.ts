@@ -17,7 +17,8 @@ import {AxleStrikes} from "../src/aircraft/widebody/touchdownSound";
 import {Flyby} from "../src/aircraft/widebody/flyby";
 import {strakeWake} from "../src/aircraft/widebody/strakeWake";
 import {strake} from "../src/aircraft/widebody/cowl";
-import {edgeField,flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
+import {flapSlot} from "../src/aircraft/widebody/flapProfile";
+import {edgeField,flapField,flapMotion,slotField} from "../src/aircraft/widebody/flapSound";
 import {slatField} from "../src/aircraft/widebody/slatSound";
 import {spoilerRams,spoilerStroke} from "../src/aircraft/widebody/spoilerDrive";
 import {SpoilerFlow,spoilerWake} from "../src/aircraft/widebody/spoilerSound";
@@ -100,6 +101,32 @@ test("380 flap wind follows the deployed side edge and unloads under the local r
   assert.equal(edgeField(1,controls,1,ear).level,raised.level);
   const pitch=(x:number)=>edgeField(1,controls,1,{...ear,x,velocity:{x:-71,y:0,z:0}}).front.pitch;
   assert.ok(pitch(-120)>1 && pitch(130)<1);
+});
+
+test("380 flap slots clear the lip, retrace the stroke and feed the local wind sound",()=>{
+  for(const [a,b] of flapSpans)for(const z of [a,(a+b)*.5,b]){
+    const rib=section(z),slot=flapSlot(rib),chord=rib[2]-rib[1];
+    assert.ok(slot.closed>0 && slot.closed<.025);
+    assert.ok(slot.full>.012*chord && slot.full<.015*chord);
+    const gaps=Array.from({length:34},(_,i)=>slot.gap(i/33));
+    for(let i=33;i>=0;i--){
+      assert.ok(gaps[i]>=slot.closed && gaps[i]<=slot.full);
+      assert.equal(slot.gap(i/33),gaps[i]);
+    }
+  }
+  const {controls}=new Circuit();
+  const ear={x:43,y:8,z:-16,rightX:0,rightZ:1};
+  const hear=(side:number,f=1)=>slotField(side,controls,f,ear);
+  const full=hear(-1),other=hear(1);
+  assert.equal(hear(-1,0).level,0);
+  assert.ok(hear(-1,.5).width<full.width && full.level>other.level);
+  controls.flex=2;
+  const lifted=hear(-1),far=hear(1);
+  assert.ok(lifted.level>full.level);
+  controls.roll=1;
+  controls.moveSpoilers(0,1);
+  assert.ok(hear(-1).level<lifted.level);
+  assert.deepEqual(hear(1),far);
 });
 
 test("380 flap drive sound follows the crank turning faster near FULL while roller speed falls",()=>{

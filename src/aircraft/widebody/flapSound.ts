@@ -1,8 +1,9 @@
 import {liftDrive} from "../liftDrive";
 import {soundField,type EngineEar} from "./engineSound";
 import {flapRate,fullFlap} from "./highLift";
+import {flapSlot} from "./flapProfile";
 import {driveGeometry,rollerHeight,rollerStations,wheelTurn} from "./flapLinkage";
-import {driveStation,flapEdge,flapHinge,flapTracks,fowler,initialStrokeRate,outerFlap,section,skin,trackDrop,travelScale,WingBend} from "./wingPlan";
+import {driveStation,flapEdge,flapHinge,flapSpans,flapTracks,fowler,initialStrokeRate,outerFlap,section,skin,spoilerPanels,trackDrop,travelScale,WingBend} from "./wingPlan";
 import type {Actuators} from "./actuators";
 
 const centre=(rollerStations[0]+rollerStations[1])*.5;
@@ -30,6 +31,37 @@ export function edgeField(side:number,s:Actuators,f:number,eye?:EngineEar,sound?
   const projected=Math.sin(f*fullFlap*Math.PI/180)/maxSin;
   const level=projected*(.56+.44*load)*(1-.78*s.spoiler(side,6));
   return {front:field(.08),aft:field(.87),level};
+}
+
+// Sample the lip between the two drives on each leaf. The local
+// section rotates with the wing, so bending changes the distance and
+// direction heard by the passenger without stretching the opening.
+const slots=flapSpans.map(([a,b],i)=>{
+  const z=(flapTracks[i*2][0]+flapTracks[i*2+1][0])*.5;
+  const spoiler=spoilerPanels.find(p=>p.a<=z && z<=p.b)!.index;
+  return {lip:flapSlot(section(z)),frame:new WingBend(z),span:b-a,spoiler};
+});
+const fullSlotArea=slots.reduce((sum,{span,lip})=>sum+span*(lip.full-lip.closed),0);
+
+// NASA 19970022599 separates main element / flap interaction and side
+// edge sources. Combine the three slots by energy into one broadband
+// voice on each wing. The screening by the upstream spoiler is estimated.
+export function slotField(side:number,s:Actuators,f:number,eye?:EngineEar,sound?:number){
+  let energy=0,lateral=0,width=0,pitch=0;
+  const tip=s.tip(side);
+  for(const {lip,frame,span,spoiler} of slots){
+    const gap=Math.max(0,lip.gap(f)-lip.closed);
+    if(!gap)continue;
+    const p=frame.set(tip).point(lip.x,lip.y);
+    const field=soundField(p.x,p.y,p.z*side,eye??defaultEar,false,sound);
+    const weight=gap*span*(field.gain*(1-.82*s.spoiler(side,spoiler)))**2;
+    energy+=weight;
+    lateral+=weight*field.pan;
+    pitch+=weight*field.pitch;
+    width+=weight*gap;
+  }
+  if(!energy)return {level:0,pan:0,pitch:1,width:0};
+  return {level:Math.sqrt(energy/fullSlotArea),pan:lateral/energy,pitch:pitch/energy,width:width/energy};
 }
 
 // A common drive moves the six supports on each side. Use the crank

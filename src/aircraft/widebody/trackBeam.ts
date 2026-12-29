@@ -1,7 +1,8 @@
 import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {axis,shadow,silver,steel,type V} from "../jet/shape";
-import {flapHinge,rearPin,section,skin,trackDrop} from "./wingPlan";
+import {rearPin,section,skin,trackDrop} from "./wingPlan";
+import {flapArc,flapCrown} from "./flapProfile";
 import {railHeight,rollerHeight,rollerRadius,rollerStations,slope} from "./flapLinkage";
 
 type Batch=ReturnType<typeof model>;
@@ -156,24 +157,31 @@ export function trackBeam(fixed:Batch,b:Batch,pivot:V,t:number,run:number,detail
     bolt(detail,u,h,.129,.034);
     // The rib is inside the cut skin. Follow the same taper as the
     // flap and stop just short of its trailing edge.
-    const s=section(-z),edge=(u:number,face:number):Pt=>{
-      const v=skin(s,u,-1,face);
-      return [(v[0]-x)/t,(v[1]-y)/t-face*.014];
+    const s=section(-z);
+    // Offset the web inside the actual moving profile. A full airfoil
+    // here would poke through the recessed crown and the fixed lip.
+    const inset=([px,py]:V):Pt=>{
+      const centre=-.48*(px-x)/(s[2]-s[1]);
+      return [(px-x)/t,centre+.9*((py-y)/t-centre)];
     };
-    const chord=[.834,.857,.915,.963,.991];
-    const top=chord.map(q=>edge(q,1)),bottom=chord.map(q=>edge(q,-1));
-    const arc:Pt[]=Array.from({length:11},(_,i)=>{
-      const a=Math.PI*(i+1)/12;
-      return [top[0][0]-.441*Math.sin(a),top[0][1]*Math.cos(a)];
+    const bottom=[.834,.857,.915,.963,.991].map(u=>inset(skin(s,u,-1,-1)));
+    const top=[...flapCrown(s,-1),...[.915,.963,.991].map(u=>skin(s,u,-1))].map(inset);
+    const arc=flapArc(s,-1,true).slice(1,-1).map((p):Pt=>{
+      const [a,h]=inset(p);
+      return [top[0][0]+(a-top[0][0])*.93,h];
     });
+    function height(points:Pt[],u:number){
+      const i=points.findIndex(([px])=>px>u),[a,ha]=points[i-1],[b,hb]=points[i];
+      return ha+(hb-ha)*(u-a)/(b-a);
+    }
     const holes:[number,number,number][]=[[.47,.191,-.011],[1.033,.148,-.03],[1.565,.09,-.036],[2.005,.067,-.056]];
-    web(detail,"#698485",[...bottom,...top.reverse(),...arc],-.033,.049,holes);
+    web(detail,"#698485",[...bottom,...top.slice().reverse(),...arc],-.033,.049,holes);
     for(const [u,r,h] of holes){
       collar(detail,steel,u,h,[[-.01,r],[.007,r],[.012,r+.019],[.005,r+.03],[-.012,r+.03]],22);
     }
     for(const u of [.19,.77,1.31,1.82,2.17]){
-      const q=flapHinge+u*t/(s[2]-s[1]);
-      for(const face of [-1,1])bolt(detail,u,edge(q,face)[1]-face*.041,-.01,.012);
+      bolt(detail,u,height(top,u)-.032,-.01,.012);
+      bolt(detail,u,height(bottom,u)+.032,-.01,.012);
     }
   }
   function rearLink(){

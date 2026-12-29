@@ -1,7 +1,7 @@
 import {liftDrive} from "../liftDrive";
 import {slatRate} from "./highLift";
 import {slatSound} from "./slatSound";
-import {edgeField,flapSound} from "./flapSound";
+import {edgeField,flapSound,slotField} from "./flapSound";
 import {gearSound} from "./gearSound";
 import {touchdownSound} from "./touchdownSound";
 import {hydraulicSound,spoilerWake} from "./spoilerSound";
@@ -329,6 +329,9 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     for(const p of [shear,eddy]){p.connect(direct);p.connect(wall);}
     const edge=wash(shear,side<0 ? .32:3.9,.89,side<0 ? 5.78:5.17);
     const curl=wash(eddy,side<0 ? 4.61:1.47,1.17,side<0 ? 5.36:5.93);
+    const cove=ctx.createStereoPanner();
+    cove.connect(direct);cove.connect(wall);
+    const slot=wash(cove,side<0 ? 3.24:.89,.94,side<0 ? 5.47:5.83);
     const split=ctx.createStereoPanner();
     split.connect(direct);split.connect(wall);
     const rush=wash(split,side<0 ? 2.18:4.91,1.47,side<0 ? 5.63:5.21);
@@ -357,9 +360,17 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
         const lower=1+.38*turbulence(4.6*t+874)+.2*turbulence(14*t+163);
         edge((113+1300*speed)*front.pitch,strength*front.gain*.142*higher);
         curl((45+231*speed/(.56+.44*s.flaps))*aft.pitch,strength*aft.gain*.64*lower);
+        // A distinct rush along the span, independent of the drive
+        // motor. A wider passage shifts the broad band down in pitch.
+        const gap=slotField(side,s.controls,s.flaps,eye,sound);
+        set(cove.pan,gap.pan);
+        const flutter=1+.3*turbulence(6.4*t+437)+.17*turbulence(18.7*t+874);
+        // Compensate for the changing bandwidth of the noise filter.
+        const band=(54+78*speed/(.044+gap.width))*gap.pitch;
+        slot(band,.83*Math.sqrt(330/band)*flow**2.5*gap.level*flutter);
         flowing=true;
       }else if(flowing){
-        edge(900,0);curl(220,0);
+        edge(900,0);curl(220,0);slot(460,0);
         flowing=false;
       }
       // The edge sound needs airspeed and can last

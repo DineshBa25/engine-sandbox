@@ -2,68 +2,68 @@ import * as T from "three";
 import type {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {axis,shadow,silver,steel,wing,type V} from "../jet/shape";
-import {flapHinge,flapJoints,flapTracks,rearPin,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
+import {flapHinge,flapJoints,flapSpans,flapTracks,rearPin,section,sections,skin,trackDrop,travelScale,type Section} from "./wingPlan";
 import {driveGeometry,rollerHeight,rollerStations,wheelTurn} from "./flapLinkage";
+import {flapArc,flapCrown,flapLip} from "./flapProfile";
 import {trackBeam} from "./trackBeam";
 import type {WingUV} from "./wingFinish";
 
 type Batch=ReturnType<typeof model>;
 const origin:V=[0,0,0];
-const turns=[0,.26,.53,.82,1.16,Math.PI/2,Math.PI-1.16,Math.PI-.82,Math.PI-.53,Math.PI-.26,Math.PI];
 const cheek=(b:Batch,points:V[])=>{
   const faces=T.ShapeUtils.triangulateShape(points.map(([x,y])=>new T.Vector2(x,y)),[]);
   b.faces(steel,faces.flat().map(i=>points[i]));
 };
 
-// A single rounded leading edge nests in each cove. Share the section
-// breaks so bending cannot close the clearance at a joint.
-const lines=[...sections.map(s=>s[0]),14,...flapTracks.map(([z])=>z)];
-function arc(s:Section,side:number,leaf:boolean){
-  const u=leaf ? .834:.831;
-  const top=skin(s,u,side),base=skin(s,u,side,-1);
-  return turns.map((a):V=>[
-    top[0]-s[4]*(leaf ? .462:.537)*Math.sin(a),
-    base[1]+(top[1]-base[1])*.5*(1+Math.cos(a)),top[2]
-  ]);
-}
+// Split the cove and the flap at the same ribs. Otherwise a long
+// triangle spanning two apertures can cut through the stowed nose
+// when the wing bends. Keep the centre rib in the inspection section.
+const openings=flapTracks.map(([z])=>{
+  const half=.239*section(z)[4];
+  return [z-half,z+half];
+});
+const ends=flapSpans.flat(),inboard=ends[0],outboard=ends[ends.length-1];
+const joints=flapTracks.map(([z],i)=>i ? (flapTracks[i-1][0]+z)/2:inboard);
+joints.push(outboard);
+const lines=[...sections.map(s=>s[0]),14,...ends,...openings.flat(),...joints,
+  ...flapTracks.map(([z])=>z),...flapSpans.flatMap(([a,b])=>flapJoints.map(u=>a+(b-a)*u))];
+const stations=Array.from(new Set(lines)).sort((a,b)=>a-b);
+const between=(a:number,b:number)=>stations.filter(z=>z>=a && z<=b).map(z=>section(z));
 
 export function flapSocket(b:Batch,side:number,uv:WingUV){
-  const openings=flapTracks.map(([z])=>{
-    const half=.239*section(z)[4];
-    return [z-half,z+half];
-  });
-  const breaks=[...sections.map(s=>s[0]),14,...openings.flat()];
-  const stations=[5.86,...breaks.filter(z=>z>5.86 && z<26).sort((a,b)=>a-b),26].map(z=>section(z));
   const chord=[.721,.8,.831];
   const face=(s:Section,f:number)=>chord.map(u=>skin(s,u,side,f));
+  const upper=(s:Section)=>[...face(s,1),flapLip(s,side)];
+  const lining=(s:Section)=>[flapLip(s,side,true),flapArc(s,side,false)[0]];
   // A shroud over each track. Both neighbours use the exact same
   // section at a service joint, including when the tip is loaded.
-  const joints=flapTracks.map(([z],i)=>i ? (flapTracks[i-1][0]+z)/2:5.86);
-  joints.push(26);
   for(let i=1;i<joints.length;i++){
     const a=joints[i-1],end=joints[i];
-    const rows=[section(a),...stations.filter(s=>s[0]>a && s[0]<end),section(end)];
-    uv.mark(b.vertices,"cove",rows,chord);
-    b.addOwned(loft(rows.map(s=>face(s,1)),undefined,side>0),wing,origin);
+    const rows=between(a,end);
+    uv.mark(b.vertices,"cove",rows,[0,.5,.76,1]);
+    b.addOwned(loft(rows.map(upper),undefined,side>0),wing,origin);
+    b.addOwned(loft(rows.map(s=>[flapLip(s,side),flapLip(s,side,true)]),undefined,side>0),steel,origin);
+    b.addOwned(loft(rows.map(lining),undefined,side>0),"#485667",origin);
   }
   // Line the drive openings instead of running the linkage through a
   // solid rear spar. The lower edge opens into the fairing underneath.
-  let start=stations[0][0];
+  let start:number=inboard;
   const skinTo=(z:number)=>{
-    const span=[section(start),...stations.filter(s=>s[0]>start && s[0]<z),section(z)];
+    const span=between(start,z);
     b.addOwned(loft(span.map(s=>face(s,-1)),undefined,side<0),wing,origin);
-    b.addOwned(loft(span.map(s=>arc(s,side,false)),undefined,side>0),"#576b7c",origin);
+    b.addOwned(loft(span.map(s=>flapArc(s,side,false)),undefined,side>0),"#576b7c",origin);
   };
   for(const [inner,outer] of openings){
     skinTo(inner);
     const floor:V[][]=[];
-    const rim=[section(inner),section(outer)].map(s=>{
-      const top=arc(s,side,false);
+    const edges=between(inner,outer);
+    const rim=edges.map((s,i)=>{
+      const top=flapArc(s,side,false);
       const [x,y,w]=skin(s,flapHinge,side,0);
       const back=x-1.98*s[4];
       const roof:V=[back,top[3][1],w],foot:V=[back,y-.557*s[4],w];
       floor.push([skin(s,.721,side,-1),foot]);
-      cheek(b,[...top.slice(3),skin(s,.8,side,-1),skin(s,.721,side,-1),foot,roof]);
+      if(i===0 || i===edges.length-1)cheek(b,[...top.slice(3),skin(s,.8,side,-1),skin(s,.721,side,-1),foot,roof]);
       return [...top.slice(0,4),roof,foot];
     });
     b.addOwned(loft(floor,undefined,side<0),wing,origin);
@@ -71,28 +71,25 @@ export function flapSocket(b:Batch,side:number,uv:WingUV){
     b.addOwned(loft(rim.map(r=>r.slice(3)),undefined,side>0),shadow,origin);
     start=outer;
   }
-  skinTo(26);
-  for(const s of [stations[0],stations[stations.length-1]]){
-    cheek(b,[...face(s,1),...arc(s,side,false).slice(1,-1),...face(s,-1).reverse()]);
+  skinTo(outboard);
+  for(const s of [section(inboard),section(outboard)]){
+    cheek(b,[...upper(s),...lining(s),...flapArc(s,side,false).slice(1,-1),...face(s,-1).reverse()]);
   }
 }
 
 export function flapLeaf(b:Batch,a:number,end:number,side:number,uv:WingUV){
-  const linesAt=[a,...lines.filter(z=>z>a && z<end),end];
-  // Share the vertices across bands and joints. Both faces follow
-  // the actual stroke and the edges of the joint stay on their ribs.
-  const ribs=flapJoints.map(u=>a+(end-a)*u);
-  const span=[...linesAt,...ribs.flatMap(z=>[z,z+.019])].sort((x,y)=>x-y).map(z=>section(z));
+  const span=between(a,end);
   const chord=[.834,.857,.859,.915,.963,.965,.991,1];
   const face=(s:Section,f:number)=>chord.map(u=>skin(s,u,side,f));
-  uv.mark(b.vertices,"flap",span,chord);
-  b.addOwned(loft(span.map(s=>face(s,1)),undefined,side>0),"#c6d1da",origin);
+  const upper=(s:Section)=>[...flapCrown(s,side),...chord.slice(3).map(u=>skin(s,u,side))];
+  uv.mark(b.vertices,"flap",span,[0,.1,.233,.32,.52,.776,.79,.95,1]);
+  b.addOwned(loft(span.map(upper),undefined,side>0),"#c6d1da",origin);
   uv.mark(b.vertices,"lower",span,chord);
   b.addOwned(loft(span.map(s=>face(s,-1)),undefined,side<0),"#acbbc8",origin);
-  b.addOwned(loft(span.map(s=>arc(s,side,true)),undefined,side<0),"#879baa",origin);
+  b.addOwned(loft(span.map(s=>flapArc(s,side,true)),undefined,side<0),"#879baa",origin);
   b.addOwned(loft(span.map(s=>[skin(s,1,side),skin(s,1,side,-1)]),undefined,side>0),steel,origin);
   for(const s of [span[0],span[span.length-1]]){
-    cheek(b,[...face(s,1).reverse(),...arc(s,side,true).slice(1,-1),...face(s,-1)]);
+    cheek(b,[...upper(s).reverse(),...flapArc(s,side,true).slice(1,-1),...face(s,-1)]);
   }
 }
 

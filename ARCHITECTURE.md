@@ -2860,3 +2860,11 @@ Each LP shaft has an independent initial phase in both the flyable airframe and 
 The A380 structure shader qualifies the logarithmic depth varying with [centroid interpolation, GLSL ES 3.00 §4.3.9](https://registry.khronos.org/OpenGL/specs/es/3.0/GLSL_ES_Specification_3.00.pdf). This keeps the sample inside the triangle when a narrow wheel well panel covers only part of a pixel. It preserves the depth formula and the renderer's other materials. The merged visitor uses the same correction on its plain and wing batches.
 
 At Gannet Bay the parallel taxiway runs 3,710 m. Each long strip now shares edge positions between consecutive sections up to 64 m long. This limits clipping and interpolation across the near plane when looking down the lane, including the A380 startup camera in portrait. Taxi guidance, contact heights, the asphalt footprint and the paint offset are unchanged.
+
+### A380 trailing edge and airflow
+
+The fixed upper skin extends over the rounded front of each Fowler flap. The extension follows the local track length and nose radius. Both sides of the gap use the same span stations at each joint, track and drive aperture. That keeps the edges aligned as the wing bends. The underside returns into the existing cutaway. The lift links still pass through the lined openings.
+
+[Virginia Tech's high lift notes, slides 27–29](https://archive.aoe.vt.edu/mason/Mason_f/HiLiftPresPt1.pdf#page=27) illustrate overlap, gap and the view over an A380 flap. Compare the installation with the [Airbus airport planning drawing, §2-3-0](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf#page=39). The local profiles and clearances are simulator estimates.
+
+For sound, each flap samples the distance from the fixed lip to the moving surface halfway between its drives. Transforming one point back into the stowed section lets the calculation reuse its line segments and cache the distance between movements. Each opening contributes its span times the extra clearance above the stowed value. Its position follows wing flex. Range and spoiler shielding weight the energy, pan, pitch and width of the combined wind sound on that side. A wider opening favours lower frequencies. This separates the gap noise from the outboard vortex as discussed in [NASA's airframe noise study](https://ntrs.nasa.gov/citations/19970022599).

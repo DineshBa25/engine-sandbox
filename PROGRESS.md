@@ -3280,3 +3280,11 @@ The portrait camera also showed [turf under the wheels](docs/380-start-grass.jpg
 The production build passed. All 1,038 tests passed on the engine changes. After the taxiway and parked visitor fixes, the 160 flight and airport tests passed. Chromium with software WebGL showed the four starts at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1,366 × 768. The Engines and Intake cameras both worked after idle.
 
 In a rainy night circuit at 568 × 320 with 10× playback, the [fans at B3](docs/380-start-coast.jpg) showed 4%, 4%, 3% and 4% N1 during shutdown. The dock command appeared once the engines stopped. Both bridges docked, then the passenger entered the upper pier and reboarded the upper deck. This run preceded the final pavement and parked visitor fixes. All phone sizes were emulated.
+
+### A380 over the wing on final
+
+Select **Final 27R** and **Wing seat**. Compare the [previous opening](docs/380-slot-before.jpg) with the [new upper deck view](docs/380-slot-window.jpg). The rounded front of each flap slides under the fixed skin during retraction. On extension the opening narrows toward the tip. See the [takeoff overlap](docs/380-slot-takeoff.jpg) and the [moving drive beneath it](docs/380-slot-drive.jpg).
+
+Listen from the window or **Flap tracks** as the aircraft approaches Gannet Bay. The rush through each slot follows the width of the opening, airspeed and the spoiler above it. At rest moving the flaps plays the mechanical drive alone. The previous and current stereo mixes were compared from the tracks, upper deck and ground.
+
+All 1,039 tests passed on the exterior and sound changes. After refitting the section rib and fasteners, the production build and focused A380 and Gannet Bay checks passed. In Chromium with software WebGL, touch extension and retraction worked at [320 × 480](docs/380-slot-phone.jpg), 390 × 844, 568 × 320, 768 × 1024 and 1,366 × 768. On [a rainy night approach](docs/380-slot-rain.jpg) the aircraft returned from Flaps 3 to FULL. These are browser measurements. Physical phone performance remains open.

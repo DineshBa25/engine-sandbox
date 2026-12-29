@@ -801,3 +801,7 @@ Compare the rear and window sounds with a documented Trent 900 recording at the 
 ### A380 after pushback
 
 Tour now shows the first inboard engine and all three of its neighbours. Compare the measured shaft deceleration with a timed Trent 900 ground shutdown. Check the startup framing at non-default text and control scales, then follow the taxiway from the pilot seat through turns at low sun angles. Recheck the nose gear bay and shallow wing panels on hardware with different antialiasing sample patterns.
+
+### A380 high lift
+
+Compare the motion of the leading and trailing edges in a slow reversal. Look for a change in motor speed before the linkage moves the other way, and check that the slats can hold independently. Use a steady approach recording to check the balance between the flap slots, outboard wake and engine sound from the upper deck.
