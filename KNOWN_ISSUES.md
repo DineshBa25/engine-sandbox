@@ -850,3 +850,9 @@ Both leaves move together. The model estimates the 72°/s rate, acceleration lim
 The visible plume covers only the near field. It approximates refraction from a moving density field and samples the current screen. A foreground edge close to a displaced pixel may bleed slightly. Overlapping jets share the same background. The effect omits offscreen imagery, crosswind drift and long-range thermal transport. Do not use the visible length as a jet blast clearance.
 
 The stream velocities, source offset, spectra and pressure are estimates. The stereo comparisons use the simulator's procedural sounds. They do not establish real aircraft sound levels. Check the GPU cost of copying the scene on physical tile-based mobile hardware.
+
+### Engine start and shutdown at B3
+
+The four initial blade positions are chosen for the model. The spool-down constants approximate a ground stop in still air. They exclude crosswind rotation, damage and a midair restart. The guided camera changes to the paired inlets when shutting down at the pier. A manual close-up remains selected until the player changes views.
+
+The covered depth correction applies to the A380 structure and parked model. Check other aircraft and scenery separately for narrow faces leaking through their neighbours at grazing angles. The taxiway correction targets Gannet Bay.

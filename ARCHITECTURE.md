@@ -2846,3 +2846,17 @@ The two symmetric pairs share a pitch order. Each pair integrates its own motion
 The visual model follows the [background refraction principle](https://ntrs.nasa.gov/citations/20180002139). `heatHaze` instances a finite cone at each live nozzle using its actual pylon transform. For each visible ray the shader finds the length inside the stream, tests depth near the entry and displaces a sample of the lit scene using two scales of moving density gradients. The screen copy precedes rain and spray. The effect skips interiors, Performance mode and reduced motion.
 
 [Stone et al.](https://ntrs.nasa.gov/citations/20090015381) distinguish small structures near the lip from large structures downstream. The engine sound field puts a second low band eight metres behind the primary nozzle. It samples delayed speed, temperature and sleeve position at that location on a pass, with separate pan and Doppler. The estimated 2.8 exponent for pressure corresponds to an intensity exponent of 5.6, within the range discussed for heated jets in [NASA's dual stream study](https://ntrs.nasa.gov/citations/20120002931). The low band has independent fluctuations on each engine and the existing cabin transmission filters it at passenger seats.
+
+### Four-engine A380 startup and shutdown
+
+Tour frames the four inlets from 42 m ahead of the nose after tow disconnect. The extra five degrees of vertical field on short landscape displays keep the nose wheels above the engine masters. The Engines and Intake presets retain the close cameras. A shutdown at B3 still uses the paired view since the forward sight line would cross the pier.
+
+Each LP shaft has an independent initial phase in both the flyable airframe and the parked visitor. Rotor speed and blade phase use the [EASA E.012](https://www.easa.europa.eu/en/downloads/7779/en) reference speeds. Once fuel lights, the existing response factor for each engine also scales its approach to idle. On cutoff the resisting load falls with shaft speed. Each of the three shafts integrates a linear drag term and a constant friction term up to rest. The audio engine uses those same simulated speeds.
+
+[NASA Glenn's sub-idle study, section III.B and figure 8](https://ntrs.nasa.gov/citations/20160010065) describes deceleration toward zero speed at ground shutdown with no free stream. The study uses a different engine. The shaft constants here preserve the short B3 turnaround. They are estimates for the simulator.
+
+### A380 visibility at shallow angles
+
+The A380 structure shader qualifies the logarithmic depth varying with [centroid interpolation, GLSL ES 3.00 §4.3.9](https://registry.khronos.org/OpenGL/specs/es/3.0/GLSL_ES_Specification_3.00.pdf). This keeps the sample inside the triangle when a narrow wheel well panel covers only part of a pixel. It preserves the depth formula and the renderer's other materials. The merged visitor uses the same correction on its plain and wing batches.
+
+At Gannet Bay the parallel taxiway runs 3,710 m. Each long strip now shares edge positions between consecutive sections up to 64 m long. This limits clipping and interpolation across the near plane when looking down the lane, including the A380 startup camera in portrait. Taxi guidance, contact heights, the asphalt footprint and the paint offset are unchanged.

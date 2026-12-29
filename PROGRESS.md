@@ -3266,3 +3266,17 @@ Compare the runway markings visible between the inlets [before](docs/380-exhaust
 The low roar now comes from farther aft than the turbine and responds to the speed difference between the jet and the surrounding air. Matched renders covered cold start, forward and reverse power, the intake, a passenger seat and a runway pass. The manual takeoff recording reached 151.7 kt and 0.95 m above the runway in 38 seconds. See [the level comparisons](PERFORMANCE.md#a380-exhaust).
 
 The production build and all 1,037 tests passed. A browser touch test opened and closed the inboard sleeves and set 100% forward thrust. The exterior camera showed one scene copy per rendered frame at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768. Cockpit and Wing seat used none. A separate 568 × 320 night circuit in rain ran from pushback through takeoff, approach, [touchdown](docs/380-exhaust-rain.jpg), spoiler deployment and the E2 exit. These checks used Chromium with software rendering and emulated touch.
+
+### A380 startup and coast-down
+
+The previous checkpoint `eb69927` reached production. The public A380 page and 21 assets matched the local build. The browser test in night rain opened and stowed reverse thrust and reached full forward thrust using touch.
+
+The [previous paired view](docs/380-start-paired.jpg) hid engine 2 when the automatic sequence began. [Tour now shows all four](docs/380-start-tour.jpg) with the same controls. The selected Engines and Intake close-ups remain available. The [night start](docs/380-start-rain.jpg) shows 16%, 21%, 21% and 8% N1 as the outboard pair accelerates. The four initial blade positions differ. After shutdown each fan and its LP turbine coast to rest under decreasing drag, with the pitch of the sound following the changing shaft speed.
+
+The new head-on view exposed a [thin line across the radome](docs/380-start-liner.jpg). The gear bay ceiling projected through the skin at particular camera heights. The revised depth interpolation kept the complete bay and removed the line at those angles. A second check used the actual [parked visitor and bridges](docs/380-start-visitor.jpg) in an isolated scene. See the [measurements](PERFORMANCE.md#a380-fan-speeds-at-the-gate).
+
+The portrait camera also showed [turf under the wheels](docs/380-start-grass.jpg). Shorter pavement triangles keep the [taxiway visible after pushback](docs/380-start-portrait.jpg).
+
+The production build passed. All 1,038 tests passed on the engine changes. After the taxiway and parked visitor fixes, the 160 flight and airport tests passed. Chromium with software WebGL showed the four starts at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1,366 × 768. The Engines and Intake cameras both worked after idle.
+
+In a rainy night circuit at 568 × 320 with 10× playback, the [fans at B3](docs/380-start-coast.jpg) showed 4%, 4%, 3% and 4% N1 during shutdown. The dock command appeared once the engines stopped. Both bridges docked, then the passenger entered the upper pier and reboarded the upper deck. This run preceded the final pavement and parked visitor fixes. All phone sizes were emulated.

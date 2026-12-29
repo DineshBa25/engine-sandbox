@@ -6,6 +6,7 @@ import {alloy,finish,paint,place,shadow,silver,steel,teal,tire} from "../../airc
 import {galleries} from "../../aircraft/widebody/galleries";
 import {b3,mainDoor,upperDoor,parkingNose} from "../../aircraft/widebody/dimensions";
 import {widebody} from "../../aircraft/widebody/airframe";
+import {coveredDepth} from "../../aircraft/widebody/inspection";
 import {wingMaterialName} from "../../aircraft/widebody/wingFinish";
 
 const glazing="#558294",stripe="#f7be49";
@@ -91,6 +92,9 @@ function visitorPlane(root:T.Group){
     const body=mergeGeometries(pieces);
     const material=frozen[0].material;
     if(body && !Array.isArray(material)){
+      // The window trim supplies this batch's material, but the
+      // shallow gear bay ceilings also end up in it.
+      if(name==="Parked 380")material.onBeforeCompile=coveredDepth;
       for(const piece of frozen)piece.removeFromParent();
       finish(craft.root,body,material,name);
     }

@@ -22,6 +22,14 @@ function lag(speed:number,target:number,dt:number,tau:number){
   return Math.abs(gap)<.018 ? target:speed+gap*(1-Math.exp(-dt/tau));
 }
 
+// Ground shutdown, no forward flow. Approximate resisting torque as
+// a speed-dependent load plus bearing friction. Integrate to rest
+// without letting a long playback step spin the shaft backwards.
+// Rates preserve the short B3 turnaround and are not Trent test data.
+function coast(speed:number,dt:number,rate:number,friction:number){
+  return speed>0 ? Math.max(0,speed+(speed+friction)*Math.expm1(-rate*dt)):0;
+}
+
 export class Core{
   private readonly response:number;
   constructor(index=0){
@@ -63,17 +71,20 @@ export class Core{
     if(!this.starter)this.starterSpeed=Math.max(0,(this.starterSpeed+6)*Math.exp(-.84*dt)-6);
     if(!target){
       this.lit=false;
-      this.n2=Math.max(0,this.n2-dt*2.04);
-      this.n3=Math.max(0,this.n3-dt*3.37);
+      // Even on a simultaneous cut, the four installations have
+      // slightly different inertial responses. The fan coasts longest.
+      const t=dt*this.response;
+      this.n2=coast(this.n2,t,.104,5.4);
+      this.n3=coast(this.n3,t,.143,5.2);
       this.egt+=(ambient-this.egt)*(1-Math.exp(-dt/42));
-      return Math.max(0,fan-.79*dt);
+      return coast(fan,t,.059,5.5);
     }
     // The pneumatic starter drives only the HP compressor. Fuel enters
     // after airflow builds up. The fan initially turns in the induced flow.
     const demand=fanLoad(target);
     const starting=fan<fanIdle;
     const hp=coreLoad(this.n3);
-    const accel=this.lit ? this.starter ? 4.7:3.34:4.36;
+    const accel=this.lit ? (this.starter ? 4.7:3.34)*this.response:4.36;
     // Fuel first accelerates the high-pressure rotor. Limit the rise
     // near idle and rated thrust and allow faster changes in mid range.
     const rate=demand>hp ? 8.84-12.6*(hp-.5)**2:9.3+.65*hp;
@@ -92,10 +103,10 @@ export class Core{
     // more inertia and continues accelerating briefly on a quick cut.
     const hot=coreLoad(this.n3);
     const ipTarget=ipIdle+51*hot;
-    this.n2=starting ? chase(this.n2,ipIdle+51*demand,3.1*dt):lag(this.n2,ipTarget,dt,.16/this.response);
+    this.n2=starting ? chase(this.n2,ipIdle+51*demand,3.1*dt*this.response):lag(this.n2,ipTarget,dt,.16/this.response);
     const heat=423+374*hot+154*this.fire+104*Math.max(0,1-this.n2/ipIdle);
     this.egt+=(heat-this.egt)*(1-Math.exp(-dt/1.62));
-    if(starting)return Math.min(fanIdle,fan+dt*(.4+1.45*this.n2/ipIdle));
+    if(starting)return Math.min(fanIdle,fan+dt*this.response*(.4+1.45*this.n2/ipIdle));
     const lpTarget=fanIdle+72*Math.max(0,(this.n2-ipIdle)/51);
     return lag(fan,lpTarget,dt,(lpTarget>fan ? .34:.228)/this.response);
   }

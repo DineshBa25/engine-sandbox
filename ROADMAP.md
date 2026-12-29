@@ -796,4 +796,8 @@ Check a sustained crosswind correction and the transition from tire steering to 
 
 ### A380 engine observations
 
-Check all four fan faces from the guided start camera. The first engine in the automatic sequence is on the far wing from the existing paired view. Retain individual inlet and reverser close-ups when improving the sight line. Compare the rear and window sounds with a documented Trent 900 recording at the same power and observer location. Measure framebuffer transfers on mobile hardware in a direct aft inspection and a normal chase.
+Compare the rear and window sounds with a documented Trent 900 recording at the same power and observer location. Measure framebuffer transfers on mobile hardware in a direct aft inspection and a normal chase.
+
+### A380 after pushback
+
+Tour now shows the first inboard engine and all three of its neighbours. Compare the measured shaft deceleration with a timed Trent 900 ground shutdown. Check the startup framing at non-default text and control scales, then follow the taxiway from the pilot seat through turns at low sun angles. Recheck the nose gear bay and shallow wing panels on hardware with different antialiasing sample patterns.

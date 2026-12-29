@@ -5,6 +5,19 @@ import type {Circuit} from "./circuit";
 import {beaconX,scanStations} from "./dimensions";
 import type {ExteriorLights} from "./signals";
 
+// At grazing angles a wheel well roof can cover one MSAA sample
+// without covering the pixel centre. Extrapolating its logarithmic
+// depth to the centre put the roof in front of the closed radome.
+// Interpolate at a covered point. Keep Three's depth formula and
+// leave the shared shader chunks untouched.
+const covered=(chunk:string)=>chunk.replace("varying float vFragDepth;","centroid varying float vFragDepth;");
+const vertexDepth=covered(T.ShaderChunk.logdepthbuf_pars_vertex);
+const fragmentDepth=covered(T.ShaderChunk.logdepthbuf_pars_fragment);
+export function coveredDepth(shader:T.WebGLProgramParametersWithUniforms){
+  shader.vertexShader=shader.vertexShader.replace("#include <logdepthbuf_pars_vertex>",vertexDepth);
+  shader.fragmentShader=shader.fragmentShader.replace("#include <logdepthbuf_pars_fragment>",fragmentDepth);
+}
+
 // A380 ATA 33. WING is a crew switch. Auto is a simulator convenience
 // for the guided circuit and cold starts in poor light. LOGO follows
 // ground contact or extended slats, independently of the gear lever.
@@ -40,6 +53,7 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
   const scan=new T.Uniform(0),lenses=new T.Uniform<T.Vector3[]>([]),beacon=new T.Uniform(0);
   const inspectionEye=new T.Uniform(new T.Vector3());
   metal.onBeforeCompile=shader=>{
+    coveredDepth(shader);
     shader.uniforms.fromView=fromView;
     shader.uniforms.wash=power;
     shader.uniforms.lenses=lenses;

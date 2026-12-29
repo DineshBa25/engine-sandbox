@@ -3,7 +3,7 @@ import {mapCowl,strake} from "./cowl";
 import {heatHaze} from "./heatHaze";
 import {fanDrive,intake,nacelleMetal,rotor} from "./intake";
 import {inletMist} from "./inletMist";
-import {inboard} from "./fan";
+import {fanRestAngles,inboard} from "./fan";
 import type {Actuators} from "./actuators";
 import * as T from "three";
 import {model} from "../../city/harbor/model";
@@ -17,7 +17,7 @@ import {tailCone} from "./tailCone";
 import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
 import {fuselage} from "./livery";
-import {inspection,scanLamps} from "./inspection";
+import {coveredDepth,inspection,scanLamps} from "./inspection";
 import {bodySignals} from "./signals";
 
 type Batch=ReturnType<typeof model>;
@@ -52,6 +52,7 @@ export function widebody(parked=false){
   scanLamps(body);
   bodySignals(body);
   const lamps=parked ? undefined:inspection(root,metal);
+  if(parked)metal.onBeforeCompile=coveredDepth;
   const cowlMetal=nacelleMetal(metal);
   const blades=rotor(),reverser=parked ? undefined:reverseAssembly(metal);
   const mounts=engines.map(({x,y,z},i)=>{
@@ -61,6 +62,7 @@ export function widebody(parked=false){
     finish(mount,mapCowl(shell.finish().translate(-x,-y,-z),cowl ? [fixed]:[fixed,aft],support),cowlMetal,"Nacelle");
     const pivot=place(mount,[rotorStation,0,0],"Engine "+(i+1));
     const drive=fanDrive(pivot,blades,lamps?.scan);
+    drive(fanRestAngles[i],0);
     const sleeve=cowl && finish(mount,mapCowl(cowl.finish().translate(-x,-y,-z),[aft]),cowlMetal,"Translating reverser cowl");
     const reverse=sleeve && reverser?.(mount,sleeve);
     return {mount,drive,engine:engines[i],reverse,i};

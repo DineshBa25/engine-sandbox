@@ -518,6 +518,41 @@ test("380 motoring, light-off, air cutout and idle follow the selected engine",(
   });
 });
 
+test("380 fans coast independently, lose drag as they slow and hold the final blade angle",()=>{
+  function cutoff(){
+    const f=new Circuit();
+    f.practice();
+    f.manual=undefined;
+    f.phase="parked";
+    f.command();
+    return f;
+  }
+  const f=cutoff();
+  assert.equal(new Set(f.rotation).size,4);
+  const start=[...f.rotation];
+  f.step(5);
+  const first=[...f.n1];
+  assert.equal(new Set(first).size,4);
+  f.step(5);
+  f.n1.forEach((n,i)=>{
+    assert.ok(n>0 && n<first[i] && first[i]-n<21-first[i]);
+    assert.ok(!f.cores[i].lit && f.rotation[i]!==start[i]);
+  });
+  f.step(12);
+  assert.ok(f.cores.every(c=>!c.n3 && !c.n2) && f.n1.every(n=>n>0));
+  f.step(4.7);
+  assert.ok(f.n1.some(n=>!n) && f.n1.some(n=>n>0));
+  assert.equal(f.phase,"shutdown");
+  f.step(1.3);
+  assert.equal(String(f.phase),"off");
+  const end=[...f.rotation];
+  f.step(3);
+  assert.deepEqual(f.rotation,end);
+  const fine=cutoff();
+  for(let i=0;i<60*28;i++)fine.step(1/60);
+  fine.rotation.forEach((angle,i)=>assert.ok(Math.abs(angle-end[i])<.002));
+});
+
 test("380 fan and nozzle straddle a window and the hot jet dies before the fan stops",()=>{
   const engine=engines[2];
   const eye={x:25,y:6,z:-3,rightX:1,rightZ:0};

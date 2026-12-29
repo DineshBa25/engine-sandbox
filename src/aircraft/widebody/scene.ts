@@ -66,6 +66,10 @@ const views={
   Strait:[94,72,-133,-48,-67,104,43],
   Harbour:[-12,25,136,-2,4,0,32],
 };
+// Stand well ahead of the nose after the tug clears. All four fans
+// are visible while the inboard pair starts, including engine 2.
+// The pier occupies this position on arrival at B3.
+const starting=[-77,4.45,0,-12,3.3,0,29.5];
 type Preset=keyof typeof views|DeckView|CabinView|"Flyby";
 function interior(target:Preset):target is DeckView|CabinView{return target!=="Flyby" && !(target in views);}
 function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck" || target==="Wing seat";}
@@ -146,7 +150,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const observerEar:EngineEar={x:0,y:0,z:0,rightX:0,rightZ:0};
   const pass=new Flyby(),velocity=new T.Vector3();
   let gain=1;
-  let view:Preset="Orbit",tour=true,frame=0,paused=false,rate=1,dirty=true;
+  let view:Preset="Orbit",tour=true,startView=false,frame=0,paused=false,rate=1,dirty=true;
   let wingLookDown=0,tailLookDown=0,shortEngine=0;
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
@@ -198,7 +202,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(view!=="Flyby"){
       // Include the trailing edge at full stick even above the short
       // landscape thrust and gear controls.
-      const extra=view==="Elevators" ? 4*landscape+6*shortEngine:
+      const extra=startView ? 5*shortEngine:
+        view==="Elevators" ? 4*landscape+6*shortEngine:
         view==="Tail" ? 6*shortEngine:
         view==="Intake" ? 12*shortEngine:
         view==="Reverse" ? 4*shortEngine:
@@ -206,7 +211,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         view==="Ailerons" && h<400 ? 6*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
       // The tall fin needs less horizontal room than the main wings.
       const fit=view==="Tail" ? 1.31:1.76;
-      camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((views[view][6]+extra)*Math.PI/360)*Math.max(1,fit/camera.aspect)));
+      const lens=startView ? starting[6]:views[view][6];
+      camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((lens+extra)*Math.PI/360)*Math.max(1,fit/camera.aspect)));
     }
     camera.updateProjectionMatrix();
     invalidate();
@@ -215,6 +221,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     camera.near=.28;
     tour=target==="Tour";
     view=tour ? guided(s):target as Preset;
+    startView=tour && s.phase==="start" && view==="Engines";
     pointer=undefined;
     section=undefined;
     jet.root.visible=!interior(view) || passenger(view);
@@ -234,7 +241,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       resize();
       return;
     }
-    const [x,y,z,a,b,c]=views[view];
+    const [x,y,z,a,b,c]=startView ? starting:views[view];
     rig.position.set(x,y,z);
     orbit.target.set(a,b,c);
     orbit.update();

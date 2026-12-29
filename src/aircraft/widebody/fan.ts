@@ -6,6 +6,9 @@ export const bladesPerFan=24,fanRadius=116*.0254/2;
 // Estimated count for the visible fifth LP stage and its acoustic order.
 export const lastStageBlades=98;
 export const fanHz=(n1:number)=>n1*2900/6000;
+// Independent initial shaft angles in radians, shared with the baked
+// visitor. After the first start each shaft stops wherever it coasts.
+export const fanRestAngles=[.38,2.69,5.47,4.21] as const;
 export const inboard=(index:number)=>index===1 || index===2;
 const rimSpeed=(n1:number)=>2*Math.PI*fanRadius*fanHz(n1);
 export const axialSpeed=(n1:number)=>.37*rimSpeed(n1);

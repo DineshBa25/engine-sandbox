@@ -1,5 +1,5 @@
 import {HighLift,fullFlap,fullSlat} from "./highLift";
-import {fanHz,inboard} from "./fan";
+import {fanHz,fanRestAngles,inboard} from "./fan";
 import {Core,fanIdle as idle,fanTarget} from "./core";
 import {SoundHistory} from "./soundHistory";
 import {liftScale,trimIncidence} from "./wingLoad";
@@ -133,7 +133,7 @@ export class Circuit{
   readonly soundHistory=new SoundHistory();
   readonly apu=new AuxiliaryPower();
   readonly air=new CabinAir();
-  rotation=[0,0,0,0];
+  rotation:number[]=[...fanRestAngles];
   started=[false,false,false,false];
   sequence=false;
   thrust=0;

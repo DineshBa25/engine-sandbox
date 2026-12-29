@@ -79,10 +79,21 @@ function strip(root:T.Group,axis:number,light:Lighting){
 
 // A continuous ribbon along the same curve used by the main axles.
 function line(b:Batch,color:string,width:number,u:number,v:number,a:number,d:number){
-  const h=width*.5/Math.hypot(u-a,v-d);
+  const length=Math.hypot(u-a,v-d);
+  if(!length)return;
+  const h=width*.5/length;
   const dv=(u-a)*h,du=(d-v)*h;
-  const p:V=[v-dv,0,-u+du],q:V=[v+dv,0,-u-du],r:V=[d+dv,0,-a-du],s:V=[d-dv,0,-a+du];
-  b.faces(color,[p,q,r,p,r,s]);
+  // A 3.71 km triangle clipped close to the eye lost depth precision
+  // against the turf in the portrait A380 view. Keep adjacent edges
+  // identical, with the same physical grade and one pavement batch.
+  const count=Math.ceil(length/64);
+  let p:V=[v-dv,0,-u+du],q:V=[v+dv,0,-u-du];
+  for(let i=1;i<=count;i++){
+    const x=i===count ? d:v+(d-v)*i/count,z=i===count ? -a:-u+(u-a)*i/count;
+    const r:V=[x+dv,0,z-du],s:V=[x-dv,0,z+du];
+    b.faces(color,[p,q,r,p,r,s]);
+    p=s;q=r;
+  }
 }
 
 // Use a shared cross-section at each bend. Adjacent little rectangles
