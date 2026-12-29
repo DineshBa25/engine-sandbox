@@ -136,6 +136,10 @@ export class Actuators{
     const port=this.spoiler(1)-common,starboard=this.spoiler(-1)-common;
     const relieved=load+gust.common-.085*this.relief;
     const tip=1.85*relieved*(1-.86*this.spoilers-.12*this.dump)-pressure*.22*(port+starboard);
+    // Base excitation enters as a velocity change. Let the same damped
+    // wing respond to the pavement, weight transfer and the first gust.
+    const pavement=s.gearState.pavement;
+    this.velocity+=pavement.common;
     this.velocity+=dt*((tip-this.flex)*30-6.5*this.velocity);
     this.flex+=dt*this.velocity;
     if(Math.abs(this.velocity)+Math.abs(tip-this.flex)<.0001){this.flex=tip;this.velocity=0;}
@@ -143,6 +147,7 @@ export class Actuators{
     // A separate damped response allows the two sides to rebound through
     // neutral on release. A steady bank in smooth air stays symmetric.
     const split=pressure*(.29*(.6*this.roll+.4*this.middleRoll)+.22*(starboard-port))+1.85*gust.split;
+    this.differentialRate+=pavement.split;
     this.differentialRate+=dt*((split-this.differential)*44-7.1*this.differentialRate);
     this.differential+=dt*this.differentialRate;
     if(Math.abs(this.differentialRate)+Math.abs(split-this.differential)<.0001){

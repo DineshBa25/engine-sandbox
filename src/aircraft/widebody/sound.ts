@@ -232,11 +232,15 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     const stereo=ctx.createStereoPanner(),bus=ctx.createGain();
     bus.connect(stereo).connect(compress);
     const strut=wash(bus,offset,.98),rattle=wash(bus,offset+.42,1.35);
-    return {bus,update(energy:number,deck:boolean,eye?:Eye){
+    const resonance=whine(bus,blades);
+    return {bus,update(landing:number,seam:number,deck:boolean,eye?:Eye){
       const dx=x-(eye?.x??x),dz=-(eye?.z??0);
       const distance=Math.max(3,Math.hypot(dx,dz,(eye?.y??1)-1));
       set(stereo.pan,eye ? (deck ? .23:.84)*(dx*eye.rightX+dz*eye.rightZ)/distance:0);
       set(bus.gain,deck ? .45+9/(distance+9):Math.min(1.26,27/(distance+8)));
+      const energy=Math.max(landing,seam*.153);
+      const thud=Math.max(landing,seam);
+      resonance((x===noseGear ? 92:68)+26*thud,thud*(deck ? .061:.044));
       strut(65+29*energy,energy*(deck ? 2.05:2.83));
       rattle(214+73*energy,energy*energy*(deck ? .34:.51));
     }};
@@ -277,8 +281,10 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
     undercarriage.update(s.gear,dt,s.airspeed,eye);
     const speed=Math.min(1.35,s.airspeed/88);
     const g=s.gearState,front=g.legs[0].axles[0];
-    mains.update(g.mains,deck,eye);
-    nose.update(g.nose,deck,eye);
+    // The same slab crossings that jolt each leg excite its strut and
+    // mounting. Keep the nose and main responses separate in the cabin.
+    mains.update(g.mains,g.pavement.main,deck,eye);
+    nose.update(g.nose,g.pavement.nose,deck,eye);
     // Rubber scrub follows slip at the ten main axles. The nose pair
     // spins up separately under the flight deck as the pilot lowers it.
     const runway=Math.min(1,s.speed/74)*g.rolling;

@@ -1,7 +1,7 @@
 import {exitArc,gateStop,gateTurn,inbound} from "../../aircraft/widebody/taxiPath";
 import {b3} from "../../aircraft/widebody/dimensions";
 import * as T from "three";
-import {bay,departurePath,e4,exitHalfWidth,gatePath,gateStation,lineupStation,serviceBay,taxiExits,taxiHalf} from "../../aircraft/gannet";
+import {apronGrid,bay,departurePath,e4,exitHalfWidth,gatePath,gateStation,lineupStation,serviceBay,taxiExits,taxiHalf} from "../../aircraft/gannet";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {seeded} from "../plan";
@@ -134,8 +134,8 @@ function pavement(b:Batch,axis:number,side:number){
   line(b,stone,shoulder,0,axis-side*(edge+shoulder/2),length,axis-side*(edge+shoulder/2));
   line(b,coal,2*taxiHalf,45,lane,length-45,lane);
   if(!axis){
-    const near=parallel+taxiHalf,far=327;
-    line(b,"#888b8c",far-near,1690,(near+far)/2,2530,(near+far)/2);
+    const {west,east,near,far}=apronGrid;
+    line(b,"#888b8c",far-near,west,(near+far)/2,east,(near+far)/2);
   }
   function row(v:number){
     const w=exitHalfWidth(v);
@@ -161,7 +161,7 @@ function pavement(b:Batch,axis:number,side:number){
 // Keep slab joints in a mipmapped texture. No additional pavement or
 // hairline meshes compete with the markings in the distance.
 function apronJoints(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>){
-  const random=seeded(8476);
+  const random=seeded(8476),period=apronGrid.slab*4;
   const map=canvasMap(512,512,c=>{
     for(let x=0;x<512;x+=128)for(let y=0;y<512;y+=128){
       const tone=241+Math.floor(random()*14);
@@ -183,7 +183,7 @@ function apronJoints(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>){
   const uv=new T.BufferAttribute(new Float32Array(position.count*2),2);
   for(let i=0;i<position.count;i++){
     // Concrete only. The asphalt and the shoulders sample a white swatch.
-    if(color.getX(i)>.2)uv.setXY(i,(position.getX(i)-222)/24,position.getZ(i)/24);
+    if(color.getX(i)>.2)uv.setXY(i,(position.getX(i)-apronGrid.near)/period,position.getZ(i)/period);
     else uv.setXY(i,.125,.125);
   }
   mesh.geometry.setAttribute("uv",uv);

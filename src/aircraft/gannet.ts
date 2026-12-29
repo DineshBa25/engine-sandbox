@@ -51,6 +51,9 @@ export function nextBend(d:number){
 
 export const taxiExits=[60,exit,2900,bay.length-60];
 export const taxiHalf=15;
+// Four 6 m slabs across a repeating texture. Share its origin with
+// the widebody trucks so rolling across painted asphalt stays quiet.
+export const apronGrid={west:1690,east:2530,near:bay.parallel+taxiHalf,far:327,slab:6};
 // A flared mouth at the runway and a 32 m centreline bend onto the
 // parallel. The mesh and wheel support use the same circular fillets.
 export function exitHalfWidth(v:number){
@@ -69,7 +72,7 @@ export function bayPaved(x:number,z:number,margin:number,taxi:boolean){
   if(!taxi)return false;
   if(u<45+margin || u>bay.length-45-margin)return false;
   if(Math.abs(inset-parallel)<=taxiHalf-margin)return true;
-  if(u>1690+margin && u<2530-margin && v>=parallel && v<=327-margin)return true;
+  if(u>apronGrid.west+margin && u<apronGrid.east-margin && v>=parallel && v<=apronGrid.far-margin)return true;
   if(inset>parallel || v<0 || v>bay.separation)return false;
   const extent=exitHalfWidth(inset)-margin;
   return taxiExits.some(d=>Math.abs(u-d)<=extent);

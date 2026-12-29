@@ -805,6 +805,45 @@ test("380 inside wheels travel less in a turn and only the rear body axle counte
   assert.ok(outer.axles[0].distance>inner.axles[0].distance);
 });
 
+test("apron joints excite the loaded axles and both wings, then subside at the tug stop",()=>{
+  const f=new Circuit();
+  const {pavement}=f.gearState;
+  f.command();f.step(10);
+  assert.equal(pavement.main+pavement.nose,0);
+  f.command();
+  let bend=0,split=0,front=false,rear=false;
+  for(let i=0;i<1400;i++){
+    f.step(.04);
+    front||=pavement.nose>.2 && pavement.main<.02;
+    rear||=pavement.main>.2 && pavement.nose<.02;
+    bend=Math.max(bend,Math.abs(f.controls.flex));
+    split=Math.max(split,Math.abs(f.controls.tip(1)-f.controls.tip(-1)));
+  }
+  assert.ok(front && rear && bend>.004 && bend<.05 && split>.002);
+  f.step(22);
+  assert.equal(pavement.main+pavement.nose,0);
+  assert.ok(Math.abs(f.controls.tip(1))<.0001);
+});
+
+test("runway response follows rolling speed and ends when the wheels lift off",()=>{
+  const f=new Circuit();
+  f.practice();
+  const g=f.gearState;
+  f.speed=64;
+  g.advance(f,.02,0,f.speed,0);
+  const impulse=g.pavement.common;
+  assert.ok(impulse && !g.pavement.main && !g.pavement.nose);
+  f.speed=32;
+  g.advance(f,.02,0,f.speed,0);
+  assert.ok(Math.abs(impulse-4*g.pavement.common)<1e-9);
+  f.height=150;
+  g.advance(f,.02,0,f.speed,0);
+  assert.ok(!g.pavement.common && !g.pavement.split);
+  f.height=0;
+  g.advance(f,.02,0,f.speed,-1.2);
+  assert.ok(g.pavement.common<-.6);
+});
+
 test("380 tire spin-up at touchdown takes longer on a wet runway and ends in rolling contact",()=>{
   function contact(wet:number){
     const f=new Circuit();

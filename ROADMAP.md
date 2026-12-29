@@ -601,3 +601,7 @@ Runway, climb and waterfront passes now have a fixed stereo perspective. Check t
 ### A380 tail
 
 The four elevator panels, trimmable stabilizer and separate WHEEL / F CTL indications are in place. The exhaust, moving inlet and two-spool auxiliary unit now follow B3 operations. Next, check flex and cabin sound from behind the wing, especially when the bogies take weight.
+
+### Wing and empennage
+
+The aft upper-deck seat now faces the moving surfaces. Slab crossings and wheel contact drive wing vibration and strut sound. The parked inspection exposed daylight between the two rudders. Recheck the hinge, logo and clearance at full left and right pedal.

@@ -7,7 +7,7 @@ import {cabinSeats} from "./cabinSeats";
 import {pivot} from "./taxiPath";
 import type {Circuit} from "./circuit";
 
-export const cabinViews=["Main deck","Upper deck"] as const;
+export const cabinViews=["Main deck","Upper deck","Wing seat"] as const;
 export type CabinView=typeof cabinViews[number];
 const white="#eff1ed",trim="#c6d0d8",shade="#65758b";
 const front=windowStation(16)-windowPitch/2,back=windowStation(30)+windowPitch/2;
@@ -123,17 +123,24 @@ export function cabin(upper:boolean){
   const paint=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   const {lamps,exit}=cabinShell(scene,paint,upper,half);
   const screens=cabinSeats(scene,paint,upper,front);
+  // Reuse this same 15-window shell aft of the upper deck second door.
+  // Local windows 16–30 line up with 40–54, clear of both exits.
   const station=windowStation(18);
+  const shift=24*windowPitch;
   const offset=new T.Vector3(-pivot,floorLevel(upper,station),0);
   const listener={x:0,y:0,z:0,yaw:0};
-  let seated=false,pan=0,tilt=0;
+  let wing=false,seated=false,pan=0,tilt=0;
   function aim(){
     const portrait=T.MathUtils.clamp(1-eye.aspect,0,.61);
     if(seated){
       const side=upper ? 1:-1;
       const sitBack=T.MathUtils.smoothstep(pan*side,.28,1.42);
-      eye.position.set(side*(half-.133-.25*sitBack),1.102,station-.074+.038*sitBack);
-      eye.rotation.set((upper ? -.232:-.117)+tilt,-1.864*side+pan,0,"YXZ");
+      // Sit slightly aft of the reveal when looking forward over the flaps.
+      const wide=T.MathUtils.smoothstep(eye.aspect,.7,1.48);
+      const seat=wing ? windowStation(26)+.082+.026*wide:station-.074;
+      eye.position.set(side*(half-.133-.25*sitBack),1.102,seat+.038*sitBack);
+      const yaw=wing ? -1.299+.146*wide:-1.864*side;
+      eye.rotation.set((wing ? -.159:upper ? -.232:-.117)+tilt,yaw+pan,0,"YXZ");
       eye.fov=44+portrait*71;
     }else{
       eye.position.set(-aisle,1.572,back-.42);
@@ -141,19 +148,21 @@ export function cabin(upper:boolean){
       eye.fov=61+portrait*52;
     }
     eye.updateProjectionMatrix();
+    offset.x=(wing ? shift:0)-pivot;
+    offset.y=floorLevel(upper,wing ? windowStation(50):station);
     listener.x=eye.position.x;
     listener.y=eye.position.y+offset.y;
-    listener.z=eye.position.z;
+    listener.z=eye.position.z+(wing ? shift:0);
     listener.yaw=eye.rotation.y;
     screens.cull(eye);
   }
   return {scene,eye,offset,listener,
-    look(){pan=tilt=0;seated=false;aim();},
+    look(aft=false){pan=tilt=0;wing=aft;seated=wing;aim();},
     resize(aspect:number){eye.aspect=aspect;aim();},
     drag(x:number,y:number){
       const look=pan+x*1.96;
       const side=upper ? 1:-1;
-      pan=seated ? side*T.MathUtils.clamp(side*look,-.66,2.14):T.MathUtils.clamp(look,-1.22,1.42);
+      pan=seated ? side*T.MathUtils.clamp(side*look,wing ? -1.29:-.66,wing ? 1.46:2.14):T.MathUtils.clamp(look,-1.22,1.42);
       tilt=T.MathUtils.clamp(tilt-y*1.63,-.69,.58);aim();
     },
     tap(){seated=!seated;pan=tilt=0;aim();},

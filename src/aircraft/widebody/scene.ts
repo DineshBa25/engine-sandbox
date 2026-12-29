@@ -59,7 +59,7 @@ const views={
 };
 type Preset=keyof typeof views|DeckView|CabinView|"Flyby";
 function interior(target:Preset):target is DeckView|CabinView{return target!=="Flyby" && !(target in views);}
-function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck";}
+function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck" || target==="Wing seat";}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit):Preset{
   if(s.manual)return "Cockpit";
@@ -200,8 +200,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     if(view==="Flyby"){pass.reset();resize();return;}
     if(interior(view)){
       if(passenger(view)){
-        section=cabins[view]??=cabin(view==="Upper deck");
-        section.look();
+        const upper=view!=="Main deck";
+        section=cabins[upper ? "Upper deck":"Main deck"]??=cabin(upper);
+        section.look(view==="Wing seat");
       }else{
         deck??=flightDeck();
         deck.look(view);

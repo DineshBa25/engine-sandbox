@@ -630,3 +630,7 @@ The 1.25°/s trim rate, pitch response and guided trim schedule are estimates. M
 ### Auxiliary power
 
 The PW980A sequence is automatic at B3. Door geometry, motor speed, exhaust details, free-turbine acceleration, compressor loading and sound frequencies are estimates. Generator bus, pack, fuel and bleed pressure networks, faults and manual overhead controls are outside this model. The main engine start schedule still uses the shortened B3 demonstration timing.
+
+### Wing seat and pavement response
+
+The aft window uses a repositioned upper cabin section. The aisle is local to that section. The two asphalt profiles, axle weight shares, joint heights and structural resonances are estimated. The apron uses the painted grid, while the runway response approximates roughness below the visible surface. Small tip excursions at taxi speed can be hard to see in a wide shot.

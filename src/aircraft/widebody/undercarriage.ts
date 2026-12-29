@@ -1,5 +1,6 @@
 import type {Circuit} from "./circuit";
 import {bodyGear,noseGear,trucks} from "./dimensions";
+import {GroundLoad} from "./groundLoad";
 import {pivot} from "./taxiPath";
 
 const unit=(x:number)=>Math.max(0,Math.min(1,x));
@@ -10,12 +11,13 @@ function newLeg({x,z,radius,axles}:typeof trucks[number]){
   // stance. Both main bogies hang front axle low on the A380.
   return {x,z,radius,wing,half:axles[axles.length-1],stroke:!z ? .36:wing ? .49:.42,
     hanging:!z ? 0:wing ? .25:.17,extension:0,tilt:0,roll:0,
-    axles:axles.map(offset=>({offset,contact:true,speed:0,distance:0,yaw:0,slip:0}))};
+    axles:axles.map(offset=>({offset,contact:true,grounded:false,u:0,v:0,speed:0,distance:0,yaw:0,slip:0}))};
 }
 export type Leg=ReturnType<typeof newLeg>;
 
 export class Undercarriage{
   readonly legs=trucks.map(newLeg);
+  readonly pavement=new GroundLoad();
   revision=0;
   pitch=0;
   lift=0;
@@ -104,6 +106,7 @@ export class Undercarriage{
       if(supported && x===bodyGear)this.bodyContacts++;
     }
     this.mainScrub=Math.sqrt(sliding/10);
+    this.pavement.advance(s,this.legs,dt,sink);
     this.rolling=loaded/11;
     if(changed)this.revision++;
   }

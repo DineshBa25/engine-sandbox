@@ -98,22 +98,23 @@ function Flight(){
     s.wingLights=s.wingLights==="Auto" ? "On":s.wingLights==="On" ? "Off":"Auto";
     scene.current?.invalidate();refresh();
   }}>Wing lights {s.wingLights}</TouchButton>;
+  const upper=view==="Upper deck" || view==="Wing seat";
   function exit(){
     if(paused || !s.canVisit)return;
     pilot.release();controls.tilt.stop();rate(1);
-    s.disembark(view==="Upper deck");
+    s.disembark(upper);
     refresh();
   }
   function board(){
     if(paused || !person || !s.board())return;
     const entrance=onGallery(person.x,person.z);
-    const deck=view==="Main deck" || view==="Upper deck";
+    const deck=view==="Main deck" || upper;
     pilot.release();
-    look(deck && entrance ? entrance.upper ? "Upper deck":"Main deck":view);
+    look(deck && entrance && upper!==entrance.upper ? entrance.upper ? "Upper deck":"Main deck":view);
     refresh();
   }
   const visit=s.canVisit && !paused && <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={exit}>
-    {view==="Upper deck" ? "Upper deck":"Main deck"}<span>Enter terminal ›</span>
+    {upper ? "Upper deck":"Main deck"}<span>Enter terminal ›</span>
   </TouchButton>;
   const start=s.phase==="start",shutdown=s.phase==="shutdown";
   const nav=<SimulatorNav active="a380" city {...controls.navigation(manual)}
@@ -133,7 +134,7 @@ function Flight(){
   </SimulatorNav>;
   const cameraBar=<CameraBar items={views} view={view} select={look}
     symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",Flyby:"side",
-      "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin",Tour:"fly"}}/>;
+      "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin","Wing seat":"cabin",Tour:"fly"}}/>;
   const setup=<FlightSetup controls={controls} jet>
     {!hud && <div className="engine-toggles">{wingLightSwitch}</div>}
   </FlightSetup>;
@@ -141,7 +142,7 @@ function Flight(){
   const label=captions[s.phase];
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
-    view==="Main deck" || view==="Upper deck" ? "Tap for aisle or window":
+    view==="Main deck" || upper ? "Tap for aisle or window":
     view==="Panel" ? "Tap a display":view==="Pedestal" ? "Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;

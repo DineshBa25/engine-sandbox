@@ -3739,3 +3739,9 @@ At a fixed 900 × 460 framing on 27R, the initial Elevators camera in Chromium S
 At the same B3 opening pose (900 × 460, Chromium SwiftShader) the earlier model submitted 125 draw calls and 354,046 triangles. The revised tail submitted 127 and 363,286 (+2.6% triangles across passes). The flap adds one mesh plus its shadow. The static aircraft batches the closed door into the belly. The 900 × 460 APU inspection view stayed at 96 calls and 315,858 triangles through opening. Sound sources are created on demand and stopped once the shafts and door are at rest.
 
 At the tail camera, eight seconds at steady unloaded power measured −36.55 dBFS RMS. The 19-second staggered engine start measured −35.39 dBFS with the auxiliary sources suppressed and −31.86 dBFS with them active, peak 0.204 full scale. Both mixes used the same 44.1 kHz stereo Chromium OfflineAudioContext, listener, seed and master gain. This measures the synthetic mix, not real aircraft sound pressure.
+
+### A380 wing seat and ground contact
+
+On a dry manual approach with the actuators neutral, the new seat submitted 63 calls and 315,742 triangles at 900 × 460, equal to the trial camera before ground loads. Holding right roll at 320 × 480 submitted 54 calls and 271,332 triangles. Both readings include the interior and world passes in software WebGL. The forward and rear positions reuse one upper cabin. The ground model has no new meshes and skips wheel surveys in sustained flight.
+
+Sampling the same dry circuit every 20 ms gave a maximum change at the starboard tip of 1.05 cm on pushback, 0.81 cm on takeoff roll and 5.51 cm at first contact. The sampled speed, height and pitch traces were unchanged. Ten seconds of stereo cabin pushback went from −57.1 to −53.0 dBFS RMS with the joint impulses.
