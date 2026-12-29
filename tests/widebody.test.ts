@@ -31,6 +31,7 @@ import {inletCloud} from "../src/aircraft/widebody/moisture";
 import {Core,fanTarget} from "../src/aircraft/widebody/core";
 import {nozzleStation,plugEnd,pylonPose,rotorStation} from "../src/aircraft/widebody/pylon";
 import {gearMotion,landingGear} from "../src/aircraft/widebody/landingGear";
+import {setParkedWheel} from "../src/aircraft/widebody/wheel";
 import {bodyStay} from "../src/aircraft/widebody/dragstay";
 import {wheelWells} from "../src/aircraft/widebody/bays";
 import {belly} from "../src/aircraft/widebody/airframe";
@@ -2260,6 +2261,35 @@ test("380 loaded tires flatten at B3, rebound at rotation and settle onto the ru
   }
   assert.ok(first && peak>b.deflection && b.deflection>.05);
   assert.ok(Math.abs(a.deflection-c.deflection)<1e-6);
+});
+
+test("B3 rotates the A380 hubs and sidewall lettering together without moving the tire footprints",()=>{
+  const gear=landingGear(new Group(),new MeshBasicMaterial(),()=>{},true);
+  for(const set of [gear.front,gear.main]){
+    const nose=set===gear.front,angles=new Set<number>();
+    const {position,uv}=set.geometry.attributes;
+    for(let i=0;i<set.count;i++){
+      const copy=set.geometry.clone();
+      setParkedWheel(copy,i,nose);
+      const p=copy.attributes.position,map=copy.attributes.uv;
+      const angle=(uv.getX(0)-map.getX(0))*2*Math.PI;
+      angles.add(angle);
+      const c=Math.cos(angle),s=Math.sin(angle);
+      for(let k=0;k<p.count;k++){
+        const x=position.getX(k),y=position.getY(k);
+        if(uv.getY(k)>0){
+          assert.equal(p.getX(k),x);
+          assert.equal(p.getY(k),y);
+          assert.equal(map.getY(k)<.5,nose);
+        }else{
+          assert.ok(Math.abs(p.getX(k)-(x*c-y*s))<1e-6);
+          assert.ok(Math.abs(p.getY(k)-(x*s+y*c))<1e-6);
+        }
+      }
+      copy.dispose();
+    }
+    assert.equal(angles.size,set.count);
+  }
 });
 
 test("380 inside wheels travel less in a turn and only the rear body axle countersteers",()=>{

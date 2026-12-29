@@ -306,6 +306,19 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         camera.position.x+=aft;
         focus.x+=aft;
         focus.y+=1.68*fold+.37*(1-T.MathUtils.smoothstep(s.height,0,3));
+      }else if((view==="Bogie" || view==="Nose gear") && s.gear<1){
+        // Follow each trunnion arc toward its own bay. The nose leg
+        // folds forward and the main truck aft. End on the doors while
+        // the wheels are hidden, including when reversing mid-cycle.
+        const nose=view==="Nose gear",angle=gearMotion(s.gear).fold*Math.PI/2;
+        const dx=(nose ? -1.23:2.23)*Math.sin(angle);
+        const rise=1-Math.cos(angle);
+        focus.x+=dx;
+        camera.position.x+=dx;
+        focus.y+=((nose ? 2.38:2.04)-.36*shortEngine)*rise;
+        // Lower the side view to see under the opening body doors.
+        // Fade this offset away if the user orbits above the wing.
+        if(!nose)camera.position.y-=3.8*rise*(1-T.MathUtils.smoothstep(rig.position.y,1.4,4.8));
       }
       const gear=view==="Gear" || view==="Bogie" || view==="Gear bay" || view==="Nose gear";
       const inspection=rig.position.y>=4.8 ? "free":gear ? "gear":view==="Reverse" ? "engine":"free";

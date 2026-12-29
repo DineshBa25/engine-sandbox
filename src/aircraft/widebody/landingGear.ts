@@ -2,7 +2,7 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {finish,place,shadow,silver,steel} from "../jet/shape";
 import {noseLights} from "./forwardLights";
-import {wheelSet} from "./wheel";
+import {mountingAngle,wheelSet} from "./wheel";
 import {bogie} from "./bogie";
 import {dragstays} from "./dragstay";
 import {bodyGear,bodyJournal,mainTrunnion,noseGear,trucks} from "./dimensions";
@@ -117,6 +117,9 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
     const swivel=bogie(carrier,metal,truck);
     const wheels=nose ? front:main;
     const first=nose ? 0:next;
+    // B3 bakes these angles into the merged wheels after flattening
+    // the tires. In motion the shader cancels spin on the rubber only.
+    const initial=axles.map((_,i)=>parked ? 0:mountingAngle(first+i,nose));
     if(!nose)next+=axles.length;
     return (motion:ReturnType<typeof gearMotion>,steer:number,distance:number,pitch:number,state?:Leg)=>{
       pivot.visible=carrier.visible=motion.travel<1;
@@ -139,7 +142,7 @@ export function landingGear(root:T.Group,metal:T.Material,doors:Doors,parked=fal
         // Only the aft body axle steers, opposite the nose in tight turns.
         const axle=state?.axles[i],yaw=axle?.yaw??(nose ? steer*(1-fold):!wing && i===2 ? -.25*steer*(1-fold):0);
         if(i===axles.length-1)swivel?.(yaw);
-        const spin=axle?.spin??distance/r,split=axle?.split??0;
+        const spin=(axle?.spin??distance/r)+initial[i],split=axle?.split??0;
         const turn=spin+tilt-pitch,flex=axle?.deflection??0;
         wheels.load?.(2*(first+i),turn-split,flex);
         wheels.load?.(2*(first+i)+1,-turn-split,flex);

@@ -3330,3 +3330,11 @@ The production build and all 118 focused tests passed. An unmuted Chromium depar
 The two pilots now share the same thrust, drag and rolling forces through touchdown. Main gear spin-up, spoiler positions and the two inboard reversers affect wheel braking. The wheel display tracks the pressure and temperature of four trucks. Listen beside the main gear late in the landing roll for vibration under brake load. Compare the [previous display](docs/380-landing-before.jpg) with the [updated one](docs/380-landing-brakes.jpg) and [wet reverse thrust](docs/380-landing-wet.jpg).
 
 The production build and all 1,047 tests passed. A Chromium keyboard landing on 27R reached a full stop with reverse and pedal braking. A separate night circuit in rain used touch inputs at 320 × 480, 390 × 844, 568 × 320, 768 × 1024 and 1366 × 768 through approach and rollout. It continued through E2, B3 shutdown, docking, entry into the terminal and reboarding. These are emulated sizes. The dry WHEEL / F CTL check at 70 kt showed all sixteen spoiler bars raised with the rudder indication clear of them.
+
+### A380 wheel assemblies and inspection cameras
+
+The deep wheel bowls, projecting hub covers, hex fasteners, valves and tethers turn with the tires. The brake carriers and their lines stay on the beams. The nose fork now has a steering axle and a tow fitting. The parked B3 model carries the same sidewall sizes and valve orientations. Compare the [previous hubs](docs/380-hub-before.jpg) and [revised hubs](docs/380-hub-after.jpg) with the Bogie view on 27R.
+
+Bogie and Nose gear now follow the leg movement and finish on the doors. At 568 × 320 in a rainy night departure, compare the [earlier framing](docs/380-bay-view-before.jpg) and [new framing](docs/380-bay-view-after.jpg) at 658 ft. The [nose view at 395 ft](docs/380-nose-view-travel.jpg) keeps the wheel and the forward opening clear of the controls.
+
+The production build and 121 focused tests passed. Chromium checked dry motion from rest to 54 kt and parked wheel meshes under test lighting. A touch departure at night in rain started at 320 × 480, lifted off at 390 × 844 and retracted the gear at 568 × 320. The lever was reversed twice during extension. The wheels returned to the down position at 1,469 ft. Screen sizes were emulated.

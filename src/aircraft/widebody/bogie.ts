@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {axis,finish,shadow,silver,steel} from "../jet/shape";
-import {bodyJournal,type trucks} from "./dimensions";
+import {bodyJournal,trucks} from "./dimensions";
 
 // AC A380 §2-9-0, pp. 2 and 7. The wing trucks and first two body
 // axles carry brakes. The aft body axle swivels about a vertical pin.
@@ -27,18 +27,46 @@ export function bogie(parent:T.Group,metal:T.Material,{axles,track}:typeof truck
           const z=-.304+.039*j;
           mount(j===1 ? "#544c48":"#907d68",[[z,.218],[z+.024,.218]]);
         }
+        // Fixed piston carrier and hydraulic feed. Route the hose over
+        // the axle, clear of both the brake stack and the spinning bead.
+        mount(silver,[[-.358,.123],[-.358,.167],[-.336,.198],[-.311,.198],[-.311,.186]]);
+        const port=side*(half-.341);
+        post(x,.196,port,.033,.078,steel);
+        post(x,.23,port,.027,.031,"#a17c46");
+        const hose=new T.CatmullRomCurve3([
+          new T.Vector3(x,.24,port),new T.Vector3(x,.286,port-side*.04),
+          new T.Vector3(x,.238,side*.211),new T.Vector3(x*.86,.127,side*.118),
+        ]);
+        b.addOwned(new T.TubeGeometry(hose,6,.013,4),shadow,[0,0,0]);
         const z=side*(half-.32);
         b.box(steel,[x,-.134,z],.14,.195,.071);
         b.span(shadow,[x,-.21,z],[x*.18,-.12,side*.179],.046);
       }else{
-        mount("#617483",[[-.285,.103],[-.278,.145],[-.205,.145],[-.18,.197],[-.165,.197]]);
+        // Meet at common rings. The sleeve must clear the tapered axle
+        // between facets as well as at the vertices.
+        mount("#af803c",[[-.383,.107],[-.373,.125],[-.311,.125]]);
+        mount(silver,[[-.311,.125],[-.304,.135],[-.285,.135]]);
+        mount("#617483",[[-.285,.135],[-.278,.145],[-.205,.145],[-.18,.197],[-.165,.197]]);
       }
       mount(silver,[[-.417,.11],[-.413,.135],[-.386,.135],[-.383,.107]]);
     }
   }
   if(nose){
-    b.box(steel,[0,0,0],.44,.31,.32);
+    // The tow fitting steers with the fork. Its pin lines up with the
+    // tractor drawbar at 343 mm above the apron under static load.
+    const pin=.343-(trucks[0].radius-trucks[0].squash);
+    b.addOwned(axis([[-.409,.115],[-.261,.105],[-.203,.133],[-.14,.174],
+      [.14,.174],[.203,.133],[.261,.105],[.409,.115]],16).rotateY(-Math.PI/2),steel,[0,0,0]);
     post(0,.126,0,.192,.142,"#617182");
+    for(const side of [-1,1]){
+      b.addOwned(axis([[.236,.119],[.25,.137],[.276,.137],[.281,.108]],12)
+        .rotateY(-side*Math.PI/2),silver,[0,0,0]);
+      b.span(silver,[-.09,-.067,.106*side],[-.224,pin,.069*side],.079);
+      b.span(steel,[.117,-.057,.106*side],[-.224,pin,.069*side],.053);
+      b.addOwned(new T.CylinderGeometry(.053,.053,.064,10).rotateX(Math.PI/2),
+        "#ad853c",[-.224,pin,.073*side]);
+    }
+    b.addOwned(new T.CylinderGeometry(.032,.032,.262,10).rotateX(Math.PI/2),shadow,[-.224,pin,0]);
     const fork=finish(parent,b.finish(),metal,"Axle beam");
     return (yaw:number)=>{fork.rotation.y=yaw;};
   }

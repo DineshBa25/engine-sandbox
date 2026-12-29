@@ -825,3 +825,7 @@ Keep the 128 kt pilot, main deck and upper deck recordings as checks on the tran
 ### A380 landing detail
 
 Keep the dry and wet 27R rollouts, manual stop and synchronized upper deck replay as comparison points for spoiler travel and brake response. Compare wheel wells, tie bolts, hubs, pressure fittings and fixed brake hardware with close views of the A380 nose and main trucks. Check wheel rotation, stationary axle clearances, distant views and the visitor at B3.
+
+### A380 wheel and door inspection
+
+Retain matched Bogie and Nose gear views, a side angle looking through the steering axle and the B3 visitor as visual checks. Compare the exposed feed lines with the rotating rim throughout axle travel and steering. Check the closed door seams and the opening behind each wheel when retracting and extending, including an interrupted cycle on a narrow screen.

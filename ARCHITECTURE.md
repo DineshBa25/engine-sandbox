@@ -2900,3 +2900,11 @@ The cabin reuses the two spatial waves from `GroundLoad` to vary rolling noise. 
 `runway.ts` supplies the common thrust, aerodynamic drag and rolling resistance for both pilots. The guided circuit blends into this model during the last 260 m of approach. On rollout the controller requests the remaining deceleration after drag and the two inboard reversers. Actual panel angles feed wing lift and drag, axle load limits brake pressure, and tire spin-up delays braking. A separate pedal demand slows the aircraft for E2 once the ground spoilers retract.
 
 `Brakes` integrates pressure, heat input per wheel and lagged temperature for the two braked axles of each main truck. Only the forward and centre body pairs receive parking pressure. The rear steering pairs coast during retraction. WHEEL / F CTL shows the sixteen spoiler positions, maximum indicated temperature per truck and mean pressure. DECEL uses the measured speed change. The delayed main gear sound source carries achieved brake force and wheel speed to the exterior, cabin and passing observer.
+
+### A380 wheel assemblies
+
+The two wheel instance sets share lathed surfaces and vertex colours between the close and distant index ranges. The lower resolution range skips small bevels, the valve and the tether while retaining the bolt faces. The axle beam carries the brake piston housings and feed lines. The nose fork carries the tow pin and steering axle. This keeps the fittings aligned when the wheel spins or the truck rocks.
+
+The tire shader cancels the hub rotation on the flattened tread and rotates the UVs instead. Both pilots and the parked aircraft at B3 use the same installation angles. For the static aircraft, the stand builder rotates only the rigid vertices and their normals and offsets the tire UVs before combining the 22 wheels in one batch. A single 512 × 256 texture contains both sizes.
+
+The Bogie and Nose gear cameras use the same reversible parameter as the door and leg animation. Both follow the horizontal motion and rise of their own gear toward the doors. The side view lowers below the wing as the main wheels disappear. Orbiting upward progressively removes that downward offset.

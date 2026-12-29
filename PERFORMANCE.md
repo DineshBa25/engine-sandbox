@@ -4131,3 +4131,16 @@ Measured from the guided aircraft reaching its loaded ground height to 13 m/s. T
 A dry 60 Hz landing put 23.4–26.7 MJ into each braked wheel through runway clearance. The highest indicated temperature then was 184 °C dry and 122 °C wet. At 900 × 460 in Chromium, the raised Spoilers view changed from 98 draws and 420,590 triangles to 97 and 415,914. Bogie changed from 83 and 413,145 to 84 and 413,225. The aircraft occupied slightly different positions at the same elapsed times. These are software WebGL captures.
 
 Six pairs of 16 s stereo renders used the same random seed, 44.1 kHz PCM and 25 Hz simulation updates. Starting at 39 m/s, the 65–115 Hz band in seconds 7–11 gained 2.55 dB near the dry main gear and 3.05 dB at a main deck window. The exterior 490–570 Hz band rose 3.02 dB. The maximum absolute sample across all six revised recordings was 0.623, before listening gain.
+
+### A380 wheel detail and batching
+
+Matched Chromium WebGL captures at 900 × 460 with the same view, wheel speed and configuration. Both the main and nose wheels remain instanced. Triangle counts include the passes drawn in each captured frame.
+
+| View | Draw calls, both | Earlier triangles | Revised triangles |
+| --- | ---: | ---: | ---: |
+| Bogie, close | 75 | 374,825 | 396,205 |
+| Bogie, 23 kt | 76 | 375,353 | 396,733 |
+| Through rear axle | 177 | 484,153 | 506,001 |
+| Engines, 54 kt | 84 | 375,632 | 383,908 |
+
+One main wheel uses 1,710 triangles up close and 716 in the distant range. A nose wheel uses 1,646 and 700 respectively. Both ranges returned zero collapsed triangles in the mesh check. In an isolated render of the parked B3 body truck, adding the tread texture increased draw calls from eight to nine at the same 189,915 triangles. The texture takes 512 KiB as RGBA8 before mipmaps. These results describe geometry and submissions on software WebGL. Physical phone frame times remain unmeasured.

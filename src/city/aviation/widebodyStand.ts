@@ -6,6 +6,7 @@ import {alloy,finish,paint,place,shadow,silver,steel,teal,tire} from "../../airc
 import {galleries} from "../../aircraft/widebody/galleries";
 import {b3,mainDoor,upperDoor,parkingNose} from "../../aircraft/widebody/dimensions";
 import {widebody} from "../../aircraft/widebody/airframe";
+import {parkedRubber,setParkedWheel} from "../../aircraft/widebody/wheel";
 import {coveredDepth} from "../../aircraft/widebody/inspection";
 import {wingMaterialName} from "../../aircraft/widebody/wingFinish";
 
@@ -65,8 +66,8 @@ export function widebodyStand(parent:T.Group,visitor:boolean){
   }};
 }
 
-// The wing atlas and nacelle markings have different UVs and materials.
-// Keep both separate from the rotor shader and plain metal.
+// Keep the wing, nacelle and tire atlases separate from the fan shader
+// and the plain metal parts.
 function visitorPlane(root:T.Group){
   const craft=widebody(true);
   craft.root.updateMatrixWorld(true);
@@ -74,7 +75,8 @@ function visitorPlane(root:T.Group){
   craft.root.traverseVisible(node=>{
     if(!(node instanceof T.Mesh) || !node.material.vertexColors)return;
     const g=node.geometry;
-    const name=g.hasAttribute("cowlStation") ? "Parked nacelles":
+    const wheel=node===craft.wheels.front || node===craft.wheels.main;
+    const name=wheel ? "Parked wheels":g.hasAttribute("cowlStation") ? "Parked nacelles":
       g.hasAttribute("fanBlade") ? "Parked fans":
       node.material.name===wingMaterialName ? "Parked wings":"Parked 380";
     let batch=batches.get(name);
@@ -83,18 +85,20 @@ function visitorPlane(root:T.Group){
       const pose=new T.Matrix4();
       for(let i=0;i<node.count;i++){
         node.getMatrixAt(i,pose);
-        batch.pieces.push(g.clone().applyMatrix4(pose.premultiply(node.matrixWorld)));
+        const piece=g.clone();
+        if(wheel)setParkedWheel(piece,i,node===craft.wheels.front);
+        batch.pieces.push(piece.applyMatrix4(pose.premultiply(node.matrixWorld)));
       }
     }else batch.pieces.push(g.clone().applyMatrix4(node.matrixWorld));
     batch.frozen.push(node);
   });
   for(const [name,{pieces,frozen}] of batches){
     const body=mergeGeometries(pieces);
-    const material=frozen[0].material;
+    const material=name==="Parked wheels" ? parkedRubber():frozen[0].material;
     if(body && !Array.isArray(material)){
       // The window trim supplies this batch's material, but the
       // shallow gear bay ceilings also end up in it.
-      if(name==="Parked 380")material.onBeforeCompile=coveredDepth;
+      if(name==="Parked 380" || name==="Parked wheels")material.onBeforeCompile=coveredDepth;
       for(const piece of frozen)piece.removeFromParent();
       finish(craft.root,body,material,name);
     }
