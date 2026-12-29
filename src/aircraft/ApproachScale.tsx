@@ -1,11 +1,9 @@
-import type {Jet} from "./flight";
-import {clamp} from "./engines";
-import {receiveApproach} from "./ils";
+import type {LandingSignal} from "./ils";
 
 // The same fly-to indications as on the PFD, between trim and flaps.
 // No touch target or extra row over the windscreen.
 function Needle({value}:{value:number}){
-  const x=clamp(value,-1,1)*18;
+  const x=Math.max(-1,Math.min(1,value))*18;
   return <g>
     <path d="M0 -6V6" stroke="white" strokeWidth="1.5"/>
     {[-18,-9,9,18].map(dx=><circle key={dx} cx={dx} r="1.6" stroke="white" fill="none"/>)}
@@ -17,9 +15,8 @@ function Needle({value}:{value:number}){
 const deflection=(v:number,positive:string,negative:string)=>
   Math.abs(v)<.05 ? "centered":(Math.abs(v)*2).toFixed(1)+" dots "+(v>0 ? positive:negative);
 
-export function ApproachScale({s}:{s:Jet}){
-  const signal=receiveApproach(s);
-  if(!signal)return null;
+export function ApproachScale({signal}:{signal?:LandingSignal}){
+  if(!signal || signal.d<0)return null;
   const {runway,loc,glide}=signal;
   const label="Runway "+runway+", localizer "+deflection(loc,"right","left")+
     (glide===undefined ? ", glide slope unavailable":", glide slope "+deflection(glide,"up","down"));

@@ -199,7 +199,7 @@ export function flightDeck(){
     renderer.render(scene,eye);
     renderer.autoClear=true;
   }
-  return {scene,eye,look,drag,grab,tap,update,resize(aspect:number,height:number){
+  return {scene,eye,look,drag,grab,tap,update,forwardView:()=>Math.abs(pan)<.55 && Math.abs(tilt)<.36,resize(aspect:number,height:number){
     viewportHeight=Math.max(1,height);short=height<378;eye.aspect=aspect;aim();
   }};
 }

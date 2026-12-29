@@ -481,7 +481,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     else if(interior(view))deck!.update(renderer,s,light.lamps.value);
   }
   frame=requestAnimationFrame(draw);
-  return {look,invalidate,holdView:()=>{tour=false;return view;},volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
+  return {look,invalidate,forwardView:()=>view==="Chase" || view==="Nose" || (view==="Cockpit" && deck?.forwardView()),
+    holdView:()=>{tour=false;return view;},volume:(v:number)=>{gain=v;},sound:(on:boolean)=>{
       muted=!on;
       if(on)audio.start();else quiet();
       invalidate();

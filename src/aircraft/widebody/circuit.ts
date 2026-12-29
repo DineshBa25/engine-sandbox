@@ -15,6 +15,7 @@ import {HydraulicDemand} from "./hydraulics";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
+import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
 import {acceleration,Departure} from "./runway";
 import {Brakes} from "./brakes";
@@ -26,7 +27,7 @@ import {clearAt,exitStart,gateStop,inbound,onParallel,pivot,pushEnd,pushPose,tax
 const pi=Math.PI,quarter=pi/2;
 const tangent=e4.u-bay.radius;
 const stopAt=quarter*bay.radius+bay.parallel-bay.radius-e4.hold-pivot-2;
-const rollAt=tangent-35,touchdown=bay.length-390;
+const rollAt=tangent-35,touchdown=bay.length-touchdownStation;
 const turnRadius=2450,arc=pi*turnRadius;
 const west=-3650,east=11400,final=east-touchdown;
 const pullUp=600,gradient=.131;
@@ -48,10 +49,9 @@ export function guidedHeight(travel:number,left:number){
   const climb=gradient*(travel<pullUp ? pullUp*t**3*(1-.5*t):travel-pullUp/2);
   // A 3 degree glide crosses the threshold near 50 ft. Match its
   // slope at flare entry, then ease down to 1.2% at wheel contact.
-  const distance=Math.max(0,left),flare=260,slope=Math.tan(pi/60);
-  const reduction=.5*(slope-.012);
-  const glide=distance<flare ? distance*(.012+reduction*distance/flare):
-    slope*distance-reduction*flare;
+  const distance=Math.max(0,left);
+  const glide=distance<flareRun ? distance*(contactGradient+flareReduction*distance/flareRun):
+    glideGradient*distance-flareReduction*flareRun;
   const cruise=1140,band=climb<glide ? 46:8;
   const line=Math.min(climb,glide);
   if(line<=cruise-band)return line;
@@ -199,7 +199,7 @@ export class Circuit{
   }
   get exitName(){return this.plannedRoute?.name??"E2";}
   get landingRunway(){
-    return this.plannedRoute?.west===false ? "09L":"27R";
+    return approachSignal(this)?.runway??(this.plannedRoute?.west===false ? "09L":"27R");
   }
   get approachingStand(){
     return !!this.manual && !this.manual.failed && !this.height && this.gear===1 && this.speed<8 &&
@@ -256,13 +256,14 @@ export class Circuit{
     this.bridge=0;this.tow=1;
     this.started.fill(true);
     this.gear=1;this.highLift.preset(approach ? 4:2);
-    this.u=approach ? touchdown+5000:rollAt;
+    // Start five kilometres up the straight portion of the guided glide.
+    this.u=approach ? bay.length-glideAim+5000:rollAt;
     this.v=0;this.yaw=quarter;
     if(approach){
       this.controls.flex=1.85;
       this.speed=138*1852/3600;
       this.pitch=.041;this.lever=.424;
-      this.height=5000*Math.tan(pi/60);
+      this.height=5000*glideGradient;
       this.climbRate=-this.speed*Math.sin(pi/60);
     }
     this.thrust=this.lever*72;
@@ -437,19 +438,19 @@ export class Circuit{
         if(this.height>16 && left>5500)this.gear=Math.max(0,this.gear-dt/13);
         if(left<=5500)this.gear=Math.min(1,this.gear+dt/13);
         const rate=.51+(this.departure.lastAcceleration-.51)*(1-smooth(travel/165));
-        if(left<260){
+        if(left<flareRun){
           const net=acceleration(this,this.speed,1,q,liftCoefficient(this,this.pitch-path))-9.80665*Math.sin(path);
-          this.speed+=net*dt*smooth((260-left)/160);
+          this.speed+=net*dt*smooth((flareRun-left)/160);
         }else{
           const target=left<11000 ? (left<5700 ? 72:83)*this.fuel.speedScale:100.5;
           this.speed=approach(this.speed,target,dt*rate);
         }
-        this.thrust=left<260 ? 0:d<0 ? 61:left<19000 ? 18:38;
+        this.thrust=left<flareRun ? 0:d<0 ? 61:left<19000 ? 18:38;
         if(d>=0 && this.phase==="climb")this.change("ridge");
         if(d>=arc && this.phase==="ridge")this.change("coast");
         if(d>=downwind && this.phase==="coast")this.change("turn");
         if(d>=base && this.phase==="turn")this.change("final");
-        if(left<260 && this.phase==="final")this.change("flare");
+        if(left<flareRun && this.phase==="final")this.change("flare");
         if(left<=0)this.change("land");
         break;
       }

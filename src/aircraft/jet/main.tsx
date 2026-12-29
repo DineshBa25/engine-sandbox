@@ -29,7 +29,8 @@ import {crossFuel} from "./crossing";
 import {canLineup,canTaxiIn,canTaxiOut} from "./taxiGuide";
 import {atGate,standPosition,taxiCue} from "./taxi";
 import type {FlapView,View} from "./views";
-import {ApproachScale} from "./ApproachScale";
+import {ApproachScale} from "../ApproachScale";
+import {receiveApproach} from "./ils";
 import {FlightControls,jetAdjustments,JetHudControls,Glances,EngineDeck,WheelBench,StandbyBench,FlapBench,Hands,Workshop} from "./Controls";
 import "./jet.css";
 import {JetGuide} from "./FlightGuide";
@@ -205,7 +206,7 @@ function App(){
       <CityOpening backTo="hangar" leave={()=>sim.start("hangar","Exterior")}/>
       <div className="canvas" ref={host}/>
       {passenger ? <TerminalWalk sim={sim} p={passenger}/> : hud ? <FlightHud controls={controls} data={s} guided={s.auto} paused={sim.paused} pause={s.failed ? undefined : ()=>sim.toggle("Space")}
-        approach={manual && sim.forwardView() && <ApproachScale s={s}/>}
+        approach={manual && sim.forwardView() && <ApproachScale signal={receiveApproach(s)}/>}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
         warning={jetAlert(s)} advisory={service ? null:terminal ? <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={sim.disembark}>
           {ground}<span>Enter terminal ›</span></TouchButton> : shortcut || (s.grass ? ground:landing && !s.height ? "Touchdown · "+landing : landing ?? ground)}

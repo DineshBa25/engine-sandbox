@@ -4294,3 +4294,13 @@ Relative to fcf834a, A380 entry scripts grew by 1,337 bytes at gzip level 6. The
 Chromium with SwiftShader at 568 × 320 drew 132 calls and 210,206 triangles on Final 27R and 133 calls and 203,554 triangles at 34 ft in both builds. These counts measure scene complexity. Physical phone frame times remain unmeasured.
 
 In 81 wet physics runs, nine thrust reduction heights were combined with 20, 60 and 120 Hz updates and calm air or a 10 kt crosswind from either side. Selecting idle at 40 ft produced 244–287 ft/min at touchdown, 516–540 m past the threshold. Waiting until 10 ft produced 613–632 ft/min. The 14 s stereo cockpit render at 48 kHz peaked at −13.1 dBFS with seven spoken heights. A separate passenger render triggered zero calls.
+
+### Gannet Bay instrument and visual approach
+
+Against 052acce, the scripts linked by the A380 entry page grew by 3,242 bytes at gzip level 6, from 499,794 to 503,036 bytes. The 738 grew by 208 bytes and the Skyhawk by 11 bytes. The approach graphics add no network requests.
+
+At the start of Final 27R, the 568 × 320 daytime cockpit changed from 132 calls and 210,206 triangles to 133 calls and 210,974. At 320 × 480 in night rain, the counts went from 138 and 251,870 to 139 and 252,638. The extra draw separates the runway lamps from the city. Sixteen lamp cases and their supports account for the additional 768 triangles. These are Chromium SwiftShader frame counts. The practice start moved about 100 m farther from the threshold at the same altitude. The captures do not establish device frame rates.
+
+The isolated runway batch ran in one draw. A pixel probe compared the displayed PAPI colors at 2°, 2.68°, 3°, 3.32° and 4° on all four ends, at 890 and 5,000 m in both day and night lighting. Viewports were 320 × 480, 568 × 320, 390 × 844 at double density, 768 × 1024 and 1366 × 768. All 400 four-light patterns matched. Sampling a second at 60 intervals also distinguished two inward pulses at the outer, middle and inner flashers in each direction. With reduced motion enabled these points stayed at their baseline brightness.
+
+At 353 ft in the [1366 × 768 night view](docs/380-ils-night.jpg), the last adjustment to beam direction reduced the brightest grayscale value over the parallel runway from 253 to 99 on a 0–255 scale. The area over 27R still peaked at 255 and retained all 221 pixels above 200. The same camera, time and image settings were used for both captures. This measures the rendered image only.

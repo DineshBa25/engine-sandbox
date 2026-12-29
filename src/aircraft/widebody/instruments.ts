@@ -7,6 +7,7 @@ import {groundTrack,knot} from "./wind";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 import {arrival,exitArc,inbound} from "./taxiPath";
+import {approachSignal} from "./ils";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
 const rad=Math.PI/180,deg=1/rad;
@@ -41,12 +42,30 @@ function fill(c:Pen,col:string,x:number,y:number,w:number,h:number){
   c.fillStyle=col;c.fillRect(x,y,w,h);
 }
 
+// Positive values are fly-right / fly-up. Rotate the same two-dot scale
+// onto the altitude side of the attitude display for vertical guidance.
+function deviation(c:Pen,value:number,vertical=false){
+  c.save();
+  if(vertical){c.translate(206,142);c.rotate(-Math.PI/2);}
+  else c.translate(139,243);
+  fill(c,"#07121cdb",-65,-10,130,20);
+  for(const x of [-54,-27,27,54])arc(c,x,0,3.4,white);
+  path(c,yellow,2.5,0,-9,0,9);
+  const x=Math.max(-1,Math.min(1,value))*54;
+  const magenta="#ff79fa";
+  if(value<=1)path(c,magenta,3,x,-8,x+7,0,x,8);
+  if(value>=-1)path(c,magenta,3,x,-8,x-7,0,x,8);
+  c.restore();
+}
+
 function primary(c:Pen,s:Circuit){
   const {knots,feet,fpm,heading,gear,flap,slat}=readings(s);
+  const signal=approachSignal(s);
   const auto=s.brakes.target>0;
   const plan=s.manual?.vacate;
   if(s.manual?.flareActive)text(c,plan?.exit ? "FLARE ASSIST | BTV "+plan.name:"FLARE ASSIST",144,18,16,green);
   else if(plan?.exit)text(c,"MANUAL   |   BTV "+plan.name,144,18,16,plan.late ? orange:plan.active ? green:blue);
+  else if(signal)text(c,(s.manual ? "MANUAL":"GUIDED")+"  |  "+(signal.glide===undefined ? "LOC ":"ILS ")+signal.runway,144,18,16,green);
   else text(c,s.manual ? "MANUAL   |   A380":auto ? "GROUND   |   BRK AUTO":s.height ? "GUIDED   |   NAV   |   AP 1":
     "GROUND   |   "+s.landingRunway+"   |   A380",144,18,16,green);
   path(c,white,1,0,34,288,34);
@@ -60,13 +79,17 @@ function primary(c:Pen,s:Circuit){
     if(a && !(a%10))text(c,String(Math.abs(a)),42,-4.6*a,13);
   }
   c.restore();
+  if(signal){
+    deviation(c,signal.loc);
+    if(signal.glide!==undefined)deviation(c,signal.glide,true);
+  }
   for(let k=-3;k<=3;k++){
     const a=k*10*rad;
     path(c,white,2,139+94*Math.sin(a),142-94*Math.cos(a),139+101*Math.sin(a),142-101*Math.cos(a));
   }
   for(const side of [-1,1]){
     for(const [col,w] of [[yellow,7],["#101417",3]] as const)
-      path(c,col,w,139+side*66,142,139+side*30,142,139+side*30,151);
+      path(c,col,w,139+side*(signal?.glide===undefined ? 66:52),142,139+side*30,142,139+side*30,151);
   }
   fill(c,yellow,135,138,8,8);
   if(feet<=500 && s.height && s.gear===1){
@@ -110,6 +133,7 @@ export function relative(s:Circuit,u:number,v:number){
 }
 function navigation(c:Pen,s:Circuit){
   const {heading}=readings(s),{drift,speed,track}=groundTrack(s);
+  const signal=approachSignal(s);
   text(c,"GS "+Math.round(speed/knot),8,17,17,green,"left");text(c,heading+"°",144,17,22,white);
   const wind=s.manual?.motion;
   if(wind && (wind.east || wind.south)){
@@ -121,7 +145,8 @@ function navigation(c:Pen,s:Circuit){
     path(c,green,2.5,0,-13,0,12,-6,4,0,12,6,4);
     c.restore();
   }
-  text(c,s.phase==="inbound" || s.phase==="parking" ? "B3":s.taxiingIn ? s.exitName:s.landingRunway,274,17,18,blue,"right");
+  const runway=signal?.runway??s.landingRunway;
+  text(c,s.phase==="inbound" || s.phase==="parking" ? "B3":s.taxiingIn ? s.exitName:runway,274,17,18,blue,"right");
   const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
   const scale=123/(1852*nm);
   c.save();c.translate(144,174);c.beginPath();c.arc(0,0,123,0,2*Math.PI);c.clip();
@@ -155,6 +180,14 @@ function navigation(c:Pen,s:Circuit){
     mark(inbound(-Math.max(0,plan.remaining(s)),route));
     for(let d=0;d<=exitArc;d+=4)mark(inbound(d,route));
     mark(inbound(exitArc+95,route));
+  }else if(signal && s.manual){
+    // Only draw the tuned course. The 27R circuit would lead a pilot
+    // on the parallel or reciprocal approach toward the wrong runway.
+    const west=signal.runway.startsWith("27"),axis=s.v>bay.separation/2 ? bay.separation:0;
+    c.strokeStyle="#ff79fa";
+    c.setLineDash([9,5]);
+    mark({u:west ? bay.length:0,v:axis});
+    mark({u:west ? bay.length+35000:-35000,v:axis});
   }else if(s.taxiingIn){
     for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
     mark(s.taxiPose(s.toStop));
@@ -194,8 +227,9 @@ function navigation(c:Pen,s:Circuit){
   }else text(c,"RANGE "+nm+" NM",144,322,17,blue);
   path(c,grey,2,0,342,288,342);
   const route=plan?.exit ? "BTV "+plan.name+"  /  "+Math.max(0,Math.round(plan.remaining(s)))+" M":
-    s.phase==="exit" || s.phase==="clearRunway" ? s.landingRunway+"  /  "+s.exitName:
-    s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":"GANNET BAY  /  "+s.landingRunway;
+    signal && signal.d>0 ? "RWY "+signal.runway+"  /  "+(signal.d/1852).toFixed(1)+" NM":
+    s.phase==="exit" || s.phase==="clearRunway" ? runway+"  /  "+s.exitName:
+    s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":"GANNET BAY  /  "+runway;
   text(c,route,144,363,18,plan?.late ? orange:green);
 }
 

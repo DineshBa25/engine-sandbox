@@ -5,6 +5,8 @@ import SimulatorNav from "../../components/SimulatorNav";
 import {CameraBar,SoundTool,Tool} from "../../components/SimulatorUI";
 import {FlightSetup,useFlightControls} from "../../controls/FlightPad";
 import {TouchButton} from "../../controls/TouchButton";
+import {ApproachScale} from "../ApproachScale";
+import {approachSignal} from "./ils";
 import {FlightWeather} from "../FlightWeather";
 import {knot} from "./wind";
 import {FlightAdjustments,FlightHud} from "../FlightHud";
@@ -222,6 +224,7 @@ function Flight(){
     <div className="viewport sim-stage">
       <div ref={host} className="canvas"/>
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
+        approach={manual && scene.current?.forwardView() && <ApproachScale signal={approachSignal(s)}/>}
         adjustments={adjust} warning={flight?.warning(s)}
         advisory={visit || (offerTaxi && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>

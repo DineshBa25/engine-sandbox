@@ -905,3 +905,7 @@ Repeat the 27R night approach and runway 36 flare on iOS and Android. Compare th
 ### A380 manual flare practice
 
 Repeat Final 27R with phone speakers and headphones in wind and rain. Check whether the forty-foot call is clear over the engines and whether one thumb can idle thrust while the other releases the yoke. Repeat with the aid off, a manual pitch correction and a go-around. Compare terrain-relative height over the approach shore with the present runway reference before expanding the callouts to other terrain.
+
+### Gannet Bay approach practice
+
+Repeat Final 27R and the 738 arrival on 09L on physical phones. Check the four-light pattern from the pilot seat against the instrument indications in sun and rain. Measure legibility with automatic brightness and the phone tilted. Compare the last mile under manual control with the guided path, especially after a crosswind correction. Include the view change from a focused instrument back to looking out during the flare.

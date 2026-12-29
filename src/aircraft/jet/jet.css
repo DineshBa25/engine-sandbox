@@ -434,18 +434,6 @@ main[data-large=true] .hands .flight-pedals { width:var(--pad-width); }
 .bay-chart svg { display:block; width:100%; max-height:max(130px,100dvh - 165px); background:#12354b; border-radius:8px; margin:10px 0; }
 .bay-chart p { margin:5px 0 0; font:500 clamp(11px,3.15vw,15px) var(--mono); justify-content:space-between; }
 .bay-chart p:last-child { color:#abc6db; }
-.flight-hud .hud-surfaces .jet-ils {
-  pointer-events:none;
-  height:var(--hit);
-  min-width:0;
-  width:min(88px,calc(var(--hit) * 1.8));
-  background:var(--tint);
-  border-radius:10px;
-}
-@media(min-width:510px) {
-  .flight-hud .hud-surfaces .jet-ils { position:absolute; left:50%; transform:translateX(-50%); }
-}
-
 /* Keep the operating surface in the 3D cockpit. Only the title, reset
    and return controls sit over the surrounding overhead hardware. */
 .sim-shell[data-overhead=true] .sim-stage { position:fixed; inset:0; z-index:20; }

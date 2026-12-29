@@ -8,7 +8,8 @@ import {model} from "../harbor/model";
 import {seeded} from "../plan";
 import type {Lighting} from "../lighting";
 import {airfieldSurface} from "../../aircraft/airfieldSurface";
-import {runwayLights,type Lamp} from "./bayLights";
+import type {Lamp} from "./bayLights";
+import {papiBars} from "./bayRunwayLights";
 
 const {length,width,parallel,exit,gate,stop}=bay;
 type V=[number,number,number];
@@ -276,7 +277,15 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   const side=axis ? -1:1;
   const lane=axis+side*parallel,yellow="#ffd54d";
   strip(root,axis,light);
-  runwayLights(lamp,axis);
+  // Keep the real cases fixed even when distant lights need extra
+  // screen space. The lenses sit just ahead of each painted housing.
+  for(const bar of papiBars)if(bar.axis===axis){
+    for(const v of bar.stations){
+      fixtures.box("#c2c6c6",[v,.63,-bar.u],1.28,.43,.68);
+      fixtures.box("#242632",[v,.69,-bar.u+bar.side*.35],1.22,.28,.04);
+      for(const foot of [-.4,.4])fixtures.box("#d7ae52",[v+foot,.16,-bar.u],.09,.51,.09);
+    }
+  }
   pavement(asphalt,axis,side);
   line(paint,yellow,.39,axis ? 60:taxiExits[0]+bay.radius,lane,axis ? e4.u:exit+bay.radius,lane);
   if(!axis)line(paint,yellow,.39,gate-bay.radius,lane,e4.u-bay.radius,lane);

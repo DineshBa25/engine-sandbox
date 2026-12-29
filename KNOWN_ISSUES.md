@@ -966,3 +966,9 @@ The A380 sleeve motion and motor sounds are estimates. The two halves of each na
 The optional pitch aid assumes a stable approach. Reducing thrust at 10 ft leaves too little time to arrest a steep descent. A centered yoke can reengage the aid after a correction. The pilot still manages speed, alignment and rollout. The two jets share this preference, including a saved selection from the 738.
 
 Low heights use the runway elevation across the airport. The simulator has no terrain-following radio altimeter. The elevator gains, heights chosen for speech and synthesized voice are approximations. The cockpit and Nose views play only the latest crossing if fast playback skips several. A missing or undecodable voice file leaves the display, engines and other sounds working.
+
+### Gannet Bay landing aids
+
+The simulator selects a course from position and track. It omits frequency selection, radio propagation and terrain screening of the radio signal. These cues provide practice guidance only. The glide slope uses wheel height. The red and white lamps respond to camera height, so an outside view or a different aircraft on the same runway can give a different indication. Use the cockpit view for the visual approach. The spacing of distant lights is exaggerated on small screens.
+
+Lamp intensity, rain attenuation and installation stations are estimates. Reduced motion is read when the airport loads. Reload after changing the operating system preference. The A380 circuit and its gate route still use 27R. Receiving the opposite or parallel course does not add new guided routes.
