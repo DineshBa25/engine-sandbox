@@ -600,3 +600,7 @@ The wing deformation loop expects packed floating point XYZ positions and normal
 ### A380 roll control
 
 The simulator uses the published sub-300 kt aileron ratios throughout its flight envelope. High-Mach retuning is unresolved. Maximum angles, selection of strong roll demand, hinge positions, local profiles, and the contribution of each control to wing bend are estimates. The model does not reproduce the full Airbus control laws or servo hydraulics. The manual bank controller still uses the pilot's roll demand.
+
+### A380 turbine acoustics
+
+Air turbine gearing, spin-down time, combustion levels and directivity are estimates. The sound is synthesized and has no absolute sound pressure calibration. A shared cabin filter represents insulation. Structural vibration, propagation delay and reflections from the ramp and terminal are unresolved. The B3 start still uses accelerated timing.

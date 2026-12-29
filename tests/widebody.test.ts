@@ -7,6 +7,7 @@ import {inspectionPower} from "../src/aircraft/widebody/inspection";
 import {intake} from "../src/aircraft/widebody/intake";
 import {flashState} from "../src/aircraft/widebody/signals";
 import {gearCues} from "../src/aircraft/widebody/gearSound";
+import {engineField,engineFlow} from "../src/aircraft/widebody/engineSound";
 import {flapField,flapMotion} from "../src/aircraft/widebody/flapSound";
 import {spoilerWake} from "../src/aircraft/widebody/spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,tipMach} from "../src/aircraft/widebody/fan";
@@ -134,15 +135,22 @@ test("380 motoring, light-off, air cutout and idle follow the selected engine",(
   const c=f.cores[2],cold=c.egt;
   f.step(2.9);
   assert.equal(c.mode(f.n1[2]),"MOTOR");
+  assert.equal(c.starterSpeed,c.n3);
+  assert.equal(engineFlow(c,f.n1[2],0).combustion,0);
   assert.ok(c.n3>c.n2 && c.n2>f.n1[2] && f.n1[2]>0);
   assert.equal(c.egt,cold);
   f.step(2);
   assert.equal(c.mode(f.n1[2]),"IGN");
+  assert.ok(engineFlow(c,f.n1[2],0).combustion>0);
   assert.ok(c.egt>cold && c.fire>0);
   f.step(6.2);
   assert.equal(c.mode(f.n1[2]),"ACCEL");
   assert.ok(!c.starter && c.air>0 && c.air<1 && c.lit);
-  f.step(12);
+  const {starterSpeed,n3}=c;
+  f.step(.5);
+  assert.ok(c.starterSpeed>0 && c.starterSpeed<starterSpeed && c.n3>n3);
+  f.step(11.5);
+  assert.equal(c.starterSpeed,0);
   assert.deepEqual(f.n1,[0,0,21,0]);
   assert.deepEqual(f.cores.map(c=>c.n3),[0,0,59,0]);
   f.command();f.step(42);
@@ -152,6 +160,30 @@ test("380 motoring, light-off, air cutout and idle follow the selected engine",(
     assert.equal(c.air,0);
     assert.equal(c.n2,43);
   });
+});
+
+test("380 fan and nozzle straddle a window and the hot jet dies before the fan stops",()=>{
+  const engine=engines[2];
+  const eye={x:25,y:6,z:-3,rightX:1,rightZ:0};
+  const {fan,jet}=engineField(engine,0,eye,true);
+  assert.ok(fan.pan<0 && jet.pan>0);
+  const raised=engineField(engine,2,eye,true);
+  assert.ok(raised.fan.gain!==fan.gain);
+  const near={...eye,x:12,z:-16};
+  const face=engineField(engine,0,near,false);
+  assert.ok(face.inlet>2*engineField(engines[1],0,near,false).inlet);
+  assert.ok(face.inlet>face.rear);
+  const aft=engineField(engine,0,{...near,x:41},false);
+  assert.ok(aft.rear>aft.inlet);
+  const f=new Circuit();
+  f.practice();
+  const c=f.cores[2];
+  const running=engineFlow(c,f.n1[2],0);
+  const fanSpeed=c.step(.05,f.n1[2],0);
+  const coast=engineFlow(c,fanSpeed,0);
+  assert.ok(fanSpeed>20 && coast.jet>0 && coast.jet<running.jet && coast.intake<running.intake);
+  assert.equal(coast.combustion+coast.rumble,0);
+  assert.equal(engineFlow(c,0,0).jet,0);
 });
 
 test("380 door interlocks hold through a gear reversal while the body trucks clear the wing doors",()=>{

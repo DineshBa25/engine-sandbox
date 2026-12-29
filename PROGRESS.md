@@ -2880,3 +2880,11 @@ Select **Final 27R** and the **Ailerons** camera. Compare the [first 200 ms of a
 A [close view of the pin recesses](docs/380-aileron-hinges.jpg) exposed shadow stripes on the spar lips and dots along the slots. Reorienting the faces and leaving material above and below the pins reduced these artifacts. The sampled clearance check on one wing found only the intended rib and pin contacts against the surrounding geometry over 101 poses. The production build and 968 tests passed, including roll timing at 20, 40 and 60 simulation steps per second.
 
 In the rainy night guided circuit the [ailerons and spoilers rose together on rollout](docs/380-aileron-rollout.jpg). The aircraft cleared 27R via E2, parked at B3, shut down and connected both bridges. The upper-deck walk into the terminal and back completed without browser errors.
+
+### A380 engine 3 from cold
+
+At B3 retract the bridges, push back, select **Intake**, enable sound and start only **ENG 3**. Listen for the air supply, ignition and two changing pitches at cutout. The starter winds down as the compressor continues towards idle. On return, shut down at the stand to hear the fan coast after combustion ends.
+
+Compare the same 23 seconds [before](docs/380-engine-start-before.mp3) and [after](docs/380-engine-start-after.mp3). Both stereo clips use the simulator's audio graph with a fixed 16 dB playback boost. The start command is at 0.8 seconds and starter cutout is near 11.1 seconds.
+
+A Chromium touch run started only No. 3. Pause, resume, mute, unmute and a second pause cycle switched correctly between silence and the same idling engine. Intake remained accessible at 320 × 480, 568 × 320, 390 × 844, 768 × 1024 and 1366 × 768. A separate rainy night run flew the guided 27R circuit, returned via E2 and shut down at B3. The terminal sound took over on leaving the upper deck and the parked mix returned on boarding.

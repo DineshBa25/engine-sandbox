@@ -6,7 +6,8 @@ import * as T from "three";
 import {model} from "../../city/harbor/model";
 import {loft} from "../geometry";
 import {alloy,axis,ellipse,finish,mint,navy,paint,place,shadow,silver,steel,teal,tire,type V} from "../jet/shape";
-import {flightSurfaces,deflection,gradient} from "./surfaces";
+import {flightSurfaces} from "./surfaces";
+import {pylonHeight,pylonPose,rotorStation} from "./pylon";
 import {engines,length} from "./dimensions";
 import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
@@ -24,7 +25,6 @@ function belly(b:Batch){
   b.addOwned(new T.SphereGeometry(1,16,10).scale(1.55,.34,.62),paint,[41,10.64,0]);
 }
 
-const pylonHeight=(z:number)=>Math.abs(z)>20 ? 6.25:5.34;
 function nacelle(b:Batch,x:number,y:number,z:number,sleeve?:Batch){
   const add=(col:string,profile:[number,number][])=>b.addOwned(axis(profile,48),col,[x,y,z]);
   // Integrate the joint bands into the skin. The sleeve owns the aft
@@ -93,11 +93,11 @@ export function widebody(parked=false){
     nacelle(shell,x,y,z,cowl);
     const mount=place(root,[x,y,z],"Pylon "+(i+1));
     finish(mount,shell.finish().translate(-x,-y,-z),metal,"Nacelle");
-    const pivot=place(mount,[1.08,0,0],"Engine "+(i+1));
+    const pivot=place(mount,[rotorStation,0,0],"Engine "+(i+1));
     const drive=fanDrive(pivot,blades,lamps?.scan);
     const sleeve=cowl && finish(mount,cowl.finish().translate(-x,-y,-z),metal,"Translating reverser cowl");
     const reverse=sleeve && reverser?.(mount,sleeve);
-    return {mount,drive,y,z,reverse,rise:deflection(z),slope:gradient(z),arm:pylonHeight(z)-y};
+    return {mount,drive,engine:engines[i],reverse};
   });
   function fans(rotation:number[],n1:number[],paused:boolean){
     for(let i=0;i<mounts.length;i++)mounts[i].drive(rotation[i],paused ? 0:n1[i]);
@@ -107,14 +107,11 @@ export function widebody(parked=false){
   const wheels=landingGear(root,metal,wells.fit(root,metal,parked),parked);
   function flaps(amount:number,input?:Actuators,slats=amount){
     controls(amount,input,slats);
-    for(const {mount,y,z,reverse,rise,slope,arm} of mounts){
-      const tip=input?.tip(z)??0;
-      // Tilt about the wing attachment while keeping the fan, translating
-      // sleeve and pylon in the same rigid frame.
-      const angle=-Math.atan(slope*tip);
+    for(const {mount,engine,reverse} of mounts){
+      const {angle,y,z}=pylonPose(engine,input?.tip(engine.z)??0);
       mount.rotation.x=angle;
-      mount.position.y=y+rise*tip+arm*(1-Math.cos(angle));
-      mount.position.z=z-arm*Math.sin(angle);
+      mount.position.y=y;
+      mount.position.z=z;
       reverse?.(input?.reversers??0);
     }
   }

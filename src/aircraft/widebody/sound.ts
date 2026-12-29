@@ -5,6 +5,7 @@ import {gearSound} from "./gearSound";
 import {spoilerWake} from "./spoilerSound";
 import {bladesPerFan,combinationTones,fanHz,inboard,tipMach} from "./fan";
 import {hpHz,ipHz} from "./core";
+import {engineField,engineFlow} from "./engineSound";
 import {groundSound} from "../jet/groundSound";
 import {bodyGear,engines,noseGear} from "./dimensions";
 import type {Circuit} from "./circuit";
@@ -30,14 +31,22 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
   }
   guard.curve=curve;
   compress.connect(volume).connect(guard).connect(out);
-  const set=(a:AudioParam,value:number)=>a.setTargetAtTime(value,ctx.currentTime,.064);
+  // Once scheduled, a target keeps converging. Idle and switched-off
+  // engines do not need to enqueue the same ramps every frame.
+  const targets=new WeakMap<AudioParam,number>();
+  function set(a:AudioParam,value:number,time=.064){
+    if(targets.get(a)===value)return;
+    targets.set(a,value);
+    a.setTargetAtTime(value,ctx.currentTime,time);
+  }
   const noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate);
   const samples=noise.getChannelData(0);
   for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
-  function wash(to:AudioNode,offset:number,q:number){
+  function wash(to:AudioNode,offset:number,q:number,period=6){
     const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),depth=ctx.createGain();
     filter.type="bandpass";filter.Q.value=q;
     source.buffer=noise;source.loop=true;
+    source.loopEnd=Math.floor(period*ctx.sampleRate)/ctx.sampleRate;
     source.connect(filter).connect(depth).connect(to);
     source.start(0,offset);
     depth.gain.value=0;
@@ -78,57 +87,51 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       rush(281+11.6*spin,flow*(.027+.241*load**1.27)*(.6+.4*pulse));
     };
   }
-  const layers=engines.map(({x,y,z},i)=>{
-    const pan=ctx.createStereoPanner();
-    pan.connect(direct);pan.connect(wall);
+  const layers=engines.map((engine,i)=>{
+    const pan=ctx.createStereoPanner(),aft=ctx.createStereoPanner();
+    for(const source of [pan,aft]){source.connect(direct);source.connect(wall);}
     const {real,imag}=combinationTones(i);
     const buzz=ctx.createPeriodicWave(real,imag);
     const fan=whine(pan,blades),shaft=whine(pan,buzz),coreTone=whine(pan),ipTone=whine(pan);
-    const intake=wash(pan,.57*i,.87),core=wash(pan,2.89+.73*i,.9);
-    const exhaust=wash(pan,.43+.88*i,.63),start=wash(pan,2.16+.51*i,2.36);
-    const bladeWash=wash(pan,1.24+i*1.33,5.5);
+    // Stagger the loop points across bands and engines. This keeps
+    // their textures from repeating together without resampling.
+    const period=4.61+.232*i;
+    const intake=wash(pan,.57*i,.87,period+.096),core=wash(aft,2.89+.73*i,.9,period+.528);
+    const exhaust=wash(aft,.43+.88*i,.63,period+.328),start=wash(pan,2.16+.51*i,1.56,period);
+    const burner=wash(aft,1.37+.95*i,1.08,period+.608),turbine=wash(pan,.37+.71*i,32,period+.176);
+    const bladeWash=wash(pan,1.24+i*1.33,5.5,period+.424);
     const cascade=inboard(i) ? reverser(pan,i):undefined;
-    return (s:Circuit,view:number,seat:boolean,listener?:Listener,eye?:Eye)=>{
-      const power=s.n1[i]/100,spin=fanHz(s.n1[i]),run=Math.min(1,power*7);
+    return (s:Circuit,ear:Eye,inside:boolean)=>{
+      const power=s.n1[i]/100,spin=fanHz(s.n1[i]),run=Math.min(1,power/.21);
       const state=s.cores[i],working=Math.max(0,(power-.2)/.74);
       const hp=state.n3/100,ip=state.n2/100;
-      const starter=state.air*(1-.72*hp);
       const reverse=cascade ? s.controls.reversers:0;
-      let distance=seat && z>0 ? .38:1,azimuth=view*z/29,front=0;
-      if(listener){
-        const lateral=-z-listener.x,aft=x-listener.z;
-        const range=Math.hypot(lateral,aft,y-listener.y);
-        distance=Math.min(1.38,18/range);
-        front=aft/range;
-        azimuth=.85*(lateral*Math.cos(listener.yaw)-aft*Math.sin(listener.yaw))/range;
-      }else if(eye){
-        const dx=x+2-eye.x,dz=z-eye.z;
-        const range=Math.max(2,Math.hypot(dx,dz,y-eye.y));
-        distance=Math.min(1.52,38/(range+12));
-        front=dx/range;
-        azimuth=(dx*eye.rightX+dz*eye.rightZ)/range;
-      }
-      const inlet=distance*(1+.48*front),rear=distance*(1-.61*front);
+      const field=engineField(engine,s.controls.tip(engine.z),ear,inside);
+      const {inlet,rear,fan:{gain:distance,front}}=field;
+      const flow=engineFlow(state,s.n1[i],reverse);
       const surge=.95+.029*Math.sin(s.elapsed*(2.47+i*.076))+.021*Math.sin(s.elapsed*4.1+i*.7);
-      set(pan.pan,Math.max(-.9,Math.min(.9,azimuth)));
-      // The starter drives the core before the fan reaches idle. The
-      // compressor tone and combustion rise on different time scales.
-      start(492+hp*2820*(state.starter ? 1:.57+.43*state.air),distance*starter*.116);
-      coreTone(hpHz(state.n3)*6,distance*(starter*.0052+hp*.0047));
-      ipTone(ipHz(state.n2)*7,inlet*ip*.0063);
+      set(pan.pan,field.fan.pan);set(aft.pan,field.jet.pan);
+      // Air admission, the geared air turbine and the HP rotor separate
+      // at cutout. Let the turbine fall away as the compressor keeps rising.
+      const motor=state.starterSpeed/47,air=state.air;
+      const pulse=state.starter ? 1+1.72*(1-air):1+.85*(1-air);
+      start(835+480*motor,distance*air*pulse*.052);
+      turbine(35+hpHz(state.starterSpeed)*16,distance*motor**.72*(.055+.102*air));
+      coreTone(hpHz(state.n3)*6,inlet*(.005*hp+.0021*air));
+      ipTone(ipHz(state.n2)*7,inlet*ip*.0062);
       const passage=bladesPerFan*spin;
-      fan(passage,inlet*run*(.0051+.0064*working)*surge);
+      fan(passage,inlet*run*(.0046+.0064*working)*surge);
       // Broad skirts around the blade tone follow changing fan speed.
-      bladeWash(1.013*passage,inlet*run*working*.173);
+      bladeWash(1.013*passage,inlet*run*(.064+.109*working));
       const mach=tipMach(s.n1[i],s.airspeed,s.height);
       const shock=Math.min(1,Math.max(0,(mach-.985)/.275));
       const projected=Math.max(0,front);
       const face=.087+projected*(2.37-1.05*projected);
-      shaft(spin,run*distance*face*.147*shock*shock*(3-2*shock)*surge);
-      const flame=state.lit ? .264+working*1.41+state.fire*1.37:.03;
-      core(65+41*power,rear*Math.max(run,state.fire)*surge*flame);
-      intake(341+657*power,inlet*Math.max(run,ip)*(.026+.066*working));
-      exhaust(204+127*power,rear*(run*(.056+.166*working)*(1-.72*reverse)+.176*state.fire));
+      shaft(spin,run*distance*face*.114*shock*shock*(3-2*shock)*surge);
+      core(63+45*power,rear*surge*flow.rumble);
+      burner(285+191*hp,rear*flow.combustion);
+      intake(293+638*power,inlet*flow.intake*(.048+.037*working));
+      exhaust(194+156*power,rear*flow.jet);
       cascade?.(s,reverse,spin,distance,front);
     };
   });
@@ -257,11 +260,13 @@ export function widebodySound(ctx:BaseAudioContext,out:AudioNode){
       return;
     }
     if(visiting){trip?.quiet();visiting=false;}
-    volume.gain.setTargetAtTime(mute ? 0:gain*(seat ? .52:deck ? .56:.79),ctx.currentTime,mute ? .019:.064);
+    set(volume.gain,mute ? 0:gain*(seat ? .52:deck ? .56:.79),mute ? .019:.064);
     if(mute){release();return;}
     set(wall.frequency,listener ? listener.y>8 ? 560:735:465);
     set(direct.gain,deck ? 0:1);set(cabin.gain,listener ? .48:deck ? .29:0);
     mechanisms(s,deck,wet,eye);
-    layers.forEach(layer=>layer(s,pan,seat,listener,eye));
+    const ear=listener ? {x:listener.z,y:listener.y,z:-listener.x,rightX:-Math.sin(listener.yaw),rightZ:-Math.cos(listener.yaw)}
+      :eye??{x:34,y:12,z:seat ? -17:0,rightX:0,rightZ:pan};
+    for(const layer of layers)layer(s,ear,!!listener);
   };
 }

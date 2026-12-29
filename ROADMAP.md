@@ -577,3 +577,7 @@ The wing update now preserves the dense Fowler mechanism at lower CPU cost. The 
 ### A380 roll and landing
 
 The inner, centre and outer panels now have distinct responses and individual hinge fittings. The outboard view exposes timing during a reversal. Further work needs high-altitude roll data and reliable dimensions for the actuator attachments and internal hinges. Keep the measured low-speed behaviour and direct common lift-dump command.
+
+### A380 fan and nacelle
+
+With the starter, burner and bypass audible separately, inspect their visual counterpart in Intake and Engines. Compare the sweep, blade platforms, spinner ring and lit inlet against a mounted Trent 900. Check for apparent reverse rotation or patches of frozen blades while running up the engines.

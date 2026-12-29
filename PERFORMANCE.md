@@ -3677,3 +3677,22 @@ The 26 fittings, recessed spar lips and hinged control surfaces added 12,672 sub
 The Ailerons view was also used for a seeded eight-second stereo comparison at 44.1 kHz. A fine right roll command (0.34) from 0.7 to 3.5 seconds gave −23.43 dBFS RMS before and −24.01 after in the 1.2–3.4 s interval. Subtracting a matching run with spoiler assistance disabled gave −31.25 and −36.99 dBFS, about 5.7 dB less in that difference signal. The corresponding full-stick comparison at 5.6–6.5 s gave −25.97 and −26.51 dBFS. Subtraction includes any secondary changes in wing bend and mix dynamics. The levels are from the simulator before playback gain.
 
 Repeating the 23-batch wing CPU comparison after the hinge work gave median times of 0.458 ms clean, 0.740 ms full and 1.108 ms for simultaneous flap and roll changes. The detailed wing before packed attribute access measured 0.542, 0.998 and 1.205 ms respectively in the same run. Batch times varied, with clean and full 95th percentiles of 3.13 and 2.13 ms for the new wing. The extra geometry still needs a hardware frame-time check.
+
+### A380 engine stereo comparison
+
+Chromium rendered eight matched pairs at 44.1 kHz from revision `138dbb0` and this engine change. A fixed random seed, 40 simulation updates per second, equal gains and two-channel RMS were used. The start command and fuel cut were at 0.8 s in their respective runs. Values below are dBFS before any playback boost.
+
+| View and interval | Earlier | Revised |
+| --- | ---: | ---: |
+| Engine 3 starting, 9 to 11 s | −40.00 | −38.43 |
+| Engine 3 after starter release, 12 to 14 s | −45.85 | −40.27 |
+| Intake at takeoff thrust, 6.6 to 7.9 s | −19.29 | −20.62 |
+| Behind engine 3 at the same thrust | −16.37 | −15.40 |
+| Upper deck window at the same thrust | −31.30 | −35.57 |
+| Cockpit at the same thrust | −36.39 | −39.43 |
+| Intake before shutdown, 0.3 to 0.75 s | −35.93 | −33.84 |
+| Intake during coast, 6 to 8 s | −37.96 | −39.18 |
+
+The remaining two comparisons were final approach and the four-engine start sequence. The highest absolute sample among all eight revised runs was 0.850 of full scale. These levels describe the game mix. They do not establish how closely it matches a real A380.
+
+Seven alternating runs per build, after a warmup, rendered 15 s of takeoff thrust and rollback in median wall times of 1.906 s before and 1.995 s after (+4.6%). The earlier prototype with per-band resampling cost 28.5% more in its own paired run. The revised graph staggers loop lengths and skips duplicate AudioParam targets. These offline measurements include suspension callbacks, simulation steps and automation. Host timing was variable, from 1.65 to 2.70 s across the final pairs. No physical-device frame or audio deadline measurement was made.
