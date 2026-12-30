@@ -3560,3 +3560,11 @@ In an 812 × 375 touch replay, a one-second right and aft input in a 10 kt north
 Chromium touch emulation in night rain checked Guide landing, Go around, rejoining, Take controls and simultaneous rudder and yoke input. Guide landing and Take controls were each at least 44 CSS pixels high at 320 × 480, 390 × 844, 400 × 320, 568 × 320, 768 × 1024 and 1366 × 768. The production build and 1,107 tests passed. Physical phones remain untested.
 
 At 1366 × 768 with rain at night and a 10 kt south wind, the pilot chose Brake to E1 on 27R, handed over by keyboard, took control at about 600 ft and handed back again. The guide stopped clear at E1. On the 568 × 320 touch layout the selected brake exit survived a round trip through the Full panel landing action and Take controls.
+
+### Longer manual flight controls
+
+The A380, 738 and Skyhawk now share a longer throw when large transparent touch controls are enabled in Flight view. The first layout brought a portrait outline across the approach lights and a raised landscape marker into the central view near an asymmetric cutout. The revised limits move both clear in the tested positions. The controls still reach full deflection. Passive flight advice uses shadowed text, leaving the view clear behind it. Warnings and tappable actions keep their contrasting panels.
+
+On the A380 in Chromium touch emulation, a third finger retracted and extended the flaps and adjusted trim while the first two held the yoke and rudder. Both readings held steady at 320 × 480, 568 × 320 and 812 × 375. A manual night approach in rain used 09L, a 10 kt north wind, idle thrust near 40 ft and optional flare assistance. The rollout reached the E3 taxi offer. The landing guide from `2e022fc` was also checked with the public production files, including the 09L landing through E3, B3, shutdown, docking and entry to the terminal.
+
+The production build passed, followed by 114 tests covering analog controls, flight, gamepads, tilt, input and the A380 wind and handoff cases. Chromium checked 19 viewport and safe area combinations with both default and raised, swapped controls on each aircraft. All 114 layout checks passed for target centres, display bounds and the central view. Physical devices remain unverified.

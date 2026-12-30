@@ -990,3 +990,7 @@ The enlarged jet controls use the space left by the header and instruments. Flig
 ### A380 guided landing
 
 Guide landing is a simulator aid for Gannet Bay's north runway. The other strip has no connected return to B3. The guide requires a configured aircraft on a stable inbound track between 200 and 1,000 ft. A disabled action gives a short reason. Steep approaches, large alignment errors and engine failures require pilot intervention. Landing guidance never engages automatically during manual flight. A change of pilot clears the previous rewind history. Wind changes and intervention close to the ground can change the outcome.
+
+### Thumb travel on short screens
+
+In Flight view the larger transparent pads have to share space with the flap and trim row and the home indicator. With a simulated 21 px bottom inset on an 812 × 375 screen, the yoke is 192 CSS pixels high. Without insets it reaches 225. User-selected offsets can bring a guide line into the scenery. Physical thumb reach, touch latency and readability in glare still need device measurements.

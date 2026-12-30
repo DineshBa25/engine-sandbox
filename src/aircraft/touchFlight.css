@@ -7,14 +7,25 @@
     --throw:min(49dvh,var(--room) - 144px,310px);
     & .hud-options .go-around, & .hud-auto button { min-height:44px; }
   }
+  /* Use the clear area below trim and flaps. Even with a notch or
+     a raised layout, keep the yoke marker below the centre sightline. */
+  .flying-hud .flight-hud[data-large=true][data-translucent=true] {
+    --marker-room:calc(40dvh - var(--edge) - var(--safe-bottom) - 24px);
+    --throw:min(60dvh,var(--room) - 120px,2 * var(--marker-room),340px);
+    --side-limit:71dvh;
+    --top-reserve:114px;
+    /* In portrait the inner corners meet under the approach lights. */
+    --portrait-throw:clamp(210px,min(50dvh - var(--edge) - var(--safe-bottom),82vw),364px);
+    & .hud-message[data-advisory=true]:not(:has(*)) { background:none; text-shadow:var(--guide); }
+  }
   .flight-hud[data-large=true] .hud-inputs:not([data-compact=true]) {
-    --pad:min(34%,(100% - 132px)/2,62dvh,360px);
+    --pad:min(34%,(100% - 132px)/2,var(--side-limit,62dvh),360px);
     --command-height:clamp(44px,11dvh,53px);
     --row-height:var(--throw);
     /* A raised pad may overlap the scenery, but keep its centre marker
        and the engine buttons below the central sightline. */
     --clearance:max(110px,var(--throw) / 2 + 24px);
-    margin-bottom:clamp(0px,min(var(--room) - var(--throw) - 132px,40dvh - var(--edge) - var(--safe-bottom) - var(--clearance)),var(--lift));
+    margin-bottom:clamp(0px,min(var(--room) - var(--throw) - var(--top-reserve,132px),40dvh - var(--edge) - var(--safe-bottom) - var(--clearance)),var(--lift));
     padding-inline:clamp(0px,(100% - 2 * var(--pad) - 132px)/2,var(--inset));
     & .flight-stick {
       width:var(--pad); height:var(--throw); aspect-ratio:auto; border-radius:24px;
@@ -47,7 +58,7 @@
      yoke as the gear and spoiler buttons switch to rollout controls. */
   @media (max-width:540px) and (min-height:440px) {
     .flight-hud[data-large=true] .hud-inputs:not([data-compact=true]) {
-      --throw:clamp(210px,min(46dvh,71vw),325px);
+      --throw:var(--portrait-throw,clamp(210px,min(46dvh,71vw),325px));
       /* Leave the lower pedal label below the runway as well. */
       --clearance:max(var(--throw) / 2 + 24px,var(--throw) / 4 + 96px);
       --pad:100%;

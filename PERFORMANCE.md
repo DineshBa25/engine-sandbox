@@ -4340,3 +4340,18 @@ The paired 568 × 320 cockpit captures submitted 132 draws and 212,882 triangles
 Compared with `ac1ea52`, the A380 entry's referenced scripts went from 506,026 to 506,650 bytes and its styles from 16,226 to 16,257 bytes at gzip level 6. The 738 and Skyhawk entry totals were unchanged. On the 812 × 375 cockpit approach in Chromium with software WebGL, both builds submitted 133 draws and 216,054 triangles before the yoke movement. Half a second after the guide was selected both still submitted 132 draws and 211,846 triangles. The two trajectories diverge after handoff. Later scenery counts are no longer directly comparable. These are sampled frames with a stepped clock. They do not measure hardware FPS.
 
 A sweep of both directions, eight initial conditions, five winds and 20 or 60 steps per second exercised all four exits in dry or wet conditions. Of 160 trials, 12 exceeded the permitted ground track error. All 148 accepted flights reached their selected exit and stopped clear of the runway within 310 simulated seconds. Maximum touchdown offset was 3.62 m rounded up, maximum touchdown sink 288 ft/min and peak bank 11.46°. An earlier version peaked at 22.74°. The sweep starts at prescribed states and does not test terrain collisions in the renderer.
+
+### More travel for the transparent yoke
+
+Relative to `2e022fc`, the styles referenced by each of the three aircraft entries grew by 139 bytes at gzip level 6. The script totals changed by at most two bytes. The layout adds no scene objects. For an 812 × 375 cockpit the same 15 px right and 15 px down movement requested 8.9% roll and 13.6% pitch before, then 6.8% and 9.5% after. This measures input travel with default sensitivity and dead zone, independent of aircraft speed and bank response.
+
+| Screen, CSS px | Previous yoke | Larger yoke |
+| --- | --- | --- |
+| 320 × 480 | 156 × 221 | 156 × 231 |
+| 390 × 844 | 194 × 277 | 194 × 320 |
+| 568 × 320 | 187 × 157 | 187 × 182 |
+| 812 × 375 | 233 × 184 | 266 × 225 |
+
+Sizes use Chromium touch emulation with no cutout and default offsets, rounded to the nearest CSS pixel. On the 812 × 375 layout, each pedal is now 108.5 pixels high. No physical-device FPS or touch-latency measurement was made.
+
+The A380 cockpit immediately after that movement submitted 132 draws and 212,882 triangles on both builds. The frame with yoke, rudder and brake held simultaneously submitted 133 draws and 212,954 triangles on both. The comparisons used the performance setting and software WebGL. The larger yoke adds about 40% more area in this landscape view.

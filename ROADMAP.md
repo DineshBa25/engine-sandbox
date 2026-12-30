@@ -921,3 +921,7 @@ Check the new pads on iOS and Android in both orientations. Compare small change
 ### Switching pilots during the A380 approach
 
 Check one-handed access to Guide landing on physical phones with the yoke on each side. Compare the handoff from 09L and 27R in gusty weather once wind varies over the bay. A guided arrival on the south runway needs usable exits, a crossing clearance and a route to the terminal first.
+
+### Fine landing inputs on phones
+
+Compare small alternating corrections with each thumb on actual short and tall phones. Check the yoke and rudder while another finger changes flaps, including a device with an asymmetric cutout. Measure accidental end stops, runway visibility in the flare and hand position after touchdown.
