@@ -3,7 +3,7 @@ import { model } from "../harbor/model";
 import { seeded, type obstacles } from "../plan";
 import type { cityView } from "../visibility";
 import { hedgeGeometry, hedgeMaterial, streetTree, type turfMaterial } from "./planting";
-import { shrub } from "./gardenTrees";
+import { gardenTree, shrub } from "./gardenTrees";
 import { houseNumbers, mailbox, wheelCart, type Letterbox } from "./mailbox";
 import { lawnHeight } from "../paving";
 import type { groundShade } from "../shade";
@@ -90,9 +90,10 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     shade:ReturnType<typeof groundShade>,noise:T.Texture,branches:T.Material,contact:ReturnType<typeof turfMaterial>["contact"]){
   const hedgeRows:T.Matrix4[]=[];
   const laurel=["#94bb9c","#b9ceab","#abc48f"].map(c=>new T.Color(c));
-  const flowers={shrub:new Map<T.Matrix4,T.Color>(),blossom:new Map<T.Matrix4,T.Color>()};
-  function flower(shape:keyof typeof flowers,matrix:T.Matrix4,tint:T.Color){
-    flowers[shape].set(matrix.clone(),tint);
+  const row=()=>new Map<T.Matrix4,T.Color>();
+  const plants={shrub:row(),blossom:row(),maple:row(),douglas:row()};
+  function plant(shape:keyof typeof plants,matrix:T.Matrix4,tint:T.Color){
+    plants[shape].set(matrix.clone(),tint);
     const a=matrix.elements;
     if(shape==="shrub" && a[13]<.75)contact(a[12],a[14],a[0]*.43,a[10]*.41,.46,.58);
   }
@@ -120,12 +121,12 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       const m=new T.Matrix4().makeRotationY(.35*Math.sin(turn))
         .scale(new T.Vector3(1.09,.91+.1*Math.cos(turn),.86))
         .setPosition(x+(i-10)*.29,.555-.09*end**6,z+(i%2 ? .34:-.34));
-      flowers.shrub.set(m,laurel[i%3]);
+      plants.shrub.set(m,laurel[i%3]);
     }
     for(const s of [-1,1])for(const t of [-1,1]){
       const cap=new T.Matrix4().makeRotationY(s*t*.42)
         .scale(new T.Vector3(.72,.87,.95)).setPosition(x+s*3.04,.49,z+t*.236);
-      flowers.shrub.set(cap,laurel[1+s]);
+      plants.shrub.set(cap,laurel[1+s]);
     }
   }
   const beds=[false,true].map(warm=>({warm,list:[] as T.Matrix4[]}));
@@ -153,12 +154,13 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
   }
   function finish(){
     function group(name:string,geometry:T.BufferGeometry,paint:T.Material,list:T.Matrix4[],
-        colors?:Map<T.Matrix4,T.Color>){
+        colors?:Map<T.Matrix4,T.Color>,skyline=false){
       const mesh=new T.InstancedMesh(geometry,paint,list.length);
       mesh.name=name;
+      mesh.receiveShadow=skyline;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       world.add(mesh);
-      return {batch:view.batch(mesh,colors),list};
+      return {batch:view.batch(mesh,colors),list,limit:skyline ? 1450**2:216**2};
     }
     const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
       group("Pine Avenue / planted islands",islandGeometry(warm),material,list));
@@ -174,8 +176,15 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       world.add(plates);
     }
     for(const shape of ["shrub","blossom"] as const){
-      const colors=flowers[shape];
+      const colors=plants[shape];
       if(colors.size)groups.push(group("Pine Hills / "+shape,shrub(shape==="blossom"),branches,[...colors.keys()],colors));
+    }
+    // Preserve the full skyline distance, but clip each tree to the
+    // union of the current view and the mirrors, even on a camera pan.
+    for(const shape of ["maple","douglas"] as const){
+      const colors=plants[shape];
+      if(colors.size)groups.push(group("Pine Hills / "+shape,gardenTree(shape==="douglas"),branches,
+        [...colors.keys()],colors,true));
     }
     if(hedgeRows.length || trees.length){
       const leaves=hedgeMaterial(shade,noise);
@@ -187,17 +196,17 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       const refresh=eye.distanceToSquared(last)>5**2;
       if(refresh)last.copy(eye);
       if(plates && refresh)plates.visible=addresses.some(p=>(p.x-eye.x)**2+(p.z-eye.z)**2+eye.y**2<85**2);
-      for(const {batch,list} of groups){
+      for(const {batch,list,limit} of groups){
         if(refresh){
           batch.candidates.length=0;
           for(const m of list){
             const a=m.elements;
-            if((a[12]-eye.x)**2+(a[14]-eye.z)**2+eye.y**2<216**2)batch.candidates.push(m);
+            if((a[12]-eye.x)**2+(a[14]-eye.z)**2+eye.y**2<limit)batch.candidates.push(m);
           }
         }
         batch.draw(refresh);
       }
     };
   }
-  return {island,treeIsland,canopy,hedge,flower,delivery,finish};
+  return {island,treeIsland,canopy,hedge,plant,delivery,finish};
 }

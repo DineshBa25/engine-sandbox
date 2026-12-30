@@ -10,7 +10,7 @@ import {cornerGeometry,cornerMaterial,signalBases} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
-import {gardenLeaves,gardenTree,pineHillsGarden} from "./architecture/gardenTrees";
+import {gardenLeaves,pineHillsGarden} from "./architecture/gardenTrees";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
@@ -78,7 +78,6 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
     light:unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),
     ramp:cornerGeometry(true),apron:drivewayGeometry(),fieldStrip:unit,
-    douglas:gardenTree(true),maple:gardenTree(false),
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -114,7 +113,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const palette = new Map<string,T.Color>();
   const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean}[]=[];
   const object = new T.Object3D();
-  function part(shape: Shape|"wallReturn"|"shrub"|"blossom", color: string, x: number, y: number, z: number,
+  function part(shape: Shape|"wallReturn"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
     if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
     // Ground-storey returns belong to an existing shell. Share its
@@ -131,7 +130,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     if (rotation) object.quaternion.copy(rotation);
     else object.quaternion.identity();
     object.updateMatrix();
-    if(shape==="shrub" || shape==="blossom")return planting.flower(shape,object.matrix,tint);
+    if(shape==="shrub" || shape==="blossom" || shape==="douglas" || shape==="maple")
+      return planting.plant(shape,object.matrix,tint);
     // A single city-wide bounding sphere kept every tree and post in the
     // draw list. Tile the dense shapes, leaving sparse scenery batched.
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
@@ -212,14 +212,13 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   function* finishSteps() {
     drawPlants=planting.finish();
     for (const { shape, local, instances } of batches.values()) {
-      const canopy=shape==="maple" || shape==="douglas";
-      const material = canopy ? branches : shape==="turf" ? grass : shape==="fir" ? needles :
+      const material = shape==="turf" ? grass : shape==="fir" ? needles :
         shape==="apron" ? apron : shape==="corner" || shape==="ramp" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
       const mesh = instances.finish(shapes[shape],material);
-      const range=local ? 185 : shape==="column" ? 850 : canopy || shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
+      const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
       const streetDetail=shape==="box" || shape==="column" || shape==="fence" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
       tiles.push({mesh,range,streetDetail});
