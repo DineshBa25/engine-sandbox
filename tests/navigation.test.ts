@@ -7,6 +7,26 @@ import {lanes} from "../src/city/junctions";
 import {highwayEdges, normalScale, passTurn} from "../src/city/highlands/highway";
 import {center, trailStart} from "../src/city/highlands/route";
 
+test("directions to town take an uphill driver around the island before calling the first street turn",()=>{
+  const guide=directions("Pine Hills");
+  const {z,radius}=passTurn;
+  guide.update({x:-1006,z:z-18,heading:-Math.PI/2});
+  assert.equal(guide.state.instruction,"Turn around");
+  assert.equal(guide.state.next,18);
+  assert.equal(guide.state.street,"Cedar Pass");
+  let last=guide.state.metres;
+  for(let i=0;i<=12;i++) {
+    const angle=Math.PI*i/12;
+    guide.update({x:-1000-radius*Math.cos(angle),z:z+radius*Math.sin(angle),heading:-Math.PI/2-angle});
+    assert.ok(guide.state.metres<=last && guide.state.metres>=last-19);
+    last=guide.state.metres;
+    if(i<12)assert.equal(guide.state.instruction,"Turn around");
+  }
+  assert.equal(guide.state.instruction,"Turn left");
+  assert.equal(guide.state.street,"Meadow Rd");
+  assert.equal(guide.state.destination,"Pine Hills");
+});
+
 test("the guide follows the correct side of the Cedar Pass island on both journeys",()=>{
   for(const side of [-1,1]) {
     const guide=directions(side<0 ? "Eagle Lookout":"Pine Hills");

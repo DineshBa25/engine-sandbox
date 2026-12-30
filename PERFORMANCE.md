@@ -4667,3 +4667,15 @@ Local Chromium used Mesa llvmpipe with a stepped clock. Counts include all submi
 | Parked on the shoulder, 1280 × 720 | 334 / 332 | 1,334,810 / 1,334,834 | 421.16 / 423.56 |
 
 The first pair took 61.83 / 65.54 seconds to reach the interactive page. Medians for five complete frames with a synchronous pixel readback were 2,178.7 / 2,159.0 ms. Parallel jobs made the later loading times much longer. These are software rendering measurements. The viewport and touch checks do not establish a frame rate on physical hardware.
+
+### Paired running lights and sign visibility
+
+In the 844 × 390 night rain approach from Westview the Sierra's chase view went from 906 draws and 1,273,038 triangles to 907 and 1,273,046. The added draw contained four lamp quads on one oncoming vehicle. In the driver view at the junction, including mirrors, the counts were 943 / 945 and 2,802,730 / 2,802,842. These runs used the initial light highlights, before revising the offsets of the wet streaks. Traffic moved slightly between captures.
+
+An isolated 640 × 320 Chromium render in rain placed a car 34 m away. The two lamp regions had red-channel peaks of 224 and 224 on an eight-bit target. A wall covering one light gave 0 and 224, then 224 and 0 on the opposite side. Full cover gave 0 and 0. The rear pair went from 99 and 99 to 248 and 248 on braking. Both conventional and logarithmic depth produced those values.
+
+A second run of the alternating traffic CPU comparison, with both browser drives still active, gave medians of 5.27 / 8.13 ms per step and 95th percentiles of 43.45 / 41.67 ms. The spread between runs exceeds the change measured in the first run. An isolated hardware measurement is still needed.
+
+A survey from 1.35 m above the driving lane tested 27 points on each of 12 timber boards. Six paved approaches per board and four gravel approaches per board gave 1,512 rays. Before clearing the approaches, trees and other roadside objects intercepted 53 rays at Cedar Pass, Axle Twist, The Chute and Pine Camp. After relocation the same survey reported zero. The 5,250 firs still occupy 48 batches. Placement runs once when building each tile.
+
+In the matching 1280 × 720 Cedar Pass view, the updated sign frames and planting kept 333 submitted draws and increased geometry from 1,304,212 to 1,304,500 triangles. The board at 40 m from the turn was fully visible from the original start.

@@ -47,7 +47,8 @@ import {chairs} from "../src/city/highlands/interiors/banquet";
 import {estates} from "../src/city/highlands/heights";
 import {buildTerrain} from "../src/city/highlands/terrain";
 import {wilderness} from "../src/city/highlands/trail";
-import {warnings} from "../src/city/highlands/warnings";
+import {trailBoards,warnings} from "../src/city/highlands/warnings";
+import {highwayOffset} from "../src/city/highlands/highway";
 import {scenery} from "../src/city/scenery";
 import {streetNetwork} from "../src/city/streets";
 import {districts} from "../src/city/districts";
@@ -167,6 +168,27 @@ test("Cedar Pass branches clear the road and terrain across the playable shoulde
   assert.deepEqual({trees,batches,near},{trees:5250,batches:48,near:2365});
   assert.ok(gap>=1,`road edge gap ${gap} m`);
   assert.ok(clearance>0,`lowest branch ${clearance} m above ground`);
+});
+
+test("trees, shrubs and rocks leave the route boards in view around bends",()=>{
+  const ray=new T.Raycaster();
+  for(const [z,name] of trailBoards) {
+    const sign=city.world.getObjectByName("Cedar Pass / "+z)!.getObjectByName(name)!;
+    const plants=city.world.children.filter(g=>g.name.startsWith("Cedar Pass / ") &&
+      Math.abs(Number(g.name.split("/ ")[1])-z)<175).flatMap(g=>g.children.filter(o=>o instanceof T.InstancedMesh));
+    assert.ok(plants.length);
+    for(const gap of z<trailStart ? [10,30,60]:[6,18,25]) {
+      const sample=z-gap,x=center(sample)-(sample<trailStart ? highwayOffset(sample):0);
+      const eye=new T.Vector3(x,groundAt(x,sample)+1.35,sample);
+      for(let i=-4;i<=4;i++) {
+        const delta=sign.position.clone().sub(eye);
+        delta.x+=i*.495;
+        ray.far=delta.length();
+        ray.set(eye,delta.normalize());
+        assert.equal(ray.intersectObjects(plants,false).length,0,name+" at "+gap+" m");
+      }
+    }
+  }
 });
 
 test("cancelling the highway atlas never exposes unfinished terrain",()=>{

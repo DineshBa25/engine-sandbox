@@ -10,6 +10,7 @@ import { cabBeacon } from "../taxi/stands";
 import type { Trip } from "../taxi/service";
 import { turnCurvature, turnSignal, type Motorist } from "../mobility";
 import { hazardsLit } from "./lamps";
+import { lightSurvey, runningLights } from "./runningLights";
 import { silhouette } from "./distant";
 import type { Point, Pose } from "../plan";
 import type { City } from "../scenery";
@@ -65,6 +66,7 @@ function batch(world:T.Group, geometry:T.BufferGeometry, material:T.Material, co
 // instances. The number of draw calls doesn't grow with the number of cars.
 function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value:number},shade?:City["shade"]) {
   const stock=new T.Color();
+  const survey=lightSurvey(trafficBodies[kind]);
   const front=new T.Box3(),rear=new T.Box3(),point=new T.Vector3();
   const fixed:T.BufferGeometry[] = [], paint:T.BufferGeometry[] = [], lamps:T.BufferGeometry[] = [];
   const glass:T.BufferGeometry[]=[];
@@ -82,6 +84,7 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
     if (pivot) geo.translate(-pivot.position.x,-pivot.position.y,-pivot.position.z);
     if (!geo.attributes.normal) geo.computeVertexNormals();
     const lens=["brake","signal","sequential","led","stoplamp"].indexOf(child.material.name.toLowerCase());
+    if(lens===3 || lens===0 || lens===2)survey.measure(geo,lens===3);
     // Survey one side once while flattening the actual lamps. Ignore
     // mirror repeaters and roof markers when locating the main clusters.
     if(lens===1 || lens===2) {
@@ -177,15 +180,20 @@ function model(world:T.Group, car:T.Object3D, kind:TrafficModel, lighting:{value
   }
   const signals=front.isEmpty() || rear.isEmpty() ? undefined:
     {front:front.getCenter(new T.Vector3()),rear:rear.getCenter(new T.Vector3())};
-  return { all,add,far,stock,signals };
+  return { all,add,far,stock,signals,lights:survey.centres() };
 }
 
 export const fleet=buildNow(buildFleet);
 
-export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:0},shade?:City["shade"],view?:City["view"]) {
+export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:0},shade?:City["shade"],view?:City["view"],front?:City["front"]) {
   const models=new Map<TrafficModel,ReturnType<typeof model>>();
   const anchor=new Map<TrafficModel,T.Matrix4>();
   const all:T.InstancedMesh[]=[];
+  const optics=front && runningLights(lamps,front);
+  if(optics) {
+    world.add(optics.mesh);
+    all.push(optics.mesh);
+  }
   function register(kind:TrafficModel,root:T.Object3D) {
     if(models.has(kind)) return;
     for(const child of root.children) {
@@ -241,6 +249,7 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
   const taxiYellow=new T.Color("#ffbd1c");
   const available=(kind:TrafficModel)=>models.has(kind) ? kind:kind==="sierra" ? "pickup":"camry";
   const signals=(kind:TrafficModel)=>models.get(available(kind))?.signals;
+  const lenses=(kind:TrafficModel)=>models.get(available(kind))?.lights;
   function show(car:Body,eye:Pose,time:number,disabled?:number,seated?:ReadonlySet<number>) {
     const deck="outdoorDeck" in car && car.outdoorDeck;
     if(deck && !deck.visible)return;
@@ -271,6 +280,8 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     const vehicle=models.get(kind)!;
     const paint="paint" in car && car.paint ? finish.set(car.paint):display ? vehicle.stock:cab ? taxiYellow:car.responder ? palette[0] : palette[(car.id*47+Math.floor(car.id/11))%palette.length];
     const adjacent=deck && Math.abs(eye.height-floor)>3.7;
+    if(optics && lamps.value>.01 && "lane" in car && d2+(eye.height-floor)**2<220**2)
+      optics.add(matrix,vehicle.lights,car.braking);
     if (!adjacent && d2+(eye.height-floor)**2 < 74**2) {
       if (car.responder) {
         for(let i=0;i<2;i++) {
@@ -320,5 +331,5 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
       }
     }
   }
-  return Object.assign(draw,{register,parkedNear,signals});
+  return Object.assign(draw,{register,parkedNear,signals,lenses});
 }

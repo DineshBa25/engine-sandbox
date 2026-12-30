@@ -8,14 +8,14 @@ import { shopParking, returnParking } from "./books/plan";
 import { roadName } from "./streetNames";
 import { parkingAt } from "./architecture/trail";
 import { course, edge, gateway, stops, trailStart } from "./highlands/route";
-import { highwayOffset } from "./highlands/highway";
+import { highwayOffset, passTurn } from "./highlands/highway";
 import {garageStops,terraceStops} from "./parking/sites";
 import {arrivals} from "./parking/hotels";
 
 type Driver=Pick<Pose,"x"|"z"|"heading">;
 export type Guidance={
   destination:string; points:Point[]; metres:number;
-  instruction:"Turn left"|"Turn right"|"Continue"|"Arrive"|"Arrived"|"Rejoin road";
+  instruction:"Turn left"|"Turn right"|"Turn around"|"Continue"|"Arrive"|"Arrived"|"Rejoin road";
   next:number; street?:string; stage?:number;
 };
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
@@ -80,6 +80,26 @@ function downhill(p:Driver,street:Guidance):Guidance{
   return {...street,points:path.concat(street.points),metres:street.metres+extra,next:street.next+extra};
 }
 
+// City-bound drivers already climbing the highway need the marked turn
+// before the first street instruction. Never draw a shortcut through the
+// double yellow or the hatched island.
+const passExit={x:ridgeJunction.x+passTurn.radius,z:passTurn.z,heading:Math.PI/2};
+function viaPass(p:Driver,descent:Guidance):Guidance {
+  const path:Point[]=[p];
+  const dz=p.z-passTurn.z;
+  if(dz<0)path.push(...highwayPath(p.z,passTurn.z).slice(1));
+  let remaining=0;
+  for(let i=1;i<path.length;i++)remaining+=distance(path[i-1],path[i]);
+  const angle=dz>0 ? Math.atan2(dz,ridgeJunction.x-p.x):0;
+  for(let i=1;i<12;i++) {
+    const a=angle+(Math.PI-angle)*i/12;
+    path.push({x:ridgeJunction.x-passTurn.radius*Math.cos(a),z:passTurn.z+passTurn.radius*Math.sin(a)});
+  }
+  return {...descent,points:path.concat(descent.points),next:Math.round(remaining),
+    metres:descent.metres+Math.round(remaining+(Math.PI-angle)*passTurn.radius),
+    instruction:"Turn around",street:"Cedar Pass"};
+}
+
 export function directions(name:string,stop?:Driver & {name:string}) {
   const garage=garageStops.find(d=>d.name===name)??terraceStops.find(d=>d.name===name)??arrivals.find(d=>d.name===name);
   const target=garage && garage.z>=edge ? garage:stops.find(d=>d.name===name);
@@ -88,6 +108,7 @@ export function directions(name:string,stop?:Driver & {name:string}) {
   if(target) state.destination=name;
   let last:Driver|undefined;
   let returnLeg:Guidance|undefined;
+  let passLeg:Guidance|undefined;
   function update(p:Driver) {
     if(last && distance(p,last)<.65 && Math.abs(last.heading-p.heading)<.13) return;
     last={...p};
@@ -100,7 +121,14 @@ export function directions(name:string,stop?:Driver & {name:string}) {
         city.update(westview);
         returnLeg={...state};
       }
-      Object.assign(state,downhill(p,returnLeg));
+      const climbing=p.z>=edge && p.z<=passTurn.z && Math.sin(p.heading)<-.5;
+      const rounding=p.z>passTurn.z && p.z<=passTurn.z+passTurn.radius+2 &&
+        Math.abs(p.x-ridgeJunction.x)<=passTurn.radius+2 &&
+        (Math.cos(p.heading)<-.2 || p.x<ridgeJunction.x && Math.sin(p.heading)<-.5);
+      if(climbing || rounding) {
+        passLeg??=downhill(passExit,returnLeg);
+        Object.assign(state,viaPass(p,passLeg));
+      } else Object.assign(state,downhill(p,returnLeg));
       return;
     }
     const uphill=p.z>gateway.z-6 && Math.abs(p.x-gateway.x)<35 || p.z>=edge;

@@ -51,9 +51,18 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
         float tip=marking(v+.36,max(0.,2.7*(1.43-u)),pixel.y+pixel.x*1.35)*marking(u-1.04,.78,pixel.x);
         white=max(white,max(max(head,stem),max(branch,tip)));
       }
-      vec3 asphalt=texture2D(map,vec2(.125+clamp(road.x,-8.,8.)*.014,texel.y)).rgb;
+      // The apron extends beyond the eight-metre half-width of the
+      // texture. Mirror and skew the extra strip instead of stretching
+      // a single column of aggregate across the entire shoulder.
+      float extra=max(0.,d-8.);
+      vec2 paving=vec2(.125+(road.x-2.*sign(road.x)*extra)*.014,texel.y+extra*.013);
+      vec3 asphalt=texture2D(map,paving).rgb;
       float wheel=abs(abs(d-(inner*(1.-finish)+outer)*.5)-.81);
       float track=1.-smoothstep(.06,.47,wheel);
+      if(cap>0.) {
+        float returnWheel=abs(abs(radial-${passTurn.radius})-.81);
+        track=max(track,.82*(1.-smoothstep(.08,.49,returnWheel)));
+      }
       float seam=marking(d-outer-.17,.048,pixel.x);
       asphalt*=1.-.15*track-.36*seam-.17*median;
       asphalt=mix(asphalt,asphalt*vec3(1.33,1.22,1.13),shoulder);

@@ -3,8 +3,8 @@ import {canvasMap} from "../../aircraft/geometry";
 import type {model} from "../harbor/model";
 import type {City} from "../scenery";
 import {reflectiveSigns} from "../routeSigns";
-import {center,groundAt,roadWidth} from "./route";
-import {highwaySlope,passTurn,speedChange} from "./highway";
+import {center,groundAt,roadWidth,trailStart} from "./route";
+import {highwayOffset,highwaySlope,passTurn,speedChange} from "./highway";
 
 const black="#101319",paper="#fffff4",gold="#ffbf08";
 const green="#075044",cream="#fff3cd";
@@ -108,7 +108,57 @@ export const warnings=[
   [speedChange,-1,"limit35"],[2048,1,"limit35"],[2119,-1,"winding"],[4417,-1,"ends"],
 ] as const;
 const welcome=1393,fork=passTurn.z+9;
+export const trailBoards=[
+  [1306,"RIDGE HIGHWAY","Alder Heights  /  Cedar Pass"],
+  [1662,"GLASSHOUSE","Left drive in 50 m"],
+  [2280,"CEDAR PASS","Highway 8  /  2.4 km"],
+  [4448,"CEDAR PASS","Turnaround ahead"],
+  [4557,"FOREST ROAD 8","Steep grades  /  20 km/h"],
+  [4530,"CROSS-AXLE RUTS","Crawl straight ahead  /  8 km/h"],
+  [4648,"AXLE TWIST","Cross ruts  /  Crawl in low gear"],
+  [4788,"THE CHUTE","18% descent  /  Slow now"],
+  [5212,"ALDER CREEK","Single lane bridge"],
+  [5501,"ROCK GARDEN","Exposed ledges  /  Slow crawl"],
+  [5670,"PINE CAMP","Rest area ahead"],
+  [6116,"EAGLE LOOKOUT","Summit  /  307 m"],
+] as const;
+
 type Builder=ReturnType<typeof model>;
+
+// Trace the outer edge of each board back to successive driver positions.
+// A straight line from a single point misses the inside of a winding bend.
+function sightlines() {
+  function approach(z:number,side:number,outer:number) {
+    const end=center(z)+side*(roadWidth(z)+outer);
+    const length=z<trailStart ? 60:26;
+    const rays=[];
+    for(let d=2;d<=length;d+=2) {
+      const sample=z+side*d;
+      const start=center(sample)+side*(sample<trailStart ? highwayOffset(sample)+.6:1);
+      const slope=(start-end)*side/d;
+      rays.push({d,slope,scale:Math.hypot(1,slope)});
+    }
+    return {z,side,end,length,rays};
+  }
+  const views=[
+    ...trailBoards.map(([z])=>approach(z,-1,3.22+2.19)),
+    ...warnings.map(([z,side])=>approach(z,side,1.04+.76)),
+    approach(welcome,1,3.74+2.75),approach(fork,-1,3.35+2.44),
+  ];
+  return (offset:number,z:number,side:number,radius:number)=>{
+    let limit=offset;
+    for(const view of views) {
+      const ahead=side*(z-view.z);
+      if(side!==view.side || ahead< -radius-.25 || ahead>view.length+radius)continue;
+      const outside=(view.end-center(z))*side;
+      for(const ray of view.rays)if(ahead<=ray.d+radius) {
+        const gap=outside+ray.slope*Math.max(0,ahead)+radius*ray.scale;
+        limit=Math.max(limit,gap+.25);
+      }
+    }
+    return limit;
+  };
+}
 
 export function highwaySigns(city:City) {
   const map=atlas();
@@ -178,5 +228,5 @@ export function highwaySigns(city:City) {
     group.add(panels);
     positions.length=uv.length=indices.length=0;
   }
-  return {marker,install,finish};
+  return {marker,install,finish,clearance:sightlines()};
 }

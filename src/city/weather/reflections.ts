@@ -5,6 +5,7 @@ import type { Pose } from "../plan";
 import { turnSignal, type Motorist } from "../mobility";
 import { coachSignals, driverSignals, fogLayout, hazardsLit, lampLayout, type TurnLenses } from "../fleet/lamps";
 import { modelFor, roadBodies, roadModel, trafficBody, type TrafficModel } from "../fleet/specs";
+import type { RunningLenses } from "../fleet/runningLights";
 import type { Site } from "../roadside/dispatch";
 import { bicycleFrame, headlamp, tailLamp } from "../cycling/frame";
 import type { RoadFrame } from "../roadFrame";
@@ -16,7 +17,8 @@ import { canopyLights, marketFront, marketRoof, pumpRoof } from "../fuel";
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
-export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:TrafficModel)=>TurnLenses|undefined) {
+export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:TrafficModel)=>TurnLenses|undefined,
+  lenses?:(kind:TrafficModel)=>RunningLenses|undefined) {
   const capacity=960;
   const samples=new T.InstancedBufferAttribute(new Float32Array(capacity*4),4);
   // A streak can span 26 metres. Split it along the viewing ray on the
@@ -175,12 +177,17 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
     samples.setXYZW(i,dx,dz,size,power);
     mesh.count++;
   }
-  function vehicle(x:number,z:number,angle:number,{width,length,height}:ReturnType<typeof trafficBody>,braking:boolean) {
+  function vehicle(car:Motorist) {
+    const {x,z,heading:angle,braking}=car;
+    const {width,length,height}=trafficBody(car);
+    const layout=lenses?.(roadModel(car));
     const a=Math.cos(angle),b=Math.sin(angle);
+    const head=layout?.head,back=layout?.tail;
+    const fore=head ? -head.x:length*.48, rear=back?.x??length*.48;
     for(let s=-1;s<=1;s+=2) {
-      const u=x-b*width*.36*s, v=z+a*width*.36*s;
-      lamp(u+length*.48*a,height*.45,v+length*.48*b,white,.72,.82,a,b);
-      lamp(u-length*.48*a,height*.54,v-length*.48*b,tail,.68,braking ? 1.18:.38,-a,-b);
+      const h=(head?.z??width*.36)*s,t=(back?.z??width*.36)*s;
+      lamp(x+fore*a-b*h,head?.y??height*.45,z+fore*b+a*h,white,.72,.82,a,b);
+      lamp(x-rear*a-b*t,back?.y??height*.54,z-rear*b+a*t,tail,.68,braking ? 1.18:.38,-a,-b);
     }
   }
   // Lens positions are local to the nose-negative rig. +Z is the left
@@ -278,7 +285,7 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
           if(car.braking)lamp(car.x-a*3.997-b*s*.964,1.555,car.z-b*3.997+a*s*.964,tail,.64,.77,-a,-b);
         }
         if(car.braking)lamp(car.x-a*3.979,2.556,car.z-b*3.979,tail,1.04,.62,-a,-b);
-      } else vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);
+      } else vehicle(car);
       if(car.bus || (car.x-p.x)**2+(car.z-p.z)**2+(p.height-(car.floor??0))**2<74**2) {
         const phase=turnSignal(car,seconds),both=car.duty==="service" && hazards;
         if(phase || both) {

@@ -135,6 +135,10 @@ export function reflectiveSigns(city:City,map:T.Texture,positions:number[],uv:nu
   geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geo.setIndex(indices);
   geo.computeVertexNormals();
+  return new T.Mesh(geo,reflectiveFace(city,map));
+}
+
+export function reflectiveFace(city:City,map:T.Texture) {
   const metal=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.4});
   metal.onBeforeCompile=shader=>{
     city.shade.blockers.apply(shader);
@@ -146,5 +150,5 @@ export function reflectiveSigns(city:City,map:T.Texture,positions:number[],uv:nu
       "#include <opaque_fragment>",`if(gl_FrontFacing)outgoingLight=min(outgoingLight,1.45*diffuseColor.rgb);
         #include <opaque_fragment>`);
   };
-  return new T.Mesh(geo,metal);
+  return metal;
 }

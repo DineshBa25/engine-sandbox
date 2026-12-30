@@ -13,6 +13,7 @@ import { conditions, weatherFront, weather, setWeather, watchWeather, tireGrip }
 import { rainfall } from "../src/city/weather/rain";
 import { runwayWind } from "../src/city/aviation/windsock";
 import { bay } from "../src/aircraft/gannet";
+import { fleet } from "../src/city/fleet";
 import { reflections } from "../src/city/weather/reflections";
 import { center, groundAt } from "../src/city/highlands/route";
 import { tireSpray } from "../src/city/weather/spray";
@@ -181,6 +182,44 @@ test("rain wraps around the camera, not the pilot; dry weather has no live glint
   shower(0,0,21,0);
   puddles(car,21,[],car,driver);
   assert.ok(!glints.visible && !rain.visible);
+});
+
+test("paired traffic lights follow the grade at both detail ranges and stay off on parked cars",()=>{
+  const flow=cityTraffic(),group=new T.Group(),lamps={value:1};
+  const draw=fleet(group,[{x:0,z:0,heading:0}],lamps,undefined,undefined,weatherFront("Rain"));
+  const lights=group.getObjectByName("Traffic running lights") as T.InstancedMesh;
+  const vehicle={...flow.cars.find(c=>c.motion && c.motion.pitch>.06)!,braking:false};
+  const eye={...home.truck,x:vehicle.x,z:vehicle.z-26,height:vehicle.floor!};
+  draw([vehicle],eye,0);
+  assert.equal(lights.count,4);
+  assert.ok(lights.visible && (lights.material as T.Material).depthTest);
+  const at=(i:number)=>new T.Vector3().setFromMatrixPosition(new T.Matrix4().fromArray(lights.instanceMatrix.array,i*16));
+  const head=at(0).lerp(at(1),.5),tail=at(2).lerp(at(3),.5);
+  assert.ok(at(0).distanceTo(at(1))>1 && at(2).distanceTo(at(3))>1);
+  assert.ok(head.y>tail.y && head.z>tail.z);
+  const intensity=()=>lights.instanceColor!.getX(2);
+  const cruising=intensity();
+  vehicle.braking=true;
+  draw([vehicle],{...eye,z:vehicle.z-122},1);
+  assert.ok(at(0).lerp(at(1),.5).equals(head) && intensity()>cruising);
+  // On level pavement, each virtual source is the corresponding live lens
+  // minus the small vertical separation used for the contact shadow.
+  const flat={...vehicle,x:0,z:0,floor:0,heading:.47,motion:undefined};
+  const street={...eye,x:0,z:-26,height:0};
+  draw([flat],street,1);
+  const wet=reflections(scenery(group,lamps,weatherFront("Rain")),draw.signals,draw.lenses);
+  wet(street,1,[flat],street);
+  const streaks=group.getObjectByName("Wet asphalt glints") as T.InstancedMesh;
+  for(const [i,index] of [2,0,3,1].entries()) {
+    const m=new T.Matrix4();
+    streaks.getMatrixAt(index,m);
+    assert.ok(at(i).distanceTo(new T.Vector3().setFromMatrixPosition(m))<.01);
+  }
+  draw([],{...home.truck,x:0,z:0},2);
+  assert.equal(lights.count,0);
+  lamps.value=0;
+  draw([vehicle],eye,3);
+  assert.ok(!lights.visible);
 });
 
 test("wet lamp reflections follow the strips of the first descent and leave the enclosed decks dry",()=>{

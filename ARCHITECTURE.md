@@ -3293,11 +3293,23 @@ The [FHWA intersection sight distance review, cases B1 to B3](https://www.fhwa.d
 
 ### Highway traffic and the Cedar Pass turnaround
 
-The street geometry and dispatch graph still ends at Westview. `highlands/highwayTraffic.ts` appends two lanes for ordinary motorists to the traffic queues and handoff table. Bus, cab, courier and response routes keep the original graph. Initial highway vehicles follow the existing city IDs. A moving car keeps its body, odometer and queue position when it changes roads. Both tabs reconstruct the same position from the lane and distance.
+The street geometry and dispatch graph still end at Westview. `highlands/highwayTraffic.ts` appends two lanes for ordinary motorists to the traffic queues and handoff table. Bus, cab, courier and response routes keep the original graph. Initial highway vehicles follow the existing city IDs. A moving car keeps its body, odometer and queue position when it changes roads. Both tabs reconstruct the same position from the lane and distance.
 
 The highway survey runs along Z. Sample both lane centres every two metres, including the curve normal correction. Integrate each length separately and interpolate the headings. The road elevation comes from the same terrain triangles as the player vehicle. Resolve grade along and across the body for pitch and roll. Project the ends of the player's footprint onto the curved path to measure available stopping space. Elevation also enters collision checks, parking sensors, tire spray, sound and wet reflections.
 
 The last 56 metres before the turn widen around a hatched island. A 6.4 m radius semicircle links the two paths. Its apex is the zero point for distance around the turn. The queue transfers one tangent beyond it so the same spacing rule works across the handoff. The target turn speed limits lateral acceleration to 2.1 m/s² on dry pavement. Both branches of the navigator follow the lane offsets, then converge on the gravel track. The island, edge lines and arrow are part of the terrain shader. The road sign uses the existing reflective atlas.
+
+When the driver selects a city destination on the climb, the navigator saves the route from the downhill exit and adds the remaining approach and arc. It uses the angle around the painted island to shorten the arc during the turn. The first street instruction takes over once the car faces down the grade. Outside the terrain atlas's eight-metre half-width, the apron uses a mirrored strip of asphalt with a longitudinal offset.
+
+At build time, project each roadside board's outside edge back to driver positions at two-metre intervals. The sightlines cover 60 m of paved approach and 26 m on gravel. Move a tree, rock or shrub beyond the rays before sampling ground, fitting the crown and creating its collision volume. This preserves the seed sequence. The timber boards use the street sign material for headlight return and individual foundations on the slope. [MUTCD 2A.19 paragraph 03](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part2r1.pdf) describes clearing vegetation from sign faces. The distances are gameplay choices.
+
+### Night traffic
+
+While flattening each traffic model, measure the outer headlight and brake clusters. Keep those positions when the vehicle switches to the distant mesh. The fleet sends four points per visible motor vehicle to one instanced draw. It uses the vehicle's pitch and roll. Each camera computes the facing angle and apparent lamp size independently. The depth buffer hides the lights behind solid geometry. Rain and fog broaden the glow and shorten the visible range.
+
+Wet pavement projects two front and two rear sources using the same spacing and heights above the local roadbed. The rear intensity follows the braking flag. The distinction between steady tail lamps and stop signals follows the [definitions in FMVSS 108, S4](https://www.law.cornell.edu/cfr/text/49/571.108). The rendered intensities are artistic settings. The player vehicle, transit buses and bicycles keep their separate lighting systems.
+
+### Westview crossing surfaces
 
 The two priority approaches share a nine-bar pattern, crossing centre and depth. Each shader paints its own surface. The highway ends the hatching, longitudinal lines and reflectors before the stripes. This keeps the paint in contact with the surface and avoids drawing a second layer of pavement.
 

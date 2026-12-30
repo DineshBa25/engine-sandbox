@@ -263,7 +263,11 @@ The [Integra catalog](https://acura.oempartsonline.com/v/2024/acura/integra/elec
 
 The guided circuit and its handoff to manual flight are simulator behavior. The lever positions follow the [737 Operations Manual, Flight Controls](https://toulouse747.com/wp-content/uploads/2018/12/Boeing-B737-700-800-900-Operations-Manual.pdf#page=773). The handoff does not model the disconnect logic of a transport aircraft. Flaps and trim are hidden when the HUD is hidden, a menu covers the controls or flight is paused. The guided checks used Chromium touch emulation.
 
+## Ridge Highway traffic and visibility
+
 Ordinary motorists drive to Cedar Pass and turn back on the paved apron. Forest Road 8 beyond the turnaround remains a player route. Buses, taxis, couriers and response vehicles stay on city streets. A stopped vehicle can hold a queue on the two-lane grade. Drivers wait for it to move. The stop layout draws on [FHWA guidance for minor roads](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/part2r1.pdf#page=36) and the lamps on [pedestrian visibility guidance](https://highways.dot.gov/safety/pedestrian-bicyclist/step/step-pedestrians-night). The gap time is a gameplay estimate. The brightness comparison uses rendered pixels and cannot establish illuminance at the crossing.
+
+The four lamp highlights fade out between 115 and 220 m. They use camera-facing shapes and the scene depth buffer. Wet reflections have a shorter range and an approximate road-height profile. Passing traffic still lacks a complete beam and shadow for every light. The vegetation survey covers selected approach positions and the board surface. It does not test legibility in fog or the view past other vehicles.
 
 ## Brake pressure and wheel slip
 

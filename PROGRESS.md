@@ -3904,3 +3904,11 @@ A 20-minute simulation with transit counted 47 cars joining the grade, 52 roundi
 In local Chromium, an Integra drove 165.39 m downhill through Westview by day. A Sierra came from Westview in night rain, stopped behind the marked line, waited through a 6.42 s gap and took a 13.77 s gap to turn left. The truck reached the grade after crossing behind a teal car and finished the 205.73 m run without a contact. The estimated times came from the scripted gamepad driver's reading of the live traffic packet. These were separate approaches using saved starts, with no mid-drive repositioning. The sign and arrow at Cedar Pass were checked from the shoulder after the drive tests.
 
 At 11:51 UTC on 30 December, both GitHub branches were at `f959a9c`. The public city entry and world assets still matched `3d8bfbb`. Production requested a 24-hour wait from 03:46:04 UTC. These local changes are outside that deployment.
+
+### Returning drivers and night traffic
+
+Selecting Pine Hills on the climb now gives a distance to the opening at Cedar Pass before the first city instruction. At 1280 × 720 an Integra followed the marked turn for 102.72 m without contact. The first instruction was “Turn around 40 m”. As the car entered the downhill lane the guide called for the left turn at Meadow Road in 3.6 km. A prior attempt lost controller input when resizing. The completed gamepad check used a fixed desktop viewport.
+
+A repeated 205.73 m Sierra drive in night rain showed the oncoming pair of lights and the car behind in the overhead mirror. The brake and tail highlights share the outer model lenses with the wet-road reflections. The focused navigation, vehicle and weather run passed 30 tests after moving the wet-pavement check into the weather fixture, which supplies the canvas used by the shading code.
+
+The same 40 m approach now shows the complete Highway 8 turn notice. The forest retains all 5,250 firs. The clearances also cover the smaller warnings and destination signs. The response of the new reflective boards in physical headlights has not been measured.

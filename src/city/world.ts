@@ -158,8 +158,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   yield* city.finishSteps();
   const instruments=vehicle==="truck" ? dashboard(outside):undefined;
   yield "Vehicles";
-  const drawCars = yield* buildFleet(world,[...city.parking,...bays.map(r=>({...r,cab:true})),...inventory,...garages.terraceCars],light.lamps,city.shade,city.view);
-  const glints=reflections(city,drawCars.signals);
+  const drawCars = yield* buildFleet(world,[...city.parking,...bays.map(r=>({...r,cab:true})),...inventory,...garages.terraceCars],light.lamps,city.shade,city.view,light.front);
+  const glints=reflections(city,drawCars.signals,drawCars.lenses);
   yield "Lighting";
   yield* buildPackCityShading(world);
   // Nothing above this point has been uploaded or attached to a live scene.

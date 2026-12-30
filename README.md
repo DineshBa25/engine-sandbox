@@ -100,15 +100,17 @@ Follow Library Street past the end of Harbor drive to climb Ridge Highway. The s
 
 Traffic continues over the hills in both directions. If you join from **Westview Drive**, stop behind the white bar and check the crosswalk. Wait for a gap in highway traffic. Look downhill as well as uphill before crossing the median.
 
-At **Cedar Pass**, follow the straight arrow for Forest Road 8 and the gravel climb. To head back to Port Alder, slow down and signal left. Keep the yellow hatching on your left until you reach its rounded end. Yield to vehicles returning from the trail, then turn around the island into the downhill lane.
+At **Cedar Pass**, follow the straight arrow for Forest Road 8 and the gravel climb. To head back to town, select **City → Directions → Pine Hills** while still climbing. The **Turn around** distance counts down to the marked opening at Cedar Pass. Slow down and signal left. Keep the yellow hatching on your left until you reach its rounded end. Yield to vehicles returning from the trail, then turn around the island into the downhill lane.
 
 If you stop on the hill using a gamepad, you can keep holding the brake while you check the map. Center the stick and release the other controls before closing it. The brake display should return to the pressure you are applying.
 
-On the descent, open the map and choose **City**, **Directions**, then **Pine Hills**. Stay in the downhill lane through the widening median. Watch the pedestrian warning signs and the two striped crossings by the benches. Continue past Westview Drive and turn left onto Meadow Road. Turn right at Union Square and left on Pine Avenue.
+Once you enter the downhill lane, the guide calls the first city turn. Stay on the right through the widening median. Watch the pedestrian warning signs and the two striped crossings by the benches. Continue past Westview Drive and turn left onto Meadow Road. Turn right at Union Square and left on Pine Avenue.
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
 
 Look for the winding road sign beyond Alder Heights and the pavement warning before Cedar Pass. On the way back, a truck on a yellow diamond marks the descent to Port Alder. The steepest section reaches 12%. Slow for the 25 mph zone by the welcome sign before Westview Drive. On a clear stretch at night, switch between low and high beams to see the reflectors along the shoulder. In rain, follow the lamp reflections down the slope to the striped median. Keep straight across Westview to return to Library Street.
+
+At night, watch for pairs of headlights on the unlit grade. Check the overhead mirror in **Driver** view for lights behind you. In a queue on Library Street, look for the brighter red pair as the driver ahead brakes and the two streaks on wet pavement.
 
 Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**. The timber gateways stand halfway down the block. Follow the Plaza Way or Union Sq sign to walk through Pine Hills. Look back toward the lanterns to see the Library St sign.
 

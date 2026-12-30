@@ -3,28 +3,37 @@ import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { model } from "../harbor/model";
 import { seeded } from "../plan";
+import { reflectiveFace } from "../routeSigns";
 import type { City } from "../scenery";
 import { center, edge, groundAt, roadWidth, rowAt, stride, summit, trailStart } from "./route";
-import {highwaySigns} from "./warnings";
+import {highwaySigns,trailBoards} from "./warnings";
 
 const ink="#283640",timber="#84583b",iron="#697785",white="#f6f1db",yellow="#ffb834";
 const matte=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
 
-export function placard(group:T.Group,x:number,y:number,z:number,title:string,subtitle:string,rotation=Math.PI) {
+function placard(city:City,group:T.Group,x:number,y:number,z:number,title:string,subtitle:string) {
   const map=canvasMap(768,276,c=>{
-    c.fillStyle="#102c27"; c.fillRect(0,0,768,276);
-    c.strokeStyle="#c9dbbb"; c.lineWidth=6; c.strokeRect(9,9,750,258);
-    c.fillStyle="#f5c15b";
-    c.beginPath();c.moveTo(42,177);c.lineTo(105,74);c.lineTo(165,177);c.fill();
-    c.fillStyle="#f6f4ed";c.font="bold 59px sans-serif";
-    c.fillText(title,192,125,535);
-    c.fillStyle="#c8e2cc";c.font="38px sans-serif";
-    c.fillText(subtitle,194,196,535);
+    c.fillStyle="#0a453b";c.fillRect(0,0,768,276);
+    c.strokeStyle="#f7f6e9";c.lineWidth=7;c.beginPath();c.roundRect(12,12,744,252,17);c.stroke();
+    c.save();
+    c.translate(110,138);
+    if(z<trailStart) {
+      c.fillStyle="#f7f6e9";c.beginPath();c.roundRect(-64,-73,128,146,15);c.fill();
+      c.fillStyle="#142420";c.font="bold 122px sans-serif";c.textAlign="center";c.fillText("8",0,43);
+    } else {
+      c.rotate(Math.PI/4);c.fillStyle="#ffbe25";c.beginPath();c.roundRect(-53,-53,106,106,8);c.fill();
+      c.rotate(-Math.PI/4);c.fillStyle="#172021";c.font="bold 85px sans-serif";c.textAlign="center";c.fillText("!",0,30);
+    }
+    c.restore();
+    c.fillStyle="#fffef2";c.font="bold 66px sans-serif";
+    c.fillText(title,203,125,517);
+    c.fillStyle="#ffe1a3";c.font="bold 46px sans-serif";
+    c.fillText(subtitle,205,205,515);
   });
-  const face=new T.Mesh(new T.PlaneGeometry(4.18,1.5),new T.MeshBasicMaterial({map}));
+  const face=new T.Mesh(new T.PlaneGeometry(4.18,1.5),reflectiveFace(city,map));
   face.name=title;
   face.position.set(x,y,z);
-  face.rotation.y=rotation;
+  face.rotation.y=Math.PI;
   group.add(face);
 }
 
@@ -115,8 +124,9 @@ export function* buildWilderness(city:City) {
         if(z<2110 && d<105 && z>1575 || side>0 && z>1450 && z<2050 && d>104 ||
           Math.abs(z-5280)<25 || z>6100 && d<33 ||
           Math.abs(z-trailStart)<49 && d<22 || Math.abs(z-5730)<24 && d<24) continue;
-        const x=center(z)+side*d,y=groundAt(x,z);
         const h=trees ? 6+random()*17:geometry===rock ? .29+random()**2*2.53:.61+random()*.97;
+        if(parent!==far)d=roadside.clearance(d,z,side,trees ? h*crownRadius:h*.72);
+        const x=center(z)+side*d,y=groundAt(x,z);
         if(trees) {
           const spread=parent===far ? h:treeSpread(x,z,side,h);
           anchor.scale.set(spread,h,spread);
@@ -177,27 +187,21 @@ export function* buildWilderness(city:City) {
     roadside.finish(group);
     if(slope.vertices) group.add(new T.Mesh(slope.finish(),leaf));
   }
-  const signs=[
-    [1306,"RIDGE HIGHWAY","Alder Heights   /   Cedar Pass"],
-    [1662,"GLASSHOUSE","Left drive in 50 m"],
-    [2280,"CEDAR PASS","Follow Hwy 8 west   /   2.4 km"],
-    [4448,"CEDAR PASS","Turnaround   /   Pavement ends"],
-    [4557,"FOREST ROAD 8","Steep grades   /   20 km/h"],
-    [4530,"CROSS-AXLE RUTS","Crawl straight ahead   /   8 km/h"],
-    [4648,"AXLE TWIST","Cross ruts   /   Crawl in low gear"],
-    [4788,"THE CHUTE","18% descent   /   Slow now"],
-    [5212,"ALDER CREEK","Single lane bridge"],
-    [5501,"ROCK GARDEN","Exposed ledges   /   Slow crawl"],
-    [5670,"PINE CAMP","Rest area ahead"],
-    [6116,"EAGLE LOOKOUT","Summit   /   307 m"],
-  ] as const;
-  for(const [z,name,info] of signs) {
+  for(const [z,name,info] of trailBoards) {
     const x=center(z)-roadWidth(z)-3.22,y=groundAt(x,z),posts=model(),group=zone(z,320);
-    for(const d of [-1,1]) posts.box(timber,[x+d*1.69,y+1.48,z],.164,3.44,.164);
+    for(const d of [-1,1]) {
+      const px=x+d*1.69,base=groundAt(px,z);
+      posts.box(timber,[px,(base+y+3.05)/2,z],.203,y+3.35-base,.202);
+      posts.box("#756753",[px,base+.19,z],.39,.58,.39);
+      posts.box("#b8ae95",[px,base+.5,z],.43,.071,.43);
+      city.solids.add(px,z,.39,.39,y+3.2);
+    }
     posts.box(timber,[x,y+2.537,z],4.38,1.694,.236);
+    posts.box("#483728",[x,y+3.431,z],4.54,.108,.42);
+    posts.box("#bd925a",[x,y+1.654,z],4.46,.094,.32);
     group.add(new T.Mesh(posts.finish(),leaf));
-    placard(group,x,y+2.537,z-.131,name,info);
-    city.solids.add(x,z,4.2,.22,y+3.3);
+    placard(city,group,x,y+2.537,z-.131,name,info);
+    city.solids.add(x,z,4.46,.32,y+3.49,y+1.607);
   }
 
   const bridge=zone(5280,530),b=model();
@@ -232,7 +236,7 @@ export function* buildWilderness(city:City) {
       kit.box(timber,[-1000,h+1,z+14],32,.135,.125);
       kit.box(iron,[-1000,h+.487,z+14],32,.045,.045);
       city.solids.add(-1000,z+14,32,.12,h+1.1);
-      placard(site,-1000,h+2.1,z+13.9,"EAGLE LOOKOUT","Port Alder   /   Elevation 307 m");
+      placard(city,site,-1000,h+2.1,z+13.9,"EAGLE LOOKOUT","Port Alder  /  Elevation 307 m");
       for(const s of [-1,1]) kit.box(timber,[-1000+s*1.56,h+1.39,z+14],.135,2.842,.135);
     } else {
       kit.add(new T.ConeGeometry(2,2.13,5),"#d98339",[x+1.5,h+.89,z-4]);
