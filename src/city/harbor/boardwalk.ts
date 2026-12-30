@@ -3,6 +3,9 @@ import { canvasMap } from "../../aircraft/geometry";
 import { pier, harbor, seeded } from "../plan";
 import type { City } from "../scenery";
 import { boarding } from "./ride";
+import { pierCounters } from "./counters";
+import { coffeeStand, fishStand, ticketStand, stallRoof } from "./booths";
+export { coffeeStand, fishStand, ticketStand } from "./booths";
 import { entrance, ports } from "../ferry/line";
 import {approach,level} from "../inside/addresses";
 
@@ -60,18 +63,19 @@ export function lights(city:City,x:number,z:number,span:number,h:number) {
   }
 }
 
-export function stall(city:City,x:number,z:number,name:string,sub:string,color:string) {
+export function stall(city:City,x:number,z:number,name:string,sub:string,color:string,counter:"jars"|"custom"="jars") {
   const {box,part,solids}=city;
   const y=pier.deck;
   box(color,x,y+1.5,z-1.8,6.55,3,2.72,true);
   box(cream,x,y+1.62,z-.37,6.46,2.93,.15,true);
   box(navy,x,y+2,z-.24,5.93,1.55,.12,true);
-  for(let i=-6;i<=6;i++) {
-    const u=x+i*.53,c=i%2 ? cream:color;
-    box(c,u,y+3.11,z-.74,.531,.18,5.5,true);
+  const half=(stallRoof.stripes-1)/2;
+  for(let i=-half;i<=half;i++) {
+    const u=x+i*stallRoof.pitch,c=i%2 ? cream:color;
+    box(c,u,stallRoof.top-.09,z+stallRoof.offset,stallRoof.pitch+.001,.18,stallRoof.depth,true);
     box(c,u,y+2.93,z+1.96,.533,.36,.11,true);
     box(i%2 ? wood:"#b87645",x+i*.48,y+.47,z+.84,.481,.94,.81,true);
-    if(Math.abs(i)>2) {
+    if(counter==="jars" && Math.abs(i)>2) {
       part("column",cream,x+i*.435,y+1.18,z+.79,.22,.32,.22,true);
       part("column",color,x+i*.435,y+1.35,z+.79,.24,.06,.24,true);
     }
@@ -86,10 +90,6 @@ export function stall(city:City,x:number,z:number,name:string,sub:string,color:s
     levels:[level("booth",y+.04,2.81,6.5,2.68,sub)]});
   city.shade.building(x,z-.74,6.7,5.46,3.4);
 }
-
-export const coffeeStand={x:pier.x-12,z:harbor-26};
-export const fishStand={x:pier.x+12,z:harbor-26};
-export const ticketStand={x:pier.x-8,z:boarding.z+1};
 
 export function platform(city:City,x:number) {
   const {box,part}=city;
@@ -168,9 +168,10 @@ export function boardwalk(city:City) {
   sign(city,"HARBOR PIER","P O R T   A L D E R    /    E S T.   1 9 2 8",teal,x,5.19,harbor-4.72,12.39,2.79);
   for (let i=-13;i<=13;i++) for(const dy of [-1.47,1.47])
     part("light","#ffdb7a",x+i*.46,5.19+dy,harbor-4.67,.13,.13,.13,true);
-  stall(city,coffeeStand.x,coffeeStand.z,"ALDER COFFEE","FRESH ROAST   /   BAY BLEND",teal);
-  stall(city,fishStand.x,fishStand.z,"SALT & FIN","CHOWDER   /   FISH TACOS",red);
-  stall(city,ticketStand.x,ticketStand.z,"ALDER EYE","BOARDING   /   TO THE RIGHT",teal);
+  stall(city,coffeeStand.x,coffeeStand.z,"ALDER COFFEE","FRESH ROAST   /   BAY BLEND",teal,"custom");
+  stall(city,fishStand.x,fishStand.z,"SALT & FIN","CHOWDER   /   FISH TACOS",red,"custom");
+  stall(city,ticketStand.x,ticketStand.z,"ALDER EYE","BOARDING   /   TO THE RIGHT",teal,"custom");
+  pierCounters(city,{coffee:coffeeStand,fish:fishStand,wheel:ticketStand});
   // Keep visitors clear of the loading envelope, even between gondolas.
   box(teal,x,.74,pier.wheelZ+3.74,13,1.04,.18,true);
   for(let i=-2;i<=2;i++) box(cream,x+i*2.3,.72,pier.wheelZ+3.849,.95,.23,.061,true);

@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- The pier counters offer the existing chowder conversation, coffee order and boarding directions. The kitchen equipment is scenery. Fish tacos are on the painted sign but cannot be ordered. The wheel is boarded at the gate beside the red rails.
+
 - Crown Green has five separate paths to Willow Street. The paths lead through individual blocks. Cross at the street corners to continue between gardens. Background pedestrians still use the outer sidewalks.
 
 - The nearest crossings to the Runway Overlook are at Central Avenue. There is no midblock crossing at the shelter. The roof blocks falling rain in the renderer. The concrete still uses the shared sidewalk wetness, and the mesh fence remains visible from both seats.

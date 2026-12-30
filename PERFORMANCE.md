@@ -4519,3 +4519,38 @@ These captures use the same daylight approach to Harbor Drive from Union Square 
 | Driver, 18 m to the turn | 957 | 959 | 3,160,039 | 3,161,431 |
 
 The crossings, signs and graded pavement added about 1.2% to the chase view and 0.04% to the driver view by triangle count. Both builds used the same software renderer. These simultaneous drives were used for geometry comparisons only.
+
+### Sierra at Union Square in night rain
+
+A separate pair of runs used 7d22a34 and ff604a7 at the same position before the Harbor Drive stop sign. Both started in a new browser and presented a 1280 × 720 chase view. Each readback includes the cost of waiting for software WebGL. The median excludes the first two of ten observations.
+
+| Build | Draw calls | Triangles | JS heap | First active scene | Median readback |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before the pier crossings | 824 | 962,585 | 424.6 MB | 59.3 s | 1,003 ms |
+| With the pier crossings | 828 | 980,617 | 424.3 MB | 58.2 s | 871 ms |
+
+At 320 × 480 the same change took the total from 816 to 820 draws and from 992,603 to 1,010,587 triangles. At 768 × 1024 the Sierra driver view with mirrors used 1,112 draws and 2,206,074 triangles before the change and 1,115 draws and 2,207,442 triangles after it. These are single runs per build with llvmpipe. The ranges overlap. There is no evidence here for a hardware frame rate or speedup.
+
+### Three pier service windows
+
+On foot in daylight at 844 × 390, the same camera positions on ff604a7 and the counter update gave the following full frame counts. The two walks started at the same parking spot and used the same control sequence.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Salt & Fin after the reply | 79 | 80 | 383,338 | 385,924 |
+| Alder Coffee before ordering | 75 | 76 | 341,350 | 345,572 |
+| Alder Eye ticket desk | 64 | 65 | 311,952 | 314,538 |
+
+The extra draw is the shared board mesh. The changes to the local instance batches include the removal of the placeholder jars at the three booths. The new 1024 × 768 RGBA texture needs 3 MiB at the base level or approximately 4 MiB with mipmaps. These are estimated texture sizes. The measurements above do not include physical GPU memory or hardware timing.
+
+### Harbor Drive lighting and shelter in rain
+
+The same Sierra stop on Union Square was repeated with the new counters, awnings and approach lights. The comparison starts at ff604a7 with the crossings already in place.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Chase at 1280 × 720 | 828 | 829 | 980,617 | 983,721 |
+| Chase at 320 × 480 | 820 | 822 | 1,010,587 | 1,013,927 |
+| Driver and mirrors at 768 × 1024 | 1,115 | 1,114 | 2,207,442 | 2,213,264 |
+
+With the counters already in place, shelter and lighting left the draw count at 84 during the chowder conversation and 80 at the coffee window. At Salt & Fin the total fell from 430,324 to 429,588 triangles after the vendor put away the umbrella. The browser shared the machine with other checks during the latest captures. Use these counts to compare visible geometry only.

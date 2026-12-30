@@ -62,6 +62,8 @@ Turn right into the station after checking the sidewalk. Follow the arrows betwe
 
 At Harbor Drive, stop and yield before turning right. Leave the marked taxi stands free. If you park on the shop side, **Walk** starts on that sidewalk. Use the striped crossings at Union Square or Library Street to reach the promenade. Check both lanes before crossing. From the water side follow the slope under the Harbor Pier sign toward the wheel. The coffee and chowder stands face the entrance.
 
+At **Salt & Fin** on the right, try the chowder. Cross the deck to **Alder Coffee** for a Bay Blend. Wait for the barista to finish pouring and choose **Sip coffee**. At the wheel, the ticket window on the left gives the ride duration and the time between cabins. Choose **Ask about boarding**, then follow the red rails on your right to reach the boarding gate.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

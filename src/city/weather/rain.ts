@@ -4,7 +4,9 @@ import {pierZ} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
 import * as T from "three";
 import { viewingRoof } from "../central";
-import { seeded } from "../plan";
+import { harbor, seeded } from "../plan";
+import { coffeeStand, fishStand, ticketStand, stallRoof } from "../harbor/booths";
+import { stands as festivalStands } from "../festival/show";
 import { marketRoof, pumpRoof } from "../fuel";
 import { depth, entrance } from "../motors/lot";
 import { flagship, room } from "../cafe/plan";
@@ -64,6 +66,11 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
       (abs(b2.y-(${corner.z.toFixed(2)}))<1.54 && b2.x>${(door.x-1.54).toFixed(2)}) ||
       (abs(b2.x-${door.x.toFixed(2)})<1.54 && b2.y>${corner.z.toFixed(2)} && b2.y<${(door.z+2.9).toFixed(2)})
     ))exposure=0.;`).join("");
+  // Compare against the striped roofs only for drops on the water side
+  // of the seawall. Stalls on both piers share the same footprint.
+  const booths=[coffeeStand,fishStand,ticketStand,...festivalStands].map(({x,z})=>
+    `all(lessThan(abs(p.xz-vec2(${x.toFixed(2)},${(z+stallRoof.offset).toFixed(2)})),halfRoof))`
+  ).join(" || ");
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{speed,breeze,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
@@ -108,6 +115,10 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         if(p.y<${viewingRoof.top} && all(lessThan(abs(p.xz-viewing.xy),viewing.zw))) exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
         if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
+        if(p.y<${stallRoof.top.toFixed(2)} && p.z<${harbor.toFixed(1)} && exposure>0.){
+          vec2 halfRoof=vec2(${(stallRoof.pitch*stallRoof.stripes/2).toFixed(3)},${stallRoof.depth/2});
+          if(${booths})exposure=0.;
+        }
         if(p.y<5.45 && exposure>0.) {
           for(int i=0;i<coverCount;i+=2) {
             vec4 room=cover[i],awning=cover[i+1];

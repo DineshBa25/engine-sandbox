@@ -26,6 +26,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Drive from Crown Center to Alder Fuel in the Sierra in night rain. Stop at the pump, refuel, walk, cycle the door, restart and move off.
 - [x] Drive the Integra from Pine Hills through Crown Center to Alder Fuel in one session. Restart after both walks and check the directions to Harbor Pier.
 - [x] Stop and turn at Harbor Drive. Park beyond the taxi stand, cross at Library Street, visit Salt & Fin and return to the car via the Union Square crossing.
+- [x] Replace the identical pier counters with service equipment, readable menus and wheel timing. Walk to each window and check the interactions.
+- [x] Illuminate both Harbor Drive approaches at Union Square and Library Street. Check the Sierra at the Union Square stop line in night rain.
+- [ ] Check sight lines from both through lanes of Harbor Drive in traffic after dark. Look for pedestrians against the bright deck and shop windows.
 - [ ] Detail the ground floors on Harbor Drive opposite the pier. Check storefronts, signs, door access, nighttime lighting and the curb space around the two taxi stands.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 

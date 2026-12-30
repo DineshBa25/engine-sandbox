@@ -1,5 +1,5 @@
 import { bench } from "./commons";
-import { crossingCenter, lanes, ridgeJunction } from "./junctions";
+import { crossingCenter, lanes, pierJunctions, ridgeJunction } from "./junctions";
 import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
@@ -42,6 +42,12 @@ export function libraryLights(city:City) {
       const z=lane.to.z-lane.dz*(setback+i*lane.length/count);
       lamp(city,lane.from.x+side*verge,z,side,true);
     }
+  }
+
+  // Light pedestrians from the approach side of each crossing, just
+  // upstream of the warning signs. Leave the curb flares unobstructed.
+  for(const node of pierJunctions)for(const side of [-1,1]){
+    lamp(city,node.x-side*setback,node.z+side*verge,side,false);
   }
 
   // Westview has no block on its forest side. Give both crossings

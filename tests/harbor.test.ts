@@ -10,7 +10,8 @@ import { dogPosition } from "../src/city/people";
 import { curbside, streetSession, walkingCamera } from "../src/city/walk";
 import { waterfront } from "../src/city/waterfront";
 import { boarding, interval, nextCabin, rideStatus, suspension, wheel } from "../src/city/harbor/ride";
-import { stroller } from "../src/city/harbor/visitors";
+import { stroller, visitors } from "../src/city/harbor/visitors";
+import { carriesUmbrella } from "../src/city/weather/umbrellas";
 import { coffeeStand, fishStand, ticketStand } from "../src/city/harbor/boardwalk";
 import type { createCity } from "../src/city/world";
 
@@ -106,6 +107,21 @@ test("the boarding camera follows the actual upright cabin through an entire lap
       assert.equal(matrix.elements[5],1);
     }
   }
+});
+
+test("all three attendants work under the pier awnings while walkers still carry umbrellas",()=>{
+  const counters=[coffeeStand,fishStand,ticketStand];
+  const found=new Set<typeof coffeeStand>();
+  let open=0;
+  visitors({...driver,x:pier.x,z:pier.wheelZ},5,person=>{
+    const stand=counters.find(p=>p.x===person.x && Math.abs(p.z-person.z)<.1);
+    if(stand){
+      found.add(stand);
+      assert.equal(carriesUmbrella(person,1),false);
+    }else if(carriesUmbrella(person,1))open++;
+  },()=>{});
+  assert.equal(found.size,3);
+  assert.ok(open>0);
 });
 
 test("kiosks, coffee and the ride have reachable interaction points",()=>{

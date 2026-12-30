@@ -42,7 +42,7 @@ export function festivalGuests(eye:Pose,set:SetTime,time:number,appear:(p:Reside
   }
   for(const [i,p] of stands.entries()) {
     appear({id:81304+i*7,x:p.x,z:p.z+.11,height:height+.14,walking:false,facing:front,
-      speaking:true,barista:i===0,drink:i===0 ? "sound":undefined,shirt:p.color});
+      sheltered:true,speaking:true,barista:i===0,drink:i===0 ? "sound":undefined,shirt:p.color});
     const [line,action,reply]=[
       ["Local honey. Want a cold brew?","Order coffee","A little orange zest on top. Enjoy the show!"],
       ["We just brought the grill up to heat.","Try a taco","Crispy rockfish, pickled cabbage and a squeeze of lime."],

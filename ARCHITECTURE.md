@@ -3220,3 +3220,13 @@ Both T intersections use the same approach list for striping, warnings and yield
 Between Sailmakers Hall and the river, the promenade replaces the top of the seawall. At the pier the pavement rises from 60 to 250 mm over 3.88 m to meet the deck. The collision and walking surfaces use the same rise and run as the concrete. Short stone returns protect the exposed sides. The entrance no longer has two overlapping slabs. The original Sound Pier apron remains in place.
 
 Only the inland side of this road has building lots. When leaving a car on the other side, the game searches the promenade for a clear position along the curb. A car on the shop side uses the inland sidewalk search, including directly opposite the pier.
+
+### Service windows on Harbor Pier
+
+The coffee stand, chowder window and wheel booth use their existing positions, stall geometry and interaction points. Their counters share one set of three textured quads. Each row of the 1024 × 768 canvas occupies a 256 pixel band. The signs sit 27 mm in front of the dark backing. The counter and the wall shield all of the equipment, so the booth still uses its existing solid. The festival stalls retain their own counter layout.
+
+The coffee sign and sleeves read the Bay Blend name and color from the drink menu. The type and proportions of the machine follow the two-group dimensions in [La Marzocco’s specification](https://www.lamarzoccousa.com/commercial-products/espresso-machines/linea-classic-s/). The soup kettles follow a [16 inch diameter and height](https://www.webstaurantstore.com/avantco-s600-14-qt-round-countertop-black-food-soup-kettle-warmer-120v-600w/177S600.html). These are original shapes built from local scenery instances. The boarding sign reads the cabin interval and rotation period from the wheel model.
+
+The awnings at both Harbor Pier and Sound Pier share one roof definition. Position, depth, stripe pitch and height set the bounds used in the rain shader. Attendants have the sheltered flag, so an umbrella cannot pass through a service window. Open deck visitors still use the regular weather rules. Three light pools under the fixtures illuminate the attendants and worktops through the existing city lighting texture.
+
+At Union Square and Library Street the Harbor Drive lamps face across the near lane from a point 5.9 m before each marked crossing. The existing streetlight assembly provides the post, bracket, reflector, wet road contribution and collision boxes. The four new poles are outside the ramp flares.

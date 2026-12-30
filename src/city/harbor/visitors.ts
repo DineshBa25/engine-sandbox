@@ -24,7 +24,7 @@ export function visitors(eye:Pose,time:number,appear:(person:Resident)=>void,say
   const height=pier.deck;
   const queue=[coffeeStand,fishStand,ticketStand];
   for(const [i,p] of queue.entries()) {
-    appear({...p,z:p.z+.055,id:76001+i*11,height:height+.17,walking:false,facing:Math.PI/2,speaking:true,barista:i===0,drink:i===0 ? "bay":undefined});
+    appear({...p,z:p.z+.055,id:76001+i*11,height:height+.17,walking:false,facing:Math.PI/2,sheltered:true,speaking:true,barista:i===0,drink:i===0 ? "bay":undefined});
     const x=p.x,z=p.z+1.75;
     if (i===0) say({x,z,cafe:"bay",name:"Alder Coffee",line:"Something hot for the sea breeze?",
       action:"Order coffee",reply:"One Bay Blend. Mind the gulls!"});
