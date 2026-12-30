@@ -168,7 +168,7 @@ export function* buildDistricts(city: City) {
     const fuel=b===stationBlock;
     if(fuel) fillingStation(city,b);
     else if(name===motors.name) motorHall(city,b);
-    else if(houses || green) greenBlock(city,b,green && !terrace);
+    else if(houses || green) greenBlock(city,b,green && !terrace,houses && !green);
     else paving(city,b);
     if (x === crown.x && z === crown.z) {
       crownCenter(city);

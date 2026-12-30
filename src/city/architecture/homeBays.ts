@@ -1,6 +1,7 @@
 // Shared by the facade shader and projecting trim, in metres from door centre.
 export const bays={pitch:4,low:1.814,high:5.45,halfWidth:1.28,halfHeight:.781};
 export const surround={jamb:bays.halfWidth+.1,head:bays.halfHeight+.136,sill:bays.halfHeight+.142};
+export const garageOffset=9.5;
 export const flank={pitch:3.75,garageStart:6.5,garageEnd:14.5,halfWidth:.795};
 
 // Omit the front door bay on the first floor. The upper centre opening

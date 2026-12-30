@@ -1,6 +1,6 @@
 import * as T from "three";
 import type {City} from "../scenery";
-import {bays,flank,frontOpenings,surround} from "./homeBays";
+import {bays,flank,frontOpenings,garageOffset,surround} from "./homeBays";
 import {garageBay,garageFloor,frontDoor} from "./garage";
 import {patioDoor} from "./patio";
 import {approach,faceYaw,level} from "../inside/addresses";
@@ -75,7 +75,7 @@ export function house(city:City,x:number,z:number,side:number,h:number,color:str
   }
   // The porch roof projects 2.2 m beyond the front wall.
   solids.add(x,z,14,15,h+rise).overhang=side*1.75;
-  const garage=x+9.5,depth=flank.garageEnd-flank.garageStart;
+  const garage=x+garageOffset,depth=flank.garageEnd-flank.garageStart;
   const garageZ=front-side*(15-flank.garageEnd+depth/2);
   const yaw=faceYaw(side);
   const levels=[level("house",.63,h>6 ? 2.92:3.44,14,15)];
@@ -91,7 +91,7 @@ export function house(city:City,x:number,z:number,side:number,h:number,color:str
     entry:approach(garage,front+side*.55,yaw),levels:[level("garage",garageFloor,3,5.14,depth)]});
   garageBay(city,city.homes.register(workshop,side),color,trim,style);
   frontDoor(city,city.homes.register(home,side),trim,door,modern);
-  if(style%2===0) gable(9.5,3.299,garageZ,6,1.42,8.65);
+  if(style%2===0) gable(garageOffset,3.299,garageZ,6,1.42,8.65);
   else box(roof,garage,3.478,garageZ,6,.47,8.6);
   detail(roof,0,3.104,1.074,length,.244,2.247);
   detail(trim,0,2.934,1.084,length-.062,.146,2.216);

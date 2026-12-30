@@ -2,6 +2,10 @@ import { buildNow } from "./entry";
 import { InstanceBatch, type Binding } from "./instanceBatch";
 import { groundShade } from "./shade";
 import {pavement} from "./paving";
+import {pinePlanting} from "./architecture/edgeIsland";
+import {pineCurb} from "./architecture/pine";
+import {drivewayGeometry} from "./architecture/driveway";
+import {concreteFinish} from "./weather/concrete";
 import {cornerGeometry,cornerMaterial,signalBases} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
@@ -68,7 +72,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const shapes = {
     box: unit, wall: unit, home:unit, sidewalk:unit, cabin, roof: gable(), hip:hipRoof(), pine: new T.ConeGeometry(.5,1,7),
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
-    light: unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),
+    light: unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),apron:drivewayGeometry(),
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -77,10 +81,15 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const home = facadeMaterial(lamps,true);
   const roofs=roofMaterial();
   const paving = sidewalkMaterial(shade,front);
+  const apron=new T.MeshStandardMaterial({vertexColors:true,roughness:.94});
+  shade.receive(apron,1,true);
+  concreteFinish(apron,front);
   const anchors=signalBases(world);
   const approach=sidewalkMaterial(shade,front,false),corner=cornerMaterial(shade,front);
   const cedar=fenceMaterial();
   const grass=turfMaterial(shade);
+  const planting=pinePlanting(world,view,solids,apron,shade,grass.map!);
+  let drawPlants:ReturnType<typeof planting.finish>|undefined;
   const needles=new T.MeshLambertMaterial({vertexColors:true});
   const luminous = new T.MeshBasicMaterial({ toneMapped: false });
   function floodlight(material:T.MeshLambertMaterial | T.MeshStandardMaterial,strength:number) {
@@ -169,9 +178,10 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     shade.foliage(x,z,h);
   }
   function* finishSteps() {
+    drawPlants=planting.finish();
     for (const { shape, local, instances } of batches.values()) {
       const material = shape==="turf" ? grass : shape==="fir" ? needles :
-        shape==="corner" ? corner : shape==="approach" ? approach :
+        shape==="apron" ? apron : shape==="corner" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
@@ -188,10 +198,11 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   function detail(x: number, z: number, height: number, hazeDepth=Infinity) {
     eye.set(x,height,z);
     anchors.update(x,z,height);
+    drawPlants?.(eye);
     for (const {mesh,range} of tiles) {
       const bounds=mesh.boundingBox!;
       mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<range;
     }
   }
-  return { addresses, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
+  return { addresses, pine:pineCurb(), planting, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

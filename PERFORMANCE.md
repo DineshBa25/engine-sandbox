@@ -4383,3 +4383,22 @@ In a separate test at six runway stations, Chromium with SwiftShader drew just t
 The two camera housings add 408 triangles to the existing airframe batch. The stand-alone geometry measured 14,148 bytes across the index, positions, normals and colours. Both cameras use the existing scene pass. On 812 × 375 in night rain at 119 kt, Tail cam drew 167 calls and 550,700 triangles during rollout. Taxi cam at 106 kt drew 131 and 478,637. At 9 kt on E3, Taxi cam drew 71 calls and 362,725 triangles on 320 × 480 and 69 calls and 361,773 triangles on 568 × 320. The measurements include the scenery visible from each lens.
 
 The A380's initial JavaScript rose from 505,560 to 506,025 bytes at gzip level 6 relative to `301d8c0`. No secondary render target or image texture is used for the cameras. These are submission counts in emulation. Mobile frame time remains unmeasured.
+
+## Pine Avenue parking and driveway crossings · 2026-12-30
+
+The shared city fixture in `tests/city.test.ts` includes 646 instanced meshes. The earlier arrangement with separate batches for the posts and plants reached 651, over the fixture limit of 650. Each planted island now shares a single mesh for its rim, soil, plants and posts. Two color variants and a third batch for the hedges use the main and mirror frustums. The nearby list refreshes after 5 m of camera motion and covers 216 m. The curb markings add a 216 KiB R8 texture. The hedge material reuses the lawn grain.
+
+The scenery benchmark counts these three camera-dependent batches separately from the fixed tiles. Run `npm run bench:scenery -- --walk --bounds` for per-aspect visibility and the bounds comparison. The two fixtures include different parts of the world.
+
+In the scenery benchmark all 593 static tile bounds agreed with Three, covering 861,624 instances. Across 64 walking views at 844 × 390 the three extra batches submitted 20 draws and 52,652 triangles in total. At 320 × 480 the totals were 13 draws and 20,610 triangles. At 768 × 1024 they were 13 and 20,610. At 1366 × 768 they were 20 and 51,290.
+
+Matched WebGL frames in Chromium at Pine and Central, facing down Pine toward Central, compared with b0284d3. These samples include all triangle draws and the driver mirror refresh. They precede the final two end triangles per visible hedge.
+
+| Integra by day | Earlier draws | New draws | Earlier triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| 844 × 390 chase | 473 | 478 | 2,512,876 | 2,532,844 |
+| 320 × 480 chase | 399 | 404 | 2,136,458 | 2,155,890 |
+| 1024 × 660 driver | 1,184 | 1,192 | 4,308,473 | 4,359,593 |
+| 844 × 390 on foot | 298 | 302 | 1,978,936 | 1,998,574 |
+
+The 844 × 390 chase view used 427.3 MB of JavaScript heap before and 427.6 MB after. The controlled cold entries took 55.1 and 114.3 seconds. A single frame including readback took 57.6 seconds on the second run. Other software WebGL sessions and tests competed for CPU at different times, so elapsed times cannot establish a change in frame rate or startup cost. Physical phones and hardware GPU timings remain open.

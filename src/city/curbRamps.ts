@@ -1,6 +1,7 @@
 import * as T from "three";
 import { model } from "./harbor/model";
-import { crossings, hasRamps } from "./junctions";
+import { driveHalf, driveway, houseLots, walkWidth } from "./architecture/driveway";
+import { crossings, hasRamps, pineAvenue } from "./junctions";
 import { curbHeight as h } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
@@ -10,7 +11,7 @@ import type { WeatherFront } from "./weather/conditions";
 
 // The residential blocks along Pine have a 2.5 m sidewalk on both axes.
 // All dimensions start at the intersection of the two curb faces.
-export const walkWidth=2.5;
+export {walkWidth};
 const run=.75,flare=.625,start=run+flare,end=start+1.4,extent=end+flare;
 const corners=crossings.filter(hasRamps);
 const signal=(x:number,z:number)=>corners.some(n=>n.x===x && n.z===z);
@@ -53,7 +54,8 @@ function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
   }
 }
 
-export function residentialWalk(city:City,{x,z,length:l,width:w}:Block) {
+export function residentialWalk(city:City,block:Block,homes=false) {
+  const {x,z,length:l,width:w}=block;
   const edgeX=(s:number)=>x+s*l/2,edgeZ=(s:number)=>z+s*w/2;
   const cut=(a:number,b:number)=>signal(edgeX(a)+a*halfRoad,edgeZ(b)+b*halfRoad);
   function slab(left:number,right:number,near:number,far:number,trimmed:boolean){
@@ -62,7 +64,19 @@ export function residentialWalk(city:City,{x,z,length:l,width:w}:Block) {
   for(const s of [-1,1]){
     const a=cut(-1,s),b=cut(1,s),c=cut(s,-1),d=cut(s,1);
     const u=edgeX(s)-s*walkWidth/2,v=edgeZ(s)-s*walkWidth/2;
-    slab(edgeX(-1)+(a ? extent:0),edgeX(1)-(b ? extent:0),v-walkWidth/2,v+walkWidth/2,a||b);
+    let start=edgeX(-1)+(a ? extent:0);
+    const pine=edgeZ(s)+s*halfRoad===pineAvenue;
+    const drives=pine && homes ? houseLots(block).map(lot=>lot.garage):[];
+    if(pine){
+      const {gardens}=city.pine.block(edgeX(-1),edgeX(1),-s,drives,a,b);
+      for(const centre of gardens)city.planting.island(centre,-s);
+    }
+    for(const garage of drives){
+      slab(start,garage-driveHalf,v-walkWidth/2,v+walkWidth/2,true);
+      driveway(city,garage,edgeZ(s),-s);
+      start=garage+driveHalf;
+    }
+    slab(start,edgeX(1)-(b ? extent:0),v-walkWidth/2,v+walkWidth/2,a||b||!!drives.length);
     slab(u-walkWidth/2,u+walkWidth/2,edgeZ(-1)+(c ? extent:walkWidth),edgeZ(1)-(d ? extent:walkWidth),c||d);
     if(a)placeCorner(city,edgeX(-1),edgeZ(s),1,-s);
     if(b)placeCorner(city,edgeX(1),edgeZ(s),-1,-s);

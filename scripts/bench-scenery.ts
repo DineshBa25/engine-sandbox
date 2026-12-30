@@ -34,17 +34,22 @@ const end=performance.now();
 const peak=process.resourceUsage().maxRSS;
 const after=process.memoryUsage();
 
+// Static tiles have a fixed transform and color per instance. The planting
+// batches are filled from the camera frustum and use per-vertex color.
+const meshes=world.children.slice(offset) as T.InstancedMesh[];
+const tiles=meshes.filter(m=>m.instanceMatrix.usage!==T.DynamicDrawUsage);
+const dynamic=meshes.filter(m=>m.instanceMatrix.usage===T.DynamicDrawUsage);
 // Include every matrix and RGB channel in tile order. Exclude hashing from timing.
 let total=0;
 const hash=createHash("sha256");
-for(const item of world.children.slice(offset) as T.InstancedMesh[]){
+for(const item of tiles){
   total+=item.count;
   hash.update(item.instanceMatrix.array);
   hash.update(item.instanceColor!.array);
 }
 
 console.log(JSON.stringify({
-  meshes:world.children.length-offset, total, digest:hash.digest("hex"),
+  meshes:meshes.length, dynamic:dynamic.length, total, digest:hash.digest("hex"),
   generate:Math.round(generated-start), finish:Math.round(end-generated), ms:Math.round(end-start),
   heapMB:Math.round(before.heapUsed/1e6), buffersMB:Math.round(before.arrayBuffers/1e6),
   rssMB:Math.round(before.rss/1e6), afterMB:Math.round(after.rss/1e6), peakMB:Math.round(peak*1024/1e6),
@@ -54,7 +59,6 @@ console.log(JSON.stringify({
 // Count static tiles surviving Three's usual sphere test in 64 walking
 // views per aspect ratio. Compare each rejection with the city-space box.
 if (process.argv.includes("--walk")) {
-  const tiles=world.children.slice(offset) as T.InstancedMesh[];
   world.updateMatrixWorld();
   const camera=new T.PerspectiveCamera(72,1,.1,4500);
   const frustum=new T.Frustum();
@@ -62,6 +66,7 @@ if (process.argv.includes("--walk")) {
     camera.aspect=aspect;
     camera.updateProjectionMatrix();
     const triangles=[0,0],draws=[0,0];
+    let dynamicDraws=0,dynamicTriangles=0;
     for(const {x,z} of destinations)for(let i=0;i<8;i++){
       camera.position.set(x,1.69,z);
       camera.rotation.set(0,Math.PI/2-i*Math.PI/4,0,"YXZ");
@@ -71,6 +76,10 @@ if (process.argv.includes("--walk")) {
       const earlier=tiles.filter(m=>m.visible && frustum.intersectsObject(m));
       city.view.prepare(camera);
       city.detail(x,z,0);
+      for(const mesh of dynamic)if(mesh.visible && mesh.count){
+        dynamicDraws++;
+        dynamicTriangles+=mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3;
+      }
       for(const mesh of earlier){
         const count=mesh.count*(mesh.geometry.index?.count??mesh.geometry.attributes.position.count)/3;
         triangles[0]+=count;
@@ -86,7 +95,8 @@ if (process.argv.includes("--walk")) {
       assert.ok(earlier.every(mesh=>mesh.visible));
     }
     assert.ok(triangles[1]<triangles[0] && draws[1]<draws[0]);
-    console.log(JSON.stringify({aspect,triangles,draws,savedPercent:+(100*(1-triangles[1]/triangles[0])).toFixed(1)}));
+    console.log(JSON.stringify({aspect,triangles,draws,dynamicDraws,dynamicTriangles,
+      savedPercent:+(100*(1-triangles[1]/triangles[0])).toFixed(1)}));
   }
 }
 
@@ -94,7 +104,6 @@ if (process.argv.includes("--walk")) {
 // Use the same tiles for both paths. This check excludes the extra padding for
 // moving fixtures, which InstanceBatch adds after computing the initial box.
 if (process.argv.includes("--bounds")) {
-  const tiles=world.children.slice(offset) as T.InstancedMesh[];
   for (const mesh of tiles) {
     mesh.computeBoundingBox();
     const expected=mesh.boundingBox!.clone();

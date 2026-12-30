@@ -1,3 +1,5 @@
+import {pineAvenue} from "./junctions";
+import {houseLots,driveHalf} from "./architecture/driveway";
 import {house} from "./architecture/homes";
 import {fencedYard} from "./architecture/yards";
 import {greenway} from "./commons";
@@ -5,7 +7,7 @@ import {libraryGate, pathHalf, type TrailGate} from "./architecture/greenway";
 import {lawnHeight} from "./paving";
 import {residentialWalk,walkWidth as inset} from "./curbRamps";
 import {approach,faceYaw,level} from "./inside/addresses";
-import { seeded, type Block } from "./plan";
+import { halfRoad, seeded, type Block } from "./plan";
 import type { City } from "./scenery";
 import type { ParkingSpace } from "./fleet";
 import { bodies, modelFor, parkedId } from "./fleet/specs";
@@ -17,10 +19,10 @@ const trim="#f6ead6",oak="#a16341",iron="#37444b";
 
 // Split the block into actual adjacent surfaces. A sidewalk slab stretching
 // beneath the lawn otherwise wins the depth test from the flight camera.
-export function greenBlock(city:City,b:Block,park:boolean) {
+export function greenBlock(city:City,b:Block,park:boolean,homes=false) {
   const {x,z,length:l,width:w}=b;
   const inner=l-2*inset,depth=w-2*inset;
-  residentialWalk(city,b);
+  residentialWalk(city,b,homes);
   if(!park) return;
   city.pavingTops.add(x,z,inner,depth,lawnHeight);
   city.pavingTops.add(x,z,inner,3,.149);
@@ -77,7 +79,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
   const {random,choose,box,solids,tree}=city;
   // Lot accents never consume the shared generator used by shops and taxis.
   const detail=seeded(1+Math.round((x+3200)*8192+z+1700));
-  const lots=Math.floor(l/28),width=l/lots;
+  const lots=houseLots(b);
   const reserve=Math.max(2.55,w/2-48);
   const infill=seeded(1+Math.round((x+3700)*4096+z+1700));
   const gate=libraryGate(b,inset,reserve);
@@ -87,17 +89,17 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     const depth=w/2-inset-pathHalf;
     for(const s of [-1,1])city.pavingTops.add(x,z+s*(depth/2+pathHalf),l-2*inset,depth,lawnHeight);
   } else city.pavingTops.add(x,z,l-2*inset,w-2*inset,lawnHeight);
-  for(const side of [-1,1]) for(let i=0;i<lots;i++) {
-    const left=x-l/2+i*width;
-    const cx=left+width/2-Math.max(0,15.6-width/2);
+  for(const side of [-1,1]) for(let i=0;i<lots.length;i++) {
+    const {left,cx,width,garage}=lots[i];
     const curb=z+side*w/2;
+    const pine=curb+side*halfRoad===pineAvenue;
     const cz=curb-side*(20+random()*6);
     const grass=lawn[Math.floor(detail()*lawn.length)];
-    const edge=left+(i===0 ? inset:0),end=left+width-(i===lots-1 ? inset:0);
+    const edge=left+(i===0 ? inset:0),end=left+width-(i===lots.length-1 ? inset:0);
     const front=curb-side*inset;
     const tile=(color:string,a:number,b:number,near:number,far:number)=>{
       const dims=[(a+b)/2,.004,(near+far)/2,b-a,2*(lawnHeight-.004),Math.abs(near-far)] as const;
-      if(gate)city.part("turf",color,...dims);
+      if(gate || pine)city.part("turf",color,...dims);
       else box(color,...dims);
     };
     // Replace vacant lots without renumbering parking spaces, shops or
@@ -109,14 +111,13 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     const h=roll()<.53 ? 7.4:4.4;
     const style=Math.floor((filled ? infill():detail())*5);
     const home=house(city,cx,cz,side,h,finish(siding),finish(slate),style);
-    const garage=cx+9.5;
     tile(grass,edge,end,gate ? z+side*pathHalf:z,cz);
     tile(grass,edge,cx-.76,cz,front);
     const span=Math.abs(front-cz);
     city.part("sidewalk",style===2 ? "#c47f5c":"#dcd1bd",cx,.004,(front+cz)/2,1.52,2*(lawnHeight-.004),span);
-    tile(grass,cx+.76,garage-2.4,cz,front);
-    city.part("sidewalk",style===3 ? "#838688":"#c8c2ae",garage,.004,(front+cz)/2,4.8,2*(lawnHeight-.004),span);
-    tile(grass,garage+2.4,end,cz,front);
+    tile(grass,cx+.76,garage-driveHalf,cz,front);
+    city.part("sidewalk",style===3 ? "#838688":"#c8c2ae",garage,.004,(front+cz)/2,driveHalf*2,2*(lawnHeight-.004),span);
+    tile(grass,garage+driveHalf,end,cz,front);
     // Frame the walk without putting posts in the driving or walking lanes.
     const bloom=["#ebaf4c","#eca69b","#a692cd","#f2ebd2","#c85056"][style];
     for(const s of [-1,1]){
@@ -135,9 +136,10 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     }
     backyard(city,cx,cz,side,Math.abs(z-cz),style);
     // Leave the outer verge for turning pedestrians, dogs and crosswalk tails.
-    const outer=gate && i===(gate.side===1 ? 0:lots-1);
-    home.gate=fencedYard(city,cx,cz,side,edge+(i===0 ? 1:0),end-(i===lots-1 ? 1:0),z+side*reserve,style,i===0,outer ? gate.side:0);
-    box("#4b6742",cx-4.4,.46,curb-side*4.6,6.6,.92,1.25,true);
+    const outer=gate && i===(gate.side===1 ? 0:lots.length-1);
+    home.gate=fencedYard(city,cx,cz,side,edge+(i===0 ? 1:0),end-(i===lots.length-1 ? 1:0),z+side*reserve,style,i===0,outer ? gate.side:0);
+    if(pine)city.planting.hedge(cx-4.4,curb-side*4.6,side);
+    else box("#4b6742",cx-4.4,.46,curb-side*4.6,6.6,.92,1.25,true);
     solids.add(cx-4.4,curb-side*4.6,6.6,1.25,.93);
     box(oak,cx+1.754,.68,curb-side*3.77,.13,1.194,.13,true);
     box(style===4 ? "#c84532":iron,cx+1.754,1.28,curb-side*3.77,.369,.33,.568,true);

@@ -1,0 +1,127 @@
+import * as T from "three";
+import { model } from "../harbor/model";
+import { seeded, type obstacles } from "../plan";
+import type { cityView } from "../visibility";
+import { hedgeGeometry, hedgeMaterial } from "./planting";
+import type { groundShade } from "../shade";
+import { garden } from "./pine";
+import { pineAvenue } from "../junctions";
+
+const radius=(garden.outer-garden.inner)/2;
+const half=(garden.end-garden.start)/2-radius;
+const offset=(garden.inner+garden.outer)/2;
+type Point=[number,number,number];
+
+// Round the two ends of the precast rim. Use the same capsule in the
+// obstacle grid so a turning wheel can pass the tips of the island.
+function islandGeometry(warm:boolean){
+  const m=model();
+  const ring=(r:number,y:number)=>{
+    const points:Point[]=[];
+    for(const side of [1,-1])for(let i=-4;i<=4;i++){
+      const a=i*Math.PI/8;
+      points.push([side*(half+r*Math.cos(a)),y,side*r*Math.sin(a)]);
+    }
+    return points;
+  };
+  const base=ring(radius,0),lip=ring(radius,.129),edge=ring(radius-.026,.155);
+  const inner=ring(radius-.17,.155),soil=ring(radius-.17,.105);
+  for(let i=0;i<base.length;i++){
+    const j=(i+1)%base.length;
+    function join(paint:string,a:Point[],b:Point[]){
+      m.faces(paint,[a[i],b[i],b[j],a[i],b[j],a[j]]);
+    }
+    join("#938f86",base,lip);
+    join("#d2ccba",lip,edge);
+    join("#c8c1b0",edge,inner);
+    join("#736654",inner,soil);
+    m.faces("#4f3e2f",[soil[i],[0,.105,0],soil[j]]);
+  }
+  // Group grasses in low, irregular clumps below a child's sight line.
+  const rand=seeded(1942),leaves=["#4e6535","#6d823f","#90a44a","#b2a14e"];
+  for(let j=0;j<21;j++){
+    const x=-2.53+j*.254,z=(j%2 ? -.24:.24)+rand()*.16-.08;
+    const scale=.6+.4*rand();
+    for(let i=0;i<8;i++){
+      const angle=i*2.4+j,c=Math.cos(angle),s=Math.sin(angle);
+      const height=(.17+.21*rand())*scale,reach=(.22+.18*rand())*scale;
+      const a:Point=[x+.095*s,.101,z-.095*c],b:Point=[x-.095*s,.101,z+.095*c];
+      const tip:Point=[x+c*reach,.11+height,z+s*reach];
+      m.faces(leaves[Math.floor(rand()*4)],[a,tip,b]);
+      m.faces("#354d2f",[b,tip,a]);
+    }
+  }
+  const flowers=seeded(warm ? 7394:1609);
+  const leaf=(paint:string,x:number,y:number,z:number,w:number,h:number,d:number)=>
+    m.addOwned(new T.IcosahedronGeometry(.5).scale(w,h,d),paint,[x,y,z]);
+  for(let i=0;i<9;i++){
+    const u=-2.26+i*.56,v=(flowers()-.5)*.24;
+    const h=.23+.15*flowers();
+    leaf(i%2 ? "#465e3a":"#62834c",u,.1+h/2,v,.78,h,.76);
+    for(const d of [-1,1]){
+      leaf(i%3 ? warm ? "#f8bd42":"#e88b82":"#e2e5c7",u+.111*d,.1+h,v+.059*d,.16,.112,.134);
+    }
+  }
+  // Fit each reflective collar to the post with no overlapping surfaces.
+  for(const d of [-1,1]){
+    const u=d*(half+.209);
+    function post(paint:string,width:number,a:number,b:number){
+      m.addOwned(new T.CylinderGeometry(width/2,width/2,b-a,9,1,a>.105 && b<.823),paint,[u,(a+b)/2,0]);
+    }
+    post("#373d3d",.243,.105,.222);
+    post("#ebe9de",.098,.222,.58);
+    post("#3b4746",.098,.58,.614);
+    post("#fff6c9",.098,.614,.662);
+    post("#3b4746",.098,.662,.724);
+    post("#fff6c9",.098,.724,.772);
+    post("#ebe9de",.098,.772,.823);
+  }
+  return m.finish();
+}
+
+// Keep the rim, planting and posts together through the camera and
+// mirror passes. A second flower colour shares the same culling pass.
+export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
+    solids:ReturnType<typeof obstacles>,material:T.MeshStandardMaterial,
+    shade:ReturnType<typeof groundShade>,noise:T.Texture){
+  const hedgeRows:T.Matrix4[]=[];
+  function hedge(x:number,z:number,side:number){
+    hedgeRows.push(new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,0,z));
+  }
+  const beds=[false,true].map(warm=>({warm,list:[] as T.Matrix4[]}));
+  function island(x:number,side:number){
+    const z=pineAvenue+side*offset;
+    const index=Math.abs(Math.round(x*10)+(side>0 ? 1:0))%2;
+    beds[index].list.push(new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,0,z));
+    solids.add(x,z,2*(half+radius),radius*2,.48,-Infinity,(a,b,r)=>
+      Math.hypot(Math.max(0,Math.abs(x-a)-half),z-b)<radius+r);
+  }
+  function finish(){
+    function group(name:string,geometry:T.BufferGeometry,paint:T.Material,list:T.Matrix4[]){
+      const mesh=new T.InstancedMesh(geometry,paint,list.length);
+      mesh.name="Pine Avenue / "+name;
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      world.add(mesh);
+      return {batch:view.batch(mesh),list};
+    }
+    const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
+      group("planted islands",islandGeometry(warm),material,list));
+    if(hedgeRows.length)groups.push(group("front gardens",hedgeGeometry(),hedgeMaterial(shade,noise),hedgeRows));
+    const last=new T.Vector3(Infinity,Infinity,Infinity);
+    return (eye:T.Vector3)=>{
+      const refresh=eye.distanceToSquared(last)>5**2;
+      if(refresh)last.copy(eye);
+      for(const {batch,list} of groups){
+        if(refresh){
+          batch.candidates.length=0;
+          for(const m of list){
+            const a=m.elements;
+            if((a[12]-eye.x)**2+(a[14]-eye.z)**2+eye.y**2<216**2)batch.candidates.push(m);
+          }
+        }
+        batch.draw(refresh);
+      }
+    };
+  }
+  return {island,hedge,finish};
+}

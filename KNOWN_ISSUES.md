@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- The new parking bays and sloped driveway entrances cover the two sides of Pine Avenue. Other local streets still use repeating parking guides. Planting protects the ends of the parking strip only where the driveway leaves room. The original crosswalk length and signal timing remain in use.
+
 - The 41 m turn pockets can hold two large vehicles. Longer queues still reach into the shared lane. A bus keeps the centre to itself while turning. In rain the longest bus wait was 75 seconds at Library and Market. A wider set of 168 approaches had 1.4% fewer exits in rain. Bus mileage and queue lengths vary as drivers choose routes. The comparisons in PERFORMANCE.md separate the ordinary simulation from a run with the same sequence of route choices per driver.
 - Small touch layouts down to 320 × 568 and 568 × 320 have been exercised in Chromium. Chromium also exercised simulated cutouts and home indicators in both orientations. Check real iOS and Android safe areas, edge gestures, changing browser toolbars and accessibility settings.
 - In the Skyhawk, tap the question mark in the hangar or flight menu. In Full panel the guide is in Flight control settings. Opening the guide suspends the flight. Tilt and controller input reset when it closes. Verify controller recentering and scrolling on phones.

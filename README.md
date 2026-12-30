@@ -28,6 +28,12 @@ Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For dev
 | [Alder Air 738](http://127.0.0.1:4173/jet.html) | Hangar with Fly manually and Board flight actions |
 | [Skyhawk flyover](http://127.0.0.1:4173/aircraft.html?city) · [738 flyover](http://127.0.0.1:4173/jet.html?city) | Chase camera above the city |
 
+## Starting Harbor drive in Pine Hills
+
+At Pine Hills select **Map**, **City**, **Directions** and **Harbor drive**. Follow Pine Avenue toward Central Avenue. There is one through lane each way. The short white ends mark parking bays. Keep the yellow taxi stand, driveway openings and diagonal stripes clear.
+
+The first right turn passes a low flower bed. Stop behind the white line on red. If you park before the planting and tap **Walk**, follow the level part of the sidewalk to the corner. Face Central Avenue and wait for **Walk** before crossing.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

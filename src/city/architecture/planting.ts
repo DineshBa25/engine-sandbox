@@ -56,3 +56,52 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
   };
   return mat;
 }
+
+// A clipped hedge at sidewalk height. The outer shoulders roll up into
+// the crown, with a darker skirt and small variations along the cut.
+export function hedgeGeometry(){
+  const m=model(),roll=seeded(3471);
+  type Point=[number,number,number];
+  const shades=["#344a31","#426137","#537341","#68844b","#5c7c43","#47683b","#344e30"];
+  const section=[[-.40,.11],[-.59,.27],[-.60,.64],[-.44,.86],[.43,.86],[.59,.64],[.59,.27],[.35,.11]];
+  let last:Point[]=[];
+  for(let i=0;i<=18;i++){
+    const end=i===0 || i===18;
+    const x=end ? (i ? 3.3:-3.3):(i-9)*.378;
+    const cap=end ? .72:1,crest=roll()*.065;
+    const row:Point[]=section.map(([z,h])=>[x,h+crest*h-(end ? .14*h:0),z*cap+(roll()-.5)*.09]);
+    for(let j=1;j<row.length;j++){
+      if(last.length)m.faces(shades[j-1],[last[j-1],row[j],row[j-1],last[j-1],last[j],row[j]]);
+    }
+    if(end){
+      const middle:Point=[x,.36,0];
+      for(let j=0;j<row.length;j++){
+        const a=row[j],b=row[(j+1)%row.length];
+        m.faces("#47633c",i ? [a,b,middle]:[b,a,middle]);
+      }
+    }
+    last=row;
+  }
+  return m.finish();
+}
+
+export function hedgeMaterial(shade:ReturnType<typeof groundShade>,noise:T.Texture){
+  const material=new T.MeshLambertMaterial({map:noise,vertexColors:true});
+  shade.receive(material);
+  const lit=material.onBeforeCompile;
+  material.customProgramCacheKey=()=>"street-hedge";
+  material.onBeforeCompile=(s,renderer)=>{
+    lit.call(material,s,renderer);
+    s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`
+      // The lawn grain also breaks up the highlights on the leaf clusters.
+      vec2 p=site.xz+vec2(.61,1.17)*site.y;
+      vec2 section=vec2(p.x+.48*p.y,p.y-.39*p.x);
+      float branches=texture2D(map,section*.029).r;
+      float clump=texture2D(map,p*.094+branches*.007).r;
+      float leaf=texture2D(map,section*.421).r;
+      float light=.39+.41*branches+.44*clump+.38*leaf;
+      diffuseColor.rgb*=vec3(light*.94,light,light*.90);
+    `);
+  };
+  return material;
+}

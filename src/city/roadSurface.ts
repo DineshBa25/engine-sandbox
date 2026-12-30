@@ -5,6 +5,7 @@ import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, sto
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
+import { pineFinish } from "./architecture/pine";
 import { gutterFinish } from "./architecture/gutter";
 
 const span=2*halfRoad, pixels=512, density=pixels/span;
@@ -277,11 +278,12 @@ export function roadSurface() {
   return surface;
 }
 
-export function pavement({world,random,shade,front}:City) {
+export function pavement({world,random,shade,front,pine}:City) {
   const asphalt=new T.Mesh(roadSurface(),new T.MeshStandardMaterial({map:asphaltMap(random),roughness:.98}));
   shade.receive(asphalt.material,1,true);
   wetPavement(asphalt.material,front);
   paintReturn(asphalt.material);
+  pineFinish(asphalt.material,pine.texture);
   gutterFinish(asphalt.material);
   asphalt.receiveShadow=true;
   world.add(asphalt);
@@ -332,6 +334,7 @@ function paintReturn(material:T.MeshStandardMaterial) {
             if(laneUv.y<0.)roadReturn+=glint.x*1.85*vec3(1.,.59,.069);
           }
         }
+        roadReturn+=pinePaint*vec3(1.,.99,.92)*(.060-.032*wet);
       #endif`);
   };
 }

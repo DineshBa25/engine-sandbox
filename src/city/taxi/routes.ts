@@ -15,7 +15,7 @@ export const ranks=[
   rank("Harbor Pier",-1083,-1440,-1,"Follow the boardwalk to the big wheel."),
   rank("Crown Center",-1051,-516,-1,"Look for the gold sign. The glass lift goes up to the sky deck."),
   rank("Ballpark",-2190,-612,-1,"Gate 04 is right here. Take a penalty for Alder!"),
-  rank("Pine Hills",-1184,400,-1,"Quiet out here, except for the dogs."),
+  rank("Pine Hills",-1177.5,400,-1,"Quiet out here, except for the dogs."),
   rank("Airfield gate",-83,-216,-1,"The runway is just east of the hangars."),
   rank("East Bank",-544,-420,-1,"Central Books is the next block south, toward Market Station."),
   rank("Market 45",-306,-420,1,"The market's a short walk back along this side."),

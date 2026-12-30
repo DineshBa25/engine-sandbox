@@ -3604,3 +3604,11 @@ In rainy night touch emulation with a 10 kt crosswind, the A380 guide took 09L, 
 The production build passed. There were 1,111 passing tests before the portrait framing adjustment and 157 passing Gannet and widebody tests after it. All three aircraft passed 38 layout checks apiece. The A380 held yoke and rudder through third-finger flap and trim changes at 320 × 480, 568 × 320 and 812 × 375. Physical-device handling and GPU timings remain open.
 
 The desktop run at 1366 × 768 retracted the bridges, pushed back from B3 and started all four engines. During a separate final, a Web Audio analyser measured nonzero output in both exterior views and the cockpit. This confirms signal continuity during the changes. It does not establish engine sound accuracy.
+
+## Pine Avenue at Central · 2026-12-30
+
+Harbor drive now starts on a street with individual driveway entrances, parking bays and low planted islands at the crossings. The Pine Hills taxi stand moved 6.5 m along the curb to clear the driveway at 1544 Pine. The curb line follows the visible concrete. The street survey found 176 open garage approaches, 541 marked bays and 46 islands. The level part of each driveway crossing lines up with the sidewalk on either side.
+
+The Integra drove from the Pine Hills start into the bay before Central Avenue with a simulated gamepad. It stopped 0.10 m from the bay’s lateral center and 0.26 m from its longitudinal center. The game reported no blocked travel. The driver got out, followed the sidewalk to the ramp, crossed on Walk and reached the opposite sidewalk. **Back to car** returned the driver to the exact parked position. The engine restarted. This checks entry into an open space. Parking between two vehicles still needs a separate check.
+
+All 1,113 tests passed before the last two triangles closed the ends of each hedge. The production build, 23 focused tests and both scenery benchmark modes passed after that change. The tests include garage heights sampled against the visible ramp mesh and crossing clearances at Central. The full Harbor drive round trip remains open.

@@ -8,7 +8,11 @@ import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater} from "../src/city/plan";
-import {curbHeight} from "../src/city/paving";
+import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
+import {pineCurb,garden} from "../src/city/architecture/pine";
+import {inlet} from "../src/city/drainage";
+import {bays} from "../src/city/taxi/routes";
+import {curbHeight,lawnHeight} from "../src/city/paving";
 import {streetSession,walkingCamera} from "../src/city/walk";
 import {sidewalkRoutes,walkers} from "../src/city/footpaths";
 import type {Resident} from "../src/city/people";
@@ -82,6 +86,57 @@ test("Pine and Market have two clear curb ramps and a level landing at each full
       }
     }
   }
+});
+
+test("Pine garage aprons match the tire surface through both flares and across the level walk",()=>{
+  const mesh=new T.Mesh(drivewayGeometry());
+  const garages=city.addresses.all.filter(a=>a.entrance?.garage && Math.abs(a.z-pineAvenue)<50);
+  assert.ok(garages.length>150);
+  const down=new T.Vector3(0,-1,0);
+  for(const u of [-2.29,-2.01,-1.14,0,1.14,2.01,2.29]){
+    for(const d of [.012,.21,.49,.71,1.28,1.78,1.97,2.37,2.499]){
+      const ray=new T.Raycaster(new T.Vector3(u,1,d),down);
+      const y=ray.intersectObject(mesh)[0].point.y;
+      if(d>=.6 && d<=1.83)assert.ok(Math.abs(y-curbHeight)<1e-6);
+      if(d>2.49)assert.ok(Math.abs(y-lawnHeight)<.001);
+      for(const a of garages){
+        const side=-a.entrance!.side;
+        const road=city.pavingTops.height(a.x+side*u,pineAvenue+side*(halfRoad+d))!;
+        assert.ok(Math.abs(road-y)<1e-6,[a.number,u,d,road,y].join());
+      }
+    }
+  }
+  for(const a of garages){
+    const z=pineAvenue-a.entrance!.side*halfRoad;
+    assert.ok(!city.solids.blocked(a.x,z,0,1.25),a.number);
+    assert.ok(bays.every(b=>Math.abs(z-b.z)>2 || Math.abs(a.x-b.x)>driveHalf+3.54));
+  }
+  mesh.geometry.dispose();
+  mesh.material.dispose();
+});
+
+test("Central Avenue keeps Pine parking clear of the crossing, inlet, taxi stand and driveways",()=>{
+  const curb=pineCurb();
+  for(const side of [-1,1]){
+    const drives=city.addresses.all.filter(a=>a.entrance?.garage && a.entrance.side===-side &&
+      a.x>-1212 && a.x<-1118 && Math.abs(a.z-pineAvenue)<50).map(a=>a.x);
+    const {gardens,spaces}=curb.block(-1212,-1118,side,drives,true,true);
+    assert.equal(gardens.length,1);
+    const x=gardens[0];
+    assert.ok(city.solids.blocked(x,pineAvenue+side*6.45,0,.15));
+    assert.ok(!city.solids.blocked(x,pineAvenue+side*1.85,0,1.75));
+    assert.ok(!city.solids.blocked(-1220+halfRoad+inlet.setback,
+      pineAvenue+side*(halfRoad-inlet.centre),0,inlet.halfWidth));
+    const rank=bays.find(b=>b.lane.from.z===pineAvenue && b.lane.dx===side)!;
+    assert.ok(spaces.length>=4);
+    for(const {left,right} of spaces){
+      assert.ok(left>=-1220+garden.end && right<-1110-17);
+      assert.ok(right-left>=7.2-1e-6 && right-left<=8.2+1e-6);
+      assert.ok(left>=rank.x+4 || right<=rank.x-4);
+      assert.ok(drives.every(d=>left>d+driveHalf || right<d-driveHalf));
+    }
+  }
+  curb.texture.dispose();
 });
 
 test("walkers pass on Library Street and on the Pine Avenue stripes without stopping either person",()=>{

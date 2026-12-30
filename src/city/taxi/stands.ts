@@ -1,6 +1,8 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import type { City } from "../scenery";
+import { curbHeight } from "../paving";
+import { pineAvenue } from "../junctions";
 import { bays } from "./routes";
 
 export function taxiStands(city:City) {
@@ -31,7 +33,10 @@ export function taxiStands(city:City) {
       box(amber,rank.x+side*3.48,.007,rank.z,.12,.008,2.56,true);
     }
     box(amber,rank.x,.008,rank.z-1.22*d,6.96,.008,.12,true);
-    box(amber,rank.x,.163,z-.32*d,7.04,.04,.19,true);
+    if(rank.lane.from.z===pineAvenue) {
+      // Wrap the paint just over the vertical face of the 60 mm curb.
+      box(amber,rank.x,curbHeight/2,z-.22*d,7.04,curbHeight+.008,.19,true);
+    } else box(amber,rank.x,.163,z-.32*d,7.04,.04,.19,true);
     city.solids.add(x,z,.19,.19,2.96);
   }
 }

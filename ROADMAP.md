@@ -2,6 +2,15 @@
 
 Start each checkpoint with the open defects and the latest measured results. Keep the existing mechanical models, inspection views and shared Port Alder world intact.
 
+## Current focus · Port Alder
+
+Work along Harbor drive in both directions, starting on Pine Avenue. Check each section from the driver’s seat and on foot in daylight, darkness and rain. Keep the shared flight world working while the city takes priority.
+
+- [x] Fit parking bays around actual garage entrances, lower the vehicle crossings and keep the Pine Hills taxi stand clear of driveways.
+- [x] Protect sight lines near signalized Pine Avenue crossings with low planting, striped shoulders and open drainage channels.
+- [ ] Follow the right turn into Central Avenue and address the long bare verges between Pine and Birch. Check the transition back onto Pine in the opposite direction.
+- [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
+
 ## Flight expansion
 
 - [x] Connect the 738 side consoles to the glazing and floor. Link the captain's steering indicator to the nose fork and check the handwheel against the footwell.
