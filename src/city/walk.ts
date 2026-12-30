@@ -134,11 +134,12 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
   const {x,z}=driver;
   const deck=parkingY(x,z,driver.height);
   const lobby=hotelAt(x,z);
-  if(z>=edge || deck!==undefined || lobby) {
+  if(z>=edge || deck!==undefined || lobby || farmFloor(x,z)!==undefined) {
     for(const offset of [2,-2,1.56,-1.56,3,-3]) {
       const px=x-offset*Math.sin(driver.heading),pz=z+offset*Math.cos(driver.heading);
-      const y=parkingY(px,pz,driver.height)??groundAt(px,pz);
-      if(Math.abs(y-driver.height)<.8 && accessible(px,pz) && !blocked(px,pz,y,.39)) return {x:px,z:pz};
+      const farm=farmFloor(px,pz,driver.height);
+      const y=farm??parkingY(px,pz,driver.height)??groundAt(px,pz);
+      if(Math.abs(y-driver.height)<.8 && (farm!==undefined || accessible(px,pz)) && !blocked(px,pz,y,.39)) return {x:px,z:pz};
     }
     return;
   }
@@ -297,7 +298,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       Math.atan2(point.z-door.z,point.x-door.x):
       Math.hypot(nearest.x-point.x,nearest.z-point.z)<28 ?
       Math.atan2(point.z-nearest.z-nearest.side*4,point.x-nearest.x):driver.heading;
-    session.pose={...home.truck,...point,height:groundAt(point.x,point.z),heading,pitch:entry(point) ? .22:atStadium(point) ? .259:atCrown(point) ? .22:0};
+    session.pose={...home.truck,...point,height:farmFloor(point.x,point.z,driver.height)??groundAt(point.x,point.z),heading,pitch:entry(point) ? .22:atStadium(point) ? .259:atCrown(point) ? .22:0};
     const floor=parkingY(point.x,point.z,driver.height);
     // Broadcast the same pavement height on exit as on the first
     // walking tick, even on a field sidewalk outside the lot grid.
@@ -657,7 +658,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     function clear(x:number,z:number) {
       if(session.tower?.deck) return insideDeck(x,z) && !city.deckBlocked(x,z,.29);
       if (Math.abs(p.height-driver.height)<2.4 && overlapsBody(kind,driver,x,z,panels.open)) return false;
-      const farm=x>770 ? farmFloor(x,z,p.height):undefined;
+      const farm=farmFloor(x,z,p.height);
       const floor=farm??city.officeAt?.(x,z,p.height)?.floor??hotelFloor(x,z,p.height)??parkingY(x,z,p.height)??walkingSurface(x,z,p.height);
       if(Math.abs(floor-p.height)>.39) return false;
       return (farm!==undefined || accessible(x,z) || onLanding(x-lodge.x,z-lodge.z)) && walkableShore(x,z) && !city.blocked(x,z,floor,.29);
@@ -680,7 +681,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       }
     }
     session.office=city.officeAt?.(p.x,p.z,p.height);
-    if(!session.tower?.deck) p.height=(p.x>770 ? farmFloor(p.x,p.z,p.height):undefined)??session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
+    if(!session.tower?.deck) p.height=farmFloor(p.x,p.z,p.height)??session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
       (p.height<.5 ? city.paving?.(p.x,p.z):undefined)??walkingSurface(p.x,p.z,p.height);
     const deck=p.height || deckHeight(p.x,p.z);
     if(atStreetLevel(deck) && !session.seat) session.crossing=city.crossing?.(p,city.seconds);

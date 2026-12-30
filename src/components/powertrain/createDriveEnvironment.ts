@@ -9,6 +9,7 @@ import type { WiperMotion } from "../../city/weather/wiperMotor";
 import { forecourtRide } from "../../city/forecourtRide";
 import { grateRide } from "../../city/drainage";
 import { home, inWater } from "../../city/plan";
+import { farmRoad } from "../../city/aviation/farmGround";
 import { accessible, groundAt } from "../../city/highlands/route";
 import { parkingY, siteAt } from "../../city/parking/sites";
 import { unitsPerMetre as scale, vehicleLayout, type RoadLayout } from "./layout";
@@ -147,7 +148,9 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       const previous=position.y/scale;
       const floor=parkingY(x,z,previous);
       if (floor!==undefined && Math.abs(floor-previous)>1.6) return true;
-      if (!accessible(x,z) || inWater(x,z,waterRadius) || city.blocked(x,z,floor??groundAt(x,z),radius)) return true;
+      const farm=farmRoad(x,z);
+      if ((farm===undefined && !accessible(x,z)) || inWater(x,z,waterRadius) ||
+        city.blocked(x,z,floor??farm??groundAt(x,z),radius)) return true;
     }
     return false;
   }

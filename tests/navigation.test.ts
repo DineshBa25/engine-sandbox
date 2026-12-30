@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {directions} from "../src/city/navigation";
+import {visitorBay} from "../src/city/aviation/farmGround";
 import {destinations,home,inWater,localOffset,orchardParking} from "../src/city/plan";
 import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
@@ -39,6 +40,37 @@ test("the guide follows the correct side of the Cedar Pass island on both journe
       assert.ok(Math.abs(across-(inner+outer)/2)<.01);
     }
   }
+});
+
+test("drivers can cross Southport, park at the farm and follow the loop back to town",()=>{
+  const guide=directions(visitorBay.name);
+  for(const side of [-1,1]){
+    guide.update({x:740,z:-1150+side*30,heading:side*Math.PI/2});
+    assert.equal(guide.state.instruction,side>0 ? "Turn right":"Turn left");
+    assert.equal(guide.state.street,"Orchard Walk");
+    assert.equal(guide.state.next,30);
+  }
+  guide.update({x:698,z:-1148.15,heading:Math.PI});
+  assert.equal(guide.state.instruction,"Turn right");
+  assert.equal(guide.state.street,"Farm entrance");
+  assert.ok(guide.state.next>440 && guide.state.next<475);
+  assert.equal(guide.state.points.at(-1),visitorBay);
+  for(const [x,z,heading] of [[768,-1148,Math.PI],[1110,-1143,Math.PI],[1152,-1144,-Math.PI/2]]){
+    const prev=guide.state.metres;
+    guide.update({x,z,heading});
+    assert.ok(guide.state.metres<prev && guide.state.metres>90);
+  }
+  assert.equal(guide.state.instruction,"Arrive");
+  guide.update(visitorBay);
+  assert.equal(guide.state.instruction,"Arrived");
+  const back=directions(orchardParking.name);
+  back.update(visitorBay);
+  assert.ok(back.state.points.some(p=>p.x>visitorBay.x+8));
+  assert.equal(back.state.instruction,"Turn left");
+  back.update({x:758,z:-1151.64,heading:0});
+  assert.ok(Math.abs(back.state.metres-39)<2);
+  back.update({x:719,z:-1151.85,heading:0});
+  assert.equal(back.state.instruction,"Arrived");
 });
 
 test("South Inlet directions finish at the Marina Way curb on either approach",()=>{

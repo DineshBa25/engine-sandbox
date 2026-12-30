@@ -9,6 +9,7 @@ import type { DrivetrainTelemetry } from "../../engine";
 import { home, type Point } from "../../city/plan";
 import { studioRedraw } from "./studioRedraw";
 import { sceneResolution } from "../../city/resolution";
+import { farmRoad, onGravel } from "../../city/aviation/farmGround";
 import { groundAt, summit, trailStart } from "../../city/highlands/route";
 import { pedestrianBrake, type FrontAlert } from "./pedestrianBrake";
 import { rearAlert } from "./integra/rearView";
@@ -362,7 +363,7 @@ export function usePowertrainScene({
     const place = (p: Point & { heading: number; height?:number }) => {
       leaveStreet();
       obstacle.clear();
-      vehicleRig.position.set(p.x * unitsPerMetre, (p.height??groundAt(p.x,p.z)) * unitsPerMetre, p.z * unitsPerMetre);
+      vehicleRig.position.set(p.x * unitsPerMetre, (p.height??farmRoad(p.x,p.z)??groundAt(p.x,p.z)) * unitsPerMetre, p.z * unitsPerMetre);
       vehicleRig.rotation.set(0,-p.heading,0);
       level();
       frameChase();
@@ -370,7 +371,7 @@ export function usePowertrainScene({
     };
     function relocate(p:Point & {heading:number;height?:number}) {
       street.guidance=undefined;
-      start = { ...home.truck, ...p, height:p.height??groundAt(p.x,p.z) };
+      start = { ...home.truck, ...p, height:p.height??farmRoad(p.x,p.z)??groundAt(p.x,p.z) };
       place(start);
       stop();
     }
@@ -453,7 +454,9 @@ export function usePowertrainScene({
       lastPosition.copy(vehicleRig.position);
       const lastYaw = vehicleRig.rotation.y;
       const lateral = Math.round(Math.abs(dynamics.lateral)*5)/5;
-      const grip = tireGrip(Math.round(driveEnvironment.wetAt(vehicleRig)*50)/50)*(vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:1);
+      const gravel=onGravel(vehicleRig.position.x/unitsPerMetre,vehicleRig.position.z/unitsPerMetre);
+      const grip=tireGrip(Math.round(driveEnvironment.wetAt(vehicleRig)*50)/50)*
+        (vehicleRig.position.z>=trailStart*unitsPerMetre ? .72:gravel ? .81:1);
       // Slip slows the wheels relative to the vehicle. Integrate the road
       // position from the chassis velocity, not the shaft tachometer.
       const speed=state.vehicleSpeed*(state.rollingGear==="R" ? -1:1);
@@ -591,7 +594,8 @@ export function usePowertrainScene({
         tires.slip=dynamics.slip;
         tires.brakeSlip=state.brakeSlip??0;
         tires.absPulses=state.absActive ? state.absPulses??0:0;
-        tires.gravel=vehicleRig.position.z>=trailStart*unitsPerMetre;
+        tires.gravel=vehicleRig.position.z>=trailStart*unitsPerMetre ||
+          onGravel(vehicleRig.position.x/unitsPerMetre,vehicleRig.position.z/unitsPerMetre);
         tires.cabin=inSeat;
         tires.opening=inSeat ? openFraction(roof):0;
         driveEnvironment.update(vehicleRig,realDt,body.visible && !appliedCutaway,capture,state,mirror,inSeat,tires,wipers?.motion);

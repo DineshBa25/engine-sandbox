@@ -38,7 +38,7 @@ function stopFaces() {
       "#include <map_fragment>\nif(!gl_FrontFacing)diffuseColor.rgb=vec3(.28,.32,.34);");
   };
   const face=new T.CircleGeometry(.457/Math.cos(Math.PI/8),8,Math.PI/8);
-  return new T.InstancedMesh(face,metal,stopLanes.length);
+  return new T.InstancedMesh(face,metal,stopLanes.length+1);
 }
 
 export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
@@ -67,5 +67,11 @@ export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
       label(slot+1,roadName(lane),-side*dz,side*dx,px,3.743,pz,.048);
     }
   });
+  // The farm entrance has no AI lane. Give its outbound approach the
+  // same octagon as the public road on the other side of Southport.
+  const x=751.2,z=-1156.24;
+  city.box("#858e94",x,1.33,z,.077,2.83,.077,true);
+  city.solids.add(x,z,.08,.08,2.85);
+  signs.setMatrixAt(stopLanes.length,transform.makeRotationY(Math.PI/2).setPosition(x+.055,2.23,z));
   city.world.add(signs);
 }

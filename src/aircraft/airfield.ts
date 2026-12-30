@@ -87,7 +87,7 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
       [2*taxi.halfWidth,.044,-taxi.apron-strip.halfWidth]);
   }
 
-  return { world, sky };
+  return { world, sky, meadow:grass.map };
 }
 
 // A single 200 km polygon can clip across the road at grazing camera angles.

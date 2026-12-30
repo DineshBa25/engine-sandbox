@@ -26,6 +26,8 @@ import { stops as deliveries } from "./cycling/orders";
 import { course, edge, stops as ridge, summit, trailStart } from "./highlands/route";
 import { sections, type Section } from "./directory";
 import { MapChart } from "./MapChart";
+import {visitorBay} from "./aviation/farmGround";
+import {toOrchard} from "./orchardRoute";
 import { DestinationList } from "./DestinationList";
 
 const ridgeMarkers = ridge.slice(1).map((d,i)=><g key={d.name}>
@@ -48,6 +50,8 @@ const chart = (
       {roads.map(({x,z,length,alongX},i) => <path key={i}
         d={alongX ? `M${-z} ${x-length/2}v${length}` : `M${-z-length/2} ${x}h${length}`} />)}
     </g>
+    <polyline points={toOrchard.map(p=>-p.z+","+p.x).join(" ")} stroke="#c6a16a" strokeWidth="18" fill="none" />
+    <circle cx={-visitorBay.z} cy={visitorBay.x} r="42" fill="#ecbf75" />
     <path stroke="#afb7b9" strokeWidth="36" d="M0 60V-1540" />
     <path stroke="#1c2a34" strokeWidth="12" strokeDasharray="40 30" d="M0 60V-1540" />
     <polygon points={loop.map(l=>-l.from.z+","+l.from.x).join(" ")}
@@ -193,7 +197,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           <strong>Runway 36 final</strong><small>{jet ? "Guided · 137 kt" : "Manual · 65 kt"}</small>
         </TouchButton>}
         {(!driving || section==="All") && <div className="city-overview">
-        <MapChart current={current} flight={!driving} highlands={!!highlands} place={district(current.x,current.z)}>
+        <MapChart current={current} flight={!driving} orchard={guide?.destination===visitorBay.name} highlands={!!highlands} place={district(current.x,current.z)}>
           {chart}
           {highlands && ridgeMarkers}
           {drop && job && <>
@@ -287,6 +291,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           </>}
           {(!driving || section==="All" || section==="City") && <>
           <div className="line-title">Port Alder <small>City centre</small></div>
+          {driving && <TouchButton className="club-stop" onClick={()=>choose(visitorBay)}
+            title="Follow the gravel road to the visitor bay at the garden gate">
+            <span>{visitorBay.name}</span><small>Gravel drive · Visitor parking</small>
+          </TouchButton>}
           {driving && <TouchButton className="club-stop" onClick={()=>choose(orchardParking)}
             title="Park on Marina Way and follow the green sign across Southport Road">
             <span>{orchardParking.name}</span><small>Orchard Walk · Farmhouse</small>

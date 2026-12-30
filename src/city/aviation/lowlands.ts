@@ -4,6 +4,8 @@ import {CityLayer} from "../cityLayer";
 import type {Lighting} from "../lighting";
 import {harbor,seeded,type obstacles,type Pose} from "../plan";
 import {farmInterior} from "./farmInterior";
+import type {Service} from "../coffee";
+import {appleStand} from "./appleStand";
 import {model} from "../harbor/model";
 import {lenses} from "./bayLights";
 import {surface} from "./bayPavement";
@@ -58,7 +60,7 @@ function field(c:Brush,a:P,b:P,d:P,e:P,rng:()=>number){
   line(c,[a,b,d,e,a],rng()<.65 ? "#586536bd":"#ad9a6aa9",3);
 }
 
-export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
+export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?:T.Texture){
   const area=new CityLayer(),b=model(),rand=seeded(360538);
   area.name="South Inlet / tide farms";
   const {lamp,finish}=lenses(area,light,0);
@@ -199,7 +201,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
   const land=valleyFloor();
-  yield* fieldMaterial(grass,land,light);
+  yield* fieldMaterial(grass,land,light,meadow);
   mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
   for(const parts of [b,...farms.values()]){
     const structures=surface(area,parts);
@@ -210,13 +212,15 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
   const garden=gardens(area,leaves),trim=farmTrim(area,light);
   yield;
   const rooms=farmInterior(area,light,solids);
+  const stand=appleStand(area,light,solids,lamp);
   finish();
   root.add(area);
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
-  return (x:number,z:number,seconds=0,walker?:Pose)=>{
+  return (x:number,z:number,seconds=0,walker?:Pose,order?:Service)=>{
     garden(x,z);trim(x,z);
+    const offer=stand(x,z,walker,order);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
-    return rooms(x,z,seconds,walker);
+    return rooms(x,z,seconds,walker)??offer;
   };
 }

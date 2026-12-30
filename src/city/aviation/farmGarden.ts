@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {fieldRise,footway,homesteads,roads} from "./farmGround";
+import {fieldRise,homesteads,orchardLane} from "./farmGround";
 import {sprays} from "./foliage";
 
 function beds(){
@@ -57,7 +57,7 @@ function beds(){
   }
   for(let i=0;i<320;i++){
     const x=rng()*55-31;
-    const z=-34.91-rng()*5.4;
+    const z=-38.08-rng()*3.4;
     if(Math.abs(x+23)<8 || x>9 && x<20 && z> -36)continue;
     brush.tuft(i%7===0 ? 5:4,x,-.11,z,1.06,rng()*.36+.48,i*1.64,"#fff1c2",2);
   }
@@ -84,11 +84,22 @@ export function gardens(area:T.Group,leaves:T.Material){
     const brush=sprays(),mid=805+row*100,start=mid-50;
     for(let k=0;k<370;k++){
       const x=start+rng()*100,s=k%2===0 ? 1:-1;
-      const road=x<995 ? footway(x):roads[0](x);
-      const z=road+s*(2.53+rng()*4.6);
-      if(Math.abs(x-995)<5 || Math.abs(x-1154)<5)continue;
+      const road=orchardLane(x);
+      const z=road+s*(4.12+rng()*3.45);
+      if(x<766 || Math.abs(x-995)<9 || Math.abs(x-1154)<10)continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
       brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,rng()*3.14,"#f1ebc5",2);
+    }
+    // An irregular strip of dog rose, grasses and young trees in the
+    // lee of the fence. Keep the sight triangles and tractor gaps open.
+    const hedge=seeded(2467+row*33);
+    for(let i=0;i<118;i++){
+      const x=start+hedge()*100,side=i%2===0 ? 1:-1;
+      if(x<758 || x>982 || Math.abs(x-840)<8 || Math.abs(x-931)<6)continue;
+      const z=orchardLane(x)+side*(6.32+hedge()*1.38);
+      const height=(.51+.37*Math.cos(.18*x)+hedge()*.71)*(side>0 ? .83:1);
+      const tint=i%6===0 ? "#d8e69a":"#b3c47c";
+      brush.tuft(i%12===3 ? 3:2,x-mid,-.25,z+1150,1.75+.56*hedge(),height,hedge()*3.14,tint,2);
     }
     plot(brush.finish(),mid,0,-1150,1,178);
   }

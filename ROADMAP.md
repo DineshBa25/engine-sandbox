@@ -1006,3 +1006,5 @@ Check exit turns on a physical phone with auto-brightness enabled. Record GPU ti
 ### A380 sight lines on tight turns
 
 Compare a turn in both directions from the captain's seat, high fin and nose wheel cameras. On a physical phone, check how early the pilot can pick up the far blue edge lights past E2 at night. Keep the pilot's chosen view through handover and use the truck path when judging clearance around a bend.
+
+- [x] Drive from Marina Way to Orchard Farm on graded gravel. Guide cars through visitor parking and the return loop. Keep the South Inlet walking stop and serve cider beside the garden.

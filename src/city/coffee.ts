@@ -16,6 +16,7 @@ export const menu={
   showroom:{name:"Alder double shot",sleeve:"#c34c21",brew:"Pulling a double shot...",taste:"A little burnt caramel, then hazelnut."},
   park:{name:"Oat flat white",sleeve:"#127976",brew:"Steaming oat milk for your flat white...",taste:"Silky foam and toasted oats."},
   ...cans,
+  cider:{name:"Orchard cider",sleeve:"#982e1f",brew:"Filling your cup from the barrel…",taste:"Tart apple skins and a sweet finish."},
 };
 export type Drink=keyof typeof menu;
 export type Order={x:number;z:number;shop:string;drink:Drink;ready:number;reply:string};

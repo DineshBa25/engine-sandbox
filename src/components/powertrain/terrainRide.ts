@@ -1,4 +1,5 @@
 import * as T from "three";
+import {farmRoad} from "../../city/aviation/farmGround";
 import {edge,groundAt} from "../../city/highlands/route";
 import {grooveContact,grooveStart,grooveEnd,highwaySlope} from "../../city/highlands/highway";
 import {parkingY} from "../../city/parking/sites";
@@ -39,7 +40,7 @@ export function terrainRide(layout:RoadLayout,c:Chassis,paving?:(x:number,z:numb
     const px=x+cos*u+sin*v,pz=z+cos*v-sin*u;
     const floor=parkingY(px,pz,reference);
     if(floor!==undefined)return floor;
-    const base=pz>=edge ? groundAt(px,pz):bridgeJoint(px,pz);
+    const base=farmRoad(px,pz)??(pz>=edge ? groundAt(px,pz):bridgeJoint(px,pz));
     if(!paving)return base;
     const dx=sin*tread,dz=cos*tread;
     return Math.max(base,paving(px,pz,radius)??base,

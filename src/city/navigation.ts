@@ -11,6 +11,7 @@ import { course, edge, gateway, stops, trailStart } from "./highlands/route";
 import { highwayOffset, passTurn } from "./highlands/highway";
 import {garageStops,terraceStops} from "./parking/sites";
 import {arrivals} from "./parking/hotels";
+import {southport,viaOrchard} from "./orchardRoute";
 
 type Driver=Pick<Pose,"x"|"z"|"heading">;
 export type Guidance={
@@ -101,6 +102,11 @@ function viaPass(p:Driver,descent:Guidance):Guidance {
 }
 
 export function directions(name:string,stop?:Driver & {name:string}) {
+  const farm=name===southport.name;
+  return viaOrchard(networkDirections(name,farm ? southport:stop),farm);
+}
+
+function networkDirections(name:string,stop?:Driver & {name:string}) {
   const garage=garageStops.find(d=>d.name===name)??terraceStops.find(d=>d.name===name)??arrivals.find(d=>d.name===name);
   const target=garage && garage.z>=edge ? garage:stops.find(d=>d.name===name);
   const city=streetDirections(target ? gateway.name:name,target ? gateway:garage??stop);
@@ -196,7 +202,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
-  // Orchard Walk begins on foot. Accept either travel lane alongside
+  // South Inlet is the walking stop. Accept either travel lane alongside
   // the parking bay so drivers can arrive from both ends of Marina Way.
   const arrivalRadius=station===orchardParking ? halfRoad+1:station ? 3:18;
   const state:Guidance={destination,points:[],metres:0,instruction:"Continue",next:0};
@@ -266,9 +272,12 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       const next=route[i+1];
       metres+=(next ? lane.length:along(lane,goal))-(i ? 0:d);
       if(!next) break;
-      const turn=turnSign(lane,next);
+      // From either direction on Southport, continue onto the farm
+      // entrance across the junction from the final public lane.
+      const rural=station===southport && next.from.x===southport.x && next.from.z===-1150 && i===route.length-2;
+      const turn=rural ? -lane.dz:turnSign(lane,next);
       if(turn && state.instruction==="Arrive") {
-        state.street=roadName(next);
+        state.street=rural ? "Orchard Walk":roadName(next);
         state.next=Math.round(metres);
         state.instruction=turn>0 ? "Turn right":"Turn left";
       }

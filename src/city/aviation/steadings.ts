@@ -2,7 +2,7 @@ import * as T from "three";
 import {sign} from "./concourse";
 import {windbreaks,type Tree} from "./foliage";
 import {farmhouse} from "./farmhouse";
-import {yards,fieldRise,footway,roads} from "./farmGround";
+import {yards,fieldRise,footway,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
 import type {Lamp} from "./bayLights";
@@ -195,21 +195,38 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     lamp(-z,x,5.3,"#ffd38c",1.3);
   }
   function path(root:T.Group){
+    // Seal the one metre gap between the city asphalt and the inset.
+    b.box("#45474a",[748.5,-.06,-1150],1,.12,12.5);
+    const verge=5.48;
     for(let x=756;x<990;x+=8){
       for(const side of [-1,1]){
-        const z=footway(x)+side*3.72;
+        const z=footway(x)+side*verge;
         b.box("#8d7048",[x,.55,z],.165,1.36,.165);
         solids.add(x,z,.18,.18,1.23);
         if(x>756)solids.add(x-4,z,8,3.4,1.02,0,
-          (u,v,r)=>Math.abs(v-footway(u)-side*3.72)<r+.089);
-        if(x>756)for(const h of [.5,.98])b.span("#b39261",[x-8,h,footway(x-8)+side*3.72],[x,h,z],.11);
+          (u,v,r)=>Math.abs(v-footway(u)-side*verge)<r+.089);
+        if(x>756)for(const h of [.5,.98])b.span("#b39261",[x-8,h,footway(x-8)+side*verge],[x,h,z],.11);
       }
       if(x>780 && x<979 && x%24===4)tree(x,footway(x)+10,7.5);
     }
-    const location:V=[756,2.21,-1146.26];
-    b.box("#183f35",location,.18,1.15,3);
-    b.box("#785639",[756,.8,-1146.26],.2,1.84,.2);
-    sign(root,[755.898,2.21,-1146.26],2.95,1.11,"South Inlet","Orchard Walk    •    0.5 km",-Math.PI/2,"#183f35");
+    const start=-1150+verge;
+    b.box("#183f35",[756,2.21,start],.18,1.15,3);
+    b.box("#785639",[756,.8,start],.2,1.84,.2);
+    sign(root,[755.898,2.21,start],2.95,1.11,"South Inlet","Orchard Farm   •   0.5 km",-Math.PI/2,"#183f35");
+    // Delineators face the oncoming driver. Leave gaps at both turns.
+    for(let x=764;x<1180;x+=24)for(const side of [-1,1]){
+      if(side>0 && (Math.abs(x-995)<13 || Math.abs(x-1154)<13))continue;
+      const z=orchardLane(x)+4.1*side,y=fieldRise(x,z);
+      b.box("#e9e6cc",[x,y+.39,z],.075,1.01,.125);
+      b.box("#233438",[x,y+.735,z],.086,.22,.13);
+      b.box("#f8c776",[x-.048*side,y+.756,z],.02,.095,.085);
+      lamp(-z,x-side*.064,y+.756,"#ffd887",.31);
+    }
+    const turn=1127,tz=orchardLane(turn)+5.6,ty=fieldRise(turn,tz);
+    b.box("#765639",[turn,ty+.97,tz],.18,2.26,.18);
+    b.box("#224438",[turn,ty+2,tz],.15,1.08,3.22);
+    sign(root,[turn-.102,ty+2,tz],3.18,1.03,"Orchard Farm  →","Visitors     /     25 m",-Math.PI/2,"#224438");
+    solids.add(turn,tz,.18,.18,ty+2.55);
     // Frame the turn off Orchard Walk with short fence returns. Step
     // the rails with the slope and leave the gravel drive open.
     const first=yards[0],gateZ=first.z-first.d+14;
@@ -231,6 +248,22 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         if(i===0 && side===1)b.span("#805b37",[gx,gy+.37,gateZ-.02],[nx,ny+1.2,gateZ-.02],.118);
         solids.add((gx+nx)/2,gateZ,3.44,.24,Math.max(gy,ny)+1.47);
         gx=nx;gy=ny;
+      }
+    }
+    // A pull-through parking space beside the garden gate. Keep the
+    // pedestrian path and the return loop clear of the rail ends.
+    const {x:px,z:pz,height:py}=visitorBay;
+    for(const dir of [-1,1]){
+      const x=px+dir*3.56,z=pz+2.15;
+      b.box("#785639",[x,py+.31,z],.164,.85,.164);
+      b.box("#f1dbaf",[x,py+.714,z],.189,.113,.189);
+      solids.add(x,z,.17,.17,py+.77);
+      if(dir<0){
+        b.box("#805b37",[x,py+.99,z],.16,.61,.16);
+        b.box("#254539",[x,py+1.36,z],.14,.69,1.58);
+        sign(root,[x-.08,py+1.36,z],1.54,.64,"P   Visitors","Garden gate  →",-Math.PI/2,"#254539");
+        b.box("#4c4639",[x,py+1.73,z],.31,.08,1.67);
+        lamp(-z,x-.16,py+1.662,"#ffe6ac",.55);
       }
     }
     // Orchard blocks follow the hillside. Leave the approaches to each

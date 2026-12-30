@@ -243,7 +243,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   const visit=street.spotter,track=visit?.track;
   const exploring=!street.sailing && !visit && !street.cycle && !street.bus && !street.spectator && !street.transit && (!tower || tower.deck && tower.lens===undefined);
   const drinkFirst=carrying && !encounter?.rail && !encounter?.busStop && !encounter?.port;
-  const sip=isCan(street.drink) ? "Drink":"Sip coffee";
+  const sip=street.drink==="cider" ? "Sip cider":isCan(street.drink) ? "Drink":"Sip coffee";
   const crew=street.spectator?.crews[street.spectator.index];
   const station=pose && Math.min(...stops.map(s=>Math.hypot(s.x-pose.x,s.z-pose.z)));
   const {reach,open,blocked}=street.inspection;
@@ -307,7 +307,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
       </button>}
       {pose && carrying && encounter?.acceptsCoffee && !street.chat && !street.taxiMenu &&
         <button type="button" className="to-go" onClick={()=>street.offer=encounter.aid}>
-          Offer {isCan(street.drink) ? "drink":"coffee"} to {encounter.name}<kbd>G</kbd>
+          Offer {street.drink==="cider" ? "cider":isCan(street.drink) ? "drink":"coffee"} to {encounter.name}<kbd>G</kbd>
         </button>}
       {pose && !busy && !reach && !street.chat && street.rank && <button type="button" className="taxi-call" aria-expanded={street.taxiMenu}
         onClick={()=>street.taxiMenu=!street.taxiMenu}>Taxi<kbd>T</kbd></button>}

@@ -11,6 +11,9 @@ import {paintFields} from "../src/aircraft/fields";
 import {crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
+import {stand} from "../src/city/aviation/appleStand";
+import {orderAt,service} from "../src/city/coffee";
+import {farmRoad,orchardLane,visitorBay} from "../src/city/aviation/farmGround";
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{
   const c=new Proxy({}, {get:()=>()=>c});
@@ -82,6 +85,35 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   for(let x=771;x<995;x++)clear(x,footway(x));
   for(let x=995;x<=1154;x++)clear(x,roads[0](x));
+  for(const side of [-1,1]){
+    for(let x=750.3;x<1176;x+=3.39){
+      const z=orchardLane(x)+side*1.64,y=farmRoad(x,z)!;
+      const ray=new T.Raycaster(new T.Vector3(x,50,z),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObject(inset);
+      assert.equal(hits.length,1);
+      assert.ok(Math.abs(hits[0].point.y-y)<.016,`wheel height at ${x}, ${z}`);
+      assert.ok(!solids.blocked(x,z,y,1.2));
+    }
+    for(let z=-1157;z< -1065;z++){
+      const x=yards[0].x+side*1.52;
+      assert.ok(!solids.blocked(x,z,farmRoad(x,z),1.2));
+    }
+  }
+  assert.ok(Math.abs(farmRoad(visitorBay.x,visitorBay.z)!-visitorBay.height)<.001);
+  assert.equal(farmRoad(channelX(-616),-616),undefined);
+  const customer={...home.truck,...stand,z:stand.z-2};
+  assert.ok(solids.blocked(stand.x,stand.z,stand.height,.29));
+  assert.equal(clear(customer.x,customer.z),fieldRise(customer.x,customer.z));
+  const offer=setView(customer.x,customer.z,0,customer)!;
+  assert.equal(offer?.action,"Pour cider");
+  const order=orderAt(offer,0);
+  const cup=service(order,1)!;
+  assert.equal(cup.drink,"cider");
+  assert.equal(cup.progress,.5);
+  setView(customer.x,customer.z,1,customer,cup);
+  const kiosk=root.getObjectByName("Orchard Farm / Cider stand")!;
+  assert.ok(kiosk.visible);
+  assert.equal(setView(visitorBay.x,visitorBay.z,2),undefined);
   const life=sidewalks(scenery(new T.Group()));
   let t=0;
   for(const {x,z,side,level} of homesteads){

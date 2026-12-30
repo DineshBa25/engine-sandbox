@@ -1,7 +1,7 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {bottomland,footway,yards} from "./farmGround";
+import {bottomland,footway,orchardGate,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import type {Lighting} from "../lighting";
 
@@ -40,11 +40,14 @@ function* courtyard(c:CanvasRenderingContext2D){
     if(i%450===0)yield;
   }
   const turns:Point[]=[[0,-59],[0,-29],[-1.2,-19],[-4,-12],[-4,7],[-2,12],[4,14],[8,11],[10,3],[10,-12],[8,-18],[0,-29]];
-  const drive:Point[]=[[0,-55],[0,-28],[0,-8],[5,-5],[21,-4],[26,-3],[27,-1]];
+  // Pull through at the garden gate, then follow the return wheel marks
+  // around a nine metre radius. The hay bales sit outside the bend.
+  const drive:Point[]=[[0,-58],[0,-16],[0,-5],[10,-5],[22,-5],[26,-5],
+    [31,-10],[31,-14],[31,-18],[26,-23],[22,-23],[10,-23],[0,-23],[0,-33],[0,-53]];
   c.lineJoin="round";c.lineCap="round";
   const tracks:Point[][]=[turns,drive,[[-42,-9],[1,-9]],[[0,16],[-25,16]],[[4,-13],[25,-13],[41,-17]]];
   for(const course of tracks){
-    const w=course===drive ? 5.7:course===turns ? 5.1:7.1;
+    const w=course===drive ? 6.5:course===turns ? 5.1:7.1;
     line(course,w+1.2,"#716e40");line(course,w+.35,"#90815d");line(course,w,"#ae9770");
   }
   rectangle(-23,-8,34,21,"#ad9974");
@@ -65,6 +68,8 @@ function* courtyard(c:CanvasRenderingContext2D){
     oval(x,z,random()*.44+.06,random()*.25+.04,random()<.53 ? "#f6e2b321":"#281f1721");
     if(i%550===0)yield;
   }
+  rectangle(20,-5,8,3.24,"#e9c48929");
+  for(const i of [-1,1])rectangle(20,-5+1.59*i,7.8,.13,"#fff4d4be");
   // A mown yard, gravel walk and pavers between the gate and veranda.
   rectangle(23,14,32,24,"#748b40");
   for(let i=0;i<19;i++)rectangle(7.7+i*1.71,14,.85,24,"#bdc86030");
@@ -126,7 +131,7 @@ function grit(){
   return texture;
 }
 
-export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting){
+export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,meadow?:T.Texture){
   const p=land.attributes.position;
   const frame=new T.BufferAttribute(new Float32Array(p.count*3),3);
   const sites=yards.filter(site=>site.kind==="house");
@@ -145,9 +150,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
     shader.uniforms.moisture=light.front.wet;
+    shader.uniforms.borderGrass={value:meadow??mat.map};
     shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>","#include <begin_vertex>\nvYard=yardFrame;");
-    shader.fragmentShader="uniform float moisture; varying vec3 vYard;\n"+shader.fragmentShader
+    shader.fragmentShader="uniform sampler2D borderGrass; uniform float moisture; varying vec3 vYard;\n"+shader.fragmentShader
       .replace("#include <alphamap_fragment>",`
         vec2 fieldMetres=vec2(${north}.+${south-north}.*vMapUv.x,${west}.-${west-sea}.*vMapUv.y);
         vec3 coarse=texture2D(roughnessMap,fieldMetres*.0028).rgb-.5;
@@ -164,25 +170,46 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float pathZ=-1150.+${(footway(995)+1150).toFixed(4)}*smoothstep(775.,995.,fieldMetres.x);
         float laneZ=-1120.+54.*sin(fieldMetres.x/304.)-17.*cos(fieldMetres.x/102.);
         float ramp=smoothstep(974.,995.,fieldMetres.x);
-        float mainPath=abs(fieldMetres.y-mix(pathZ,laneZ,ramp));
-        float entry=abs(fieldMetres.x-1154.);
-        float drive=max(entry,max(-1158.2-fieldMetres.y,fieldMetres.y+1083.));
-        float distanceToPath=min(mainPath,drive)+.32*coarse.x+.2*gravel.z;
-        float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(4.4,6.8,distanceToPath))*(1.-weight);
-        vec3 gravelTone=mix(vec3(.387,.285,.17),vec3(.27,.18,.117),1.-smoothstep(.08,.48,abs(distanceToPath-.97)));
-        vec3 verge=mix(gravelTone,vec3(.176,.236,.066),smoothstep(2.31,2.75,distanceToPath));
+        float lateral=fieldMetres.y-mix(pathZ,laneZ,ramp);
+        // Match the outer grass at the orchard edge. The existing
+        // airfield texture repeats every 1350 m with a reversed Z axis.
+        float fromGate=min(fieldMetres.x-${orchardGate[0]}.,${orchardGate[3]+1150}.-abs(fieldMetres.y+1150.));
+        float inside=max(fromGate,fieldMetres.x-${north}.);
+        float feather=smoothstep(0.,19.,inside*(1.+.4*coarse.b));
+        vec3 border=texture2D(borderGrass,fieldMetres*vec2(1.,-1.)/1350.).rgb;
+        float alley=(1.-smoothstep(24.,42.,abs(lateral)))*(1.-smoothstep(927.,1005.,fieldMetres.x));
+        vec3 sward=mix(vec3(.094,.145,.037),vec3(.222,.251,.062),.55+.61*coarse.z+.3*gravel.x);
+        diffuseColor.rgb=mix(diffuseColor.rgb,sward,alley);
+        float mainPath=abs(lateral);
+        float entry=min(abs(fieldMetres.x-1154.),abs(fieldMetres.x-995.));
+        float drive=max(entry,max(-lateral,fieldMetres.y+1083.));
+        // Radiused returns at both farm gates. Two pairs of worn paths
+        // converge into the sealed apron at Southport Road.
+        float corner=max(0.,6.-abs(mainPath-drive))*step(0.,lateral)*step(entry,11.);
+        float d=min(mainPath,drive)-corner*corner/24.+.24*coarse.x+.12*gravel.z;
+        float apron=1.-smoothstep(756.,763.,fieldMetres.x+gravel.g);
+        float radius=3.27+2.98*(1.-smoothstep(749.,755.,fieldMetres.x));
+        float edge=d-radius;
+        float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*(1.-weight);
+        float rut=abs(abs(d-1.64)-.81);
+        vec3 tone=mix(vec3(.373,.294,.208),vec3(.228,.162,.103),1.-smoothstep(.08,.52,rut));
+        tone=mix(tone,vec3(.069,.071,.076),apron);
+        float bar=1.-smoothstep(.18,.22,abs(fieldMetres.x-751.2));
+        tone=mix(tone,vec3(.81,.8,.71),bar*step(-4.,lateral)*step(lateral,-.08));
+        vec3 verge=mix(tone,vec3(.144,.196,.054),smoothstep(-.13,.34,edge));
         diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
       `)
       .replace("#include <roughnessmap_fragment>",`
         float pasture=smoothstep(-.006,.045,diffuseColor.g-diffuseColor.r);
         float water=smoothstep(.04,.075,diffuseColor.b-diffuseColor.r);
         float grain=dot(stones,vec3(.32,.24,.19))+dot(gravel,vec3(.27,.19,.18))+.21*coarse.x;
-        grain+=chips.a*(1.-pasture)*1.37;
+        grain+=chips.a*(1.-pasture)*1.37*(1.-.72*apron*route);
         float cut=fieldMetres.x*1.27+.1*coarse.y;
         float furrow=sin(cut*6.283)*(1.-smoothstep(.12,.39,fwidth(cut)));
         diffuseColor.rgb*=1.+mix(grain,.14*coarse.b,water);
         diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
         diffuseColor.rgb*=1.-.21*moisture;
+        diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
         float roughnessFactor=mix(.93-.17*moisture+.12*stones.g,.39,water);
       `);
   };

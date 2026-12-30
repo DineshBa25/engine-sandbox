@@ -44,7 +44,11 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
-For the full route, open **Map → City → South Inlet**. Choose **Directions** to drive there or **Fast travel** to park on Marina Way near Southport Road. Choose **Walk**. Cross Southport toward the green South Inlet sign and follow the gravel wheel tracks between the fences on Orchard Walk. Turn right at the **Orchard Farm** sign and follow the driveway between the wheat plots. Pass the red barn, walk through the opening in the white picket fence and climb the farmhouse steps. Move near the bench for **Sit on porch**, or stand in front of the green door and choose **Open door**.
+To drive to the front garden, open **Map → City → Directions** and select **Orchard Farm**. At Southport Road, stop and look for cross traffic. Follow the right-hand pair of tracks past the apple trees. Turn right at the farm sign, drive between the wheat plots and turn left before the parked flatbed. Park beside the visitor sign and choose **Walk**. To leave, drive forward around the gravel loop and turn left at the main track. Stop at the octagon before crossing Southport.
+
+By the garden you'll find the red and cream awning of the apple stand. Walk up to the barrel between the two crates, choose **Pour cider**, then wait two seconds for the cup. You can sip it there or take it with you.
+
+For a longer walk, open **Map → City → South Inlet**. Choose **Directions** to drive there or **Fast travel** to park on Marina Way near Southport Road. Choose **Walk**. Cross Southport toward the green South Inlet sign and follow the gravel wheel tracks between the fences on Orchard Walk. Turn right at the **Orchard Farm** sign and follow the driveway between the wheat plots. Pass the red barn, walk through the opening in the white picket fence and climb the farmhouse steps. Move near the bench for **Sit on porch**, or stand in front of the green door and choose **Open door**.
 
 Inside, try the **Lights off** switch on the right wall as you enter. Head toward the clock, turn right into the dining room and take the wide doorway on your left into the kitchen. Choose **Brew coffee** at the machine under the window and wait two seconds. Drink it there or carry it back to the table.
 

@@ -325,10 +325,12 @@ function soundscape(context:AudioContext) {
     if(gain>0) band(eye,broadcast,radio && !walking);
     output.gain.setTargetAtTime(gain*(walking ? 1:.66),now,.035);
     if(order && walking && order.progress<.86) {
-      const grinding=order.progress<.39;
+      const pour=order.drink==="cider";
+      const grinding=!pour && order.progress<.39;
       const d=Math.hypot(eye.x-order.x,eye.z-order.z);
-      brewer.frequency.setTargetAtTime(grinding ? 324+21*Math.sin(now*41):3570,now,.036);
-      brewer.Q.setTargetAtTime(grinding ? 7:.59,now,.04);
+      const stream=680+940*order.progress+76*Math.sin(now*34);
+      brewer.frequency.setTargetAtTime(pour ? stream:grinding ? 324+21*Math.sin(now*41):3570,now,.036);
+      brewer.Q.setTargetAtTime(pour ? 2.7:grinding ? 7:.59,now,.04);
       coffee.gain.setTargetAtTime((grinding ? .54:.13)/(1+d*d*.33),now,.046);
     } else coffee.gain.setTargetAtTime(0,now,.044);
     const banks=Math.hypot(Math.max(0,river.north-eye.x,eye.x-river.south),Math.max(0,eye.z-river.end),eye.height);

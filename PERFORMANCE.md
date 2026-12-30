@@ -4820,3 +4820,7 @@ The full game captures use different cars and elapsed times. Total draw calls in
 Chromium ran with software WebGL on a shared host. First city loads in these two runs were 158 s and 123 s. On the Integra walk, median frame time with a synchronous pixel read was 3,679 ms at the door and 1,869 ms on the sofa over three samples per view. These timings include software rendering and competing builds. Physical device performance and real-time frame targets remain unverified.
 
 The revised signed Android package contains 46,219,170 bytes of web assets in 76 files, including 20 GLB models. All assets matched the production build byte for byte. The package uses the previous signing identity and version code 1798653460.
+
+## Southport to the orchard
+
+A controlled mobile Chromium run at 1024 × 694 measured the old and new approaches within 0.25 m of one another. In the first road build the chase camera submitted 327 draws and 1,498,105 triangles, compared with 327 draws and 1,503,741 triangles previously. JavaScript heap readings were 461 MB and 446 MB respectively. The driver view with the mirrors refreshing increased from 811 draws and 3,139,357 triangles to 895 draws and 3,208,894 triangles. Traffic state and braking differed, and the second drive had active navigation. These were software WebGL submissions before the final verge planting and stand. The controlled clock skipped rendering between sampled views. This run cannot measure native frame rate.

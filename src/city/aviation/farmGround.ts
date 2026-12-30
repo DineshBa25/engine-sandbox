@@ -4,7 +4,7 @@ import {harbor,southInlet} from "../plan";
 
 const {north,south,west}=southInlet;
 export const bottomland:[number,number,number,number]=[north,south,harbor,west];
-export const orchardGate:[number,number,number,number]=[749,north,-1160,-1140];
+export const orchardGate:[number,number,number,number]=[749,north,-1208,-1092];
 const width=south-north,depth=west-harbor;
 export const channelX=(z:number)=>2070+.284*(z-harbor)+95*Math.sin(z/238)+32*Math.cos(z/83);
 export const roads=[
@@ -74,16 +74,77 @@ export function valleyFloor(){
   const land=new T.PlaneGeometry(width,depth,cols,rows).rotateX(-Math.PI/2);
   const position=land.attributes.position;
   for(let i=0;i<position.count;i++)position.setY(i,grid[i]);
+  // Cut a strip out of the same soil mesh. Subdivide only the approach,
+  // preserving the original grid along its four edges and a single depth
+  // sample from the windscreen all the way up to final approach.
+  const first=14,last=23,end=25;
+  const cells:number[]=[];
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+    if(i<end && j>=first && j<last)continue;
+    const n=j*(cols+1)+i;
+    cells.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2);
+  }
+  land.setIndex(cells);
   land.computeVertexNormals();
-  // Carry the same surface up to the last city sidewalk. Negative U here
-  // is intentional. The gravel uses metre coordinates across the join.
-  const [from,to,east,end]=orchardGate;
-  const gate=new T.PlaneGeometry(to-from,end-east).rotateX(-Math.PI/2)
-    .translate((from+to-north-south)/2,0,(east+end-harbor-west)/2);
-  const {uv,position:p}=gate.attributes;
-  for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/width,.5-p.getZ(i)/depth);
-  return mergeGeometries([land,gate]);
+  const lane=roadbed(north,north+end*dx,harbor+first*dz,harbor+last*dz,end*8);
+  return mergeGeometries([land,lane,roadbed(...orchardGate,16)]);
 }
+
+// Measured from the finished field grade. The base grass is recessed
+// 90 mm. A 4 percent crown drains both lanes into grass-lined swales.
+function bed(x:number,d:number){
+  const outer=1-smooth(x,1177,1204);
+  const paved=1-smooth(x,755,766);
+  const grade=.138-.04*d;
+  const gravel=grade*(1-smooth(d,3.25,4.65))-.09*smooth(d,3.25,4.65);
+  const apron=.09*(1-smooth(d,3.7+2.8*paved,4.7+2.8*paved));
+  return outer*(apron*paved+(gravel+.09)*(1-paved));
+}
+function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
+  const offsets=[-8,-6.5,-4.65,-3.25,-1.65,0,1.65,3.25,4.65,6.5,8];
+  const vertices:number[]=[],uv:number[]=[],cells:number[]=[];
+  let previous:number[]=[];
+  for(let i=0;i<=steps;i++){
+    const x=start+(end-start)*i/steps,center=orchardLane(x);
+    const zs=[lo,hi,...offsets.map(d=>center+d)];
+    // Keep the field samples beyond both ditches, including every
+    // original vertex at the far end of the cut.
+    for(let z=lo+dz;z<hi-.01;z+=dz){
+      if(i===steps || Math.abs(z-center)>9)zs.push(z);
+    }
+    zs.sort((a,b)=>a-b);
+    const current=zs.map(z=>{
+      vertices.push(x-north-width/2,fieldRise(x,z)+bed(x,Math.abs(z-center)),z-harbor-depth/2);
+      uv.push((x-north)/width,1-(z-harbor)/depth);
+      return vertices.length/3-1;
+    });
+    // Advance whichever edge has the next vertex towards the west.
+    if(i){
+      let a=0,b=0;
+      while(a+1<previous.length || b+1<current.length){
+        const left=previous[a],right=current[b];
+        if(b+1===current.length || a+1<previous.length && vertices[(left+1)*3+2]<zs[b+1]-harbor-depth/2)
+          cells.push(left,previous[++a],right);
+        else cells.push(left,current[++b],right);
+      }
+    }
+    previous=current;
+  }
+  const lane=new T.BufferGeometry();
+  lane.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+  lane.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  lane.setIndex(cells);
+  lane.computeVertexNormals();
+  return lane;
+}
+
+export function orchardLane(x:number){
+  const approach=footway(x);
+  return approach+(roads[0](x)-approach)*smooth(x,974,995);
+}
+export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
+  heading:Math.PI,height:yards[0].level};
+export const onGravel=(x:number,z:number)=>x>760 && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
 
 // A gravel path from the last Port Alder sidewalk joins the first lane.
 export function footway(x:number){
@@ -114,9 +175,14 @@ export function inFarmhouse(x:number,z:number){
   });
 }
 
-// Deck and steps are measured in the same local frame as the porch model.
-export function farmFloor(x:number,z:number,current=0){
-  if(x<770 || x>south-6 || z<harbor+6 || z>west-6)return;
+// Car tyres and walking share bridges and the water boundary. Keep
+// stairs and interior floors out of the suspension sampler.
+export function farmRoad(x:number,z:number){
+  if(x<749 || x>south-6 || z<harbor+6 || z>west-6)return;
+  if(x<north && (z<orchardGate[2] || z>orchardGate[3]))return;
+  if(x<1204){
+    return fieldRise(x,z)+Math.max(0,bed(x,Math.abs(z-orchardLane(x)))-.09);
+  }
   for(const d of crossings){
     const dx=x-d.x,dz=z-d.z;
     const along=Math.abs(dx*d.cs+dz*d.sn),across=Math.abs(dz*d.cs-dx*d.sn);
@@ -127,6 +193,13 @@ export function farmFloor(x:number,z:number,current=0){
   }
   if(Math.abs(x-channelX(z))<11.4 ||
     z>670 && x>channelX(700)-28 && x<channelX(700)+149 && z<745)return;
+  return fieldRise(x,z);
+}
+
+// Deck and steps are measured in the same local frame as the porch model.
+export function farmFloor(x:number,z:number,current=0){
+  const road=farmRoad(x,z);
+  if(road===undefined)return;
   for(const h of homesteads){
     const u=x-h.x,a=Math.abs(u),out=(h.z-z)*h.side;
     if(a<7.25 && Math.abs(out)<4.8){
@@ -142,7 +215,7 @@ export function farmFloor(x:number,z:number,current=0){
     if(a<=1.21 && out>7.27 && out<8.25)
       return h.level+(out<7.59 ? .55:out<7.92 ? .37:.19);
   }
-  return fieldRise(x,z);
+  return road;
 }
 
 export function farmHint(x:number,z:number,height=0){

@@ -5,14 +5,14 @@ type Location = {x:number; z:number};
 
 // Port Alder uses -z for east and x for south. Preserve each overview's
 // aspect ratio so zooming never moves the destinations below the chart.
-export function chartViewBox(current:Location, highlands:boolean, nearby:boolean, flight=false) {
+export function chartViewBox(current:Location, highlands:boolean, nearby:boolean, flight=false, orchard=false) {
   if (!nearby) {
     const left=highlands ? -6960 : -1410, width=highlands ? 8640 : 3060;
     // Runway 36 final starts south of the normal city overview. Include the
     // entire symbol without losing the runway or stretching the chart.
-    if (flight && onChart(current)) {
+    if ((flight || orchard || current.x>756) && onChart(current)) {
       const x=Math.min(left,-current.z-144), y=Math.min(-2850,current.x-144);
-      const w=Math.max(left+width,-current.z+144)-x, h=Math.max(900,current.x+144)-y;
+      const w=Math.max(left+width,-current.z+144)-x, h=Math.max(orchard ? 1320:900,current.x+144)-y;
       const scale=Math.max(w/width,h/3750);
       return `${x+(w-width*scale)/2} ${y+(h-3750*scale)/2} ${width*scale} ${3750*scale}`;
     }
@@ -28,15 +28,15 @@ export function onChart({x,z}:Location) {
   return x>=-4000 && x<=2500 && z>=-2900 && z<=7100;
 }
 
-type Props = {current:Location; highlands:boolean; flight?:boolean; place:string; children:ReactNode};
+type Props = {current:Location; highlands:boolean; flight?:boolean; orchard?:boolean; place:string; children:ReactNode};
 
-export function MapChart({current,highlands,place,children,flight}:Props) {
+export function MapChart({current,highlands,place,children,flight,orchard}:Props) {
   const [nearby,setNearby]=useState(false);
   const available=onChart(current);
   const close=nearby && available;
   const action=close ? "Show full map" : "Zoom in on my position";
   return <div className="map-window" data-nearby={close}>
-    <svg className="city-chart" viewBox={chartViewBox(current,highlands,close,flight)}
+    <svg className="city-chart" viewBox={chartViewBox(current,highlands,close,flight,orchard)}
       preserveAspectRatio="xMidYMid meet" role="img"
       aria-label={close ? "Port Alder near my position" : "Port Alder streets, runway, plane and car"}>
       {children}

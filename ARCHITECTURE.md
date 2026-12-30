@@ -3407,7 +3407,7 @@ The farm buildings stay in six batches by road and canal bank. A finish attribut
 
 ### Finding Orchard Farm
 
-`orchardParking` in the city plan marks an open curb space beside the last junction of Marina Way. The city map uses that point for fast travel and routes drivers to the appropriate lane for directions. Drivers on either side can arrive alongside the space. The existing pedestrian system handles the last leg. The driveway sign faces the first agricultural road and the short flanking fences sample the terrain at each post.
+`orchardParking` in the city plan marks an open curb space beside the last junction of Marina Way. The city map uses that point for fast travel and routes drivers to the appropriate lane for directions. Drivers on either side can arrive alongside the space. The same stop also serves walkers. For the driving route, `visitorBay` is measured from the first farmyard. `orchardRoute.ts` joins the last public lane to the gate and the pull-through loop. The projection onto each segment includes partial distances between bends. The return route joins the inbound lane at Southport. The driveway sign faces the first agricultural road and the short flanking fences sample the terrain at each post.
 
 ## The houses at South Inlet
 
@@ -3416,3 +3416,11 @@ Each yard defines a house level and a sign for the direction of its driveway. In
 `farmInterior.ts` places one set of rooms at the nearest address within 72 m. At longer distances only the outside faces of the walls, closed door and painted windows are needed. Each address retains its own door angle, switch and fireplace. A moving door checks the projected walking radius against the next angle before rotating. `farmLighting.ts` shades the floor, brickwork, woodwork, lights and moving flames together with the city's cloud and time settings. The house adds no global lights or reflection cameras.
 
 The city handles seating, coffee orders, rain shelter and returning to the vehicle through the existing walking session. The Orchard Farm entry in `inside/paths.ts` uses the first house's level at its garden gate. For a walking camera inside a farmhouse, `scenery.ts` limits distant city fittings and pavement to 360 m. The window view retains building shells, trees, lights, terrain and the full farm layer. The hall, stairs and kitchen remain in the shared outdoor scene, so the player can see through the windows and leave through the same door.
+
+### Orchard Walk road and suspension
+
+The road replaces a strip of the South Inlet terrain. Shorter triangles span the carriageway and tie back into the field grid outside the verges. `farmRoad` samples the same crown and ground elevation for collision and suspension. Both the walking camera and the car can cross the canal on the three bridge decks. Only `farmFloor` adds porch steps and the interior floors.
+
+The crown follows the [FHWA Gravel Roads Construction and Maintenance Guide](https://www.fhwa.dot.gov/construction/pubs/ots15002.pdf) recommendation of approximately four percent. The lane width, taper and lower grip on loose stone are simulator tuning choices.
+
+The apple stand shares the existing order timer and hand-held cup. The barrel stream reads `Service.progress` and follows the cup when an order appears on the shared road frame. Static parts share one batch plus a fascia. The stand disappears beyond 236 m.

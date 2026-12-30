@@ -102,7 +102,7 @@ export const createCity=buildNow(buildCity);
 export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront,ambient:number)=>void, light=lighting()) {
   const resume=vehicle==="truck" ? handoff:undefined;
   yield "Airfield";
-  const { world:outside, sky } = yield* buildAirfield(light,bottomland,orchardGate);
+  const { world:outside, sky, meadow } = yield* buildAirfield(light,bottomland,orchardGate);
   const world=new CityLayer();
   world.add(outside);
   yield "Streets";
@@ -139,7 +139,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   yield "Harbor";
   const harbor=waterfront(city);
   const crossing=coast(outside,light,city.solids);
-  const lowlands=yield* buildLowlands(outside,light,city.solids);
+  const lowlands=yield* buildLowlands(outside,light,city.solids,meadow);
   yield;
   const scan=airport(city);
   const flights=circuit();
@@ -281,7 +281,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
-    const farm=lowlands(p.x,p.z,seconds,walker);
+    const farm=lowlands(p.x,p.z,seconds,walker,order??road?.order);
     const farmhouse=!!walker && inFarmhouse(p.x,p.z);
     if(events.jet){
       light.front.wind.x=0;
