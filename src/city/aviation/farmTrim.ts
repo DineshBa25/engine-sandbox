@@ -3,6 +3,7 @@ import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
+import {porchLights} from "./porchLights";
 import {homesteads} from "./farmGround";
 
 type V=[number,number,number];
@@ -69,11 +70,6 @@ export function farmTrim(root:T.Group,light:Lighting){
         b.faces(trim,[[a-.074,1.167,-12.213],[a+.074,1.167,-12.213],[a,1.248,-12.213]]);
       }
     }
-    // Brass porch lamps. The door trim travels with its hinges.
-    block(iron,i*1.118,2.38,-4.95,.12,.65,.31);
-    block("#ffda8b",i*1.118,2.35,-5.15,.175,.296,.185);
-    block(iron,i*1.118,2.171,-5.15,.232,.063,.236);
-    b.addOwned(new T.ConeGeometry(.196,.158,4).rotateY(.785),iron,[i*1.118,2.58,-5.15]);
   }
   for(const x of [-5.3,-2.72,0,2.72,5.3]){
     for(const h of [1.96,4.83]){
@@ -94,10 +90,21 @@ export function farmTrim(root:T.Group,light:Lighting){
     for(const k of [-1,1])if(Math.abs(x+k*.67)<6.95)
       b.span(trim,[x,2.396,-7.06],[x+k*.632,3.011,-7.06],.101);
   }
-  block(iron,0,3.023,-6.87,.36,.12,.36);
-  block(iron,0,2.647,-6.87,.27,.059,.27);
-  for(const x of [-.11,.11])for(const z of [-6.986,-6.757])block(iron,x,2.83,z,.026,.364,.026);
-  for(let i=0;i<13;i++)block("#513b29",0,.644,-5.025-i*.178,13.72,.012,.012);
+  porchLights(b);
+  // Real laps around the door, above the board siding. Leave the clear
+  // opening and the swept volume of the inward-swinging door intact.
+  for(const side of [-1,1]){
+    block(shade,.867*side,1.796,-5.006,.043,2.318,.055);
+    block(trim,.858*side,1.792,-5.029,.026,2.309,.028);
+    block(trim,.754*side,1.797,-5.009,.025,2.308,.026);
+    block(trim,.79*side,.799,-5.013,.203,.305,.08);
+  }
+  block(shade,0,2.965,-5.014,1.844,.037,.066);
+  block(trim,0,3.123,-5.012,1.921,.073,.174);
+  // The walking surface is at 640 mm. The dark substrate shows only
+  // through the open joints of the fourteen full-width deck boards.
+  const plank=2.5/14;
+  for(let i=0;i<14;i++)block(i%3 ? "#c18b54":"#a87141",0,.613,-7.27+(i+.5)*plank,13.86,.054,plank-.007);
   for(let i=0;i<3;i++)block("#a59a82",0,.573-i*.18,-7.43-i*.33,2.46,.052,.372);
   for(const a of [2.34,4.46]){
     block("#693824",a,1.286,-5.666,.102,.49,.113);
@@ -123,7 +130,7 @@ export function farmTrim(root:T.Group,light:Lighting){
   block("#c03c1a",-1.736,1.415,-12.746,.044,.487,.048);
   block("#ee5f37",-1.732,1.635,-12.685,.053,.12,.176);
   const template=surface(new T.Group(),b),items:T.Mesh[]=[];
-  farmFinishes(template,light);
+  farmFinishes(template,light,"fixed");
   for(const {x,z,side,level} of homesteads){
     const item=new T.Mesh(template.geometry,template.material);
     item.name="South Inlet / porch and dormers";

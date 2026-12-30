@@ -3498,3 +3498,9 @@ The gable ends of the packing house are opaque, except for the front door. The r
 The junction at the east end of Marina Way has three public approaches. Its marked crossings share the pedestrian occupancy checks and turning rules used in the city. The farm road stays private. Its stop line uses the same setback as the city octagons. The eight sections in `orchardEntry.ts` set both the asphalt outline in `roadSurface.ts` and the matching cut in `farmGround.ts`. At the last section the sealed surface meets the 7.4 m gravel track. The benches and walk prompts share coordinates. When the walker steps off the road the raised landings take precedence over the field height.
 
 The bottom row of the orchard foliage sheet packs verge grass, daisies, wheat and bark alongside one another. `fieldPlants.ts` paints the first three once at load. Separate tufts give the grain depth from the driver's seat. The vertex shader uses the weather clock and wind to bend just the upper corners of these plants. Root vertices, bark and instanced trees stay fixed. Local vertex positions hold the wave in place when the camera moves.
+
+### Farmhouse entry lighting
+
+`porchLights.ts` builds two wall lanterns and a larger pendant in the existing porch batch. Each has separate glass, caps, arms or a ceiling mount, and brass details. The facade owns the jambs and lintel in both distance models. The fourteen boards meet the 640 mm walking plane. Narrow gaps expose the recessed timber below.
+
+`farmFinishes` uses the porch's local coordinates for the falloff of the three outdoor lamps. The door supplies its live pivot matrix to the material. This puts the moving panels in the same coordinate frame as the fixed porch and lets the light fall away as they swing inward. The lamps follow the evening setting independently of the interior switch. Only exterior surfaces use the porch projection. No shadow maps, additional textures or scene lights are allocated for the lanterns.

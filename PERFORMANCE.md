@@ -4979,3 +4979,7 @@ Each view fell from 17 to 15 draws and retained nine textures. The comparison is
 ### Orchard Walk and the wheat fields
 
 The original 1024 × 512 foliage sheet still covers tree crowns, bark, verge grass, wildflowers and standing grain. The shader moves the upper corners using the existing weather clock. No plant positions are uploaded per frame. The new groups beside each driveway cost 3,024 extra triangles per visible garden. On the ridge the narrower groups cover the same field and leave the same wheel tracks open.
+
+### Veranda and entrance
+
+A matched 960 × 540 WebGL render of the isolated farm layer from the front steps used 22 draws both times. The earlier build had 196,779 triangles and the new build has 200,535. This comparison includes the finer crops behind the house. At the door the counts were 21 draws in both runs, with 196,061 and 199,817 triangles. Both runs reported eight loaded textures at the door. The camera stayed fixed for each daylight and nighttime comparison. Figures exclude the rest of the city, UI and vehicle.

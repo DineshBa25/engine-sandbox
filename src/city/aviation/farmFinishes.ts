@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {Lighting} from "../lighting";
 import {finishes} from "./farmhouse";
+import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
 import type {Batch} from "./bayPavement";
 
 const sandstone=["#baa586","#c2ae92","#b9a17e","#cdb797"];
@@ -37,14 +38,18 @@ for(const [n,group] of [
   finishes.map(set=>set[2]),
   sandstone,
   ["#945934"], // vertical cedar posts
-  ["#ffd688"]  // glass lanterns
+  ["#ffd688"], // glass lanterns
+  [sconceGlass],[pendantGlass]
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
     paint.set(colorKey(c.r,c.g,c.b),n+1);
   }
 }
-export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,light:Lighting){
+// A hinged door receives light in the same frame as the fixed cladding.
+const fixedFrame=new T.Matrix4();
+export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,light:Lighting,
+  porch?:"fixed"|T.Matrix4){
   const {geometry:g,material:m}=mesh;
   const color=g.attributes.color;
   const roles=new Uint8Array(color.count);
@@ -54,17 +59,21 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
   m.customProgramCacheKey=()=>"farm-siding";
   m.onBeforeCompile=s=>{
     s.uniforms.farmNight=light.lamps;
+    s.uniforms.hasPorch={value:!!porch};
+    s.uniforms.porchFrame={value:porch instanceof T.Matrix4 ? porch:fixedFrame};
     s.uniforms.farmPhase=light.sky.phase;
     s.uniforms.farmCover=light.sky.cloud;
-    s.vertexShader="attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
+    s.vertexShader="uniform bool hasPorch; uniform mat4 porchFrame; attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
       .replace("#include <begin_vertex>",`#include <begin_vertex>
         vFinish=vec4(position,finishId);
+        if(hasPorch)vFinish.xyz=(porchFrame*vec4(position,1.)).xyz;
         vWall=vec2(abs(normal.x)>.6 ? position.z:position.x,
           abs(normal.y)>.84 ? position.z:position.y);
       `);
     s.fragmentShader=`
       varying vec4 vFinish;
       varying vec2 vWall;
+      uniform bool hasPorch;
       uniform float farmNight,farmPhase,farmCover;
 
       // Fade a seam as its repeat approaches the pixel footprint.
@@ -130,11 +139,34 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
         }else if(style<9.5){
           float grainLine=wood*33.+.35*sin(up*5.+wood*17.);
           diffuseColor.rgb*=1.-.26*joint(grainLine,.12);
-        }else{
+        }else if(style<10.5){
           lighted=farmNight;
+        }else{
+          // Reeded glass. The darker cap and foot still read against
+          // the cased bulb when the house lights come on at dusk.
+          bool wall=style<11.5;
+          vec3 glass=wall ? vec3(abs(vFinish.x)-${sconceX},vFinish.y-2.35,vFinish.z+5.108)
+            :(vFinish.xyz-vec3(0.,2.756,-6.87))/1.22;
+          float u=abs(glass.x)>abs(glass.z) ? glass.z:glass.x;
+          float reed=joint(u*106.,.142);
+          float inner=1.-smoothstep(.037,.085,abs(u));
+          float bulb=1.-smoothstep(.014,.112,length(vec2(u,glass.y*.83)));
+          diffuseColor.rgb*=vec3(.7,.79,.87)*(.82+.23*inner-.29*reed);
+          lighted=farmNight*(.33+1.28*bulb+.32*inner)*(1.-.24*reed);
         }
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-       totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;`);
+       totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       // Project the two wall lights and the pendant onto the exterior
+       // cladding, trim and boards only. The indoor circuit is independent.
+       if(hasPorch && farmNight>.001 && vFinish.z< -4.64 && vFinish.z> -8.75 &&
+          vFinish.y<3.4 && abs(vFinish.x)<4. && style<10.5){
+         vec3 d=vec3(abs(vFinish.x)-${sconceX},vFinish.y-2.35,vFinish.z+5.108);
+         float pair=(1.-smoothstep(.12,.61,d.y))/(.145+dot(d,d));
+         vec3 drop=vFinish.xyz-vec3(0.,2.756,-6.87);
+         float pool=(1.-smoothstep(-.16,.26,drop.y))/(.77+dot(drop,drop));
+         float facing=smoothstep(4.64,4.73,-vFinish.z)*(1.-smoothstep(3.56,4.,abs(vFinish.x)));
+         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.61,.31)*farmNight*facing*(pair*.31+pool*1.78);
+       }`);
   };
 }

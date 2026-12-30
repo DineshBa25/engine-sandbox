@@ -75,7 +75,7 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
   root.add(room);room.add(pivot);
   pivot.name="Farmhouse front door";
   pivot.position.set(hinge.x,0,hinge.z);
-  surface(pivot,panelDoor());
+  farmFinishes(surface(pivot,panelDoor()),light,pivot.matrix);
   const pane=new T.MeshBasicMaterial({color:"#9fc5d0",transparent:true,opacity:.139,depthWrite:false,side:T.FrontSide});
   const doorGlass=new T.Mesh(new T.BoxGeometry(.979,1.102,.012),pane);
   doorGlass.position.set(hinge.length*.5,2.175,0);
@@ -91,7 +91,7 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
       const structure=envelope(palette,false,built ? undefined:walls,built ? undefined:glass,built ? undefined:stop);
       built=true;
       const near=surface(room,structure),far=surface(new T.Group(),envelope(palette,true));
-      farmFinishes(near,light);farmFinishes(far,light);
+      farmFinishes(near,light,"fixed");farmFinishes(far,light,"fixed");
       shell={near,far};shells.set(palette[0],shell);
     }
     const far=shell.far.clone();

@@ -72,11 +72,8 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     box(trim,7.29*i,7.1,0,.16,.94,1.16);
     box(shutter,7.4*i,7.1,0,.09,.68,.92);
   }
-  for(const k of [-1,1])box(trim,.789*k,1.833,-4.867,.172,2.4,.276);
-  box(trim,0,3.039,-4.866,1.78,.164,.284);
-  box(timber,0,.612,-4.85,1.44,.096,.456);
   // Full-length veranda, stairs, hanging lantern and low railings.
-  box(timber,0,.34,-6.02,13.86,.6,2.5);
+  box("#513b29",0,.314,-6.02,13.86,.548,2.5);
   slope(0,3.85,-4.71,14.52,2.93,.81,-1);
   for(const a of [-6.72,-3.95,-1.35,1.35,3.95,6.72]){
     box(trim,a,1.85,-7.06,.2,2.61,.2);
@@ -91,8 +88,7 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     b.addOwned(new T.CylinderGeometry(.41,.4,.12,14),"#da774e",p(i*1.83,.54,-8.14));
   }
   for(let j=0;j<3;j++)box(stone,0,.44-j*.18,-7.42-.33*j,2.4,.22,.35);
-  box("#ffdb82",0,2.83,-6.87,.24,.35,.24);
-  lamp(-z+side*6.9,x,y+2.78,"#ffd499",1.09);
+  lamp(-z+side*6.87,x,y+2.756,"#ffd499",1.09);
   // A slatted two-seat bench against the wall keeps the door clear.
   for(const a of [2.44,4.36])for(const d of [-5.25,-5.73])
     box("#293830",a,.89,d,.086,.51,.086);

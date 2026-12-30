@@ -1024,3 +1024,4 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Join Orchard Walk to Southport with a tapered entrance, a return stop line, crossings, streetlights, planted landings, benches and directions visible from both sides.
 - [x] Redraw wheat, grasses and wildflowers at walking scale and let the weather move the tips of the plants.
 - [ ] Check the Southport stop line in rain on an Android phone. Compare detail in moving grain through the side window with a view on foot.
+- [x] Replace the solid yellow lamps at the farm entrance with framed glass lanterns. Fit the pendant to the veranda, light the steps and keep the trim and door in the same light as the siding.

@@ -94,6 +94,9 @@ export function envelope(palette:string[],far:boolean,inside?:Batch,glass?:Batch
     b.box(door,[0,1.79,-4.835],1.425,2.345,.094);
     b.box("#48697c",[0,2.19,-4.892],.98,1.04,.065);
   }
+  // The exterior jambs and lintel use the shell's local light space.
+  for(const k of [-1,1])b.box(ivory,[.789*k,1.833,-4.867],.172,2.4,.276);
+  b.box(ivory,[0,3.039,-4.866],1.78,.164,.284);
   return b;
 }
 

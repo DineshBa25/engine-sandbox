@@ -1070,3 +1070,5 @@ The fruit line is a demonstration. The hopper recirculates fruit, and taking a s
 ### Orchard Walk
 
 The Southport crossings are unsignalized. Check both directions, particularly when traffic turns out of Marina Way. The paths on the farm side end at the benches. People continue along the gravel shoulder to reach the house. The wheat uses intersecting groups of stalks and can look flat when the camera pushes into a plant. The wind bends the tops as a group. Walking or driving over a stalk leaves it standing.
+
+The porch lanterns use a fixed pattern on the siding, door and deck. A visitor passing underneath does not cast a moving shadow across that light. The glass is shaded to look ribbed and does not refract the scene behind it.
