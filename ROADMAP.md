@@ -34,7 +34,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Extend the waterfront speed transition at Marina Way to Union Square. Verify the limits on both approaches in traffic.
 - [x] Check both through lanes of Harbor Drive in daylight, darkness and night rain across the Integra and Sierra runs. Inspect pedestrian visibility at the deck and the storefronts.
 - [x] Watch a pedestrian cross from the storefronts to the pier in front of both reference cars in night rain. Check warning, brake demand, a complete stop and driving away.
-- [ ] Check the reverse approach with a pedestrian walking from the deck to the storefronts and assess visibility behind a tall parked vehicle.
+- [x] Check the reverse approach with a pedestrian walking from the deck to the storefronts. Stop the Integra and Sierra in night rain and drive away once the person clears the street.
+- [x] Warn for a narrow miss while leaving the pedals with the driver. Repeat the original approach and yield using a gamepad.
+- [ ] Check the sight line to someone emerging from behind a tall parked vehicle.
 - [x] Open the ground floors at Maple Place and Larch Court. Walk through both sets of sliding doors, use the lights and hotel lift, and check the taxi curbs and signs from both sides.
 - [x] Keep the downhill route in the return lane through the Ridge Highway taper. Give the first city turn before Westview Drive and count the whole distance to the selected destination.
 - [x] Lower the four Westview corners, lead the striped crossing onto the highway terrain and light the bench landings. Check the downhill approach at the wheel.

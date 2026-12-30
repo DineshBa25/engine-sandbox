@@ -3952,3 +3952,11 @@ Two sharply outlined red patches followed the Integra around Cedar Pass. Three b
 The stop light still projects about 5.86 times the red of the running light at full night brightness. The reference for keeping those functions distinct was [FMVSS 108, S7.3.12](https://www.law.cornell.edu/cfr/text/49/571.108). The effects are visual estimates.
 
 The full-scene check repeated the same ignition and brake sequence on Ridge Highway. Both cars in the comparison were Integras. The two red patches behind the car softened where they meet, and the white lane line stayed visible through the light.
+
+### Yielding from the promenade side
+
+In the first rainy night pass, the Integra at 19 mph reached the stripes just after the pedestrian had cleared its path. There was no contact and no warning. The [Washington crosswalk rule](https://app.leg.wa.gov/RCW/default.aspx?cite=46.61.235) informed the decision to give the driver an earlier opportunity to stop. The timing values are simulator estimates.
+
+Repeating the same approach from 44.08 m away, the amber cue appeared 20.06 m from the crossing with zero brake input. A gamepad brake command stopped the car 11.85 m short. After the person reached the far sidewalk the driver continued and stopped 22.37 m beyond the crossing. There were no recorded contacts.
+
+The separate closer arrivals started 30.07 m away on the preceding build. Automatic braking applied at 13.70 m in the Integra and 14.25 m in the Sierra. Both stopped, waited and pulled away after the pedestrian cleared the street. The stopped distances were 7.69 m and 7.74 m respectively. All distances run from the vehicle reference point to the crossing centerline. Chromium emulated gamepad inputs at 844 × 390.

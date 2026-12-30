@@ -3354,3 +3354,7 @@ The side walls follow the solid exterior returns. At the rear, the stockroom and
 ### Light behind the car
 
 Each rear housing projects one fully feathered cone toward following traffic. Intensity falls with the square of distance, with the emitter strength scaled by the square of the scene units per metre. Tail and stop share the red channel. Selecting reverse adds white light and extends the range. The signal on each side still adds its own colour. The existing visibility trace limits the range at a solid and the rain renderer uses the two lens positions independently.
+
+### A person crossing ahead
+
+For a walker moving mainly across the lane, the Integra and Sierra look up to 2.15 seconds ahead within the existing 23 m path limit. Each sample tests the swept front of the car. A second prediction allows the walker to pause for 0.55 seconds. A conflict found only in that second prediction sets the amber warning and leaves both pedals alone. The remaining samples still check for a braking conflict on the current trajectory. Both predictions use the same line of sight to the person's chest.

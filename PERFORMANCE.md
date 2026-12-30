@@ -4713,3 +4713,7 @@ A 460 × 240 WebGL scene used the actual housing positions, road lights and wet 
 These pixel readings compare the same surface, exposure and camera in software Chromium. They do not measure lamp output in candela.
 
 Two night starts at the same point on Ridge Highway ended at the same brake location. Both frames used 409 draws and 1,574,625 triangles across all passes. JS heap was 434.6 and 431.3 MB. Load times were 390 and 209 s. The first three warmed software frame readbacks had medians of 3.52 and 7.51 s with other browser jobs running. To separate the lamps from the rest of the scene, a single browser alternated old and new lights for 20 measured pairs per car and surface. Dry medians changed from 36.05 to 21.60 ms for the Integra and from 29.45 to 32.15 ms for the Sierra. Rain changed from 20.55 to 36.60 and 31.85 to 27.75 ms respectively. The mixed results under CPU contention leave the effect on hardware frame time unresolved.
+
+### Harbor Drive crossing warning
+
+The warning reuses the gear indicator and the list of nearby pedestrians. Only people moving mainly across the lane use the longer forecast. A second position check runs in the same path loop. In the 844 × 390 night rain run the driver frame with the amber warning used 772 draws and 3,086,411 triangles across all passes, including 172 mirror draws. Traffic position changes between captures, so the figure describes that view only.

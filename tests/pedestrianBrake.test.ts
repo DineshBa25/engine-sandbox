@@ -15,6 +15,22 @@ for(const model of ["integra","sierra"] as const) {
     assert.equal(check(.74),"Brake");
   });
 
+  test(model+" warns for a tight crossing behind a walker without applying the brakes",()=>{
+    const assist=pedestrianBrake(model,rear);
+    // East approach on Harbor Drive. The walker is about to clear the
+    // driver's half of the road when the nose reaches the crosswalk.
+    const person={x:-1010.075,z:-1441.66,facing:Math.PI/2,walking:true};
+    const check=(x:number,trace=clear)=>assist.update({people:[person]},trace,.05,x,-1441.85,0,true,8.7,0,.74);
+    assert.equal(check(-995.22,()=>.7),undefined);
+    assert.equal(check(-995.22),"Ahead");
+    person.z=-1440.98;
+    assert.equal(check(-1000.45),"Ahead");
+    person.z=-1439.75;
+    assert.equal(check(-1005.69),undefined);
+    person.z=-1441.85;
+    assert.equal(check(-1005.69),"Brake");
+  });
+
   test(model+" holds the brakes as the stopping distance shrinks under a wet stop",()=>{
     const assist=pedestrianBrake(model,rear);
     const person={x:-15,z:-1.3,facing:Math.PI/2,walking:true};
