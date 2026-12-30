@@ -9,7 +9,7 @@ import {panorama} from "./arrival/panorama";
 import {marquee} from "./arrival/marquee";
 import {showcase} from "./arrival/showcase";
 import {valetDesk} from "./arrival/podium";
-import {landscape,luminaire,lobbyPrints} from "./salonArt";
+import {landscape,luminaire,lobbyPrints,type LobbyPrints} from "./salonArt";
 import {lanternPier,liftCab,concierge,type Palette} from "./arrival/reception";
 import type {Hotel} from "./hotels";
 
@@ -19,6 +19,18 @@ export const lobbyStyles=[
   {name:"CASSIA",wall:"#dbc5bb",wood:"#6d3838",detail:"#c16b44"},
   {name:"ARIA",wall:"#bac9ce",wood:"#334050",detail:"#42768d"},
 ];
+
+// A name belongs to the address. Keep the brass lettering, frame
+// and room template shared while the entrance panel changes by lot.
+export function entrancePlate(print:LobbyPrints,title:string,wood:string) {
+  const map=print("address/"+wood+"/"+title,512,80,c=>{
+    c.fillStyle=wood;c.fillRect(0,0,512,80);
+    c.textAlign="center";c.font="bold 45px sans-serif";c.fillStyle="#ffe7b0";
+    c.fillText(title.toUpperCase(),256,56,478);
+  });
+  map.name=title;
+  return new T.MeshBasicMaterial({map});
+}
 
 // A template is shared only after its signs, furnishings and both merged
 // meshes are ready. Stop between groups during the first build of a style.
@@ -35,11 +47,12 @@ export function* buildLobbyDecor(style:Palette,index:number,span:number,g:Garage
     plate.position.set(x,y,z);plate.rotation.y=rear ? 0:Math.PI;
     plate.name="Lettering";
     group.add(plate);
+    return plate;
   };
   const name=(g?.name??hotel?.name??style.name).toUpperCase();
   if(office)liftCab(b,lit,style,letters,name,"S K Y   O F F I C E",office.toUpperCase());
   if(g)showcase(group,b,lit,g,print);
-  else letters(name,0,4.738,-.194,5.68,.87);
+  else letters(name,0,4.738,-.194,5.68,.87).userData.entrance=true;
   if(hotel){
     marquee(group,b,lit,hotel,print);
     yield;

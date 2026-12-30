@@ -1,7 +1,7 @@
 import { buildNow } from "./entry";
 import { stationBlock } from "./fuel";
 import { storefronts } from "./retail/identity";
-import {registerBlock} from "./inside/listings";
+import {blockName,registerBlock} from "./inside/listings";
 import { rooftops } from "./architecture/roofs";
 import { isBooks } from "./books/plan";
 import { bookshop } from "./books/interior";
@@ -85,12 +85,14 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       let shop;
       const canopy=choose(["#c45c38","#304652","#316961","#c28d3f"]);
       if(hall) {
-        // The regular 29 m lobbies along Library have room for six bays.
-        // Keep garage ramps and hotel porte-cochères on their own plans.
-        const streetEnd=drive || garage || wid!==depth ? 0 :
-          i===0 && x-l/2-halfRoad===-1000 ? -1 :
-          i===count-1 && x+l/2+halfRoad===-1000 ? 1:0;
-        yield* lobby(cx,face,side,len,wid,canopy,drive,office ? shaft:undefined,streetEnd);
+        // Open only the wall facing a public street. Keep garage ramps
+        // and hotel porte-cochères on their own plans.
+        const end=i===0 ? -1:i===count-1 ? 1:0;
+        const road=x+end*(l/2+halfRoad);
+        const street=road===-1000 && wid===depth ? "Library Street":
+          road===-1110 && wid>=depth ? "Union Square":undefined;
+        const corner=street && end && !drive && !garage ? {street,end,name:blockName(cx,cz)} as const:undefined;
+        yield* lobby(cx,face,side,len,wid,canopy,drive,office ? shaft:undefined,corner);
         yield;
       } else if (shopfront) {
         if(cafe) coffeeHouse(city,len,wid);

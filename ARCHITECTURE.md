@@ -3242,3 +3242,13 @@ Both Willow Street intersections use the marked priority junction system for sig
 Use the two route junctions at Willow Street and Harbor Drive to bound the ten blocks of Union Square. The six unsignalized intersections in between use the same crossing signs, yields, ramp geometry and paint as Willow. Market, Grand and Ferry retain their signal phases. Their pedestrian paths use the ramp landing and the mast base stays on the inside corner. The overhead arm reaches back to the original lane position.
 
 The first and last poles in a block light the approaches to the crossing. Fill the span between them at intervals of up to 33 m. That spacing is a scene choice informed by the existing lamp falloff. The [FHWA roadway lighting guidance](https://highways.dot.gov/safety/proven-safety-countermeasures/lighting) discusses segment lighting and the importance of seeing people at crossings. Each lens feeds the street shading, wet road reflection and vehicle lighting together.
+
+### Union Square lobby frontages
+
+The district builder chooses an end wall only when the lot abuts Union Square or Library Street. Hotel driveways and garage ramps keep their existing geometry. The two sides of each corner share the same sill height, glazing material, planter geometry and indoor lighting. A continuous solid at the sill keeps a pedestrian from stepping through glass. The original street entrance stays open.
+
+The first four bays align with the interior print and posts in a 29 m office. Only the remainder changes with depth. The 41 m and 46 m lobbies add bays along the wall toward the rear entrance. Planters and glazing share the room’s visibility range. The interior print and the street-facing one share one material. The night pools use the existing ground shading layer.
+
+At Willow and Market, the tenant changes use the original seeded storefront selection count. The shop type drives both the display stock and the ground-floor directory. All 30 names remain in use.
+
+The 25 corner lobbies on Union Square and Library Street use the directory’s building or studio name on the entrance plate. The old sign above the awning disappeared from view on the near sidewalk. A brass-edged board now hangs between the jambs. Its bottom edge sits 2.97 m above road level, clear of pedestrians, and its top edge stays below the awning. The room template supplies the text plane. Each copy gets a plate material with a 512 × 80 map cached by name and wood finish. Its queue prepares one image on approach and completes the visible room before display. Directory seeds and street numbers remain unchanged.

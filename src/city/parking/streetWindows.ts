@@ -1,4 +1,5 @@
 import * as T from "three";
+import {depth as officeDepth} from "../offices/plan";
 import {model} from "../harbor/model";
 import {leaf} from "../highlands/interiors/decor";
 import {shopGlass} from "../weather/shopGlass";
@@ -36,14 +37,20 @@ export function streetWindows(front:WeatherFront) {
     opacity:.16,color:"#a5d7e1",metalness:.16,
   }),front);
   glass.forceSinglePass=true;
-  return (room:T.Group,s:-1|1,half:number,span:number,depth:number,height:number,
+  return (room:T.Group,street:string,s:-1|1,half:number,span:number,depth:number,height:number,
     {wood,wall,detail}:Palette,box:Part,glow:Lamp)=>{
     const inner=span/2-.34,reach=half-inner,mid=depth/2;
     const sill=.65,head=4.29,opening=head-sill,centre=(head+sill)/2;
-    const step=(depth-1.62)/6;
+    // The landscape hangs between the second and fourth piers, even
+    // in a longer room. Keep those first bays on the interior grid and
+    // divide the remaining wall into equal panes out to the back door.
+    const run=depth-1.62;
+    const step=(officeDepth-1.62)/6;
+    const bays=Math.round(run/step);
+    const at=(i:number)=>i<=4 ? .81+i*step:.81+4*step+(run-4*step)*(i-4)/(bays-4);
     const bronze="#b88c5e",frame="#263335";
     const panes=new T.InstancedMesh(plane,glass,3);
-    panes.name="Library Street glazing";
+    panes.name=street+" glazing";
     const matrix=new T.Matrix4();
     // Two sidelights reach the entrance jambs. The outer one continues
     // to the corner. Recess the long pane behind the stone piers.
@@ -53,7 +60,7 @@ export function streetWindows(front:WeatherFront) {
         .setPosition(sign*(end+2.12)/2,2.435,.12));
     }
     panes.setMatrixAt(2,matrix.makeRotationY(s*Math.PI/2)
-      .scale(new T.Vector3(step*6,opening,1)).setPosition(s*(half-.23),centre,mid));
+      .scale(new T.Vector3(run,opening,1)).setPosition(s*(half-.23),centre,mid));
     room.add(panes);
 
     // Draw the fixed pieces in the same city tiles as the lobby shell.
@@ -76,33 +83,33 @@ export function streetWindows(front:WeatherFront) {
     block(bronze,reach/2,2.412,.031,.047,3.296,.034);
     glow(s*(half-reach/2),3.933,-.008,reach,.094,.059);
     block(wall,.29,centre,.43,.58,opening,.86);
-    block(frame,.23,3.55,mid,.166,.102,6*step);
-    block(frame,.23,.705,mid,.166,.117,6*step);
-    block(frame,.23,4.231,mid,.166,.128,6*step);
+    block(frame,.23,3.55,mid,.166,.102,run);
+    block(frame,.23,.705,mid,.166,.117,run);
+    block(frame,.23,4.231,mid,.166,.128,run);
 
-    const boxes=new T.InstancedMesh(planter,finish,s<0 ? 2:3);
-    boxes.name="Library Street planters";
+    const boxes=new T.InstancedMesh(planter,finish,Math.floor(bays/2)-(s<0 ? 1:0));
+    boxes.name=street+" planters";
     room.add(boxes);
     let index=0;
-    for(let i=0;i<=6;i++) {
-      const d=.81+i*step;
+    for(let i=0;i<=bays;i++) {
+      const d=at(i);
       // A slender central bar leaves the middle of the print visible.
       if(i!==3 || s>0) {
         block(wall,.276,centre,d,.68,opening,.49);
         block(detail,-.062,centre,d,.079,opening,.299);
         block(bronze,-.104,centre,d,.034,opening,.087);
-        if(i%2===1) {
+        if(i%2===1 && i<bays) {
           glow(s*(half+.132),2.597,d,.047,1.29,.085);
           boxes.setMatrixAt(index++,matrix.makeRotationY(i===1 ? Math.PI:0)
             .setPosition(s*(half-reach*.58),sill+.022,d));
         }
       } else block(frame,.23,centre,d,.159,opening,.084);
-      if(i===6)break;
-      const bay=d+step/2;
+      if(i===bays)break;
+      const width=at(i+1)-d,bay=d+width/2;
       block(frame,.23,centre,bay,.144,opening,.082);
       block(bronze,.151,centre,bay,.024,opening,.036);
-      block(wood,reach*.53,head-.038,bay,.8,.086,step-.4);
-      glow(s*(half-reach*.53),head-.09,bay,.283,.024,step-.61);
+      block(wood,reach*.53,head-.038,bay,.8,.086,width-.4);
+      glow(s*(half-reach*.53),head-.09,bay,.283,.024,width-.61);
     }
     if(s<0) {
       // The original print hangs on the inside. Mount a second impression
@@ -113,7 +120,7 @@ export function streetWindows(front:WeatherFront) {
       block(bronze,reach-.353,print.position.y,d,.091,2.92,7.42);
       print.position.x=-inner-.41;
       print.rotation.y=-Math.PI/2;
-      print.name="Library Street print";
+      print.name=street+" print";
       room.add(print);
     }
   };

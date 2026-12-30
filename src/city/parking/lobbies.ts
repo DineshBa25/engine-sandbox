@@ -5,7 +5,7 @@ import {downtownWalk} from "../curbRamps";
 import {garages,entranceAt,beacon,lane,run} from "./sites";
 import {lobbyPrints} from "./salonArt";
 import {streetWindows} from "./streetWindows";
-import {buildLobbyDecor,lobbyStyles as styles} from "./salon";
+import {buildLobbyDecor,entrancePlate,lobbyStyles as styles} from "./salon";
 import {collection,display} from "./arrival/collection";
 import {stoneFloors} from "./arrival/stone";
 import {driveway} from "./arrival/paving";
@@ -50,7 +50,8 @@ export function lobbies(city:City) {
   const roofs:{roof:T.Vector4;canopy:T.Vector4}[]=[];
   const H=lobbyHeight;
   const glass="#243f4b",gold="#ba905d",light="#ffe8ab";
-  function* build(cx:number,face:number,side:number,len:number,wid:number,canopy:string,drive?:typeof hotels[number],officeFloor?:number,streetEnd:0|1|-1=0) {
+  function* build(cx:number,face:number,side:number,len:number,wid:number,canopy:string,drive?:typeof hotels[number],officeFloor?:number,corner?:{street:string;end:-1|1;name:string}) {
+    const streetEnd=corner?.end;
     const g=entranceAt(cx,face);
     const style=drive?.style??Math.floor(Math.abs(Math.sin(cx*12.26+face)*713))%4;
     const {wood,wall,detail}=styles[style];
@@ -183,10 +184,32 @@ export function lobbies(city:City) {
     room.name="Lobby / "+(g?.name??drive?.name??styles[style].name);
     room.position.set(cx+mid,0,face);
     room.scale.z=-side;
-    if(streetEnd){
+    let prepare=original.prepare;
+    if(corner && streetEnd){
+      const name=office??corner.name;
+      const sign=room.children.find(m=>m.userData.entrance) as T.Mesh<T.PlaneGeometry>;
+      const panel=artwork.forRoom();
+      sign.material=entrancePlate(panel.print,name,wood);
+      // From the near sidewalk the awning hides the old wall sign.
+      // Hang a brass-edged board below it, between the entrance jambs.
+      const centre=3.31;
+      box(gold,0,centre,0,4.09,.676,.198);
+      box(wood,0,centre,0,4.031,.615,.218);
+      for(const u of [-1.68,1.68])box(gold,u,3.762,0,.046,.241,.071);
+      sign.position.set(0,centre,-.118);
+      const {width,height}=sign.geometry.parameters;
+      sign.scale.set(3.94/width,.594/height,1);
+      room.name="Lobby / "+name;
+      const base=prepare;
+      prepare=all=>base(all) || panel.prepare(all);
       const inset=span/2-.34;
       city.solids.add(cx+streetEnd*(half+inset)/2,Z(wid/2),half-inset,wid,H,0);
-      windows(room,streetEnd,half,span,wid,H,styles[style],box,glow);
+      windows(room,corner.street,streetEnd,half,span,wid,H,styles[style],box,glow);
+      // Carry the warm sill light out to the footway at night. Reuse
+      // the baked pools so longer lobbies need no extra scene lights.
+      if(corner.street==="Union Square")for(let d=4;d<wid;d+=9){
+        city.shade.pool(cx+streetEnd*(half+1.44),Z(d),6.15,false,.67);
+      }
     }
     if(hasLift)lifts.push(streetCar(room,city,cx+mid,Z(lobbyFace),lobbyFace,.14,detail,wood,g?.levels??1));
     room.add(tiles(span,wid,wall,wood,!!hasLift));
@@ -209,12 +232,12 @@ export function lobbies(city:City) {
     for(const s of [-1,1])city.solids.add(cx+mid-4.106,Z(back+s*3.468),.803,.798,1.626,0);
     city.solids.add(cx+mid+6.491,Z(back+3.84),.887,.887,1.73,0);
     if(side>0)room.traverse(o=>{
-      if(o.name==="Lettering")o.scale.x=-1;
+      if(o.name==="Lettering")o.scale.x*=-1;
       if(o.name==="Valet sign")o.scale.x=-1;
     });
     room.visible=false;
     city.world.add(room);
-    rooms.push({room,lounge,prepare:original.prepare,exhibit:install(room,style)});
+    rooms.push({room,lounge,prepare,exhibit:install(room,style)});
   }
   let last=0;
   function update(x:number,z:number,y:number,time:number){

@@ -1994,12 +1994,13 @@ test("rain stops at lobby roofs and at the paired entrance awnings, leaving the 
   assert.equal(coverCount.value,0);
 });
 
-test("Library Street windows wrap the corner but keep the lobby entrance clear",()=>{
+test("Library Street and Union Square windows wrap corners but keep the lobby entrances clear",()=>{
   const glass=new Set<T.Material>();
-  let corners=0;
+  let corners=0,union=0;
   for(const room of world.children) {
     if(!room.name.startsWith("Lobby / "))continue;
-    const panes=room.getObjectByName("Library Street glazing");
+    const street=room.getObjectByName("Union Square glazing") ? "Union Square":"Library Street";
+    const panes=room.getObjectByName(street+" glazing");
     if(!panes)continue;
     assert.ok(panes instanceof T.InstancedMesh);
     assert.equal(panes.count,3);
@@ -2008,14 +2009,22 @@ test("Library Street windows wrap the corner but keep the lobby entrance clear",
     const {x,z}=room.position;
     const matrix=new T.Matrix4();
     panes.getMatrixAt(2,matrix);
-    const side=Math.sign(-1000-x);
+    const entry=city.addresses.all.find(a=>a.entry.x===x && Math.abs(a.entry.z-z)<2)!;
+    const sign=room.children.find(m=>m.userData.entrance) as T.Mesh<T.PlaneGeometry,T.MeshBasicMaterial>;
+    assert.equal(sign.material.map!.name,entry.name);
+    const halfHeight=sign.geometry.parameters.height*sign.scale.y/2;
+    assert.ok(sign.position.y+halfHeight<3.875 && sign.position.y-halfHeight>2.8);
+    assert.ok(sign.geometry.parameters.width*Math.abs(sign.scale.x)<4.08);
+    assert.ok(sign.scale.x*room.scale.z>0);
+    assert.equal(room.name,"Lobby / "+entry.name);
+    const side=Math.sign((street==="Union Square" ? -1110:-1000)-x);
     const facade=x+matrix.elements[12],mid=z+14*room.scale.z;
     assert.equal(Math.sign(facade-x),side);
     assert.ok(!blocked(facade+side,mid,.1,.39) && !blocked(x+11*side,mid,.14,.39));
     assert.ok(blocked(facade,mid,.14,.39) && blocked(facade,mid,1.6,.39));
     for(const sign of [-1,1])assert.ok(blocked(x+sign*5,z,.14,.39));
     assert.ok(!blocked(x,z,.14,.39));
-    const print=room.getObjectByName("Library Street print");
+    const print=room.getObjectByName(street+" print");
     assert.equal(!!print,side<0);
     if(print) {
       const original=room.getObjectByName("Lobby landscape") as T.Mesh;
@@ -2024,9 +2033,20 @@ test("Library Street windows wrap the corner but keep the lobby entrance clear",
       assert.ok(print.position.x<original.position.x);
       assert.equal(print.rotation.y,-original.rotation.y);
     }
-    corners++;
+    if(street==="Union Square"){
+      const boxes=room.getObjectByName(street+" planters") as T.InstancedMesh;
+      const run=Math.abs(matrix.elements[2]);
+      assert.ok(run>=27.37);
+      for(let i=0;i<boxes.count;i++){
+        boxes.getMatrixAt(i,matrix);
+        assert.ok(matrix.elements[14]>.81 && matrix.elements[14]<run+.81);
+        assert.equal(Math.sign(matrix.elements[12]),side);
+      }
+      union++;
+    }else corners++;
   }
   assert.equal(corners,10);
+  assert.equal(union,15);
   assert.equal(glass.size,1);
 });
 
@@ -2042,7 +2062,7 @@ test("lobby prints share a texture only when the artwork and lettering match",()
       if(!map)continue;
       if(map.image.width===1024 && map.image.height===384) {
         gallery.add(map);
-        if(mesh.name!=="Library Street print")pictures++;
+        if(mesh.name!=="Library Street print" && mesh.name!=="Union Square print")pictures++;
       }
       if(mesh.name==="Valet sign")desks.add(map);
       if(mesh.name==="Lettering" && mesh.position.x===5.11)maps.add(map);

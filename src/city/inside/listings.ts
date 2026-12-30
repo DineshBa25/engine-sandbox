@@ -11,6 +11,10 @@ import {approach,faceYaw,hash,level,type Level,type Use} from "./addresses";
 const uses:Use[]=["coffee","books","produce","bank","hotel","bikes"];
 const buildings=["Tern","Harbor","Larch","Mica","Cove","Signal","Oriole","Tamarack","Lantern","Maple","Cedar","Eider"];
 const suffix=["Court","Works","House","Hall","Lofts","Place","Exchange","Square","Studios","Point"];
+export function blockName(x:number,z:number) {
+  const seed=hash(x+":"+z);
+  return buildings[seed%buildings.length]+" "+suffix[(seed>>>8)%suffix.length];
+}
 const floors:Use[]=["hall","gallery","studio","library","garden","restaurant","coffee","books","hotel"];
 
 // A single use mix per address. Retail and public amenities belong at
@@ -38,7 +42,7 @@ export function registerBlock(city:City,b:BlockFront){
   const style=Math.floor(Math.abs(Math.sin(x*12.26+face)*713))%4;
   const tenant=shop && identity(shop);
   const name=tenant?.name??garage?.name??drive?.name??(office ? studios[style]:
-    buildings[seed%buildings.length]+" "+suffix[(seed>>>8)%suffix.length]);
+    blockName(x,z));
   const yaw=faceYaw(side),mid=drive||garage ? -6:0;
   const cafe=shop && isFlagship(shop),books=shop && isBooks(shop);
   const u=cafe ? cafeDoor.x:books ? bookDoor.x:x+mid;

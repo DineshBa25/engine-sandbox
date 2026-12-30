@@ -4564,3 +4564,19 @@ In Chromium at 844 × 390 with an Integra leaving pump 3 in daylight, the first 
 The 37 fixtures use the shared street batches, baked ground light and the existing limit of four street lamps affecting a vehicle. The largest spacing along Union Square between Willow Street and Harbor Drive is 32.84 m. The two new sets of signal bases use the existing hardware batch. Correcting the route atlas also preserves the original speed limit text baseline.
 
 Two matching Sierra frames at 844 × 390 in night rain include shadows and other render passes. At pump 3 the before and after frames both submitted 972 draws. Triangles increased from 1,630,183 to 1,639,113. After pulling forward 24 m, 984 draws submitted 1,690,531 and 1,698,599 triangles respectively. This comparison includes the station signs, ramp changes and lamps. Software rendering with a stepped clock and concurrent runs cannot establish hardware frame rates.
+
+At the Crown Avenue approach, the 844 × 390 driver view through the wet windshield and mirrors went from 1,221 to 1,224 draws and from 3,662,008 to 3,688,278 triangles. Both samples were taken 953 m before the turn onto Harbor Drive. Traffic moves independently, so the difference includes any changes in nearby vehicles and pedestrians.
+
+### Tamarack Point from Union Square
+
+At the same Sierra starting point near Linden Street, compare dd3f477 with the lobby windows and the lower entrance plates. Both runs used rain at night, DPR 1 and Chromium on llvmpipe. These counts include other passes such as shadows and mirrors. The new rooms share glazing and planter geometry and use the existing room visibility range.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Chase, 1280 × 720 | 1,000 | 1,010 | 1,585,630 | 1,609,274 |
+| Chase, 320 × 480 | 914 | 923 | 1,319,002 | 1,341,462 |
+| Driver with mirrors, 768 × 1024 | 1,098 | 1,113 | 3,240,638 | 3,284,154 |
+
+The three views added 1.0 to 1.4% more draws and 1.3 to 1.7% more triangles. In the desktop sample, JS heap after the readbacks was 427.8 and 428.5 MB. A 512 × 80 sign costs 160 KiB of RGBA pixels before mipmaps. The city paints these maps on approach and reuses them for identical names and finishes.
+
+Elapsed load through the first controlled frame was 153.9 and 81.3 s. Median forced readback time for the final eight of ten desktop frames was 5,310 and 4,338 ms. Other builds and browser runs shared CPU time in different proportions. The timings are diagnostics only. Hardware frame rates, GPU memory and physical phones remain unmeasured here.

@@ -30,6 +30,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Illuminate both Harbor Drive approaches at Union Square and Library Street. Check the Sierra at the Union Square stop line in night rain.
 - [x] Guide drivers out of both Alder Fuel exits, open the road markings at the drives and add marked, ramped crossings at both Willow Street junctions.
 - [x] Connect the Union Square crossings from Willow to Harbor Drive, move the Grand and Ferry signal bases clear of the walking line and light the intervening blocks.
+- [x] Open the Union Square lobby walls to the street, match the glass to the furnished rooms and vary the adjacent businesses at Willow and Market.
 - [ ] Extend the waterfront speed transition at Marina Way to Union Square. Verify the limits on both approaches in traffic.
 - [ ] Check sight lines from both through lanes of Harbor Drive in traffic after dark. Look for pedestrians against the bright deck and shop windows.
 - [ ] Detail the ground floors on Harbor Drive opposite the pier. Check storefronts, signs, door access, nighttime lighting and the curb space around the two taxi stands.

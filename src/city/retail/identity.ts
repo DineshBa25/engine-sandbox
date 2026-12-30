@@ -61,7 +61,11 @@ export function storefronts(city:City) {
   function sign(x:number,z:number,side:number,length:number,width:number,height:number,end:number) {
     // Keep the same draw count as the original district generator.
     const style=Math.floor(city.random()*tenants.length);
-    const kind=isFlagship({x,z}) ? 0:isBooks({x,z}) ? 1:style;
+    // Opposite Pedal House, the Willow corner has a produce market.
+    // The next block starts with a bookshop across from The Heron.
+    const union=x===-1141.5 && end===1;
+    const kind=isFlagship({x,z}) ? 0:isBooks({x,z}) ? 1:
+      union && z===-340 ? 2:union && z===-436 ? 1:style;
     const shop={x,z,side,kind,length,width,height,end};
     city.storefronts.push(shop);
     const {name,ink}=identity(shop);
