@@ -3368,3 +3368,11 @@ Crossing the glass doorway preserves the furnished preview. Returning to the str
 ### Parallel parking on Central
 
 The traffic fleet uses the vector `(cos heading, sin heading)`. On a street running along Z, the right-hand lane centre is at `streetX − directionZ × laneOffset`. Parked cars on the same side use that direction. Their lateral position uses half the width of the selected body and a small clearance from the curb. The parking seed, longitudinal coordinates and model sequence are unchanged. Rendering, collision and the sunlight blocker take the same position.
+
+### Crown Avenue crossing and fountain terrace
+
+Crown at Library uses the existing priority road crossing rules. All four corner slabs come from the same ramp profiles as the pedestrian collision survey. The visitor uses the outbound arm opposite Bay Produce on the way to the lift. The traffic reservation checks the occupied arm on both sides of a turn. [FHWA crossing visibility guidance](https://www.fhwa.dot.gov/innovation/everydaycounts/edc_4/step.cfm) informed the approach lighting, markings and signs.
+
+Each seat is 460 mm high with a roughly 550 mm deep surface and room at the ends. The dimensions use [US Access Board section 903](https://www.access-board.gov/ada/chapter/ch09/#903-benches) as a reference. Planting and seating stay off the through sidewalk. [New York's public plaza provisions](https://zr.planning.nyc.gov/article-iii/chapter-7/37-741) informed the seating arrangement.
+
+The two basins share one water mesh. Four parabolic jets per pool share the same shader as the surface. The shader reflects the eye ray in the moving water, intersects the planes of the three sculptures and shades the nearest ring. The ring centres, radius and cant match the bronze mesh. The water uses the city's weather clock, rainfall and lamp level. This avoids additional cameras and render targets.

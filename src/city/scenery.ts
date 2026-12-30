@@ -15,7 +15,7 @@ import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
 import { cityView } from "./visibility";
 import * as T from "three";
-import { obstacles, seeded, type Point } from "./plan";
+import { obstacles, seeded, streets, type Point } from "./plan";
 import { ridgeJunction } from "./junctions";
 import type { ParkingSpace } from "./fleet";
 import type { Salon } from "./parking/arrival/lounge";
@@ -106,6 +106,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     };
   }
   const batches = new Map<string, { shape:Shape; local:boolean; instances:InstanceBatch }>();
+  const districtCell=720,edge=streets[streets.length-1];
+  const lastCell=Math.floor(edge/districtCell);
   const palette = new Map<string,T.Color>();
   const tiles: {mesh:T.InstancedMesh;range:number}[]=[];
   const object = new T.Object3D();
@@ -119,7 +121,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // A single city-wide bounding sphere kept every tree and post in the
     // draw list. Tile the dense shapes, leaving sparse scenery batched.
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
-    const cell = shape==="fir" ? 320:local ? (shape==="box" ? 210 : 450) : dense ? 720 : 0;
+    const cell = shape==="fir" ? 320:local ? (shape==="box" ? 210 : 450) : dense ? districtCell : 0;
     // The two landings extend beyond the city grid. Let the downtown
     // sidewalks and street furniture leave the frustum as the driver
     // passes Westview, even while the last bench is still in view.
@@ -127,8 +129,14 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // All four lamps at the highway entrance fit in the same small
     // tile. Draw their sleeves with the poles to avoid a second batch.
     if(entrance && shape==="column")local=false;
+    // Southport Road is 20 m past the last full district. Keep its
+    // handful of trunks and crowns with their block across that cut.
+    // Bounds still come from the actual matrices, including the fringe.
+    let col=cell ? Math.floor(x/cell):0;
+    if(cell===districtCell && col===lastCell && x<=edge && edge%districtCell<32 &&
+      (shape==="column" || shape==="pine" || shape==="leaf"))col--;
     const key = entrance ? shape+(local ? ":ridge:local":":ridge") :
-      cell ? shape + (local ? ":local:" : ":") + Math.floor(x/cell) + ":" + Math.floor(z/cell) : shape;
+      cell ? shape + (local ? ":local:" : ":") + col + ":" + Math.floor(z/cell) : shape;
     let batch = batches.get(key);
     if (!batch) {
       batch = {shape,local,instances:new InstanceBatch()};

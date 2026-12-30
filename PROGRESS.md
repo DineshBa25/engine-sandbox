@@ -3997,3 +3997,9 @@ The first daylight parking attempt made contact with queued traffic. The test dr
 The leg counters omit the short pull into the parking bay and all walking. The Sierra's tank rose from 72.39 to 75.42 litres. After cycling the door at the station and restarting, the driver parked at the pier, crossed at Library Street, ate the chowder, returned the bowl and walked back via Union Square. The truck restarted in the same space. On the return grade, the driver stopped, selected Rain from the city map, requested directions to Pine Hills and drove home. The final navigation cue said Arrived. The vehicle stopped at 0 mph and the engine shut down. Each completed run recorded zero contacts and no browser errors, resets or teleports after the saved start.
 
 These are Playwright runs at 844 × 390 in Chromium with software WebGL, an emulated touch viewport, generated gamepad input and a stepped simulation clock. They exercise the route and interactions. They do not establish physical-device performance.
+
+## From Bay Produce to the fountain terrace
+
+The Crown Avenue and Library Street corner now has separate ramps and tactile strips for each crossing. One pedestrian walks from the storefronts to the tower, waits behind the curb for committed traffic and takes the return trip. On the Crown approach, drivers stop at the existing line. On Library, drivers yield to people on the stripes.
+
+In Chromium I left a parked Integra on the market side, inspected the pools from across the street, walked up to the bronze rings and sat on the timber bench. The camera returned to the same position on standing. The lift prompt was still available from the approach. I also walked the new crossing in night rain. The four seats, eight clear spaces beside them, paths along the pools and slope to the lift passed geometry checks.

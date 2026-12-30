@@ -4742,3 +4742,17 @@ Two 844 × 390 emulated Sierra runs reached the comparison frame at 23 mph in ni
 ### Daylight Sierra to Cedar Pass and back in rain
 
 The continuous run on `1c085b7` captured 21 in-game views at 844 × 390. The Crown Center stop registered 1,494 calls and 2,168,594 triangles across all passes. Parking by Maple Place registered 996 and 1,726,894. A bowl at Salt & Fin registered 73 and 404,104. The Cedar Pass turn registered 761 and 758,216. The rainy approach to Meadow Road registered 1,226 and 2,291,256. Arrival at Pine Hills registered 940 and 2,136,957. This run advanced the simulation between captures using a stepped clock. It supplies no real-time frame rate.
+
+## Crown Center from the market sidewalk
+
+Matched local builds at `5b8516f` and `c0e6ddb` with the same parked Integra, clear daylight and touch emulation in Chromium. Counts include all submitted passes.
+
+| View | Draws before → after | Triangles before → after |
+|---|---:|---:|
+| Across Crown Avenue, 844 × 390 | 594 → 591 | 2,256,966 → 2,292,162 |
+| Fountain approach, 1280 × 720 | 270 → 270 | 1,234,302 → 1,262,782 |
+| Library Street in night rain, 844 × 390 | 312 → 312 | 1,295,794 → 1,326,930 |
+
+The fountain approach used 445.5 → 451.2 MB of JavaScript heap. One run to driving controls took 86.9 → 103.8 seconds under varying host load. A close view of the new water took 1,064.5 ms median across three synchronous pixel reads after one warm-up. These are software WebGL timings on the shared host. They do not establish device frame rates or a loading speed change.
+
+The water brought the count of top-level static instance batches in the city test fixture to 650. Keeping the trees on the last 20 m of Southport Road with the rest of their block reduced it to 641. The 185 m detail batches and bounds computed from actual instance transforms remain separate.
