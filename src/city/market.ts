@@ -1,12 +1,13 @@
 import * as T from "three";
 import { identity } from "./retail/identity";
 import { crownMarket } from "./retail/library";
+import { fruitStand } from "./retail/fruitStand";
 import { windowJamb } from "./inside/showcase";
 import { shopWindows } from "./retail/displays";
 import { buildNow } from "./entry";
 import { buildSideStreets } from "./architecture/corners";
 import { isBooks,store } from "./books/plan";
-import { seeded, type Point } from "./plan";
+import { seeded, type Point, type Pose } from "./plan";
 import type { City } from "./scenery";
 import { isFlagship, room } from "./cafe/plan";
 
@@ -45,6 +46,7 @@ export function* buildMarket(city:City) {
   const meetings:Meeting[]=[];
   const random=seeded(129032);
   const windows=shopWindows(city);
+  let stand:ReturnType<typeof fruitStand>|undefined;
   for (const shop of city.storefronts) {
     const { x,z,side,kind,length }=shop;
     const {ink:color,stripe,style}=identity(shop);
@@ -128,7 +130,11 @@ export function* buildMarket(city:City) {
       solids.add(x,at(2.15),3.8,.83,1.28);
     } else {
       meetings.push({x:x+3.25,z:at(3),seated:false,shop,offset:meetings.length});
-      if(kind===2 || kind===1) {
+      if(produce && shop.end===1) {
+        stand=fruitStand(city,shop);
+        // Keep the seed stream of all the other windows and stalls stable.
+        for(let j=0;j<18;j++)random();
+      } else if(kind===2 || kind===1) {
         for (let i=0;i<3;i++) {
           front("#875032",-3-i*1.38,.56,1.59,1.25,.91,.93);
           for(let j=0;j<6;j++) {
@@ -146,5 +152,6 @@ export function* buildMarket(city:City) {
   const art=yield* buildSideStreets(city,windows);
   yield;
   const displays=yield* windows.finish();
-  return {meetings,update(eye:Point & {height?:number}){ displays(eye); art(eye); }};
+  return {meetings,offer:(eye:Pose)=>stand?.offer(eye),
+    update(eye:Point & {height?:number}){ displays(eye); art(eye); stand?.update(eye); }};
 }

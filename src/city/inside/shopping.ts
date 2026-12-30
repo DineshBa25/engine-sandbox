@@ -14,7 +14,7 @@ const station=(b:Bay)=>{
 const surface=.9,printerX=-.435,readerX=.432,steel="#aab4b6",black="#20262d";
 type Item=ReturnType<typeof crop>;
 export type Purchase={item:Item;market:string};
-const price=(item:Item)=>"$"+(item[4]/100).toFixed(2);
+export const price=(item:Item)=>"$"+(item[4]/100).toFixed(2);
 
 export function checkout(k:Kit,b:Bay,{ink,wood,gold,stone}:Layout["palette"]){
   const {yaw,width,depth,plate}=station(b);

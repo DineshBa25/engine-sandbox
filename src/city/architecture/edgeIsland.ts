@@ -3,9 +3,9 @@ import { model } from "../harbor/model";
 import { seeded, type obstacles } from "../plan";
 import type { cityView } from "../visibility";
 import { hedgeGeometry, hedgeMaterial, streetTree, type turfMaterial } from "./planting";
-import { gardenTree, shrub } from "./gardenTrees";
+import { crownGardens, gardenTree, shrub } from "./gardenTrees";
 import { houseNumbers, mailbox, wheelCart, type Letterbox } from "./mailbox";
-import { lawnHeight } from "../paving";
+import { curbHeight, lawnHeight } from "../paving";
 import type { groundShade } from "../shade";
 import { garden } from "./pine";
 import { centralAvenue } from "../central";
@@ -15,6 +15,30 @@ const radius=(garden.outer-garden.inner)/2;
 const half=(garden.end-garden.start)/2-radius;
 const offset=(garden.inner+garden.outer)/2;
 type Point=[number,number,number];
+
+// Leave 1.86 x 1.22 m of soil open around the trunk. The cap is set
+// above a darker reveal and the mulch is 50 mm below the lip.
+const pit={length:2,depth:1.36};
+function treeBed(){
+  const m=model(),{length,depth}=pit;
+  m.box("#503c2e",[0,.054,0],length-.14,.132,depth-.14);
+  function rim(y:number,h:number,paint:string,w:number){
+    for(const sign of [-1,1]){
+      m.box(paint,[0,y,sign*(depth-w)/2],length,h,w);
+      m.box(paint,[sign*(length-w)/2,y,0],w,h,depth-2*w);
+    }
+  }
+  rim(.048,.122,"#454b48",.066);
+  rim(.119,.02,"#996d47",.052);
+  rim(.1495,.041,"#d1be9f",.07);
+  const rng=seeded(9307);
+  for(let i=0;i<44;i++){
+    const x=(rng()-.5)*1.68,z=(rng()-.5)*1.09;
+    const tip=x+.031+rng()*.07;
+    m.faces(i%3 ? "#714d31":"#362f1c",[[x,.12,z],[tip,.126,z+.017],[tip,.12,z-.008]]);
+  }
+  return m.finish();
+}
 
 // Round the two ends of the precast rim. Use the same capsule in the
 // obstacle grid so a turning wheel can pass the tips of the island.
@@ -97,6 +121,27 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     const a=matrix.elements;
     if(shape==="shrub" && a[13]<.75)contact(a[12],a[14],a[0]*.43,a[10]*.41,.46,.58);
   }
+  const surrounds:T.Matrix4[]=[];
+  const petals=["#ff925d","#ffd049","#eb8092","#edead0"].map(c=>new T.Color(c));
+  function surround(x:number,z:number,ground=curbHeight){
+    if(!crownGardens(x,z))return false;
+    const yaw=ground===curbHeight ? 0:Math.PI/2;
+    const pose=new T.Matrix4().makeRotationY(yaw).setPosition(x,ground,z);
+    surrounds.push(pose);
+    const {length,depth}=pit;
+    solids.add(x,z,yaw ? depth:length,yaw ? length:depth,ground+.17);
+    const seed=Math.abs(Math.round(x*61+z*29));
+    for(let i=0;i<8;i++){
+      const angle=i*Math.PI/4,s=Math.sin(angle),c=Math.cos(angle);
+      const leaf=new T.Matrix4().makeRotationY(angle+seed*.47)
+        .scale(new T.Vector3(.63,.44+.08*s,.53)).setPosition(.68*c,.252,.387*s);
+      plants.shrub.set(leaf.premultiply(pose),laurel[(seed+i)%laurel.length]);
+      const flowers=new T.Matrix4().makeRotationY(angle)
+        .scale(new T.Vector3(.31,.28,.306)).setPosition(.704*c,.419+.047*c,.422*s);
+      plants.blossom.set(flowers.premultiply(pose),petals[i%3===1 ? 3:seed%3]);
+    }
+    return true;
+  }
   const addresses:Letterbox[]=[],posts:T.Matrix4[][]=[[],[]],carts:T.Matrix4[][]=[[],[]];
   function delivery(address:Letterbox,style:number,garage:number){
     const {x,z,side}=address;
@@ -164,6 +209,7 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     }
     const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
       group("Pine Avenue / planted islands",islandGeometry(warm),material,list));
+    if(surrounds.length)groups.push(group("Crown Center / tree beds",treeBed(),material,surrounds));
     const plates=addresses.length ? houseNumbers(addresses):undefined;
     if(plates){
       const paint=new T.MeshLambertMaterial({vertexColors:true});
@@ -208,5 +254,5 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       }
     };
   }
-  return {island,treeIsland,canopy,hedge,plant,delivery,finish};
+  return {island,treeIsland,canopy,hedge,plant,surround,delivery,finish};
 }

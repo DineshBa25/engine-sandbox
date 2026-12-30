@@ -92,6 +92,8 @@ From Airport Road, turn left onto Union Square, pass Willow Street and continue 
 
 For a market stop, park on Crown Avenue and choose **Walk**. Walk up the ramp under either market sign, choose **Open front door** and step between the glass panels. The light switch is available inside. Walk back out through the same doorway and use the marked crossing at Library Street to reach the other market.
 
+At **Bay Produce**, face one of the three Orchard Farm crates on the sidewalk to buy an apple, pear or peach. Carry the bag to the fountain terrace. Sit down, then choose **Eat** to try the fruit.
+
 To reach the fountains from Bay Produce, walk to Library Street and cross Crown Avenue on the tower side of the intersection. Wait for traffic to stop. Walk toward the red and gold rings. Approach a timber seat from the side or from the water and choose **Sit on bench**. Use **Stand up** to continue toward the glass lift. Drivers on Library Street have priority over cars on Crown Avenue. Watch for pedestrians on both the entry and exit sides of a turn.
 
 Inside Bay Produce, turn right just past the doors for apples. At Lemon Grove, look for the oranges on the left. Face the front of a fruit bin and tap **Pick** or press **E**. You can put the fruit back or swap it at another bin.

@@ -4119,3 +4119,9 @@ The first build passed 1,167 automated tests. The new field checks cover plant p
 A night walk revealed that the two lanterns lit their own lenses while the sign and gravel stayed dark. A second pass lights the sign, breaks up reflections across wet gravel and adds eight low lamps on the field side of the fence. Both builds passed signature verification against the previous package. All 75 web files in Android build 1798667983 matched the production build output. These checks used Chromium with software WebGL and emulated controls. Installing and running the APK on a physical phone remains unverified.
 
 On the separate gamepad runs, both cars drove in from the South Inlet side of Southport Road and parked beside the garden. The drivers of the Integra in daylight and the Sierra in night rain both walked the cross path and operated the gate from each side. The Sierra's return included a 31.45 second wait for a traffic gap before reaching South Inlet with zero recorded contacts. The final lighting build repeated the wet night approach on foot. The gate opened by touch at 320 × 568 and remained open at 568 × 320. Other checked viewports included 390 × 844, 844 × 390, 768 × 1024 and 1366 × 768.
+
+### Crown Avenue and the farm market
+
+The trees on the blocks around Crown Center now have forked trunks and individual sprays of leaves. Recessed planting beds replace the rows of raised bars. Bay Produce sells the first three orchard crops at cedar sidewalk racks. The cider stand at Orchard Farm uses the same shaped apples.
+
+In the desktop daylight visit the Integra started on Crown Avenue. Its driver switched between chase and driver views, stopped the engine and walked to Bay Produce. After buying an apple for $0.85, the visitor crossed Crown Avenue by Library Street, walked around to the fountain side of a bench, sat down and ate the apple. The bag emptied. A duplicate entrance shortcut visible while choosing fruit prompted a follow-up fix.

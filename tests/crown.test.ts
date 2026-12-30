@@ -69,17 +69,35 @@ test("the fountain walk reaches every seat, with space beside the benches and a 
   assert.ok(!underRoof({...driver,...benches[1].stool,height:curbHeight}));
 });
 
+test("Orchard Farm crates sell the fruit in front of the walker, from the pavement only",()=>{
+  const p={...driver,x:-1034.5,z:-503.3,height:curbHeight,heading:-Math.PI/2};
+  for(const [i,action] of ["Buy apple $0.85","Buy pear $0.95","Buy peach $1.25"].entries()){
+    const pos={...p,x:p.x-i*1.38};
+    assert.ok(!city.solids.blocked(pos.x,pos.z,0,.29));
+    assert.ok(city.solids.blocked(pos.x,-501.59,0,.29));
+    assert.equal(life.update(pos,1,driver,true)?.action,action);
+    assert.equal(life.update(pos,1,driver,false)?.fruit,undefined);
+    for(const changes of [{height:crown.level},{heading:Math.PI/2},{z:-506},{z:-501},{heading:0}]){
+      assert.equal(life.update({...pos,...changes},1,driver,true)?.fruit,undefined);
+    }
+  }
+});
+
 test("a paid apple goes back in the car and can be eaten once on the terrace",()=>{
-  const world={seconds:0,cafes:city.storefronts,blocked:city.solids.blocked,paving:city.pavingTops.height} as unknown as ReturnType<typeof createCity>;
+  let scans=0;
+  const world={seconds:0,scanDrink(){scans++;},cafes:city.storefronts,blocked:city.solids.blocked,paving:city.pavingTops.height} as unknown as ReturnType<typeof createCity>;
   const session=streetSession(),camera=new T.PerspectiveCamera(72,320/568);
   const walk=walkingCamera(session,camera,handlers as HTMLCanvasElement);
   const update=()=>{
     session.encounter=life.update(session.pose!,1,driver,true);
     walk.update(world,driver,.05);
   };
-  session.purchases.push({market:"Bay Produce",item:["Apples","#b52e21","#dd4530","apple",85]});
   assert.ok(walk.enter(world,driver));
+  Object.assign(session.pose!,{x:-1034.5,z:-503.3,height:curbHeight,heading:-Math.PI/2});
+  session.action=true;update();
   update();
+  assert.equal(scans,1);
+  assert.deepEqual(session.purchases,[{market:"Bay Produce",item:["Apples","#b52e21","#dd4530","apple",85]}]);
   const bag=camera.getObjectByName("Market purchase")!;
   assert.ok(bag.visible);
   walk.exit();

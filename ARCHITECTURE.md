@@ -3474,3 +3474,11 @@ The 30 inch row spacing and 14.1 inch planting interval follow the low-density r
 `fieldGate.ts` registers a fixed pocket and one swept rectangle. Its contact callback tests the sliding panel in its current position. That position also offsets the rail and sign shadows in the existing ground material. A walker or the projected vehicle footprint can interrupt closing from either side. The gate stays open until someone closes it.
 
 At night, `fieldLamps.ts` shares local positions and light falloff between the gate materials and the soil. The two post lanterns light the moving sign. The eight low lamps face into the path at six metre intervals. The shader evaluates the nearest path lamp and the two gate lanterns within the track boundary. Surface moisture adds view-dependent highlights that break up with the gravel texture. These lights use the farm's existing batches and add no scene-wide point lights.
+
+### Crown Avenue fruit and planting
+
+Bay Produce uses the same crop records and prices inside and on the street. A short ray from the walker to the stand chooses one price card. Walking away restores the normal entrance controls. The existing purchase queue supplies the bag and the picnic interactions.
+
+The [Seattle street tree guidance](https://streetsillustrated.seattle.gov/design-standards/street-trees/) informed the open mulch area and 50 mm recess. Each planted opening measures 1.86 × 1.22 m. At a 3.8 m setback the narrow side of the bed leaves 3.12 m to the curb before other fixtures. See [NACTO sidewalk zones](https://nacto.org/publication/urban-street-design-guide/street-design-elements/sidewalks/sidewalk-zones/) for the distinction between furnishing and through zones. Beds and trunks share the city obstacle grid.
+
+Small fittings follow the structural instances in each static tile. At street level a tile can stop drawing the trailing instances once both cameras are more than 460 m away. Overhead and unprepared views keep them. Rowing crews use the two river banks as occluders and sample the race clock when they come back into view.

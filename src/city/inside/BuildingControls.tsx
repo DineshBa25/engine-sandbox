@@ -79,7 +79,7 @@ export function Buildings({street}:Props){
   const state=v.room?.plan.controls;
   return <>
     {v.menu && <Directory street={street}/>}
-    {!v.room && entry && !entry.garage && <>
+    {!v.room && entry && !entry.garage && !street.encounter?.fruit && <>
       <TouchButton key={`${v.near?.seed}-${v.atPatio}-${entry.open}`} className="house-action" aria-keyshortcuts="O" onClick={()=>entry.set(!entry.open)}>
         {entry.open ? "Close ":"Open "}{v.atPatio ? "patio door":"front door"}<kbd>O</kbd>
       </TouchButton>

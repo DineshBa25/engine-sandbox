@@ -52,6 +52,7 @@ import { flightSchool } from "./aviation/visitors";
 import { byScope, type Track } from "./aviation/pattern";
 
 export type Encounter = Point & {
+  fruit?:import("./inside/shopping").Purchase;
   tray?:Point & {height:number};
   place?:import("./cafe/plan").Place;
   use?:()=>string;
@@ -261,7 +262,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       const priority=e.book && walking ? d*.105 : e.aid!==undefined ? d*.18 : e.cafe && walking && d<3.65 ? d*.24 : d;
       if (priority<best) { best=priority; encounter=e; }
     }
-    if(onFoot)encounter=atTrailSeat(eye)??atRunwayBench(eye)??atGreen(eye)??atTerrace(eye)??encounter;
+    if(onFoot)encounter=shops.offer(eye)??atTrailSeat(eye)??atRunwayBench(eye)??atGreen(eye)??atTerrace(eye)??encounter;
     // Farm porches sit above the sidewalk height range, even on a level pad.
     if(walking)encounter=porchSeat(eye)??encounter;
     const station=onFoot && entry(eye);

@@ -141,8 +141,10 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       }
       const tx=cx-len*.35,tz=curb-side*3.8;
       tree(tx,tz,6.7+random()*3.2);
-      box("#584538",tx,.129,tz,1.65,.017,1.65,true);
-      for(let i=-4;i<=4;i++) box("#3d4846",tx+i*.186,.15,tz,.086,.04,1.64,true);
+      if(!city.planting.surround(tx,tz)){
+        box("#584538",tx,.129,tz,1.65,.017,1.65,true);
+        for(let i=-4;i<=4;i++) box("#3d4846",tx+i*.186,.15,tz,.086,.04,1.64,true);
+      }
       // Roadside lamps and parked cars sit clear of the travel lanes.
       const pole=cx+(garage || drive ? .8:4);
       box("#384653",pole,3.8,curb-side*.38,.18,7.6,.18,true);

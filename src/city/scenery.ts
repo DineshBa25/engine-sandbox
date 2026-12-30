@@ -10,7 +10,7 @@ import {cornerGeometry,cornerMaterial,signalBases} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
-import {gardenLeaves,pineHillsGarden} from "./architecture/gardenTrees";
+import {crownGardens,gardenLeaves,pineHillsGarden} from "./architecture/gardenTrees";
 import {trailPavers} from "./architecture/trailPavers";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
@@ -181,12 +181,16 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     const trunk=Math.min(.61,h*.041);
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
-    if(pineHillsGarden(x,z)){
+    const downtown=crownGardens(x,z);
+    if(pineHillsGarden(x,z) || downtown){
       contact(x,z,trunk*.87,trunk*.87,.56);
       contact(x,z,.5,.5,1.85,.37);
       const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
       const color=new T.Color(green).multiplyScalar(fir ? 4:2.8).lerp(new T.Color(1,1,1),.57);
-      part(fir ? "douglas":"maple","#"+color.getHexString(),x,0,z,h,h,h,false,yaw);
+      // Keep the spreading branches off the shop windows and the row
+      // of awnings. Each trunk retains its surveyed position and height.
+      const spread=downtown ? Math.min(h,8.35):h;
+      part(fir ? "douglas":"maple","#"+color.getHexString(),x,0,z,spread,h,spread,false,yaw);
       solids.add(x,z,.5,.5,h);
       shade.foliage(x,z,h);
       return;

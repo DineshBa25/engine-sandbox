@@ -1,6 +1,7 @@
 import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
+import {orchardFruit} from "../retail/orchardFruit";
 import {seeded,type obstacles,type Pose} from "../plan";
 import type {Service} from "../coffee";
 import type {Encounter} from "../sidewalks";
@@ -43,6 +44,7 @@ function fascia(){
 // change during a pour. Keep the orchard crates and timberwork batched.
 export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
   const g=new T.Group(),b=model(),rng=seeded(1958);
+  const apple=orchardFruit("apple");
   g.name="Orchard Farm / Cider stand";
   g.position.set(stand.x,stand.height,stand.z);
   root.add(g);
@@ -93,9 +95,7 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
       const x=u+(i-2.5)*.133,z=-.45+(j-2)*.123;
       const y=1.225+.078*Math.sin(.62*i)*Math.sin(.74*j)+.024*rng();
       const fruit=s<0 ? ["#a92d19","#cb3a20","#ed642d"]:["#b5bd4a","#a6b639","#e2bd48"];
-      b.addOwned(new T.IcosahedronGeometry(.072,0),fruit[Math.floor(3*rng())],[x,y,z]);
-      b.span(wood,[x,y+.048,z],[x+.012,y+.084,z],.009);
-      if(i%2===j%2)b.addOwned(new T.BoxGeometry(.046,.011,.024).rotateZ(.43),"#577633",[x+.027,y+.086,z]);
+      apple(b,x,y,z,fruit[Math.floor(3*rng())],i%2===j%2 ? .83:-.62);
     }
     // Shielded task lights below the canopy.
     round(metal,u,2.202,-.46,.051,.343);

@@ -800,6 +800,10 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
         session.market.clear();
         cup.sip(now);
         session.reply=menu[session.drink??"house"].taste;
+      } else if(e?.fruit){
+        session.purchases.push(e.fruit);
+        city.scanDrink();
+        session.reply=e.reply;
       } else if (e?.lift || e?.hotelLift) {
         session.reply=floorChoice===undefined || !e.lift ? e.use?.():e.lift.select(floorChoice);
         session.keys.clear();
@@ -841,7 +845,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       const held=session.market.held;
       cup.update(session.carrying || !!held,held??session.drink??"house",now,bob,session.seat,session.market.basket);
       if(!session.carrying && !held && !session.brewing && !session.chat && !session.inspection.reach &&
-        (session.seat ? session.seat.picnic:atStreetLevel(p.height)))food.show(now,bob,!!session.seat);
+        (session.seat ? session.seat.picnic:atStreetLevel(p.height) || farmFloor(p.x,p.z,p.height)!==undefined))food.show(now,bob,!!session.seat);
     }
   }
   function dispose() {

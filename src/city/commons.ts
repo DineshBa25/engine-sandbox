@@ -114,7 +114,7 @@ export function square(city:City,b:Block){
     const s=i%2 ? 1:-1;
     const u=x+s*(l/2-2-random()*.72),v=z+(Math.floor(i/2)-1)*(w/2-4)+random()-.5;
     city.tree(u,v,8+random()*4);
-    box(steel,u,.166,v,1.65,.059,1.67,true);
+    if(!city.planting.surround(u,v,.152))box(steel,u,.166,v,1.65,.059,1.67,true);
     bench(city,u-s*2.11,v+s*2.32,s);
   }
   for(const s of [-1,1]){

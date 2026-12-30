@@ -3,7 +3,7 @@ import type {Bay,Layout} from "./layout";
 
 // One record for the aisle sign, crate, fruit in the bag and till.
 type Crop=[label:string,shade:string,skin:string,item:string,cents:number];
-const orchard:Crop[]=[
+export const orchard:Crop[]=[
   ["Apples","#b52e21","#dd4530","apple",85],["Pears","#a2b344","#d6ca4d","pear",95],
   ["Peaches","#ec9954","#e67344","peach",125],["Plums","#62334c","#95355a","plum",75],
   ["Melons","#778445","#b8bc68","melon",350],["Apricots","#ef9a3a","#f2ba49","apricot",65]
