@@ -3,6 +3,7 @@ import { harbor, river, seeded } from "../plan";
 import { instances, model } from "./model";
 import { cap, face, grip, hip, lock, oar, rower, shell, shoe, shoulder, spacing } from "./scull";
 import { crews, row, stroke } from "./course";
+import type { cityView } from "../visibility";
 
 function disturbedWater() {
   const b=model(),rand=seeded(152);
@@ -15,7 +16,16 @@ function disturbedWater() {
   return b.finish();
 }
 
-export function riverTraffic(world:T.Group) {
+// At the far bank even the caps stay below -0.7 m, while both side
+// walls reach street level. Similar triangles give a conservative test
+// for seeing over the nearer wall. The harbor end is open to the sea.
+function aboveBank(eye:T.Vector3){
+  if(eye.z<harbor || eye.z>river.end || eye.y<0)return true;
+  const gap=Math.max(eye.x-river.south,river.north-eye.x);
+  return gap*.7 <= (river.south-river.north)*eye.y;
+}
+
+export function riverTraffic(world:T.Group,view?:ReturnType<typeof cityView>) {
   const root=new T.Group();
   root.name="Alder scullers";
   world.add(root);
@@ -95,7 +105,11 @@ export function riverTraffic(world:T.Group) {
       bone(blade*4+3,joint,b,.105);
     }
   }
-  function update(time:number) {
+  const course=new T.Box3(new T.Vector3(river.north,-3,harbor),new T.Vector3(river.south,0,river.end));
+  let time=0;
+  function draw() {
+    root.visible=!view || (view.intersects(course) && view.fromCamera(aboveBank));
+    if(!root.visible)return;
     let person=0;
     for(let i=0;i<fleet.length;i++) {
       const {crew,type,index}=fleet[i];
@@ -113,6 +127,12 @@ export function riverTraffic(world:T.Group) {
       }
     }
     for(const mesh of root.children) (mesh as T.InstancedMesh).instanceMatrix.needsUpdate=true;
+  }
+  function update(seconds:number) {
+    // Positions, strokes and wake samples are absolute functions of time.
+    // First frame back in view reconstitutes every crew at its current pose.
+    time=seconds;
+    if(!view?.waitForCamera(draw))draw();
   }
   update(0);
   return update;

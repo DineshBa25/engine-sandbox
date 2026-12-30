@@ -109,11 +109,11 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
         "#include <emissivemap_fragment>","#include <emissivemap_fragment>\n totalEmissiveRadiance*=lamps;");
     };
   }
-  const batches = new Map<string, { shape:Shape; local:boolean; instances:InstanceBatch }>();
+  const batches = new Map<string, { shape:Shape; local:boolean; instances:InstanceBatch; fittings?:InstanceBatch }>();
   const districtCell=720,edge=streets[streets.length-1];
   const lastCell=Math.floor(edge/districtCell);
   const palette = new Map<string,T.Color>();
-  const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean}[]=[];
+  const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean;ground:boolean;structural:number}[]=[];
   const object = new T.Object3D();
   function part(shape: Shape|"wallReturn"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
@@ -160,7 +160,13 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       batch = {shape,local,instances:new InstanceBatch()};
       batches.set(key,batch);
     }
-    batch.instances.add(object.matrix,tint,bind);
+    // Keep roofs, long beams, foundations and moving parts in the
+    // permanent part of the tile. Set back the small ground-floor trim
+    // without creating another mesh or changing any collision geometry.
+    if(shape==="box" && !local && !bind && y>=0 && y+height/2<12 &&
+       Math.max(length,width)<9 && (Math.min(length,width)<.8 || Math.max(length,width,height)<4.5)){
+      (batch.fittings??=new InstanceBatch()).add(object.matrix,tint);
+    }else batch.instances.add(object.matrix,tint,bind);
   }
   function box(color: string, x: number, y: number, z: number, l: number, h: number, w: number, local = false) {
     part("box", color, x,y,z,l,h,w,local);
@@ -215,17 +221,18 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   }
   function* finishSteps() {
     drawPlants=planting.finish();
-    for (const { shape, local, instances } of batches.values()) {
+    for (const { shape, local, instances, fittings } of batches.values()) {
       const material = shape==="turf" ? grass : shape==="fir" ? needles :
         shape==="apron" ? apron : shape==="corner" || shape==="ramp" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape==="trail" ? trail:shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
-      const mesh = instances.finish(shapes[shape],material);
+      const mesh = instances.finish(shapes[shape],material,fittings);
       const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
       const streetDetail=shape==="box" || shape==="column" || shape==="fence" || shape==="trail" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
-      tiles.push({mesh,range,streetDetail});
+      const ground=streetDetail && shape!=="box" && shape!=="column";
+      tiles.push({mesh,range,streetDetail,ground,structural:instances.length});
       world.add(mesh);
       yield;
     }
@@ -233,17 +240,24 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     palette.clear();
   }
   const eye = new T.Vector3();
+  const elevated=(camera:T.Vector3)=>camera.y>12;
   function detail(x: number, z: number, height: number, hazeDepth=Infinity, farmInterior=false) {
     eye.set(x,height,z);
     anchors.update(x,z,height);
     drawPlants?.(eye);
-    for (const {mesh,range,streetDetail} of tiles) {
+    // From the deck, hilltops and aircraft keep the complete street grid.
+    // At street level the nearest edge of a district must clear the
+    // threshold before any of its fittings can drop out.
+    const overhead=view.fromCamera(elevated);
+    for (const {mesh,range,streetDetail,ground,structural} of tiles) {
       const bounds=mesh.boundingBox!;
       // The closest city block is over 400 m from the first house.
       // Keep the skyline, trees and lights through its windows without
       // drawing every street fitting and pavement tile across Port Alder.
       const limit=farmInterior && streetDetail ? Math.min(range,360):range;
-      mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<limit;
+      const distance=bounds.distanceToPoint(eye);
+      mesh.count=overhead || distance<460 ? mesh.instanceMatrix.count:structural;
+      mesh.visible=mesh.count>0 && distance<limit && (overhead || !ground || distance<460) && view.intersects(bounds,hazeDepth);
     }
   }
   return { addresses, pine:pineCurb(), planting, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };

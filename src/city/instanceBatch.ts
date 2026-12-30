@@ -36,6 +36,7 @@ export class InstanceBatch {
   private blocks:Block[] = [];
   private count = 0;
   private moving?:Map<number,Binding>;
+  get length(){return this.count;}
 
   add(matrix:T.Matrix4, color:T.Color, bind?:Binding) {
     const index = this.count++;
@@ -52,16 +53,25 @@ export class InstanceBatch {
     if (bind) (this.moving ??= new Map()).set(index,bind);
   }
 
-  finish(geometry:T.BufferGeometry, material:T.Material) {
-    const mesh = new T.InstancedMesh(geometry,material,this.count);
-    const colors = new Float32Array(this.count*3);
-    let index = 0;
+  private write(mesh:T.InstancedMesh,colors:Float32Array,base:number){
+    let index=0;
     for (const block of this.blocks) {
       const length = Math.min(capacity,this.count-index);
-      mesh.instanceMatrix.array.set(block.matrices.subarray(0,length*16),index*16);
-      colors.set(block.colors.subarray(0,length*3),index*3);
+      mesh.instanceMatrix.array.set(block.matrices.subarray(0,length*16),(base+index)*16);
+      colors.set(block.colors.subarray(0,length*3),(base+index)*3);
       index += length;
     }
+  }
+
+  // Static fittings occupy the tail of the same draw as the larger
+  // structures. Changing the draw count never moves a bound instance.
+  finish(geometry:T.BufferGeometry, material:T.Material, fittings?:InstanceBatch) {
+    if(fittings?.moving)throw new Error("Moving scenery needs a permanent instance index");
+    const count=this.count+(fittings?.count??0);
+    const mesh = new T.InstancedMesh(geometry,material,count);
+    const colors = new Float32Array(count*3);
+    this.write(mesh,colors,0);
+    fittings?.write(mesh,colors,this.count);
     mesh.instanceColor = new T.InstancedBufferAttribute(colors,3);
     mesh.matrixAutoUpdate = false;
     mesh.receiveShadow = true;

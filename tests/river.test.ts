@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { club, crews, row, atClub } from "../src/city/harbor/course";
 import { riverTraffic } from "../src/city/harbor/river";
+import { cityView } from "../src/city/visibility";
 import { clubhouse } from "../src/city/harbor/club";
 import { home, inWater } from "../src/city/plan";
 import { scenery } from "../src/city/scenery";
@@ -51,6 +52,35 @@ test("crews have two moving oars per rower, dipping on the drive and feathered a
     }
     for(const m of meshes) assert.ok(m.instanceMatrix.array.every(Number.isFinite));
   }
+});
+
+test("the river wall hides crews from the fields and a high camera restores the current stroke",()=>{
+  const world=new T.Group(),view=cityView(world),move=riverTraffic(world,view);
+  world.scale.setScalar(4);
+  world.position.set(10,16,32);
+  world.updateMatrixWorld();
+  const camera=(x:number,y:number,z:number)=>{
+    const lens=new T.PerspectiveCamera(60,1,.1,20000);
+    lens.position.copy(world.localToWorld(new T.Vector3(x,y,z)));
+    lens.lookAt(world.localToWorld(new T.Vector3(-705,-2,-940)));
+    return lens;
+  };
+  const bank=camera(1203,4.55,-1060),high=camera(1203,60,-1060);
+  const root=world.getObjectByName("Alder scullers")!;
+  view.prepare(bank);move(8);
+  assert.equal(root.visible,false);
+  view.defer();move(33);
+  view.prepare(bank,high);
+  assert.equal(root.visible,true);
+  const other=new T.Group();
+  riverTraffic(other)(33);
+  const reference=other.getObjectByName(root.name)!;
+  root.children.forEach((m,i)=>assert.deepEqual((m as T.InstancedMesh).instanceMatrix.array,
+    (reference.children[i] as T.InstancedMesh).instanceMatrix.array));
+  view.prepare(bank);move(34);
+  assert.equal(root.visible,false);
+  view.prepare(camera(1203,4.55,-1900));move(35);
+  assert.equal(root.visible,true);
 });
 
 test("drive to the river walk, track and switch crews, then restore the pedestrian camera",()=>{

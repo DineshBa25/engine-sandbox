@@ -250,6 +250,32 @@ test("walking tiles follow the final scaled camera and keep nearby objects avail
   assert.deepEqual(visible(),[false,true,false,false]);
 });
 
+test("road fittings yield to the skyline at range and return on a high view or approach",()=>{
+  const world=new T.Group(),street=scenery(world),camera=new T.PerspectiveCamera(60,1,.1,5000);
+  const start=world.children.length;
+  street.box("#cc0000",1,1,1,1,2,1);
+  street.box("#0044ff",3,25,2,26,1,26);
+  street.part("fence","#775544",10,1,1,3,2,.2);
+  street.finish();
+  const [blocks,fence]=world.children.slice(start) as T.InstancedMesh[];
+  const draw=(height:number,z:number)=>{
+    camera.position.set(0,height,z);
+    camera.lookAt(1,0,1);
+    street.view.prepare(camera);
+    street.detail(0,z,height);
+    return [blocks.count,fence.visible];
+  };
+  assert.deepEqual(draw(2,720),[1,false]);
+  const transform=new T.Matrix4(),color=new T.Color();
+  blocks.getMatrixAt(0,transform);
+  assert.equal(transform.elements[13],25);
+  assert.deepEqual(draw(50,720),[2,true]);
+  assert.deepEqual(draw(2,720),[1,false]);
+  assert.deepEqual(draw(2,80),[2,true]);
+  blocks.getColorAt(1,color);
+  assert.equal(color.getHex(),0xcc0000);
+});
+
 test("each destination starts clear of structures and water, in its own district", () => {
   for (const {x,z,heading,name} of destinations) {
     assert.equal(district(x,z),name);

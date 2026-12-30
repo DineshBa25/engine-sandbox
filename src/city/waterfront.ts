@@ -71,7 +71,7 @@ export function waterfront(city: City) {
   clubhouse(city);
   const rotate=observationWheel(city);
   const sail=bay(world);
-  const paddle=riverTraffic(world);
+  const paddle=riverTraffic(world,city.view);
   return (seconds:number,broadcast=setAt(seconds))=>{
     play(broadcast);
     tide.value=seconds;

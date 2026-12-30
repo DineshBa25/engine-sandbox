@@ -6,6 +6,7 @@ export function cityView(world:T.Group) {
   const clip=new T.Matrix4(), next=new T.Matrix4();
   const frustum=new T.Frustum(), sphere=new T.Sphere();
   const rearClip=new T.Matrix4(), rear=new T.Frustum();
+  const inverse=new T.Matrix4(), eye=new T.Vector3(), rearEye=new T.Vector3();
   let mirrored=false;
   const pending:(()=>void)[]=[];
   let active=false, deferred=false, revision=0;
@@ -47,9 +48,21 @@ export function cityView(world:T.Group) {
     world.updateWorldMatrix(true,false);
     const changed=project(camera,clip,frustum,active);
     const rearChanged=mirror ? project(mirror,rearClip,rear,mirrored) : mirrored;
-    if(changed || rearChanged) revision++;
+    if(changed || rearChanged){
+      revision++;
+      inverse.copy(world.matrixWorld).invert();
+      eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse);
+      if(mirror)rearEye.setFromMatrixPosition(mirror.matrixWorld).applyMatrix4(inverse);
+    }
     active=true;
     mirrored=!!mirror;
+  }
+
+  // Some sight lines depend on the eye position as well as the lens.
+  // In particular a chase view can see over a bank that hides the river
+  // at pavement level. Keep the full scene until the pose is known.
+  function fromCamera(test:(position:T.Vector3)=>boolean) {
+    return deferred || !active || test(eye) || (mirrored && test(rearEye));
   }
 
   // Share one set of instances across both passes. The display crops and
@@ -127,5 +140,5 @@ export function cityView(world:T.Group) {
   const intersects=(box:T.Box3,depth=Infinity)=>deferred || !active ||
     (frustum.intersectsBox(box) && within(box,clip,depth)) ||
     (mirrored && rear.intersectsBox(box) && within(box,rearClip,depth));
-  return {defer,waitForCamera,prepare,sees,intersects,batch};
+  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera};
 }
