@@ -1,8 +1,7 @@
 import * as T from "three";
-import { crossingCenter, crossingDepth, hasRamps, marketStreet, stopBar, type Junction } from "./junctions";
+import { hasRamps, marketStreet, type Junction } from "./junctions";
 import { exchange } from "./architecture/trail";
 import { activeLens, lensHeights, mastOffset as mast, signalCount, signalLayout } from "./signalLayout";
-import { travelWidth } from "./plan";
 import type { City } from "./scenery";
 import { walkSignals } from "./walkSignals";
 import { stopSigns } from "./stopSigns";
@@ -26,8 +25,8 @@ export function trafficLights(city: City) {
   const palette = ["#ff3022","#ffbb19","#26ff8a","#4c2527","#473417","#193f36"].map(s=>new T.Color(s));
 
   let blade=0;
-  for (const {node,arms} of signalLayout) for (const {exit,bay,heads} of arms) {
-    const {dx,dz,offset:laneOffset}=exit;
+  for (const {node,arms} of signalLayout) for (const {exit,heads} of arms) {
+    const {dx,dz}=exit;
     // Local coordinates: u points back towards the approaching driver,
     // v runs from the street centre towards the driver's right curb.
     function at(u:number,v:number) {
@@ -37,9 +36,6 @@ export function trafficLights(city: City) {
       const [x,z]=at(u,v);
       box(color,x,y,z,dx ? l:w,h,dx ? w:l,true);
     }
-    const inner=bay ? 0:laneOffset;
-    block("#f4efe2",stopBar,(laneOffset+inner)/2,.013,.4,travelWidth+laneOffset-inner,.023);
-    for (let i=-7;i<=7;i+=2) block("#e7e6db",crossingCenter,i,.013,crossingDepth,.87,.022);
     // Tuck the shaft onto the flat corner island. A short return at
     // the top preserves the arm and signal lenses over their lanes.
     const ramp=hasRamps(node);

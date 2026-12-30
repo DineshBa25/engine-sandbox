@@ -1,11 +1,12 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, stopBar, turnShift, markedJunctions } from "./junctions";
+import { carHold, junctions, lanes, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
 import { pineFinish } from "./architecture/pine";
+import { approachPaint, streetPaint } from "./architecture/streetPaint";
 import { gutterFinish } from "./architecture/gutter";
 
 const span=2*halfRoad, pixels=512, density=pixels/span;
@@ -164,10 +165,6 @@ const localGuide=.125, dividedGuide=.375, bothGuides=.625;
 function turnGuides(c:CanvasRenderingContext2D,patch:number) {
   const x=patch*pixels;
   c.save();
-  // Downsample the full 16 m patch so the grain keeps its street scale.
-  const size=span*guideScale;
-  c.imageSmoothingQuality="high";
-  c.drawImage(c.canvas,0,0,pixels,pixels,x-size/2,2*pixels+2,size,size);
   c.setTransform(guideScale,0,0,-guideScale,x,2*pixels+plain*density/2);
   const radius=carHold+(patch===localGuide ? localOffset:medianOffset);
   const center=-radius-turnShift;
@@ -197,18 +194,10 @@ function turnGuides(c:CanvasRenderingContext2D,patch:number) {
 function asphaltMap(random:City["random"]) {
   const map=canvasMap(pixels,height*density,c=>{
     c.fillStyle="#4a5056";
-    c.fillRect(0,0,pixels,pixels);
-    // Preserve the shared seeded sequence used to place scenery downstream.
-    for(let i=0;i<30000;i++) {
-      c.fillStyle=i%2 ? "#fff1":"#0001";
-      c.fillRect(random()*pixels,random()*pixels,2,2);
-    }
-    c.drawImage(c.canvas,0,0,pixels,pixels,0,pixels,pixels,pixels);
-    c.drawImage(c.canvas,0,0,pixels,plain*density,0,2*pixels,pixels,plain*density);
-    for(let u=0;u<bayLength;u+=span) {
-      const h=Math.min(span,bayLength-u)*density;
-      c.drawImage(c.canvas,0,0,pixels,h,0,(height-bayRows+u/2)*density,pixels,h/2);
-    }
+    c.fillRect(0,0,pixels,height*density);
+    // The old stone texture consumed two samples per fleck. Keep trees,
+    // homes and traffic in place now that stone uses world coordinates.
+    for(let i=0;i<60000;i++)random();
     turnGuides(c,localGuide);
     turnGuides(c,dividedGuide);
     turnGuides(c,bothGuides);
@@ -224,6 +213,8 @@ export function roadSurface() {
   const positions:number[]=[],uvs:number[]=[],indices:number[]=[],gutters:number[]=[];
   const {profiles}=drainage();
   let edge:Edge|undefined;
+  const approaches:number[]=[];
+  let near=0,far=0,blockLength=0;
   // All boundaries meet edge to edge. End the strip at the stop line on
   // marked approaches so no parking guides or centerlines cross the zebra.
   function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false,guide=0) {
@@ -235,6 +226,7 @@ export function roadSurface() {
       // Keep station and side in block coordinates, even where the far
       // lane's turn arrow needs the atlas to run in the opposite direction.
       const direction=dx+dz;
+      approaches.push(near,far,blockLength);
       if(edge)gutters.push(u*direction-halfRoad-inlet.setback,side*direction*halfRoad,
         edge.pitch,Number(side*direction<0 ? edge.left:edge.right));
       else gutters.push(0,0,0,0);
@@ -254,13 +246,16 @@ export function roadSurface() {
     } else quad(node.x,node.z,1,0,-halfRoad,halfRoad);
   }
   for(const lane of lanes) {
-    const {from,to,dx,dz,length,offset}=lane;
+    const {from,dx,dz,length,offset}=lane;
     if(dx<0 || dz<0) continue;
     edge=profiles.get(lane);
-    const start=markedJunctions.includes(from) || from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
-    const end=length-(markedJunctions.includes(to) || to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
-    if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
     const reverse=reverseLane(lane);
+    near=approachPaint(reverse);
+    far=approachPaint(lane);
+    blockLength=length;
+    const start=near ? stopBar:halfRoad;
+    const end=length-(far ? stopBar:halfRoad);
+    if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
     // Point each swatch toward its own junction. The regular strip fills
     // the space between them without a decal or a second layer of asphalt.
     const first=start+(reverse.leftBay?.length ?? 0),last=end-(lane.leftBay?.length ?? 0);
@@ -273,6 +268,7 @@ export function roadSurface() {
   surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   surface.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
   surface.setAttribute("gutter",new T.Float32BufferAttribute(gutters,4));
+  surface.setAttribute("approaches",new T.Uint16BufferAttribute(approaches,3));
   surface.setIndex(indices);
   surface.computeVertexNormals();
   return surface;
@@ -283,6 +279,7 @@ export function pavement({world,random,shade,front,pine}:City) {
   shade.receive(asphalt.material,1,true);
   wetPavement(asphalt.material,front);
   paintReturn(asphalt.material);
+  streetPaint(asphalt.material);
   pineFinish(asphalt.material,pine.texture);
   gutterFinish(asphalt.material);
   asphalt.receiveShadow=true;
@@ -334,7 +331,7 @@ function paintReturn(material:T.MeshStandardMaterial) {
             if(laneUv.y<0.)roadReturn+=glint.x*1.85*vec3(1.,.59,.069);
           }
         }
-        roadReturn+=pinePaint*vec3(1.,.99,.92)*(.060-.032*wet);
+        roadReturn+=max(streetInk,pinePaint)*vec3(1.,.99,.92)*(.060-.032*wet);
       #endif`);
   };
 }

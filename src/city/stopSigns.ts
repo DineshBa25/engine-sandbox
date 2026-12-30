@@ -1,7 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { crossingCenter, crossingDepth, stopBar, stopLanes } from "./junctions";
-import { halfRoad, travelWidth } from "./plan";
+import { stopBar, stopLanes } from "./junctions";
+import { halfRoad } from "./plan";
 import type { City } from "./scenery";
 import { roadName } from "./streetNames";
 import type { streetBlades } from "./streetSigns";
@@ -79,11 +79,6 @@ export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
       label(slot,cross,side*dx,side*dz,px,3.405,pz,.048);
       label(slot+1,roadName(lane),-side*dz,side*dx,px,3.743,pz,.048);
     }
-    function stripe(u:number,v:number,length:number,width:number) {
-      city.box("#f2f0e6",x(u,v),.013,z(u,v),dx ? length:width,.023,dx ? width:length,true);
-    }
-    stripe(stopBar,offset,.4,travelWidth);
-    for(const side of [-1,1])stripe(crossingCenter+side*(crossingDepth-.18)/2,0,.18,2*halfRoad);
   });
   city.world.add(signs,words);
 }

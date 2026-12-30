@@ -1,6 +1,6 @@
 import { canvasMap } from "../aircraft/geometry";
-import { birchJunction, crossingCenter, crossingDepth, markedJunctions, minorApproach } from "./junctions";
-import { halfRoad, localOffset } from "./plan";
+import { birchJunction, crossingCenter, markedJunctions, minorApproach } from "./junctions";
+import { halfRoad } from "./plan";
 import { reflectiveSigns } from "./routeSigns";
 import type { City } from "./scenery";
 
@@ -44,11 +44,8 @@ export function markedWalks(city:City) {
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
   for(const node of markedJunctions)for(const {dx,dz} of node.exits){
     if(minorApproach(node,!!dx))continue;
-    // Look back along the approach. Leave the gutter and wheel tracks clear.
+    // Look back along the approach from the edge of the crossing.
     const x=node.x+dx*crossingCenter,z=node.z+dz*crossingCenter;
-    for(const d of [-7,-5.42,-3.69,-localOffset,0,localOffset,3.69,5.42,7]){
-      city.box("#efeee5",x+dz*d,.013,z-dx*d,dx ? crossingDepth:.59,.022,dx ? .59:crossingDepth,true);
-    }
     // Keep the post in the grass behind the airfield sidewalk.
     const right=halfRoad+(node===birchJunction && dx>0 ? 2.68:.5);
     const u=x+dx*2.17+dz*right,poleZ=z+dz*2.17-dx*right;

@@ -2,6 +2,8 @@
 
 - The nearest crossings to the Runway Overlook are at Central Avenue. There is no midblock crossing at the shelter. The roof blocks falling rain in the renderer. The concrete still uses the shared sidewalk wetness, and the mesh fence remains visible from both seats.
 
+- Crosswalks and stop bars share the wet asphalt and headlight response. The STOP lettering still uses a separate plane. Check fine line visibility at low resolution on a physical phone.
+
 - Vista and Birch have no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
 
 - Parking follows actual curb use on Pine Avenue, on Central Avenue between Pine and Birch and along the airfield side of the Birch overlook block. Other local streets still use repeating parking guides. The sloped driveway entrances cover both sides of Pine Avenue. Planting protects the ends of the parking strip only where the driveway leaves room. The original crosswalk length and signal timing remain in use. The eight parked cars on Central have fixed locations between sessions. The simulator does not yet show residents arriving or pulling out of those spaces.

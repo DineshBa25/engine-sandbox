@@ -10,6 +10,7 @@ import { dwell, loop, onward } from "../src/city/bus/line";
 import { contactShape, driverBody } from "../src/city/fleet/footprint";
 import { weatherFront } from "../src/city/weather/conditions";
 import { roadSurface } from "../src/city/roadSurface";
+import { approachPaint } from "../src/city/architecture/streetPaint";
 import { postedMph, signDistance, speedSigns } from "../src/city/speedZones";
 
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
@@ -46,6 +47,32 @@ test("painted approaches and bare junctions cover each connected block exactly o
   assert.ok(stopBar-.2-crossingCenter-crossingDepth/2>=1.22);
   assert.equal(new Set(lanes.map(l=>l.offset)).size,2);
   assert.ok(localOffset>travelWidth/2 && medianOffset+travelWidth/2<halfRoad-2.5);
+  road.dispose();
+});
+
+test("crossings lie on their incoming lanes at both ends of every painted block",()=>{
+  const road=roadSurface(),p=road.getAttribute("position");
+  const ends=road.getAttribute("approaches"),g=road.getAttribute("gutter");
+  const key=(x:number,z:number)=>[Math.round(x*100),Math.round(z*100)].join();
+  const stripes=new Map<string,number>();
+  for(const lane of lanes){
+    const paint=approachPaint(lane);
+    const marked=lane.to.signal || mustStop(lane) || lane.to===vistaJunction || lane.to===birchJunction;
+    assert.equal(!!paint,marked);
+    if(marked)stripes.set(key(lane.to.x-lane.dx*crossingCenter,lane.to.z-lane.dz*crossingCenter),paint);
+  }
+  for(let i=0;i<p.count;i+=4)for(const start of [true,false]){
+    const kind=start ? ends.getX(i):ends.getY(i);
+    if(!kind)continue;
+    const along=(start ? crossingCenter:ends.getZ(i)-crossingCenter)-halfRoad-inlet.setback;
+    const t=(along-g.getX(i))/(g.getX(i+2)-g.getX(i));
+    if(t<0 || t>1)continue;
+    const mid=(a:number,b:number,c:number)=>(a+b)/2+t*(c-a);
+    const id=key(mid(p.getX(i),p.getX(i+1),p.getX(i+2)),mid(p.getZ(i),p.getZ(i+1),p.getZ(i+2)));
+    assert.equal(stripes.get(id),kind,id);
+    stripes.delete(id);
+  }
+  assert.equal(stripes.size,0);
   road.dispose();
 });
 

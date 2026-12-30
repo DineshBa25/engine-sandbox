@@ -36,7 +36,7 @@ The first right turn passes a low flower bed. Stop behind the white line on red.
 
 Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Park between the trees and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
 
-At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Vista traffic must stop. Central Avenue has no signal at this corner.
+At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Traffic on Vista must stop at the solid white bar. The two thin lines beyond it mark the walking route across the side street. Central Avenue has no signal at this corner.
 
 Stop at the end of Central. The yellow two-way arrow and the blue **Runway Overlook** sign are across Birch Lane. Check both crossings and wait for traffic from either direction before turning left. Park on the right between the two planted islands. The middle space faces the entrance to the shelter.
 
