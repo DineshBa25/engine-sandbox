@@ -4,6 +4,7 @@ import * as T from "three";
 import { scenery } from "../src/city/scenery";
 import { districts } from "../src/city/districts";
 import { buildMarket } from "../src/city/market";
+import { libraryFront } from "../src/city/retail/library";
 import { streetNetwork } from "../src/city/streets";
 import { viaduct } from "../src/city/rail/viaduct";
 import { taxiStands } from "../src/city/taxi/stands";
@@ -42,6 +43,29 @@ test("storefronts, side walls and each window display can yield during city entr
   assert.ok(fronts>=city.storefronts.length*3);
   assert.ok(displays.length>1 && displays.every(n=>n===1));
   assert.ok(shops.meetings.length>=city.storefronts.length);
+});
+
+test("the eight Library Street signs face both approaches and leave the sidewalk clear",()=>{
+  const signs=city.world.getObjectByName("Library Street / projecting shop signs") as T.Mesh;
+  const tenants=city.storefronts.filter(libraryFront);
+  assert.equal(tenants.length,8);
+  const {position,normal}=signs.geometry.attributes;
+  assert.equal(position.count,8*tenants.length);
+  for(const [i,shop] of tenants.entries()){
+    const wall=shop.x+shop.end*shop.length*.5;
+    for(let j=0;j<8;j++){
+      const k=i*8+j,x=position.getX(k)+signs.position.x;
+      assert.ok((x-wall)*shop.end>.69 && Math.abs(x+1000)>10);
+      assert.ok(position.getY(k)+signs.position.y>3.55);
+      assert.equal(normal.getZ(k),j<4 ? -1:1);
+    }
+    const x=wall+shop.end*1.49,z=shop.z-shop.side*9.52;
+    assert.ok(!blocked(x,z,.06,.29) && blocked(x,z,4.74,.12));
+  }
+  shops.update({x:-1004,z:-489});
+  assert.ok(signs.visible);
+  shops.update({x:-1004,z:380});
+  assert.ok(!signs.visible);
 });
 
 test("Exchange Street has one continuous photo walk past six real painted panels",()=>{

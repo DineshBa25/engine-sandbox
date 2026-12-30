@@ -4683,3 +4683,7 @@ In the matching 1280 × 720 Cedar Pass view, the updated sign frames and plantin
 ### Salt & Fin
 
 The first order builds five meshes. The cook shares the existing pedestrian batch. With the bowl on the counter, the first 844 × 390 night visit in software Chromium recorded 85 draws and 440,308 triangles across all passes. The spoon lift recorded 87 draws and 436,300 triangles. The camera moves during service, so these whole-frame figures include visibility changes. No tray is built for a player who drives past.
+
+### Library Street by night
+
+With the Integra parked in the same lane in rain, adding the traffic lamp pairs took the chase view from 548 draws to 549 across all passes. The driver view with mirrors went from 880 to 882. With the new storefronts, the chase view reached 551 draws and 2,387,667 triangles, down 736 triangles. The matching driver view reached 885 draws and 3,981,410 triangles, down 752. Used JS heap snapshots were 439.17 MB and 438.47 MB in the latter two driver views. These are single observations in 844 × 390 Chromium emulation with other tests running.

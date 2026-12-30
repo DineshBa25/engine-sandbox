@@ -56,7 +56,7 @@ For a rest, park on the garden side between Laurel and Grove. Choose **Walk** an
 
 ### Crown Center, Alder Fuel and Harbor Pier
 
-From Airport Road, turn left onto Union Square, pass Willow Street and continue through Market Street on green. Turn right on Crown Avenue. The taxi stands flank the block with the observation lift. When directions advance to **Alder Fuel**, turn right on Library Street. Keep right at Market and look for the price sign just beyond Willow.
+From Airport Road, turn left onto Union Square, pass Willow Street and continue through Market Street on green. Turn right on Crown Avenue. The taxi stands flank the block with the observation lift. When directions advance to **Alder Fuel**, turn right on Library Street. Look for the flower buckets at **Bay Produce** and the juice display at **Lemon Grove** opposite. Keep right at Market and look for the price sign just beyond Willow.
 
 Slow down before turning right into the station. Stop short of the sidewalk and check for people approaching from both directions. If you have already edged across the path, hold still. People can step around the front of a stopped car where there is room on the paved apron. Check both directions again before pulling forward.
 

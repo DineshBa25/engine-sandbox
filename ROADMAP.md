@@ -46,6 +46,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Separate oncoming traffic headlights and brighten stop lamps. Align wet-road streaks with the model's outer lenses and verify depth occlusion.
 - [x] Give city-bound drivers a turnaround instruction on the climb. Check signs against roadside planting through the bends and follow the entire turn into the downhill lane.
 - [x] Serve a bowl at Salt & Fin, finish the meal on foot and return to the car without leaving a stale order behind.
+- [x] Distinguish the markets at Crown Avenue and identify the eight corner tenants from both directions along Library Street.
+- [ ] Connect the two market entrances to their matching furnished rooms. Walk in, use the lights and leave through the same doors.
 - [ ] Repeat the full trip on the combined dispenser and pedestrian build with the lighting reversed between cars. Check the approaches in dry darkness and the return after rain begins.
 
 ## Flight expansion

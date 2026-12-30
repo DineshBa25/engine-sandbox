@@ -3918,3 +3918,7 @@ The same 40 m approach now shows the complete Highway 8 turn notice. The forest 
 A night drive from Pine Hills reached the pier and gave the player a recipe when they tried the chowder. That action now brings a hot bowl and two slices of sourdough to the counter. The [Pike Place Chowder market menu](https://www.pikeplacechowder.com/pike-place-market-menu) provided a reference for walk-up service with bread. Salt & Fin keeps its own cod and smoked salt recipe.
 
 A separate night walk started beside the Integra on the waterfront. In touch-emulated Chromium the driver tried the chowder, took a spoonful, finished the bowl and returned it. A second order disappeared when the driver backed away. The engine restarted without a contact event. At 320 × 568 the first camera angle put the cook's eyes behind Back to car. The new angle places the tray lower in the frame.
+
+### Library Street at Crown Avenue
+
+The night drive showed two opposing walls of the same fruit racks. The corners now have flower buckets on one side and a juice counter on the other. Eight projecting signs mark the route toward Alder Fuel. Repeating the same 844 × 390 rain scene in the Integra showed the differences in both chase and driver view. Tests checked both faces, case collisions and the walking clearance under each sign.

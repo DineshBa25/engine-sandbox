@@ -3332,3 +3332,9 @@ The former 11 m proximity check clipped the predicted braking path of both refer
 The pier owns one reusable tray. The sidewalk clock drives the handoff, the cook's reach, two spoon lifts, the soup level and the return. The first order builds the bowl, sourdough, spoon and steam. These parts stay local to the stall. A driver leaving on foot, reentering a vehicle or leaving deck level cancels the order.
 
 The walking camera glances down at the tray without moving the player or saving a new direction. The angular offset depends on the vertical field of view and the screen shape. Moving or dragging gives the player control again. Nearby conversations, coffee and the wheel keep their existing camera behavior.
+
+### Library Street storefronts
+
+The eight projecting signs use the same tenant lookup as the storefront and building directory. A shared 1024 × 768 atlas carries the lettering and trade symbols. The two outward faces use opposite winding and the same text direction. The cases follow each wall's setback. Their bases sit 3.54 m above the street, well above the [80-inch vertical clearance reference](https://www.access-board.gov/ada/guides/chapter-3-protruding-objects/).
+
+Flower buckets at Bay Produce and the juice case at Lemon Grove use the existing local window batches. The intervening bays keep the fruit racks. The displays use the same mullion spacing, glass, light level and distance checks as the rest of the market.

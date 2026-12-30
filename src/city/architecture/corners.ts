@@ -3,6 +3,7 @@ import type { City } from "../scenery";
 import type { Point } from "../plan";
 import type { Shop } from "../market";
 import { identity } from "../retail/identity";
+import { libraryFront,librarySigns } from "../retail/library";
 import type { shopWindows } from "../retail/displays";
 import { model } from "../harbor/model";
 import { trail } from "./trail";
@@ -52,7 +53,9 @@ function wallFrame(city:City,shop:Shop,dir:number) {
       panel(iron,u,1.684,.35,.135,2.71,.688);
       if(i===n) break;
       const [px,pz]=at(u+span/2,.557);
-      windows.place(px,pz,dir,span-.13,kind,i,true);
+      // Keep the merchant's regular stock between the seasonal bays.
+      const special=kind===2 && libraryFront(shop) && i%2===0;
+      windows.place(px,pz,dir,span-.13,special ? dir===1 ? "flowers":"juice":kind,i,true);
       panel(iron,u+span/2,2.326,.684,span,.065,.069);
       panel(ink,u+span/2,1.739,.684,.051,2.51,.068);
       glow(u+span/2,2.938,.78,span-.14);
@@ -99,6 +102,8 @@ function wallFrame(city:City,shop:Shop,dir:number) {
 
 export function* buildSideStreets(city:City,windows:ReturnType<typeof shopWindows>) {
   const art:T.Mesh[]=[];
+  const signs=librarySigns(city);
+  if(signs)art.push(signs);
   const prints=new Map<number,T.MeshLambertMaterial>();
   const surface=new T.PlaneGeometry(7.92,2.97);
   const ladders:T.Matrix4[]=[];

@@ -41,7 +41,8 @@ test("Market has actual recessed stock and glazing, with an open exchange door a
     m.geometry.name==="Window display" && m.material instanceof T.MeshStandardMaterial && m.material.vertexColors && !m.frustumCulled);
   const eye={...home.truck,...shopParking};
   life.update(eye,0,eye,false);
-  assert.equal(stock.length,12);
+  // Two general displays per trade plus the florist and juice counter.
+  assert.equal(stock.length,14);
   assert.ok(stock.reduce((n,m)=>n+m.instanceMatrix.count,0)>900);
   assert.ok(stock.some(m=>m.count>0 && (m.geometry.index?.count ?? m.geometry.attributes.position.count)>1200));
   life.update({...eye,x:-2070},0,eye,false);

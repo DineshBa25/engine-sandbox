@@ -6,9 +6,10 @@ import { shopGlass } from "../weather/shopGlass";
 
 // One reusable mesh per display. Face the customer at +Z. Each bay is four
 // metres wide before scaling to the actual spacing of its shop's mullions.
-function windowModel(kind:number,variant:number) {
+type Display=number|"flowers"|"juice";
+function windowModel(kind:Display,variant:number) {
   const {box,add,span,finish}=model();
-  const pick=seeded(48123+variant*357+kind*9);
+  const pick=seeded(48123+variant*357+(typeof kind==="number" ? kind:6)*9);
   const ink="#20262b",ash="#ad7043",oak="#734132",gold="#edae4d",paper="#fff0ce";
   const colors=["#993f30","#d49d54","#55938e","#f1d9a2","#ba6039","#405376","#843542","#779945"];
   const color=()=>colors[Math.floor(pick()*colors.length)];
@@ -24,7 +25,54 @@ function windowModel(kind:number,variant:number) {
     add(new T.CylinderGeometry(.06,.224,.18,10),variant ? gold:ink,[x,2.58,-.3]);
     add(new T.CylinderGeometry(.19,.158,.054,10),"#fff4a5",[x,2.465,-.3]);
   }
-  if(kind===5) {
+  if(kind==="flowers") {
+    // Cut flowers at Bay Produce. Two staggered steps leave the taller
+    // stems visible behind the front row of galvanised buckets.
+    const petal=new T.IcosahedronGeometry(.091),leaf=new T.OctahedronGeometry(.10).scale(.56,1.64,.44);
+    const bloom=["#f58b36","#e44845","#eee1ef","#ffce43","#d47eb5"];
+    for(const tier of [0,1]){
+      const y=.638+tier*.591,z=-.104-tier*.537;
+      box(oak,[0,y-.06,z],3.79,.115,.517);
+      box(ash,[0,y-.031,z+.244],3.82,.104,.055);
+      for(const s of [-1,1])box(ink,[s*1.78,(y+.405)*.5,z],.074,y-.409,.419);
+      for(let i=0;i<5;i++){
+        const x=(i-2)*.731+(tier ? .096:-.067);
+        add(new T.CylinderGeometry(.214,.143,.409,9),"#7d9696",[x,y+.204,z]);
+        add(new T.CylinderGeometry(.221,.22,.035,9),paper,[x,y+.394,z]);
+        for(let j=-2;j<=2;j++){
+          const h=y+.76+.19*pick()-.058*Math.abs(j),v=z+pick()*.214-.105;
+          span("#458138",[x+.038*j,y+.397,z],[x+.112*j,h,v],.019);
+          add(leaf.clone().rotateZ(-.39*j),"#64974c",[x+.088*j,h-.151,v]);
+          add(petal,bloom[(i+3*tier)%5],[x+.112*j,h,v]);
+        }
+        box(paper,[x,y-.023,z+.277],.23,.109,.012);
+      }
+    }
+  } else if(kind==="juice") {
+    // A chilled bottle case and glass dispensers for Lemon Grove.
+    box(ink,[0,1.282,-.76],3.72,1.721,.167);
+    const colors=["#fa972c","#c93332","#aed93b","#ffc749"];
+    for(let level=0;level<2;level++){
+      const y=.53+level*.47;
+      box(ash,[0,y,-.365],3.77,.079,.671);
+      for(let i=0;i<12;i++){
+        const x=(i-5.5)*.29;
+        add(new T.CylinderGeometry(.094,.101,.261,7),colors[(Math.floor(i/3)+level)%4],[x,y+.174,-.211]);
+        add(new T.CylinderGeometry(.053,.094,.047,7),colors[(Math.floor(i/3)+level)%4],[x,y+.328,-.211]);
+        add(new T.CylinderGeometry(.06,.06,.04,7),paper,[x,y+.371,-.211]);
+        box(paper,[x,y+.174,-.118],.129,.105,.014);
+      }
+    }
+    box(ink,[0,1.48,-.356],3.77,.085,.81);
+    for(let i=0;i<4;i++) {
+      const x=(i-1.5)*.891;
+      add(new T.CylinderGeometry(.278,.253,.1,12),oak,[x,1.57,-.27]);
+      add(new T.CylinderGeometry(.246,.238,.46,12),colors[i],[x,1.85,-.27]);
+      add(new T.CylinderGeometry(.272,.272,.071,12),gold,[x,2.112,-.27]);
+      box(ink,[x,1.702,.031],.067,.061,.188);
+      box(paper,[x,1.773,.102],.039,.111,.036);
+    }
+  } else if(kind===5) {
     // Floor-mounted bicycle: a diamond frame, hubs, rims and cranks.
     const red=variant ? "#e94a39":gold;
     for(const x of [-.83,.83]) {
@@ -103,10 +151,10 @@ function windowModel(kind:number,variant:number) {
 
 type Slot={x:number;z:number;matrix:T.Matrix4};
 export function shopWindows(city:City) {
-  const stock=new Map<number,Slot[]>();
+  const stock=new Map<Display,Slot[]>();
   const windows:Slot[]=[];
-  function place(x:number,z:number,side:number,width:number,kind:number,index:number,corner=false) {
-    const key=kind*2+index%2;
+  function place(x:number,z:number,side:number,width:number,kind:Display,index:number,corner=false) {
+    const key=typeof kind==="number" ? kind*2+index%2:kind;
     const m=new T.Matrix4().makeRotationY(corner ? side*Math.PI/2:side<0 ? Math.PI:0);
     const depth=corner ? .48:1;
     const slot={x,z,matrix:m.clone().scale(new T.Vector3(width/4,1,depth)).setPosition(x,0,z)};
@@ -144,7 +192,7 @@ export function shopWindows(city:City) {
     }
     const batches:ReturnType<typeof batch>[]=[];
     for(const [key,slots] of stock) {
-      const geometry=windowModel(Math.floor(key/2),key%2);
+      const geometry=typeof key==="number" ? windowModel(Math.floor(key/2),key%2):windowModel(key,1);
       geometry.name="Window display";
       batches.push(batch(slots,geometry,fittings));
       yield;
