@@ -1,6 +1,6 @@
 import type { DrivetrainTelemetry } from "../engine";
 import type { RoadModel } from "./fleet/specs";
-import { blocks, type Pose } from "./plan";
+import { blocks, halfRoad, type Pose } from "./plan";
 import type { Pass } from "./parking/access";
 
 // The two central lanes pass between the paired islands, entered from
@@ -38,7 +38,14 @@ export function stationRainGain(p:Pick<Pose,"x"|"z"|"height">) {
   const depth=Math.min(roof.length/2-Math.abs(p.x-roof.x),roof.width/2-Math.abs(p.z-roof.z),roof.top-p.height);
   return 1-(roof===pumpRoof ? .34:.6)*Math.min(1,Math.max(0,depth));
 }
-export const forecourt={name:station.name,x:station.x+30,z:station.z-2.8,heading:0};
+// The two pump lanes continue through a 14 m opening on each side.
+// Facing north, the right-hand lane is on the east side of the apron.
+export const drivewayHalf=7, pumpLane=2.8;
+export const stationExits=[-1,1].map(side=>({
+  side,x:station.x+side*(stationBlock.length/2+halfRoad),
+  z:station.z+side*pumpLane,
+}));
+export const forecourt={name:station.name,x:station.x+30,z:station.z-pumpLane,heading:0};
 export const pumps=[-6,6].flatMap(dx=>[-6,6].map(dz=>({x:station.x+dx,z:station.z+dz})));
 export const gallon=3.785411784, price=3.69;
 const rate=9*gallon/60;

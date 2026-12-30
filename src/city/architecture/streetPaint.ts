@@ -4,6 +4,7 @@ import { halfRoad, localOffset, medianOffset, travelWidth } from "../plan";
 import { airportRoad, depotRoad } from "../aviation/fieldWalks";
 import { birchFront, birchLane } from "../central";
 import { inlet } from "../drainage";
+import { drivewayHalf, pumpLane, station, stationExits } from "../fuel";
 
 // The approach type belongs to the incoming lane, including the end
 // pointing against the block's drawing direction. Priority streets
@@ -31,6 +32,7 @@ const header=`
 export function streetPaint(material:T.MeshStandardMaterial,span:number,height:number,guideRow:number) {
   const edge=(localOffset+travelWidth/2).toFixed(3);
   const yellow=(localOffset-travelWidth/2-.055).toFixed(3);
+  const [union,library]=stationExits;
   const base=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     base.call(material,shader,renderer);
@@ -132,6 +134,29 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
         streetInk*=clamp(.94+.16*mottling+.3*chips-worn*.22,.42,1.);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.807,.735),streetInk);
       }
+      // Both station entrances have a dotted lane edge. Keep the far
+      // edge and gutter but clear the parking tees by Union Square and
+      // interrupt Library's painted median for the left turn.
+      float gatePaint=0.;
+      float alongGate=pavement.y-(${station.z}.);
+      if(abs(alongGate)<${drivewayHalf+1}.){
+        float north=pavement.x-(${union.x}.),south=(${library.x}.)-pavement.x;
+        bool local=north>3. && north<${halfRoad-inlet.gutter};
+        bool arterial=abs(south)<${(medianOffset-travelWidth/2+.32).toFixed(3)} ||
+          (south>4.9 && south<${halfRoad-inlet.gutter});
+        if(local || arterial){
+          float d=local ? north:south;
+          float border=local ? ${edge}:${(medianOffset+travelWidth/2).toFixed(3)};
+          vec2 aa=max(roadPixel,vec2(.002));
+          gatePaint=coverage(alongGate,${drivewayHalf}.,aa.y);
+          float dash=coverage(d-border,.06,aa.x)*coverage(mod(alongGate+1.75,3.5)-1.75,.49,aa.y);
+          float tread=1.-smoothstep(.15,.65,abs(abs(alongGate)-${pumpLane}));
+          vec3 apron=vec3(.084,.085,.091)*(1.+.24*mottling+.61*chips-.09*tread);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mix(apron,vec3(.79,.77,.71),dash),gatePaint);
+          streetInk=max(streetInk,dash*gatePaint);
+        }
+      }
+
       // The airfield side stays clear beyond the marked public lot.
       // Follow the unbroken curb through each T. A side street on the
       // opposite verge must not restart the hatch or move a reflector.
@@ -140,7 +165,7 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
         && pavement.y>${airportRoad+stopBar} && pavement.y<${birchLane-stopBar};
       bool fence=clearance.y>3.25 && clearance.y<${halfRoad}.
         && pavement.x>${depotRoad+stopBar} && pavement.x<${birchFront.north-halfRoad}.;
-      float fieldMask=0.;
+      float fieldMask=gatePaint;
       if(depot || fence){
         float d=depot ? clearance.x:clearance.y;
         float u=depot ? pavement.y:pavement.x;

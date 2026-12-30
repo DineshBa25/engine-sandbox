@@ -3746,3 +3746,9 @@ Four approach lamps light the Harbor Drive crossings at Union Square and Library
 A desktop walk at 1280 × 720 used F to leave the Integra, then the keyboard to approach the espresso machine and kettles. The two prompts and service windows were reachable. These checks ran in Chromium with software WebGL and a stepped clock. They cover desktop and emulated touch layouts. Physical phone testing, the continuous trip from the fuel stop to the pier and the return via Ridge Highway are still open.
 
 TypeScript, the production build and all 1,125 tests passed. The downloadable archive served all 75 build files through a local web server. At 06:09 UTC on 30 December 2026 the public city entry point and world script still matched 3d8bfbb. The Vercel retry window runs until 03:46 UTC on 31 December.
+
+### Alder Fuel to Willow Street
+
+Selecting Harbor Pier directly at pump 3 used to point across the dispensers with “Rejoin road 28 m”. With the same saved Integra it now says “Turn right 59 m”. Checked the new sign, exit lane and sidewalk in chase and driver views while leaving for Union Square in moving traffic. The cut in the paint leaves the full 14 m driveway free. Both ends of Willow Street beside the station now have zebra crossings with lowered landings.
+
+All 67 focused tests passed, including direct and tour guidance and the Library Street left turn. The assembled city survey found clear paths through eight marked crossings and both driveways. The sampled walking surface steps down from 60 to 30 to 0 mm on each approach. Chromium used an emulated touch viewport.

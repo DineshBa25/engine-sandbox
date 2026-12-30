@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {harborDrive,scenicStops} from "../src/city/navigation";
+import {directions,harborDrive,scenicStops} from "../src/city/navigation";
 import {destinations,home,inWater} from "../src/city/plan";
 import {forecourt} from "../src/city/fuel";
 import {gateway} from "../src/city/highlands/route";
@@ -59,4 +59,39 @@ test("the drive uses the open pump lane to leave by Union Square or Library Stre
   guide.update({x:-996.45,z:-331,heading:Math.PI/2});
   assert.equal(guide.state.street,"Harbor Dr");
   assert.equal(guide.state.instruction,"Turn left");
+});
+
+test("a destination picked at the pump follows the aisle and holds the turn across the driveway",()=>{
+  const guide=directions("Harbor Pier");
+  for(const [side,street,turn,lane] of [[-1,"Union Sq","Turn right",-1108.15],[1,"Library St","Turn left",-996.45]] as const) {
+    const heading=side<0 ? 0:Math.PI;
+    const z=-295+side*2.8;
+    for(const dx of [6,23,38,46,48]) {
+      const x=-1055+dx*side;
+      guide.update({x,z,heading});
+      const {points,instruction,street:name,next}=guide.state;
+      assert.equal(instruction,turn);
+      assert.equal(name,street);
+      assert.equal(next,Math.round(Math.abs(lane-x)));
+      assert.deepEqual(points.slice(0,2),[{x,z},{x:lane,z}]);
+    }
+    guide.update({x:lane,z:z-9,heading:Math.PI/2});
+    assert.equal(guide.state.street,"Harbor Dr");
+    assert.ok(guide.state.metres>1100 && guide.state.metres<1250);
+  }
+});
+
+test("outer pump lanes clear the islands before merging, even on the return to Pine Hills",()=>{
+  const guide=directions("Pine Hills");
+  for(const side of [-1,1])for(const z of [-304,-286]) {
+    guide.update({x:-1055,z,heading:side<0 ? 0:Math.PI});
+    const [start,clear,merge,corner]=guide.state.points;
+    assert.equal(start.z,z);
+    assert.equal(clear.z,z);
+    assert.ok((clear.x-start.x)*side>12);
+    assert.ok((merge.x-clear.x)*side>15);
+    assert.equal(merge.z,corner.z);
+    assert.equal(guide.state.instruction,side<0 ? "Turn left":"Turn right");
+    assert.ok(guide.state.metres>1500);
+  }
 });

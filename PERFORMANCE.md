@@ -4554,3 +4554,7 @@ The same Sierra stop on Union Square was repeated with the new counters, awnings
 | Driver and mirrors at 768 × 1024 | 1,115 | 1,114 | 2,207,442 | 2,213,264 |
 
 With the counters already in place, shelter and lighting left the draw count at 84 during the chowder conversation and 80 at the coffee window. At Salt & Fin the total fell from 430,324 to 429,588 triangles after the vendor put away the umbrella. The browser shared the machine with other checks during the latest captures. Use these counts to compare visible geometry only.
+
+### Alder Fuel driveways
+
+In Chromium at 844 × 390 with an Integra leaving pump 3 in daylight, the first chase frame submitted 545 draws in both builds. Triangles went from 2,173,729 to 2,175,045. At 24 m the counts were 556 draws in both builds and 2,226,337 to 2,227,653 triangles. These are whole-frame counts including extra passes, measured before the final lamp aim adjustment. The guide boards share the existing sign batch. Its atlas grew from 256 × 256 to 384 × 640, about 0.92 MiB more for uncompressed RGBA with mipmaps. Software WebGL and stepped driving provide no phone frame-rate reading.

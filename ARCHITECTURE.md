@@ -3230,3 +3230,9 @@ The coffee sign and sleeves read the Bay Blend name and color from the drink men
 The awnings at both Harbor Pier and Sound Pier share one roof definition. Position, depth, stripe pitch and height set the bounds used in the rain shader. Attendants have the sheltered flag, so an umbrella cannot pass through a service window. Open deck visitors still use the regular weather rules. Three light pools under the fixtures illuminate the attendants and worktops through the existing city lighting texture.
 
 At Union Square and Library Street the Harbor Drive lamps face across the near lane from a point 5.9 m before each marked crossing. The existing streetlight assembly provides the post, bracket, reflector, wet road contribution and collision boxes. The four new poles are outside the ramp flares.
+
+### Leaving Alder Fuel
+
+The station block sets the two driveway positions. The same openings control parking paint, centre lines, wet markings, guide boards and the route out. A car at the dispensers is closer to Willow Street, which has no driveway. Start on the street ahead of the car instead, price both directions from the exit and preserve the current pump aisle past the bollards. Keep the turn instruction through the near traffic lane. The Harbor drive and individual destinations now share this code.
+
+Both Willow Street intersections use the marked priority junction system for signs, striping and crossing users. Split the station and showroom pavements around the same lowered corners. The guide arrows and driveway openings follow the conventions in the [FHWA guide sign chapter](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part2/part2d.htm) and [pavement markings chapter](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm).

@@ -1,6 +1,6 @@
 import { bayOffsetAt, bayProgress, lanes, turnSign, usesBay, type Lane } from "./junctions";
-import { forecourt, station as fuelStation } from "./fuel";
-import { laneCenter, soundPier, type Point, type Pose } from "./plan";
+import { drivewayHalf, forecourt, station as fuelStation, stationBlock, stationExits } from "./fuel";
+import { soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
 import { club } from "./harbor/course";
@@ -48,11 +48,12 @@ function plan(start:Lane,d:number,target:Point,goal:Lane) {
   }
   const route=routesFrom(start,new Set());
   const options=[route(goal),route(opposite)].filter((path):path is Lane[]=>!!path);
-  function cost(path:Lane[]) {
-    return path.reduce((sum,lane,i)=>sum+(i===path.length-1 ? along(lane,target):lane.length)+
-      (i && turnSign(path[i-1],lane) ? 22:0),0);
-  }
-  return options.sort((a,b)=>cost(a)-cost(b))[0];
+  return options.sort((a,b)=>routeCost(a,target)-routeCost(b,target))[0];
+}
+
+function routeCost(path:Lane[],target:Point) {
+  return path.reduce((sum,lane,i)=>sum+(i===path.length-1 ? along(lane,target):lane.length)+
+    (i && turnSign(path[i-1],lane) ? 22:0),0);
 }
 
 export function directions(name:string,stop?:Driver & {name:string}) {
@@ -105,21 +106,35 @@ export function directions(name:string,stop?:Driver & {name:string}) {
 }
 
 function onForecourt(p:Point) {
-  return Math.abs(p.x-fuelStation.x)<47 && Math.abs(p.z-fuelStation.z)<16;
+  return Math.abs(p.x-fuelStation.x)<stationBlock.length/2 && Math.abs(p.z-fuelStation.z)<16;
+}
+
+// Start with the driveway the car is facing. Compare the two legal
+// directions on that street, counting only the portion past the exit.
+function stationRoute(side:number,goal:Point & {lane:Lane}) {
+  const gate=stationExits.find(e=>e.side===side)!;
+  const choices=lanes.filter(l=>l.dz && l.from.x===gate.x &&
+    (gate.z-l.from.z)*l.dz>0 && (gate.z-l.to.z)*l.dz<0);
+  const options=choices.map(lane=>{
+    const d=along(lane,gate);
+    const path=plan(lane,d,goal,goal.lane);
+    const turn=onLane(lane,d);
+    return {side,turn,path,cost:routeCost(path,goal)-d+Math.abs(turn.x-fuelStation.x)};
+  });
+  return options.sort((a,b)=>a.cost-b.cost)[0];
 }
 
 function streetDirections(name:string,stop?:Driver & {name:string}) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
   const fuel=name===fuelStation.name;
-  const station=stop??[...railStops,club,{...forecourt,x:-1000,heading:-Math.PI/2},soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
+  const station=stop??[...railStops,club,{...forecourt,x:stationExits[1].x,heading:-Math.PI/2},soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
   const state:Guidance={destination,points:[],metres:0,instruction:"Continue",next:0};
   let route:Lane[]=[];
+  let exit:ReturnType<typeof stationRoute>|undefined;
   function update(p:Driver) {
-    const road=match(p,route);
-    const d=along(road,p);
     state.street=undefined;
     // Route to the actual curb cut, then onto the forecourt. Off-road
     // matching would otherwise send a driver at a pump back to the grid.
@@ -130,6 +145,26 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       state.points=[];
       return;
     }
+    // The closest road at a dispenser is Willow St, behind the pumps
+    // and a continuous curb. Keep the exit cue across the sidewalk and
+    // the near traffic lane until the driver has turned onto the street.
+    if(!fuel && onForecourt(p)) {
+      const side=Math.cos(p.heading)>0 ? -1:1;
+      if(!exit || exit.side!==side && Math.abs(Math.cos(p.heading))>.5) {
+        exit=stationRoute(side,goal);
+        route=exit.path;
+      }
+    } else if(exit && (Math.abs(p.z-fuelStation.z)>drivewayHalf+2 ||
+        Math.abs(Math.sin(p.heading))>.9 || (p.x-exit.turn.x)*exit.side>1)) {
+      exit=undefined;
+    }
+    const road=exit ? route[0]:match(p,route);
+    // Across the curb let the cue follow the car into the lane, even
+    // as the driver starts to turn before reaching the lane centre.
+    const turning=exit && (p.z-exit.turn.z)*road.dz>0 &&
+      (p.x-fuelStation.x)*exit.side>=stationBlock.length/2;
+    const origin=exit && turning ? {x:exit.turn.x,z:p.z}:exit?.turn??p;
+    const d=along(road,origin);
     // Keep the cue on the near edge of the inbound pump lane through
     // the turn. Small overshoots are still inside the curb cut.
     const east=Math.sin(p.heading)>0;
@@ -149,7 +184,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     const end=route[route.length-1];
     const bay=route[1] && usesBay(road,route[1]);
     const snapped=onLane(road,d,bay ? bayOffsetAt(road,bayProgress(road,d)):road.offset);
-    const gap=distance(snapped,p);
+    const gap=distance(snapped,origin);
     state.points=[snapped];
     if(bay) for(let i=0;i<=4;i++) {
       const u=road.length-road.leftBay!.entry+road.leftBay!.taper*i/4;
@@ -181,7 +216,25 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
         state.next=Math.round(metres+gap);
       }else state.next=state.metres;
     }
-    if(gap>12) {
+    if(exit) {
+      const {side}=exit;
+      // Hold the current pump aisle until the last bollard is clear.
+      // The open apron then leads to the outbound half of the driveway.
+      const clear=fuelStation.x+side*13;
+      const line=fuelStation.x+side*32;
+      const approach:Point[]=[{x:p.x,z:p.z}];
+      if(Math.abs(p.z-origin.z)>.1) {
+        if((clear-p.x)*side>0)approach.push({x:clear,z:p.z});
+        if((line-p.x)*side>0)approach.push({x:line,z:origin.z});
+      }
+      let length=0;
+      for(let i=0;i<approach.length;i++)length+=distance(approach[i],approach[i+1]??origin);
+      state.points.unshift(...approach);
+      state.next=Math.round(length);
+      state.metres+=state.next;
+      state.street=roadName(road);
+      state.instruction=side*road.dz>0 ? "Turn right":"Turn left";
+    }else if(gap>12) {
       state.points.unshift({x:p.x,z:p.z});
       state.instruction="Rejoin road";
       state.street=roadName(road);
@@ -196,43 +249,15 @@ export const scenicStops=["Pine Hills","Crown Center",fuelStation.name,"Harbor P
 export function harborDrive() {
   let index=0;
   let leg=directions(scenicStops[index]);
-  let exit:{north:boolean;turn:Driver;remaining:number;path:Point[]}|undefined;
   const state:Guidance={...leg.state,stage:1};
-
-  function leaveStation(p:Driver) {
-    // Drive out of the opposite driveway. Until the driver is back on the
-    // street, a nearest-lane match can cross the pump islands or the store.
-    const north=Math.cos(p.heading)>0;
-    if(!exit || north!==exit.north) {
-      const axis=north ? -1110:-1000;
-      const turn={x:axis+laneCenter(false,axis),z:p.z,heading:Math.PI/2};
-      const onward=directions(scenicStops[index]);
-      onward.update(turn);
-      exit={north,turn,remaining:onward.state.metres,path:onward.state.points};
-    }
-    const next=Math.round(Math.abs(exit.turn.x-p.x));
-    state.street=north ? "Union Sq":"Library St";
-    state.instruction=north ? "Turn right":"Turn left";
-    state.next=next;
-    state.metres=next+exit.remaining;
-    state.points=[{x:p.x,z:p.z},...exit.path];
-  }
 
   function update(p:Driver) {
     if(state.instruction==="Arrived")return;
-    if(scenicStops[index-1]===fuelStation.name && onForecourt(p)) {
-      leaveStation(p);
-      return;
-    }
     leg.update(p);
     if(leg.state.instruction==="Arrived" && index<scenicStops.length-1) {
       leg=directions(scenicStops[++index]);
       state.destination=leg.state.destination;
       state.stage=index+1;
-      if(scenicStops[index-1]===fuelStation.name && onForecourt(p)) {
-        leaveStation(p);
-        return;
-      }
       leg.update(p);
     }
     Object.assign(state,leg.state);

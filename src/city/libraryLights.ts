@@ -1,5 +1,5 @@
 import { bench } from "./commons";
-import { crossingCenter, lanes, pierJunctions, ridgeJunction } from "./junctions";
+import { crossingCenter, fuelJunctions, lanes, pierJunctions, ridgeJunction } from "./junctions";
 import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
@@ -49,6 +49,11 @@ export function libraryLights(city:City) {
   for(const node of pierJunctions)for(const side of [-1,1]){
     lamp(city,node.x-side*setback,node.z+side*verge,side,false);
   }
+
+  // Library St already has staggered lights. On Union Sq the
+  // station-side post sits just beyond the station driveway.
+  const union=fuelJunctions[0];
+  for(const side of [-1,1])lamp(city,union.x+side*verge,union.z+side*setback,side,true);
 
   // Westview has no block on its forest side. Give both crossings
   // a paved landing and keep the bench out of the walking line.

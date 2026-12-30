@@ -1,14 +1,51 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { birchJunction, stopLanes, type Lane } from "./junctions";
+import { stationExits } from "./fuel";
+import { streetAt } from "./streetNames";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
 import { postedMph, signDistance, speedSigns } from "./speedZones";
 
-// R2-1 speed limits and W1-7 arrows share a texture and a single mesh.
+// Each guide faces one driveway. From the northbound pump lane
+// the pier is on the right. From the southbound lane it is on the left.
+const guideHeight=192,atlasWidth=384,atlasHeight=256+stationExits.length*guideHeight;
+function directions(c:CanvasRenderingContext2D){
+  c.textAlign="center";
+  c.textBaseline="middle";
+  c.lineJoin="round";
+  for(const [i,{x,side}] of stationExits.entries()){
+    c.save();
+    c.translate(0,256+i*guideHeight);
+    c.fillStyle="#006047";
+    c.strokeStyle="#fffef3";
+    c.lineWidth=4;
+    c.beginPath();c.roundRect(4,4,376,184,11);c.fill();c.stroke();
+    c.fillStyle="#fffef3";
+    c.fillRect(6,61,372,3);
+    c.font="bold 43px sans-serif";
+    c.fillText(streetAt(x),192,34,340);
+    for(const dir of [-1,1]){
+      const y=dir<0 ? 94:152;
+      c.font="bold 45px sans-serif";
+      c.fillText(dir===side ? "Airport Rd":"Harbor Pier",192-dir*33,y+1,282);
+      c.save();
+      c.translate(192+dir*147,y);
+      c.scale(dir,1);
+      c.beginPath();
+      c.moveTo(-30,-6);c.lineTo(5,-6);c.lineTo(0,-21);c.lineTo(32,0);
+      c.lineTo(0,21);c.lineTo(5,6);c.lineTo(-30,6);c.closePath();c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+}
+
+// R2-1 speed limits, W1-7 arrows and destination boards share one mesh.
 // The direction of travel determines the normal, including on the return trip.
 function routePanels() {
-  return canvasMap(256,256,c=>{
+  return canvasMap(atlasWidth,atlasHeight,c=>{
+    directions(c);
     const black="#101319";
     for(const [column,limit] of [20,25].entries()) {
       c.save();
@@ -60,12 +97,31 @@ export function routeSigns(city:City) {
     for(const t of [0,1])for(const s of [0,1]) {
       const side=(s-.5)*width;
       positions.push(x-.052*dx-dz*side,2.3+height*t,z-.052*dz+dx*side);
-      uv.push((u+s*(arrow ? 240:96))/256,1-(v+(1-t)*120)/256);
+      uv.push((u+s*(arrow ? 240:96))/atlasWidth,1-(v+(1-t)*120)/atlasHeight);
     }
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
   for(const lane of speedSigns)install(lane,false);
   for(const lane of stopLanes)if(lane.to===birchJunction || (lane.to.z===-1440 && lane.dz===-1))install(lane,true);
+  // The far verge keeps both public sidewalks and the sight triangle
+  // at each driveway clear. The panels sit above walking head height.
+  for(const [i,gate] of stationExits.entries()){
+    const {side,z}=gate,x=gate.x+side*(halfRoad+3.08);
+    for(const d of [-1,1]){
+      const v=z+d*1.26;
+      city.box("#8f999d",x,2.09,v,.099,4.18,.099);
+      city.box("#aaa9a1",x,.217,v,.312,.4,.312,true);
+      city.solids.add(x,v,.31,.31,.42);
+      city.solids.add(x,v,.1,.1,4.18);
+    }
+    for(const y of [2.44,3.99])city.box("#788382",x-side*.074,y,z,.044,.084,3.89,true);
+    const start=positions.length/3;
+    for(const t of [0,1])for(const u of [0,1]){
+      positions.push(x-side*.105,2.15+t*2.12,z+side*(u-.5)*4.24);
+      uv.push(u,1-(256+(i+1-t)*guideHeight)/atlasHeight);
+    }
+    indices.push(start,start+1,start+2,start+2,start+1,start+3);
+  }
   const mesh=reflectiveSigns(city,routePanels(),positions,uv,indices);
   mesh.name="Speed limits and T-junction arrows";
   city.world.add(mesh);

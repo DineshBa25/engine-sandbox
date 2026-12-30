@@ -1,6 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof, coolerFace, coolerOffsets } from "./fuel";
+import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
+import { drivewayHalf, station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof, coolerFace, coolerOffsets } from "./fuel";
 import { drivewayLight, paintYield, yieldTile } from "./architecture/drivewayLights";
 import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
@@ -251,11 +252,11 @@ function driveway(city:City,side:number,edge:number,sign:Sign) {
     const mid=at((a+b)/2),top=(start+end)/2;
     // Put the top face on the sampled grade, allowing for the rotated slab.
     part("box",concrete,mid+.04*Math.sin(angle),top-.04*Math.cos(angle),z,
-      Math.hypot(width,start-end),.08,14,true,turn);
-    city.pavingTops.add(mid,z,width,14,top,grade);
+      Math.hypot(width,start-end),.08,2*drivewayHalf,true,turn);
+    city.pavingTops.add(mid,z,width,2*drivewayHalf,top,grade);
   };
   ramp(0,.6,0,curbHeight);
-  part("sidewalk",concrete,at(1.55),curbHeight-.12,z,1.9,.24,14);
+  part("approach",concrete,at(1.55),curbHeight-.12,z,1.9,.24,2*drivewayHalf);
   ramp(2.5,3,curbHeight,.018);
 
   // Yield teeth point at exiting traffic. Leave the other lane open to
@@ -291,11 +292,12 @@ export function fillingStation(city:City,b:Block) {
   greenBlock(city,{...b,z:b.z+half/2,width:half},true);
   forecourtSurface(city);
   for(const s of [-1,1]) {
-    const side=x+s*(edge-1.25);
-    for(const [begin,end] of [[outer,z-7],[z+7,b.z]])
-      part("sidewalk","#bbb8ab",side,-.06,(begin+end)/2,2.5,.24,end-begin);
+    const side=x+s*(edge-walkWidth/2);
+    placeCorner(city,x+s*edge,outer,-s,1);
+    for(const [begin,end] of [[outer+cornerExtent,z-drivewayHalf],[z+drivewayHalf,b.z]])
+      part("approach","#bbb8ab",side,curbHeight-.12,(begin+end)/2,walkWidth,.24,end-begin);
     driveway(city,s,edge,sign);
-    for(const v of [-7,7])box(panel,x+s*28.64,.026,z+v,30.28,.014,.11,true);
+    for(const v of [-drivewayHalf,drivewayHalf])box(panel,x+s*28.64,.026,z+v,30.28,.014,.11,true);
     for(const v of [-3,3]) {
       box(panel,x+s*26,.027,z+v,3.89,.016,.161,true);
       for(const a of [-1,1])
@@ -329,7 +331,7 @@ export function fillingStation(city:City,b:Block) {
       for(let i=-3;i<=3;i++)part("leaf",i%2 ? "#6e8734":"#3f683f",y+i,.74,b.z-2.7,1.51,1.13,2.77,true);
     }
   }
-  part("sidewalk","#bbb8ab",x,-.06,outer+1.25,b.length-5,.24,2.5);
+  part("approach","#bbb8ab",x,curbHeight-.12,outer+walkWidth/2,b.length-2*cornerExtent,.24,walkWidth);
   shelter(city,sign);
   market(city,sign,stock);
   finish();

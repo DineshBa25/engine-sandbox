@@ -1,4 +1,5 @@
 import * as T from "three";
+import { downtownWalk } from "../curbRamps";
 import type { Block } from "../plan";
 import type { City } from "../scenery";
 import { bar, depth, delivery, entrance, exhibits, forecourt, placard } from "./lot";
@@ -112,7 +113,7 @@ export function motorHall(city:City,b:Block) {
   // Split the sidewalk around a flush driveway so the wheels stay on the road surface.
   const lane=delivery.x;
   for(const [l,r] of [[b.x-b.length/2,lane-4],[lane+4,b.x+b.length/2]]) {
-    part("sidewalk","#b8b5a9",(l+r)/2,-.06,b.z,r-l,.24,b.width);
+    downtownWalk(city,l,r,b.z-b.width/2,b.z+b.width/2);
     box("#729050",(l+r)/2,.067,b.z,r-l-5,.12,b.width-5);
   }
   box("#465059",lane,-.064,b.z,8,.128,b.width);
