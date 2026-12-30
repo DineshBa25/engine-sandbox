@@ -1424,11 +1424,25 @@ The last turn into Alder Fuel uses the projection of the inbound lane onto the a
 
 At each 14 m opening a 0.6 m ramp brings tires from street level to a level 1.9 m concrete sidewalk. A 0.5 m ramp returns to the forecourt, 18 mm above street level. Both orientations use the same signed slope for the mesh and the tire surface. Drain slots, yield triangles, arrows, two-sided price signs and a lit pedestrian sign identify the exit. The continuous footpath follows the [FHWA guide to pedestrian facilities](https://highways.dot.gov/sites/fhwa.dot.gov/files/FHWA-RD-01-102.pdf#page=62).
 
+### Alder Fuel dispensers
+
+The fuel system selects one of eight faces by pump index and the side of the island facing the parked vehicle. It publishes the change in tank volume since the first press of Refuel. Pausing preserves the starting volume. Walking, ignition, moving off or changing faces ends the sale. The last sale remains visible on that face until the next delivery or scene unload. The receipt and drive control use the same unrounded litres and price conversion.
+
+`pumpMeters.ts` draws the legends, numerals and indicator states in three strips on the station sign texture. Changing a reading updates the UV coordinates of the affected characters. The status board uses the same mesh. The approach follows the quantities, initial zero, product and unit price conventions in [NIST Handbook 44, 2025 edition](https://doi.org/10.6028/NIST.HB.44-2025), sections 3.30 S.1.2.1, S.1.6.1 and S.1.6.4. The game models a nine US gallon per minute flow.
+
 ## Brake for a pedestrian crossing the fuel station exit
 
 `pedestrianBrake.ts` advances the front contact circle around the current rear axle arc. It estimates a moving person's position at the same time, skips other floors and checks fixed occluders along a line to the torso. The path includes the wet or dry stopping distance exactly. The warning and automatic braking stages use the existing gear strip and service brakes. Cutting accelerator input also clears held triggers. Brake pressure persists through a short gap in detection and drops when the person clears the path. Reverse, leaving the car and relocation clear the assist. A person already inside the proximity buffer can take a step away without losing time or jumping through the vehicle.
 
 The minimum speeds draw on the [2025 Integra owner’s manual](https://techinfo.honda.com/rjanisis/pubs/OM/AH/B3S52525IOM/enu/details/131236047-69583.html) and [GMC Front Pedestrian Braking](https://www.gmc.com/support/vehicle/driving-safety/brakes/front-pedestrian-braking). Activation from 3 mph for the Integra or 5 mph for the Sierra, the 25 mph cap, grip adjustment, reaction time, hold and release are simulation choices. No manufacturer sensor calibration is claimed.
+
+### Keeping the sidewalk open at a driveway
+
+`footpaths.ts` measures the player vehicle's position over 0.55 s. When it stays within 35 mm and its nose points into a walking route, a pedestrian can check a path on the lot side of the bumper. The preferred path leaves the opposing stream clear. A shorter detour must still clear the front contact circle by the walking radius and another 120 mm. Each candidate samples the city's paving, solid obstacles and nearby residents every 320 mm. A missing surface or a blocked path means the pedestrian waits.
+
+The same stride, corner arc and obstacle checks used to walk around the player also apply to this detour. Detour distance contributes to the gait. Moving the car cancels the stationary check. Brake release still depends on the swept path in `pedestrianBrake.ts`.
+
+When a sidewalk circuit first appears, an overlapping pedestrian or dog starts a few strides earlier on the same route. This prevents a first-frame contact with a restored vehicle. Normal movement and collision checks take over from the next step.
 
 ## Yield to opposing traffic before turning left
 

@@ -139,7 +139,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     queued ||= city.view.waitForCamera(finish);
     const onFoot=walking && atStreetLevel(eye.height);
     passage.nearby.length=0;
-    if(onFoot)for(const p of near)passage.nearby.push(p);
+    for(const p of near)passage.nearby.push(p);
     near.length=dogs.length=0;
     best=walking ? 5.3 : 16;
     encounter=undefined;

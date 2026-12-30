@@ -10,6 +10,8 @@ import { sidewalkRoutes, personAt, walkers } from "../src/city/footpaths";
 import { dogPosition, type Resident } from "../src/city/people";
 import { home } from "../src/city/plan";
 import { driverBody } from "../src/city/fleet/footprint";
+import { stationBlock } from "../src/city/fuel";
+import { fillingStation } from "../src/city/fillingStation";
 
 test("sidewalk circuits and their dog leads clear the curb, street lamps and building footprints",()=>{
   const brush=new Proxy({},{get:()=>()=>brush});
@@ -94,6 +96,36 @@ test("pedestrians can pass a waiting truck's nose but yield to the bed protrudin
   }
   assert.equal(step(false),true);
   assert.equal(step(true),false);
+});
+
+test("runners use the paved apron around a yielding Sierra at Alder Fuel without cutting through its bumper",()=>{
+  const brush=new Proxy({},{get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const city=scenery(new T.Group());
+  fillingStation(city,stationBlock);
+  // Position recorded when braking for the near sidewalk on Library Street.
+  const truck=driverBody({x:-1007.804227,z:-298.37262,heading:5.5148525},"sierra");
+  const {c,s,front,radius}=truck.footprint!;
+  const nose={x:truck.x+front*c,z:truck.z+front*s};
+  const routes=sidewalkRoutes().filter(r=>r.block===stationBlock);
+  const passage={city,nearby:[] as Resident[]};
+  const crossed=new Set<number>(),previous=new Map<number,Resident>();
+  for(let frame=0;frame<=480;frame++){
+    const near:Resident[]=[];
+    walkers(routes,frame/10,truck,truck,false,undefined,p=>{
+      if(Math.hypot(p.x-truck.x,p.z-truck.z)>8)return;
+      near.push(p);
+      if(!p.running)return;
+      const last=previous.get(p.id);
+      if(last)assert.ok(Math.hypot(last.x-p.x,last.z-p.z)<.28);
+      previous.set(p.id,p);
+      assert.ok(Math.hypot(p.x-nose.x,p.z-nose.z)>=radius+.4);
+      assert.ok((city.pavingTops.height(p.x,p.z)??0)>0);
+      if(last && last.z>=nose.z && p.z<nose.z)crossed.add(p.id);
+    },passage);
+    passage.nearby=near;
+  }
+  assert.ok(crossed.size>=3);
 });
 
 test("walkers yield to a person on the footpath then resume at walking pace",()=>{

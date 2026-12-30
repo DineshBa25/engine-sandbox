@@ -241,6 +241,10 @@ Emitter spacing and brightness are estimates. The clear inserts on the Sierra’
 
 ## Driveway crossings
 
+The sidewalk detour covers a stopped nose with enough free pavement on the lot side. Dog walkers keep their original path to preserve leash clearance. A vehicle parked across the entire walkway or a crowd blocking the only safe detour can still make people wait. Keep the walkway clear when entering and leaving the station.
+
+The dispenser readout is local to the current drive. The saved tank level survives reloads. The handsets, hoses, card reader and grade button remain static. There is no payment account or credit card processing.
+
 The yield sign art is a simulation reference. The face uses a fixed texture brightness, so its white background cannot respond to a headlight like retroreflective sheeting. The crossing uses an approximate light pool and estimated fixture output. Visibility changes with distance, rain, the windshield and the camera. No field illuminance or sign compliance has been measured.
 
 ## Turning across a moving driver

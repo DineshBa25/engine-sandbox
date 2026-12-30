@@ -26,7 +26,7 @@ import type { DrivetrainTelemetry } from "../../engine";
 export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, camera:T.PerspectiveCamera, canvas:HTMLCanvasElement, session:StreetSession, paint:string,layout:RoadLayout) {
   scene.add(camera);
   const walk=walkingCamera(session,camera,canvas,model);
-  const tank=fuelSystem(model);
+  const tank=fuelSystem(model,(pump,side,litres,flow)=>city?.meter?.(pump,side,litres,flow));
   const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
   const apron=forecourtRide(axles);
   const grates=grateRide(axles);

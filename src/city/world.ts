@@ -401,6 +401,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     }
   }
   return { world, rooms, cameraReach:city.solids.cameraReach, beamReach:city.solids.beamReach, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
+    meter:city.market.meter,
     nearbyLamps:vehicle==="truck" ? streetLamps(city.shade.posts,city.solids.beamReach):undefined,
     deckBlocked:life.blocked,crossing:flow.pedestrians.cue,ding,bell,scanDrink,throwBall,aircraft:tracks,get toss(){return toss;},
     encore:requestSong,get broadcast(){return broadcast;},get seconds() {return seconds;} };

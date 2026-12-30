@@ -3845,3 +3845,29 @@ Two separate 844 × 390 browser approaches from the west in night rain used the 
 | Sierra | 16.65 m | 15.31 m | 19.86 mph | 8.07 m |
 
 The first return walks found two different problems. The Integra driver walked into the roadside taxi pole after drifting toward the curb. The Sierra driver met someone with an umbrella waiting directly over the inland ramp. Visitors now take a wider turn onto the sidewalk and step aside even when waiting on the level landing. The landing check starts at the blocked position and follows the player to the top. The second check keeps approaching and turning vehicles at the stop line until everyone has left their path.
+
+### Let the sidewalk clear at Alder Fuel
+
+During an 844 × 390 night rain drive, the Sierra turned from Library Street and stopped for a runner. The bumper was already across part of the jogging route. The driver yielded, the runner stood still and a queue grew behind them. After 235 simulated seconds the pickup still showed BRAKE with both pedals released. The contact counter stayed at zero.
+
+The detour uses the lot side of a stationary nose. It checks for clear paving and passing pedestrians, keeps the normal stride budget and returns to the original route. At the recorded position a 48 s check with the actual forecourt geometry and both streams of walkers saw at least three different runners get past the truck. Their steps stayed below 28 cm per 100 ms. The check required the full 1.6 m clearance from the front contact centre and a supporting surface at every step. The vehicle brake thresholds are unchanged.
+
+### A receipt you can read from the pump island
+
+The previous amount on the drive control restarted from zero when the player chose Resume. A daylight Integra test at pump 3 delivered $2.21 worth of fuel before the first screenshot. At the same point in the second part the old control read $1.38 and the corrected control read $3.65. The simulation advanced during both screenshots. Tapping Stop immediately after the last screenshot left 3.79724 L in total added to the tank. The pump face read $3.70, 3.80 L and 1.003 US gal at $3.69 per gallon.
+
+A separate night rain visit in the Sierra used the same timing and reached the same total. The indicator under 3 lit green during delivery while the adjacent dispenser stayed ready. Walking up to the face after stopping showed the total in amber. Checking the result at 320 × 480 left all three numeric rows and the unit price visible. The pointer controls overlapped part of the fixed octane badge in that close view. The Integra and Sierra both returned to the car with the added fuel still in the tank. These were Chromium touch emulations using a saved parking position and stepped frames.
+
+### Daylight round trip
+
+In a continuous 844 × 390 Chromium run at `9a9da09`, the Integra left Pine Hills on Pine Avenue and followed Harbor drive in live city traffic. The engine stopped at the dispenser and the tank went from 37.407 L to 40.441 L. The driver opened and closed the door, drove to the marked bay beyond the taxi stand, crossed at Library Street and used Try the chowder at Salt & Fin. The return walk crossed at Union Square. After leaving the bay the car followed Library Street, Airport Road, Depot Road and Birch Lane and climbed through Westview onto Ridge Highway.
+
+The map held the gamepad brake after a 136 m turnaround above the city. The first turn for Pine Hills appeared 506 m ahead. The driver followed Meadow Road to Union Square and turned left on Pine Avenue. The car stopped with Arrived showing, then shut down. The five driving legs measured 2165.41 m, 301.46 m, 1237.95 m, 4524.25 m and 1345.99 m. That is 9575.07 m excluding the curbside parking manoeuvre, the turnaround and walking. The browser and vehicle contact logs were clear. This run predated the dispenser and driveway changes.
+
+The starting position was loaded once. An emulated gamepad supplied steering, throttle and brake inputs from lane geometry, observed traffic and signal states. Touch operated the map, refueling and street actions. Keyboard input handled walking. Time advanced in steps and the simulator rendered selected frames. At Westview this follows a continuous through lane as the median narrows. It does not establish gap acceptance against another car in a highway merge lane.
+
+### Separating a reload contact from rollback
+
+A saved Sierra position on the driveway reproduced one contact when an outer runner appeared inside the bumper on the first frame. Giving the overlapping runner a short delay on first placement removed that contact. In both runs the engine was off and the parking brake was released. In the first 13 seconds both trucks rolled backward about 2.1 m. The unbraked movement came from the grade. The corrected version kept normal gravity and brake behaviour.
+
+The rainy Sierra drive stopped earlier for a different runner, released the brakes after the runner was clear and reached pump 3 without contact. The tank increased from 72.328 L to 75.361 L. This run used the detour build before first-placement handling and the display change.

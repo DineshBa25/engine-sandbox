@@ -38,6 +38,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Open the ground floors at Maple Place and Larch Court. Walk through both sets of sliding doors, use the lights and hotel lift, and check the taxi curbs and signs from both sides.
 - [x] Keep the downhill route in the return lane through the Ridge Highway taper. Give the first city turn before Westview Drive and count the whole distance to the selected destination.
 - [x] Lower the four Westview corners, lead the striped crossing onto the highway terrain and light the bench landings. Check the downhill approach at the wheel.
+- [x] Give pedestrians a clear paved detour around a stationary nose at the Alder Fuel driveway. Keep the brake engaged until the route is clear.
+- [x] Connect all eight dispenser faces to actual delivery volumes. Keep one running total across a pause and resume at the same nozzle, then check it on foot.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 
 ## Flight expansion

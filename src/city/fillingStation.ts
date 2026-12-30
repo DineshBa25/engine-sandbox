@@ -9,6 +9,7 @@ import { marketEnd, marketWalls } from "./architecture/marketWalls";
 import { marketGlazing } from "./architecture/marketGlazing";
 import { forecourtSurface } from "./architecture/forecourt";
 import { marketStock, shelfRows } from "./architecture/marketStock";
+import { addMeters, meterRows, paintMeters } from "./architecture/pumpMeters";
 import { cans, cost, flavours, slots } from "./architecture/marketGoods";
 import { ledge, marketDisplays } from "./architecture/marketDisplays";
 import type { Block } from "./plan";
@@ -19,10 +20,11 @@ const {x,z}=station;
 
 // All signs, pump faces and canopy lettering share a single atlas and draw.
 function lettering(city:City) {
-  const labels=["ALDER   /   FUEL","REGULAR   $"+price.toFixed(2),"ALDER   MARKET","UNLEADED",
+  const regular="REGULAR   $"+price.toFixed(2)+" / GAL";
+  const labels=["ALDER   /   FUEL",regular,"ALDER   MARKET",regular,
     "1","2","3","4","COLD  DRINKS",
     ...flavours.map(k=>cans[k].name.toUpperCase()+"   "+cost(k))];
-  const rows=labels.length+shelfRows;
+  const rows=labels.length+shelfRows+meterRows;
   const map=canvasMap(512,64*rows,c=>{
     c.textAlign="center";
     c.textBaseline="middle";
@@ -35,6 +37,7 @@ function lettering(city:City) {
     });
     paintYield(c);
     marketStock(c,labels.length*64);
+    paintMeters(c,(rows-meterRows)*64);
   });
   const points:number[]=[],uv:number[]=[],index:number[]=[];
   function sign(row:number|"yield",u:number,y:number,v:number,dx:number,dz:number,w:number,h:number) {
@@ -47,9 +50,12 @@ function lettering(city:City) {
     index.push(first,first+1,first+2,first,first+2,first+3);
   }
   function finish() {
+    const meters=addMeters(points,uv,index,64*rows);
     const g=new T.BufferGeometry();
     g.setAttribute("position",new T.Float32BufferAttribute(points,3));
-    g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    const coords=new T.Float32BufferAttribute(uv,2).setUsage(T.DynamicDrawUsage);
+    g.setAttribute("uv",coords);
+    city.market.meter=meters(coords);
     g.setIndex(index);
     const labels=new T.Mesh(g,new T.MeshBasicMaterial({map,toneMapped:false}));
     labels.name="Alder Fuel signage";
@@ -111,12 +117,16 @@ function shelter(city:City,sign:Sign) {
     solids.add(u,v,1.18,.73,2.179);
     box(steel,u,2.482,v,.09,.72,.09,true);
     box(gold,u,2.94,v,.765,.735,.105,true);
+    box(ink,u,2.432,v,.785,.25,.126,true);
     for(const s of [-1,1]) {
       sign(4+i,u,2.94,v+s*.056,0,s,.68,.68);
       sign(3,u,2.037,v+s*.38,0,s,1.15,.246);
-      box(ink,u,1.588,v+s*.354,.84,.42,.045,true);
-      part("light","#b5edcc",u-.074,1.634,v+s*.383,.506,.192,.02,true);
-      for(let j=-1;j<=1;j++)box(gold,u+.083*j+.279,1.471,v+s*.391,.049,.047,.019,true);
+      box(ink,u,1.57,v+s*.368,.991,.511,.068,true);
+      box(ink,u-s*.36,1.14,v+s*.357,.213,.215,.039,true);
+      // Recessed card slot and three physical keys below the meter.
+      box(steel,u-s*.051,1.14,v+s*.356,.31,.16,.05,true);
+      box(ink,u-s*.051,1.147,v+s*.387,.246,.024,.012,true);
+      for(let j=-1;j<=1;j++)box(gold,u+s*(.104*j+.31),1.141,v+s*.357,.076,.063,.048,true);
       for(const dir of [-1,1]) {
         const a=u+dir*.596,b=v+s*.205;
         box(ink,a,1.327,b,.114,.426,.151,true);

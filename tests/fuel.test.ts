@@ -253,6 +253,29 @@ test("the pump meters actual litres, stops at capacity and cuts out on movement 
   }
 });
 
+test("resuming at one nozzle preserves the sale and leaves the opposite face ready for the next customer",()=>{
+  const readings:{pump:number;side:number;litres:number;flow:boolean}[]=[];
+  const f=fuelSystem("sierra",(pump,side,litres,flow)=>readings.push({pump,side,litres,flow}));
+  f.step(car,off,0,false)!.take!();
+  assert.deepEqual(readings.at(-1),{pump:0,side:1,litres:0,flow:true});
+  const first=f.step(car,off,2,false)!;
+  assert.equal(first.detail,"Stop · 1.1 L · $1.11");
+  first.take!();
+  const paused=readings.at(-1)!;
+  assert.equal(paused.flow,false);
+  const resume=f.step(car,off,3,false)!;
+  assert.equal(readings.at(-1),paused);
+  resume.take!();
+  assert.equal(readings.at(-1)?.litres,paused.litres);
+  const second=f.step(car,off,2,false)!;
+  assert.equal(second.detail,"Stop · 2.3 L · $2.21");
+  f.step(car,off,.2,true);
+  assert.equal(readings.at(-1)?.flow,false);
+  assert.ok(Math.abs(readings.at(-1)!.litres-.6*gallon)<1e-8);
+  f.step({...car,z:pumps[0].z-2.85},off,0,false)!.take!();
+  assert.deepEqual(readings.at(-1),{pump:0,side:-1,litres:0,flow:true});
+});
+
 test("fuel use follows shaft load, ignition and closed-throttle overrun",()=>{
   const cruise={...idle,engineRpm:2400,vehicleSpeed:20,throttle:23,inputTorque:78};
   assert.equal(fuelRate("sierra",off),0);

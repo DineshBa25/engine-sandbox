@@ -68,7 +68,10 @@ export function personAt(path:Path,i:number,time:number,side=path.people[i].side
     facing,coffee:!dog && !running && id%5===0};
 }
 
-type Passage={city:Pick<City,"solids"|"pavingTops">; nearby:Resident[]};
+type Passage={
+  city:Pick<City,"solids"|"pavingTops">; nearby:Resident[];
+  stop?:Point & {since:number};
+};
 
 // Test the whole width of the walker. The ordinary route has already
 // been surveyed, but a side step can meet a post or a second walker.
@@ -96,6 +99,35 @@ function passTarget(path:Path,i:number,time:number,pos:Resident,eye:Point,passag
     let clear=true;
     for(let d=0;d<=2;d+=.4){
       if(!space(personAt(path,i,time+d/path.speed,offset),passage)){ clear=false; break; }
+    }
+    if(clear)return offset;
+  }
+  return 0;
+}
+
+// The driver can stop partway across a driveway and keep yielding to
+// someone who has stopped at the bumper. Pass on the lot side, only
+// after the car settles and only where the full detour is paved.
+function aroundNose(path:Path,i:number,time:number,pos:Resident,driver:RoadUser,passage:Passage) {
+  const body=driver.footprint;
+  if(!body || !passage.stop || time-passage.stop.since<.55)return 0;
+  const p=path.people[i],c=Math.cos(pos.facing),s=Math.sin(pos.facing);
+  const inward=path.inner ? 1:-1;
+  if(inward*(body.c*s-body.s*c)<.35)return 0;
+  const dx=driver.x+body.front*body.c-pos.x,dz=driver.z+body.front*body.s-pos.z;
+  const ahead=dx*c+dz*s,inside=inward*(p.side+dz*c-dx*s);
+  const gap=body.radius+.4;
+  if(ahead < -gap-.45 || ahead>4.5 || Math.abs(inside)>gap)return 0;
+  if(p.target)return p.target;
+  if(ahead<0)return 0;
+  // Leave the opposite stream its own track when a wide apron allows it.
+  const minimum=inside+gap+.12;
+  for(const depth of [Math.max(minimum,path.inner ? 1:2.01),minimum]){
+    const offset=inward*depth;
+    let clear=true;
+    for(let d=0;d<=ahead+gap+.5;d+=.32){
+      const next=personAt(path,i,time+d/path.speed,offset);
+      if(!space(next,passage)){clear=false;break;}
     }
     if(clear)return offset;
   }
@@ -137,12 +169,19 @@ function closeTo(p:Point,b:Block,range:number) {
 // stopped walker will snap through a car or sprint away when it moves.
 export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walking:boolean,pet:number|undefined,
   appear:(p:Resident)=>void,passage?:Passage) {
+  if(passage){
+    const stop=passage.stop;
+    if(walking || !driver.footprint)passage.stop=undefined;
+    else if(!stop || time<stop.since || Math.hypot(driver.x-stop.x,driver.z-stop.z)>.035)
+      passage.stop={x:driver.x,z:driver.z,since:time};
+  }
   for(const path of paths) {
     if (!closeTo(eye,path.block,86)) continue;
     const {people,speed,loop}=path;
     const dt=time-path.last;
     path.last=time;
-    if(dt<0 || dt>.4) for(const p of people) p.delay=p.side=p.target=p.turn=p.extra=0;
+    const placing=dt<0 || dt>.4;
+    if(placing) for(const p of people) p.delay=p.side=p.target=p.turn=p.extra=0;
     // A car can pull up alongside someone already crossing. Do not trap
     // them inside its buffer when the next step takes them farther away.
     function clear(pos:Point,i:number,dog=false) {
@@ -164,6 +203,7 @@ export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walki
         clearance=radius+.4;
       }
       if(Math.hypot(pos.x-px,pos.z-pz)>clearance)return true;
+      if(placing)return false;
       const last=personAt(path,i,time-dt);
       const before=dog ? dogPosition(last,time):last;
       const dx=pos.x-before.x,dz=pos.z-before.z;
@@ -172,12 +212,24 @@ export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walki
     for(let i=0;i<people.length;i++) {
       const p=people[i],q=people[(i+1)%people.length];
       let person=personAt(path,i,time);
+      // A restored car exists before this circuit's first frame. Start
+      // short of its footprint instead of spawning inside and pushing the
+      // car away. After that first frame only the usual stride can move us.
+      if(placing && driver.footprint && Math.hypot(person.x-driver.x,person.z-driver.z)<6.5){
+        // Walk back in 30 Hz steps so the first normal stride meets
+        // the stopped vehicle without leaving a visible forward jump.
+        for(let j=0;j<300;j++){
+          if(clear(person,i) && (!p.dog || clear(dogPosition(person,time),i,true)))break;
+          p.delay+=1/30;
+          person=personAt(path,i,time);
+        }
+      }
       if (dt>0 && dt<=.4) {
         const gap=q.distance-p.distance+(i===people.length-1 ? loop:0)+(p.delay-q.delay)*speed;
         const yielding=gap<(p.dog ? 2.5:1.2) || p.id===pet;
         if(passage && !p.dog && !yielding && (p.side || p.target ||
-          walking && Math.abs(person.x-eye.x)<6 && Math.abs(person.z-eye.z)<6)){
-          p.target=walking ? passTarget(path,i,time,person,eye,passage):0;
+          (walking || passage.stop) && Math.abs(person.x-eye.x)<6 && Math.abs(person.z-eye.z)<6)){
+          p.target=walking ? passTarget(path,i,time,person,eye,passage):aroundNose(path,i,time,person,driver,passage);
           if(p.side || p.target){
             appear(sideStep(path,i,time,dt,passage,clear));
             continue;

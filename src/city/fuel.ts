@@ -49,6 +49,8 @@ export const forecourt={name:station.name,x:station.x+30,z:station.z-pumpLane,he
 export const pumps=[-6,6].flatMap(dx=>[-6,6].map(dz=>({x:station.x+dx,z:station.z+dz})));
 export const gallon=3.785411784, price=3.69;
 const rate=9*gallon/60;
+export const fuelCharge=(litres:number)=>(litres/gallon*price).toFixed(2);
+export type MeterReading=(pump:number,side:number,litres:number,flow:boolean)=>void;
 
 // US gallons. Reference trims use the Acura fact sheet and GM short-box
 // manual. The remaining presets use representative tank sizes.
@@ -78,7 +80,7 @@ export function pumpBeside(p:Pose) {
   });
 }
 
-export function fuelSystem(kind:RoadModel) {
+export function fuelSystem(kind:RoadModel,display?:MeterReading) {
   const key="port-alder.fuel.v1."+kind;
   const full=capacity(kind);
   let litres=full*.8;
@@ -91,30 +93,42 @@ export function fuelSystem(kind:RoadModel) {
   let start=litres;
   let active=false,receipt=false,ready=false;
   let bay:typeof pumps[number]|undefined;
+  let side=0;
+  const show=()=>{
+    if(bay)display?.(pumps.indexOf(bay),side,litres-start,active);
+  };
   const save=()=>{
     if(litres===previous)return;
     previous=litres;
     try { localStorage.setItem(key,String(litres)); } catch { /* Private browsing. */ }
   };
   function stop() {
-    if(active)receipt=true;
-    active=ready=false;
+    if(active) {
+      receipt=true;
+      active=false;
+      show();
+    }
+    ready=false;
     save();
   }
   function toggle() {
     if(active)stop();
     else if(ready && litres<full) {
-      start=litres;
+      // Pausing and resuming at the same nozzle is still one delivery.
+      if(!receipt)start=litres;
       active=true;
       receipt=false;
+      show();
     }
   }
   function step(p:Pose,s:Power,dt:number,walking:boolean):Pass|undefined {
     const here=walking ? undefined:pumpBeside(p);
-    if(bay!==here) {
+    const face=here ? Math.sign(p.z-here.z):0;
+    if(bay!==here || side!==face) {
       stop();
       receipt=false;
       bay=here;
+      side=face;
     }
     const still=Math.abs(s.vehicleSpeed)<.05;
     ready=!!here && still && !s.running;
@@ -123,6 +137,7 @@ export function fuelSystem(kind:RoadModel) {
     if(active) {
       litres=Math.min(full,litres+dt*rate);
       if(litres===full)stop();
+      else show();
     } else {
       litres=Math.max(0,litres-dt*s.timeScale*fuelRate(kind,s)/3600);
     }
@@ -137,7 +152,7 @@ export function fuelSystem(kind:RoadModel) {
     if(!still)return {name,detail:"Stop beside pump"};
     if(s.running)return {name,detail:"Turn engine off"};
     const added=litres-start;
-    const total="$"+(added/gallon*price).toFixed(2);
+    const total="$"+fuelCharge(added);
     if(active)return {name,detail:"Stop · "+added.toFixed(1)+" L · "+total,take:toggle};
     if(litres===full)return {name,detail:receipt ? "Full · "+total : "Tank full"};
     return {name,detail:(receipt ? "Resume · ":"Refuel · ")+litres.toFixed(1)+" / "+full.toFixed(1)+" L",take:toggle};

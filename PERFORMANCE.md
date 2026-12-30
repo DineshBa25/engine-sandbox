@@ -4626,3 +4626,18 @@ Two matched 844 × 390 daylight chase frames on the descent had the same draw co
 The two pedestrian routes use the existing character batches and add 32 bytes of float data to a shared traffic snapshot. Only the two approaches nearest the pier have new walkers. The in-car pedestrian search radius grew from 11 m to 27 m. Before sampling the curved path, the brake controller excludes people farther away than the vehicle and pedestrian can travel within the search window. Check this additional CPU work in crowds on a physical phone.
 
 In the two 844 × 390 downhill comparisons the same stopped Integra at the top of the grade used 878 draws and 2,690,925 triangles before opening the map. Immediately after closing it the frame used 879 draws in both builds. Totals were 2,690,673 triangles with the gamepad waiting for neutral and 2,690,677 with the driver's brake engaged. These comparisons preceded the two new Harbor Drive pedestrians.
+
+### Alder Fuel displays and sidewalk detours
+
+The pedestrian detour reuses walking meshes. The space check runs on a nearby route when a stationary nose overlaps it. The first placement check only runs when a circuit enters the active area or the simulation clock jumps. Normal motion uses the existing step budget.
+
+The meters add 192 rows to the existing 512 px wide station sign sheet, or 384 KiB of RGBA pixels before mipmaps. The atlas uploads once. Changing the amount edits texture coordinates. In paired daylight Chromium views at pump 3, the ready screen used 91 live texture handles on both builds. The walk to the meter ended at 146 in both.
+
+| Integra view | Calls before and after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: |
+| Ready, 844 × 390 | 1,108 | 2,489,234 | 2,489,842 |
+| Dispensing, 844 × 390 | 1,119 | 2,516,776 | 2,517,384 |
+| On foot, 844 × 390 | 509 | 1,999,692 | 2,000,300 |
+| On foot, 1280 × 720 | 453 | 1,800,510 | 1,801,118 |
+
+The first road update took 136.58 s before and 119.89 s after while two other browser scenes were running. At the desktop capture the reported JS heap was 443.0 MB before and 434.4 MB after. Earlier heap readings varied with collection. These timings come from concurrent software WebGL runs and cannot establish a speedup or a physical device frame rate.

@@ -58,7 +58,11 @@ For a rest, park on the garden side between Laurel and Grove. Choose **Walk** an
 
 From Airport Road, turn left onto Union Square, pass Willow Street and continue through Market Street on green. Turn right on Crown Avenue. The taxi stands flank the block with the observation lift. When directions advance to **Alder Fuel**, turn right on Library Street. Keep right at Market and look for the price sign just beyond Willow.
 
-Turn right into the station after checking the sidewalk. Follow the arrows between the pump islands. Stop beside a dispenser, turn the engine off and choose **Refuel**. Tap the amount to stop early. You can get out and open the driver’s door here. Return, start up and continue toward the exit on Union Square.
+Slow down before turning right into the station. Stop short of the sidewalk and check for people approaching from both directions. If you have already edged across the path, hold still. People can step around the front of a stopped car where there is room on the paved apron. Check both directions again before pulling forward.
+
+Follow the arrows between the pump islands. Stop beside a dispenser, turn the engine off and choose **Refuel**. The light below your pump number changes from **Ready** to **Fueling**. Tap the amount to pause. **Resume** continues the same sale while the car stays parked at that nozzle.
+
+Choose **Walk** and look at the dispenser face nearest the car. The last total remains there in dollars, litres and US gallons. The sign quotes the price per US gallon. You can also open the driver's door here. Return, start up and continue toward the exit on Union Square.
 
 If you select **Harbor Pier** at a pump, follow the aisle you’re facing. Yield to people on the sidewalk, then turn right from the Union Square exit or left from the Library Street exit. The green signs across the road point toward the pier and Airport Road.
 
