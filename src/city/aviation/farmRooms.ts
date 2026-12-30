@@ -7,6 +7,9 @@ import {farmKitchen} from "./farmKitchen";
 
 const pine="#94552d",oak="#ae7040",nut="#5e3926",brass="#c18f4d",ivory="#fff2d9";
 const pineGreen="#526a5b",iron="#2c3638",shade="#ffe2a6",floor="#b37d50";
+// Centre the chair on a clear pane. A position between the two
+// windows leaves portrait screens looking at plaster.
+export const deskX=-2.96;
 const linen="#ecdcb9",wine="#933e32",blue="#30535a";
 
 function stairHall(b:Batch,stop:Blocker){
@@ -250,19 +253,19 @@ function bedrooms(b:Batch,stop:Blocker){
   volumes(b,2.713,base+.967,-.397);
   planter(b,6.498,-3.788,.314,base);
   // A study occupies the opposite side of the landing.
-  b.box(oak,[-4.049,base+.784,-4.032],2.842,.082,.906);
-  stop(-4.049,-4.032,2.84,.91,base-.025,base+.84);
-  for(const s of [-1,1])b.box(pineGreen,[-4.049+s*1.106,base+.39,-4.032],.512,.762,.824);
-  volumes(b,-3.281,base+.831,-4.01);
-  b.box(linen,[-4.197,base+.832,-3.974],.634,.011,.369);
-  b.box(nut,[-4.197,base+.84,-3.974],.014,.012,.369);
-  for(let i=0;i<7;i++)b.box("#b4a384",[-4.35,base+.841,-4.082+.036*i],.213,.004,.008);
-  turn(b,pineGreen,[-4.809,base+.826,-4.157],[[.084,0],[.089,.132],[.076,.148],[.052,.116]],11);
-  for(const i of [-1,0,1])b.span(i ? brass:wine,[-4.809,base+.934,-4.157],
-    [-4.809+i*.064,base+1.094+i*.031,-4.157+.027*i],.016);
-  soft(b,wine,[-4.05,base+.397,-3.145],.66,.677,.539,.096);
-  soft(b,wine,[-4.05,base+.744,-2.89],.676,.729,.159,.058);
-  stop(-4.05,-3.11,.676,.73,base-.056,base+1.17);
+  b.box(oak,[deskX,base+.784,-4.032],2.344,.082,.906);
+  stop(deskX,-4.032,2.35,.91,base-.025,base+.84);
+  for(const s of [-1,1])b.box(pineGreen,[deskX+s*.856,base+.39,-4.032],.512,.762,.824);
+  volumes(b,deskX+.709,base+.831,-4.01);
+  b.box(linen,[deskX-.107,base+.832,-3.974],.634,.011,.369);
+  b.box(nut,[deskX-.107,base+.84,-3.974],.014,.012,.369);
+  for(let i=0;i<7;i++)b.box("#b4a384",[deskX-.259,base+.841,-4.082+.036*i],.213,.004,.008);
+  turn(b,pineGreen,[deskX-.74,base+.826,-4.157],[[.084,0],[.089,.132],[.076,.148],[.052,.116]],11);
+  for(const i of [-1,0,1])b.span(i ? brass:wine,[deskX-.74,base+.934,-4.157],
+    [deskX-.74+i*.064,base+1.094+i*.031,-4.157+.027*i],.016);
+  soft(b,wine,[deskX,base+.397,-3.145],.66,.677,.539,.096);
+  soft(b,wine,[deskX,base+.744,-2.89],.676,.729,.159,.058);
+  stop(deskX,-3.11,.676,.73,base-.056,base+1.17);
   b.box(nut,[-6.831,base+.946,.019],.424,1.89,3);
   stop(-6.81,0,.52,3.05,base-.06,base+1.94);
   for(let i=0;i<5;i++){

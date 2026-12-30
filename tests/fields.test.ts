@@ -125,8 +125,8 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     };
     for(let v=-3.2;v<3.38;v+=.11)climb(v);
     assert.ok(Math.abs(y-level-upstairs)<.001);
-    assert.equal(visit(-4.04,-2.27,upstairs)?.action,"Sit at desk");
-    assert.equal(visit(-4.04,-2.27),undefined);
+    assert.equal(visit(-2.96,-2.27,upstairs)?.action,"Sit at desk");
+    assert.equal(visit(-2.96,-2.27),undefined);
     for(let v=3.38;v> -3.2;v-=.11)climb(v);
     assert.ok(Math.abs(y-level-downstairs)<.001);
     visit(0,-6.24)?.use?.();

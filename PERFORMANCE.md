@@ -4805,3 +4805,18 @@ Compared with `c670ac4`, the farm layer uses 12,569,779 bytes of distinct geomet
 | Above the valley | 7 / 139,636 | 8 / 135,862 |
 
 The table counts visible triangles and draws in the lowlands geometry with a 956 × 536 camera frustum, excluding the sky, city and extra passes. Replacing the far walls with exterior faces reduced distant geometry. At the porch the new work includes the furnished floors, transparent panes, moving door and frames. Only one of the eight plots draws the near rooms at a time.
+
+### Looking out of Orchard Farm
+
+At the dining seat (844 × 390, facing north), a controlled frustum comparison covering the airfield, district meshes, streets, waterfront and taxi stands went from 384 draws and 1,271,886 triangles to 328 draws and 533,178 triangles. This measures static submissions, excluding the farm, vehicles and render passes. The change limits the distance for city pavement and street fittings only when the walker is inside a farmhouse.
+
+| Full browser frame at the dining seat | Draws | Instanced triangles | All triangles | JS heap |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier limit, Integra parked | 721 | 1,176,722 | 2,135,320 | 448 MB |
+| Revised limit, Sierra parked | 865 | 442,428 | 1,110,180 | 441 MB |
+
+The full game captures use different cars and elapsed times. Total draw calls increased between those runs. The change in total draws cannot be attributed to the distance limit alone. Mean absolute differences in the two window samples were 0.62 and 0.004 per RGB channel on a 0–255 scale.
+
+Chromium ran with software WebGL on a shared host. First city loads in these two runs were 158 s and 123 s. On the Integra walk, median frame time with a synchronous pixel read was 3,679 ms at the door and 1,869 ms on the sofa over three samples per view. These timings include software rendering and competing builds. Physical device performance and real-time frame targets remain unverified.
+
+The revised signed Android package contains 46,219,170 bytes of web assets in 76 files, including 20 GLB models. All assets matched the production build byte for byte. The package uses the previous signing identity and version code 1798653460.

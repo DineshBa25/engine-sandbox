@@ -109,7 +109,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const districtCell=720,edge=streets[streets.length-1];
   const lastCell=Math.floor(edge/districtCell);
   const palette = new Map<string,T.Color>();
-  const tiles: {mesh:T.InstancedMesh;range:number}[]=[];
+  const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean}[]=[];
   const object = new T.Object3D();
   function part(shape: Shape|"wallReturn", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
@@ -205,7 +205,9 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
       const mesh = instances.finish(shapes[shape],material);
       const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
-      tiles.push({mesh,range});
+      const streetDetail=shape==="box" || shape==="column" || shape==="fence" ||
+        shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
+      tiles.push({mesh,range,streetDetail});
       world.add(mesh);
       yield;
     }
@@ -213,13 +215,17 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     palette.clear();
   }
   const eye = new T.Vector3();
-  function detail(x: number, z: number, height: number, hazeDepth=Infinity) {
+  function detail(x: number, z: number, height: number, hazeDepth=Infinity, farmInterior=false) {
     eye.set(x,height,z);
     anchors.update(x,z,height);
     drawPlants?.(eye);
-    for (const {mesh,range} of tiles) {
+    for (const {mesh,range,streetDetail} of tiles) {
       const bounds=mesh.boundingBox!;
-      mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<range;
+      // The closest city block is over 400 m from the first house.
+      // Keep the skyline, trees and lights through its windows without
+      // drawing every street fitting and pavement tile across Port Alder.
+      const limit=farmInterior && streetDetail ? Math.min(range,360):range;
+      mesh.visible=view.intersects(bounds,hazeDepth) && bounds.distanceToPoint(eye)<limit;
     }
   }
   return { addresses, pine:pineCurb(), planting, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };

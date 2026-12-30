@@ -78,7 +78,7 @@ export function roomFinish(parts:Batch,light:Lighting){
           if(max(abs(quilt.x),abs(quilt.y))<1.)
             paint=carpet(quilt,vec3(.061,.189,.185),vec3(.264,.072,.049));
           paint*=1.-.47*falloff(xz-vec2(5.822,0.),vec2(.72,.84))
-            -.41*falloff(xz-vec2(-4.049,-3.59),vec2(.91,1.42));
+            -.41*falloff(xz-vec2(-2.96,-3.59),vec2(.91,1.42));
         }
         if(pos.z>4.73 && pos.y<1.){
           vec2 tile=xz/.32;

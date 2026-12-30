@@ -4041,3 +4041,11 @@ The old walk stopped at the solid front of a farmhouse. All eight homes now open
 The layout draws on the [National Park Service description of the Eisenhower home](https://www.nps.gov/places/eisenhower-home.htm), particularly its separate kitchen wing. The 17 equal rises, 285 mm treads, contrasting edges and rails use the [U.S. Access Board stairway guide](https://www.access-board.gov/ada/guides/chapter-5-stairways/) for proportion and visibility. The house is an original game design. The upper floor has stair access only.
 
 A first render exposed intermittent bands across the rugs and missing segments in the fire. Rounding the interpolated material number fixed both. A second inspection exposed exterior trim across two ceilings. The eaves now end at the outside walls. The bed moved from the middle of the room to the space between the gable windows.
+
+### The Orchard Farm directory stop
+
+Park the car, choose **Walk → Buildings**, search for **Orchard Farm** and select **Orchard Farm / South Inlet**. The shortcut goes to the garden walk. The longer route out of Marina Way still works. A 320 × 568 search from the Sierra reached the gate at the yard's actual elevation.
+
+The Integra walkthrough from the curb tested opening and closing the door, the lamps, brewing and drinking coffee, eating-area seating, lighting the fire and sitting on the sofa. The player climbed to the bedroom and desk, went back down, returned to the car and restarted it. Switching to night and rain in a second pass showed the hall lighting and fire working independently. The first narrow-screen desk capture showed plaster between two windows. The desk, books, chair, cup position and seat action moved together to the window.
+
+The revised 320 × 568 desk view showed flowers, fields and hills through the glass. The Sierra walk went back downstairs, closed the door and used **Back to car** before restarting. The complete suite passed 1,161 tests at the first checkpoint. Another 46 tests passed against the revised layout, directory and visibility changes. The walkthroughs used Chromium touch emulation and assets extracted from the signed APK. No physical phone was available.

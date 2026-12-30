@@ -9,7 +9,7 @@ import {CityLayer} from "../cityLayer";
 import {finishAt} from "./farmhouse";
 import {farmFinishes} from "./farmFinishes";
 import {envelope,hinge,panelDoor,type Barrier} from "./farmWalls";
-import {furnish} from "./farmRooms";
+import {deskX,furnish} from "./farmRooms";
 import {roomFinish} from "./farmLighting";
 import {brewer} from "./farmKitchen";
 
@@ -34,7 +34,7 @@ function activity(state:Cottage,p:Walker):Encounter|undefined{
         cup:{...pt(dx,dz),y:h.level+y}}};
   };
   if(Math.abs(p.height-h.level-upstairs)<.061){
-    if(at(-4.05,-3.14,1.52))return seat(-4.05,-3.14,Math.PI/2,"Window desk","Sit at desk",-3.79,-3.92,4.309);
+    if(at(deskX,-3.14,1.52))return seat(deskX,-3.14,Math.PI/2,"Window desk","Sit at desk",deskX+.368,-3.92,4.309);
     return;
   }
   if(Math.abs(p.height-h.level-downstairs)>.062)return;

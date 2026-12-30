@@ -400,7 +400,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       city.view.prepare(outside.visible && !house.room.visible ? camera:undefined);
       renderTraffic(walkView);
       const {x,z,height}=walkView;
-      if(outside.visible)city.detail(x,z,height,light.hazeDepth);
+      if(outside.visible)city.detail(x,z,height,light.hazeDepth,inFarmhouse(x,z));
     }
   }
   return { world, rooms, cameraReach:city.solids.cameraReach, beamReach:city.solids.beamReach, homes:city.homes, addresses:city.addresses, paving:city.pavingTops.height, light, update, blocked, pause, dispose, cafes, honk, greetDog, serve, taxis:flow, stadium, lift, ferryPosition,surroundings,prepareWalkView,garages,officeAt:labels.officeAt,
