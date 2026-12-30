@@ -3464,3 +3464,13 @@ Navigation and traffic share the Southport junction. Its three public arms still
 Each of the two tree meshes covers the whole valley. The orchard uses 32 m cells and the taller windbreaks use 180 m cells. The box for each cell includes the transformed geometry of every tree in it. The city's existing view checks these boxes against the main and rear cameras together. On foot the check runs after the walking camera has moved.
 
 Visible cells share one instance buffer per species. Positions and foliage tints move together. A stationary view reuses its selection. A skipped render carries pending upload ranges forward to the next draw. The bounds for the complete valley remain valid when the camera turns. Collisions and the shade map always use the complete tree list.
+
+### Sunflower Walk at Orchard Farm
+
+`sunflowerPlot.ts` places the entrance, planted rows, walking aisle and grain field relative to the first homestead. The crop map, ground shader, root shadows, fence and plant instances use those same dimensions. The added rise enters the existing height grid before triangulation. Trees, wheat, wheels and footfalls sample the resulting triangles through `fieldRise`.
+
+The 30 inch row spacing and 14.1 inch planting interval follow the low-density row in Table 9 of the [NDSU Extension Sunflower Production Guide](https://www.ndsu.edu/agriculture/extension/publications/sunflower-production-guide). Skipped plants and a four-row footpath break the grid. Near and distant meshes reuse the same head, leaf and stalk texture, instance positions and wind phase. Two camera batches account for the rear view and delayed walking camera.
+
+`fieldGate.ts` registers a fixed pocket and one swept rectangle. Its contact callback tests the sliding panel in its current position. That position also offsets the rail and sign shadows in the existing ground material. A walker or the projected vehicle footprint can interrupt closing from either side. The gate stays open until someone closes it.
+
+At night, `fieldLamps.ts` shares local positions and light falloff between the gate materials and the soil. The two post lanterns light the moving sign. The eight low lamps face into the path at six metre intervals. The shader evaluates the nearest path lamp and the two gate lanterns within the track boundary. Surface moisture adds view-dependent highlights that break up with the gravel texture. These lights use the farm's existing batches and add no scene-wide point lights.

@@ -44,7 +44,7 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
-To see the new hay rolls, use **Map → City → Fast travel → Orchard Farm**. Stop the engine, choose **Walk** and follow the curve past the visitor sign. The two rows are on the grass beside the gravel. Walk back toward the striped awning for cider.
+For the **Sunflower Walk**, use **Map → City → Fast travel → Orchard Farm**. Stop the engine, choose **Walk** and follow the gravel past the visitor sign. Look between the hay rolls and the apple trees for a green gate. Choose **Open field gate**, walk through and step away from the track before closing it. Turn left along the fence to find the path between the flowers. At night, follow the low lights on the posts. The wheat field rises behind the apple trees. Head back toward the striped awning for cider.
 
 To drive to the front garden, open **Map → City → Directions** and select **Orchard Farm**. At Southport Road, stop and look for cross traffic. Follow the right-hand pair of tracks past the apple trees. Turn right at the farm sign. Follow the low apple trees up the slope, pass between the wheat plots and turn left before the parked flatbed. Park beside the visitor sign and choose **Walk**. To leave, drive forward around the gravel loop and turn left at the main track. Stop at the octagon before crossing Southport. Check both directions for moving traffic and watch for vehicles turning left from Marina Way.
 

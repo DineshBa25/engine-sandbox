@@ -489,6 +489,8 @@ The APK requires a current Android System WebView and hardware WebGL 2 support. 
 
 ### South Inlet farms
 
+Sunflower Walk is at the first house, beyond the two rows of hay. The sliding gate is local to the current visit. It will reopen if a player or the car occupies its track. Stand back from the opening to close it. The crop sways in a repeating breeze. Walking through the plants leaves them intact, and the rows cannot be harvested. At altitude the field uses strips of colour in the valley map.
+
 The round bales are fixed obstacles on all eight house lots. Their positions and clearance still match the original loop. The individual soil shadows and cut grass along the wheel track are specific to Orchard Farm.
 
 Southport traffic has priority. The driver turning left from Marina Way checks the gravel drive again after starting out, while there is still room to brake. Wait for a vehicle already swinging across the junction to finish the turn.
