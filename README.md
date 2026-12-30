@@ -94,6 +94,8 @@ In **Night** and **Rain**, park the Integra or Sierra outside the roof at Alder 
 
 Follow Library Street past the end of Harbor drive to climb Ridge Highway. The striped median narrows into a double yellow line. Beyond Alder Heights, listen for the rumble on either shoulder. Turn sound on and use headphones to hear which tires crossed the edge line.
 
+On the descent, open the map and choose **City**, **Directions**, then **Pine Hills**. Stay in the downhill lane through the widening median. Continue past Westview Drive and turn left onto Meadow Road. Turn right at Union Square and left on Pine Avenue.
+
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
 
 Look for the winding road sign beyond Alder Heights and the pavement warning before Cedar Pass. On the way back, a truck on a yellow diamond marks the descent to Port Alder. The steepest section reaches 12%. Slow for the 25 mph zone by the welcome sign before Westview Drive. On a clear stretch at night, switch between low and high beams to see the reflectors along the shoulder. In rain, follow the lamp reflections down the slope to the striped median. Keep straight across Westview to return to Library Street.

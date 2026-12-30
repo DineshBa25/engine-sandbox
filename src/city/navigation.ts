@@ -1,6 +1,6 @@
-import { bayOffsetAt, bayProgress, lanes, turnSign, usesBay, type Lane } from "./junctions";
+import { bayOffsetAt, bayProgress, lanes, ridgeJunction, turnSign, usesBay, type Lane } from "./junctions";
 import { drivewayHalf, forecourt, station as fuelStation, stationBlock, stationExits } from "./fuel";
-import { soundPier, type Point, type Pose } from "./plan";
+import { halfRoad, soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
 import { club } from "./harbor/course";
@@ -8,6 +8,7 @@ import { shopParking, returnParking } from "./books/plan";
 import { roadName } from "./streetNames";
 import { parkingAt } from "./architecture/trail";
 import { course, edge, gateway, stops, trailStart } from "./highlands/route";
+import { highwayEdges, normalScale } from "./highlands/highway";
 import {garageStops,terraceStops} from "./parking/sites";
 import {arrivals} from "./parking/hotels";
 
@@ -56,6 +57,26 @@ function routeCost(path:Lane[],target:Point) {
     (i && turnSign(path[i-1],lane) ? 22:0),0);
 }
 
+// The highway joins the street graph at Westview. The map's uphill
+// destination is on the other side of the median, past this junction.
+const inbound=ridgeJunction.exits.find(lane=>lane.dz===-1)!;
+const westview={...onLane(inbound,0),heading:Math.PI/2};
+function downhill(p:Driver,street:Guidance):Guidance{
+  const path:Point[]=[p];
+  for(const {x,z} of course(p.z,westview.z)){
+    if(z===p.z || z===westview.z)continue;
+    // Follow the centre of the painted lane through the taper. The
+    // single dirt track above Cedar Pass has no separate return lane.
+    const {inner,outer}=highwayEdges(z);
+    const paint=Math.min(1,Math.max(0,(trailStart-z)/60));
+    path.push({x:x+paint*(inner+outer)/(2*normalScale(z)),z});
+  }
+  let length=0;
+  for(let i=0;i<path.length;i++)length+=distance(path[i],path[i+1]??westview);
+  const extra=Math.round(length);
+  return {...street,points:path.concat(street.points),metres:street.metres+extra,next:street.next+extra};
+}
+
 export function directions(name:string,stop?:Driver & {name:string}) {
   const garage=garageStops.find(d=>d.name===name)??terraceStops.find(d=>d.name===name)??arrivals.find(d=>d.name===name);
   const target=garage && garage.z>=edge ? garage:stops.find(d=>d.name===name);
@@ -63,13 +84,26 @@ export function directions(name:string,stop?:Driver & {name:string}) {
   const {state}=city;
   if(target) state.destination=name;
   let last:Driver|undefined;
+  let returnLeg:Guidance|undefined;
   function update(p:Driver) {
     if(last && distance(p,last)<.65 && Math.abs(last.heading-p.heading)<.13) return;
     last={...p};
+    if(!target){
+      const approach=p.z>westview.z && Math.abs(p.x-ridgeJunction.x)<halfRoad && Math.sin(p.heading)>.6;
+      if(p.z<edge && !approach)return city.update(p);
+      // Preserve the street distance and the first turn. Copy the
+      // result once so successive fixes cannot accumulate distance.
+      if(!returnLeg){
+        city.update(westview);
+        returnLeg={...state};
+      }
+      Object.assign(state,downhill(p,returnLeg));
+      return;
+    }
     const uphill=p.z>gateway.z-6 && Math.abs(p.x-gateway.x)<35 || p.z>=edge;
-    if(!uphill && (!target || target.z<edge) || !target && p.z<edge) return city.update(p);
-    const goal=target??gateway;
-    if(target && distance(p,goal)<(goal.name==="Glasshouse" ? 6:12)) {
+    if(!uphill && target.z<edge)return city.update(p);
+    const goal=target;
+    if(distance(p,goal)<(goal.name==="Glasshouse" ? 6:12)) {
       state.instruction="Arrived";
       state.points=[];
       state.metres=state.next=0;

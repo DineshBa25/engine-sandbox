@@ -3264,3 +3264,9 @@ The shallow approach rises 94 mm over 2.35 m from the sidewalk to a 1.56 m landi
 The window view uses the same aisle, lamp spacing, first row of furnishings, sill displays and light state as the full room. It draws within 86 m and yields to the full floor when a walker reaches the door. Both addresses share eight glass panes in one batch and four planters in another. The glass, frames and rails read the same door travel. Taxi stand names come from the route registry. A single atlas supplies the curb and street faces and both sides of the projecting panel for both bays of each stop.
 
 The storefront proportions follow the window bases, transoms, recessed doors and projecting signs in [NPS Preservation Brief 11](https://www.nps.gov/orgs/1739/upload/preservation-brief-11-storefronts.pdf). The [U.S. Access Board guidance on entrances and gates](https://www.access-board.gov/ada/guides/chapter-4-entrances-doors-and-gates/) informed the approach and clear opening.
+
+### Directions from Ridge Highway to the city
+
+The Ridge Highway destination on the city map sits in the uphill lane of Library Street. The return route joins the street graph at Westview Drive, where the downhill lane begins. The navigator computes the street route once at that point and keeps a snapshot of its points, distance and first instruction.
+
+On the descent, each position update adds the remaining highway length to both the city distance and the distance to the next manoeuvre. The polyline uses the centre of the downhill lane between the paint limits, projected onto the road normal in curves. The offset fades to zero at the single gravel track. The street navigator takes over at Westview. The city and highway use the same destination throughout the transition.

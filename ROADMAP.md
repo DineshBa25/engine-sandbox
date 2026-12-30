@@ -34,6 +34,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Extend the waterfront speed transition at Marina Way to Union Square. Verify the limits on both approaches in traffic.
 - [ ] Check sight lines from both through lanes of Harbor Drive in traffic after dark. Look for pedestrians against the bright deck and shop windows.
 - [x] Open the ground floors at Maple Place and Larch Court. Walk through both sets of sliding doors, use the lights and hotel lift, and check the taxi curbs and signs from both sides.
+- [x] Keep the downhill route in the return lane through the Ridge Highway taper. Give the first city turn before Westview Drive and count the whole distance to the selected destination.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 
 ## Flight expansion

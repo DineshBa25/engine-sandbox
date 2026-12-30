@@ -3800,3 +3800,7 @@ The yellow curb markings used to float above the taxi bays. A survey of both end
 In Chromium, the Integra driver got out in a marked bay, walked through the reading room doors, switched the lights off and back on, walked back out and continued past the taxi stand. At the hotel the driver entered from the street, used the lounge lights, took the lift to Guest suites, returned to the lounge, walked to the car and restarted. A separate Sierra visit in night rain used the floor list at each door and ended back at the parked truck with its engine running. Neither session reported a browser error. They used emulated viewports and a stepped clock.
 
 The first city build exceeded the static mesh limit by two. The shared glazing and planter batches brought it under the limit and all 1,130 tests passed. After the close view through the glass changed, 92 related tests passed. The taxi sign survey found four distinct face directions at each of the 20 bays.
+
+### Downhill to Pine Hills
+
+On the way down Ridge Highway the map drew a line to the uphill marker. In one metre of travel the distance to Pine Hills jumped from 32 m to 1,045 m. It now counts down from 1,046 m to 1,045 m at that point. The left turn onto Meadow Road stays visible, counting down from 198 m to 197 m. The same check for Alder Fuel, Crown Center and Harbor Pier keeps the left turn onto Birch Lane.

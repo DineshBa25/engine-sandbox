@@ -4597,3 +4597,7 @@ Changes in nearby traffic and culling affect these totals. The largest differenc
 The two street entrances initially put the static city at 651 meshes. Grouping the eight glass panels across both addresses and sharing one set of entrance planters brought that count to 649. The existing limit is below 650. A single taxi sign mesh now carries 80 faces across 20 bays. Both curbs use the same 1,024 × 528 destination atlas. The symbols on the moving taxi roofs remain independent.
 
 The window displays stop drawing beyond 86 m. In walking range of a door, the full room replaces the display. When returning through that door, the room stays allocated until the walker leaves the entrance area. The interaction check compares the actual room object across both directions of travel. It also checks that the group is empty again as the player walks away.
+
+### Route guidance at Westview Drive
+
+A separate Node survey updated directions once per metre from the paved stretch below Cedar Pass to Westview. It tested 3,200 positions each for Pine Hills, Crown Center, Alder Fuel and Harbor Pier. None of the 12,800 updates increased the distance remaining or lost the first city turn. The first segment midpoint stayed within 0.26 m of the lane centre and at least 1.57 m from either stripe centre. The survey followed the painted lane mathematically. It did not drive the cars or measure frame rate.

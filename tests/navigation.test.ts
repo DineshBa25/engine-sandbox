@@ -4,6 +4,7 @@ import {directions} from "../src/city/navigation";
 import {destinations,home,inWater} from "../src/city/plan";
 import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
+import {highwayEdges} from "../src/city/highlands/highway";
 
 test("directions from Market Street reach every destination on land, including the airfield gate",()=>{
   for(const target of destinations) {
@@ -54,4 +55,36 @@ test("missing a turn replans from the actual approach without teleporting the dr
   assert.equal(g.state.points[1].x,-630);
   g.update({...home.truck,x:0,z:0});
   assert.equal(g.state.instruction,"Rejoin road");
+});
+
+test("the downhill route keeps its city destination and first turn through Westview",()=>{
+  for(const name of ["Pine Hills","Alder Fuel","Crown Center","Harbor Pier"]){
+    const heading=Math.PI/2;
+    const city=directions(name),guide=directions(name);
+    city.update({x:-996.45,z:1260,heading});
+    const {street,instruction,points,next,metres}=city.state;
+    assert.equal(street,name==="Pine Hills" ? "Meadow Rd":"Birch Ln");
+    assert.equal(instruction,"Turn left");
+    for(const z of [1480,1360,1300,1269,1268,1267,1261,1260,1259,1220]){
+      const {inner,outer}=highwayEdges(z);
+      const x=-1000+(inner+outer)/2;
+      guide.update({x,z,heading});
+      const result=guide.state;
+      assert.equal(result.street,street);
+      assert.equal(result.instruction,instruction);
+      assert.deepEqual(result.points.at(-1),points.at(-1));
+      assert.equal(result.metres,metres+z-1260);
+      assert.equal(result.next,next+z-1260);
+      for(const p of result.points){
+        if(p.z<=1260)break;
+        const limits=highwayEdges(p.z);
+        assert.ok(p.x+1000>limits.inner && p.x+1000<limits.outer);
+      }
+    }
+    if(name==="Pine Hills"){
+      guide.update({x:-1033,z:1068.15,heading:0});
+      assert.equal(guide.state.street,"Union Sq");
+      assert.equal(guide.state.instruction,"Turn right");
+    }
+  }
 });
