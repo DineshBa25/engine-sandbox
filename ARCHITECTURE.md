@@ -3183,6 +3183,10 @@ Tree crowns and trunks share one instanced mesh and use the garden foliage mater
 
 All four greenways have a flush join at both sidewalks. The paving survey and the inclined slabs rise 94 mm over 2.35 m, following the [Access Board guidance on grade breaks](https://www.access-board.gov/prowag/technical.html#r30261-grade-breaks). The signs face both directions. A common seat position anchors the slats, the collision box and the on-foot action. Standing restores the walking position and heading.
 
+At each entrance, `trailPocket` locates two 3.84 × 4.48 m landings. The residential builder cuts those rectangles out of both the grass and the height survey. A visitor can leave the 2.5 m sidewalk without stepping up the 67 mm lawn edge. The planter walls end at the paving. The paving shader keeps the stone courses aligned over the grade changes and applies the shared wet concrete finish. Alternating lamps sit outside the 2.54 m clear path.
+
+The [Access Board drinking fountain guide](https://www.access-board.gov/ada/guides/chapter-6-drinking-fountains/) informed the paired spout heights of 899 and 1,042 mm and their placement. The mesh, collision volumes, approach prompts and stream use one set of measurements. The camera and mirrors share a list of visible pairs. A 3.6 second valve drives a short ballistic arc with a crest 140 mm above the outlet. The falling tail continues after shutoff. The splash starts when the stream meets the basin, and the procedural sound follows the listener’s heading. Only the running fixture submits the water and droplet geometry.
+
 The curb plan also supplies Central Avenue’s parked cars. Each side of each block has a central group of three clear spaces by the path and two outer groups. A separate seeded draw picks one space in each outer group, with a small offset from the bay center. The city assigns these eight slots after the home driveways so that existing curb and driveway model identities stay stable. The fleet, obstacle grid, shadows, headlight blockers and reversing sensors use those same parked models.
 
 ### Vista Road crossing

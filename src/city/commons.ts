@@ -1,6 +1,7 @@
 import type {City} from "./scenery";
 import type {Block} from "./plan";
 import { pathTop } from "./paving";
+import { centralAvenue } from "./central";
 import { trailEntrance, type TrailGate } from "./architecture/greenway";
 
 const timber="#a5653a",steel="#354842",chalk="#f6e7c5";
@@ -38,13 +39,20 @@ function court(city:City,x:number,z:number){
   city.pavingTops.add(x,z,24,12.5,.215);
 }
 
-export function parterre(city:City,x:number,z:number,width:number,depth:number,accent:string){
+export function parterre(city:City,x:number,z:number,width:number,depth:number,accent:string,garden=false){
   const {box,part}=city;
   box("#bcaa90",x,.365,z,width,.48,depth,true);
   box("#574034",x,.593,z,width-.23,.079,depth-.23,true);
-  const n=Math.ceil(width/1.6);
+  const n=Math.ceil(width/(garden ? 1:1.6));
   for(let i=0;i<n;i++){
     const u=x+((i+.5)/n-.5)*width;
+    if(garden){
+      const h=.81+.13*Math.sin(i*2.75+x);
+      part("shrub",i%2 ? "#e3d795":"#d5e9cf",u,.58+.38*h,z,width/n*1.52,h,depth-.06,true);
+      for(const s of [-1,1])part("blossom",s>0 ? accent:"#ffe5c7",
+        u+s*.24,.58+h*(i%2 ? .66:.73),z+s*depth*.19,.435,.289,.41,true);
+      continue;
+    }
     part("leaf",i%2 ? "#547846":"#6e8c4e",u,.875,z,width/n*1.33,.945,depth,true);
     for(const s of [-1,1])part("leaf",accent,u+s*.302,1.169,z+s*.273,.61,.449,.55,true);
   }
@@ -78,7 +86,7 @@ export function greenway(city:City,b:Block,reserve:number,gate?:TrailGate){
       else{
         bench(city,u,v,side);
         for(const s of [-1,1]){
-          if(program===1 || reserve<12)parterre(city,u+s*7,v,6,1.7,i%2 ? "#d88e71":"#efcc6c");
+          if(program===1 || reserve<12)parterre(city,u+s*7,v,6,1.7,i%2 ? "#d88e71":"#efcc6c",gate?.street===centralAvenue);
           else{
             for(const t of [-1,1])city.tree(u+s*8,v+t*3.14,7.74,false,program===3 ? "#bb7044":"#789749");
           }
@@ -87,7 +95,7 @@ export function greenway(city:City,b:Block,reserve:number,gate?:TrailGate){
       if(reserve>25){
         for(const s of [-1,1])for(const t of [-1,1])
           city.tree(u+s*9,v+side*t*9,10.3+t*2,true,"#315f49");
-        parterre(city,u,v+side*9,8.8,2.2,"#bf849a");
+        parterre(city,u,v+side*9,8.8,2.2,"#bf849a",gate?.street===centralAvenue);
         bench(city,u,v-side*9,side);
       }
     }

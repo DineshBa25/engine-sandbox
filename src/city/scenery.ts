@@ -11,6 +11,7 @@ import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
 import {gardenLeaves,pineHillsGarden} from "./architecture/gardenTrees";
+import {trailPavers} from "./architecture/trailPavers";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
@@ -77,7 +78,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     box: unit, wall: unit, home:unit, sidewalk:unit, cabin, roof: gable(), hip:hipRoof(), pine: new T.ConeGeometry(.5,1,7),
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
     light:unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),
-    ramp:cornerGeometry(true),apron:drivewayGeometry(),fieldStrip:unit,
+    ramp:cornerGeometry(true),apron:drivewayGeometry(),fieldStrip:unit,trail:unit,
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -86,6 +87,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const home = facadeMaterial(lamps,true);
   const roofs=roofMaterial();
   const paving = sidewalkMaterial(shade,front);
+  const trail=trailPavers(shade,front);
   const apron=new T.MeshStandardMaterial({vertexColors:true,roughness:.94});
   shade.receive(apron,1,true);
   concreteFinish(apron,front);
@@ -146,9 +148,11 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // Southport Road is 20 m past the last full district. Keep its
     // handful of trunks and crowns with their block across that cut.
     // Bounds still come from the actual matrices, including the fringe.
-    let col=cell ? Math.floor(x/cell):0;
+    // Library Street's firs occupy a 220 m strip. Centre its 320 m
+    // tiles on the avenue so one row of trees stays in one draw.
+    let col=shape==="fir" ? Math.round((x-ridgeJunction.x)/cell):cell ? Math.floor(x/cell):0;
     if(cell===districtCell && col===lastCell && x<=edge && edge%districtCell<32 &&
-      (shape==="column" || shape==="pine" || shape==="leaf"))col--;
+      (shape==="column" || shape==="pine" || shape==="leaf" || shape==="fence"))col--;
     const key = entrance ? shape+(local ? ":ridge:local":":ridge") :
       cell ? shape + (local ? ":local:" : ":") + col + ":" + Math.floor(z/cell) : shape;
     let batch = batches.get(key);
@@ -216,10 +220,10 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
         shape==="apron" ? apron : shape==="corner" || shape==="ramp" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
-        shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
+        shape==="trail" ? trail:shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
       const mesh = instances.finish(shapes[shape],material);
       const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
-      const streetDetail=shape==="box" || shape==="column" || shape==="fence" ||
+      const streetDetail=shape==="box" || shape==="column" || shape==="fence" || shape==="trail" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
       tiles.push({mesh,range,streetDetail});
       world.add(mesh);

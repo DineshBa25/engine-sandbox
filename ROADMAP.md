@@ -11,6 +11,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Protect sight lines near signalized Pine Avenue crossings with low planting, striped shoulders and open drainage channels.
 - [x] Clear the stalled right turn at Pine and Central while keeping the brakes active for vehicles that obstruct the exit.
 - [x] Give Central Avenue tree islands, street lighting and usable places to stop along the paths between Pine and Birch.
+- [x] Connect all four gates to level bench and drinking fountain landings. Light the paths and let visitors use either bowl from the sidewalk side.
 - [x] Add parked vehicles between the trees. Check both directions through Vista and the turn back onto Pine.
 - [x] Face the eight parked cars along Central with the adjacent traffic. Check the right tires against the curb and repeat the drive toward Pine in night rain.
 - [x] Connect both sidewalks across Central at Vista with sloping corners, marked crossings and pedestrian warnings. Walk across in both directions and check vehicle yielding on all four approaches.

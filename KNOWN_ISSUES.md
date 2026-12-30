@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- Central Avenue supports one active drinking fountain at a time. Using another outlet transfers the flow to that bowl. Other walkers do not queue for a drink. The dimensions draw on accessibility guidance and have no formal compliance assessment.
+
 - The layered garden trees cover the residential blocks around Central in Pine Hills. Distant blocks still use simpler crowns. The mailboxes and wheeled carts on Pine Avenue are fixed scenery. Their footprints block movement, and house numbers can be read on foot. Postal deliveries and collection rounds are outside this pass.
 
 - The Crown Center pools reflect their own ring sculptures against a simplified sky. They omit reflections of moving traffic, people and the surrounding towers. The fountain spray is decorative. The raised rims block entry into the pools.

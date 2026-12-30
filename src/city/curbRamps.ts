@@ -1,8 +1,8 @@
 import * as T from "three";
 import { model } from "./harbor/model";
-import { driveHalf, driveway, houseLots, walkWidth } from "./architecture/driveway";
+import { driveHalf, driveway, houseLots } from "./architecture/driveway";
 import { crossings, hasRamps, markedJunctions, pineAvenue, straightEastCurb } from "./junctions";
-import { curbHeight as h, curbRamp, rampOffset } from "./paving";
+import { curbHeight as h, curbRamp, rampOffset, walkWidth } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
 import type { groundShade } from "./shade";

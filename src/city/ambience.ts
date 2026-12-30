@@ -23,6 +23,7 @@ import type { SetTime } from "./festival/show";
 import { pitch, type Match } from "./ballpark/shootout";
 import { crown,underRoof } from "./crown/visit";
 import { fountainSound } from "./crown/waterSound";
+import type { TapSound } from "./architecture/drinkingWater";
 import { timeOfDay } from "./timeOfDay";
 import { insideHall } from "./motors/lot";
 import { insideCafe } from "./cafe/plan";
@@ -50,7 +51,7 @@ type StreetSounds={
   market:ReturnType<typeof marketDoor>;
   tires?:TireContact; wet:number;
   wipers?:WiperMotion;
-  jet?:Jet;heading?:number;
+  jet?:Jet;heading?:number;drinking?:TapSound;
   jazz?:Phrase;
   bowling?:LaneSounds;
   sizzle?:number;
@@ -339,7 +340,7 @@ function soundscape(context:AudioContext) {
     const indoors=walking && (insideMarket(eye) || insideHall(eye) || insideCafe(eye) || insideBooks(eye) ||
       (eye.height===line.deck && Math.abs(eye.z-line.z)<1.58));
     const opening=market(eye,sounds.market,walking && gain>0);
-    terrace(eye,sounds.heading??eye.heading,walking,now);
+    terrace(eye,sounds.heading??eye.heading,walking,now,sounds.drinking);
     const exposed=walking && ashore && !indoors && !underRoof(eye) ? 1:opening;
     patter.frequency.setTargetAtTime(815+1395*exposed,now,.15);
     shower.gain.setTargetAtTime(rain*stationRainGain(eye)*(.088+.076*exposed)*(.92+.08*Math.sin(now*1.53)),now,.12);

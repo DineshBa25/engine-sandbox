@@ -335,15 +335,16 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       riders:flow.riders,firstPerson:events.firstPerson,
       order:order??road?.order,speaker:speaker??road?.speaker,broadcast,aircraft:tracks,buses:flow.buses});
     const walkSignal=localWalker ? flow.pedestrians.cue(localWalker,seconds):undefined;
+    const drinking=labels.water.update(p,seconds,!!localWalker);
     camera.getWorldDirection(facing);
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
-      market:city.shopDoor,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*
+      market:city.shopDoor,drinking:labels.water.sound,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*
         (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles,driver.height,driver.pitch):1-covered),
       rain:light.front.rain.value*(rooms.indoor || cafe || farmhouse ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,
       sizzle:garages.sizzle,hydrophone:garages.hydrophone,meridian:house.meridian,putting:events.putting});
-    return walker ? farm??garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
+    return walker ? drinking??farm??garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
       undefined:house.prompt(walker)??encounter):encounter;
   }
   function blocked(x:number,z:number,height=0,radius=1.2) {

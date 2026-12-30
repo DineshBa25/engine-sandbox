@@ -1,4 +1,5 @@
 import {seeded,type Pose} from "../plan";
+import type {TapSound} from "../architecture/drinkingWater";
 import {courts,spray} from "./visit";
 
 const {landing,row,surface}=spray;
@@ -47,11 +48,34 @@ export function fountainSound(noise:AudioBufferSourceNode,output:GainNode){
     noise.connect(hiss).connect(water);
     bubbles(context).connect(water);
     water.connect(level).connect(pan).connect(output);
-    return {water,level,pan};
+    // A short damped click for the spring returning in the push valve.
+    // Send it through the same pan as the bowl, independent of the stream.
+    function valve(now:number,opening:boolean,gain:number){
+      const ring=context.createOscillator(),strike=context.createGain();
+      ring.type="triangle";
+      ring.frequency.setValueAtTime(opening ? 1140:1540,now);
+      ring.frequency.exponentialRampToValueAtTime(opening ? 420:670,now+.018);
+      strike.gain.setValueAtTime(0,now);
+      strike.gain.linearRampToValueAtTime(gain*.15,now+.0015);
+      strike.gain.exponentialRampToValueAtTime(.00001,now+.055);
+      ring.connect(strike).connect(pan);
+      ring.start(now);
+      ring.stop(now+.06);
+    }
+    return {water,level,pan,hiss,valve};
   }
-  let source:ReturnType<typeof voice>|undefined,audible=false;
-  return (eye:Pose,heading:number,walking:boolean,now:number)=>{
+  let source:ReturnType<typeof voice>|undefined,audible=false,open=false;
+  return (eye:Pose,heading:number,walking:boolean,now:number,tap?:TapSound)=>{
     let energy=0,balance=0;
+    // The greenway and the Crown pools are separate districts. Reuse
+    // the water voice for the short, much closer splash in a metal bowl.
+    if(tap && walking){
+      const x=tap.x-eye.x,z=tap.z-eye.z,d=x*x+z*z;
+      if(d<25){
+        energy=.72*(1-d/25)**2/(1+d*.76);
+        balance=energy*(Math.sin(heading)*x-Math.cos(heading)*z)/Math.max(.44,Math.sqrt(d));
+      }
+    }
     if(Math.abs(eye.z-courts[0].z)<25 && Math.abs(eye.height)<24){
       const rightX=Math.sin(heading),rightZ=-Math.cos(heading);
       const dy=eye.height+(walking ? 1.58:1.21)-surface;
@@ -67,10 +91,29 @@ export function fountainSound(noise:AudioBufferSourceNode,output:GainNode){
     if(!energy && !audible)return;
     audible=energy>0;
     source??=voice();
-    const {water,level,pan}=source;
+    const {water,level,pan,hiss,valve}=source;
+    // Let the last splash decay with its own filter and stereo position.
+    // Switching to the much louder pool hiss here makes a burst on release.
+    if(!energy){
+      open=false;
+      level.gain.setTargetAtTime(0,now,.072);
+      return;
+    }
     const motion=Math.sin(now*3.8)+Math.sin(now*2.13)*.72;
-    pan.pan.setTargetAtTime(.91*balance/(energy+.04),now,.087);
-    water.frequency.setTargetAtTime(walking ? 1270+810*energy+95*motion:650+31*motion,now,.21);
-    level.gain.setTargetAtTime(Math.sqrt(energy)*(walking ? .105:.027)*(1+.054*motion),now,.122);
+    const stereo=.91*balance/(energy+.04);
+    if(open!==!!tap?.open){
+      open=!!tap?.open;
+      if(tap){
+        pan.pan.setValueAtTime(stereo,now);
+        valve(now,open,Math.sqrt(energy));
+      }
+    }
+    pan.pan.setTargetAtTime(stereo,now,.087);
+    // The drinking jet is quiet until it meets the liner. The last
+    // water still in flight lands after the user releases the valve.
+    const volume=tap ? (tap.impact ? .137:.009):walking ? .105:.027;
+    hiss.gain.setTargetAtTime(tap ? .087:.54,now,.026);
+    water.frequency.setTargetAtTime(tap ? 1820+164*motion:walking ? 1270+810*energy+95*motion:650+31*motion,now,.21);
+    level.gain.setTargetAtTime(Math.sqrt(energy)*volume*(1+.054*motion),now,tap ? .041:.122);
   };
 }

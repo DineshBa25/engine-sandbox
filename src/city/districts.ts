@@ -24,6 +24,7 @@ import { greenBlock, residential, parkNearHomes } from "./neighborhood";
 import { hydrantMarkers } from "./architecture/frontage";
 import { centralAvenue } from "./central";
 import { trailSigns, type TrailGate } from "./architecture/greenway";
+import { drinkingWater } from "./architecture/drinkingWater";
 import {square} from "./commons";
 import { terraceBlock } from "./parking/sites";
 import { parkApron } from "./parking/terrace";
@@ -223,7 +224,9 @@ export function* buildDistricts(city: City) {
   greenSigns(city);
   const library=gates.filter(g=>g.street!==centralAvenue);
   trailSigns(city,library);
-  trailSigns(city,gates.filter(g=>g.street===centralAvenue));
+  const central=gates.filter(g=>g.street===centralAvenue);
+  trailSigns(city,central);
+  const water=drinkingWater(city,central);
   hydrantMarkers(city,library);
   const fittings=roofs.finish();
   return Object.assign((x:number,z:number,y=0,time=0)=>{
@@ -231,5 +234,5 @@ export function* buildDistricts(city: City) {
     fittings(x,z,y,time);
     halls.update(x,z,y,time);
     fronts.update(x,z,y);
-  },{hotel:halls.encounter,officeAt:halls.officeAt,lobbyRoofs:halls.roofs});
+  },{hotel:halls.encounter,officeAt:halls.officeAt,lobbyRoofs:halls.roofs,water});
 }

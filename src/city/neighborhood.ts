@@ -1,5 +1,5 @@
 import {greens, greenEntrance} from "./park/crownGreen";
-import {centralAvenue} from "./central";
+import {centralAvenue,pocket} from "./central";
 import {pineAvenue} from "./junctions";
 import {houseLots,driveHalf} from "./architecture/driveway";
 import {house} from "./architecture/homes";
@@ -86,11 +86,32 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
   const reserve=Math.max(2.55,w/2-48);
   const infill=seeded(1+Math.round((x+3700)*4096+z+1700));
   const gate=libraryGate(b,inset,reserve)??centralGate(b,inset,reserve);
+  // Cut the same two pockets from the grass mesh and the walking surface.
+  // A slab under the turf would still lift the walker and hide the pavers.
+  function verge(a:number,b:number,side:number,far:number,
+      lay:(a:number,b:number,near:number,far:number)=>void){
+    const start=z+side*(gate ? pathHalf:0);
+    if(gate?.street===centralAvenue){
+      const lip=centralAvenue+gate.side*pocket.start;
+      if(Math.abs((gate.side===1 ? a:b)-lip)<.001){
+        const behind=lip+gate.side*pocket.depth;
+        const first=z+side*(pocket.offset-pocket.width/2),last=first+side*pocket.width;
+        // Keep one continuous yard behind the pad. Extending these
+        // returns across it puts thin box edges in the view down the trail.
+        const left=Math.min(lip,behind),right=Math.max(lip,behind);
+        lay(left,right,start,first);
+        lay(gate.side===1 ? behind:a,gate.side===1 ? b:behind,start,far);
+        lay(left,right,last,far);
+        return;
+      }
+    }
+    lay(a,b,start,far);
+  }
   if(gate) {
     gates?.push(gate);
     // Stop the lawn at the path. Its height would mask the foot of the ramp.
-    const depth=w/2-inset-pathHalf;
-    for(const s of [-1,1])city.pavingTops.add(x,z+s*(depth/2+pathHalf),l-2*inset,depth,lawnHeight);
+    for(const s of [-1,1])verge(x-l/2+inset,x+l/2-inset,s,z+s*(w/2-inset),(a,b,near,far)=>
+      city.pavingTops.add((a+b)/2,(near+far)/2,b-a,Math.abs(far-near),lawnHeight));
   } else city.pavingTops.add(x,z,l-2*inset,w-2*inset,lawnHeight);
   for(const side of [-1,1]) for(let i=0;i<lots.length;i++) {
     const {left,cx,width,garage}=lots[i];
@@ -114,7 +135,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     const h=roll()<.53 ? 7.4:4.4;
     const style=Math.floor((filled ? infill():detail())*5);
     const home=house(city,cx,cz,side,h,finish(siding),finish(slate),style);
-    tile(grass,edge,end,gate ? z+side*pathHalf:z,cz);
+    verge(edge,end,side,cz,(a,b,near,far)=>tile(grass,a,b,near,far));
     tile(grass,edge,cx-.76,cz,front);
     const span=Math.abs(front-cz);
     city.part("sidewalk",style===2 ? "#c47f5c":"#dcd1bd",cx,.004,(front+cz)/2,1.52,2*(lawnHeight-.004),span);

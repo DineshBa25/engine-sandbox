@@ -1,0 +1,77 @@
+import * as T from "three";
+import { centralAvenue,centralBlocks } from "../central";
+import { dayShadow } from "../lighting";
+import type { groundShade } from "../shade";
+import { concreteFinish } from "../weather/concrete";
+import type { WeatherFront } from "../weather/conditions";
+
+// The paving joints continue across the ramps in world coordinates. One
+// batch also holds the level seating and drinking-water pads off Central.
+export function trailPavers(shade:ReturnType<typeof groundShade>,front:WeatherFront) {
+  const material=new T.MeshStandardMaterial({roughness:.94});
+  shade.receive(material,1,true);
+  concreteFinish(material,front);
+  const finish=material.onBeforeCompile;
+  material.customProgramCacheKey=()=>"greenway-pavers";
+  material.onBeforeCompile=(s,r)=>{
+    finish.call(material,s,r);
+    s.uniforms.sunOffset={value:dayShadow};
+    s.uniforms.central={value:centralAvenue};
+    s.uniforms.gates={value:new T.Vector2(centralBlocks[0].mid,centralBlocks[1].mid)};
+    const varying="varying vec2 paverLocal; varying vec2 halfSize;\n";
+    s.vertexShader=varying+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+      halfSize=.5*vec2(length(instanceMatrix[0].xz),length(instanceMatrix[2].xz));
+      paverLocal=position.xz*halfSize*2.;
+    `);
+    s.fragmentShader=varying+`
+      uniform vec2 sunOffset,gates;
+      uniform float central;
+      float shadeRect(vec2 p,vec2 halfExtent,float blur){
+        vec2 d=max(abs(p)-halfExtent,0.);
+        return 1.-smoothstep(0.,blur,length(d));
+      }
+    `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+      vec2 pixel=fwidth(paverLocal)+.0003;
+      float sharp=1.-smoothstep(.024,.18,max(pixel.x,pixel.y));
+      bool pad=halfSize.y>1.5;
+      vec2 edge=halfSize-abs(paverLocal);
+      float rim=pad ? min(edge.x,edge.y):edge.y;
+      // Staggered sandstone with a dark brick soldier course on each side.
+      vec2 pitch=vec2(.48,.305);
+      vec2 grid=vec2(site.x,paverLocal.y)/pitch;
+      grid.x+=.5*mod(floor(grid.y+.5),2.);
+      grid.y+=.5;
+      bool trim=rim<.202;
+      if(trim) {
+        pitch=vec2(.135,.202);
+        grid=vec2(pad && edge.x<edge.y ? site.z:site.x,rim)/pitch;
+      }
+      vec2 cut=abs(fract(grid+.5)-.5)*pitch;
+      float joint=min(cut.x,cut.y);
+      float aa=max(pixel.x,pixel.y)*.43;
+      float line=1.-smoothstep(.004-aa,.009+aa,joint);
+      float lip=1.-smoothstep(.003,.009+aa,abs(joint-.012));
+      vec3 brick=trim ? vec3(.48,.32,.25):vec3(1.);
+      diffuseColor.rgb*=brick*(.9+.18*seed(floor(grid))-(.58*line-.18*lip)*sharp);
+      float side=sign(site.x-central);
+      if(pad){
+        vec2 uv=paverLocal*side;
+        float nearShade=0.;
+        float sun=0.;
+        vec2 along=site.z-gates;
+        if((abs(along.x)<abs(along.y) ? along.x:along.y)*side>0.){
+          vec2 p=uv+vec2(.1,0.);
+          nearShade=.62*shadeRect(vec2(p.x,abs(p.y)-.849),vec2(.32,.111),.17);
+          sun=shadeRect(p-sunOffset*side*.49,vec2(.28,.99),.11);
+        }else{
+          vec2 p=vec2(uv.x-.38,abs(uv.y)-.53);
+          nearShade=.74*shadeRect(p,vec2(.18),.19);
+          vec2 projected=uv-sunOffset*side*.81;
+          sun=shadeRect(vec2(projected.x-.14,abs(projected.y)-.53),vec2(.34,.24),.11);
+        }
+        diffuseColor.rgb*=(1.-nearShade)*(1.-sun*.44*(1.-lamps));
+      }
+    `);
+  };
+  return material;
+}

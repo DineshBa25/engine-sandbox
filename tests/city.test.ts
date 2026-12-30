@@ -9,7 +9,10 @@ import { blocks, bridges, destinations, district, harbor, laneCenter, inWater, r
 import { scenery } from "../src/city/scenery";
 import { buildDistricts, districts } from "../src/city/districts";
 import { centralGate, libraryGate } from "../src/city/architecture/greenway";
-import { centralAvenue } from "../src/city/central";
+import { atTrailSeat, centralAvenue, centralBlocks, trailPocket, trailSeat } from "../src/city/central";
+import { drinkingWater, runTime } from "../src/city/architecture/drinkingWater";
+import { stationSite, outlets } from "../src/city/architecture/waterStation";
+import { curbHeight, walkWidth } from "../src/city/paving";
 import { streetNetwork } from "../src/city/streets";
 import { waterfront } from "../src/city/waterfront";
 import { taxiStands } from "../src/city/taxi/stands";
@@ -66,6 +69,53 @@ for(const [name,street,count,build,from,west,east] of [
       }
       assert.ok(Math.abs(last-.06)<1e-6);
     }
+  }
+});
+
+test("all Central Avenue seats and fountains have a clear level approach from the sidewalk",()=>{
+  for(const {mid} of centralBlocks)for(const side of [-1,1])for(const along of [-1,1]){
+    const {z}=trailPocket(mid,side,along);
+    // Stand 350 mm short of the front of the bench foot, with space
+    // to turn or sit before a walker's 290 mm radius meets the stone.
+    const stand=trailSeat(mid,side).x-side*(.34+.35);
+    if(side===along)assert.equal(atTrailSeat({x:stand,z})?.action,"Sit on bench");
+    for(const offset of [-.53,0,.53])for(let i=0;i<=24;i++){
+      const x=stand-side*i*.1;
+      const height=city.pavingTops.height(x,z+offset)!;
+      assert.ok(Math.abs(height-curbHeight)<1e-6,`step at ${x}, ${z+offset}`);
+      assert.ok(!city.solids.blocked(x,z+offset,height,.29),`blocked at ${x}, ${z+offset}`);
+    }
+  }
+});
+
+test("both bowl heights can be used from the open side, then switched off or left to time out",()=>{
+  const gates=blocks.flatMap(b=>centralGate(b,walkWidth,b.width/2-48)??[]);
+  assert.equal(gates.length,4);
+  const water=drinkingWater(scenery(new T.Group()),gates);
+  let time=0;
+  for(const gate of gates)for(const basin of outlets){
+    const {x,z,side}=stationSite(gate);
+    const eye={x:x-side*1.35,z:z+side*basin.z,height:curbHeight,heading:side===1 ? Math.PI:0,pitch:0,bank:0};
+    assert.ok(city.solids.blocked(x-side*.3,eye.z,eye.height,.1));
+    assert.ok(!city.solids.blocked(eye.x,eye.z,eye.height,.29));
+    assert.equal(water.update({...eye,heading:eye.heading+Math.PI},time,true),undefined);
+    assert.equal(water.update(eye,time,false),undefined);
+    const tap=water.update(eye,time,true)!;
+    assert.equal(tap.action,"Drink water");
+    tap.use!();
+    water.update(eye,time+.1,true);
+    assert.ok(water.sound?.open && !water.sound.impact);
+    const running=water.update(eye,time+.7,true)!;
+    assert.equal(running.action,"Stop water");
+    assert.ok(water.sound.impact);
+    assert.equal(water.sound!.height,curbHeight+basin.height);
+    if(basin.z<0)running.use!();
+    time+=basin.z<0 ? .7:runTime;
+    water.update(eye,time+.1,true);
+    assert.ok(water.sound.impact && !water.sound.open);
+    time+=.5;
+    assert.equal(water.update(eye,time,true)!.action,"Drink water");
+    assert.equal(water.sound,undefined);
   }
 });
 

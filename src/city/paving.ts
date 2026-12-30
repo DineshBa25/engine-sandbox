@@ -1,7 +1,7 @@
 // Survey the tops of drivable slabs when their geometry is built. Heights
 // are in city metres; underground parking and ramps take priority over these.
 type Slab={x:number;z:number;halfX:number;halfZ:number;y:number;gradeX?:number;gradeZ?:number};
-export const lawnHeight=.127,curbHeight=.06,pathTop=.154;
+export const lawnHeight=.127,curbHeight=.06,pathTop=.154,walkWidth=2.5;
 // Shared between the ramp casting and people using its level landing.
 export const curbRamp={run:.75,flare:.625,opening:1.4};
 export const rampOffset=curbRamp.run+curbRamp.flare+curbRamp.opening/2;

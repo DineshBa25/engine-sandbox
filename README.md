@@ -64,7 +64,9 @@ To explore the starting block, park in a marked bay, stop the engine and choose 
 
 The first right turn passes a low flower bed. Stop behind the white line on red. If you park before the planting and tap **Walk**, follow the level part of the sidewalk to the corner. Face Central Avenue and wait for **Walk** before crossing.
 
-Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Pull into a space on your right, facing the same direction as the other vehicles along that curb. Stop the engine and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
+Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Pull into a space on your right, facing the same direction as the other vehicles along that curb. Stop the engine and tap **Walk**. The timber signs point to Union Sq and Admiral Ave. Follow the brick edges and low lamps through the gardens to reach the next street.
+
+Each gate has two level landings. Walk up to the front of the wooden bench to **Sit on bench**. Choose **Stand up** to return to the sidewalk. On the other landing, face either bowl under the blue water drop and choose **Drink water**. You can **Stop water** early or let the valve shut itself off. Move along the landing to try the other height.
 
 At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Traffic on Vista must stop at the solid white bar. The two thin lines beyond it mark the walking route across the side street. Central Avenue has no signal at this corner.
 

@@ -1,5 +1,6 @@
 import { birchJunction, crossingCenter, crossingDepth, markedJunctions, pineAvenue, vistaJunction } from "./junctions";
 import { halfRoad, type Point } from "./plan";
+import { walkWidth } from "./paving";
 import type { Encounter } from "./sidewalks";
 import { trafficExits } from "./highlands/highwayTraffic";
 
@@ -24,10 +25,17 @@ export function atRunwayBench(eye:Point):Encounter|undefined {
 export const centralBlocks=[[birchLane,vistaRoad],[vistaRoad,pineAvenue]].map(([start,end])=>
   ({start,end,mid:(start+end)/2}));
 
+// Level pockets facing the through sidewalk, one on either side of each
+// gateway. The bench and water station exchange sides across the road.
+export const pocket={start:halfRoad+walkWidth,depth:3.84,width:4.48,offset:6.4};
+export function trailPocket(mid:number,side:number,along:number){
+  return {x:centralAvenue+side*(pocket.start+pocket.depth/2),z:mid+along*pocket.offset};
+}
+
 // Face the street. A visitor reaches the seat from the sidewalk side,
 // never through the backrest or from inside a passing car.
 export function trailSeat(mid:number,side:number) {
-  return {x:centralAvenue+side*12.32,z:mid+side*6.4};
+  return {x:centralAvenue+side*12.32,z:mid+side*pocket.offset};
 }
 
 export function atTrailSeat(eye:Point):Encounter|undefined {

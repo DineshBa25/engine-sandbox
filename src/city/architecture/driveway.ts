@@ -1,7 +1,7 @@
 import * as T from "three";
 import { garageOffset } from "./homeBays";
 import { model } from "../harbor/model";
-import { curbHeight as curb, lawnHeight as yard } from "../paving";
+import { curbHeight as curb, lawnHeight as yard, walkWidth } from "../paving";
 import type { City } from "../scenery";
 import type { Block } from "../plan";
 
@@ -16,7 +16,7 @@ export function houseLots(block:Block) {
   });
 }
 
-export const driveHalf=2.4,walkWidth=2.5;
+export const driveHalf=2.4;
 const run=.6,flare=.625,rear=.67,levelEnd=walkWidth-rear;
 const lip="#9b9689",concrete="#bcb9ac",broom="#c8c6ba";
 type Point=[number,number,number];
