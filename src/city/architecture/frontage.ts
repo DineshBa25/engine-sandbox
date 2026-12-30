@@ -45,12 +45,12 @@ export function gardenFence(city:City,x:number,from:number,to:number,side:number
       for(const h of [.44,top-.28])box(post,x-side*.088,h,v,.084,.082,length-.16,true);
       for(let j=-1;j<=1;j++) {
         const h=top*(j===0 ? .87:.61);
-        part("leaf",j===0 ? "#3b6141":"#567a3f",x-side*.213,lawnHeight+h*.42,v+j*.396,.45,h,.867,true);
-        part("leaf",bloom,x-side*.41,h*.84,v+j*.396,.161,.224,.283,true);
+        part("shrub",j===0 ? "#b4d7ab":"#e3f4ba",x-side*.213,lawnHeight+h*.42,v+j*.396,.45,h,.867,true);
+        part("blossom",bloom,x-side*.41,h*.84,v+j*.396,.161,.224,.283,true);
       }
     } else if(run!==2){
-      const color=style===4 ? "#7a4a43":"#477547";
-      for(const t of [-1,1])part("leaf",t===1 ? color:"#65873f",planting,.39,v+t*length*.222,.736,
+      const color=style===4 ? "#ffaa96":"#acdfbf";
+      for(const t of [-1,1])part("shrub",t===1 ? color:"#f1f5c4",planting,.39,v+t*length*.222,.736,
         .69+.2*t*(i%2),length*.644,true);
     }
   }

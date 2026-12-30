@@ -4,6 +4,7 @@ import {bays,flank,frontOpenings,garageOffset,surround} from "./homeBays";
 import {garageBay,garageFloor,frontDoor} from "./garage";
 import {patioDoor} from "./patio";
 import {approach,faceYaw,level} from "../inside/addresses";
+import {pineHillsGarden} from "./gardenTrees";
 
 const quarter=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2);
 const reverse=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI);
@@ -12,6 +13,9 @@ const walnut="#70422b",cream="#f6ead6",oak="#a16341",iron="#303a41",glass="#3452
 export function house(city:City,x:number,z:number,side:number,h:number,color:string,roof:string,style:number) {
   const {box,part,solids}=city;
   const porch=style===0 || style===2, modern=style===3;
+  const planted=pineHillsGarden(x,z);
+  const foliage=planted ? "shrub":"leaf",bloom=planted ? "blossom":"leaf";
+  const shades=planted ? ["#a6c9bd","#ebedb3","#c0dda7"]:["#325d43","#7b9341","#48703c"];
   const front=z+side*7.5;
   const length=porch ? 12.2:3.87;
   const rise=[3.12,2.68,3.66,.71,3.46][style];
@@ -122,7 +126,7 @@ export function house(city:City,x:number,z:number,side:number,h:number,color:str
       // A suspended planter under the porch beam.
       detail(iron,4.897*s,2.63,1.916,.028,.485,.028);
       part("column",walnut,x+s*4.897,2.29,front+side*1.916,.576,.269,.576,true);
-      part("leaf","#42603a",x+s*4.897,2.48,front+side*1.916,.852,.471,.811,true);
+      part(foliage,planted ? "#bfdda3":"#42603a",x+s*4.897,2.48,front+side*1.916,.852,.471,.811,true);
     } else if(!modern) {
       for(const d of [-1,1]) detail(roof,u+d*1.719,bays.low,.069,.443,1.84,.143);
     }
@@ -130,17 +134,17 @@ export function house(city:City,x:number,z:number,side:number,h:number,color:str
     if(style===1 || style===4) {
       detail(walnut,u,.709,.26,3.21,.32,.461);
       for(let j=0;j<5;j++) {
-        part("leaf",j%2 ? "#446534":"#668544",x+u-1.17+j*.58,.878,front+.279*side,.794,.312,.516,true);
-        part("leaf",j%2 ? "#fba681":"#ffe5bd",x+u-1.17+j*.58,.921,front+.449*side,.338,.144,.218,true);
+        part(foliage,planted ? shades[j%3]:j%2 ? "#446534":"#668544",x+u-1.17+j*.58,.878,front+.279*side,.794,.312,.516,true);
+        part(bloom,j%2 ? "#fba681":"#ffe5bd",x+u-1.17+j*.58,.921,front+.449*side,.338,.144,.218,true);
       }
     }
     const bed=porch ? 2.861:1.361;
     detail("#785a46",u,.184,bed,4.806,.134,1.355);
     for(let i=0;i<6;i++) {
       const t=Math.sin(i*4.19+x);
-      part("leaf",["#325d43","#7b9341","#48703c"][i%3],x+u-1.89+.76*i,.443+.111*t,
+      part(foliage,shades[i%3],x+u-1.89+.76*i,.443+.111*t,
         front+side*(bed+t*.138),1.15,.809+t*.276,1.08,true);
-      if(!modern && i%2===0) part("leaf",style===4 ? "#ecdaba":"#cb7458",
+      if(!modern && i%2===0) part(bloom,style===4 ? "#ecdaba":"#cb7458",
         x+u-1.784+.76*i,.737+t*.189,front+side*(bed+.184),.403,.235,.333,true);
     }
     detail(trim,s*6.696,h/2,.089,.086,h-.21,.093);

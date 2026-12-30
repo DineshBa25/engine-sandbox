@@ -123,6 +123,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     tile(grass,garage+driveHalf,end,cz,front);
     // Frame the walk without putting posts in the driving or walking lanes.
     const bloom=["#ebaf4c","#eca69b","#a692cd","#f2ebd2","#c85056"][style];
+    const leaves=pine ? ["#f4efc4","#ccdfbb"]:["#66844b","#496735"];
     for(const s of [-1,1]){
       const u=cx+s*1.16, v=cz+side*11.66;
       box(iron,u,.41,v,.093,.576,.093,true);
@@ -130,8 +131,8 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
       box(iron,u,.831,v,.24,.051,.24,true);
       for(let j=0;j<4;j++){
         const x=u+s*(.15+.153*Math.sin(j*4)),z=v+side*(.56+j*.478);
-        city.part("leaf",j%2 ? "#496735":"#66844b",x,.29,z,.714,.48,.673,true);
-        city.part("leaf",bloom,x+s*.06,.499+.047*Math.sin(j),z,.336,.177,.321,true);
+        city.part(pine ? "shrub":"leaf",leaves[j%2],x,.29,z,.714,.48,.673,true);
+        city.part(pine ? "blossom":"leaf",bloom,x+s*.06,.499+.047*Math.sin(j),z,.336,.177,.321,true);
       }
     }
     if(!filled && detail()<.52) {

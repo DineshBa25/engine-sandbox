@@ -10,6 +10,7 @@ import {cornerGeometry,cornerMaterial,signalBases} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
+import {gardenLeaves,gardenTree,pineHillsGarden} from "./architecture/gardenTrees";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
@@ -77,6 +78,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
     light:unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),
     ramp:cornerGeometry(true),apron:drivewayGeometry(),fieldStrip:unit,
+    douglas:gardenTree(true),maple:gardenTree(false),
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -92,7 +94,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const approach=sidewalkMaterial(shade,front,false),corner=cornerMaterial(shade,front);
   const cedar=fenceMaterial();
   const grass=turfMaterial(shade);
-  const planting=pinePlanting(world,view,solids,apron,shade,grass.map!);
+  const branches=gardenLeaves();
+  const planting=pinePlanting(world,view,solids,apron,shade,grass.map!,branches);
   let drawPlants:ReturnType<typeof planting.finish>|undefined;
   const needles=new T.MeshLambertMaterial({vertexColors:true});
   const luminous = new T.MeshBasicMaterial({ toneMapped: false });
@@ -111,13 +114,24 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const palette = new Map<string,T.Color>();
   const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean}[]=[];
   const object = new T.Object3D();
-  function part(shape: Shape|"wallReturn", color: string, x: number, y: number, z: number,
+  function part(shape: Shape|"wallReturn"|"shrub"|"blossom", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
     if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
     // Ground-storey returns belong to an existing shell. Share its
     // facade batch without registering extra building shadows.
     if(shape==="wallReturn")shape="wall";
     if(shape==="sidewalk" || shape==="approach")pavingTops.add(x,z,length,width,y+height/2);
+    let tint = palette.get(color);
+    if (!tint) {
+      tint = new T.Color(color);
+      palette.set(color,tint);
+    }
+    object.position.set(x,y,z);
+    object.scale.set(length,height,width);
+    if (rotation) object.quaternion.copy(rotation);
+    else object.quaternion.identity();
+    object.updateMatrix();
+    if(shape==="shrub" || shape==="blossom")return planting.flower(shape,object.matrix,tint);
     // A single city-wide bounding sphere kept every tree and post in the
     // draw list. Tile the dense shapes, leaving sparse scenery batched.
     const dense = shape==="box" || shape==="column" || shape==="leaf" || shape==="pine" || shape==="fence";
@@ -142,16 +156,6 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       batch = {shape,local,instances:new InstanceBatch()};
       batches.set(key,batch);
     }
-    let tint = palette.get(color);
-    if (!tint) {
-      tint = new T.Color(color);
-      palette.set(color,tint);
-    }
-    object.position.set(x,y,z);
-    object.scale.set(length,height,width);
-    if (rotation) object.quaternion.copy(rotation);
-    else object.quaternion.identity();
-    object.updateMatrix();
     batch.instances.add(object.matrix,tint,bind);
   }
   function box(color: string, x: number, y: number, z: number, l: number, h: number, w: number, local = false) {
@@ -165,9 +169,17 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   }
   function tree(x: number, z: number, h: number, fir = false, tint?:string) {
     const trunk=Math.min(.61,h*.041);
-    part("column","#624634",x,h*.28,z,trunk,h*.56,trunk);
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
+    if(pineHillsGarden(x,z)){
+      const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
+      const color=new T.Color(green).multiplyScalar(fir ? 4:2.8).lerp(new T.Color(1,1,1),.57);
+      part(fir ? "douglas":"maple","#"+color.getHexString(),x,0,z,h,h,h,false,yaw);
+      solids.add(x,z,.5,.5,h);
+      shade.foliage(x,z,h);
+      return;
+    }
+    part("column","#624634",x,h*.28,z,trunk,h*.56,trunk);
     if(fir && Math.abs(x-ridgeJunction.x)<110 && z>108 && z<ridgeJunction.z) {
       // Vary orientation without consuming the district's placement seed.
       const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
@@ -198,13 +210,14 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   function* finishSteps() {
     drawPlants=planting.finish();
     for (const { shape, local, instances } of batches.values()) {
-      const material = shape==="turf" ? grass : shape==="fir" ? needles :
+      const canopy=shape==="maple" || shape==="douglas";
+      const material = canopy ? branches : shape==="turf" ? grass : shape==="fir" ? needles :
         shape==="apron" ? apron : shape==="corner" || shape==="ramp" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
       const mesh = instances.finish(shapes[shape],material);
-      const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
+      const range=local ? 185 : shape==="column" ? 850 : canopy || shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
       const streetDetail=shape==="box" || shape==="column" || shape==="fence" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
       tiles.push({mesh,range,streetDetail});

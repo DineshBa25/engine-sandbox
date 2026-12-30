@@ -67,7 +67,9 @@ export function cityView(world:T.Group) {
 
   // Cache the distance pass for static props, but recheck the small nearby
   // list on camera turns. Upload only when the visible selection changes.
-  function batch(mesh:T.InstancedMesh) {
+  function batch(mesh:T.InstancedMesh, colors?:ReadonlyMap<T.Matrix4,T.Color>) {
+    if(colors)mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*3),3)
+      .setUsage(T.DynamicDrawUsage);
     const candidates:T.Matrix4[]=[], selected:T.Matrix4[]=[];
     const bounds=new T.Sphere();
     const geometry=mesh.geometry;
@@ -90,6 +92,7 @@ export function cityView(world:T.Group) {
         if(active && !inView(bounds.copy(geometry.boundingSphere!).applyMatrix4(m))) continue;
         if(selected[count]!==m) {
           mesh.setMatrixAt(count,m);
+          if(colors)mesh.setColorAt(count,colors.get(m)!);
           selected[count]=m;
           changed=true;
         }
@@ -101,6 +104,11 @@ export function cityView(world:T.Group) {
         mesh.instanceMatrix.clearUpdateRanges();
         mesh.instanceMatrix.addUpdateRange(0,count*16);
         mesh.instanceMatrix.needsUpdate=true;
+        if(colors){
+          mesh.instanceColor!.clearUpdateRanges();
+          mesh.instanceColor!.addUpdateRange(0,count*3);
+          mesh.instanceColor!.needsUpdate=true;
+        }
       }
     }
     return {candidates,draw};

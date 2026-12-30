@@ -1,4 +1,5 @@
 import * as T from "three";
+import {gardenBrush} from "./gardenTrees";
 import { model } from "../harbor/model";
 import { seeded } from "../plan";
 import type { groundShade } from "../shade";
@@ -109,27 +110,13 @@ export function hedgeMaterial(shade:ReturnType<typeof groundShade>,noise:T.Textu
 // One high-branching street tree, in metres. Separate forks carry the
 // irregular lobes of the crown, leaving the lower approach open to sight.
 export function streetTree(){
-  const m=model(),rand=seeded(9817),up=new T.Vector3(0,1,0);
+  const tree=gardenBrush(),rand=seeded(9817);
   type Point=[number,number,number];
   function branch(start:Point,end:Point,r0:number,r1:number){
-    const d=new T.Vector3(...end).sub(new T.Vector3(...start));
-    const g=new T.CylinderGeometry(r1,r0,d.length(),7,1,true);
-    const q=new T.Quaternion().setFromUnitVectors(up,d.normalize());
-    m.addOwned(g,r0>.12 ? "#60432e":"#735238",
-      [(start[0]+end[0])/2,(start[1]+end[1])/2,(start[2]+end[2])/2],q);
+    tree.limb(start,end,r0,r1,7);
   }
-  const greens=["#3e6232","#618337","#7d993c","#92a841"];
-  function clump([x,y,z]:Point,r:number,shade:number) {
-    const g=new T.IcosahedronGeometry(1,1);
-    const v=g.attributes.position;
-    // A position-based perturbation keeps duplicated facet edges closed.
-    for(let i=0;i<v.count;i++){
-      const a=v.getX(i),b=v.getY(i),c=v.getZ(i);
-      const k=r*(1+.13*Math.sin(a*8+b*4+c*13+x*3));
-      v.setXYZ(i,a*k,b*k*1.11,c*k);
-    }
-    g.computeVertexNormals();
-    m.addOwned(g,greens[shade],[x,y,z]);
+  function clump(p:Point,r:number,shade:number){
+    tree.cluster(p,p[0]*4+p[2],2.14*r,.76+.144*shade);
   }
   const fork:Point=[.07,3.18,-.09];
   branch([0,.103,0],fork,.194,.141);
@@ -148,5 +135,5 @@ export function streetTree(){
   }
   clump([-.33,8.17,.23],1.73,2);
   clump([.58,6.27,-.21],1.95,1);
-  return m.finish();
+  return tree.finish();
 }

@@ -117,8 +117,8 @@ function bed(city:City,{x,z,side}:TrailGate,s:number) {
   const bloom=["#eca055","#db785e","#ae95c6","#f2d58c"][Math.floor(z/56)%4];
   for(let i=-2;i<=2;i++) {
     const a=u+i*side*.698,h=.47+.38*(i+2)/4;
-    city.part("leaf",i%2 ? "#517242":"#345b47",a,.38+h*.35,v+s*.12,.99,h,1.19,true);
-    for(const t of [-1,1])city.part("leaf",t>0 ? bloom:"#e8d7bb",a+t*.154,.38+h*.79,v+s*t*.28,.364,.237,.328,true);
+    city.part("shrub",i%2 ? "#d5e9cf":"#afdcce",a,.38+h*.35,v+s*.12,.99,h,1.19,true);
+    for(const t of [-1,1])city.part("blossom",t>0 ? bloom:"#e8d7bb",a+t*.154,.38+h*.79,v+s*t*.28,.364,.237,.328,true);
   }
 }
 
