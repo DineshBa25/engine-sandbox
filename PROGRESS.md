@@ -3578,3 +3578,13 @@ The 738 uses the same fixed lights from its lower cockpit. In the dry simulator 
 The production build passed. In a separate 568 × 320 manual cockpit run with a 10 kt crosswind and rain, touch thrust went to idle at 40 ft. Flare assist engaged, the aircraft landed, and the pilot reached the E3 taxi offer. The yoke and rudder stayed held while a third touch adjusted flaps and trim at widths of 320, 568 and 812 pixels. A separate WebGL check read all four lights correctly in 600 combinations of runway end, angle, distance, screen and lighting.
 
 In Chromium the 738 crossed from Port Alder in rain at night, landed, followed E2 and the parallel taxiway to B2 and shut down. The full suite passed all 1,108 tests. The phone and tablet checks used emulation.
+
+### Landing on runway 36 at Port Alder
+
+From the 738 cockpit, taking control at the start of Final used to leave the jet high with the glide pointer near its limit on short final. Final now starts in trim on the three-degree path. With the guide disconnected after 0.3 s in calm air and no further corrections, the 738 passed 500 m from the threshold just 0.13 ft above the commanded wheel path, down from 23.39 ft. It crossed the threshold 1.90 ft above the line, down from 18.29 ft. A pilot who has already set trim keeps that setting on takeover.
+
+The Skyhawk and 738 use the same four approach lights. Both cockpits showed two white and two red on short final in Chromium. The Skyhawk touched down after closing the throttle and pulling back with touch at 11 ft. The 738 still needs a flare. At 34% thrust with the yoke left centered, it touched down at 696 ft/min in the manual test. The 812 × 375 touch run with flare assist off closed thrust at 40 ft and pulled 31 CSS pixels below the center of the 225 px yoke. The jet floated briefly with the height tape rounding to zero. The subsequent wheel contact registered 47 ft/min after release. The input is specific to this simulated flight.
+
+The guided 738 touched down 368 m into the runway at 175 ft/min and stopped at 1,000 m on dry pavement or 1,136 m at 0.74 grip. Both simulations reached J1. The taxi tests allow for the extra distance to C while keeping the stand and wheel checks.
+
+Chromium followed the guided 738 past C onto the parallel and stopped on the J1 mark with the docking sign showing OK. The production build passed. The lighting tests now check both ends at the new station, the lateral offsets and all five color combinations. The browser checks used phone emulation.

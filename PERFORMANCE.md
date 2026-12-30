@@ -4363,3 +4363,11 @@ Matched the 13 daylight A380 samples and 13 night rain samples against `5f93978`
 The A380 entry referenced 503,406 bytes of JavaScript at gzip level 6, down from 506,650. The 738 entry referenced 448,194 on both builds. Styles were unchanged. On the shared software renderer, three forced readbacks at the daylight threshold gave a median 2.09 s before and 4.12 s after with a different concurrent test load. The two timings cannot establish hardware frame rate or isolate a lighting cost.
 
 A paired check isolated the Gannet runway and approach light batch in an 812 × 375 WebGL canvas. It alternated which version rendered first at six distances in night rain. After eight warm-up pairs the median of 48 within-pair changes was −0.15 ms including a readback. The individual measurements were noisy on the shared host. There was no clear timing change for the light batch.
+
+### Port Alder cockpit lighting
+
+Runways 18 and 36 still share two draws for light sources and housings. Chromium WebGL readbacks checked all five red and white patterns at four distances from 325 to 2,700 m in daylight and darkness. Before moving the lens forward, 18 of 400 samples fell below the brightness criterion at the threshold. All 400 passed after the change at 320 × 480, 568 × 320, 390 × 844 with a pixel ratio of two, 768 × 1024 and 1366 × 768. A closer sweep from 250 to 620 m on the two smallest layouts passed 180 of 180 checks. These tests isolate the lights and their housings. Gameplay captures include the cockpit, runway and city.
+
+Relative to `f5b9c02`, the 738 initial JavaScript references grew from 448,194 to 448,221 bytes at gzip level 6. The Skyhawk grew from 329,849 to 329,851 and the A380 remained at 503,406. Initial style sizes were unchanged.
+
+At 812 × 375 the Skyhawk cockpit near 68 ft submitted 1,122 draws and 1,970,146 triangles in both builds. Two separate night rain benchmarks isolated the runway lights and housings. Each alternated the draw order over six distances, discarded eight warm-up pairs, and timed 48 pairs with a pixel readback. The median within-pair change was −26.9 ms under heavy contention, then +1.6 ms in the second run. In the latter run 25 of 48 pairs were slower. The shared software renderer was too variable to identify a consistent timing change or predict device FPS.

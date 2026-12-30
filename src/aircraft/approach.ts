@@ -4,7 +4,12 @@ import { strip } from "./flight";
 import { arrivalExit,elbow,exits,jetStand,returnLane,taxi } from "./taxiways";
 import type { WeatherFront } from "../city/weather/conditions";
 
-export const glideAngles=[2.5,2+5/6,3+1/6,3.5];
+// One fixed set of four units, shared by the Skyhawk and 738.
+// Keep the outer unit clear of the parallel taxiway on the 18 end.
+// The optical center projects 14.5 cm beyond the case. A nearly flush
+// billboard can lose samples against the housing as the camera pitches.
+export const alderPapi={station:325,offset:.48,height:.48,inset:10,spacing:8,
+  angles:[2.5,2+5/6,3+1/6,3.5]};
 const rad=Math.PI/180;
 export const thresholds=[
   {x:strip.start,approach:1,number:36},
@@ -97,10 +102,10 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
   for(const {x,approach:s} of thresholds) {
     // A four-unit PAPI on the pilot's left. Each lens switches from red to
     // white at a different angle; on a 3-degree approach the inner two are red.
-    for(const [i,a] of glideAngles.entries()) {
-      const u=x-s*300,z=s*(24+9*(3-i));
+    for(const [i,a] of alderPapi.angles.entries()) {
+      const u=x-s*alderPapi.station,z=s*(strip.halfWidth+alderPapi.inset+alderPapi.spacing*(3-i));
       cases.push(new T.Matrix4().makeScale(.67,.64,1.36).setPosition(u,.32,z));
-      lens(u+s*.36,.48,z,"#fffce2",.35,s,a,3-i);
+      lens(u+s*alderPapi.offset,alderPapi.height,z,"#fffce2",.35,s,a,3-i);
     }
   }
   const bases=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:"#e1aa52"}),cases.length);
@@ -140,7 +145,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
         float visible=optic.y==0. ? 1.:smoothstep(.82,.96,normalize(toEye).x*optic.y);
         tint=instanceColor;
         if(approach) {
-          float slope=toEye.y/max(.01,length(toEye.xz));
+          float slope=toEye.y/max(.01,optic.y*toEye.x);
           tint=mix(vec3(1.,.004,.001),tint,smoothstep(optic.z-.00036,optic.z+.00036,slope));
         }
         float scale=length(modelMatrix[0].xyz);
@@ -149,11 +154,12 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
         float metresPerPixel=max(.0001,-2.*at.z/(projectionMatrix[1][1]*screenHeight*scale));
         if(approach) {
           // Far away, adjacent red and white lights can land in one pixel.
-          // Anchor the inner lamp. Spread only the distant glow along the
+          // Leave the runway edge visible. Spread the distant glow along the
           // bar, keeping the physical cases and transition angles unchanged.
-          float extra=max(0.,2.6*metresPerPixel-9.);
-          at.xy+=modelViewMatrix[2].xy*optic.y*optic.w*extra;
-          radius=max(min(radius,4.),1.25*metresPerPixel);
+          float extra=max(0.,5.*metresPerPixel-${alderPapi.spacing.toFixed(1)});
+          float inset=max(0.,5.4*metresPerPixel-${alderPapi.inset.toFixed(1)});
+          at.xy+=modelViewMatrix[2].xy*optic.y*(inset+optic.w*extra);
+          radius=max(min(radius,4.),2.2*metresPerPixel);
           power=visible*(1.-smoothstep(2800.,5000.,distanceM));
         } else if(optic.w==0.) {
           // Taxiway lights retain their shorter range.

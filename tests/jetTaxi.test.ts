@@ -267,7 +267,8 @@ for(const grip of [1,.74]){
     const before=[s.x,s.z,s.heading,s.elapsed,s.fuel];
     assert.ok(beginTaxiIn(s));
     assert.deepEqual([s.x,s.z,s.heading,s.elapsed,s.fuel],before);
-    advance(130);
+    // The earlier runway 36 touchdown leaves 76 m more to taxi to C.
+    advance(145);
     assert.equal(s.leg,"Taxi J1");
     assert.ok(Math.abs(s.z-taxi.parallel)<.1 && s.ias<16 && !s.flapAngle);
     const manual={...s,engines:s.engines.map(e=>({...e}))};
@@ -305,7 +306,7 @@ test("a returning 738 can connect a tractor and fly again on its remaining fuel"
   };
   advance(70);
   assert.ok(beginTaxiIn(s));
-  advance(275);
+  advance(290);
   assert.equal(taxiCue(s),"J1 · Parked");
   assert.ok(!callTug(s));
   const pose=[s.x,s.z,s.heading],fuel=s.fuel,clock=s.elapsed;

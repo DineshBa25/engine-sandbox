@@ -155,7 +155,9 @@ def check(browser, args):
         tap("Taxi to J1")
         fast()
         advance(136 if args.rain else 189, "exit", "Taxi C")
-        advance(110, "parallel", "Taxi J1")
+        # The runway 36 wheel path now ends 76 m sooner. Allow for
+        # the extra taxi to C before sampling the parallel.
+        advance(143, "parallel", "Taxi J1")
         if args.turnaround:
             tap("Camera views")
             tap("Cockpit")
@@ -276,7 +278,7 @@ def check(browser, args):
         tap("Taxi to J1")
         fast()
         advance(144 if args.rain else 190, "exit2", "Taxi C")
-        advance(165, "parallel2", "Taxi J1")
+        advance(198, "parallel2", "Taxi J1")
         advance(403, "park2", "J1 · Parked")
         tap("Flight menu")
         tap("Stop engines")
@@ -316,7 +318,7 @@ def check(browser, args):
         advance(634, "land2", "Taxi to J1")
         tap("Taxi to J1")
         fast()
-        advance(735, "stand2", "J1 · Parked")
+        advance(768, "stand2", "J1 · Parked")
         tap("Flight menu")
         tap("Stop engines")
         advance(200, "shutdown2", "Call tug")

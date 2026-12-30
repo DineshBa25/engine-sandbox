@@ -928,4 +928,4 @@ Compare small alternating corrections with each thumb on actual short and tall p
 
 ### Reading visual guidance from the pilot seat
 
-Check Gannet’s approach lights on a physical phone in glare and at low brightness. Compare intermediate red and white patterns just above and below the visual path. At Port Alder, compare the lower Skyhawk and higher 738 eye lines against the same four lights, including the 738 return from Gannet. Check threshold clearance, flare, rollout distance and taxiway access on the shorter strip.
+Check both airports on a physical phone in glare and at low brightness. Compare small pitch corrections from the pilot seat on a gusty approach to Port Alder with the 738 practice preset in calm air. Measure the path after a late handoff from the return flight with less fuel. Check whether the extra taxi to C warrants a different exit on the shorter strip.

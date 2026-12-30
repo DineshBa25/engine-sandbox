@@ -6,6 +6,33 @@ import {rad} from "../src/aircraft/jet/engines";
 import {advanceJet,beginGoAround,jetAlert,jetFlight,jetLandingCue,sticks} from "../src/aircraft/jet/flight";
 import {aimPoint,establishedManually,landingSignal,pathHeight,receiveApproach} from "../src/aircraft/jet/ils";
 import {flightPathAngles} from "../src/aircraft/jet/primary";
+import {pilotEye,pivot} from "../src/aircraft/jet/shape";
+import {alderPapi} from "../src/aircraft/approach";
+
+test("runway 36 practice starts on path and stays trimmed after an early manual handoff",()=>{
+  const [,low,high]=alderPapi.angles;
+  for(const guide of [true,false]){
+    const s=jetFlight("final"),c=sticks();
+    assert.ok(Math.abs(receiveApproach(s)!.glide!)<1e-6);
+    advanceJet(s,c,.3);
+    s.auto=guide;
+    const trim=s.trim;
+    // The pilot sits forward of the pitch pivot. On a wings-level
+    // final the eye crosses the threshold ahead of the wheel reference.
+    while(s.x>=strip.start && s.elapsed<45){
+      assert.ok(Math.abs(receiveApproach(s)!.glide!)<.3);
+      const cos=Math.cos(s.pitch),sin=Math.sin(s.pitch),dy=pilotEye[1]-pivot;
+      const d=s.x-strip.start+pilotEye[0]*cos+dy*sin;
+      const h=s.height+pivot+dy*cos-pilotEye[0]*sin;
+      const gradient=(h-alderPapi.height)/(d+alderPapi.station-alderPapi.offset);
+      assert.ok(gradient>Math.tan(low*rad)+.00036 && gradient<Math.tan(high*rad)-.00036);
+      advanceJet(s,c,.05);
+    }
+    assert.ok(s.x<strip.start && s.height*feet>36 && s.height*feet<42);
+    assert.equal(s.auto,guide);
+    assert.equal(s.trim,trim);
+  }
+});
 
 function inbound(east:boolean,d=2500,offset=0){
   return {...jetFlight("final"),auto:false,leg:"Descent" as const,

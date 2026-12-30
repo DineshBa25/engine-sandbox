@@ -7,7 +7,9 @@ import type {Jet} from "./flight";
 // Distances in runway coordinates, measured from the landing threshold.
 // The radio model and director use the same wheel-height reference.
 export {slope};
-export const aimPoint=(east:boolean)=>east ? bayGlidePoint:293;
+// At Port Alder, projecting the pilot eye rather than the wheels
+// adds about 108 m on a settled final. Leave room for the flare.
+export const aimPoint=(east:boolean)=>east ? bayGlidePoint:217;
 export const pathHeight=(distance:number,east:boolean)=>(distance+aimPoint(east))*Math.tan(slope);
 export const distanceToThreshold=(s:Jet)=>atBay(s) ? s.z-bay.z:s.x-strip.start;
 const nm=1852;

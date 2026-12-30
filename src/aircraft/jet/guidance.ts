@@ -4,7 +4,7 @@ import {bay,atBay} from "../gannet";
 import {crossing} from "./crossing";
 import {taxiDirector,taxiLeg,type TaxiLeg} from "./taxiGuide";
 import {taxiSteering,wheelbase} from "./taxi";
-import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,rudderSlip,vRef,vRotate,type Jet} from "./flight";
+import {camber,dispatchFuel,emptyLoaded,flapAfter,gravity,neutralAlpha,rudderSlip,vRef,vRotate,type Jet} from "./flight";
 import {clamp,rad,follow,netThrust,atmosphere} from "./engines";
 import {feet,knots,strip} from "../flight";
 
@@ -46,7 +46,7 @@ function pathPitch(s:Jet,q:number,mass:number,path:number,gamma:number) {
   // for elevator and airframe lag. Manual flare aid uses actual travel.
   const flap=s.leg==="City" || s.leg==="Descent" || s.leg==="Crossing" ? flapAfter(s,1):s.flapAngle;
   const incidence=clamp((targetCl-camber(flap))/5.08,-.04,.239);
-  const pull=clamp((incidence-.082-s.trim*rad+.61*(incidence-s.alpha)-.34*s.pitchRate)/.219,-1,1);
+  const pull=clamp((incidence-neutralAlpha-s.trim*rad+.61*(incidence-s.alpha)-.34*s.pitchRate)/.219,-1,1);
   return {pull,targetCl,incidence};
 }
 

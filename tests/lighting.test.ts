@@ -124,9 +124,11 @@ test("both runway ends have paired identifiers, directional touchdown bars and r
   for(const {x,approach:s} of thresholds) {
     const bank=row.filter(p=>p.s===s && p.angle>0);
     assert.equal(bank.length,4);
-    assert.ok(bank.every(p=>p.z*s>strip.halfWidth && Math.abs((x-p.x)*s-300)<1));
+    // The lenses sit 0.48 m in front of the 325 m station.
+    assert.ok(bank.every(p=>Math.abs((x-p.x)*s-324.52)<.001));
+    assert.deepEqual(bank.map(p=>p.z*s-strip.halfWidth),[34,26,18,10]);
     const whites=(a:number)=>bank.filter(p=>p.angle<Math.tan(a*Math.PI/180)).length;
-    assert.deepEqual([2,3,4].map(whites),[0,2,4]);
+    assert.deepEqual([2,2.68,3,3.32,4].map(whites),[0,1,2,3,4]);
     assert.equal(row.filter(p=>p.x===x-s && p.s===s && !p.red).length,11);
     assert.equal(row.filter(p=>p.x===x-s && p.s===-s && p.red).length,11);
     for(const side of [-1,1]) {

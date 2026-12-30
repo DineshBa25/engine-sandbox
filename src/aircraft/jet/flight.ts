@@ -7,7 +7,7 @@ import type {RangeNM} from "./ranges";
 import {wheelState} from "./controlWheel";
 import {flightStop,spoilerForces,speedBrakeCaution,landingSpeedBrake,type SpeedBrakeMode} from "./spoilerMix";
 import type {Selection} from "./lightSwitches";
-import {distanceToThreshold,establishedManually} from "./ils";
+import {aimPoint,distanceToThreshold,establishedManually,slope} from "./ils";
 import {atBay,bay} from "../gannet";
 import {strip,knots,feet,rudderCommand,windVelocityZ,runwayTrack} from "../flight";
 import {clamp,rad,follow,atmosphere,turbofan,spool,spin,engineOffset,type Turbofan} from "./engines";
@@ -23,6 +23,8 @@ export const dispatchFuel=6450; // kg
 export const detents=[0,1,2,5,10,15,25,30,40];
 export const limits=[340,250,250,250,210,200,190,175,162];
 export const vRotate=131,vRef=137;
+// Angle of attack in radians at neutral trim and elevator.
+export const neutralAlpha=.082;
 export const rudderSlip=.123; // radians at full rudder
 const gearLimit=270;
 // Simulation assumptions. Full wheel braking uses 94% of the available
@@ -56,8 +58,12 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
   const b2=start==="b2",stand=b2 || start==="stand",final=start==="final",air=start==="city" || final;
   const speed=final ? vRef/knots:air ? 99:0;
   const height=final ? 139:air ? 480:0;
-  const angle=final ? -.05236:0;
-  const pitch=final ? .027:air ? .106:0;
+  const angle=final ? -slope:0;
+  // Trim the practice preset for an immediate handoff at dispatch
+  // weight. Neither taking control nor flying a circuit resets trim.
+  const trim=final ? -.3:start==="city" ? 1.33:0;
+  const pitch=final ? angle+neutralAlpha+trim*rad:air ? .106:0;
+  const finalX=strip.start+height/Math.tan(slope)-aimPoint(false);
   const throttle=stand ? 0:final ? .337:air ? .3:start==="runway" ? 0:start==="hangar" ? .31:1;
   // A manual departure keeps the hangar switches. Leave the inspection
   // power setting behind so the jet always arrives on the runway at idle.
@@ -76,9 +82,10 @@ export function jetFlight(start:Start="hangar",previous?:{start:Start;engines:re
     flaps,flapAngle:flaps,leading:leadingTarget(flaps),
     spoiler:false,spoilers:0,speedBrakeMode:"manual" as SpeedBrakeMode,
     reverse:false,brake:stand || start==="hangar" || start==="runway",
-    pedal:0,trim:start==="city" ? 1.33:0,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
+    pedal:0,trim,aileron:0,elevator:0,rudder:0,steer:0,compression:0,
     speed,ias:speed*knots,mach:speed/340,climb:speed*Math.sin(angle),height,
-    x:b2 ? bay.x+bay.stop+noseStation:stand ? jetStand.x:final ? 2420:air ? -1730:strip.start-30,z:b2 ? bay.z-bay.gate:stand ? standZ:start==="city" ? -895:0,
+    x:b2 ? bay.x+bay.stop+noseStation:stand ? jetStand.x:final ? finalX:air ? -1730:strip.start-30,
+    z:b2 ? bay.z-bay.gate:stand ? standZ:start==="city" ? -895:0,
     heading:b2 ? Math.PI:stand ? Math.PI/2:start==="city" ? Math.PI:0,pitch,bank:0,slip:0,windZ:0,
     recoveryWind:false,missed:false,
     pitchRate:0,rollRate:0,yawRate:0,alpha:pitch-angle,load:1,fuel:dispatchFuel,
@@ -353,7 +360,7 @@ function step(s:Jet,c:Controls,dt:number,grip:number,rate:number,windEastKt:numb
   const thrustDifference=s.engines[0].thrust-s.engines[1].thrust;
   // Aerodynamic pitch stiffness about a trimmable incidence. On the
   // runway the nose gear carries the pitching moment until rotation.
-  const target=s.trim*rad+.082+s.elevator*.219;
+  const target=s.trim*rad+neutralAlpha+s.elevator*.219;
   const restoring=(target-s.alpha)*1.006-.334*clamp((s.alpha-critical)/.135);
   let moment=restoring*authority-s.pitchRate*1.79;
   if(ground)moment=moment*clamp((s.ias-81)/52)-

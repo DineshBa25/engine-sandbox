@@ -998,3 +998,7 @@ In Flight view the larger transparent pads have to share space with the flap and
 ### Gannet Bay visual approach
 
 The height group and runway stations are design choices for the fictional airport. The receiver still uses wheel height with aircraft-specific offsets. Antenna locations and terrain effects are approximate. Outside cameras can see a different light pattern from the pilot. Cross the threshold looking down the runway, since the close lights can change during the flare. The 738 now needs about 75 m more runway before the E2 turn on the guided arrival.
+
+### Port Alder landing practice
+
+The 738 practice trim is tuned for the starting fuel load in calm air. Hand flying still requires power changes, corrections and a flare. The default guided approach crosses the threshold with about 39 ft under the wheel reference. The earlier touchdown adds about 76 m of taxi to exit C. The narrow space between the strip and its parallel taxiway limits the lateral clearance of the four lights. Only runway 36 has a 738 instrument approach here.
