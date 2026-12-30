@@ -3612,3 +3612,11 @@ Harbor drive now starts on a street with individual driveway entrances, parking 
 The Integra drove from the Pine Hills start into the bay before Central Avenue with a simulated gamepad. It stopped 0.10 m from the bay’s lateral center and 0.26 m from its longitudinal center. The game reported no blocked travel. The driver got out, followed the sidewalk to the ramp, crossed on Walk and reached the opposite sidewalk. **Back to car** returned the driver to the exact parked position. The engine restarted. This checks entry into an open space. Parking between two vehicles still needs a separate check.
 
 All 1,113 tests passed before the last two triangles closed the ends of each hedge. The production build, 23 focused tests and both scenery benchmark modes passed after that change. The tests include garage heights sampled against the visible ramp mesh and crossing clearances at Central. The full Harbor drive round trip remains open.
+
+## Clearing the right turn at Pine and Central · 2026-12-30
+
+On a drive from Pine Hills, the controller saw a nominal green phase while the actual light stayed red for more than 170 seconds at the line. A car turning right from Central projected a straight path into the opposing queue on Pine. It stopped on the arc and kept the intersection reserved. The driver now checks the swept outer corner against the full player vehicle. No timeout releases the junction while a car is in it.
+
+The production build and all 1,115 tests passed. The new cases cover a waiting Integra, a waiting Sierra in rain and a Sierra with its rear across the exit. In the last case the approaching car stopped and continued only after the obstruction cleared.
+
+In Chromium, a simulated gamepad took the Harbor drive right turn out of Pine Hills with traffic active. The Integra drove 105.1 m in daylight and the Sierra drove 105.5 m at night in rain. Both stopped at red, started on a green checked against the actual rendered signal and stopped on Central without contact or a reset. A separate Integra run repeated the parking, crossing and restart check after the traffic change. The browser stepped the simulation clock and drew selected frames in full. Touch and desktop checks included 320 × 480, 844 × 390, 768 × 1024, 1024 × 660 and 1366 × 768. These runs do not establish performance on physical devices.

@@ -481,7 +481,23 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
       halfWidth=shape.radius+body(car).width/2+.16;
       inFront=along+Math.max(forward*shape.front,forward*shape.rear)>0;
     }
-    return inFront && Math.abs(across)<halfWidth ? along-nose(car)-(walking ? 1.25:8.4):Infinity;
+    if(!inFront || Math.abs(across)>=halfWidth)return Infinity;
+    // Midway through a right turn the tangent points into the opposing
+    // queue. The actual vehicle follows the arc. Its outer front corner
+    // sweeps a larger radius than the center, then settles into the exit.
+    // Only dismiss a vehicle wholly beyond that outer edge. Keep braking
+    // for a trailer or turning nose that still projects into the path.
+    const {lane,next}=car;
+    if(!walking && car.admitted && turnSign(lane,next)>0){
+      const lateral=(car.z+z-next.from.z)*next.dx-(car.x+x-next.from.x)*next.dz;
+      const side=shape ? shape.s*next.dx-shape.c*next.dz:0;
+      const reach=shape ? Math.max(side*shape.front,side*shape.rear)+shape.radius:1.2;
+      const r=turnRadius(lane,next,1,!!car.bus);
+      const outer=next.offset+r-Math.hypot(r+body(car).width/2,nose(car));
+      const closing=Math.max(0,vz*next.dx-vx*next.dz);
+      if(lateral+reach+.16+.5*closing<outer)return Infinity;
+    }
+    return along-nose(car)-(walking ? 1.25:8.4);
   }
 
   function step(dt: number, seconds: number, driver?: RoadUser, walker?:Point, front?:WeatherFront) {

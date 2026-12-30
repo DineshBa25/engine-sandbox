@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
-import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane,
+import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
   ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
@@ -246,6 +246,56 @@ test("a waiting Route 7 bus gets its turn across a paired bay without cutting of
     if(bus.lane===lane && bus.admitted)assert.ok(!left.admitted);
   }
   assert.equal(bus.lane,exit);
+});
+
+test("a right turn clears Pine and Central while the player waits across the double yellow",()=>{
+  const lane=lanes.find(l=>l.to.x===-1220 && l.to.z===400 && l.dz===-1)!;
+  const next=lane.to.exits.find(l=>l.dx===1)!;
+  const green=signalCycle-lane.to.offset+17;
+  for(const model of ["integra","sierra"] as const){
+    const flow=cityTraffic(),car=flow.cars[0],shape=contactShape(model);
+    flow.cars.length=1;
+    Object.assign(car,{lane,next,distance:lane.length-stopBar-trafficBody(car).length/2,speed:0});
+    locate(car);
+    const driver=driverBody({x:lane.to.x+16,z:lane.to.z-localOffset,heading:0},model);
+    const weather=weatherFront(model==="sierra" ? "Rain":"Clear");
+    let released=false;
+    for(let i=0;i<signalCycle*20;i++){
+      const t=green+i*.05;
+      flow.step(.05,t,driver,undefined,weather);
+      for(const offset of shape.samples)assert.ok(!touchesCar(car,driver.x+offset,driver.z,shape.radius));
+      if(signalColor(lane.to,true,t)==="green" && !flow.signalHolds(t).has(lane.to.index)){
+        released=true;
+        break;
+      }
+    }
+    assert.ok(released,model);
+    assert.notEqual(car.lane,lane);
+  }
+});
+
+test("a right turn still stops for a pickup tail across its exit and resumes when it clears",()=>{
+  const lane=lanes.find(l=>l.to.x===-1220 && l.to.z===400 && l.dz===-1)!;
+  const next=lane.to.exits.find(l=>l.dx===1)!;
+  const flow=cityTraffic(),car=flow.cars[0];
+  flow.cars.length=1;
+  Object.assign(car,{lane,next,distance:lane.length-stopBar-trafficBody(car).length/2,speed:0});
+  locate(car);
+  const start=signalCycle-lane.to.offset+17;
+  const pickup={x:lane.to.x+16,z:lane.to.z-localOffset,heading:Math.PI/2};
+  for(let i=0;i<260;i++){
+    if(i===140){
+      assert.ok(car.admitted && car.blockedByPlayer && car.speed===0);
+      pickup.heading=0;
+    }
+    const driver=driverBody(pickup,"sierra");
+    flow.step(.05,start+i*.05,driver);
+    for(const u of contactShape("sierra").samples){
+      assert.ok(!touchesCar(car,driver.x+u*Math.cos(pickup.heading),
+        driver.z+u*Math.sin(pickup.heading),driver.footprint!.radius));
+    }
+  }
+  assert.equal(car.lane,next);
 });
 
 test("a left turn at Pine gives the driver time to start on green without waiting on a parked car",()=>{

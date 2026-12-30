@@ -1012,3 +1012,7 @@ The reflected light represents a thin film of water on rough pavement. The model
 ### A380 exterior cameras
 
 The views are full screen. The simulated angles, lens widths and low-light exposure are estimates. The fin camera shows the wing roots, runway and turns, with the tips outside the image on narrow screens. The taxi camera shows the nose wheels and the marking under them. The main bogies trace a different arc, so use the wider view for wing and corner clearance.
+
+### Checking Pine Avenue traffic
+
+The right-turn clearance check uses the player’s current position, vehicle shape and lateral velocity. A sudden change of direction still requires a fresh traffic step. Check the pickup and longer buses on tight corners on a hardware GPU. At very low frame rates the city limits simulation catch-up per frame.

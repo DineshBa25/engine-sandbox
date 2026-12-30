@@ -4402,3 +4402,5 @@ Matched WebGL frames in Chromium at Pine and Central, facing down Pine toward Ce
 | 844 × 390 on foot | 298 | 302 | 1,978,936 | 1,998,574 |
 
 The 844 × 390 chase view used 427.3 MB of JavaScript heap before and 427.6 MB after. The controlled cold entries took 55.1 and 114.3 seconds. A single frame including readback took 57.6 seconds on the second run. Other software WebGL sessions and tests competed for CPU at different times, so elapsed times cannot establish a change in frame rate or startup cost. Physical phones and hardware GPU timings remain open.
+
+The finished hedge geometry in Chromium with Mesa llvmpipe at 844 × 390 produced 478 draws and 2,532,862 triangles in the same chase view. The two frame readbacks took 2,040 and 1,849 ms. The resolved hedge ends added 18 triangles to that view. A 768 × 1024 touch viewport produced 407 draws and 2,202,446 triangles. The 1366 × 768 desktop view produced 457 draws and 2,501,462 triangles. These are software renders under concurrent load. The difference from SwiftShader cannot be attributed to the street changes.
