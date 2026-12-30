@@ -12,7 +12,7 @@ type V=[number,number,number];
 const leaf=["#cadcae","#b5cbbf","#c9d9ca","#f0df9c","#ffefaf","#93bfbf"];
 const roof=["#813e2b","#555957","#aa5036","#768688","#9d8872"];
 export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<typeof obstacles>,
-  lamp:Lamp,trees:Tree[]){
+  lamp:Lamp,trees:Tree[],bales:T.Vector3[][]){
   const rng=seeded(111357);
   function clear(x:number,z:number){
     return yards.every(y=>Math.abs(x-y.x)>86 || Math.abs(z-y.z)>70 &&
@@ -119,12 +119,13 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
           solids.add(a,d,.76,.76,y+9.46);
           solids.add(a,d,6.82,6.82,y+9.46,y+2.34);
         }
+        const stack:T.Vector3[]=[];
         for(let i=0;i<7;i++){
           const u=x+35+2.03*(i%4)+.11*rng(),v=z-(18+2.1*Math.floor(i/4)+.18*rng())*s;
-          b.addOwned(new T.CylinderGeometry(.8,.8,1.61,10).rotateZ(Math.PI/2),"#c49c53",[u,y+.72,v]);
-          for(const band of [-.52,.52])b.addOwned(new T.CylinderGeometry(.811,.811,.041,10,1,true).rotateZ(Math.PI/2),"#896f47",[u+band,y+.72,v]);
+          stack.push(new T.Vector3(u,fieldRise(u,v)+.67,v));
           solids.add(u,v,1.61,1.61,y+1.53);
         }
+        bales.push(stack);
       }
       // Service apron, parked flatbed and a sheltered yard entrance.
       const truck=x-4.55;

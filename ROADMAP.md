@@ -1015,3 +1015,4 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Check for drivers leaving Orchard Farm before turning left off Marina Way. Keep through traffic on Southport moving and the private driveway free of AI routes.
 
 - [x] Keep the detailed orchard trees and skip groups outside both driving cameras. Recheck the garden on foot and the view from final approach.
+- [x] Seat the 56 hay rolls on their farm pads, finish the cut ends and rope, and preserve the visitor loop beside the two rows at Orchard Farm.

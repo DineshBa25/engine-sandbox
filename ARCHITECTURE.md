@@ -3445,6 +3445,12 @@ The [University of Minnesota Extension apple guide](https://extension.umn.edu/fr
 
 A two-channel map covers 512 × 256 m of the approach. One channel holds contact under trunks and structures. The second holds the projection from the city's daytime light direction. Cloud cover and the time transition suppress the direct component. Both channels use terrain coordinates in the main view and mirrors, so a camera move cannot separate the shade from its surface. The soil material owns and releases this texture.
 
+### Round bales at South Inlet
+
+The eight house lots each have seven rolls. `steadings.ts` uses the original seeded positions for collision and passes the same centres to `hayBales.ts`. Each instance uses a shared 24-sided mesh with two beveled rims, separate UVs for the cut ends and a flattened contact patch. The bottom sits 6 mm into the recessed field mesh. Test all 56 against `fieldRise` when changing the soil height.
+
+The upper strip of the 768 × 640 texture follows the circumference from the underside around to the ground. Four courses of twine share that surface. The two lower cells hold different spirals of cut straw. The texture builder yields between groups of strokes. Each stack has independent camera bounds and shares the same geometry and material. The end-to-end arrangement of equal rolls follows the [University of Missouri Extension hay storage guide](https://extension.missouri.edu/publications/g4575). The existing spacing is preserved for vehicle clearance.
+
 ### Leaving Orchard Farm
 
 Navigation and traffic share the Southport junction. Its three public arms still handle all scheduled routes. The private continuation of Marina Way supplies a fourth sight line for opposing left turns. It runs from the node to the north edge of the fields and uses the same lane offset as the route home. A driver approaching on the gravel can hold the turn at reservation time or before the car reaches its braking limit. Stopping behind the line releases that hold.

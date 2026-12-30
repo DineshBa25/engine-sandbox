@@ -58,6 +58,20 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const farms=root.getObjectByName("South Inlet / tide farms")!;
   const apples=farms.getObjectByName("South Inlet / apple rows") as T.InstancedMesh;
   const placement=new T.Matrix4();
+  const stacks=farms.children.filter(m=>m.name==="South Inlet / round bales") as T.InstancedMesh[];
+  assert.equal(stacks.length,homesteads.length);
+  for(const stack of stacks){
+    assert.equal(stack.count,7);
+    stack.geometry.computeBoundingBox();
+    for(let i=0;i<stack.count;i++){
+      stack.getMatrixAt(i,placement);
+      const {x,y,z}=new T.Vector3().setFromMatrixPosition(placement);
+      const base=y+stack.geometry.boundingBox!.min.y;
+      const ground=fieldRise(x,z)-.09;
+      assert.ok(base<=ground && ground-base<.01,"roll meets the recessed field");
+      assert.ok(solids.blocked(x,z,y,.1));
+    }
+  }
   let byDrive=0;
   for(let i=0;i<apples.count;i++){
     apples.getMatrixAt(i,placement);

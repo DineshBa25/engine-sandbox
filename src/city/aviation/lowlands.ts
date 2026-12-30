@@ -16,6 +16,7 @@ import {ruralLeaves,windbreaks,type Tree} from "./foliage";
 import type {cityView} from "../visibility";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
+import {hayBales} from "./hayBales";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
 
@@ -73,6 +74,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   ]));
   const leaves=yield* ruralLeaves();
   const trees:Tree[]=[];
+  const bales:T.Vector3[][]=[];
   // The camera on the ground rarely sees all three roads on both banks.
   // Keep each bank of a road together for frustum culling.
   const farms=new Map<number,ReturnType<typeof model>>();
@@ -100,7 +102,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     }
     // Windbreaks, levees and drainage. Lay down the grass and dirt under
     // the crowns before stamping the gravel tracks and crossing decks.
-    const farm=steadings(b,c,solids,lamp,trees);
+    const farm=steadings(b,c,solids,lamp,trees,bales);
     for(let j=1;j<grid.length;j++){
       for(let i=1;i<xs.length;i++){
         const a=grid[j-1][i],d=grid[j][i];
@@ -201,6 +203,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const grass=paint("#ffffff",0,1);
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
+  yield* hayBales(area,bales);
   const forest=windbreaks(area,leaves,trees,view);
   const land=valleyFloor();
   yield* fieldMaterial(grass,land,light,trees,meadow);

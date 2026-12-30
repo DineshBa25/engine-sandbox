@@ -99,9 +99,17 @@ function drivePlanting(){
     if(Math.abs(x-23)<1.54 || x>26.75 && x<31.3)continue;
     clump(x,.24+rng()*1.07,.21+rng()*.29,i%8===1);
   }
-  for(let i=0;i<160;i++){
-    const x=34.23+rng()*9.23,z=-21.46+rng()*4.38;
-    clump(x,z,.35+rng()*.36,i%14===0);
+  // Short grass at the wheel track, taller flowers beyond the rolls.
+  // Keep cut hay visible at ankle height along both sides of the stack.
+  for(let i=0;i<180;i++){
+    const x=33.89+rng()*8.9,z=-21.46+rng()*4.62;
+    const front=z> -17.95 || x<34.7;
+    if(front){
+      const h=.157+rng()*.26,a=rng()*Math.PI;
+      for(const sign of [-1,1]){
+        brush.card(i%9 ? 4:6,x,-.132,z,h*.53,h,a+sign*.785,"#d7c994",h*.22*sign,2.54);
+      }
+    }else clump(x,z,.29+rng()*.27,i%14===0);
   }
   return brush.finish();
 }

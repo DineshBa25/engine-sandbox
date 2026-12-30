@@ -487,6 +487,8 @@ The APK requires a current Android System WebView and hardware WebGL 2 support. 
 
 ### South Inlet farms
 
+The round bales are fixed obstacles on all eight house lots. Their positions and clearance still match the original loop. The individual soil shadows and cut grass along the wheel track are specific to Orchard Farm.
+
 Southport traffic has priority. The driver turning left from Marina Way checks the gravel drive again after starting out, while there is still room to brake. Wait for a vehicle already swinging across the junction to finish the turn.
 
 The orchard casts a fixed daytime pattern on the ground. It fades with cloud cover and at dusk. The shade underneath the trunks stays in place. Individual leaves do not cast moving shadows on a passing car. The orchard fruit and wheat are scenery. Fresh cider is available at the stand.

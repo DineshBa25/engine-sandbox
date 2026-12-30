@@ -62,8 +62,15 @@ export function orchardShade(trees:Tree[]){
   footprint(23,14,15.5,10.6,6.28);
   footprint(23,8,14.1,3.51,3.12);
   footprint(29,.06,3.65,1.54,2.85);
-  footprint(38,-18,8,1.71,1.47);
-  footprint(37,-20,6,1.71,1.47);
+  // The two ranks leave daylight between adjacent rolls. Keep the
+  // dark contact narrow and let just the sun shadow extend past them.
+  for(let i=0;i<7;i++){
+    const u=x+35.055+2.03*(i%4),v=z-18.09-2.1*Math.floor(i/4);
+    stamp(u,v,1.08,.86,1,0,true);
+    for(const h of [.31,.74,1.16]){
+      stamp(u+h*dayShadow.x,v+h*dayShadow.y,.98,.97,.84,1,true);
+    }
+  }
   for(const side of [-1,1]){
     stamp(x+23+side*8.72,z+1.89,7.36,.66,.68,0,true);
     stamp(x+side*24,z-35,20.1,7.82,.63,0,true);
