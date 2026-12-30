@@ -1,4 +1,4 @@
-import { bayOffsetAt, bayProgress, lanes, ridgeJunction, turnSign, usesBay, type Lane } from "./junctions";
+import { bayOffsetAt, bayProgress, lanes, orchardJunction, ridgeJunction, turnSign, usesBay, type Lane } from "./junctions";
 import { drivewayHalf, forecourt, station as fuelStation, stationBlock, stationExits } from "./fuel";
 import { halfRoad, orchardParking, soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
@@ -274,7 +274,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       if(!next) break;
       // From either direction on Southport, continue onto the farm
       // entrance across the junction from the final public lane.
-      const rural=station===southport && next.from.x===southport.x && next.from.z===-1150 && i===route.length-2;
+      const rural=station===southport && next.from===orchardJunction && i===route.length-2;
       const turn=rural ? -lane.dz:turnSign(lane,next);
       if(turn && state.instruction==="Arrive") {
         state.street=rural ? "Orchard Walk":roadName(next);

@@ -161,6 +161,9 @@ export const vistaJunction=keys.get("-1220:250")!;
 // Westview has three city lanes leaving it. The fourth approach lies
 // on the surveyed Ridge Highway terrain, beyond the street graph.
 export const ridgeJunction=keys.get("-1000:1260")!;
+// The private orchard drive continues Marina Way across Southport.
+// Only the three public arms carry scheduled traffic.
+export const orchardJunction=keys.get("740:-1150")!;
 // Mark every existing arm of these unsignalized junctions. The minor
 // roads already get transverse lines from their stop sign assemblies.
 export const depotBirch=keys.get("-1750:108")!,depotAirport=keys.get("-1750:-216")!;

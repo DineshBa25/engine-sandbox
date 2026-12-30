@@ -3436,3 +3436,7 @@ The tree list supplies the collision volumes, instance transforms and shade on t
 The [University of Minnesota Extension apple guide](https://extension.umn.edu/fruit/growing-apples) informed mature tree height and spacing. The mixed heights and 5.85 m spacing up the drive leave room between crowns. Sections 1.16 and 2.2 of the [FHWA gravel road guide](https://www.fhwa.dot.gov/construction/pubs/ots15002.pdf) informed the mown shoulders and taller grass beyond the drainage line.
 
 A two-channel map covers 512 × 256 m of the approach. One channel holds contact under trunks and structures. The second holds the projection from the city's daytime light direction. Cloud cover and the time transition suppress the direct component. Both channels use terrain coordinates in the main view and mirrors, so a camera move cannot separate the shade from its surface. The soil material owns and releases this texture.
+
+### Leaving Orchard Farm
+
+Navigation and traffic share the Southport junction. Its three public arms still handle all scheduled routes. The private continuation of Marina Way supplies a fourth sight line for opposing left turns. It runs from the node to the north edge of the fields and uses the same lane offset as the route home. A driver approaching on the gravel can hold the turn at reservation time or before the car reaches its braking limit. Stopping behind the line releases that hold.

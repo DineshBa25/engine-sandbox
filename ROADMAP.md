@@ -1010,3 +1010,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Drive from Marina Way to Orchard Farm on graded gravel. Guide cars through visitor parking and the return loop. Keep the South Inlet walking stop and serve cider beside the garden.
 
 - [x] Carry the garden walk to the cider counter, mark the visitor bay and plant the orchard approach with low apple rows and grass borders. Preserve the turning space and the runway approach.
+
+- [x] Check for drivers leaving Orchard Farm before turning left off Marina Way. Keep through traffic on Southport moving and the private driveway free of AI routes.

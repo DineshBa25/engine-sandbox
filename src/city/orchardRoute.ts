@@ -1,11 +1,12 @@
 import {orchardLane,visitorBay,yards} from "./aviation/farmGround";
 import type {Guidance} from "./navigation";
-import type {Point,Pose} from "./plan";
+import {localOffset,type Point,type Pose} from "./plan";
+import {orchardJunction} from "./junctions";
 
 type Driver=Pick<Pose,"x"|"z"|"heading">;
 const farm=yards[0];
-export const southport={x:740,z:-1148.15,heading:Math.PI,name:visitorBay.name};
-const inbound={x:southport.x,z:-1151.85,heading:0};
+export const southport={x:orchardJunction.x,z:orchardJunction.z+localOffset,heading:Math.PI,name:visitorBay.name};
+const inbound={x:southport.x,z:orchardJunction.z-localOffset,heading:0};
 const distance=(a:Point,b:Point)=>Math.hypot(a.x-b.x,a.z-b.z);
 const yard=(x:number,z:number)=>({x:farm.x+x,z:farm.z+z});
 const way=(side:number)=>Array.from({length:51},(_,i)=>{

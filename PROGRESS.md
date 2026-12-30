@@ -4073,3 +4073,7 @@ The road test exposed a stretch of mown ground with little depth between the tur
 All 72 focused tests passed across the city, navigation, fields and aviation suites. The production build passed and the signed APK contained all 75 web assets including 20 GLBs. The package requested no Android permissions. The signing certificate matched the prior installable build and the version code increased to 1798657332.
 
 The road tests started on Marina Way at the same location as the previous drive. With no map shortcut on the way to the garden, both vehicles passed Southport and stopped within 5 cm of the visitor target. The Integra used the driveway at 10 mph in daylight and the pickup arrived in rain at night. The camera captures include a 320 × 568 walk beside the Sierra, the driver's seat with working mirrors and the 768 × 1024 view beside the Integra.
+
+### Returning to South Inlet
+
+A Sierra drive in rain exposed a conflict at Southport. In a controlled replay with the pickup leaving one or two seconds after the start of the scenario, a car turning left across the private road made contact at 4.4 and 5.0 seconds. The new check cleared both cases. The same test covers a moving pickup before the turn is reserved and a stationary pickup that stays behind the bar. All 124 selected road, navigation, city, farm and flight tests passed.

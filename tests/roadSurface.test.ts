@@ -707,6 +707,29 @@ test("a left turn off Airport Road yields across the opposing lane even on split
   }
 });
 
+test("Marina left turns check the orchard driveway before and after reserving Southport",()=>{
+  const lane=lanes.find(l=>l.to.x===740 && l.to.z===-1150 && l.dx===1)!;
+  const {samples,radius}=contactShape("sierra");
+  for(const launch of [0,1,2,Infinity]){
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const [car]=flow.cars;
+    const next=lane.to.exits.find(e=>turnSign(lane,e)<0)!;
+    Object.assign(car,{lane,next,speed:0,distance:lane.length-stopBar-trafficBody(car).length/2});
+    locate(car);
+    // Either vehicle can start first. Leave the truck behind its bar
+    // throughout the last case to check it doesn't lock up the junction.
+    for(let tick=0;tick<280 && car.lane===lane;tick++){
+      const t=tick*.05,x=756-1.6*Math.max(0,t-launch)**2,z=lane.to.z-localOffset;
+      flow.step(.05,t,driverBody({x,z,heading:0},"sierra"));
+      if(!launch && x>=lane.to.x-5)assert.ok(!car.admitted);
+      if(launch && tick===19)assert.ok(car.admitted);
+      for(const d of samples)assert.ok(!touchesCar(car,x+d,z,radius),`truck starts at ${launch}s, contact at ${t}s`);
+    }
+    assert.equal(car.lane,next);
+  }
+});
+
 test("a left turn yields to an oncoming through car but opposed left turns can both finish",()=>{
   for(const turn of [false,true]){
     const flow=cityTraffic();

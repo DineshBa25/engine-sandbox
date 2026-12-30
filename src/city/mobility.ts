@@ -1,10 +1,10 @@
 import { occupiedCrossing } from "./central";
 import { approachOffset, bayOffsetAt, bayProgress, baySlope, compactBay, committedToApproach, crossingCenter, crossingDepth,
-  crossings, junctions, lanes, mustStop, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
+  crossings, junctions, lanes, mustStop, orchardJunction, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
   turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Junction, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
-import { destinations, seeded, type Point } from "./plan";
+import { destinations, localOffset, seeded, southInlet, type Point } from "./plan";
 import { downhill, highwayGap, highwaySpeed, locateHighway, opposite, passSignal, trafficExits, trafficLanes, uphill } from "./highlands/highwayTraffic";
 import { highwayOffset } from "./highlands/highway";
 import { roadBodies, trafficBody as body } from "./fleet/specs";
@@ -277,7 +277,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     }
     return !!driver && driverApproaching(exit,driver,left,fromStop);
   }
-  function driverApproaching(exit:Lane,driver:RoadUser,left:boolean,fromStop=0) {
+  function driverApproaching(exit:Pick<Lane,"from"|"length"|"dx"|"dz"|"offset">,driver:RoadUser,left:boolean,fromStop=0) {
     const x=driver.x-exit.from.x,z=driver.z-exit.from.z;
     const along=x*exit.dx+z*exit.dz;
     if(along<(left ? -5:0) || along>exit.length)return false;
@@ -319,6 +319,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     // FHWA Case B. From a stop on Westview a right turn joins only
     // the near stream. Crossing the median or turning left needs both.
     const fromStop=stop && to===ridgeJunction ? (left ? 7.5:6.5):0;
+    if(left && driver && car.lane===marinaEnd && driverApproaching(orchardArm,driver,true))return true;
     for(const exit of trafficExits(to)) {
       if(fromStop && !left && exit===car.next)continue;
       if(stop && !!exit.dx!==!!dx && approaching(exit,driver,false,fromStop))return true;
@@ -332,7 +333,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   // reservation, but check again until the turning vehicle must commit.
   function leftTurnGap(car:Motorist,driver:RoadUser,grip:number) {
     const {lane,next,distance}=car;
-    const opposing=throughExit[lane.index];
+    const opposing=lane===marinaEnd ? orchardArm:throughExit[lane.index];
     if(!opposing || !driverApproaching(opposing,driver,true))return Infinity;
     const r=turnRadius(lane,next,-1,!!car.bus),half=nose(car);
     const offset=lane.pairedBay && !car.bus ? -turnShift:approachOffset(lane,-1);
@@ -770,6 +771,10 @@ const laneIndex = new Map(trafficLanes.map((lane,i)=>[lane,i]));
 const headings=trafficLanes.map(lane=>Math.atan2(lane.dz,lane.dx));
 const reverse = trafficLanes.map(lane => opposite(lane).index);
 const throughExit=trafficLanes.map(lane=>trafficExits(lane.to).find(e=>e.dx===lane.dx && e.dz===lane.dz));
+// Use the straight portion of the private drive for both left-turn
+// sight checks without adding a dead end to the AI routing graph.
+const marinaEnd=opposite(orchardJunction.exits.find(e=>e.dx===-1)!);
+const orchardArm={from:orchardJunction,dx:1,dz:0,offset:localOffset,length:southInlet.north-orchardJunction.x};
 const priority=trafficLanes.map(lane=>!mustStop(lane) && trafficExits(lane.to).some(e=>mustStop(opposite(e))));
 const approaches=junctions.map(node=>trafficExits(node).flatMap(exit=>{
   const lane=opposite(exit);
