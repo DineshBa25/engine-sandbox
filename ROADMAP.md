@@ -929,3 +929,7 @@ Compare small alternating corrections with each thumb on actual short and tall p
 ### Reading visual guidance from the pilot seat
 
 Check both airports on a physical phone in glare and at low brightness. Compare small pitch corrections from the pilot seat on a gusty approach to Port Alder with the 738 practice preset in calm air. Measure the path after a late handoff from the return flight with less fuel. Check whether the extra taxi to C warrants a different exit on the shorter strip.
+
+### Taxiing at Gannet Bay in rain
+
+Check exit turns on a physical phone with auto-brightness enabled. Record GPU time in the cockpit and chase view at the hold, at the apron entrance and through a weather change. Check whether the exit colours stay legible over the yellow stripe after night vision adapts.

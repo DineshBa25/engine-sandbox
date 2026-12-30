@@ -3588,3 +3588,9 @@ The Skyhawk and 738 use the same four approach lights. Both cockpits showed two 
 The guided 738 touched down 368 m into the runway at 175 ft/min and stopped at 1,000 m on dry pavement or 1,136 m at 0.74 grip. Both simulations reached J1. The taxi tests allow for the extra distance to C while keeping the stand and wheel checks.
 
 Chromium followed the guided 738 past C onto the parallel and stopped on the J1 mark with the docking sign showing OK. The production build passed. The lighting tests now check both ends at the new station, the lateral offsets and all five color combinations. The browser checks used phone emulation.
+
+### 2026-12-30 · Gannet Bay after rain
+
+From the A380 cockpit on a wet night, the turn into E3 used to appear as a thin yellow line. Green and yellow lights now mark the bend in both directions on E2 and E3 and at the runway ends on E1 and E4. Look down the parallel taxiway to see blue reflections stop at the edge of the pavement.
+
+In Chromium touch emulation, two guided flights in rain and a 10 kt northerly wind reached B3, one via E3 from 09L and one via E2 from 27R. Captures include the cockpit, wing seat, chase view and exits from 320 × 480 to 1366 × 768. A manual daylight 09L run with flare assist reached touchdown at 210 ft/min. The production build and 1,110 tests passed. A separate software WebGL check sampled 46,599 reflected pixels in 74 views. Every sampled pixel intersected pavement. All 600 approach-light colour checks passed.

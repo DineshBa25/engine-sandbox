@@ -1,8 +1,10 @@
 import * as T from "three";
 import {SceneShader} from "../../SceneShader";
-import {bay,bayGlidePoint,taxiExits,taxiHalf} from "../../aircraft/gannet";
+import {bay,bayGlidePoint,e4,taxiExits,taxiHalf} from "../../aircraft/gannet";
+import {arrival,exitArc,inbound} from "../../aircraft/widebody/taxiPath";
 import {slope} from "../../aircraft/ils";
 import type {Lighting} from "../lighting";
+import {bayReflections} from "./bayReflections";
 import type {Lamp} from "./bayLights";
 
 // FAA AC 150/5340-30J §7.5.4.2.3 and Table 7-2, height group 4.
@@ -19,20 +21,48 @@ export const papiBars=[0,bay.separation].flatMap(axis=>[1,-1].map(side=>{
   return {axis,side,u,stations:bayPapi.slopes.map((_,i)=>axis-side*(bay.width/2+15+9*(3-i)))};
 }));
 
-const taxiway=0,edge=1,centre=2,sill=3,zone=4,approach=5,flasher=6,papi=7;
+const taxiway=0,edge=1,centre=2,sill=3,zone=4,approach=5,flasher=6,papi=7,lead=8;
 const white="#fff3da",red="#ff2012",green="#22ffa0";
+
+// FAA AC 150/5340-30J §§4.3.2, 4.3.5 and Table 4-1. Follow the same
+// centre path as the taxi guide and paint. Start on the tangent,
+// merge opposing exits once and end the alternating run beyond the hold.
+export function exitLights(put:(u:number,v:number,yaw:number,yellow:boolean)=>void){
+  const steps=Math.ceil(exitArc/7.6);
+  const last=e4.hold+6;
+  const intervals=Math.ceil((last-bay.radius)/15);
+  const spacing=(last-bay.radius)/intervals;
+  for(const exit of taxiExits){
+    for(const west of [true,false]){
+      if(west ? exit===e4.u:exit===taxiExits[0])continue;
+      const route=arrival(exit,west);
+      for(let i=0;i<steps;i++){
+        const {u,v,yaw}=inbound(exitArc*i/steps,route);
+        // Count back from the last yellow. An odd run starts with two greens.
+        put(u,v,yaw,i>0 && (steps+intervals-i)%2===0);
+      }
+    }
+    for(let i=0;bay.radius+i*spacing<=bay.parallel-bay.radius;i++){
+      put(exit,bay.radius+i*spacing,Math.PI,i<=intervals && (intervals-i)%2===0);
+    }
+  }
+}
 
 // FAA AIM 2-1. Each point is one lamp. Keep both parallel strips and
 // their taxiways together so the PAPI cores can cover any background glow.
 export function bayRunwayLights(root:T.Group,light:Lighting){
+  const reflections=bayReflections(root,light,opticsShader);
   const positions:number[]=[],rgb:number[]=[],optics:number[]=[];
   function lamp(u:number,v:number,height:number,color:string,kind:number,side=0,size=1,code=0){
     positions.push(v,height,-u);
-    new T.Color(color).toArray(rgb,rgb.length);
+    const tint=new T.Color(color);
+    tint.toArray(rgb,rgb.length);
+    if(kind<=zone || kind===lead)reflections.add(u,v,height,tint,kind,side);
     optics.push(kind,side,size,code);
   }
   const taxi:Lamp=(u,v,h,color,size=.7)=>lamp(u,v,h,color,taxiway,0,size);
   function finish(){
+    exitLights((u,v,yaw,yellow)=>lamp(u,v,.055,yellow ? "#ffbd22":"#10ff85",lead,yaw));
     for(const axis of [0,bay.separation]){
       for(let u=30;u<bay.length;u+=60)for(const s of [-1,1]){
         // Recess the edge fixture at taxiway mouths.
@@ -73,9 +103,9 @@ export function bayRunwayLights(root:T.Group,light:Lighting){
     const material=new SceneShader({
       transparent:true,depthWrite:false,blending:T.CustomBlending,
       blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-      uniforms:{pixels,ratio,night:light.lamps,wet:light.front.wet,rain:light.front.rain,
+      uniforms:{pixels,ratio,night:light.lamps,rain:light.front.rain,
         fog:light.front.fog,clock:light.front.clock,sequence:{value:reduced && reduced.matches ? 0:1}},
-      vertexShader,fragmentShader,
+      vertexShader:opticsShader+vertexShader,fragmentShader,
     });
     const group=new T.Points(g,material);
     group.name="Gannet Bay runway and approach lights";
@@ -84,23 +114,19 @@ export function bayRunwayLights(root:T.Group,light:Lighting){
       ratio.value=renderer.getPixelRatio();
       pixels.value=Math.max(1,viewport.w/ratio.value);
     };
+    reflections.finish();
     root.add(group);
   }
   return {taxi,finish};
 }
 
-const vertexShader=`
-attribute vec3 tint;
-attribute vec4 lens;
-uniform float night,wet,rain,fog,pixels,ratio,clock,sequence;
-varying vec3 colour;
-varying float power,damp,signal;
-void main(){
-  vec4 eye=modelViewMatrix*vec4(position,1.);
-  vec3 ray=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
-  float range=max(1.,length(ray));
-  float kind=lens.x;
-  float side=lens.y;
+const opticsShader=`
+float lampBeam(float kind,float side,vec3 ray,float range){
+  if(kind==${lead}.){
+    // The two lenses face along the tangent of the bend.
+    float aim=abs(dot(ray.xz,vec2(cos(side),-sin(side))))/range;
+    return mix(.14,1.,smoothstep(.28,.87,aim));
+  }
   float front=side==0.?1.:smoothstep(.78,.95,side*ray.z/range);
   // A pilot lined up on the other strip sees only the spill from
   // the high-intensity beam. Retain the wider edge lights for turns
@@ -109,14 +135,39 @@ void main(){
     float outside=smoothstep(.10,.30,abs(ray.x)/range)*smoothstep(130.,420.,range);
     front*=mix(1.,kind==${edge}. ? .21:.04,outside);
   }
+  return front;
+}
+vec3 lampColour(float kind,vec3 colour,vec3 position,vec3 ray,float range){
+  if(kind==${edge}.){
+    float left=ray.z>0.?${bay.length}.+position.z:-position.z;
+    if(left<610.)colour=mix(colour,vec3(1.,.42,.008),smoothstep(.35,.88,abs(ray.z)/range));
+  }
+  // On approach from the parallel, the fixture just outside the
+  // hold is green. Its runway-facing lens is yellow.
+  if(kind==${lead}. && position.x>${e4.hold}. && ray.x>0.)colour=vec3(.005,1.,.235);
+  return colour;
+}`;
+
+const vertexShader=`
+attribute vec3 tint;
+attribute vec4 lens;
+uniform float night,rain,fog,pixels,ratio,clock,sequence;
+varying vec3 colour;
+varying float power,signal;
+void main(){
+  vec4 eye=modelViewMatrix*vec4(position,1.);
+  vec3 ray=cameraPosition-(modelMatrix*vec4(position,1.)).xyz;
+  float range=max(1.,length(ray));
+  float kind=lens.x;
+  float side=lens.y;
+  float front=lampBeam(kind,side,ray,range);
   float mpp=max(.001,-2.*eye.z/(projectionMatrix[1][1]*pixels));
   float visibility=1.-fog*smoothstep(200.,1600.,range);
   visibility*=1.-rain*.48*smoothstep(550.,5200.,range);
   float reach=1.-smoothstep(3650.,7350.,range);
   float size=clamp(3.4+138./range,3.4,11.)*lens.z;
-  colour=tint;
+  colour=lampColour(kind,tint,position,ray,range);
   signal=0.;
-  damp=0.;
   if(kind==${papi}.){
     // Separate the glows at small angular sizes. Do not move the
     // optical origin used for the elevation or the housing geometry.
@@ -146,7 +197,14 @@ void main(){
     float pitch=spacing*length(ray.xy)/(range*mpp);
     float coverage=clamp(pitch,.055,1.);
     float intensity=mix(.36,.95,night);
-    if(kind==${taxiway}.){
+    if(kind==${lead}.){
+      float nearTurn=1.-smoothstep(75.,230.,range);
+      size*=1.2+.48*nearTurn;
+      intensity=mix(.21,1.,night);
+      coverage*=mix(.28,1.,nearTurn);
+      reach=1.-smoothstep(235.,520.,range);
+      signal=1.;
+    }else if(kind==${taxiway}.){
       intensity=mix(.095,.62,night);
       reach=1.-smoothstep(900.,3100.,range);
     }else if(kind==${sill}.){
@@ -154,8 +212,6 @@ void main(){
       size*=1.18;
       intensity=mix(.62,1.,night);
     }else if(kind==${edge}.){
-      float left=ray.z>0.?${bay.length}.+position.z:-position.z;
-      if(left<610.)colour=mix(colour,vec3(1.,.42,.008),smoothstep(.35,.88,abs(ray.z)/range));
       size*=1.13;
     }else if(kind==${approach}.){
       coverage*=clamp(2./mpp,.24,1.);
@@ -164,20 +220,18 @@ void main(){
       coverage*=clamp(1.52/mpp,.13,1.);
     }
     power=visibility*reach*intensity*coverage*front;
-    if(position.y<.6)damp=wet*(1.-smoothstep(85.,285.,range));
   }
-  gl_PointSize=max(1.,size*ratio)*(1.+damp*2.);
+  gl_PointSize=max(1.,size*ratio);
   gl_Position=power<.001 ? vec4(2.,2.,2.,1.):projectionMatrix*eye;
 }`;
 
 const fragmentShader=`
 varying vec3 colour;
-varying float power,damp,signal;
+varying float power,signal;
 void main(){
-  vec2 p=(gl_PointCoord-.5)*(1.+damp*2.);
+  vec2 p=(gl_PointCoord-.5);
   float r=length(p);
   float q=exp(-r*r*23.)+.15*max(0.,1.-2.*r);
-  if(p.y>0.)q+=.38*damp*exp(-abs(p.x)*13.-p.y*2.8);
   if(signal>.5)q=1.-smoothstep(.109,.245,r)+.18*exp(-r*r*11.);
   float intensity=min(1.,power*q);
   gl_FragColor=vec4(colour,signal*intensity);

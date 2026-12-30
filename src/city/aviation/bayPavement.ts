@@ -225,7 +225,7 @@ function e4Turn(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
   for(let i=1;i<=240;i++){
     const [a,b]=departurePath(lineupStation*i/240);
     path.push([a,b]);
-    if(i%12===0 && b>1)lamp(a,b,.065,b<e4.hold && i%24 ? "#ffca45":"#41eca1",1);
+    if(i%12===0 && b>parallel-bay.radius)lamp(a,b,.065,"#41eca1",1);
   }
   stripe(paint,.47,path);
   entrySigns(root,fixtures,paint,lamp);
@@ -246,7 +246,7 @@ function taxiBack(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
     for(let i=0;i<=count;i++){
       const q=inbound(first+(last-first)*i/count,route);
       path.push([q.u,q.v]);
-      if(i && i%12===0 && q.v>2)lamp(q.u,q.v,.055,q.v<100 && i%24 ? "#ffca45":"#41eca1",.95);
+      if(i && i%12===0 && q.v>parallel-bay.radius)lamp(q.u,q.v,.055,"#41eca1",.95);
     }
     stripe(paint,.45,path);
   }
@@ -337,7 +337,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
     for(let d=exit-94;d<gateStation;d++){
       const [a,b]=gatePath(d);
       path.push([a,b]);
-      if(!(d%12))lamp(a,b,.055,b<104 && d%24 ? "#ffca45":"#41eca1",1);
+      if(!(d%12) && b>parallel-bay.radius)lamp(a,b,.055,"#41eca1",1);
     }
     path.push(gatePath(gateStation));
     stripe(paint,.48,path);

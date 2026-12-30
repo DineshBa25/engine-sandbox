@@ -1002,3 +1002,7 @@ The height group and runway stations are design choices for the fictional airpor
 ### Port Alder landing practice
 
 The 738 practice trim is tuned for the starting fuel load in calm air. Hand flying still requires power changes, corrections and a flare. The default guided approach crosses the threshold with about 39 ft under the wheel reference. The earlier touchdown adds about 76 m of taxi to exit C. The narrow space between the strip and its parallel taxiway limits the lateral clearance of the four lights. Only runway 36 has a 738 instrument approach here.
+
+### Rain at Gannet Bay
+
+The reflected light represents a thin film of water on rough pavement. The model uses the airport plan and depth testing. It does not trace a ray to find intervening vehicles, calculate puddle depth or mirror the aircraft. The alternating green and yellow paths cover the six painted bends off the north runway. The south runway retains straight crossings. Lamp brightness and the extent of each glint are visual estimates.

@@ -2,11 +2,11 @@ import {callTug,canCallTug} from "../src/aircraft/jet/pushback";
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {bayPapi,papiBars} from "../src/city/aviation/bayRunwayLights";
+import {bayPapi,exitLights,papiBars} from "../src/city/aviation/bayRunwayLights";
 import {pilotEye,pivot} from "../src/aircraft/jet/shape";
 import {Circuit} from "../src/aircraft/widebody/circuit";
 import {interiorPose} from "../src/aircraft/widebody/deck";
-import {bay,departurePath,departureProgress,e4,lineupStation,serviceBay,bayPaved,bayPoint,gatePath,gateProgress,gateStation} from "../src/aircraft/gannet";
+import {bay,departurePath,departureProgress,e4,lineupStation,serviceBay,bayPaved,bayPoint,gatePath,gateProgress,gateStation,taxiExits} from "../src/aircraft/gannet";
 import {feet} from "../src/aircraft/flight";
 import {advanceJet,beginGoAround,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
@@ -43,6 +43,32 @@ test("Gannet Bay supports both strips, keeps landings off the parallel and follo
     const [u,v]=gatePath(d);
     assert.ok(Math.abs(gateProgress(u,v)-d)<1e-6);
     assert.ok(bayPaved(...bayPoint(u,v),.44,true));
+  }
+});
+
+test("Gannet exit lights start at each tangent and merge into one row across the hold",()=>{
+  const lamps:{u:number,v:number,yaw:number,yellow:boolean}[]=[];
+  exitLights((u,v,yaw,yellow)=>lamps.push({u,v,yaw,yellow}));
+  assert.equal(new Set(lamps.map(p=>[p.u,p.v].join("/"))).size,lamps.length);
+  for(const {u,v} of lamps)assert.ok(bayPaved(...bayPoint(u,v),0,true));
+  for(const exit of taxiExits){
+    const path=lamps.filter(p=>Math.abs(p.u-exit)<=bay.radius);
+    const straight=path.filter(p=>p.u===exit);
+    const bends=path.filter(p=>p.v===0);
+    assert.equal(bends.length,exit===e4.u || exit===taxiExits[0] ? 1:2);
+    for(const start of bends){
+      assert.equal(Math.abs(start.u-exit),bay.radius);
+      const branch=path.filter(p=>(p.u-exit)*(start.u-exit)>0);
+      const throughHold=straight.findIndex(p=>p.v>e4.hold);
+      const row=branch.concat(straight);
+      for(const [i,p] of row.entries()){
+        assert.equal(p.yellow,i%2===1 && i<=branch.length+throughHold);
+        if(!i)continue;
+        const last=row[i-1],d=Math.hypot(p.u-last.u,p.v-last.v);
+        assert.ok(d>0 && d<=(last.v<bay.radius ? 7.6:15));
+      }
+      assert.ok(straight[throughHold].yellow && straight[throughHold].v<e4.hold+15);
+    }
   }
 });
 
