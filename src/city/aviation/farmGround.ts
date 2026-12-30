@@ -44,6 +44,17 @@ export const yards=lots.map(([i,x,d,kind])=>{
   return {x,z,d,kind,level:folds(x,z)*smooth(Math.abs(x-channelX(z)),180,265)};
 });
 
+// Beyond the apple rows the land rises to a low saddle, then falls
+// back into the pasture. Leave the house pad, road and orchard track
+// on their surveyed grades. The same grid drives tires, feet and plants.
+function headland(x:number,z:number) {
+  const u=x-yards[0].x,v=z-yards[0].z;
+  if(u<=70 || u>=226 || v< -94 || v>64)return 0;
+  const ridge=smooth(u,70,142)*(1-smooth(u,142,226));
+  const shoulder=smooth(v,-94,-41)*(1-smooth(v,-12,64));
+  return ridge*shoulder*(2.72+.56*Math.sin(u*.077+v*.051));
+}
+
 function height(x:number,z:number){
   let h=folds(x,z);
   for(const yard of yards){
@@ -52,7 +63,7 @@ function height(x:number,z:number){
     if(edge<115)h+=(yard.level-h)*(1-smooth(edge,0,115));
   }
   const border=Math.min(x-north,south-x,z-harbor,west-z);
-  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98);
+  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98)+headland(x,z);
 }
 const grid=new Float32Array((cols+1)*(rows+1));
 for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){

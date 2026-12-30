@@ -4,6 +4,7 @@ import type {Tree} from "./foliage";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
+import {ridge} from "./sunflowerPlot";
 import type {Batch} from "./bayPavement";
 import type {Lamp} from "./bayLights";
 
@@ -296,6 +297,14 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     }
     for(let i=0;i<3;i++)for(let j=0;j<6;j++){
       tree(first.x+43+i*6.2,first.z-9+j*6.25,4.3+.46*Math.cos(i+2*j),true);
+    }
+    // Two staggered rows along the high edge of the grain field. Leave
+    // the turn strip open around the ends of the planted rows.
+    const belt=seeded(4410);
+    for(let i=0;i<21;i++){
+      const u=ridge.x+ridge.length+4.6+i%2*4.3+belt()*1.9;
+      const v=ridge.z-5+4.2*i+belt()*1.32;
+      tree(u,v,7.8+belt()*5.4);
     }
   }
   return {clear,tree,yards:build,bridge,pump,path};

@@ -17,6 +17,10 @@ import type {cityView} from "../visibility";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {hayBales} from "./hayBales";
+import {paintPlot} from "./sunflowerPlot";
+import {sunflowerWalk} from "./sunflowers";
+import {fieldGate} from "./fieldGate";
+import type {RoadUser} from "../fleet/footprint";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
 
@@ -191,6 +195,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     farm.pump(channelX(harbor+18),harbor+18);
     yield;
     yield* farm.yards(group);
+    paintPlot(c);
     farm.path(area);
     // Break the large constant-colour regions up without a per-pixel
     // shader or an additional texture on ordinary city streets.
@@ -205,8 +210,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   grass.map.anisotropy=4;
   yield* hayBales(area,bales);
   const forest=windbreaks(area,leaves,trees,view);
-  const land=valleyFloor();
-  yield* fieldMaterial(grass,land,light,trees,meadow);
+  const walk=yield* sunflowerWalk(area,leaves,view);
+  const land=valleyFloor(),slide={value:0};
+  yield* fieldMaterial(grass,land,light,trees,slide,meadow);
   mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
   for(const parts of [b,...farms.values()]){
     const structures=surface(area,parts);
@@ -218,15 +224,17 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   yield;
   const rooms=farmInterior(area,light,solids);
   const stand=appleStand(area,light,solids,lamp);
+  const gate=fieldGate(area,solids,lamp,light,slide);
   finish();
   root.add(area);
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
-  return (x:number,z:number,seconds=0,walker?:Pose,order?:Service)=>{
-    garden(x,z);trim(x,z);
+  return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
+    garden(x,z);trim(x,z);walk(x,z,seconds);
     const offer=stand(x,z,walker,order);
+    const field=gate(x,z,seconds,walker,driver);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     if(area.visible)forest();
-    return rooms(x,z,seconds,walker)??offer;
+    return rooms(x,z,seconds,walker)??offer??field;
   };
 }

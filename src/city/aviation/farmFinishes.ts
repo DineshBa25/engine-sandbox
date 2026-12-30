@@ -35,7 +35,9 @@ for(const [n,group] of [
   ["#904933","#827969","#a59a82"],
   ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b"],
   finishes.map(set=>set[2]),
-  sandstone
+  sandstone,
+  ["#945934"], // vertical cedar posts
+  ["#ffd688"]  // glass lanterns
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
@@ -113,7 +115,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           diffuseColor.rgb*=1.-.27*joint(grainLine,.113);
         }else if(style<7.5){
           diffuseColor.rgb*=1.-.52*joint(up/.109,.17)+.24*joint(up/.109+.26,.091);
-        }else{
+        }else if(style<8.5){
           // Cross bedding and mineral flecks fade before they shimmer.
           vec2 p=vFinish.xz;
           float scale=length(fwidth(p));
@@ -125,6 +127,11 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           float edge=max(abs(p.x-1.45)-1.97,abs(p.y+1.4)-1.17);
           float sun=(1.-smoothstep(.0,.88,farmPhase))*(1.-.94*min(1.,farmCover));
           diffuseColor.rgb*=1.-vec3(.5,.47,.4)*sun*(1.-smoothstep(-.04,.07,edge));
+        }else if(style<9.5){
+          float grainLine=wood*33.+.35*sin(up*5.+wood*17.);
+          diffuseColor.rgb*=1.-.26*joint(grainLine,.12);
+        }else{
+          lighted=farmNight;
         }
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>

@@ -281,7 +281,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
-    const farm=lowlands(p.x,p.z,seconds,walker,order??road?.order);
+    const farm=lowlands(p.x,p.z,seconds,walker,order??road?.order,roadUser);
     const farmhouse=!!walker && inFarmhouse(p.x,p.z);
     if(events.jet){
       light.front.wind.x=0;

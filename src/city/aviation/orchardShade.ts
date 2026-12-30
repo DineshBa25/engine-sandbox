@@ -2,6 +2,7 @@ import * as T from "three";
 import type {Tree} from "./foliage";
 import {yards,footway} from "./farmGround";
 import {dayShadow} from "../lighting";
+import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
 // contact, G the daylight silhouette. Sampling from the soil keeps it
@@ -49,6 +50,18 @@ export function orchardShade(trees:Tree[]){
     for(const side of [-1,1])stamp(x,footway(x)+side*5.48,.61,.61,.82,0);
   }
   const {x,z}=yards[0];
+  for(let row=0;row<plot.rows;row++){
+    if(aisle(row))continue;
+    const span=seedPitch*plot.plants/2;
+    const u=plot.x+span-.18,v=rowZ(row);
+    stamp(u,v,span+.32,.49,.85,0,true);
+    stamp(u+dayShadow.x*1.35,v+dayShadow.y*1.35,span+.23,.61,.79,1,true);
+  }
+  for(let j=0;j<17;j++){
+    const v=gate.z-gate.span/2-3*j;
+    stamp(gate.x,v,.49,.5,.94,0);
+    stamp(gate.x+dayShadow.x*.69,v+dayShadow.y*.69,.43,.42,.71,1);
+  }
   function footprint(u:number,v:number,w:number,d:number,h:number){
     stamp(x+u,z+v,w/2+.44,d/2+.44,.78,0,true);
     for(let i=1;i<=6;i++){

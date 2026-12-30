@@ -12,6 +12,8 @@ import {crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFar
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 import {stand} from "../src/city/aviation/appleStand";
+import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
+import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
 import {farmRoad,orchardLane,visitorBay} from "../src/city/aviation/farmGround";
 
@@ -146,6 +148,40 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   setView(customer.x,customer.z,1,customer,cup);
   const kiosk=root.getObjectByName("Orchard Farm / Cider stand")!;
   assert.ok(kiosk.visible);
+  setView(plot.x,rowZ(15.5));
+  const crop=["sunflower rows","distant sunflowers"].map(s=>farms.getObjectByName("Orchard Farm / "+s) as T.InstancedMesh);
+  assert.ok(crop.every(m=>m.count>0) && crop[0].count+crop[1].count>1400);
+  for(const flowers of crop)for(let i=0;i<flowers.count;i++){
+    flowers.getMatrixAt(i,placement);
+    const {x,y,z}=new T.Vector3().setFromMatrixPosition(placement);
+    assert.ok(Math.abs(fieldRise(x,z)-y-.104)<.001);
+    assert.ok(Math.abs(z-rowZ(15.5))>1.73,"cross aisle stays open");
+  }
+  const {x:gx,z:gz,height}=fieldGate;
+  const crest=ridge.x+ridge.length-2;
+  const rise=clear(crest,rowZ(15.5));
+  assert.ok(rise>height+2,"hill beyond the level orchard");
+  const down=new T.Raycaster(new T.Vector3(crest,40,rowZ(15.5)),new T.Vector3(0,-1,0));
+  assert.ok(Math.abs(down.intersectObject(inset)[0].point.y+.09-rise)<.002);
+  let clock=2;
+  const pickup=driverBody({x:gx-2.8,z:gz,heading:0},"sierra");
+  function visit(x:number,car?:typeof pickup){
+    const here={...home.truck,x,z:gz,height};
+    return setView(x,gz,clock+=.08,here,undefined,car)!;
+  }
+  assert.ok(solids.blocked(gx+fieldGate.offset,gz,height,.29));
+  assert.equal(visit(gx-1).use?.(),"Gate opening");
+  for(let i=0;i<26;i++)visit(gx-1);
+  for(let x=gx-2;x<plot.x;x+=.16)clear(x,gz);
+  assert.equal(visit(gx+.25).use?.(),"Move clear of the gate first.");
+  assert.equal(visit(gx+2,pickup).use?.(),"Move clear of the gate first.");
+  assert.equal(visit(gx+2).use?.(),"Gate closing");
+  for(let i=0;i<5;i++)visit(gx+2);
+  assert.equal(visit(gx+.23).action,"Close field gate","reopens on obstruction");
+  for(let i=0;i<26;i++)visit(gx+2);
+  assert.equal(visit(gx+2).use?.(),"Gate closing");
+  for(let i=0;i<26;i++)visit(gx+2);
+  assert.ok(solids.blocked(gx+fieldGate.offset,gz,height,.29));
   // Both sides of the approach are paved all the way to the porch walk.
   const gate=homesteads[0],walk=root.getObjectByName("South Inlet / porch and dormers")!;
   for(const offset of [-.48,.48]){

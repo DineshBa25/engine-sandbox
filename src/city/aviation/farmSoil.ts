@@ -3,9 +3,10 @@ import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 import {bottomland,footway,orchardGate,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
-import type {Lighting} from "../lighting";
+import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
+import {gate,plot,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -140,7 +141,7 @@ function grit(){
   return texture;
 }
 
-export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,trees:Tree[],meadow?:T.Texture){
+export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,trees:Tree[],slide:{value:number},meadow?:T.Texture){
   const p=land.attributes.position;
   const frame=new T.BufferAttribute(new Float32Array(p.count*3),3);
   const sites=yards.filter(site=>site.kind==="house");
@@ -164,13 +165,14 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.uniforms.groveFrame={value:shadeFrame};
     shader.uniforms.groveTime=light.sky.phase;
     shader.uniforms.groveCloud=light.sky.cloud;
+    shader.uniforms.gateSlide=slide;
     shader.uniforms.moisture=light.front.wet;
     shader.uniforms.borderGrass={value:meadow??mat.map};
     shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>","#include <begin_vertex>\nvYard=yardFrame;");
     shader.fragmentShader=`
       uniform sampler2D borderGrass, groveMap;
-      uniform float moisture, groveTime, groveCloud;
+      uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform vec4 groveFrame;
       varying vec3 vYard;
     `+shader.fragmentShader
@@ -186,6 +188,28 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float weight=(1.-smoothstep(.39,.495,max(abs(tile.x-.5),abs(tile.y-.5))))*smoothstep(.998,1.,vYard.z);
         vec3 paint=texture2D(alphaMap,tile+.0023*gravel.xy).rgb;
         diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
+        // Tractor tracks climb out of the turning loop. The narrow
+        // path turns at the end of the beds and crosses the crop gap.
+        vec2 entryWay=fieldMetres-vec2(${gate.x.toFixed(3)},${gate.z.toFixed(3)});
+        if(abs(entryWay.x)<19. && abs(entryWay.y+22.)<26.){
+          vec2 bed=fieldMetres-vec2(${plot.x.toFixed(3)},${plot.z.toFixed(3)});
+          float pitch=${rowPitch};
+          float gap=abs(fieldMetres.y-(${rowZ(15.5).toFixed(3)}));
+          float margin=max(max(-bed.x,bed.x-${((plot.plants-1)*seedPitch).toFixed(3)}),
+            max(max(bed.y,-bed.y-${(rowPitch*(plot.rows-1)).toFixed(3)}),2.5*pitch-gap));
+          float planted=1.-smoothstep(.19,.53,margin+.22*chips.g);
+          float hillock=.5+.5*cos(6.283*bed.y/pitch+.77*chips.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.18,.108,.058),vec3(.089,.074,.027),hillock),planted);
+          float tyre=abs(entryWay.y+.42*sin(.38*entryWay.x)+.12*chips.r);
+          float wheel=1.-smoothstep(.08,.47,abs(tyre-.84));
+          float run=smoothstep(-17.,-12.,entryWay.x)*(1.-smoothstep(11.,18.,entryWay.x));
+          float path=run*(1.-smoothstep(1.18,1.76,tyre+.22*gravel.r));
+          float wear=max(abs(entryWay.x-1.86),max(entryWay.y,-entryWay.y-41.));
+          float line=min(wear,max(gap,max(1.9-entryWay.x,entryWay.x-16.)));
+          float steps=1.-smoothstep(.11,.91,line+.24*chips.b);
+          float dust=max(steps*.8,path*(.46+.48*wheel));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.336,.239,.129)-.045*wheel,dust);
+        }
 
         // Keep Orchard Walk and the driveway edges crisp at eye level.
         float pathZ=-1150.+${(footway(995)+1150).toFixed(4)}*smoothstep(775.,995.,fieldMetres.x);
@@ -245,6 +269,17 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // Fade the directional part with cloud and the setting sun.
         // Contact at roots and foundations survives the transition.
         float sunlight=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));
+        // Project the moving rails and plaque onto the track. No
+        // transparent shadow plane to fight the gravel in the mirrors.
+        if(abs(entryWay.x-.53)<1. && abs(entryWay.y+2.)<5.){
+          float h=(entryWay.x-${gate.offset})/${dayShadow.x.toFixed(4)};
+          float u=abs(entryWay.y-gateSlide-h*(${dayShadow.y.toFixed(4)}));
+          float frame=max(abs(h-.66)-.57,u-${(gate.span/2).toFixed(2)});
+          float rail=abs(fract((h-.12)/.27+.5)-.5)*.27-.029;
+          float signBoard=max(abs(h-.92)-.21,u-.78);
+          float shade=min(max(rail,frame),signBoard);
+          contact.g=max(contact.g,.69*(1.-smoothstep(-.05,.074,shade)));
+        }
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
