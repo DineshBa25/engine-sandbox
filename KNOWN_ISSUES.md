@@ -1050,3 +1050,7 @@ The views are full screen. The simulated angles, lens widths and low-light expos
 ### Checking Pine Avenue traffic
 
 The right-turn clearance check uses the player’s current position, vehicle shape and lateral velocity. A sudden change of direction still requires a fresh traffic step. Check the pickup and longer buses on tight corners on a hardware GPU. At very low frame rates the city limits simulation catch-up per frame.
+
+### Orchard performance
+
+A software render of just the farm takes longer on the driveway and above the house after planting the rows. The camera filter reduces submitted triangles but the remaining leaves still cover a large fraction of the screen. See PERFORMANCE.md for the five matched views. Physical Android frame times remain unmeasured.

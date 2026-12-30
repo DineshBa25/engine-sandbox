@@ -4872,3 +4872,5 @@ A separate 844 × 390 software WebGL run alternated all six possible orderings t
 | Above the farm | 158 | 200 | 218 |
 
 Filtering lowered submitted geometry. The run did not establish a frame time improvement. In particular, the driveway still cost about 24% more than the original farm in this isolated test. Full-game GPU timing on a phone remains open.
+
+In the full simulator the final APK's web assets took 63.3 s to start on the test host. At the turn into Orchard Farm the Integra chase frame landed within 8 cm of both earlier runs. At 844 × 390 the original submitted 410 draws and 2,021,141 triangles, the planted version 412 and 2,046,885, and the filtered version 412 and 1,997,187. The last frame sampled 458 MB of JS heap. The view from the driver's seat on the approach included 149 mirror draws. Traffic, camera timing and startup state differed. The controlled clock skipped intermediate renders, so these comparisons do not measure frame rate.
