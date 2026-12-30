@@ -1,6 +1,8 @@
 import { bench } from "./commons";
 import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
-import { crossingCenter, crownJunction, fuelJunctions, lanes, pierJunctions, ridgeJunction } from "./junctions";
+import { crossingCenter, crownJunction, fuelJunctions, lanes, orchardJunction, pierJunctions, ridgeJunction } from "./junctions";
+import { orchardSeats } from "./orchardEntry";
+import { cedarBench } from "./architecture/greenway";
 import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
@@ -73,6 +75,25 @@ export function libraryLights(city:City) {
       const side=i===intervals || i%2 ? 1:-1;
       lamp(city,union.x+side*verge,lane.from.z-setback-i*span/intervals,side,true);
     }
+  }
+
+  // Southport runs across the end of Marina Way. Place the luminaires
+  // upstream of the two zebras and leave the corner flares clear.
+  for(const {x,z,side} of orchardSeats){
+    const u=orchardJunction.x+halfRoad,v=orchardJunction.z+side*halfRoad;
+    lamp(city,orchardJunction.x+side*verge,orchardJunction.z+side*setback,side,true);
+    placeCorner(city,u,v,1,side);
+    // Three abutting slabs fill the inside of the L and extend the
+    // landing for the bench, its companion space and a level way out.
+    function slab(left:number,right:number,near:number,far:number){
+      city.part("approach","#bbb8ab",u+(left+right)/2,curbHeight-.12,
+        v+side*(near+far)/2,right-left,.24,far-near);
+    }
+    slab(walkWidth,cornerExtent,walkWidth,cornerExtent);
+    slab(cornerExtent,6.48,0,cornerExtent);
+    slab(0,6.48,cornerExtent,10.8);
+    cedarBench(city,{x,z},1);
+    city.shade.pool(x,z,6.3,false,.47);
   }
 
   // The forest side has no city blocks. Give the benches their own

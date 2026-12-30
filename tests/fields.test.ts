@@ -18,6 +18,8 @@ import {orderAt,service} from "../src/city/coffee";
 import {farmRoad,orchardLane,visitorBay,packingHouse,farmHint} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
+import {roadSurface} from "../src/city/roadSurface";
+import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
 
 test("closed packing doors hide equipment until an eye clears a corner or a door moves",()=>{
@@ -66,15 +68,27 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
       assert.ok(Math.abs(hits[0].point.y+.09)<1e-5);
     }
   }
-  // The gravel begins at the sidewalk and its texture coordinates cross
-  // the main terrain seam continuously. Keep a single ground surface.
-  for(const x of [748.8,749.2,768.2,north-.1,north+.1]){
+  // Both sides of the paved taper should share an edge with the grass.
+  // Check all the joins, including the switch to gravel at the end.
+  const asphalt=new T.Mesh(roadSurface());
+  for(let i=2;i<orchardApron.length;i++){
+    const a=orchardApron[i-1],b=orchardApron[i];
+    for(const side of [-1,1])for(const d of [-.012,.012]){
+      const x=(a.x+b.x)/2,z=footway(x)+side*((a.r+b.r)/2+d);
+      const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObjects([asphalt,inset]);
+      assert.equal(hits.length,1);
+      assert.equal(hits[0].object,d<0 ? asphalt:inset);
+      assert.ok(Math.abs(hits[0].point.y)<.004);
+    }
+  }
+  for(const x of [749.2,gravelStart-.01,gravelStart+.01,768.2,north-.1,north+.1]){
     const z=footway(x)+.83;
     const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
-    const hits=ray.intersectObjects([ground,inset]);
+    const hits=ray.intersectObjects([asphalt,ground,inset]);
     assert.equal(hits.length,1);
-    assert.equal(hits[0].object,x<749 ? ground:inset);
-    if(x<749)continue;
+    assert.equal(hits[0].object,x<gravelStart ? asphalt:inset);
+    if(x<gravelStart)continue;
     const uv=hits[0].uv!;
     assert.ok(Math.abs(north+uv.x*(south-north)-x)<.001);
     assert.ok(Math.abs(hill-uv.y*(hill-sea)-z)<.001);
@@ -149,7 +163,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     for(let x=750.3;x<1176;x+=3.39){
       const z=orchardLane(x)+side*1.64,y=farmRoad(x,z)!;
       const ray=new T.Raycaster(new T.Vector3(x,50,z),new T.Vector3(0,-1,0));
-      const hits=ray.intersectObject(inset);
+      const hits=ray.intersectObjects([inset,asphalt]);
       assert.equal(hits.length,1);
       assert.ok(Math.abs(hits[0].point.y-y)<.016,`wheel height at ${x}, ${z}`);
       assert.ok(!solids.blocked(x,z,y,1.2));

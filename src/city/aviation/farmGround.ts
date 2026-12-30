@@ -1,6 +1,7 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {harbor,southInlet} from "../plan";
+import {gravelStart,orchardApron} from "../orchardEntry";
 
 const {north,south,west}=southInlet;
 export const bottomland:[number,number,number,number]=[north,south,harbor,west];
@@ -103,47 +104,65 @@ export function valleyFloor(){
   land.setIndex(cells);
   land.computeVertexNormals();
   const lane=roadbed(north,north+end*dx,harbor+first*dz,harbor+last*dz,end*8);
-  return mergeGeometries([land,lane,roadbed(...orchardGate,16)]);
+  return mergeGeometries([land,lane,roadbed(...orchardGate,10)]);
 }
 
 // Measured from the finished field grade. The base grass is recessed
 // 90 mm. A 4 percent crown drains both lanes into grass-lined swales.
 function bed(x:number,d:number){
   const outer=1-smooth(x,1177,1204);
-  const paved=1-smooth(x,755,766);
+  const paved=1-smooth(x,gravelStart,gravelStart+8);
   const grade=.138-.04*d;
   const gravel=grade*(1-smooth(d,3.25,4.65))-.09*smooth(d,3.25,4.65);
-  const apron=.09*(1-smooth(d,3.7+2.8*paved,4.7+2.8*paved));
+  const apron=.09*(1-smooth(d,3.7,4.65));
   return outer*(apron*paved+(gravel+.09)*(1-paved));
 }
 function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
   const offsets=[-8,-6.5,-4.65,-3.25,-1.65,0,1.65,3.25,4.65,6.5,8];
   const vertices:number[]=[],uv:number[]=[],cells:number[]=[];
   let previous:number[]=[];
-  for(let i=0;i<=steps;i++){
-    const x=start+(end-start)*i/steps,center=orchardLane(x);
-    const zs=[lo,hi,...offsets.map(d=>center+d)];
+  let east=0,west=0;
+  const gate=start===orchardGate[0];
+  const begin=gate ? gravelStart:start;
+  const edge=gate ? orchardApron.slice(1,-1):[];
+  const stations=edge.concat(Array.from({length:steps+1},(_,i)=>({x:begin+(end-begin)*i/steps,r:0})));
+  for(const [i,{x,r}] of stations.entries()){
+    const center=orchardLane(x),lip=gate && x===gravelStart;
+    // The two shoulders stop at the asphalt. At the transverse joint,
+    // join both shoulders to the same section as the gravel centre.
+    const section=r ? [-r-1,-r,r,r+1]:lip ? [...offsets,-3.7,3.7]:offsets;
+    const zs=[lo,hi,...section.map(d=>center+d)];
     // Keep the field samples beyond both ditches, including every
     // original vertex at the far end of the cut.
     for(let z=lo+dz;z<hi-.01;z+=dz){
-      if(i===steps || Math.abs(z-center)>9)zs.push(z);
+      if(i===stations.length-1 || Math.abs(z-center)>9)zs.push(z);
     }
     zs.sort((a,b)=>a-b);
     const current=zs.map(z=>{
-      vertices.push(x-north-width/2,fieldRise(x,z)+bed(x,Math.abs(z-center)),z-harbor-depth/2);
+      const distance=Math.abs(z-center);
+      const lift=r ? (distance<r+.001 ? .09:0):bed(x,distance);
+      vertices.push(x-north-width/2,fieldRise(x,z)+lift,z-harbor-depth/2);
       uv.push((x-north)/width,1-(z-harbor)/depth);
       return vertices.length/3-1;
     });
     // Advance whichever edge has the next vertex towards the west.
-    if(i){
-      let a=0,b=0;
-      while(a+1<previous.length || b+1<current.length){
+    function connect(a:number,b:number,lastA:number,lastB:number){
+      while(a<lastA || b<lastB){
         const left=previous[a],right=current[b];
-        if(b+1===current.length || a+1<previous.length && vertices[(left+1)*3+2]<zs[b+1]-harbor-depth/2)
+        if(b===lastB || a<lastA && vertices[(left+1)*3+2]<zs[b+1]-harbor-depth/2)
           cells.push(left,previous[++a],right);
         else cells.push(left,current[++b],right);
       }
     }
+    if(r || lip){
+      // The outer survey grid need not have equal counts on both sides.
+      const left=zs.indexOf(center-(r||3.7)),right=zs.indexOf(center+(r||3.7));
+      if(i){
+        connect(0,0,east,left);
+        connect(west,right,previous.length-1,current.length-1);
+      }
+      east=left;west=right;
+    }else if(i)connect(0,0,previous.length-1,current.length-1);
     previous=current;
   }
   const lane=new T.BufferGeometry();
@@ -160,7 +179,7 @@ export function orchardLane(x:number){
 }
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
-export const onGravel=(x:number,z:number)=>x>760 && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
+export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
 
 // A gravel path from the last Port Alder sidewalk joins the first lane.
 export function footway(x:number){

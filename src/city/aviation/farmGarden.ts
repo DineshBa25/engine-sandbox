@@ -114,6 +114,32 @@ function drivePlanting(){
   return brush.finish();
 }
 
+// The short hedgerows run behind the two landings. Keep everything
+// below the sign face and away from the open side of the benches.
+function verge(brush:ReturnType<typeof sprays>,mid:number){
+  const rng=seeded(103746);
+  for(const s of [-1,1]){
+    for(let i=0;i<102;i++){
+      const z=10.68+i*.202;
+      const x=754.9+.12*Math.sin(i*.35)+rng()*.27;
+      const h=.35+.3*rng()+.22*Math.sin(z*1.8);
+      brush.tuft(i%6===2 ? 3:2,x-mid,-.179,s*z,.97,h,i*1.13,"#bdd18b",2);
+      if(i%3===0)brush.tuft(5,x-mid-.31,-.095,s*z,.61,h*.74,i,"#fff5df",2);
+    }
+    for(let i=0;i<42;i++){
+      const x=751.4+rng()*4.16,z=s*(19.25+rng()*1.54);
+      brush.tuft(i%4===1 ? 5:4,x-mid,-.105,z,.84,.31+rng()*.51,i,"#dfedbe",2);
+    }
+    // Stagger the edge of the unmown strip around the fence posts.
+    for(let i=0;i<80;i++){
+      const x=756+rng()*10,z=s*(4.74+rng()*1.16);
+      brush.tuft(i%6===0 ? 5:4,x-mid,-.1,z,.67,.27+rng()*.32,i,"#d6ebc2",2);
+    }
+  }
+  for(let i=0;i<30;i++)brush.tuft(i%3 ? 2:3,755.49-mid,-.12,
+    5.67+i*.153,.85,.52+.51*rng(),i,"#ecd99b",2);
+}
+
 // All eight homes use the same geometry. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
 export function gardens(area:T.Group,leaves:T.Material){
@@ -134,6 +160,7 @@ export function gardens(area:T.Group,leaves:T.Material){
   const rng=seeded(412459);
   for(let row=0;row<4;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;
+    if(row===0)verge(brush,mid);
     for(let k=0;k<370;k++){
       const x=start+rng()*100,s=k%2===0 ? 1:-1;
       const road=orchardLane(x);

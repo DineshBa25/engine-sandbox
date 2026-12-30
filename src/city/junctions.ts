@@ -177,7 +177,7 @@ export const fuelJunctions=stationExits.map(({x})=>keys.get(x+":"+willow)!);
 // the waterfront. Only the former need new priority markings.
 const onUnion=({x,z}:Point)=>x===fuelJunctions[0].x && z<willow && z>pierJunctions[0].z;
 const unionWalks=junctions.filter(n=>onUnion(n) && !n.signal);
-export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,crownJunction,...pierJunctions,ridgeJunction];
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,crownJunction,...pierJunctions,ridgeJunction,orchardJunction];
 // Two bridgeheads have a narrow deck in place of the pair of landings.
 export const hasRamps=(n:Point)=>n.z===pineAvenue || (n.z===marketStreet && n.x!==-780 && n.x!==-630) || onUnion(n);
 // The waterfront and the airfield continue across the ends of the side

@@ -1,10 +1,10 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { depotAirport, stopBar, stopLanes } from "./junctions";
+import { depotAirport, orchardJunction, stopBar, stopLanes } from "./junctions";
 import { walkDepth } from "./aviation/fieldWalks";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
-import { roadName } from "./streetNames";
+import { roadName, streetAt } from "./streetNames";
 import type { streetBlades } from "./streetSigns";
 
 function stopFaces() {
@@ -43,7 +43,7 @@ function stopFaces() {
 
 export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
   const signs=stopFaces();
-  const label=blades("Corner street names",stopLanes.length*4,2.26,.305);
+  const label=blades("Corner street names",(stopLanes.length+1)*4,2.26,.305);
   const transform=new T.Matrix4();
   signs.name="Minor road stop signs";
   stopLanes.forEach((lane,i)=>{
@@ -69,9 +69,15 @@ export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
   });
   // The farm entrance has no AI lane. Give its outbound approach the
   // same octagon as the public road on the other side of Southport.
-  const x=751.2,z=-1156.24;
-  city.box("#858e94",x,1.33,z,.077,2.83,.077,true);
-  city.solids.add(x,z,.08,.08,2.85);
-  signs.setMatrixAt(stopLanes.length,transform.makeRotationY(Math.PI/2).setPosition(x+.055,2.23,z));
+  const x=orchardJunction.x+stopBar,z=orchardJunction.z-7.39;
+  city.box("#858e94",x,1.84,z,.079,3.89,.079,true);
+  city.box("#646f78",x,.115,z,.151,.45,.151,true);
+  city.solids.add(x,z,.08,.08,3.79);
+  signs.setMatrixAt(stopLanes.length,transform.makeRotationY(Math.PI/2).setPosition(x+.055,2.75,z));
+  for(const side of [-1,1]){
+    const slot=stopLanes.length*4+(side===1 ? 2:0);
+    label(slot,streetAt(orchardJunction.x),side,0,x,3.405,z,.048);
+    label(slot+1,"Orchard Walk",0,side,x,3.743,z,.048);
+  }
   city.world.add(signs);
 }

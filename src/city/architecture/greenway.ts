@@ -152,7 +152,11 @@ function trailLights(city:City,{x,z,span,side}:TrailGate){
 }
 
 function trailBench(city:City,gate:TrailGate) {
-  const {side}=gate,{x,z}=trailSeat(gate.z,side);
+  const {side}=gate;
+  cedarBench(city,trailSeat(gate.z,side),side);
+}
+
+export function cedarBench(city:City,{x,z}:{x:number;z:number},side:number){
   const {box,solids}=city;
   for(const d of [-1,1]) {
     const u=z+d*.849;

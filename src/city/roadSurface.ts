@@ -1,7 +1,8 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { carHold, junctions, lanes, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
+import { carHold, junctions, lanes, orchardJunction, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
+import { orchardApron } from "./orchardEntry";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
@@ -231,16 +232,18 @@ export function roadSurface() {
   let near=0,far=0,blockLength=0;
   // All boundaries meet edge to edge. End the strip at the stop line on
   // marked approaches so no parking guides or centerlines cross the zebra.
-  function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false,guide=0) {
+  function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false,guide=0,
+    startWidth=halfRoad,endWidth=halfRoad) {
     const base=positions.length/3;
     const center=offset ? height-(offset===medianOffset ? 1.5:.5)*span : guideRow;
     for(const u of [start,end]) for(const side of [-1,1]) {
-      positions.push(x+dx*u-dz*side*halfRoad,0,z+dz*u+dx*side*halfRoad);
+      const lateral=side*(u===start ? startWidth:endWidth);
+      positions.push(x+dx*u-dz*lateral,0,z+dz*u+dx*lateral);
       // Keep station and side in block coordinates, even where the far
       // lane's turn arrow needs the atlas to run in the opposite direction.
       const direction=dx+dz;
       approaches.push(near,far,blockLength);
-      if(edge)gutters.push(u*direction-halfRoad-inlet.setback,side*direction*halfRoad,
+      if(edge)gutters.push(u*direction-halfRoad-inlet.setback,lateral*direction,
         edge.pitch,Number(side*direction<0 ? edge.left:edge.right));
       else gutters.push(0,0,0,0);
       if(bay)uvs.push((side+1)/2,u===start ? 0:bayRows/height);
@@ -280,6 +283,18 @@ export function roadSurface() {
     if(lane.leftBay)quad(from.x,from.z,dx,dz,last,end,offset,true);
     quad(from.x,from.z,dx,dz,first,last,offset);
     if(end<length-halfRoad) quad(from.x,from.z,dx,dz,end,length-halfRoad);
+  }
+  // The private drive has the same stop control as the opposite arm
+  // but is not a route for through traffic. Paint it in the road batch
+  // so the words and stripes receive the same headlights and rain.
+  const {x,z,exits}=orchardJunction;
+  near=approachPaint(reverseLane(exits.find(l=>l.dx===-1)!));
+  far=0;
+  blockLength=2*(orchardApron[orchardApron.length-1].x-x)+1;
+  edge={left:false,right:false,pitch:0};
+  for(let i=1;i<orchardApron.length;i++){
+    const a=orchardApron[i-1],b=orchardApron[i];
+    quad(x,z,1,0,a.x-x,b.x-x,0,false,0,a.r,b.r);
   }
   const surface=new T.BufferGeometry();
   surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));

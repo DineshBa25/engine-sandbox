@@ -6,7 +6,8 @@ import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {pierCrossings} from "../src/city/harbor/crossings";
-import {crownJunction,pierJunctions,reverseLane} from "../src/city/junctions";
+import {crownJunction,orchardJunction,pierJunctions,reverseLane} from "../src/city/junctions";
+import {orchardSeats,atOrchardSeat} from "../src/city/orchardEntry";
 import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
 import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
@@ -16,7 +17,7 @@ import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
 import {bodies,modelFor,parkedId} from "../src/city/fleet/specs";
-import {centralAvenue,centralBlocks,atTrailSeat,trailSeat} from "../src/city/central";
+import {centralAvenue,centralBlocks,atTrailSeat,trailSeat,occupiedCrossing} from "../src/city/central";
 import {pedestrianBrake} from "../src/components/powertrain/pedestrianBrake";
 import {integraLayout,unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
 import {pineCurb,garden} from "../src/city/architecture/pine";
@@ -186,6 +187,27 @@ test("The marked route intersections have two clear curb ramps and a level landi
         assert.ok(Math.abs(height(a,.6)-.048)<1e-6);
       }
     }
+  }
+});
+
+test("Both Marina sidewalks cross Southport to lit, usable seats at Orchard Walk",()=>{
+  const {x,z}=orchardJunction;
+  for(const seat of orchardSeats){
+    const side=seat.side,v=z+side*(halfRoad+rampOffset);
+    const arm=orchardJunction.exits.find(e=>e.dz===side);
+    assert.ok(arm);
+    for(let u=-11;u<=11;u+=.125){
+      assert.equal(occupiedCrossing({x:x+u,z:v}),Math.abs(u)>halfRoad ? undefined:arm);
+      assert.ok(!city.solids.blocked(x+u,v,0,.38));
+    }
+    for(let i=0;i<=36;i++){
+      const p={x:seat.x-1,z:v+(seat.z-v)*i/36};
+      assert.equal(city.pavingTops.height(p.x,p.z),curbHeight);
+      assert.ok(!city.solids.blocked(p.x,p.z,0,.38));
+      if(i===36)assert.deepEqual(atOrchardSeat(p)?.place?.stool,{x:seat.x,z:seat.z});
+    }
+    assert.ok(city.shade.posts.some(p=>p.alongZ && (p.z-z)*side>12 && (p.z-z)*side<20 &&
+      (p.x-x)*side>0 && (p.x-x)*side<halfRoad && p.facing===-side));
   }
 });
 

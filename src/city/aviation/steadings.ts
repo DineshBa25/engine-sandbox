@@ -1,6 +1,7 @@
 import * as T from "three";
 import {sign} from "./concourse";
 import type {Tree} from "./foliage";
+import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,orchardLane,roads,visitorBay} from "./farmGround";
@@ -205,24 +206,32 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     lamp(-z,x,5.3,"#ffd38c",1.3);
   }
   function path(root:T.Group){
-    // Seal the one metre gap between the city asphalt and the inset.
-    b.box("#45474a",[748.5,-.06,-1150],1,.12,12.5);
     const verge=5.48;
     for(let x=756;x<990;x+=8){
       for(const side of [-1,1]){
         const z=footway(x)+side*verge;
-        b.box("#8d7048",[x,.55,z],.165,1.36,.165);
-        solids.add(x,z,.18,.18,1.23);
+        if(x!==756 || side<0){
+          b.box("#8d7048",[x,.55,z],.165,1.36,.165);
+          solids.add(x,z,.18,.18,1.23);
+        }
         if(x>756)solids.add(x-4,z,8,3.4,1.02,0,
           (u,v,r)=>Math.abs(v-footway(u)-side*verge)<r+.089);
         if(x>756)for(const h of [.5,.98])b.span("#b39261",[x-8,h,footway(x-8)+side*verge],[x,h,z],.11);
       }
       if(x>780 && x<979 && x%24===4)tree(x,footway(x)+10,7.5);
     }
-    const start=-1150+verge;
-    b.box("#183f35",[756,2.21,start],.18,1.15,3);
-    b.box("#785639",[756,.8,start],.2,1.84,.2);
-    sign(root,[755.898,2.21,start],2.95,1.11,"South Inlet","Orchard Farm   •   0.5 km",-Math.PI/2,"#183f35");
+    orchardBoard(root,b,lamp,solids,756,footway(756)+verge);
+    // Keep shrubs and the first apple trees behind the sight triangles.
+    // Short fence returns separate the seating pads from the two orchards.
+    for(const side of [-1,1]){
+      for(let i=0;i<7;i++){
+        const v=-1150+side*(10.92+3.31*i);
+        b.box("#815535",[755.74,.595,v],.194,1.44,.194);
+        b.box("#d7b97e",[755.74,1.345,v],.243,.078,.243);
+        if(i)for(const y of [.42,.93])b.box("#ae8050",[755.62,y,v-side*1.655],.103,.152,3.31);
+      }
+      solids.add(755.68,-1150+20.85*side,.32,20.08,1.39);
+    }
     // Delineators face the oncoming driver. Leave gaps at both turns.
     for(let x=764;x<1180;x+=24)for(const side of [-1,1]){
       if(side>0 && (Math.abs(x-995)<13 || Math.abs(x-1154)<13))continue;
@@ -314,6 +323,10 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       const u=ridge.x+ridge.length+4.6+i%2*4.3+belt()*1.9;
       const v=ridge.z-5+4.2*i+belt()*1.32;
       tree(u,v,7.8+belt()*5.4);
+    }
+    for(const side of [-1,1])for(let i=0;i<6;i++){
+      const x=758.7+Math.sin(i*2.1+side),z=-1150+side*(15.5+i*5.98);
+      tree(x,z,5.12+.53*Math.cos(i+side),true);
     }
   }
   return {clear,tree,yards:build,bridge,pump,path};

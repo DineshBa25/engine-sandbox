@@ -182,14 +182,15 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
     const downtown=crownGardens(x,z);
-    if(pineHillsGarden(x,z) || downtown){
+    const marina=x>540 && x<740 && z> -1300 && z< -1020;
+    if(pineHillsGarden(x,z) || downtown || marina){
       contact(x,z,trunk*.87,trunk*.87,.56);
       contact(x,z,.5,.5,1.85,.37);
       const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
       const color=new T.Color(green).multiplyScalar(fir ? 4:2.8).lerp(new T.Color(1,1,1),.57);
       // Keep the spreading branches off the shop windows and the row
       // of awnings. Each trunk retains its surveyed position and height.
-      const spread=downtown ? Math.min(h,8.35):h;
+      const spread=downtown || marina ? Math.min(h,8.35):h;
       part(fir ? "douglas":"maple","#"+color.getHexString(),x,0,z,spread,h,spread,false,yaw);
       solids.add(x,z,.5,.5,h);
       shade.foliage(x,z,h);

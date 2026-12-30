@@ -8,6 +8,7 @@ import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
 import {gate,plot,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
+import {gravelStart} from "../orchardEntry";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -244,15 +245,13 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // converge into the sealed apron at Southport Road.
         float corner=max(0.,6.-abs(mainPath-drive))*step(0.,lateral)*step(entry,11.);
         float d=min(mainPath,drive)-corner*corner/24.+.24*coarse.x+.12*gravel.z;
-        float apron=1.-smoothstep(756.,763.,fieldMetres.x+gravel.g);
-        float radius=3.27+2.98*(1.-smoothstep(749.,755.,fieldMetres.x));
+        float apron=1.-smoothstep(${gravelStart}.,${gravelStart+3}.,fieldMetres.x+gravel.g);
+        float radius=3.27+.43*apron;
         float edge=d-radius;
         float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*(1.-weight);
         float rut=abs(abs(d-1.64)-.81);
         vec3 tone=mix(vec3(.373,.294,.208),vec3(.228,.162,.103),1.-smoothstep(.08,.52,rut));
-        tone=mix(tone,vec3(.069,.071,.076),apron);
-        float bar=1.-smoothstep(.18,.22,abs(fieldMetres.x-751.2));
-        tone=mix(tone,vec3(.81,.8,.71),bar*step(-4.,lateral)*step(lateral,-.08));
+        tone*=1.-.24*apron;
         vec3 verge=mix(tone,vec3(.144,.196,.054),smoothstep(-.13,.34,edge));
         diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
         // A 125 mm chalk line belongs only to the signed parking space.

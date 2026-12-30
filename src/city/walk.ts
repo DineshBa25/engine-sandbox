@@ -681,8 +681,15 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       }
     }
     session.office=city.officeAt?.(p.x,p.z,p.height);
-    if(!session.tower?.deck) p.height=farmFloor(p.x,p.z,p.height)??session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
-      (p.height<.5 ? city.paving?.(p.x,p.z):undefined)??walkingSurface(p.x,p.z,p.height);
+    if(!session.tower?.deck){
+      // The two Southport landings sit on the farm inset. Match the
+      // wheel sampler where a curb rises above the underlying field.
+      const farm=farmFloor(p.x,p.z,p.height);
+      const slab=p.height<.5 ? city.paving?.(p.x,p.z):undefined;
+      p.height=farm!==undefined ? Math.max(farm,slab??farm):
+        session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
+        slab??walkingSurface(p.x,p.z,p.height);
+    }
     const deck=p.height || deckHeight(p.x,p.z);
     if(atStreetLevel(deck) && !session.seat) session.crossing=city.crossing?.(p,city.seconds);
     const eyeLevel=session.seat ? 1.424+p.height:1.77+deck+.023*Math.sin(bob);

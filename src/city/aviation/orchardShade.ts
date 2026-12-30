@@ -49,6 +49,13 @@ export function orchardShade(trees:Tree[]){
   for(let x=756;x<990;x+=8){
     for(const side of [-1,1])stamp(x,footway(x)+side*5.48,.61,.61,.82,0);
   }
+  for(const side of [-1,1]){
+    stamp(755.38,-1150+20.85*side,1.18,10.64,.83,0,true);
+    for(let i=0;i<7;i++)stamp(755.74,-1150+side*(10.92+3.31*i),.58,.58,.96,0);
+    stamp(753.44,-1150+19.6*side,2.21,1.09,.62,0,true);
+  }
+  stamp(756,-1150+7.74,.73,2.48,.83,0,true);
+  stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];
   for(let row=0;row<plot.rows;row++){
     if(aisle(row))continue;

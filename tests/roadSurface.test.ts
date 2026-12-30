@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
 import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
-  birchJunction, markedJunctions, ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
+  birchJunction, markedJunctions, orchardJunction, ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
+import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { dwell, loop, onward } from "../src/city/bus/line";
@@ -16,8 +17,18 @@ import { postedMph, signDistance, speedSigns } from "../src/city/speedZones";
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
   const road=roadSurface();
   const p=road.getAttribute("position"),normal=road.getAttribute("normal"),uv=road.getAttribute("uv");
-  let area=0,bays=0;
+  let area=0,bays=0,privateStrip=0;
   for(let i=0;i<p.count;i+=4) {
+    if(p.getX(i)>=orchardJunction.x+halfRoad && p.getX(i+2)>p.getX(i)){
+      const a=orchardApron[privateStrip++],b=orchardApron[privateStrip];
+      for(const [j,s] of [a,b].entries())for(let k=0;k<2;k++){
+        const v=i+2*j+k;
+        assert.ok(Math.abs(p.getX(v)-s.x)<.001);
+        assert.ok(Math.abs(p.getZ(v)-orchardJunction.z-(2*k-1)*s.r)<.001);
+        assert.ok(normal.getY(v)>.999);
+      }
+      continue;
+    }
     const width=Math.hypot(p.getX(i+1)-p.getX(i),p.getZ(i+1)-p.getZ(i));
     const length=Math.hypot(p.getX(i+2)-p.getX(i),p.getZ(i+2)-p.getZ(i));
     area+=length*width;
@@ -42,6 +53,8 @@ test("painted approaches and bare junctions cover each connected block exactly o
   const total=junctions.length*(2*halfRoad)**2+
     lanes.reduce((sum,l)=>sum+(l.length-2*halfRoad)*halfRoad,0);
   assert.ok(Math.abs(area-total)<1e-5);
+  assert.equal(privateStrip,orchardApron.length-1);
+  assert.ok(gravelStart>orchardJunction.x+stopBar+6);
   assert.equal(bays,lanes.filter(l=>l.leftBay).length);
   assert.ok(bays>0);
   for(const lane of lanes.filter(l=>l.leftBay)) {
@@ -59,6 +72,8 @@ test("crossings lie on their incoming lanes at both ends of every painted block"
   const ends=road.getAttribute("approaches"),g=road.getAttribute("gutter");
   const key=(x:number,z:number)=>[Math.round(x*100),Math.round(z*100)].join();
   const stripes=new Map<string,number>();
+  const stem=reverseLane(orchardJunction.exits.find(e=>e.dx===-1)!);
+  stripes.set(key(orchardJunction.x+crossingCenter,orchardJunction.z),approachPaint(stem));
   for(const lane of lanes){
     const paint=approachPaint(lane);
     const marked=lane.to.signal || mustStop(lane) || markedJunctions.includes(lane.to);

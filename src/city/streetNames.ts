@@ -12,7 +12,7 @@ const alongZ=["Northpoint Rd","Hawthorn St","Granite Blvd","Foundry St","Ash St"
 
 // The grid has breaks at the airport and water; coordinates, not lane
 // indices, keep the same street name on both sides and in both directions.
-export const streetNames=[...alongX,...alongZ];
+export const streetNames=[...alongX,...alongZ,"Orchard Walk"];
 
 export const streetAt=(x:number)=>alongZ[streets.indexOf(x)];
 
