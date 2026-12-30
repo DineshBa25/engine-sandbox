@@ -9,6 +9,9 @@ import { inlet } from "../drainage";
 // pointing against the block's drawing direction. Priority streets
 // have a zebra but no stop bar. Only actual turn pockets get a wider bar.
 const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6;
+// Metres in the atlas. The last quarter of the turn-guide row holds
+// a single word mask with an unpainted border for mip filtering.
+export const stopStencil={center:14.25,width:3,height:3.5};
 export function approachPaint(lane:Lane){
   const divided=lane.offset===medianOffset;
   if(lane.to.signal)return lane.leftBay ? pocket:divided ? dividedSignal:signal;
@@ -25,7 +28,9 @@ const header=`
   }
 `;
 
-export function streetPaint(material:T.MeshStandardMaterial) {
+export function streetPaint(material:T.MeshStandardMaterial,span:number,height:number,guideRow:number) {
+  const edge=(localOffset+travelWidth/2).toFixed(3);
+  const yellow=(localOffset-travelWidth/2-.055).toFixed(3);
   const base=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     base.call(material,shader,renderer);
@@ -46,6 +51,35 @@ export function streetPaint(material:T.MeshStandardMaterial) {
         diffuseColor.rgb*=1.+asphalt*(.19*mottling+.65*chips+.32*fleck);
       }
 
+      // On straight two-way roads the footprint is very long in the
+      // direction of travel. Filter the two yellow lines across the
+      // lane only. Even at a shallow angle they keep a dark gap until
+      // the gap itself is smaller than one pixel.
+      const vec2 atlasSize=vec2(${span.toFixed(1)},${height.toFixed(1)});
+      vec2 laneUv=vMapUv*atlasSize;
+      vec2 footprint=max(fwidth(laneUv),vec2(.002));
+      bool twoWay=laneUv.y>${(height-span).toFixed(1)};
+      vec2 lines=vec2(0.),lenses=vec2(0.);
+      if(twoWay && footprint.y<1.6){
+        float d=abs(laneUv.y-${(height-halfRoad).toFixed(1)});
+        float visible=1.-smoothstep(.7,1.6,footprint.y);
+        lines.x=coverage(d-${yellow},.055,footprint.y)+coverage(d+${yellow},.055,footprint.y);
+        lines.y=coverage(d-${edge},.06,footprint.y);
+        lines*=visible*clamp(.955+.12*mottling+.22*chips,.6,1.);
+        float station=mod(laneUv.x,8.)-4.;
+        vec2 offset=vec2(d,d-${edge}-.115);
+        if(min(d,abs(offset.y))<.064+.5*footprint.y && footprint.x<6.){
+          float face=coverage(station,.052,footprint.x)*visible;
+          lenses=face*vec2(coverage(offset.x,.049,footprint.y),coverage(offset.y,.049,footprint.y));
+          float base=coverage(station,.074,footprint.x)*visible;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.022),base*coverage(min(d,abs(offset.y)),.064,footprint.y));
+        }
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.887,.451,.054),lines.x);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.784,.768,.68),lines.y);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.,.723,.227),lenses.x);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.815,.8,.72),lenses.y);
+      }
+
       // The drainage coordinate runs from one inlet to the last,
       // continuously across bays and the two ends of the block.
       float streetInk=0.;
@@ -54,12 +88,26 @@ export function streetPaint(material:T.MeshStandardMaterial) {
       float kind=floor((nearStart ? ends.x:ends.y)+.5);
       float along=nearStart ? s:ends.z-s;
       float right=nearStart ? -curbRun.y:curbRun.y;
+      bool minor=kind==${stop}. || kind==${dividedStop}.;
+      bool divided=kind==${dividedStop}. || kind>=${dividedSignal}.;
+      float lane=divided ? ${medianOffset}:${localOffset};
+      // Both axes reverse at the other end of the block. The same
+      // gradients filter the letters looking in either direction.
+      const vec2 wordSize=vec2(2.54,3.12);
+      const vec2 wordScale=vec2(${stopStencil.width.toFixed(1)},${stopStencil.height})/atlasSize/wordSize;
+      vec2 sx=dFdx(curbRun.yx)*wordScale,sy=dFdy(curbRun.yx)*wordScale;
+      vec2 word=vec2(right-lane,${stopBar+4}-along);
+      if(minor && all(lessThan(abs(word),wordSize*.5)) && stepSize.x<1.5){
+        vec2 center=vec2(${stopStencil.center},${guideRow.toFixed(1)})/atlasSize;
+        float face=textureGrad(map,center+word*wordScale,sx,sy).r;
+        float wheel=1.-smoothstep(.08,.32,abs(abs(word.x)-.79));
+        streetInk=smoothstep(.07,.96,face)*clamp(.93+.16*mottling+.3*chips-.24*wheel,.4,1.)
+          *(1.-smoothstep(.45,1.5,stepSize.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.807,.735),streetInk);
+      }
       if(kind>.5 && along<${stopBar+.2}+.5*stepSize.x && stepSize.x<8.){
         float lateral=abs(right);
         float insetLine=along-${crossingCenter};
-        bool minor=kind==${stop}. || kind==${dividedStop}.;
-        bool divided=kind==${dividedStop}. || kind>=${dividedSignal}.;
-        float lane=divided ? ${medianOffset}:${localOffset};
         float halfLane=${(travelWidth/2).toFixed(3)};
         if(minor){
           float gap=${(crossingDepth/2-.09).toFixed(2)};
@@ -92,12 +140,13 @@ export function streetPaint(material:T.MeshStandardMaterial) {
         && pavement.y>${airportRoad+stopBar} && pavement.y<${birchLane-stopBar};
       bool fence=clearance.y>3.25 && clearance.y<${halfRoad}.
         && pavement.x>${depotRoad+stopBar} && pavement.x<${birchFront.north-halfRoad}.;
+      float fieldMask=0.;
       if(depot || fence){
         float d=depot ? clearance.x:clearance.y;
         float u=depot ? pavement.y:pavement.x;
         vec2 aa=max(depot ? roadPixel.yx:roadPixel,vec2(.002));
         float legible=1.-smoothstep(.45,1.3,aa.y);
-        float edge=${(localOffset+travelWidth/2).toFixed(3)};
+        float edge=${edge};
         float shoulder=smoothstep(edge-.25,edge-.09,d)*(1.-smoothstep(7.1,7.3,d));
         float dash=coverage(mod(u+d,8.)-4.,.16,aa.x+aa.y);
         float hatch=dash*coverage(d-5.39,1.53,aa.y);
@@ -106,8 +155,9 @@ export function streetPaint(material:T.MeshStandardMaterial) {
         float seam=1.-smoothstep(.02,.08+aa.y,abs(d-edge-.29-.06*mottling));
         vec3 margin=vec3(.073,.082,.088)*(1.+.29*mottling+.55*chips-.2*seam);
         vec3 paint=vec3(.75,.74,.69)*(.93+.12*mottling+.28*chips);
-        diffuseColor.rgb=mix(diffuseColor.rgb,mix(margin,paint,max(ink,stud)),shoulder*legible);
-        streetInk=max(streetInk,legible*(hatch+24.*stud));
+        fieldMask=shoulder*legible;
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(margin,paint,max(ink,stud)),fieldMask);
+        streetInk=max(streetInk,fieldMask*(ink+24.*stud));
       }`);
   };
 }

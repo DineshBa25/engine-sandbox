@@ -3682,3 +3682,11 @@ The route around the end of the airfield now has a 308 m sidewalk, returning fen
 On a separate run starting on Depot Road in the Integra, the driver selected night and rain, stopped, shut off the engine and chose **Walk**. The player appeared on the field side, walked 262.0 m east toward Airport Road, returned with **Back to car** and restarted at the same location. The corner photo showed the stop sign still standing inside the sidewalk. The tests measured the walkway on its own, without that sign. Check the assembled corner as well.
 
 The production build, TypeScript and all 1,120 tests passed for this local checkpoint. The spot checks used Chromium with emulated input and software WebGL.
+
+### Lane visibility and the walk to Airport Road
+
+The double yellow lines blurred together from the driver's seat. Two 1280 × 720 runs at the same point on Depot Road compared the revised local stripes in daylight. The lanes remain distinct farther ahead. A separate 844 × 390 check used the headlights in night rain. The browser also drew the new stripes at 320 × 480 and 768 × 1024.
+
+At the corner the stop sign now stands on the verge. In the rain the player walked from 26 m before Airport Road to the ramp landing 10 m before the junction. The height stayed at 60 mm from the first pedestrian update. The driver then returned to the Integra and restarted. A clearance test now includes the signs, lamps and fence. All 1,121 tests passed before the final UV adjustment.
+
+The first version of the STOP word left black streaks on the unmarked asphalt in the 932 × 430 chase view. The later frame at the same location and time showed the plain crossing surface without streaks. The 40 focused checks passed, including a new check for zero-area texture coordinates.

@@ -3194,3 +3194,11 @@ The [FHWA crosswalk guidance](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/pa
 The two corners on the airfield side and the six facing lots share the same ramp geometry and surface heights. `fieldWalks.ts` records the public sidewalk from Birch to Airport Road in the same coordinates used for exiting the car. It lists the exposed field edges separately from building lots so that the curb inlet shader and wheel contacts see the same drains.
 
 Both [destination signs](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part2/part2d.htm) stand behind the sidewalk. The [diagonal markings](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B24) run at 45 degrees. The spacing follows world coordinates along each curb through the T intersections. The two fence returns end 60 m either side of the runway axis and the closest lamps stand 65 m from it.
+
+### Reading the lane at a shallow angle
+
+The long axis of a pixel on the road can cover several metres even when its width is a few centimetres. On local streets the two 110 mm yellow lines and the 120 mm white lines use only that width for filtering. The amber and white lenses use both dimensions. Under headlights the same coverage determines the reflected brightness. Where the diagonal shoulder replaces the ordinary white edge it also replaces the lens positions.
+
+The [STOP pavement marking](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B20) uses the free end of the turn guide row in the existing atlas. The block station places the word 4 m before the bar on the incoming side. The patch next to the letters has a small, finite texture area for unmarked pavement. Collapsing that area to a single coordinate produced black streaks from the chase camera in software WebGL.
+
+The eastbound Depot post stands 480 mm behind the 2.2 m walk. The initial pedestrian pose samples the same paving heights as subsequent steps. On leaving the vehicle, the road input controller ends the active gamepad session. Reconnect before starting the car to use it again.

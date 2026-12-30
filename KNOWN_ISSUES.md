@@ -2,7 +2,7 @@
 
 - The nearest crossings to the Runway Overlook are at Central Avenue. There is no midblock crossing at the shelter. The roof blocks falling rain in the renderer. The concrete still uses the shared sidewalk wetness, and the mesh fence remains visible from both seats.
 
-- Crosswalks and stop bars share the wet asphalt and headlight response. The STOP lettering still uses a separate plane. Check fine line visibility at low resolution on a physical phone.
+- Crosswalks, stop bars and STOP lettering share the wet asphalt and headlight response. The two yellow lines on local streets are now filtered across the road. Check distant markings and reflective studs on physical phones.
 
 - Vista, Birch and both ends of the new Depot Road sidewalk have no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
 

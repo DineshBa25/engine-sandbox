@@ -23,6 +23,10 @@ test("painted approaches and bare junctions cover each connected block exactly o
     area+=length*width;
     assert.equal(width,2*halfRoad);
     assert.ok(normal.getY(i)>.999 && length>0);
+    // The anisotropic road texture needs two independent gradients,
+    // including the plain swatches under the zebra and stop bar.
+    assert.notEqual((uv.getX(i+1)-uv.getX(i))*(uv.getY(i+2)-uv.getY(i))-
+      (uv.getX(i+2)-uv.getX(i))*(uv.getY(i+1)-uv.getY(i)),0);
     // The turn swatch runs along V, regular streets and junctions along U.
     if(uv.getX(i+1)!==uv.getX(i)) {
       assert.ok([standardBay,compactBay].some(b=>Math.abs(length-b.length)<.001));

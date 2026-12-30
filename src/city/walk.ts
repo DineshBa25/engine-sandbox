@@ -281,7 +281,9 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       Math.atan2(point.z-nearest.z-nearest.side*4,point.x-nearest.x):driver.heading;
     session.pose={...home.truck,...point,height:groundAt(point.x,point.z),heading,pitch:entry(point) ? .22:atStadium(point) ? .259:atCrown(point) ? .22:0};
     const floor=parkingY(point.x,point.z,driver.height);
-    if(bay || atDoor)session.pose.height=city.paving(point.x,point.z)??0;
+    // Broadcast the same pavement height on exit as on the first
+    // walking tick, even on a field sidewalk outside the lot grid.
+    session.pose.height=city.paving?.(point.x,point.z)??(bay || atDoor ? 0:session.pose.height);
     if(atDoor)Object.assign(session.pose,atDoor);
     const aim=entryAim(point);
     if(aim) session.pose.heading=Math.atan2(point.z-aim.z,point.x-aim.x);

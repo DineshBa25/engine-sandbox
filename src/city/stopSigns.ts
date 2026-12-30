@@ -1,6 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { stopBar, stopLanes } from "./junctions";
+import { depotAirport, stopBar, stopLanes } from "./junctions";
+import { walkDepth } from "./aviation/fieldWalks";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
 import { roadName } from "./streetNames";
@@ -40,39 +41,25 @@ function stopFaces() {
   return new T.InstancedMesh(face,metal,stopLanes.length);
 }
 
-function stopWords() {
-  const map=canvasMap(256,256,c=>{
-    c.fillStyle="#eae9df";
-    c.textAlign="center";
-    c.font="bold 318px sans-serif";
-    c.fillText("STOP",128,243,249);
-  });
-  const paint=new T.MeshStandardMaterial({map,alphaTest:.46,roughness:.86});
-  const road=new T.PlaneGeometry(2.54,2.72).rotateX(-Math.PI/2);
-  return new T.InstancedMesh(road,paint,stopLanes.length);
-}
-
 export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
-  const signs=stopFaces(),words=stopWords();
+  const signs=stopFaces();
   const label=blades("Corner street names",stopLanes.length*4,2.26,.305);
   const transform=new T.Matrix4();
   signs.name="Minor road stop signs";
-  words.name="Stop lettering";
-  words.receiveShadow=true;
-  city.shade.receive(words.material);
   stopLanes.forEach((lane,i)=>{
     // u looks back up the incoming road. v points to the driver's right.
-    const {to:n,dx,dz,offset}=lane;
+    const {to:n,dx,dz}=lane;
     const x=(u:number,v:number)=>n.x-u*dx-v*dz;
     const z=(u:number,v:number)=>n.z-u*dz+v*dx;
-    const post=halfRoad+.59;
+    // The Depot walk starts at the curb. Keep the entire paved width
+    // clear by putting the eastbound assembly on the airfield verge.
+    const post=halfRoad+(n===depotAirport && dz<0 ? walkDepth+.48:.59);
     const px=x(stopBar,post),pz=z(stopBar,post);
     city.box("#858e94",px,1.893,pz,.079,3.786,.079,true);
     city.box("#646f78",px,.17,pz,.151,.34,.151,true);
     city.solids.add(px,pz,.08,.08,3.79);
     transform.makeRotationY(Math.atan2(-dx,-dz));
     signs.setMatrixAt(i,transform.setPosition(px-.055*dx,2.75,pz-.055*dz));
-    words.setMatrixAt(i,transform.setPosition(x(stopBar+4,offset),.015,z(stopBar+4,offset)));
     const cross=roadName(n.exits.find(exit=>!!exit.dx!==!!dx)!);
     for(const side of [-1,1]) {
       const slot=i*4+(side===1 ? 2:0);
@@ -80,5 +67,5 @@ export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
       label(slot+1,roadName(lane),-side*dz,side*dx,px,3.743,pz,.048);
     }
   });
-  city.world.add(signs,words);
+  city.world.add(signs);
 }

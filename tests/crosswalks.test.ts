@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
@@ -90,6 +91,13 @@ test("Pine, Market, Vista, Birch and Depot have two clear curb ramps and a level
         assert.ok(Math.abs(height(a,.6)-.048)<1e-6);
       }
     }
+  }
+});
+
+test("the entire Depot sidewalk stays clear with the corner signs, fencing and lamps installed",()=>{
+  const [a,b]=depotWalk.spans[0];
+  for(let z=a+1.1;z<=b-1.1;z+=.2){
+    assert.ok(!city.solids.blocked(depotRoad+walkCenter,z,0,1.04),String(z));
   }
 });
 

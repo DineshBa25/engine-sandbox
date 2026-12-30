@@ -17,6 +17,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Drive the Sierra from Pine Hills around the end of the field to Airport Road. Check both right turns and the queue before Airport Road.
 - [x] Paint crossings and stop bars directly into the asphalt. Carry the same grain through the intersection and verify stripe positions in both directions.
 - [x] Carry the airfield sidewalk around Depot Road and check the right curb from the driver’s seat.
+- [x] Move the Airport Road stop post off the sidewalk. Check the entire assembled path, including lamps and street furniture.
+- [x] Keep the double yellow lines distinct on local streets. Set STOP lettering into the road surface.
 - [ ] Pull out of the overlook in moving traffic. Continue past Admiral Avenue, Grove Street and Laurel Street to the turn at Depot Road and the approach to Airport Road.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 

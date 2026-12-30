@@ -4484,3 +4484,9 @@ The Integra faced east on Depot Road. These are complete scene counts including 
 | Night rain, 844 × 390 | 602 | 607 | 2,337,084 | 2,346,106 |
 
 The 512 × 192 destination board uses one canvas texture for both locations. The chase view used 428.6 and 429.1 MB of JavaScript heap. Time to the first active scene was 134.3 and 87.4 seconds on the shared llvmpipe host. Those times include software graphics initialization and variable CPU contention.
+
+### Local lane markings and stop lettering
+
+The two-way lines use the existing road material and block coordinates. In the matched 1280 × 720 chase view, the lane change alone retained 554 draws and 2,183,034 triangles across all passes. The driver view recorded 749 draws and 3,699,182 versus 3,699,174 triangles. Driver-view JavaScript heap was 435.6 versus 430.4 MB. Shared software rendering gave median frame readbacks of 1,586 and 4,170 ms under different loads. This needs a comparison without other jobs running.
+
+Integrating the STOP words removes a 256 × 256 image and a batch of 263 separate quads. The first Depot Road comparison after that change used 553 draws and 2,154,167 triangles at 932 × 430, including the extra passes. The daylight capture used exactly the same draw and triangle counts after repairing the plain texture coordinates.
