@@ -4,6 +4,7 @@ import { storefronts } from "./retail/identity";
 import { crownMarket } from "./retail/library";
 import {blockName,registerBlock} from "./inside/listings";
 import { rooftops } from "./architecture/roofs";
+import { crownGardens } from "./architecture/gardenTrees";
 import { isBooks } from "./books/plan";
 import { bookshop } from "./books/interior";
 import { blocks, district, halfRoad, motors, paws, type Block } from "./plan";
@@ -139,7 +140,11 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
         fronts.add(address,wall);
         yield;
       }
-      const tx=cx-len*.35,tz=curb-side*3.8;
+      // Legacy crossing paths reach 2.95 m into the block. Keep a
+      // pedestrian radius and clearance outside the full planting rim.
+      const tx=cx-len*.35;
+      const setback=crownGardens(tx,curb-side*3.8) ? 4.12:3.8;
+      const tz=curb-side*setback;
       tree(tx,tz,6.7+random()*3.2);
       if(!city.planting.surround(tx,tz)){
         box("#584538",tx,.129,tz,1.65,.017,1.65,true);
