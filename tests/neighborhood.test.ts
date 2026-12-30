@@ -4,6 +4,7 @@ import * as T from "three";
 import { blocks } from "../src/city/plan";
 import { bodies, modelFor, parkedId } from "../src/city/fleet/specs";
 import { greenBlock, residential } from "../src/city/neighborhood";
+import {cornerExtent,walkWidth} from "../src/city/curbRamps";
 import { districts } from "../src/city/districts";
 import { streetNetwork } from "../src/city/streets";
 import { scenery } from "../src/city/scenery";
@@ -50,13 +51,27 @@ test("lawns, driveways, walks and park paths tile the block once without hidden 
     const key=length+"x"+width;
     if(sizes.has(key)) continue;
     sizes.add(key);
-    for(const park of [true,false]) {
-      const b={x:0,z:0,length,width};
+    // Exercise the ordinary park lawn and the textured one at Southport.
+    for(const [park,bx,bz] of [[false,0,0],[true,0,0],[true,640,-1085]] as const) {
+      const b={x:bx,z:bz,length,width};
       const city=scenery(new T.Group());
       const tiles:{x:number;z:number;l:number;w:number}[]=[];
-      city.part=(kind,_,x,y,z,l,h,w)=>{if(kind==="sidewalk") tiles.push({x,z,l,w});};
-      city.box=(_,x,y,z,l,h,w)=>{if(y===.004 || y===.024) tiles.push({x,z,l,w});};
+      let lawns=0;
+      city.part=(kind,_,x,y,z,l,h,w)=>{
+        if(kind==="turf")lawns++;
+        if(kind==="sidewalk" || kind==="approach" || (kind==="turf" || kind==="box") && y===.004)
+          tiles.push({x:x-bx,z:z-bz,l,w});
+        if(kind==="corner"){
+          // A unit instance represents an L-shaped casting at the curb.
+          const sx=Math.sign(bx-x),sz=Math.sign(bz-z);
+          tiles.push({x:x-bx+sx*cornerExtent/2,z:z-bz+sz*walkWidth/2,l:cornerExtent,w:walkWidth});
+          tiles.push({x:x-bx+sx*walkWidth/2,z:z-bz+sz*(cornerExtent+walkWidth)/2,
+            l:walkWidth,w:cornerExtent-walkWidth});
+        }
+      };
+      city.box=(_,x,y,z,l,h,w)=>{if(y===.004 || y===.024) tiles.push({x:x-bx,z:z-bz,l,w});};
       greenBlock(city,b,park);
+      if(park)assert.equal(lawns,bx===640 ? 4:0);
       if(!park) residential(city,b,[]);
       let area=0;
       for(const [i,t] of tiles.entries()) {
@@ -68,7 +83,7 @@ test("lawns, driveways, walks and park paths tile the block once without hidden 
           assert.ok(Math.abs(t.x-q.x)>=(t.l+q.l)/2-1e-5 || Math.abs(t.z-q.z)>=(t.w+q.w)/2-1e-5);
         }
       }
-      assert.ok(Math.abs(area-length*width)<1e-5);
+      assert.ok(Math.abs(area-length*width)<1e-5,JSON.stringify({b,park,area}));
     }
   }
 });
