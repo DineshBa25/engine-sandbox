@@ -179,7 +179,10 @@ function Flight(){
     <GoAroundButton disabled={paused || !available} engage={goAround}
       title="Stable 27R or 09L final between 75 and 1,000 ft with landing gear down and flaps 3 or FULL."/>;
   const finals=(["27R","09L"] as const).map(runway=>
-    <TouchButton key={runway} onClick={()=>startAt(runway)}>Final {runway}</TouchButton>);
+    <TouchButton key={runway} onClick={e=>{
+      e.currentTarget.closest("dialog")?.close();
+      startAt(runway);
+    }}>Final {runway}</TouchButton>);
   const setup=<FlightSetup controls={controls} jet runway27>
     {s.canChooseRunway && <section className="flight-choice" data-setting="Circuit runway">
       Circuit runway
@@ -190,6 +193,7 @@ function Flight(){
       <small>{s.eastbound ? "Eastbound via E1. Left turns and exit E3.":"Westbound via E4. Right turns and exit E2."} Choose before pushback.</small>
     </section>}
     {!hud && retry && <div className="engine-toggles">{retry}</div>}
+    {!hud && <div className="engine-toggles">{finals}</div>}
     {!hud && braking && <div className="engine-toggles">{braking}</div>}
     {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
@@ -283,10 +287,11 @@ function Flight(){
           {flight?.failed && <div className="hud-auto">{rewind || stand}{recover || startManual}</div>}
         </>}
       </FlightHud> : <>
-        <div className="routes">{setup}{finals}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
+        <div className="routes">{setup}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
         {cameraBar}
         {masters}
-        {pads && <div className="flight-hud">{pads}</div>}
+        {pads && <div className="flight-hud" data-large={controls.options.large}
+          data-translucent={controls.options.translucent}>{pads}</div>}
       </>}
     </div>
     {!hud && !person && <section className="sim-console" aria-label="Flight instruments">

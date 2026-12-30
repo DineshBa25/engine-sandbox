@@ -913,3 +913,7 @@ Repeat Final 27R and the 738 arrival on 09L on physical phones. Check the four-l
 ### Returning to Gannet Bay
 
 Compare the 27R go-around with hand flying on a real phone. Check the transition from holding the yoke to selecting Go around, and back to manual control with the gear in transit. Repeat the simulated 180 t fuel dispatch and 6 kt tailwind on a phone, including a manual takeover after the second turn. On 09L, compare the E1 signs in rain and sun from both flight deck seats. Check the E3 turnoff after an assisted landing and after manual braking. Compare the 09L and 27R holding points using physical phone controls. Keep the two directions available without adding a permanent button over the runway.
+
+### Landing on a phone with Full panel
+
+Check the new pads on iOS and Android in both orientations. Compare small changes in pitch during the last 50 ft with the yoke on each side. Repeat with the phone near maximum brightness and a dark cockpit background. Check that the camera row stays easy to tap with the other thumb on the rudder. On the Skyhawk, compare pedal reach in the instrument console against the larger overlay in Flight view.

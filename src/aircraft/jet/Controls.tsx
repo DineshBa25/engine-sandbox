@@ -343,7 +343,7 @@ export function Hands({sim,options,tilt,controller}:Props & {options:FlightOptio
     if (row.current) return placeJetPads(row.current,options.jetInset);
   },[sim.view,options.jetInset,compact]);
   if (compact) return <div className="hands" data-swap={options.swap}><TouchTakeover controller={controller}/></div>;
-  return <div ref={row} className="hands" data-swap={options.swap}>
+  return <div ref={row} className="hands" data-swap={options.swap} data-translucent={options.translucent}>
     <FlightStick controller={controller} tilt={tilt} pitch={pitch} roll={roll} options={options}
       change={(roll,pitch)=>{ axes.roll=roll; axes.pitch=pitch; }}/>
     <FlightPedals options={options} takeover={controller.stop} pedals={pedals}

@@ -982,3 +982,7 @@ The return uses a simplified speed and pitch controller and left turns on 09L or
 ### Practice wind on the A380
 
 The first guided flight models a steady, uniform wind around Gannet Bay. The first calm 27R demonstration remains scripted, so its timing and exact touchdown point can differ. The measured 27R landings used a wind chosen before takeoff, a stable aircraft and no steering after handoff. A late wind change, a pilot correction or holding power into the flare can move the touchdown point substantially. Manual flare assist is optional and starts off. Taking control on a windy final keeps the selected brake plan armed until changed or overridden. The 09L circuit uses the free-flight model even in calm air. The wind is steady across the ridge and water. Terrain clearance checks cover sampled paths around the simulated airport. They cannot predict a manually flown turn.
+
+### Touch targets in Full panel
+
+The enlarged jet controls use the space left by the header and instruments. Flight view gives more room on the shortest screens. The Skyhawk Full panel keeps the yoke and pedals within its instrument console. At 568 × 320 its pedal targets are still 34 CSS pixels high. The transparent option clears the pad backgrounds and retains labels and travel guides. The instrument console itself stays opaque. Physical grip, latency and readability in sunlight remain unverified.

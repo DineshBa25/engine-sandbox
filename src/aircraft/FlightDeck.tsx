@@ -54,7 +54,7 @@ export default function FlightDeck({ data, edit, options, tilt, moveYoke, contro
   return (
     <section ref={deck} id="skyhawk-deck" className="flight-deck sim-console" aria-label="Aircraft controls"
       style={{"--deck-inset":(compact ? 0 : options.skyhawkInset)+"px"} as CSSProperties}
-      data-swap={options.swap} data-compact={compact} data-large={options.large && !compact}>
+      data-swap={options.swap} data-translucent={options.translucent} data-compact={compact} data-large={options.large && !compact}>
       <div className="engine-block">
         <Tachometer rpm={data.rpm} />
         <div className="engine-info">

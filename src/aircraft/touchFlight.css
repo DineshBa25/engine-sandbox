@@ -70,18 +70,69 @@
     }
   }
 
-  .flight-hud[data-translucent=true] {
+  /* Full panel reserves a header and instruments outside the world.
+     Fit the pads to the actual stage, including wrapped instrument rows. */
+  .widebody:not(.flying-hud) .flight-hud[data-large=true] {
+    container-type:size;
+    & .hud-inputs:not([data-compact=true]) {
+      --throw:min(70cqh,100cqh - 46px,310px);
+      margin-bottom:clamp(0px,100cqh - var(--throw) - 50px,var(--lift));
+      /* On a short stage the upper buttons straddle the vanishing point. */
+      @media (orientation:landscape) and (max-height:470px) {
+        --pad:min(34%,(100% - 152px)/2,62dvh,360px);
+        & .hud-power { width:clamp(140px,32vw,292px); }
+        & .jet-rollout.airborne {
+          column-gap:clamp(40px,100% - 114px,72px);
+          pointer-events:none;
+          & button { pointer-events:auto; font-size:clamp(10px,8cqw,12px); }
+        }
+      }
+      @media (max-width:540px) and (min-height:440px) {
+        --throw:min(78cqh,100cqh - 46px,71vw,325px);
+      }
+    }
+  }
+  @media (min-height:581px) {
+    .widebody[data-large=true]:has(.hud-inputs) .sim-stage>.sim-camera-row {
+      top:62px; bottom:auto;
+    }
+  }
+  main[data-large=true] .hands:has(.flight-stick) {
+    --pad-width:min(39vw,340px);
+    --stick-height:100%;
+    --pedal-height:auto;
+    height:min(64%,100% - 58px,310px);
+    & .flight-stick { border-radius:22px; }
+    & .flight-stick i { width:clamp(32px,9vmin,48px); }
+    & .flight-pedals { height:100%; grid-template-rows:1fr 1fr; gap:6px; }
+    & .flight-pedals [role=slider] { border-radius:16px; }
+  }
+  /* Leave the cockpit view buttons below both thumbs on taller screens.
+     On short screens their tray opens above the runway on demand. */
+  @media (min-height:581px) {
+    main[data-large=true] .glances~.hands:has(.flight-stick) {
+      --cameras:calc(114px + clamp(16px,3.1vh,38px));
+      bottom:var(--cameras);
+      height:clamp(96px,100% - var(--cameras) - 135px,310px);
+    }
+  }
+  @media (max-height:580px) {
+    .sim-shell:has(.panel-views[aria-expanded=true]) .sim-stage>.glances { z-index:5; }
+  }
+
+  :is(.flight-hud,.hands,.flight-deck)[data-translucent=true] {
     --guide:0 1px 1px #020915,0 -1px 2px #020915,1px 0 2px #020915,-1px 0 2px #020915,0 0 5px #020915;
     --outline:0 0 0 1px #07131f55,inset 0 0 0 1px #07131f55;
     & .hud-inputs { --control-fill:transparent; --control-shadow:var(--guide); }
-    & .hud-inputs .flight-stick {
+    & .flight-stick {
       background:linear-gradient(#e9f7ff80,#e9f7ff80) center/1px 58% no-repeat,
         linear-gradient(#e9f7ff80,#e9f7ff80) center/84% 1px no-repeat;
       border-color:#f1faffb0; box-shadow:var(--outline);
+      & span { background:none; }
       & i { background:none; box-shadow:var(--outline); }
       & svg { filter:drop-shadow(0 1px 2px #031120); }
     }
-    & .hud-inputs :is(.flight-pedals [role=slider],.hud-power button,.hud-power>span,.hud-power .sim-slider),
+    & :is(.flight-pedals [role=slider],.hud-power button,.hud-power>span,.hud-power .sim-slider),
     & .hud-surfaces :is(.step,.hud-trim) {
       background:none; border:1px solid #edf8ff9c; box-shadow:var(--outline);
       color:white; text-shadow:var(--guide);
@@ -94,9 +145,9 @@
       background:none; filter:drop-shadow(0 0 1px #020915) drop-shadow(0 1px 2px #020915);
     }
     & .hud-inputs .hud-power button[aria-pressed=true] { border-color:#ffa070; color:#ffd6b9; }
-    & .hud-inputs :is(.hud-power,.flight-stick,.flight-pedals) :is(button,span,output),
+    & :is(.hud-power,.flight-stick,.flight-pedals) :is(button,span,output),
     & .hud-surfaces :is(.step,button) { font-weight:700; text-shadow:var(--guide); }
-    & .hud-inputs :is(.flight-stick,.flight-pedals [role=slider],button):active,
+    & :is(.flight-stick,.flight-pedals [role=slider],.hud-inputs button):active,
     & .hud-surfaces button:active { border-color:#ff996b; color:#ffcfaa; }
     & .flight-pedals .toe-brake i { background:none; box-shadow:inset 0 -4px #ff856b; }
     & .flight-pedals .rudder-pedal i { width:14px; height:5px; box-shadow:0 0 3px #041120; }

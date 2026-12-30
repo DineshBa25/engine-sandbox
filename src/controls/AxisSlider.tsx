@@ -11,7 +11,7 @@ export function TranslucentSetting({checked,change,flight=false}:{
   return <TouchCheckboxLabel className="touch-setting touch-center" data-setting="Translucent controls">
     <span>Translucent controls
       <small id={hint}>{flight
-        ? "See through the yoke, pedals and power control in Flight view."
+        ? "Clear the yoke and pedal backgrounds in both layouts, plus the power control in Flight view."
         : "See through the steering and pedal backgrounds while driving."}</small>
     </span>
     <input type="checkbox" aria-label="Translucent controls" aria-describedby={hint}
