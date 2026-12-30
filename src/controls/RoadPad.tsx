@@ -195,10 +195,9 @@ export function RoadControls({pad, manual, options, setOptions, lights}:{
   useEffect(() => {
     const media = matchMedia("(any-pointer: coarse), (max-width: 760px)");
     media.addEventListener("change",pad.clear);
-    return () => {
-      media.removeEventListener("change",pad.clear);
-      pad.clear();
-    };
+    // Walking unmounts these buttons while the car is still parked in
+    // the same scene. The drive controls own the device until scene exit.
+    return () => media.removeEventListener("change",pad.clear);
   },[pad]);
   const compact = options.compactGamepad && controller==="active";
   // A pedal touched while using tilt or a controller must stay mounted

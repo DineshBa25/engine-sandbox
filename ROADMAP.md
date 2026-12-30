@@ -22,6 +22,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Connect the five paths between Airport Road and Willow Street to the sidewalks with gradual slopes. Keep the park seats and planted areas outside both walking lanes.
 - [x] Pull out of the overlook in moving traffic. Continue past Admiral Avenue, Grove Street and Laurel Street to the turn at Depot Road and the approach to Airport Road.
 - [x] Drive the Integra from Pine Hills to Crown Center in one session including a walk to the shelter. Verify the change of destination to Alder Fuel.
+- [x] Keep the selected gamepad when returning to a parked car. Confirm that held ignition and accelerator inputs cannot start or move the car.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 
 ## Flight expansion

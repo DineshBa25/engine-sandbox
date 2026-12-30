@@ -3201,10 +3201,14 @@ The long axis of a pixel on the road can cover several metres even when its widt
 
 The [STOP pavement marking](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B20) uses the free end of the turn guide row in the existing atlas. The block station places the word 4 m before the bar on the incoming side. The patch next to the letters has a small, finite texture area for unmarked pavement. Collapsing that area to a single coordinate produced black streaks from the chase camera in software WebGL.
 
-The eastbound Depot post stands 480 mm behind the 2.2 m walk. The initial pedestrian pose samples the same paving heights as subsequent steps. On leaving the vehicle, the road input controller ends the active gamepad session. Reconnect before starting the car to use it again.
+The eastbound Depot post stands 480 mm behind the 2.2 m walk. The initial pedestrian pose samples the same paving heights as subsequent steps. The same road session stays alive while the driver walks.
 
 ### Crown Green
 
 The five lawns lie between Airport Road and Willow Street, from Depot Road to Union Square. Each keeps its original two paths. The original park surface was one continuous raised rectangle under the paths. The new paving splits the lawn at the path edges and seat pads so the two sloping ends actually reach the sidewalk. The rises are 89 mm over 2.35 m. The seat, trees and sign stand outside the 2.5 m walking route, following the separation of furniture and through traffic described in [NACTO Sidewalk Zones](https://nacto.org/publication/urban-street-design-guide/street-design-elements/sidewalks/sidewalk-zones/).
 
 The sign, street label, bench and sitting position all refer to the same block. The two street names come from the route planner's street list. The five sign faces share one texture. Existing trees keep their palette and height. The airport-facing grove moves inward to leave space for six smaller trees per block without consuming more city seed values.
+
+### Returning to a parked car
+
+The driving scene owns the gamepad connection. The wheel and pedals disappear during a walk, so unmounting those controls releases their size listener only. Both seat transitions clear the keys, pedal pressures and tilt tracking and put the existing gamepad back into centering. The simulation skips polling while the driver is away. A held trigger, stick or mapped button cannot act on the first frame back. The same device must first report neutral. A disconnected controller stays disconnected. Page interruption, context loss, changing vehicles, reset and fast travel still close the connection.

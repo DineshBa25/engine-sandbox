@@ -932,6 +932,45 @@ test("a fresh driving stick gesture takes over without inheriting a gamepad trig
   controls.dispose();
 });
 
+test("a city walk pauses the selected gamepad and requires fresh input back in the car",()=>{
+  const {selected,count,win}=install();
+  const touch=roadPad();
+  let inCar=true;
+  const controls=createDriveControls({touch,isEnabled:()=>inCar});
+  const idle={throttle:0,brake:0,steering:0,reset:false};
+  touch.controller.start();
+  controls.read();
+  selected.axes[0]=.62;
+  selected.buttons[7].value=1;
+  assert.equal(controls.read().throttle,100);
+  inCar=false;
+  controls.changeSeat();
+  const reads=count();
+  selected.buttons[3].pressed=true;
+  assert.deepEqual(controls.read(),{...idle,brake:100});
+  assert.equal(count(),reads);
+  assert.equal(touch.controller.read(),"centering");
+  inCar=true;
+  controls.changeSeat();
+  assert.deepEqual(controls.read(),idle);
+  selected.buttons[7].value=selected.axes[0]=0;
+  assert.deepEqual(controls.read(),idle);
+  assert.equal(touch.controller.read(),"centering");
+  selected.buttons[3].pressed=false;
+  assert.deepEqual(controls.read(),idle);
+  assert.equal(touch.controller.read(),"active");
+  selected.buttons[7].value=.76;
+  assert.equal(controls.read().throttle,75);
+  inCar=false;
+  controls.changeSeat();
+  win.dispatchEvent(new Event("blur"));
+  inCar=true;
+  controls.changeSeat();
+  assert.equal(touch.controller.read(),"off");
+  assert.deepEqual(controls.read(),idle);
+  controls.dispose();
+});
+
 test("a held trigger cannot resume acceleration behind a panel or immediately after closing it",()=>{
   const {selected}=install();
   const touch=roadPad();

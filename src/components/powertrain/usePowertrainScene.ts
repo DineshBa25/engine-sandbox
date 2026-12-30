@@ -348,7 +348,7 @@ export function usePowertrainScene({
       crossing?.clear();
       obstacle.clear();
       window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{reset:true,throttle:0,brake:held?100:0}}));
-      driveControls.clear();
+      driveControls.changeSeat();
       level();
       lastDriveThrottle=lastDriveBrake=-1;
     }

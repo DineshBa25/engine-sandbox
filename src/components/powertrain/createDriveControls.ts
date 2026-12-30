@@ -132,6 +132,13 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
   return {
     clear,
     cutPower,
+    changeSeat() {
+      // Walk and Back to car keep the driver's selected device. Forget
+      // pedal pressure, held keys and the phone's old steering angle.
+      releaseKeys();
+      touch.tilt.stop();
+      touch.release();
+    },
     impact() {
       // A stopped car can roll straight back into an obstacle on a hill.
       // Keep an applied brake under the driver's control until release.
@@ -146,6 +153,7 @@ export function createDriveControls({ isEnabled, touch, manual }: DriveControlsO
       return pressure;
     },
     read(): DriveInput {
+      if (!isEnabled()) return {throttle:0, brake:100, steering:0, reset:false};
       if (touch.held()) {
         const pedals = touch.panelPressure();
         return {throttle:pedals?.throttle ?? 0, brake:pedals?.brake ?? 100, steering:0, reset:false};

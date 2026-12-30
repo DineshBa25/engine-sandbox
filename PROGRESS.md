@@ -3706,3 +3706,9 @@ The driver turned right past Crown Green, queued before Union Square and turned 
 This was one daylight Chromium session at 844 × 390 using emulated touch, a virtual gamepad and keyboard input on foot. The browser advanced the simulator clock in steps, with software WebGL presenting selected frames. The run checks travel and interactions. Wall time for this run cannot measure frame rate.
 
 The isolated Depot Road comparison kept all 554 draws and added 0.19% more triangles. Both builds used 429.7 MB of JavaScript heap. The lane marking slowdown observed during the concurrent runs did not repeat. See PERFORMANCE.md for all measurements.
+
+### Keeping the gamepad across a walk
+
+A second daylight drive repeated the stop at the Runway Overlook. After standing up, the driver held the accelerator at 90%, steering at 71% and the ignition button down. On **Back to car** the wheel showed **Center pad**. The car stayed at 0 mph and 0 RPM. Centering the stick and releasing the accelerator still left ignition held, so no input was accepted. Once all three were released the pad was active again. The driver restarted in the same place and steered out of the bay without reopening the settings.
+
+TypeScript, the production build, all 40 controller checks and all 1,123 tests passed for this change. This used a simulated standard gamepad in Chromium. Physical controller reconnection still needs a device test.
