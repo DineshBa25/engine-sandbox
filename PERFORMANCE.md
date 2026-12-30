@@ -4423,3 +4423,17 @@ Chase heap went from 429.6 to 430.0 MB. Controlled page entry took 67.1 and 68.1
 Eight parked vehicles share the existing fleet renderers. In the matched Integra chase view the 844 × 390 frame now took 749 draws and 2,754,342 triangles. Relative to the empty bays at `ec3d28e` this is 24 more draws and 1.5% more triangles. The 320 × 480 view rose from 519 to 537 draws and from 2,041,628 to 2,071,146 triangles. Heap readings for those two layouts were 430.1 and 430.3 MB respectively.
 
 Two concurrent llvmpipe sessions and the build shared four CPU cores. The new page took 128.8 seconds to enter and four frame readbacks took 3,925, 3,553, 4,755 and 3,673 ms. The first build on this machine entered in 67.1 seconds with one browser. Compare geometry and draw counts under these conditions. Frame timing on a dedicated GPU and an actual phone is still needed.
+
+## Vista Road crossing at Central
+
+The 844 × 390 Integra view approaching Vista on Harbor drive rose from 728 to 729 draws and from 2,667,332 to 2,667,892 triangles. The warning signs share one 256 × 384 texture. The ramps reuse the existing corner mesh. These frames were taken 21.88 m and 21.31 m from the intersection center with traffic active, so the draw totals describe adjacent positions on the route. Both captures came from Chromium with Mesa llvmpipe.
+
+The Sierra in rain with the parked vehicles at `f959a9c` used 1,174 draws and 2,209,398 triangles in the 844 × 390 chase frame. With mirrors in the 1024 × 660 cab frame, that became 1,282 draws and 4,034,236 triangles. The second view includes the wet windshield and mirror passes.
+
+Additional daylight views of the second block at `f959a9c` used the same software renderer. Each row covers one full frame, including secondary passes. The desktop and touch presets use different rendering settings.
+
+| Chase view | Draws | Triangles | JS heap |
+| --- | ---: | ---: | ---: |
+| Integra desktop 1366 × 768 | 609 | 2,229,022 | 429.7 MB |
+| Sierra tablet 768 × 1024 | 966 | 1,476,948 | 425.0 MB |
+| Sierra phone 390 × 844 | 934 | 1,390,565 | 425.5 MB |

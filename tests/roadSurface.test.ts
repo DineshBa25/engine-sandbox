@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
 import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
-  ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
+  ridgeJunction, vistaJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { dwell, loop, onward } from "../src/city/bus/line";
@@ -120,6 +120,30 @@ test("a Sierra waiting diagonally at Alder Fuel keeps approaching traffic behind
   const clear=driverBody({x:-1011,z:-297.8,heading:0},"sierra");
   for(let i=160;i<260;i++)flow.step(.05,i*.05,clear);
   assert.ok(!car.blockedByPlayer && car.z>waiting.z);
+});
+
+test("Vista keeps both ends of a crossing clear for a walker and releases the next movement on the sidewalk",()=>{
+  const {x,z,exits}=vistaJunction;
+  for(const lane of exits.map(reverseLane)){
+    const next=exits.find(l=>l.dx===lane.dx && l.dz===lane.dz)!;
+    for(const side of [-1,1]){
+      const flow=cityTraffic();
+      flow.cars.length=1;
+      const car=flow.cars[0];
+      Object.assign(car,{lane,next,distance:lane.length-42,speed:9,cruise:9});
+      locate(car);
+      // Start in the opposite half of the street, outside this car's wheel paths.
+      const walker={x:x+side*crossingCenter*lane.dx+6*lane.dz,
+        z:z+side*crossingCenter*lane.dz-6*lane.dx};
+      for(let i=0;i<144;i++)flow.step(.05,i*.05,undefined,walker);
+      assert.ok(car.speed<.01 && !car.admitted);
+      assert.ok(Math.abs(lane.length-car.distance-trafficBody(car).length/2-stopBar)<.01);
+      walker.x+=3.2*lane.dz;
+      walker.z-=3.2*lane.dx;
+      for(let i=144;i<304;i++)flow.step(.05,i*.05,undefined,walker);
+      assert.equal(car.lane.index,next.index);
+    }
+  }
 });
 
 test("an empty Library Street stays at cruising speed on green and stops at the bar on amber",()=>{

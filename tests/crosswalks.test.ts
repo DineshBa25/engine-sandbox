@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
-import {crossings,hasRamps,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
+import {crossings,hasRamps,vistaJunction,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
@@ -62,13 +62,13 @@ test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the
   walk.dispose();
 });
 
-test("Pine and Market have two clear curb ramps and a level landing at each full corner",()=>{
-  const route=crossings.filter(hasRamps);
+test("Pine, Market and Vista have two clear curb ramps and a level landing at each full corner",()=>{
+  const route=[...crossings.filter(hasRamps),vistaJunction];
   assert.ok(route.some(n=>n.z===marketStreet) && route.some(n=>n.z===pineAvenue));
   for(const node of route)for(const sx of [-1,1])for(const sz of [-1,1]){
     const x=node.x+sx*halfRoad,z=node.z+sz*halfRoad;
     const mural=node.x===-490 && node.z===marketStreet && sx===1;
-    assert.ok(city.solids.blocked(x+sx*(mural ? 3.94:.48),z+sz*.48,0,.08));
+    assert.equal(city.solids.blocked(x+sx*(mural ? 3.94:.48),z+sz*.48,0,.08),node.signal);
     for(const alongX of [false,true]){
       const point=(a:number,d:number)=>[x+sx*(alongX ? a:d),z+sz*(alongX ? d:a)] as const;
       const height=(a:number,d:number)=>city.pavingTops.height(...point(a,d))!;

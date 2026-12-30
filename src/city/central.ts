@@ -1,8 +1,8 @@
-import { pineAvenue } from "./junctions";
-import type { Point } from "./plan";
+import { crossingCenter, crossingDepth, pineAvenue, vistaJunction } from "./junctions";
+import { halfRoad, type Point } from "./plan";
 import type { Encounter } from "./sidewalks";
 
-export const centralAvenue=-1220,birchLane=108,vistaRoad=250;
+export const centralAvenue=vistaJunction.x,birchLane=108,vistaRoad=vistaJunction.z;
 export const centralBlocks=[[birchLane,vistaRoad],[vistaRoad,pineAvenue]].map(([start,end])=>
   ({start,end,mid:(start+end)/2}));
 
@@ -23,4 +23,14 @@ export function atTrailSeat(eye:Point):Encounter|undefined {
       place:{stool,name,heading:side===1 ? 0:Math.PI,pitch:.035,
         cup:{x:stool.x-side*.1,z:stool.z+side*.925,y:.782}}};
   }
+}
+
+// Express the occupied crosswalk as the outbound arm it crosses. Use
+// the same edge for entry and exit, irrespective of walking direction.
+// A person passing along the sidewalk does not call for a yield.
+export function occupiedCrossing(p:Point) {
+  const dx=p.x-centralAvenue,dz=p.z-vistaRoad;
+  const across=(d:number)=>Math.abs(Math.abs(d)-crossingCenter)<=crossingDepth/2;
+  if(Math.abs(dx)<=halfRoad && across(dz))return vistaJunction.exits.find(e=>e.dz===Math.sign(dz));
+  if(Math.abs(dz)<=halfRoad && across(dx))return vistaJunction.exits.find(e=>e.dx===Math.sign(dx));
 }

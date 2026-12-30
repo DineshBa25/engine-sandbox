@@ -1,7 +1,7 @@
 import * as T from "three";
 import { model } from "./harbor/model";
 import { driveHalf, driveway, houseLots, walkWidth } from "./architecture/driveway";
-import { crossings, hasRamps, pineAvenue } from "./junctions";
+import { crossings, hasRamps, pineAvenue, vistaJunction } from "./junctions";
 import { curbHeight as h } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
@@ -14,7 +14,8 @@ import type { WeatherFront } from "./weather/conditions";
 export {walkWidth};
 const run=.75,flare=.625,start=run+flare,end=start+1.4,extent=end+flare;
 const corners=crossings.filter(hasRamps);
-const signal=(x:number,z:number)=>corners.some(n=>n.x===x && n.z===z);
+const ramped=[...corners,vistaJunction];
+const hasCorner=(x:number,z:number)=>ramped.some(n=>n.x===x && n.z===z);
 const walk="#bbb8ab",lip="#a29d8f",concrete="#c7c4b8";
 type Point=[number,number,number];
 
@@ -22,7 +23,7 @@ type Point=[number,number,number];
 // landing behind the two ramps. Leave the inside line to passing walkers.
 export function rampLanding(p:Location){
   const offset=halfRoad+walkWidth-.1;
-  for(const {x,z} of corners){
+  for(const {x,z} of ramped){
     const dx=p.x-x,dz=p.z-z;
     if(Math.abs(dz)<halfRoad || Math.abs(dz)>halfRoad+extent)continue;
     if(Math.abs(dx)>=halfRoad && Math.abs(dx)<=halfRoad+extent)
@@ -57,7 +58,7 @@ function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
 export function residentialWalk(city:City,block:Block,homes=false) {
   const {x,z,length:l,width:w}=block;
   const edgeX=(s:number)=>x+s*l/2,edgeZ=(s:number)=>z+s*w/2;
-  const cut=(a:number,b:number)=>signal(edgeX(a)+a*halfRoad,edgeZ(b)+b*halfRoad);
+  const cut=(a:number,b:number)=>hasCorner(edgeX(a)+a*halfRoad,edgeZ(b)+b*halfRoad);
   function slab(left:number,right:number,near:number,far:number,trimmed:boolean){
     city.part(trimmed ? "approach":"sidewalk",walk,(left+right)/2,h-.12,(near+far)/2,right-left,.24,far-near);
   }
@@ -92,7 +93,7 @@ export function downtownWalk(city:City,left:number,right:number,near:number,far:
   }
   function end(z:number,sign:number){
     const street=z-sign*halfRoad;
-    const a=signal(left-halfRoad,street),b=signal(right+halfRoad,street);
+    const a=hasCorner(left-halfRoad,street),b=hasCorner(right+halfRoad,street);
     if(!a && !b)return z;
     if(a)placeCorner(city,left,z,1,sign);
     if(b)placeCorner(city,right,z,-1,sign);

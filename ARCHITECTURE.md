@@ -3160,3 +3160,11 @@ Tree crowns and trunks share one instanced mesh and use the garden foliage mater
 All four greenways have a flush join at both sidewalks. The paving survey and the inclined slabs rise 94 mm over 2.35 m, following the [Access Board guidance on grade breaks](https://www.access-board.gov/prowag/technical.html#r30261-grade-breaks). The signs face both directions. A common seat position anchors the slats, the collision box and the on-foot action. Standing restores the walking position and heading.
 
 The curb plan also supplies Central Avenue’s parked cars. Each side of each block has a central group of three clear spaces by the path and two outer groups. A separate seeded draw picks one space in each outer group, with a small offset from the bay center. The city assigns these eight slots after the home driveways so that existing curb and driveway model identities stay stable. The fleet, obstacle grid, shadows, headlight blockers and reversing sensors use those same parked models.
+
+### Vista Road crossing
+
+Vista remains a two-way stop. The stop signs and parallel crosswalk boundaries on Vista stay in place. The two through approaches on Central get open pavement under the crosswalks and 590 mm longitudinal bars. Positions keep paint out of the main wheel tracks. Both curbs on each street now have a physical slope, flares and a level landing using the same corner castings and height samples as Pine.
+
+The [FHWA crosswalk markings guidance](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B18) informed the stripe widths, gaps and alignment. The reflective pedestrian diamonds and arrow plaques follow the [FHWA non-vehicular warning signs guidance](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part2/part2c.htm#section2C50). Both arrows point from the driver's right toward the crossing.
+
+When a player on foot enters the road within a marked crossing, the traffic model identifies the occupied arm. Incoming vehicles on that arm and vehicles exiting toward it wait behind the crossing. An approaching vehicle that already reserved a path but has yet to reach the stripes also yields. A vehicle already entering the crossing still uses the live pedestrian position for emergency braking. Traffic can resume when the player reaches the sidewalk. Passing along the sidewalk does not hold the junction.

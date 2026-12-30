@@ -3632,3 +3632,17 @@ In Chromium the Sierra steered 27 m from the travel lane into the middle bay on 
 The 36 marked spaces now include eight parked cars, with three consecutive open spaces next to every path. The closest body to the curb is a pickup with 303 mm clearance. The 320 × 480 and 844 × 390 Integra views show the cars in their bays and both travel lanes open.
 
 Two continuous browser drives used active traffic and gamepad inputs. In daylight the Integra started at Pine Hills, waited for green, turned right onto Central, passed Vista and stopped on the Birch approach after 305.1 m. On a separate rainy night run the Sierra started near Birch, passed Vista, queued behind traffic at Pine, turned left on green and stopped across from the original start after 314.2 m. Neither drive reported a collision or used a reset. Both used Chromium and Mesa software rendering. The production build and 1,117 automated tests passed. These runs cover the first section of Harbor drive.
+
+## Cross Central at Vista
+
+A daylight drive showed a taxi crossing Central at a corner with flat orange tiles and no stripes across the through road. The four corners now have two ramps each. Parallel markings still cross the stop-controlled side streets. Drivers on Central approach reflective pedestrian warnings and crosswalks with longitudinal bars. Traffic yields to a person on the marked part of the road, including a pedestrian still on the other side of the centerline.
+
+The Integra repeated its continuous 305.1 m drive to the Birch approach using Harbor drive directions and active traffic. It passed through Vista and stopped without a contact event. The new traffic checks put a pedestrian on both the entry and exit crossings for each of the four approaches. Cars held behind the crossing and proceeded after the person stepped up to the sidewalk. The geometry checks followed both ramp slopes and flares at every corner.
+
+A separate rainy night run on the Vista build took the Sierra 314.3 m from Birch to Pine. The truck queued at red, took the left turn on green and stopped across from the start without a contact event.
+
+In the parked-car build the Integra stopped within 0.14 m of the target center in the bay beside the path. The driver got out, sat on the bench, stood up, returned to the car and restarted the engine. On the Vista build the driver walked 18.45 m across Central in daylight, turned around on the far sidewalk, switched to night and rain on the map, crossed back and returned to the parked car. Both sidewalk landings registered 60 mm above the road datum. The production build and 1,118 tests passed. These runs used emulated controls in Chromium.
+
+### Deployment record
+
+GitHub received `f959a9c` on both branches. Its development preview succeeded. Vercel reported a production build rate limit at 03:46 UTC on 30 December 2026 with a 24-hour retry window. The public city entry and world script still matched `3d8bfbb` after the preview finished. The subsequent Vista changes were built and tested locally. Verify the production assets again after the next permitted release.

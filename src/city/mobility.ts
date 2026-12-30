@@ -1,3 +1,4 @@
+import { occupiedCrossing } from "./central";
 import { approachOffset, bayOffsetAt, bayProgress, baySlope, compactBay, committedToApproach, crossingCenter, crossingDepth,
   crossings, junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
   turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Lane } from "./junctions";
@@ -348,7 +349,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     return holds;
   }
 
-  function reserveJunctions(seconds:number,driver:RoadUser|undefined,diverted:Lane|undefined,traction:number) {
+  function reserveJunctions(seconds:number,driver:RoadUser|undefined,diverted:Lane|undefined,traction:number,walking?:Lane) {
     // Reserve the junction for the longest-waiting approach, but never
     // enter a blocked exit. Yellow is a stop unless already committed.
     for (const node of junctions) {
@@ -382,6 +383,9 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           if (options.length) car.next=options.reduce((a,b)=>queues[a.index].length<=queues[b.index].length?a:b);
         }
         if (node.signal && signalColor(node,!!car.lane.dx,seconds) !== "green") continue;
+        // A walker can close just one arm of an unsignalized junction.
+        // A turn into the occupied arm also needs a clear exit.
+        if(walking && (reverse[lane.index]===walking.index || car.next===walking))continue;
         const stop=mustStop(car.lane);
         if(stop) {
           // Queue time alone is not a stop. Reach the painted line first.
@@ -515,7 +519,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         const last=q[q.length-1];
         return last && last.distance-nose(last)<clearOfStripes;
       }));
-    reserveJunctions(seconds,driver,diverted,pace*grip);
+    const walking=walker && occupiedCrossing(walker);
+    reserveJunctions(seconds,driver,diverted,pace*grip,walking);
 
     for (const queue of queues) {
       let throughLeader: Motorist | undefined, bayLeader: Motorist | undefined;
@@ -549,6 +554,13 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
             +ahead.distance-laneStart-spacing(car,ahead));
         }
         car.blockedByPlayer=false;
+        if(walking && car.admitted && (reverse[lane.index]===walking.index || next===walking)){
+          // A through car may have reserved its path at braking distance.
+          // Hold it before the stripes while the front is still upstream.
+          // Once committed, playerGap below protects the actual walker.
+          const front=remaining-nose(car);
+          if(front>=crossingCenter+crossingDepth/2)gap=Math.min(gap,Math.max(0,front-stopBar));
+        }
         if(driver && car.admitted && sign<0 && remaining>0) {
           const room=leftTurnGap(car,driver,grip);
           if(room<gap) {

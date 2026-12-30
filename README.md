@@ -36,6 +36,8 @@ The first right turn passes a low flower bed. Stop behind the white line on red.
 
 Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Park between the trees and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
 
+At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Vista traffic must stop. Central Avenue has no signal at this corner.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

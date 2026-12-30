@@ -1,7 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
+import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, stopBar, turnShift, vistaJunction } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
@@ -257,8 +257,8 @@ export function roadSurface() {
     const {from,to,dx,dz,length,offset}=lane;
     if(dx<0 || dz<0) continue;
     edge=profiles.get(lane);
-    const start=from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
-    const end=length-(to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
+    const start=from===vistaJunction || from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
+    const end=length-(to===vistaJunction || to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
     if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
     const reverse=reverseLane(lane);
     // Point each swatch toward its own junction. The regular strip fills

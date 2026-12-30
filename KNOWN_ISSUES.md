@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- Vista has no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
+
 - Parking follows actual curb use on Pine Avenue and on Central Avenue between Pine and Birch. Other local streets still use repeating parking guides. The sloped driveway entrances cover both sides of Pine Avenue. Planting protects the ends of the parking strip only where the driveway leaves room. The original crosswalk length and signal timing remain in use. The eight parked cars on Central have fixed locations between sessions. The simulator does not yet show residents arriving or pulling out of those spaces.
 
 - The 41 m turn pockets can hold two large vehicles. Longer queues still reach into the shared lane. A bus keeps the centre to itself while turning. In rain the longest bus wait was 75 seconds at Library and Market. A wider set of 168 approaches had 1.4% fewer exits in rain. Bus mileage and queue lengths vary as drivers choose routes. The comparisons in PERFORMANCE.md separate the ordinary simulation from a run with the same sequence of route choices per driver.
