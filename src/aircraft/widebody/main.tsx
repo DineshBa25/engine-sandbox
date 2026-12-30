@@ -20,6 +20,7 @@ import {widebodyPilot} from "./pilot";
 import {adjustments,ManualControls} from "./ManualControls";
 import {flightScene,cameras,type Camera} from "./scene";
 import {Circuit} from "./circuit";
+import {landingOffer} from "./circuitGuide";
 import {exitCode} from "./brakeToVacate";
 import "./widebody.css";
 
@@ -67,8 +68,8 @@ function Flight(){
           e.preventDefault();
           person.keys.press(e.code,walkCodes[e.code]);
         }
-      }else if(!paused && e.code==="KeyO"){
-        if(goAround())e.preventDefault();
+      }else if(!paused && (e.code==="KeyO" || e.code==="KeyH")){
+        if(guide(e.code==="KeyO" ? "around":"land"))e.preventDefault();
       }else if(!paused)pilot.down(e);
     }
     window.addEventListener("keydown",key);
@@ -90,8 +91,9 @@ function Flight(){
     if(s.phase==="complete"){look("Tour");rate(1);}
     s.command();refresh();
   }
-  function goAround(){
-    if(!s.beginGoAround())return false;
+  function guide(action:"around"|"land"){
+    const accepted=action==="around" ? s.beginGoAround():s.beginLanding();
+    if(!accepted)return false;
     pilot.release();
     rate(1);
     refresh();
@@ -174,10 +176,16 @@ function Flight(){
       }}>{selected ? "Cancel "+name+" brake":"Brake to "+name}</TouchButton>;
   });
   const available=s.canGoAround;
-  const course=approachSignal(s)?.runway;
+  const signal=approachSignal(s),course=signal?.runway;
   const retry=(available || course==="27R" || course==="09L") &&
-    <GoAroundButton disabled={paused || !available} engage={goAround}
+    <GoAroundButton disabled={paused || !available} engage={()=>guide("around")}
       title="Stable 27R or 09L final between 75 and 1,000 ft with landing gear down and flaps 3 or FULL."/>;
+  const offer=manual && signal && landingOffer(s,signal);
+  const landing=offer && <TouchButton className="guide-landing" aria-keyshortcuts="H"
+    disabled={paused || !!offer.reason} title={"Press H to follow the approach to "+offer.runway+", flare, brake and exit. Take controls to fly by hand."}
+    onClick={e=>{if(guide("land"))e.currentTarget.closest("dialog")?.close();}}>
+    Guide landing{offer.reason && <small>{offer.reason}</small>}
+  </TouchButton>;
   const finals=(["27R","09L"] as const).map(runway=>
     <TouchButton key={runway} onClick={e=>{
       e.currentTarget.closest("dialog")?.close();
@@ -192,7 +200,7 @@ function Flight(){
       </div>
       <small>{s.eastbound ? "Eastbound via E1. Left turns and exit E3.":"Westbound via E4. Right turns and exit E2."} Choose before pushback.</small>
     </section>}
-    {!hud && retry && <div className="engine-toggles">{retry}</div>}
+    {!hud && retry && <div className="engine-toggles">{retry}{landing}</div>}
     {!hud && <div className="engine-toggles">{finals}</div>}
     {!hud && braking && <div className="engine-toggles">{braking}</div>}
     {!hud && arm}
@@ -252,11 +260,12 @@ function Flight(){
     <div className="viewport sim-stage">
       <div ref={host} className="canvas"/>
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
-        approach={manual && scene.current?.forwardView() && <ApproachScale signal={approachSignal(s)}/>}
+        approach={manual && scene.current?.forwardView() && <ApproachScale signal={signal}/>}
         adjustments={adjust} warning={flight?.warning(s)}
         advisory={visit || (offerTaxi && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {retry}
+          {landing}
           {!flight?.failed && recover}
           {!flight?.failed && rewind}
           {taxiButton(true)}

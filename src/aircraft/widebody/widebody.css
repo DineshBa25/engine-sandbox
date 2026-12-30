@@ -51,3 +51,5 @@
 @media(max-height:580px) {
   .widebody:has(.hud-inputs) .sim-stage>.sim-camera-row { bottom:auto }
 }
+.widebody button.guide-landing { min-height:44px; flex-direction:column; gap:2px }
+button.guide-landing small { display:block; font-size:11px }

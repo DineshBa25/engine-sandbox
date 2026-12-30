@@ -917,3 +917,7 @@ Compare the 27R go-around with hand flying on a real phone. Check the transition
 ### Landing on a phone with Full panel
 
 Check the new pads on iOS and Android in both orientations. Compare small changes in pitch during the last 50 ft with the yoke on each side. Repeat with the phone near maximum brightness and a dark cockpit background. Check that the camera row stays easy to tap with the other thumb on the rudder. On the Skyhawk, compare pedal reach in the instrument console against the larger overlay in Flight view.
+
+### Switching pilots during the A380 approach
+
+Check one-handed access to Guide landing on physical phones with the yoke on each side. Compare the handoff from 09L and 27R in gusty weather once wind varies over the bay. A guided arrival on the south runway needs usable exits, a crossing clearance and a route to the terminal first.

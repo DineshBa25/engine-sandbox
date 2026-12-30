@@ -986,3 +986,7 @@ The first guided flight models a steady, uniform wind around Gannet Bay. The fir
 ### Touch targets in Full panel
 
 The enlarged jet controls use the space left by the header and instruments. Flight view gives more room on the shortest screens. The Skyhawk Full panel keeps the yoke and pedals within its instrument console. At 568 × 320 its pedal targets are still 34 CSS pixels high. The transparent option clears the pad backgrounds and retains labels and travel guides. The instrument console itself stays opaque. Physical grip, latency and readability in sunlight remain unverified.
+
+### A380 guided landing
+
+Guide landing is a simulator aid for Gannet Bay's north runway. The other strip has no connected return to B3. The guide requires a configured aircraft on a stable inbound track between 200 and 1,000 ft. A disabled action gives a short reason. Steep approaches, large alignment errors and engine failures require pilot intervention. Landing guidance never engages automatically during manual flight. A change of pilot clears the previous rewind history. Wind changes and intervention close to the ground can change the outcome.

@@ -2,7 +2,7 @@ import {bay} from "../gannet";
 import type {Circuit} from "./circuit";
 import {arc,base,courseU,downwind,east,routePose,west} from "./circuitPath";
 import {flareHeight,pitchAuthority} from "./flare";
-import {glideAim,glideGradient} from "./ils";
+import {approachSignal,glideAim,glideGradient} from "./ils";
 import type {ManualFlight} from "./manual";
 import {powerFor} from "./runway";
 import {groundTrack,knot} from "./wind";
@@ -40,6 +40,27 @@ export function canGoAround(s:Circuit){
     Math.sin(groundTrack(s).track)*(eastbound ? 1:-1)>.98 && Math.abs(s.bank)<.2 && s.pitch>=-.05 && s.pitch<=.2 &&
     s.gear===1 && s.highLift.lever>=3 && s.highLift.flap>=25 && knots>=128 && knots<=160 &&
     s.fuel.remaining>4000 && s.cores.every((core,i)=>core.lit && s.started[i]);
+}
+
+// Join the existing straight-in leg from a hand-flown approach. Use
+// the received front course, not the departure direction. The limits
+// are game margins, narrower near the ground where less time remains
+// to arrest drift. The parallel strip has no taxi route to B3.
+export function landingOffer(s:Circuit,signal=approachSignal(s)){
+  const f=s.pilot;
+  if(!f || !signal || (signal.runway!=="09L" && signal.runway!=="27R") || signal.d<0)return;
+  const {runway,d,inbound,glide}=signal;
+  const low=s.height<500*.3048;
+  const reason=s.height<200*.3048 || s.height>1000*.3048 ? "200–1,000 ft":
+    !f.gearDown || s.gear!==1 ? "Gear down":
+    f.flap<3 || s.highLift.flap<25 ? "Flaps 3 or FULL":
+    f.handle(s) || s.controls.spoilers>.02 ? "Retract spoilers":
+    !f.armed ? "Arm speed brake":
+    glide===undefined || Math.abs(glide)>(low ? .4:.65) ? "Check glide":
+    Math.abs(s.v)>Math.min(70,d*.018) || inbound<Math.cos((low ? 3:5)*Math.PI/180) ? "Align runway":
+    !canGoAround(s) || s.climbRate< -5.1 || s.climbRate>0 || Math.abs(s.bank)>(low ? .07:.14) ||
+    f.park || f.reverse || f.touchdown!==undefined ? "Stabilize":"";
+  return {runway,station:glideStation-glideAim-d,reason} as const;
 }
 
 // A feedback pilot for the existing free-flight model. Only the route
@@ -93,7 +114,10 @@ export class CircuitGuide{
     const target=routePose(d+look,s.eastbound);
     const bearing=Math.atan2(target.u-s.u,s.v-target.v);
     const lateral=2*speed**2*Math.sin(bearing-track)/look;
-    const limit=s.height<90 ? .16:.49;
+    // Leave steep banks to the circuit turns. Recover course errors
+    // progressively, even at the edges of the handoff envelope.
+    const shortFinal=d>=base && s.height<=1000*.3048;
+    const limit=s.height<90 ? .16:shortFinal ? .20:.49;
     f.guideBank(clip(-Math.atan(lateral/g),-limit,limit));
     const left=glideStation-d;
     this.leg=this.routeLeg(d);
@@ -136,7 +160,9 @@ export class CircuitGuide{
     const climb=clip(8+.7*(equivalent-73),2,10);
     const level=(cruise-s.height)*.14;
     const descend=-speed*glideGradient+(left*glideGradient-s.height)*.22;
-    const vertical=clip(Math.min(climb,level,descend),-7,10);
+    // Intercept from below by shallowing the descent. Above the beam,
+    // limit the correction to about 1,000 fpm on short final.
+    const vertical=shortFinal ? clip(descend,-5.05,0):clip(Math.min(climb,level,descend),-7,10);
     const normal=clip((vertical-s.climbRate)*.55,-1.55,1.9);
     f.inputs.pitch=clip((normal/(q*liftSlope*Math.cos(s.bank))-f.trimBias(s))/pitchAuthority,-.6,.65);
 

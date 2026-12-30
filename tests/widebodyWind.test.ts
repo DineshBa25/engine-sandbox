@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {bay} from "../src/aircraft/gannet";
+import {bay,taxiExits} from "../src/aircraft/gannet";
 import {Circuit} from "../src/aircraft/widebody/circuit";
+import {landingOffer} from "../src/aircraft/widebody/circuitGuide";
 import {flareHeight} from "../src/aircraft/widebody/flare";
 import {glideGradient} from "../src/aircraft/widebody/ils";
 import {groundTrack,knot} from "../src/aircraft/widebody/wind";
@@ -25,6 +26,61 @@ test("27R is configured at 1,000 ft and holds approach speed after a calm handof
   s.step(65);
   assert.ok(s.height>35 && s.height<90 && s.gear===1);
   assert.ok(Math.abs(s.airspeed/knot-140)<3);
+});
+
+test("guide landing recovers drift on either final and respects a later exit",()=>{
+  for(const runway of ["09L","27R"] as const){
+    const s=new Circuit(),east=runway==="09L";
+    s.practice(true,east ? 10:-10,0,runway);
+    const f=s.pilot!,exit=taxiExits[east ? 3:0];
+    f.vacate.select(s,exit);
+    s.step(2);
+    f.inputs.roll=.13;f.inputs.pitch=east ? .09:-.09;
+    s.step(1);
+    f.inputs.roll=f.inputs.pitch=0;
+    s.step(7);
+    assert.ok(Math.abs(s.v)>5 && f.canRewind);
+    const state=()=>[s.u,s.v,s.height,s.pitch,s.bank,s.yaw,s.speed,s.climbRate,s.gear,s.flaps,
+      f.trim,f.throttle,f.vacate.exit,s.fuel.used,s.elapsed,...s.n1,groundTrack(s)];
+    const before=state();
+    assert.ok(s.beginLanding());
+    assert.deepEqual(state(),before);
+    assert.equal(s.caption,"Intercept · "+runway);
+    assert.ok(!s.pilot && !s.goAround && !f.canRewind && !s.beginLanding());
+    s.step(23,1,1);
+    assert.equal(s.caption,"Approach · "+runway);
+    assert.ok(Math.abs(s.v)<1 && s.canGoAround);
+    const tracked=state();
+    s.takeControls();
+    assert.equal(s.pilot,f);
+    assert.deepEqual(state(),tracked);
+    assert.ok(s.beginLanding());
+    for(let i=0;i<500 && s.height;i++)s.step(.1,1,1);
+    assert.ok(f.touchdown && f.touchdown<320 && !f.failed && Math.abs(s.v)<2);
+    assert.equal(f.vacate.exit,exit);
+    s.step(220,1,1);
+    assert.equal(s.phase,"clearRunway");
+    assert.equal(s.u,exit);
+  }
+});
+
+test("landing is optional and rechecks the current approach without resetting the pilot",()=>{
+  const s=new Circuit();
+  s.practice(true);
+  const f=s.pilot!;
+  assert.equal(landingOffer(s)?.reason,"");
+  f.select(s,"KeyZ",true);
+  assert.ok(!s.beginLanding());
+  f.select(s,"KeyZ",true);
+  s.v=bay.separation;
+  assert.ok(!s.beginLanding());
+  s.v=0;
+  s.step(60);
+  assert.ok(s.height<200*.3048 && s.canGoAround);
+  const before=[s.u,s.height,s.elapsed,s.speed];
+  assert.ok(!s.beginLanding() && f.canRewind && s.pilot===f);
+  assert.deepEqual([s.u,s.height,s.elapsed,s.speed],before);
+  assert.ok(s.beginGoAround() && !s.beginLanding());
 });
 
 test("A380 keeps its crab, track and thrust when the pilot takes a windy final",()=>{

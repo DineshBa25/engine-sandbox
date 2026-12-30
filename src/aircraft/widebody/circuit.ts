@@ -18,7 +18,7 @@ import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
 import {arc,base,courseU,downwind,east,routePose,smooth,west,type Runway} from "./circuitPath";
-import {arrivalFlaps,canGoAround,CircuitGuide,gearRun,glideStation} from "./circuitGuide";
+import {arrivalFlaps,canGoAround,CircuitGuide,gearRun,glideStation,landingOffer} from "./circuitGuide";
 import {knot,WindMotion} from "./wind";
 import {acceleration,Departure,powerFor} from "./runway";
 import {Brakes} from "./brakes";
@@ -218,6 +218,8 @@ export class Circuit{
   }
   get caption(){
     if(this.guide?.initial)return "Go-around · "+this.runway;
+    if(this.guide?.leg==="final" && (Math.abs(this.v)>5 ||
+      Math.abs(this.height-(glideStation-this.distance)*glideGradient)>3))return "Intercept · "+this.runway;
     const phase=this.guide?.leg??this.phase;
     if(phase==="exit" || phase==="clearRunway")return captions[phase].replace("E2",this.exitName);
     return this.eastbound ? eastboundCaptions[phase]??captions[phase]:captions[phase];
@@ -247,6 +249,18 @@ export class Circuit{
     return !!this.guide || this.taxiingIn || ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land"].includes(this.phase);
   }
   get canGoAround(){return canGoAround(this);}
+  beginLanding(){
+    // Recheck on activation. Only the route cursor changes, so the
+    // pilot can take the same aircraft straight back at any point.
+    const join=landingOffer(this);
+    if(!join || join.reason)return false;
+    const f=this.pilot!;
+    f.handoff(this);
+    this.selectedRunway=join.runway;
+    this.distance=join.station;
+    this.guide=new CircuitGuide(this,f,false);
+    return true;
+  }
   beginGoAround(){
     if(!this.canGoAround)return false;
     // A hand-flown approach may use the opposite end to departure.
