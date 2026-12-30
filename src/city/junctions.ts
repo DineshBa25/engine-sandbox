@@ -51,8 +51,6 @@ for (const road of roads) {
 }
 export const pineAvenue=400;
 export const marketStreet=-420;
-// Two bridgeheads have a narrow deck in place of the pair of landings.
-export const hasRamps=({x,z}:Point)=>z===pineAvenue || (z===marketStreet && x!==-780 && x!==-630);
 export const crossingCenter = halfRoad+1.85, crossingDepth = 2.7;
 export const stopBar = crossingCenter+crossingDepth/2+1.5;
 // Keep the 32:24 taper to storage proportions of the painted approach.
@@ -163,7 +161,13 @@ export const depotBirch=keys.get("-1750:108")!,depotAirport=keys.get("-1750:-216
 export const pierJunctions=[keys.get("-1110:-1440")!,keys.get("-1000:-1440")!];
 const willow=stationBlock.z-stationBlock.width/2-halfRoad;
 export const fuelJunctions=stationExits.map(({x})=>keys.get(x+":"+willow)!);
-export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...pierJunctions];
+// Include both the quiet cross streets and the signals on the way to
+// the waterfront. Only the former need new priority markings.
+const onUnion=({x,z}:Point)=>x===fuelJunctions[0].x && z<willow && z>pierJunctions[0].z;
+const unionWalks=junctions.filter(n=>onUnion(n) && !n.signal);
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,...pierJunctions];
+// Two bridgeheads have a narrow deck in place of the pair of landings.
+export const hasRamps=(n:Point)=>n.z===pineAvenue || (n.z===marketStreet && n.x!==-780 && n.x!==-630) || onUnion(n);
 // The waterfront and the airfield continue across the ends of the side
 // streets. These T junctions have two ramps on the far curb, not corners.
 export const straightEastCurb=(n:Junction)=>n===birchJunction || pierJunctions.includes(n);

@@ -4558,3 +4558,9 @@ With the counters already in place, shelter and lighting left the draw count at 
 ### Alder Fuel driveways
 
 In Chromium at 844 × 390 with an Integra leaving pump 3 in daylight, the first chase frame submitted 545 draws in both builds. Triangles went from 2,173,729 to 2,175,045. At 24 m the counts were 556 draws in both builds and 2,226,337 to 2,227,653 triangles. These are whole-frame counts including extra passes, measured before the final lamp aim adjustment. The guide boards share the existing sign batch. Its atlas grew from 256 × 256 to 384 × 640, about 0.92 MiB more for uncompressed RGBA with mipmaps. Software WebGL and stepped driving provide no phone frame-rate reading.
+
+### Union Square lighting
+
+The 37 fixtures use the shared street batches, baked ground light and the existing limit of four street lamps affecting a vehicle. The largest spacing along Union Square between Willow Street and Harbor Drive is 32.84 m. The two new sets of signal bases use the existing hardware batch. Correcting the route atlas also preserves the original speed limit text baseline.
+
+Two matching Sierra frames at 844 × 390 in night rain include shadows and other render passes. At pump 3 the before and after frames both submitted 972 draws. Triangles increased from 1,630,183 to 1,639,113. After pulling forward 24 m, 984 draws submitted 1,690,531 and 1,698,599 triangles respectively. This comparison includes the station signs, ramp changes and lamps. Software rendering with a stepped clock and concurrent runs cannot establish hardware frame rates.

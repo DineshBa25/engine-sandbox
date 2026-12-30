@@ -45,7 +45,9 @@ function directions(c:CanvasRenderingContext2D){
 // The direction of travel determines the normal, including on the return trip.
 function routePanels() {
   return canvasMap(atlasWidth,atlasHeight,c=>{
+    c.save();
     directions(c);
+    c.restore();
     const black="#101319";
     for(const [column,limit] of [20,25].entries()) {
       c.save();
@@ -123,7 +125,7 @@ export function routeSigns(city:City) {
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
   const mesh=reflectiveSigns(city,routePanels(),positions,uv,indices);
-  mesh.name="Speed limits and T-junction arrows";
+  mesh.name="Speed limits, T-junction arrows and forecourt directions";
   city.world.add(mesh);
 }
 

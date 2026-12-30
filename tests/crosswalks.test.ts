@@ -66,7 +66,7 @@ test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the
   walk.dispose();
 });
 
-test("Pine, Market, Vista, Birch, Depot and Harbor have two clear curb ramps and a level landing at each full corner",()=>{
+test("The marked route intersections have two clear curb ramps and a level landing at each full corner",()=>{
   const route=[...crossings.filter(hasRamps),...markedJunctions];
   assert.ok(route.some(n=>n.z===marketStreet) && route.some(n=>n.z===pineAvenue));
   for(const node of route)for(const sx of [-1,1])for(const sz of [-1,1]){
@@ -99,6 +99,21 @@ test("the entire Depot sidewalk stays clear with the corner signs, fencing and l
   const [a,b]=depotWalk.spans[0];
   for(let z=a+1.1;z<=b-1.1;z+=.2){
     assert.ok(!city.solids.blocked(depotRoad+walkCenter,z,0,1.04),String(z));
+  }
+});
+
+test("Union Square has a clear walking line and road-facing lamps from Willow to the pier",()=>{
+  const x=-1110;
+  const posts=city.shade.posts.filter(p=>p.alongZ && Math.abs(p.x-x)<halfRoad && p.z<=-295 && p.z>=-1440)
+    .sort((a,b)=>b.z-a.z);
+  let last=-295;
+  for(const p of posts){
+    assert.ok((p.x-x)*p.facing<0 && last-p.z<=33,String(p.z));
+    last=p.z;
+  }
+  assert.ok(last+1440<=33);
+  for(const side of [-1,1])for(let z=-295;z>=-1431;z-=.25){
+    assert.ok(!city.solids.blocked(x+side*(halfRoad+1.46),z,0,.4),[side,z].join());
   }
 });
 

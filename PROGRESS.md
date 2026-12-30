@@ -3752,3 +3752,11 @@ TypeScript, the production build and all 1,125 tests passed. The downloadable ar
 Selecting Harbor Pier directly at pump 3 used to point across the dispensers with “Rejoin road 28 m”. With the same saved Integra it now says “Turn right 59 m”. Checked the new sign, exit lane and sidewalk in chase and driver views while leaving for Union Square in moving traffic. The cut in the paint leaves the full 14 m driveway free. Both ends of Willow Street beside the station now have zebra crossings with lowered landings.
 
 All 67 focused tests passed, including direct and tour guidance and the Library Street left turn. The assembled city survey found clear paths through eight marked crossings and both driveways. The sampled walking surface steps down from 60 to 30 to 0 mm on each approach. Chromium used an emulated touch viewport.
+
+### Union Square from Willow to Harbor Drive
+
+A Sierra drive from pump 3 exposed a dark route with the shop windows and signals as the main landmarks. The baseline run covered 1,239 m to the pier turn and parking approach, pulled into a shop-side space, crossed at Library Street, visited Salt & Fin and returned over Union Square. The truck restarted in place.
+
+The updated street has 37 overhead fixtures and six more marked intersections along that approach. A scene survey checked the 40 crosswalk paths at Willow and the next nine intersections. All reached road height. Before the change, signal poles at Grand and Ferry obstructed the same walking line on both sidewalks. A 0.39 m radius now clears both sides at 1.46 m and 1.80 m from the curb. The assembled-scene test also checks the 1.46 m path with a 0.40 m radius. The scene tests and TypeScript build passed.
+
+All 1,128 tests passed on the build with Union Square lighting and the station exits. Chromium at 844 × 390 showed the new station route in the Sierra in rain. It also showed the daytime Integra coming back from Crown Center toward the ramped Library Street crossing on the way to refuel. At 06:41 UTC on 30 December the public entry and world files still matched 3d8bfbb.

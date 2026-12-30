@@ -50,10 +50,20 @@ export function libraryLights(city:City) {
     lamp(city,node.x-side*setback,node.z+side*verge,side,false);
   }
 
-  // Library St already has staggered lights. On Union Sq the
-  // station-side post sits just beyond the station driveway.
-  const union=fuelJunctions[0];
-  for(const side of [-1,1])lamp(city,union.x+side*verge,union.z+side*setback,side,true);
+  // Union Square, from the forecourt to the pier. Place one pole on
+  // the approach side of each crossing, then fill the block between
+  // them. The last block stops short of the Harbor Drive lights.
+  const union=fuelJunctions[0],pier=pierJunctions[0];
+  lamp(city,union.x+verge,union.z+setback,1,true);
+  for(const lane of lanes) {
+    if(lane.from.x!==union.x || lane.dz!==-1 || lane.from.z>union.z || lane.to.z<pier.z)continue;
+    const span=lane.length-2*setback;
+    const intervals=Math.ceil(span/33);
+    for(let i=0;i<=intervals;i++) {
+      const side=i===intervals || i%2 ? 1:-1;
+      lamp(city,union.x+side*verge,lane.from.z-setback-i*span/intervals,side,true);
+    }
+  }
 
   // Westview has no block on its forest side. Give both crossings
   // a paved landing and keep the bench out of the walking line.
