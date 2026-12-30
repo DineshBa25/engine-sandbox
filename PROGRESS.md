@@ -3568,3 +3568,13 @@ The A380, 738 and Skyhawk now share a longer throw when large transparent touch 
 On the A380 in Chromium touch emulation, a third finger retracted and extended the flaps and adjusted trim while the first two held the yoke and rudder. Both readings held steady at 320 × 480, 568 × 320 and 812 × 375. A manual night approach in rain used 09L, a 10 kt north wind, idle thrust near 40 ft and optional flare assistance. The rollout reached the E3 taxi offer. The landing guide from `2e022fc` was also checked with the public production files, including the 09L landing through E3, B3, shutdown, docking and entry to the terminal.
 
 The production build passed, followed by 114 tests covering analog controls, flight, gamepads, tilt, input and the A380 wind and handoff cases. Chromium checked 19 viewport and safe area combinations with both default and raised, swapped controls on each aircraft. All 114 layout checks passed for target centres, display bounds and the central view. Physical devices remain unverified.
+
+### Gannet Bay approach lights on a phone
+
+At 64 ft on manual final and 52 ft in a guided crosswind landing in rain, the A380 used to see four white lights beside 09L. Repeating both approaches showed two white and two red. The instruments and visual cues now agree there. The new glare spacing also separates the colors in 320 × 480 and 568 × 320 cockpit captures.
+
+The 738 uses the same fixed lights from its lower cockpit. In the dry simulator run it touched down 500 m from the threshold and stopped at 1,131 m. After a missed approach on wet pavement, it stopped at 1,267 m with 261 m remaining before the E2 bend. The 738 progress test now checks the crossing against each runway’s glide path at the measured position. Its fuel and time tolerances are unchanged.
+
+The production build passed. In a separate 568 × 320 manual cockpit run with a 10 kt crosswind and rain, touch thrust went to idle at 40 ft. Flare assist engaged, the aircraft landed, and the pilot reached the E3 taxi offer. The yoke and rudder stayed held while a third touch adjusted flaps and trim at widths of 320, 568 and 812 pixels. A separate WebGL check read all four lights correctly in 600 combinations of runway end, angle, distance, screen and lighting.
+
+In Chromium the 738 crossed from Port Alder in rain at night, landed, followed E2 and the parallel taxiway to B2 and shut down. The full suite passed all 1,108 tests. The phone and tablet checks used emulation.

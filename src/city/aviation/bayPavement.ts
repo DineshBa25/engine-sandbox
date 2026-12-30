@@ -9,7 +9,7 @@ import {seeded} from "../plan";
 import type {Lighting} from "../lighting";
 import {airfieldSurface} from "../../aircraft/airfieldSurface";
 import type {Lamp} from "./bayLights";
-import {papiBars} from "./bayRunwayLights";
+import {bayPapi,papiBars} from "./bayRunwayLights";
 
 const {length,width,parallel,exit,gate,stop}=bay;
 type V=[number,number,number];
@@ -290,7 +290,7 @@ export function bayPavement(root:T.Group,light:Lighting,axis:number,lamp:Lamp){
   for(const bar of papiBars)if(bar.axis===axis){
     for(const v of bar.stations){
       fixtures.box("#c2c6c6",[v,.63,-bar.u],1.28,.43,.68);
-      fixtures.box("#242632",[v,.69,-bar.u+bar.side*.35],1.22,.28,.04);
+      fixtures.box("#242632",[v,bayPapi.height,-bar.u+bar.side*.35],1.22,.28,.04);
       for(const foot of [-.4,.4])fixtures.box("#d7ae52",[v+foot,.16,-bar.u],.09,.51,.09);
     }
   }

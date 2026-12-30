@@ -925,3 +925,7 @@ Check one-handed access to Guide landing on physical phones with the yoke on eac
 ### Fine landing inputs on phones
 
 Compare small alternating corrections with each thumb on actual short and tall phones. Check the yoke and rudder while another finger changes flaps, including a device with an asymmetric cutout. Measure accidental end stops, runway visibility in the flare and hand position after touchdown.
+
+### Reading visual guidance from the pilot seat
+
+Check Gannet’s approach lights on a physical phone in glare and at low brightness. Compare intermediate red and white patterns just above and below the visual path. At Port Alder, compare the lower Skyhawk and higher 738 eye lines against the same four lights, including the 738 return from Gannet. Check threshold clearance, flare, rollout distance and taxiway access on the shorter strip.

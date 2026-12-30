@@ -1,6 +1,11 @@
 import {callTug,canCallTug} from "../src/aircraft/jet/pushback";
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import * as T from "three";
+import {bayPapi,papiBars} from "../src/city/aviation/bayRunwayLights";
+import {pilotEye,pivot} from "../src/aircraft/jet/shape";
+import {Circuit} from "../src/aircraft/widebody/circuit";
+import {interiorPose} from "../src/aircraft/widebody/deck";
 import {bay,departurePath,departureProgress,e4,lineupStation,serviceBay,bayPaved,bayPoint,gatePath,gateProgress,gateStation} from "../src/aircraft/gannet";
 import {feet} from "../src/aircraft/flight";
 import {advanceJet,beginGoAround,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
@@ -56,6 +61,35 @@ test("taxi wheels can use each flared exit but cannot cut across the infield",()
   }
 });
 
+// The shader uses the elevation of the actual camera above each lens.
+// Stay clear of the red/white transition band all the way to the sill.
+function checkPapi(side:number,u:number,eyeHeight:number){
+  const bar=papiBars.find(b=>b.side===side && b.axis===0)!;
+  const gradient=(eyeHeight-bayPapi.height)/(side*(bar.u-u)-bayPapi.offset);
+  const [,low,high]=bayPapi.slopes;
+  assert.ok(gradient>low+.00034 && gradient<high-.00034,
+    `Expected two white and two red on ${side>0 ? "09L":"27R"} at ${u} m, saw ${Math.atan(gradient)*180/Math.PI}°`);
+}
+
+test("both A380 finals keep two white and two red from the pilot's eye in crosswind",()=>{
+  const body=new T.Group(),eye=new T.PerspectiveCamera(),camera=new T.PerspectiveCamera();
+  eye.position.set(-.524,0,0);
+  for(const side of [1,-1]){
+    const s=new Circuit();
+    s.practice(true,10,0,side>0 ? "09L":"27R");
+    assert.ok(s.beginLanding());
+    for(const d of [1000,500,150,35,0]){
+      while((side>0 ? -s.u:s.u-bay.length)>d && s.elapsed<100)s.step(.05,1,1);
+      assert.ok(s.height>14 && s.elapsed<100);
+      const gear=s.gearState;
+      body.rotation.set(gear.bank,s.yaw,-gear.pitch,"YZX");
+      body.position.y=gear.lift;
+      interiorPose(camera,eye,body);
+      checkPapi(side,s.u-camera.position.z,s.height+camera.position.y);
+    }
+  }
+});
+
 for(const wet of [false,true]){
   test(wet ? "Cold J1 departure, 09L missed approach, wet rollout and B2 shutdown":
     "738 crosses the sound clean, captures the 09L glidepath and stops on the B2 nose mark",()=>{
@@ -102,7 +136,13 @@ for(const wet of [false,true]){
       assert.equal(s.leg,"Final");
     }
     while(s.z>bay.z && s.height>0 && s.elapsed<1400)advance(.05);
-    assert.ok(s.height*feet>44 && s.height*feet<=51);
+    // 350 m at 3° puts the 738 wheel reference near 60 ft. Check
+    // the eye as well as the wheels on both the direct and missed approach.
+    assert.ok(s.height*feet>59 && s.height*feet<=64);
+    const eye=new T.Vector3(...pilotEye);
+    eye.y-=pivot;
+    eye.applyEuler(new T.Euler(-s.bank,-s.heading,-s.pitch,"YZX"));
+    checkPapi(1,bay.z-s.z-eye.z,s.height+pivot+eye.y-s.compression);
     advance(38);
     assert.equal(s.leg,"Arrived");
     assert.ok(s.brake && !s.speed && s.touchdown>0 && s.touchdown<210);

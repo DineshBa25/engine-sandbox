@@ -4355,3 +4355,11 @@ Relative to `2e022fc`, the styles referenced by each of the three aircraft entri
 Sizes use Chromium touch emulation with no cutout and default offsets, rounded to the nearest CSS pixel. On the 812 × 375 layout, each pedal is now 108.5 pixels high. No physical-device FPS or touch-latency measurement was made.
 
 The A380 cockpit immediately after that movement submitted 132 draws and 212,882 triangles on both builds. The frame with yoke, rudder and brake held simultaneously submitted 133 draws and 212,954 triangles on both. The comparisons used the performance setting and software WebGL. The larger yoke adds about 40% more area in this landscape view.
+
+### Gannet approach lights on small screens
+
+Matched the 13 daylight A380 samples and 13 night rain samples against `5f93978` using Chromium, software WebGL and the Performance preset. Each pair had the same draw count and triangle count. This includes 123 calls and 200,966 triangles at 320 × 480, 125 and 202,018 at 568 × 320, and 108 and 168,514 at 812 × 375 just before the threshold. The lights still share one point batch. Only 16 PAPI points have larger sprites.
+
+The A380 entry referenced 503,406 bytes of JavaScript at gzip level 6, down from 506,650. The 738 entry referenced 448,194 on both builds. Styles were unchanged. On the shared software renderer, three forced readbacks at the daylight threshold gave a median 2.09 s before and 4.12 s after with a different concurrent test load. The two timings cannot establish hardware frame rate or isolate a lighting cost.
+
+A paired check isolated the Gannet runway and approach light batch in an 812 × 375 WebGL canvas. It alternated which version rendered first at six distances in night rain. After eight warm-up pairs the median of 48 within-pair changes was −0.15 ms including a readback. The individual measurements were noisy on the shared host. There was no clear timing change for the light batch.

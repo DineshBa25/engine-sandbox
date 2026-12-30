@@ -1,18 +1,22 @@
 import * as T from "three";
 import {SceneShader} from "../../SceneShader";
-import {glideAngles} from "../../aircraft/approach";
-import {bay,taxiExits,taxiHalf} from "../../aircraft/gannet";
+import {bay,bayGlidePoint,taxiExits,taxiHalf} from "../../aircraft/gannet";
+import {slope} from "../../aircraft/ils";
 import type {Lighting} from "../lighting";
 import type {Lamp} from "./bayLights";
 
+// FAA AC 150/5340-30J §7.5.4.2.3 and Table 7-2, height group 4.
+// One fixed bar per approach, 100 m beyond the nominal intercept.
+// Outer to inner in minutes of arc. Port Alder keeps its standard angles.
+const station=bayGlidePoint+100;
+export const bayPapi={
+  height:.69,offset:.43,
+  slopes:[-35,-15,15,35].map(minutes=>Math.tan(slope+minutes*Math.PI/10800))
+};
 // Positive side looks east on 09. The PAPI bar is always on the left.
-// Project the nominal cockpit eye down a 3° path to a lens at .69 m.
-// 09L serves the 738 arrival. The other ends use the higher A380 eye.
-// These are fixed installation estimates, independent of the active camera.
 export const papiBars=[0,bay.separation].flatMap(axis=>[1,-1].map(side=>{
-  const station=axis===0 && side===1 ? 370:465;
   const u=side===1 ? station:bay.length-station;
-  return {axis,side,u,stations:glideAngles.map((_,i)=>axis-side*(bay.width/2+15+9*(3-i)))};
+  return {axis,side,u,stations:bayPapi.slopes.map((_,i)=>axis-side*(bay.width/2+15+9*(3-i)))};
 }));
 
 const taxiway=0,edge=1,centre=2,sill=3,zone=4,approach=5,flasher=6,papi=7;
@@ -58,7 +62,7 @@ export function bayRunwayLights(root:T.Group,light:Lighting){
       }
     }
     for(const {side,u,stations} of papiBars){
-      stations.forEach((v,i)=>lamp(u-side*.43,v,.69,white,papi,side,3-i,Math.tan(glideAngles[i]*Math.PI/180)));
+      stations.forEach((v,i)=>lamp(u-side*bayPapi.offset,v,bayPapi.height,white,papi,side,3-i,bayPapi.slopes[i]));
     }
     const g=new T.BufferGeometry();
     g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
@@ -119,11 +123,13 @@ void main(){
     float slope=ray.y/max(.01,side*ray.z);
     float white=smoothstep(lens.w-.00034,lens.w+.00034,slope);
     colour=mix(vec3(1.,.003,.001),tint,white);
-    float gap=max(0.,3.35*mpp-9.);
-    float inset=max(0.,3.8*mpp-15.);
+    // Keep four distinct cores on a short phone screen. Allow room
+    // for a full dark pixel between adjacent half-power contours.
+    float gap=max(0.,5.*mpp-9.);
+    float inset=max(0.,5.4*mpp-15.);
     eye.xy-=modelViewMatrix[0].xy*side*(inset+gap*lens.z);
     front*=smoothstep(.95,.983,side*ray.z/range);
-    size=clamp(6.6+260./range,6.6,16.);
+    size=clamp(9.8+260./range,9.8,16.);
     power=front*visibility*(1.-smoothstep(6300.,9000.,range));
     signal=1.;
   }else if(kind==${flasher}.){

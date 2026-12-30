@@ -2,6 +2,10 @@
 // Use the same surveyed dimensions for the paint, wheel support and guidance.
 export const bay={x:-3900,z:-76000,length:3800,width:60,separation:1600,
   parallel:207,exit:1560,gate:2070,stop:310,radius:32};
+// Estimated 3° intercept in metres from the landing threshold. The
+// 738's director uses this as its wheel reference. The higher A380
+// cockpit flies the existing lower wheel path into the same visual beam.
+export const bayGlidePoint=350;
 // Grass extends well beyond the paved shoulders and thresholds.
 export const airportIsland={end:400,side:390,shoulder:7.5,turf:-.09};
 export function onAirportIsland(u:number,v:number){

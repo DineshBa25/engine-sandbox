@@ -8,6 +8,7 @@ import {strip} from "../src/aircraft/flight";
 import {computerKey,openComputer} from "../src/aircraft/jet/dispatch";
 import {advanceJet,beginGoAround,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
+import {distanceToThreshold,pathHeight} from "../src/aircraft/jet/ils";
 import {navigationData} from "../src/aircraft/jet/navigation";
 import {forecast,routePosition} from "../src/aircraft/jet/progress";
 import {beginTaxiOut,beginLineup} from "../src/aircraft/jet/taxiGuide";
@@ -46,7 +47,9 @@ for(const home of [false,true])test("738 progress follows the flown route to "+(
     estimates.push({eta:s.elapsed+arrival.seconds!,fuel:arrival.fuel!});
   }
   assert.deepEqual([...sequence],home ? ["SOUND","T/D","INTC","INLET","RW36"]:["HARBOR","SOUND","T/D","INTC","RW09L"]);
-  assert.ok(!s.failed && s.height>13 && s.height<18);
+  // The first sample over the sill can be a quarter second beyond
+  // it. Check against the selected runway's path at that position.
+  assert.ok(!s.failed && Math.abs(s.height-pathHeight(distanceToThreshold(s),!home))<1);
   assert.equal(routePosition(s),undefined);
   assert.ok(estimates.length>110);
   for(const f of estimates){

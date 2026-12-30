@@ -994,3 +994,7 @@ Guide landing is a simulator aid for Gannet Bay's north runway. The other strip 
 ### Thumb travel on short screens
 
 In Flight view the larger transparent pads have to share space with the flap and trim row and the home indicator. With a simulated 21 px bottom inset on an 812 × 375 screen, the yoke is 192 CSS pixels high. Without insets it reaches 225. User-selected offsets can bring a guide line into the scenery. Physical thumb reach, touch latency and readability in glare still need device measurements.
+
+### Gannet Bay visual approach
+
+The height group and runway stations are design choices for the fictional airport. The receiver still uses wheel height with aircraft-specific offsets. Antenna locations and terrain effects are approximate. Outside cameras can see a different light pattern from the pilot. Cross the threshold looking down the runway, since the close lights can change during the flare. The 738 now needs about 75 m more runway before the E2 turn on the guided arrival.

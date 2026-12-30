@@ -1,5 +1,5 @@
 import {feet,runwayTrack,strip} from "../flight";
-import {atBay,bay} from "../gannet";
+import {atBay,bay,bayGlidePoint} from "../gannet";
 import {frontCourse,slope} from "../ils";
 import {rad} from "./engines";
 import type {Jet} from "./flight";
@@ -7,7 +7,7 @@ import type {Jet} from "./flight";
 // Distances in runway coordinates, measured from the landing threshold.
 // The radio model and director use the same wheel-height reference.
 export {slope};
-export const aimPoint=(east:boolean)=>east ? 275:293;
+export const aimPoint=(east:boolean)=>east ? bayGlidePoint:293;
 export const pathHeight=(distance:number,east:boolean)=>(distance+aimPoint(east))*Math.tan(slope);
 export const distanceToThreshold=(s:Jet)=>atBay(s) ? s.z-bay.z:s.x-strip.start;
 const nm=1852;
