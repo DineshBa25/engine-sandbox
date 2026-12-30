@@ -2,7 +2,7 @@ import * as T from "three";
 import { model } from "./harbor/model";
 import { driveHalf, driveway, houseLots, walkWidth } from "./architecture/driveway";
 import { crossings, hasRamps, markedJunctions, pineAvenue, straightEastCurb } from "./junctions";
-import { curbHeight as h } from "./paving";
+import { curbHeight as h, curbRamp, rampOffset } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
 import type { groundShade } from "./shade";
@@ -12,7 +12,7 @@ import type { WeatherFront } from "./weather/conditions";
 // The residential blocks along Pine have a 2.5 m sidewalk on both axes.
 // All dimensions start at the intersection of the two curb faces.
 export {walkWidth};
-const run=.75,flare=.625,start=run+flare,end=start+1.4,extent=end+flare;
+const {run,flare,opening}=curbRamp,start=run+flare,end=start+opening,extent=end+flare;
 export {extent as cornerExtent};
 const corners=crossings.filter(hasRamps);
 const ramped=[...corners,...markedJunctions];
@@ -67,7 +67,8 @@ function rampSurface(city:City,x:number,z:number,sx:number,sz:number,alongX:bool
 
 // The airfield side of a T is one uninterrupted sidewalk. Cut only the
 // front 750 mm for each ramp, retaining a level route along the fence.
-export const rampOffset=(start+end)/2,rampWidth=extent-run;
+export {rampOffset};
+export const rampWidth=extent-run;
 export function straightRamp(city:City,center:number,z:number,side:number,depth:number){
   const x=center-side*rampOffset;
   const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),side<0 ? Math.PI:0);

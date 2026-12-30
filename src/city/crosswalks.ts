@@ -2,6 +2,7 @@ import { crossingCenter, crossingDepth, crossings, hasRamps, junctions, signalCy
 import { bridges, river, type Point } from "./plan";
 import type { Resident } from "./people";
 import { roadName } from "./streetNames";
+import { pierCrossings } from "./harbor/crossings";
 
 const crossing=8.64;
 export type WalkPhase="wait"|"walk"|"finish";
@@ -38,6 +39,7 @@ function sideRoom(node:Junction,v:number,offset:number,across:number) {
 }
 
 export function crosswalks() {
+  const pier=pierCrossings();
   const state=new Uint8Array(junctions.length);
   // A bus finishing a permissive turn in rain can take nearly nine
   // seconds to clear the far stripes. Shift WALK and its clearance
@@ -173,6 +175,7 @@ export function crosswalks() {
     }
   }
   function draw(eye:Point,appear:(p:Resident)=>void) {
+    pier.draw(eye,appear);
     for(const {node,people} of groups) {
       if(Math.abs(node.x-eye.x)>120 || Math.abs(node.z-eye.z)>120) continue;
       for(const {id,dx,dz,dir,v,walking,side,turn} of people) {
@@ -257,6 +260,6 @@ export function crosswalks() {
       if(p.v>-curb && p.v<crossing) held.add(node.index);
     }
   }
-  return {step,draw,snapshot,restore,timing,elapsed,phase,held,cue};
+  return {step,draw,snapshot,restore,timing,elapsed,phase,held,cue,pier};
 }
 export type Crosswalks=ReturnType<typeof crosswalks>;

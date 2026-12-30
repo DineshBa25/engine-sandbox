@@ -5,6 +5,9 @@ import {atGreen,greens} from "../src/city/park/crownGreen";
 import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
+import {pierCrossings} from "../src/city/harbor/crossings";
+import {pierJunctions,reverseLane} from "../src/city/junctions";
+import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
 import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
@@ -38,6 +41,91 @@ market(city);
 viaduct(city);
 taxiStands(city);
 fieldEdges(city);
+
+test("pier walkers wait for approaching drivers and use the same crossing after a handoff",()=>{
+  const people=pierCrossings(),copy=pierCrossings();
+  const node=pierJunctions[0],arm=node.exits.find(e=>e.dx===1)!;
+  const x=node.x+halfRoad+rampOffset;
+  const driver={x:x+19,z:node.z-1.85};
+  for(let i=0;i<140;i++)people.step(.1,driver,undefined,()=>false,-8,0);
+  assert.ok(!people.occupied.has(arm));
+  const before=people.snapshot();
+  for(let i=0;i<40;i++)people.step(.1,undefined,undefined,()=>true,0,0);
+  assert.equal(people.snapshot()[0],before[0]);
+  copy.restore(people.snapshot());
+  assert.ok(!copy.occupied.has(arm));
+  for(let i=0;i<60;i++)people.step(.1,undefined,undefined,()=>false,0,0);
+  copy.restore(people.snapshot());
+  assert.ok(copy.occupied.has(arm));
+  assert.deepEqual(copy.snapshot(),people.snapshot());
+  copy.restore(Float32Array.of(0,1,0,0,NaN,1,0,0));
+  assert.deepEqual(copy.snapshot(),people.snapshot());
+  const eye={x,z:node.z};
+  let passing=false;
+  for(let i=0;i<130;i++) {
+    copy.step(.1,undefined,eye,()=>false,0,0);
+    copy.draw(eye,p=>{
+      if(Math.abs(p.x-x)>4)return;
+      assert.ok(Math.hypot(p.x-x,p.z-eye.z)>.77);
+      if(Math.abs(p.z-eye.z)<.3)passing=true;
+    });
+  }
+  assert.ok(passing && !copy.occupied.has(arm));
+});
+
+test("a visitor waiting at Union Square leaves room to walk off the street onto the landing",()=>{
+  const pier=pierCrossings();
+  const node=pierJunctions[0],x=node.x+halfRoad+rampOffset;
+  const eye={x:x+.03,z:node.z+halfRoad+.225};
+  for(let i=0;i<65;i++)pier.step(.1,undefined,undefined,()=>true,0,0);
+  for(let i=0;i<12;i++)pier.step(.1,undefined,eye,()=>true,0,0);
+  let checked=0;
+  while(eye.z<node.z+10.3){
+    pier.step(.05,undefined,eye,()=>true,0,0);
+    pier.draw(eye,p=>{
+      if(Math.abs(p.x-eye.x)>4)return;
+      assert.ok(Math.hypot(p.x-eye.x,p.z-eye.z)>.72);
+      assert.ok(!city.solids.blocked(p.x,p.z,0,.3));
+      checked++;
+    });
+    eye.z+=.1;
+  }
+  assert.ok(checked>19);
+});
+
+test("pedestrians cross both ways at the pier and through traffic waits for them",()=>{
+  for(const [i,node] of pierJunctions.entries()){
+    const arm=node.exits.find(e=>e.dx===(i ? -1:1))!;
+    const lane=reverseLane(arm),next=node.exits.find(e=>e.dx===lane.dx)!;
+    const flow=cityTraffic(),car=flow.cars[0];
+    flow.cars.length=1;
+    const visitors=flow.pedestrians.pier;
+    let stopped=0,passed=false;
+    const directions=new Set<number>();
+    let started=false;
+    for(let j=0;j<1260;j++){
+      if(!started && visitors.occupied.has(arm)){
+        started=true;
+        Object.assign(car,{lane,next,distance:lane.length-48,speed:8,cruise:10,admitted:false});
+      }
+      flow.step(.1,j*.1);
+      if(started && visitors.occupied.has(arm) && car.lane===lane && car.speed<.01)stopped++;
+      if(started && car.lane===next)passed=true;
+      visitors.draw(node,p=>{
+        if(Math.abs(p.x-node.x)>49)return;
+        assert.ok(!city.solids.blocked(p.x,p.z,0,.3),JSON.stringify(p));
+        assert.ok(!touchesCar(car,p.x,p.z,.32));
+        if(Math.abs(p.z-node.z)<halfRoad){
+          assert.ok(visitors.occupied.has(arm));
+          assert.ok(Math.abs(p.x-node.x-arm.dx*(halfRoad+rampOffset))<.01);
+        }
+        if(Math.abs(p.z-node.z)<.1)directions.add(Math.sign(Math.sin(p.facing)));
+      });
+    }
+    assert.equal(directions.size,2);
+    assert.ok(stopped>10 && passed);
+  }
+});
 
 test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the stripes",()=>{
   const driver={...home.truck,x:-996.45,z:413,heading:Math.PI/2};

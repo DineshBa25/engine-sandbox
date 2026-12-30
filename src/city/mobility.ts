@@ -1,7 +1,7 @@
 import { occupiedCrossing } from "./central";
 import { approachOffset, bayOffsetAt, bayProgress, baySlope, compactBay, committedToApproach, crossingCenter, crossingDepth,
   crossings, junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
-  turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Lane } from "./junctions";
+  turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Junction, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
 import { destinations, medianOffset, seeded, type Point } from "./plan";
@@ -386,6 +386,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // A walker can close just one arm of an unsignalized junction.
         // A turn into the occupied arm also needs a clear exit.
         if(walking && (reverse[lane.index]===walking.index || car.next===walking))continue;
+        if(pedestrians.pier.occupied.size && (pedestrians.pier.occupied.has(lanes[reverse[lane.index]]) ||
+          pedestrians.pier.occupied.has(car.next)))continue;
         const stop=mustStop(car.lane);
         if(stop) {
           // Queue time alone is not a stop. Reach the painted line first.
@@ -513,12 +515,14 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const incident=service.call;
     const diverted=incident?.unit.duty==="service" ? incident.site.lane:undefined;
     queueTraffic(diverted);
-    pedestrians.step(dt,seconds,driver,walker,node=>occupied[node.index].size>0 ||
+    const clearing=(node:Junction)=>occupied[node.index].size>0 ||
       node.exits.some(exit=>{
         const q=queues[exit.index];
         const last=q[q.length-1];
-        return last && last.distance-nose(last)<clearOfStripes;
-      }));
+        return !!last && last.distance-nose(last)<clearOfStripes;
+      });
+    pedestrians.step(dt,seconds,driver,walker,clearing);
+    pedestrians.pier.step(dt,driver,walker,clearing,vx,vz);
     const walking=walker && occupiedCrossing(walker);
     reserveJunctions(seconds,driver,diverted,pace*grip,walking);
 

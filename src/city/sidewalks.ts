@@ -178,7 +178,9 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
           entry.alert=alert;
         } else pending.push({person,close:d<35,alert});
       } else draw(person,d<35,alert);
-      if (d<11 && Math.abs((person.height??0)-eye.height)<2) near.push(person);
+      // At 25 mph the truck can need almost 20 m to stop in rain.
+      // Keep the pedestrian approach visible beyond the front bumper.
+      if (d<(walking ? 11:27) && Math.abs((person.height??0)-eye.height)<2) near.push(person);
       if (person.dog) {
         const {x,z}=dogPosition(person,time);
         dogs.push({x,z});

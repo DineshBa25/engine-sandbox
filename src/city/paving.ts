@@ -2,6 +2,9 @@
 // are in city metres; underground parking and ramps take priority over these.
 type Slab={x:number;z:number;halfX:number;halfZ:number;y:number;gradeX?:number;gradeZ?:number};
 export const lawnHeight=.127,curbHeight=.06,pathTop=.154;
+// Shared between the ramp casting and people using its level landing.
+export const curbRamp={run:.75,flare:.625,opening:1.4};
+export const rampOffset=curbRamp.run+curbRamp.flare+curbRamp.opening/2;
 // Street interactions follow people up the curb, across the lawn and
 // along the raised footpaths. Exclude basements, platforms and decks.
 export const atStreetLevel=(height:number)=>height>=0 && height<=pathTop+1e-6;

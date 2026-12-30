@@ -175,7 +175,18 @@ test("Marked intersections hold through and turning traffic on both crossed arms
         assert.ok(Math.abs(lane.length-car.distance-trafficBody(car).length/2-stopBar)<.01);
         walker.x+=3.2*side*arm.dz;
         walker.z-=3.2*side*arm.dx;
-        for(let i=144;i<304;i++)flow.step(.05,i*.05,undefined,walker);
+        // At the pier a second person can still be on the stripes after
+        // the player steps up. Keep the same eight seconds of clear road.
+        let occupied=0;
+        for(let i=144;i<304+occupied;i++){
+          flow.step(.05,i*.05,undefined,walker);
+          const visitors=flow.pedestrians.pier.occupied;
+          if(car.lane===lane && (visitors.has(entry) || visitors.has(next))){
+            assert.ok(!car.admitted && car.speed<.01);
+            occupied++;
+            assert.ok(occupied<=340,"visitor did not clear the crossing in 17 seconds");
+          }
+        }
         assert.equal(car.lane.index,next.index);
       }
     }

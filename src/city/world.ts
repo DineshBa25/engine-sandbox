@@ -72,6 +72,7 @@ import { encore, tracks as songs, validCue, setAt, type Cue } from "./festival/s
 export type CitySnapshot={
   seconds:number; data:Float32Array; surface:SurfaceState; people:Float32Array; service:Float32Array;
   walkDelays?:Uint8Array;
+  pierPeople?:Float32Array;
   penalties:ReturnType<typeof matchday>["decisions"];
   lift:ReturnType<typeof glassLift>["run"];
   toss?:Toss;
@@ -176,6 +177,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     handoff=undefined;
     flow.restore(resume.data);
     flow.pedestrians.restore(resume.people,resume.walkDelays,seconds);
+    flow.pedestrians.pier.restore(resume.pierPeople);
     flow.service.restore(resume.service);
     light.front.restore(resume.surface);
     lift.set(resume.lift);
@@ -191,7 +193,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const peer = vehicle === "plane" ? "truck" : "plane";
   function snapshot():CitySnapshot {
     return {seconds,data:flow.snapshot(),surface:light.front.snapshot(),people:flow.pedestrians.snapshot(),
-      walkDelays:flow.pedestrians.timing(),
+      walkDelays:flow.pedestrians.timing(),pierPeople:flow.pedestrians.pier.snapshot(),
       penalties:stadium.decisions,lift:lift.run,toss,service:flow.service.snapshot(),cue,misses:flights.snapshot()};
   }
   function dispose() {
@@ -236,6 +238,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if (frame && flow.restore(frame.data)) {
       seconds=frame.seconds;
       if(frame.people) flow.pedestrians.restore(frame.people,frame.walkDelays,seconds);
+      flow.pedestrians.pier.restore(frame.pierPeople);
       if(frame.service) flow.service.restore(frame.service);
       flights.restore(frame.misses);
       if(frame.surface) light.front.restore(frame.surface);

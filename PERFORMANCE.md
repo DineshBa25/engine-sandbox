@@ -4620,3 +4620,9 @@ Initial load through the first road update took 59.4 s before and 76.5 s after. 
 ### Westview crossing cost
 
 Two matched 844 × 390 daylight chase frames on the descent had the same draw counts before and after adding the signs, ramps and fourth lamp. At 63 m from the intersection centre the frame used 884 calls and went from 2,983,061 to 2,983,619 triangles. At 19 m it used 894 calls and went from 3,006,103 to 3,006,661 triangles. Both increases were 558 triangles across all passes. At the highway boundary the striping lives in the terrain material, so it has no extra geometry. These counts do not include a measurement of fragment shader time.
+
+### Waterfront foot traffic
+
+The two pedestrian routes use the existing character batches and add 32 bytes of float data to a shared traffic snapshot. Only the two approaches nearest the pier have new walkers. The in-car pedestrian search radius grew from 11 m to 27 m. Before sampling the curved path, the brake controller excludes people farther away than the vehicle and pedestrian can travel within the search window. Check this additional CPU work in crowds on a physical phone.
+
+In the two 844 × 390 downhill comparisons the same stopped Integra at the top of the grade used 878 draws and 2,690,925 triangles before opening the map. Immediately after closing it the frame used 879 draws in both builds. Totals were 2,690,673 triangles with the gamepad waiting for neutral and 2,690,677 with the driver's brake engaged. These comparisons preceded the two new Harbor Drive pedestrians.

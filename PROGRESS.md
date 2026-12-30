@@ -3826,3 +3826,22 @@ The daylight Integra run from the hill to Pine Hills covered 1,186 m. The car wa
 The first continuous Integra drive reached the pier and climbed Ridge Highway. It turned around above the city. The gamepad brake trigger was still depressed when the driver selected Pine Hills. The map had rearmed every control, so the car coasted past Meadow Road with no response to steering or pedal input. The run was stopped before it reached home.
 
 In a focused Chromium drive from the same grade, selecting Pine Hills with the brake held now leaves the controller active. The car stayed at the same coordinates with the engine on, 83% brake and 0 mph. All 41 controller tests passed, including changing pressure under the map and rejecting a simultaneous accelerator input.
+
+A matched control run on the earlier build showed **Center pad** and 0% brake. The car had travelled 2.14 m and reached 1.69 m/s by the next sample with the same trigger held. With the handoff change, the driver released the brake, turned onto Meadow Road, stopped and turned right at Union Square. Directions showed **Arrived** on Pine Avenue after 1,345.72 m. The ignition was switched off with no blocked travel or browser errors.
+
+### From the hotel and library to the pier
+
+Both waterfront visitors follow the new paths through the centres of the ramps. One approaches from the hotel side and the other from the promenade. The crossing tests cover traffic in both directions, passing the player on foot, delaying entry for an approaching car and restoring a walk from the shared city snapshot.
+
+A traffic test initially expected the car to leave as soon as the player stepped up. The second walker could still be crossing. The test now requires a car to keep waiting for a second person and still gives it eight seconds of clear road to leave. A person standing on the landing beyond the curb no longer holds traffic behind them.
+
+On a rainy approach to Union Square in Chromium, the Sierra displayed the first warning 16.65 m from the crossing visitor and requested full braking at 15.31 m. The previous 11 m population radius could not cover either distance. The first test also exposed a loss of automatic pressure while the visitor was still in the lane. The truck was travelling at 3.21 m/s with 8.57 m remaining. The controller now retains the untravelled portion of the original path when checking for someone still crossing. Both vehicles passed the wet deceleration and release tests.
+
+Two separate 844 × 390 browser approaches from the west in night rain used the same saved start in the through lane. Each controller applied the accelerator as the pedestrian stepped down toward the pier. The brake assist cut power and asked for full braking until the vehicle came to rest. The gamepad brake was applied only after the automatic stop to wait for the pedestrian to reach the opposite sidewalk. Both cars pulled away on fresh accelerator input with no blocked travel. The distances below run along the lane from the simulation origin to the pedestrian’s line of travel. They include the part of the vehicle ahead of the simulation origin.
+
+| Vehicle | First visible warning | Brake request | Speed at request | Gap at rest |
+| --- | ---: | ---: | ---: | ---: |
+| Integra | 15.42 m | 14.11 m | 19.37 mph | 7.68 m |
+| Sierra | 16.65 m | 15.31 m | 19.86 mph | 8.07 m |
+
+The first return walks found two different problems. The Integra driver walked into the roadside taxi pole after drifting toward the curb. The Sierra driver met someone with an umbrella waiting directly over the inland ramp. Visitors now take a wider turn onto the sidewalk and step aside even when waiting on the level landing. The landing check starts at the blocked position and follows the player to the top. The second check keeps approaching and turning vehicles at the stop line until everyone has left their path.
