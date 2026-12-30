@@ -7,6 +7,9 @@ export const windowJamb=4.98;
 // walkable floor. Both the street view and the occupied room use this kit.
 export function display(k:Kit,l:Layout){
   const {w,d,floor,palette:{gold,ink,rust,wood,stone}}=l;
+  // Both markets retain their street display meshes while the room is
+  // occupied, so the shopper sees the very same stock from behind.
+  if(floor.use==="produce")return;
   const pitch=(w-.24-windowJamb)/3;
   const library=floor.use==="library";
   const z=d+(floor.depth/2-d-.18)/2;

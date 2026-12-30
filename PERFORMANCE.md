@@ -4687,3 +4687,17 @@ The first order builds five meshes. The cook shares the existing pedestrian batc
 ### Library Street by night
 
 With the Integra parked in the same lane in rain, adding the traffic lamp pairs took the chase view from 548 draws to 549 across all passes. The driver view with mirrors went from 880 to 882. With the new storefronts, the chase view reached 551 draws and 2,387,667 triangles, down 736 triangles. The matching driver view reached 885 draws and 3,981,410 triangles, down 752. Used JS heap snapshots were 439.17 MB and 438.47 MB in the latter two driver views. These are single observations in 844 × 390 Chromium emulation with other tests running.
+
+### Crown Avenue market doors
+
+The first implementation used one more instanced mesh than the static city budget allowed. Both streets now reuse one eight-panel batch. The two 185 m visibility zones never intersect. The two new 1024 × 256 sign maps total 2 MiB of RGBA pixels before mipmaps.
+
+The first walk in 844 × 390 Chromium compared the same saved curb position with the market doors first closed off and then connected. The second capture used the separate door batch, before the two streets began sharing it. Counts include all passes.
+
+| View | Draws before and after | Triangles before and after | JS heap before and after |
+| --- | --- | --- | --- |
+| Looking along the sidewalk | 1,040 → 1,053 | 2,360,201 → 2,422,339 | 436.3 → 441.1 MB |
+| Facing the store | 358 → 367 | 1,982,409 → 2,022,693 | 434.9 → 436.5 MB |
+| At the door | 385 → 399 | 1,726,844 → 1,890,754 | 438.8 → 439.6 MB |
+
+The largest increase is at the threshold where the full room loads. The old entrance showed a solid wall. Median synchronous frame and pixel readback over three samples went from 5.51 s to 6.61 s and initial load from 287 s to 363 s under concurrent software rendering and build jobs. These timings include contention on the four shared CPU cores. Mobile frame rate and loading time still need hardware measurement.

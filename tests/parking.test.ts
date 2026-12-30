@@ -1969,21 +1969,21 @@ test("street displays and concierge directions match the venue and lift without 
   }
 });
 
-test("rain stops at both downtown awnings and only the street side on Harbor Drive",()=>{
+test("rain stops at both downtown awnings and only the street side of the waterfront and produce halls",()=>{
   const {cover,coverCount,move}=rainCover(labels.lobbyRoofs);
   const covered=(x:number,z:number)=>{
     move(x,z);
     return cover.value.slice(0,coverCount.value).some(v=>Math.abs(v.x-x)<v.z && Math.abs(v.y-z)<v.w);
   };
-  const harbor=city.addresses.all.filter(a=>a.levels[0].frontage);
-  assert.equal(harbor.length,2);
+  const fronts=city.addresses.all.filter(a=>a.levels[0].frontage);
+  assert.equal(fronts.length,4);
   for(const {roof,canopy} of labels.lobbyRoofs) {
-    const pier=harbor.some(a=>a.x===roof.x && a.z===roof.y);
+    const single=fronts.some(a=>a.x===roof.x && a.z===roof.y);
     assert.ok(covered(roof.x,roof.y));
     for(const s of [-1,1]) {
       const outside=roof.y+s*(roof.w+1.8);
-      assert.equal(covered(canopy.x,outside),!pier || s===-1);
-      if(pier && s===-1){
+      assert.equal(covered(canopy.x,outside),!single || s===-1);
+      if(single && s===-1){
         assert.ok(!covered(canopy.x,roof.y-roof.w-2.8));
         assert.ok(covered(canopy.x,roof.y+roof.w-.1));
       }

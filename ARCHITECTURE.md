@@ -3338,3 +3338,9 @@ The walking camera glances down at the tray without moving the player or saving 
 The eight projecting signs use the same tenant lookup as the storefront and building directory. A shared 1024 × 768 atlas carries the lettering and trade symbols. The two outward faces use opposite winding and the same text direction. The cases follow each wall's setback. Their bases sit 3.54 m above the street, well above the [80-inch vertical clearance reference](https://www.access-board.gov/ada/guides/chapter-3-protruding-objects/).
 
 Flower buckets at Bay Produce and the juice case at Lemon Grove use the existing local window batches. The intervening bays keep the fruit racks. The displays use the same mullion spacing, glass, light level and distance checks as the rest of the market.
+
+### Walking into a market
+
+The two Crown Avenue markets and the two Harbor Drive entrances share the construction code in `inside/streetFronts.ts`. The building address supplies the opening, level and lift position. The same ramp slope drives the pavement mesh and walking height. The doorway controller moves the rails and glass and reopens the door if the threshold is occupied.
+
+Each market keeps its own window stock while the player is inside. The other two addresses use the fitted display bays from the room builder. All four doorways share one glass batch. The camera can reach either the four market panes or the eight waterfront panes within 185 m. The view code checks the final camera and mirrors, then uploads changed transforms for moving doors.

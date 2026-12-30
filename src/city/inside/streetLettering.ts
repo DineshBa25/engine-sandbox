@@ -1,11 +1,11 @@
 import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
-import type {Address} from "../inside/addresses";
+import type {Address} from "./addresses";
 
 // One small sign atlas per building. Use the directory for both the name
 // over the doors and the street number, including the reverse approach.
 export function lettering(a:Address,ink:string,reach:number,span:number){
-  const hotel=a.levels[0].use==="hotel";
+  const hotel=a.levels[0].use==="hotel",market=a.levels[0].use==="produce";
   const gold=hotel ? "#ffda8e":"#f6c17e";
   const map=canvasMap(1024,256,c=>{
     c.fillStyle=ink;
@@ -22,11 +22,11 @@ export function lettering(a:Address,ink:string,reach:number,span:number){
       for(let i=-1;i<=1;i++)c.fillRect(x+Math.abs(i)*26,53+i*10,172-Math.abs(i)*52,3);
     }
     title(a.name.toUpperCase(),512,58,616,80);
-    title(hotel ? "H O T E L":"LIBRARY",238,179,420,80,gold);
+    title(market ? "MARKET":hotel ? "H O T E L":"LIBRARY",238,179,420,80,gold);
     title(a.number.split(" ")[0],929,173,152,61);
-    title("HARBOR DR",929,218,154,23,gold);
-    title(hotel ? "CONCIERGE":"PUBLIC LIBRARY",657,163,326,38);
-    title(hotel ? "GUEST LOUNGE":"READING ROOM",657,206,304,28,gold);
+    title(market ? "CROWN AVE":"HARBOR DR",929,218,154,23,gold);
+    title(market ? "FRESH DAILY":hotel ? "CONCIERGE":"PUBLIC LIBRARY",657,163,326,38);
+    title(market ? (a.name==="Bay Produce" ? "CUT FLOWERS":"JUICE BAR"):hotel ? "GUEST LOUNGE":"READING ROOM",657,206,304,28,gold);
   });
   // Horizontal axis runs from the viewer's left to their right.
   const vertices:number[]=[],uv:number[]=[],indices:number[]=[];
@@ -38,7 +38,8 @@ export function lettering(a:Address,ink:string,reach:number,span:number){
     }
     indices.push(i,i+1,i+2,i+2,i+1,i+3);
   }
-  panel(0,3.17,-reach-.011,5.26,.526,4,4,1020,103);
+  // Crown Avenue retains its larger enamel signs above the market doors.
+  if(!market)panel(0,3.17,-reach-.011,5.26,.526,4,4,1020,103);
   for(const s of [-1,1]){
     panel(s*(span/2+.013),3.17,-reach/2,reach-.12,.514,4,116,472,240,s);
   }

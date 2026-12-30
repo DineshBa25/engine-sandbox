@@ -3,15 +3,15 @@ import type {City} from "../scenery";
 import {pierJunctions} from "../junctions";
 import {halfRoad} from "../plan";
 import {curbHeight,pathTop} from "../paving";
-import type {Address} from "../inside/addresses";
-import {layout} from "../inside/layout";
-import {windowRoom} from "../inside/render";
-import {windowJamb as jamb} from "../inside/showcase";
+import type {Address} from "./addresses";
+import {layout} from "./layout";
+import {windowRoom} from "./render";
+import {windowJamb as jamb} from "./showcase";
 import type {Entrance} from "../architecture/homeAccess";
 import {shopGlass} from "../weather/shopGlass";
 import type {LobbyRoof} from "../weather/rain";
-import {lettering} from "./lettering";
-import {model} from "./model";
+import {lettering} from "./streetLettering";
+import {model} from "../harbor/model";
 import {planter} from "../highlands/interiors/decor";
 
 export const storey=3.65;
@@ -37,7 +37,7 @@ function approach(city:City,x:number,z:number,stone:string){
 
 // The two glass leaves, brass rails and stiles all follow the very same
 // safety-beam controller as the walkable doorway.
-function sliders(city:City,e:Entrance,panes:T.InstancedMesh,first:number,metal:string){
+function sliders(city:City,e:Entrance,panes:T.Matrix4[],metal:string){
   const m=new T.Matrix4();
   for(const s of [-1,1]){
     const u=.49*s;
@@ -50,16 +50,18 @@ function sliders(city:City,e:Entrance,panes:T.InstancedMesh,first:number,metal:s
     for(const side of [-1,1])rail("#273635",.461*side,1.405,.058,2.49);
     for(const y of [.237,2.573])rail(metal,0,y,.93,.13);
     rail(metal,0,1.171,.93,.051);
+    const leaf=panes.length;
     const slide=(t:number)=>{
-      panes.setMatrixAt(first+(s<0 ? 2:3),m.makeScale(.96,2.41,1).setPosition(e.x+u+s*t,1.403,e.z-.091));
-      panes.instanceMatrix.needsUpdate=true;
+      // The view batch detects changes by matrix identity. Only a moving
+      // door publishes new transforms, even if several steps precede a draw.
+      panes[leaf]=new T.Matrix4().makeScale(.96,2.41,1).setPosition(e.x+u+s*t,1.403,e.z-.091);
     };
     slide(0);
     e.draw.push(slide);
   }
 }
 
-export function harborFronts(city:City,roofs:LobbyRoof[]){
+export function streetFronts(city:City,roofs:LobbyRoof[]){
   const plane=new T.PlaneGeometry();
   const glass=shopGlass(new T.MeshPhysicalMaterial({
     transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide,
@@ -70,37 +72,40 @@ export function harborFronts(city:City,roofs:LobbyRoof[]){
   planter(garden,0,0,.302,0);
   const pot=garden.finish();
   const leaves=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:"#151e11"});
-  // These two addresses share a block. Keep all four plants in one
-  // batch and let the moving panes reuse the fixed display glazing.
-  const panes=new T.InstancedMesh(plane,glass,8);
+  // Harbor Drive has eight panes, Crown Avenue has four. Their 185 m
+  // viewing radii are disjoint, so one batch holds either street.
+  const glassDoors=new T.InstancedMesh(plane,glass,8);
+  glassDoors.name="Street entrance glazing";
+  const glazing=city.view.batch(glassDoors);
+  city.world.add(glassDoors);
   const pots=new T.InstancedMesh(pot,leaves,4);
-  panes.name="Harbor Drive glazing";
   pots.name="Harbor Drive entrance planters";
-  panes.count=pots.count=0;
-  city.world.add(panes,pots);
-  const windows:((x:number,z:number,y:number)=>number)[]=[];
+  pots.count=0;
+  city.world.add(pots);
+  const windows:((x:number,z:number,y:number)=>void)[]=[];
 
   function add(a:Address,wall:string){
     const floor=a.levels[0],{width,depth}=floor;
-    const hotel=floor.use==="hotel";
+    const hotel=floor.use==="hotel",market=floor.use==="produce";
     const {x}=a,face=a.z-depth/2;
     floor.frontage={liftX:-3.45,occupied:false};
     a.entrance=city.homes.opening(x,face,-1,false);
     const l=layout(a,0),half=width/2,margin=half-l.w;
-    const ink=hotel ? "#122c41":"#10514a",stone=hotel ? "#e3c799":"#ab6042";
+    const ink=market ? a.accent:hotel ? "#122c41":"#10514a",stone=hotel ? "#e3c799":"#ab6042";
     const bone=hotel ? "#ffe5bc":"#f0d9af",metal=hotel ? "#d4a056":"#c3854d";
-    const reach=hotel ? 2.67:2.27,span=hotel ? 7.68:6.54;
+    const reach=market ? 1.88:hotel ? 2.67:2.27,span=market ? 9.32:hotel ? 7.68:6.54;
     const signs=lettering(a,ink,reach,span);
     signs.position.set(x,0,face);
     const preview=windowRoom(a,l);
-    const first=panes.count;
-    panes.count+=4;
+    const panes:T.Matrix4[]=[];
     city.world.add(preview.room,signs);
     windows.push((u,v,y)=>{
       const d2=(x-u)**2+(face-v)**2+y*y;
-      signs.visible=d2<185**2;
-      preview.update(d2<86**2);
-      return d2;
+      const inFront=v<=face+1.5;
+      signs.visible=d2<185**2 && (!market || inFront);
+      if(d2<185**2)glazing.candidates.push(...panes);
+      if(!market)pots.visible ||= d2<86**2;
+      preview.update(d2<86**2 && (!market || inFront));
     });
     roofs.push({
       roof:new T.Vector4(x,a.z,half,depth/2),
@@ -119,7 +124,7 @@ export function harborFronts(city:City,roofs:LobbyRoof[]){
     box(ink,0,3.613,depth/2,width,.074,depth,false);
     box("#5c4331",0,.042,depth/2,l.w*2,.084,depth,false);
     box(bone,0,.12,margin/2,2.04,.08,margin);
-    box(ink,0,3.312,margin/2,width+.04,.59,margin+.18,false);
+    box(ink,0,3.312,margin/2,market ? 2*jamb:width+.04,.59,margin+.18,false);
     box(metal,0,3.591,-.171,width+.23,.113,.52);
     box(bone,0,3.017,-.075,width+.08,.081,.312);
     box(ink,0,2.817,margin/2,2.03,.389,margin+.18);
@@ -140,20 +145,28 @@ export function harborFronts(city:City,roofs:LobbyRoof[]){
       box(ink,u,.317,0,jamb-1,.476,.164);
       box(metal,u,.566,-.103,jamb-1,.051,.066);
       box(metal,s*3.41,1.81,-.05,s>0 ? 1.72:1.16,s>0 ? .69:.89,.141);
-      const px=x+s*3.41,pz=face-.81;
-      pots.setMatrixAt(pots.count++,new T.Matrix4().makeRotationY(s).setPosition(px,curbHeight,pz));
-      city.solids.add(px,pz,.59,.59,.611);
+      if(!market){
+        const px=x+s*3.41,pz=face-.81;
+        pots.setMatrixAt(pots.count++,new T.Matrix4().makeRotationY(s).setPosition(px,curbHeight,pz));
+        city.solids.add(px,pz,.59,.59,.611);
+      }
       // Reserve the inner jambs for the two leaves when fully open.
       for(const i of [2.263,4.537]){
         box(ink,i*s,1.683,-.065,.136,2.65,.169);
         lamp(i*s,1.874,-.172,.071,1.541,.081);
         for(const y of [1.07,2.674])box(metal,i*s,y,-.146,.196,.118,.188);
       }
+      if(market){
+        // Seal the jamb against the first display. The upper half of
+        // the windows stays open to the produce hall behind the stock.
+        box(ink,s*jamb,1.685,-.151,.139,2.713,.42);
+        continue;
+      }
       const centre=s*(jamb+end)/2;
       box(stone,centre,.26,margin/2,end-jamb,.52,margin+.031,false);
       box(bone,centre,.517,margin/2,end-jamb,.123,margin+.28);
       box(ink,centre,.205,-.05,end-jamb,.168,.112);
-      panes.setMatrixAt(first+(s<0 ? 0:1),new T.Matrix4().makeScale(end-jamb,2.435,1)
+      panes.push(new T.Matrix4().makeScale(end-jamb,2.435,1)
         .setPosition(x+centre,1.786,face+.152));
       for(const y of [.612,2.524,2.951])box(ink,centre,y,.132,end-jamb,.083,.161);
       for(let i=0;i<=3;i++){
@@ -185,12 +198,12 @@ export function harborFronts(city:City,roofs:LobbyRoof[]){
       lamp(0,2.707,-reach+.349,4.93,.063,.103);
     }
     approach(city,x,face,hotel ? "#c2ad93":"#b6ada1");
-    sliders(city,a.entrance,panes,first,metal);
+    sliders(city,a.entrance,panes,metal);
   }
   return {add,update(x:number,z:number,y:number){
-    let nearest=Infinity;
-    for(const draw of windows)nearest=Math.min(nearest,draw(x,z,y));
-    panes.visible=nearest<185**2;
-    pots.visible=nearest<86**2;
+    glazing.candidates.length=0;
+    pots.visible=false;
+    for(const draw of windows)draw(x,z,y);
+    glazing.draw(true);
   }};
 }

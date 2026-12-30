@@ -453,16 +453,20 @@ test("changing buildings disposes old textures and meshes and keeps one active i
   assert.ok(uses.size>20);
 });
 
-test("Harbor Drive rooms have independent sliding street doors, lamps and working lifts",()=>{
+test("Harbor Drive and Crown Avenue rooms have independent sliding street doors, lamps and working lifts",()=>{
   const fronts=all.filter(a=>a.levels[0].frontage);
-  assert.deepEqual(fronts.map(a=>a.name).sort(),["Larch Court","Maple Place"]);
-  for(const [index,a] of fronts.entries()){
+  assert.deepEqual(fronts.map(a=>a.name).sort(),["Bay Produce","Larch Court","Lemon Grove","Maple Place"]);
+  let pier=0,crown=0;
+  for(const a of fronts){
     const s=streetSession(),v=s.explore,camera=new T.PerspectiveCamera(),group=new T.Group();
     const rooms=interiors(group),e=a.entrance!;
     const world={rooms,homes:city.homes,addresses:city.addresses,ding(){}} as ReturnType<typeof createCity>;
     const driver={...a.entry,x:a.x+18};
     const display=city.world.getObjectByName(a.name+" window bays")!;
-    const glass=city.world.getObjectByName("Harbor Drive glazing") as T.InstancedMesh;
+    const market=a.levels[0].use==="produce";
+    const glass=city.world.getObjectByName("Street entrance glazing") as T.InstancedMesh;
+    const left=market ? 2*crown:4*pier+2;
+    if(market)crown++;else pier++;
     const slide=new T.Matrix4();
     const step=(n=1)=>{
       for(let i=0;i<n;i++){
@@ -492,12 +496,13 @@ test("Harbor Drive rooms have independent sliding street doors, lamps and workin
     assert.ok(!display.visible && v.preview===a && !rooms.indoor && !e.open);
     const furnished=group.children[0];
     assert.ok(furnished);
-    glass.getMatrixAt(index*4+2,slide);
+    assert.equal(glass.count,market ? 4:8);
+    glass.getMatrixAt(left,slide);
     assert.ok(Math.abs(slide.elements[12]-a.x+.49)<.001);
     key("KeyO");step(6);
     assert.ok(!display.visible && v.preview===a && !rooms.indoor);
     assert.equal(group.children[0],furnished);
-    glass.getMatrixAt(index*4+2,slide);
+    glass.getMatrixAt(left,slide);
     assert.ok(slide.elements[12]-a.x< -1.48);
     s.pose.z=e.z-.45;
     s.keys.add("w");step();

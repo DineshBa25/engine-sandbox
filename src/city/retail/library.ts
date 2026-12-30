@@ -11,6 +11,10 @@ export function libraryFront(shop:Shop) {
   return Math.abs(x+1000)<16 && shop.z>=-500 && shop.z<=-340;
 }
 
+export function crownMarket(shop:Shop) {
+  return shop.kind===2 && shop.side===-1 && shop.z===-500 && libraryFront(shop);
+}
+
 const cream="#fff4d6",brass="#ffca69",steel="#192f39";
 function paint(c:CanvasRenderingContext2D,shop:Shop) {
   const {ink,name,style}=identity(shop);

@@ -1,5 +1,7 @@
 import * as T from "three";
 import { identity } from "./retail/identity";
+import { crownMarket } from "./retail/library";
+import { windowJamb } from "./inside/showcase";
 import { shopWindows } from "./retail/displays";
 import { buildNow } from "./entry";
 import { buildSideStreets } from "./architecture/corners";
@@ -50,15 +52,17 @@ export function* buildMarket(city:City) {
     const at=(d:number)=>z+d*side;
     const front=(c:string,u:number,y:number,d:number,w:number,h:number,t:number)=>
       box(c,x+u,y,at(d),w,h,t,true);
-    const walkIn=isFlagship(shop) || isBooks(shop);
+    const produce=crownMarket(shop);
+    const walkIn=isFlagship(shop) || isBooks(shop) || produce;
     for (const sign of [-1,1]) {
-      const start=isBooks(shop) ? store.half:isFlagship(shop) ? sign>0 ? room.right:-room.left:1.51;
+      const start=produce ? windowJamb:isBooks(shop) ? store.half:isFlagship(shop) ? sign>0 ? room.right:-room.left:1.51;
       const end=length/2-.21;
       const sections=Math.max(1,Math.round((end-start)/4.12));
       const span=(end-start)/sections;
       for(let i=0;i<sections;i++) {
         const u=sign*(start+(i+.5)*span);
-        windows.place(x+u,z,side,span-.12,kind,i+Number(sign>0));
+        const display=produce && i===0 ? shop.end===1 ? "flowers":"juice":kind;
+        windows.place(x+u,z,side,span-.12,display,i+Number(sign>0));
         front(frame,u+sign*span/2,1.71,-.375,.147,2.74,1.38);
         front(color,u,1.74,.275,.066,2.71,.083);
         front(frame,u,2.272,.275,span,.059,.092);
@@ -99,10 +103,12 @@ export function* buildMarket(city:City) {
       }
       solids.add(x+pot,at(2.66),2.5,.94,1.08);
     }
-    if(!walkIn) front(color,0,3.298,.111,3.11,.72,.52);
-    front(trim,0,3.04,.39,3.31,.12,.18);
-    front(color,0,3.4,1,9.32,.14,1.9);
-    part("light","#ffe093",x,3.31,at(1.66),8.9,.045,.07,true);
+    if(!produce){
+      if(!walkIn) front(color,0,3.298,.111,3.11,.72,.52);
+      front(trim,0,3.04,.39,3.31,.12,.18);
+      front(color,0,3.4,1,9.32,.14,1.9);
+      part("light","#ffe093",x,3.31,at(1.66),8.9,.045,.07,true);
+    }
     const bench=length*.32;
     front("#854e37",bench,.55,3.08,2.86,.1,.53);
     for(const sign of [-1,1]) front(frame,bench+sign,.33,3.08,.13,.43,.56);

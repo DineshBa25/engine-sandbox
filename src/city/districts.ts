@@ -1,6 +1,7 @@
 import { buildNow } from "./entry";
 import { stationBlock } from "./fuel";
 import { storefronts } from "./retail/identity";
+import { crownMarket } from "./retail/library";
 import {blockName,registerBlock} from "./inside/listings";
 import { rooftops } from "./architecture/roofs";
 import { isBooks } from "./books/plan";
@@ -30,12 +31,12 @@ import { lobbies, lobbyHeight, paving } from "./parking/lobbies";
 import { entranceAt } from "./parking/sites";
 import { hotels } from "./parking/hotels";
 import {headroom,depth} from "./offices/plan";
-import {harborFronts,onPromenade,storey} from "./harbor/frontage";
+import {streetFronts,onPromenade,storey} from "./inside/streetFronts";
 
 const brick = ["#b66a51","#cda278","#925548","#e0cdb2","#d4aa91","#bfb6aa"];
 const tower = ["#52809b","#7498ae","#536477","#aac2cc","#669699","#ede2cd"];
 function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sign"],roof: ReturnType<typeof rooftops>["build"],
-  lobby:ReturnType<typeof lobbies>["build"],fronts:ReturnType<typeof harborFronts>) {
+  lobby:ReturnType<typeof lobbies>["build"],fronts:ReturnType<typeof streetFronts>) {
   const { x,z,length:l,width:w } = b;
   const { random, choose, part, box, solids, tree } = city;
   const core = Math.max(0,1-Math.hypot(x+1200,z+615)/526);
@@ -103,14 +104,14 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       } else if (shopfront) {
         if(cafe) coffeeHouse(city,len,wid);
         else if(library) bookshop(city,len,wid);
-        else {
+        shop=sign(cx,face,side,len,wid,h,i===0 ? -1:i===count-1 ? 1:0);
+        if(!cafe && !library && !crownMarket(shop)) {
           // Recess the ground storey behind the display cases. The upper
           // building and the collision envelope still reach the street.
           box(wall,cx,base/2,cz-side*.55,len,base,wid-1.1);
           box("#24383c",cx,base/2,face-side*1.045,len,base,.12,true);
           for(const s of [-1,1]) box(trim,cx+s*(len/2-.12),base/2,face-side*.463,.24,base,1.3,true);
         }
-        shop=sign(cx,face,side,len,wid,h,i===0 ? -1:i===count-1 ? 1:0);
       } else if(!pier) {
         for(let post=-len/2;post<=len/2;post+=4) {
           if(Math.abs(post)>1.95) box(trim,cx+post,1.75,face,.32,3.5,.46,true);
@@ -133,7 +134,7 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       }
       const address=registerBlock(city,{x:cx,z:cz,face,side,width:len,depth:wid,h,top,base,hall,shop,roof:deck,
         drive,office:office ? shaft:undefined,accent:canopy});
-      if(pier){
+      if(pier || shop && crownMarket(shop)){
         fronts.add(address,wall);
         yield;
       }
@@ -169,7 +170,7 @@ export function* buildDistricts(city: City) {
   const { sign, update } = storefronts(city);
   const roofs=rooftops(city);
   const halls=lobbies(city);
-  const fronts=harborFronts(city,halls.roofs);
+  const fronts=streetFronts(city,halls.roofs);
   const driveways:City["parking"]=[];
   const gates:TrailGate[]=[];
   for(const b of blocks) {

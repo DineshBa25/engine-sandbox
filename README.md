@@ -58,6 +58,8 @@ For a rest, park on the garden side between Laurel and Grove. Choose **Walk** an
 
 From Airport Road, turn left onto Union Square, pass Willow Street and continue through Market Street on green. Turn right on Crown Avenue. The taxi stands flank the block with the observation lift. When directions advance to **Alder Fuel**, turn right on Library Street. Look for the flower buckets at **Bay Produce** and the juice display at **Lemon Grove** opposite. Keep right at Market and look for the price sign just beyond Willow.
 
+For a market stop, park on Crown Avenue and choose **Walk**. Walk up the ramp under either market sign, choose **Open front door** and step between the glass panels. The light switch is available inside. Walk back out through the same doorway and use the marked crossing at Library Street to reach the other market.
+
 Slow down before turning right into the station. Stop short of the sidewalk and check for people approaching from both directions. If you have already edged across the path, hold still. People can step around the front of a stopped car where there is room on the paved apron. Check both directions again before pulling forward.
 
 Follow the arrows between the pump islands. Stop beside a dispenser, turn the engine off and choose **Refuel**. The light below your pump number changes from **Ready** to **Fueling**. Tap the amount to pause. **Resume** continues the same sale while the car stays parked at that nozzle.

@@ -3922,3 +3922,17 @@ A separate night walk started beside the Integra on the waterfront. In touch-emu
 ### Library Street at Crown Avenue
 
 The night drive showed two opposing walls of the same fruit racks. The corners now have flower buckets on one side and a juice counter on the other. Eight projecting signs mark the route toward Alder Fuel. Repeating the same 844 × 390 rain scene in the Integra showed the differences in both chase and driver view. Tests checked both faces, case collisions and the walking clearance under each sign.
+
+### Crown Avenue market entrances
+
+At Bay Produce the street view stopped at a solid wall with painted handles. Both corner shops now open onto the furnished produce halls. The walk up from the sidewalk rises 94 mm over 2.35 m. A 1.56 m level landing ends at a 6 mm sill. The [Access Board walking surface and doorway dimensions](https://www.access-board.gov/ada/chapter/ch04/) and [changes in level](https://www.access-board.gov/ada/chapter/ch03/) informed those dimensions.
+
+The first pass exceeded the city mesh budget. Four market door leaves now share a glass batch with the pier. The 98 city, interior and parking tests passed with the original budget, including doorway motion, occupied room state, lift access and rain cover.
+
+An 844 × 390 touch-emulated walk started beside a parked Integra on Crown Avenue. The driver opened Bay Produce at 320 × 480, stepped inside, used the lights and walked back through the opening. The walk continued across Library Street to Lemon Grove. Its own door opened and the light switch dimmed the second room. Both exits led back to the ramps.
+
+### From Pine Hills to Cedar Pass and back
+
+On the highway checkpoint e99af43 a single Chromium session drove the Integra through Crown Center at night. The driver stopped at Alder Fuel, added 3.034 L, parked at Harbor Pier, crossed to Salt & Fin and walked back via Union Square. The trip continued to Ridge Highway, rounded the Cedar Pass island and followed directions to Pine Hills. The engine stopped 0.17 m from the selected endpoint.
+
+The street legs totalled 9,574.96 m. The extra climb and descent covered 6,306.08 m. Traffic stayed active and there were no recorded contacts, resets or fast travel after the saved start. The test used gamepad inputs in an 844 × 390 touch viewport. It predates the paired traffic lamps, serving animation, market entrances and subsequent light changes.
