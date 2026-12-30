@@ -13,7 +13,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Add parked vehicles between the trees. Check both directions through Vista and the turn back onto Pine.
 - [x] Connect both sidewalks across Central at Vista with sloping corners, marked crossings and pedestrian warnings. Walk across in both directions and check vehicle yielding on all four approaches.
 - [x] Stop at Birch, yield to cross traffic, turn left and park at the Runway Overlook. Walk to the shelter and restart with the route still active.
-- [ ] Connect the Pine Hills corners at the end of Central to the airfield sidewalk. Check sight lines from the seats of both vehicles, curb ramps, walks across Birch and yielding by turning drivers.
+- [x] Connect the Pine Hills corners at the end of Central to the airfield sidewalk. Check sight lines from the seats of both vehicles, curb ramps, walks across Birch and yielding by turning drivers.
+- [x] Drive the Sierra from Pine Hills around the end of the field to Airport Road. Check both right turns and the queue before Airport Road.
+- [ ] Carry the airfield sidewalk around Depot Road and check the right curb from the driver’s seat.
 - [ ] Pull out of the overlook in moving traffic. Continue past Admiral Avenue, Grove Street and Laurel Street to the turn at Depot Road and the approach to Airport Road.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 

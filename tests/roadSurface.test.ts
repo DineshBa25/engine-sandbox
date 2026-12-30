@@ -124,26 +124,29 @@ test("a Sierra waiting diagonally at Alder Fuel keeps approaching traffic behind
   assert.ok(!car.blockedByPlayer && car.z>waiting.z);
 });
 
-test("Vista keeps both ends of a crossing clear for a walker and releases the next movement on the sidewalk",()=>{
-  const {x,z,exits}=vistaJunction;
-  for(const lane of exits.map(reverseLane)){
-    const next=exits.find(l=>l.dx===lane.dx && l.dz===lane.dz)!;
-    for(const side of [-1,1]){
-      const flow=cityTraffic();
-      flow.cars.length=1;
-      const car=flow.cars[0];
-      Object.assign(car,{lane,next,distance:lane.length-42,speed:9,cruise:9});
-      locate(car);
-      // Start in the opposite half of the street, outside this car's wheel paths.
-      const walker={x:x+side*crossingCenter*lane.dx+6*lane.dz,
-        z:z+side*crossingCenter*lane.dz-6*lane.dx};
-      for(let i=0;i<144;i++)flow.step(.05,i*.05,undefined,walker);
-      assert.ok(car.speed<.01 && !car.admitted);
-      assert.ok(Math.abs(lane.length-car.distance-trafficBody(car).length/2-stopBar)<.01);
-      walker.x+=3.2*lane.dz;
-      walker.z-=3.2*lane.dx;
-      for(let i=144;i<304;i++)flow.step(.05,i*.05,undefined,walker);
-      assert.equal(car.lane.index,next.index);
+test("Vista and Birch hold through and turning traffic on both crossed arms until the walker reaches the sidewalk",()=>{
+  for(const {x,z,exits} of [vistaJunction,birchJunction]){
+    for(const entry of exits)for(const next of exits){
+      if(entry===next)continue;
+      const lane=reverseLane(entry);
+      for(const arm of [entry,next]){
+        const flow=cityTraffic();
+        flow.cars.length=1;
+        const car=flow.cars[0];
+        Object.assign(car,{lane,next,distance:lane.length-42,speed:9,cruise:9});
+        locate(car);
+        // Stand in the half of the street opposite this car's path.
+        const side=arm===entry ? -1:1;
+        const walker={x:x+crossingCenter*arm.dx+6*side*arm.dz,
+          z:z+crossingCenter*arm.dz-6*side*arm.dx};
+        for(let i=0;i<144;i++)flow.step(.05,i*.05,undefined,walker);
+        assert.ok(car.speed<.01 && !car.admitted);
+        assert.ok(Math.abs(lane.length-car.distance-trafficBody(car).length/2-stopBar)<.01);
+        walker.x+=3.2*side*arm.dz;
+        walker.z-=3.2*side*arm.dx;
+        for(let i=144;i<304;i++)flow.step(.05,i*.05,undefined,walker);
+        assert.equal(car.lane.index,next.index);
+      }
     }
   }
 });

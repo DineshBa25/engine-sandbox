@@ -1,7 +1,7 @@
 import * as T from "three";
 import { model } from "./harbor/model";
 import { driveHalf, driveway, houseLots, walkWidth } from "./architecture/driveway";
-import { crossings, hasRamps, pineAvenue, vistaJunction } from "./junctions";
+import { birchJunction, crossings, hasRamps, markedJunctions, pineAvenue } from "./junctions";
 import { curbHeight as h } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
@@ -14,7 +14,7 @@ import type { WeatherFront } from "./weather/conditions";
 export {walkWidth};
 const run=.75,flare=.625,start=run+flare,end=start+1.4,extent=end+flare;
 const corners=crossings.filter(hasRamps);
-const ramped=[...corners,vistaJunction];
+const ramped=[...corners,...markedJunctions];
 const hasCorner=(x:number,z:number)=>ramped.some(n=>n.x===x && n.z===z);
 const walk="#bbb8ab",lip="#a29d8f",concrete="#c7c4b8";
 type Point=[number,number,number];
@@ -23,7 +23,9 @@ type Point=[number,number,number];
 // landing behind the two ramps. Leave the inside line to passing walkers.
 export function rampLanding(p:Location){
   const offset=halfRoad+walkWidth-.1;
-  for(const {x,z} of ramped){
+  for(const node of ramped){
+    const {x,z}=node;
+    if(node===birchJunction && p.z<z)continue;
     const dx=p.x-x,dz=p.z-z;
     if(Math.abs(dz)<halfRoad || Math.abs(dz)>halfRoad+extent)continue;
     if(Math.abs(dx)>=halfRoad && Math.abs(dx)<=halfRoad+extent)
@@ -41,18 +43,36 @@ function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
   const middle=(run+walkWidth)/2;
   add(x+sx*middle,z+sz*middle,walkWidth-run,walkWidth-run,h);
   for(const alongX of [true,false]){
-    function slab(a:number,b:number,d:number,f:number,y:number,along=0,inward=0){
-      const u=(a+b)/2,v=(d+f)/2;
-      if(alongX)add(x+sx*u,z+sz*v,b-a,f-d,y,sx*along,sz*inward);
-      else add(x+sx*v,z+sz*u,f-d,b-a,y,sx*inward,sz*along);
-    }
-    slab(walkWidth,extent,run,walkWidth,h);
-    // The higher of the two intersecting planes gives the same diagonal
-    // crease as the visible triangles, for walking and rolling tires.
-    slab(run,extent,0,run,h/2,0,h/run);
-    slab(run,start,0,run,h/2,-h/flare);
-    slab(end,extent,0,run,h/2,h/flare);
+    const u=(walkWidth+extent)/2;
+    if(alongX)add(x+sx*u,z+sz*middle,extent-walkWidth,walkWidth-run,h);
+    else add(x+sx*middle,z+sz*u,walkWidth-run,extent-walkWidth,h);
+    rampSurface(city,x,z,sx,sz,alongX);
   }
+}
+
+// The higher of the intersecting planes matches the diagonal crease of
+// each flare. Both the corner castings and the straight curb use this cut.
+function rampSurface(city:City,x:number,z:number,sx:number,sz:number,alongX:boolean){
+  const {add}=city.pavingTops;
+  function slab(a:number,b:number,along:number,inward:number){
+    const u=(a+b)/2;
+    if(alongX)add(x+sx*u,z+sz*run/2,b-a,run,h/2,sx*along,sz*inward);
+    else add(x+sx*run/2,z+sz*u,run,b-a,h/2,sx*inward,sz*along);
+  }
+  slab(run,extent,0,h/run);
+  slab(run,start,-h/flare,0);
+  slab(end,extent,h/flare,0);
+}
+
+// The airfield side of a T is one uninterrupted sidewalk. Cut only the
+// front 750 mm for each ramp, retaining a level route along the fence.
+export const rampOffset=(start+end)/2,rampWidth=extent-run;
+export function straightRamp(city:City,center:number,z:number,side:number,depth:number){
+  const x=center-side*rampOffset;
+  const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),side<0 ? Math.PI:0);
+  city.part("ramp","#ffffff",x,0,z,1,1,1,false,q);
+  rampSurface(city,x,z,side,side,true);
+  city.part("approach",walk,center,h-.09,z+side*(run+depth)/2,rampWidth,.18,depth-run);
 }
 
 export function residentialWalk(city:City,block:Block,homes=false) {
@@ -137,15 +157,17 @@ export function signalBases(world:T.Group){
 
 // One L-shaped casting, rotated to all four corners. Each flare meets
 // the run on a diagonal. The two runs share the level turning area.
-export function cornerGeometry(){
+export function cornerGeometry(straight=false){
   const m=model();
   const flat=(x:number,z:number,w:number,d:number)=>
     m.box(walk,[x+w/2,h-.12,z+d/2],w,.24,d);
-  flat(0,0,run,run);
-  flat(run,run,walkWidth-run,walkWidth-run);
-  for(const alongX of [true,false]){
-    if(alongX) flat(walkWidth,run,extent-walkWidth,walkWidth-run);
-    else flat(run,walkWidth,walkWidth-run,extent-walkWidth);
+  if(!straight){
+    flat(0,0,run,run);
+    flat(run,run,walkWidth-run,walkWidth-run);
+    flat(walkWidth,run,extent-walkWidth,walkWidth-run);
+    flat(run,walkWidth,walkWidth-run,extent-walkWidth);
+  }
+  for(const alongX of straight ? [true]:[true,false]){
     function point(a:number,y:number,d:number):Point{return alongX ? [a,y,d]:[d,y,a];}
     function face(color:string,a:Point,b:Point,c:Point){
       m.faces(color,alongX ? [a,b,c]:[a,c,b]);

@@ -1,4 +1,6 @@
-import { viewingRoof } from "../central";
+import { birchLane, centralAvenue, viewingRoof } from "../central";
+import { rampOffset, rampWidth, straightRamp } from "../curbRamps";
+import { halfRoad } from "../plan";
 import { fieldWalks, walkCenter, walkDepth } from "./fieldWalks";
 import { paintOverlook, runwayOverlook } from "./birch";
 import * as T from "three";
@@ -111,7 +113,9 @@ export function fieldEdges(city:City) {
     wire.panel(center,1.23,z,length,0,2.4,length/.8,0,3);
     // Permeable to light but solid at walking and driving height.
     solids.add(center,z,length+.1,.11,2.48,0,()=>true);
-    for(const y of [.085,2.42])box(metal,center,y,z,length,.054,.06);
+    // Keep the long rails and curb lips out of building tiles. A single
+    // span can otherwise pull whole districts into the view at a ramp.
+    for(const y of [.085,2.42])part("fieldStrip",metal,center,y,z,length,.054,.06);
     for(let i=0;i<=posts;i++){
       const x=a+length*i/posts;
       const heavy=i%12===0 || i===posts;
@@ -134,9 +138,20 @@ export function fieldEdges(city:City) {
   for(const {side,edge,spans} of fieldWalks){
     const at=(d:number)=>edge+side*d;
     for(const [a,b] of spans) {
-      const length=b-a;
-      sidewalk((a+b)/2,at(walkCenter),length,walkDepth);
-      box("#ded9c9",(a+b)/2,.055,at(8.085),length,.022,.17);
+      const ramps=edge===birchLane ? [-1,1].map(s=>centralAvenue+s*(halfRoad+rampOffset))
+        .filter(x=>a<x && x<b):[];
+      let start=a;
+      function section(end:number){
+        const x=(start+end)/2,length=end-start;
+        part(ramps.length ? "approach":"sidewalk",walk,x,curbHeight-.09,at(walkCenter),length,.18,walkDepth);
+        part("fieldStrip","#ded9c9",x,.055,at(halfRoad+.085),length,.022,.17);
+      }
+      for(const x of ramps){
+        section(x-rampWidth/2);
+        straightRamp(city,x,at(halfRoad),side,walkDepth);
+        start=x+rampWidth/2;
+      }
+      section(b);
       for(let x=a+18;x<b-12;x+=42) {
         if(side===1 && (Math.abs(x+83)<7 || Math.abs(x+276)<7 || Math.abs(x+56)<6))continue;
         const z=at(10.68);
@@ -150,6 +165,7 @@ export function fieldEdges(city:City) {
         solids.add(x,z,.25,.25,7.6);
         // White curb reflectors on the traffic-facing edge of the verge.
         for(const offset of [-10,10]) {
+          if(ramps.some(u=>Math.abs(x+offset-u)<rampWidth/2))continue;
           box("#dcded8",x+offset,.348,z,.112,.695,.088,true);
           box(frame,x+offset,.553,z,.12,.191,.096,true);
           box("#f4dcad",x+offset,.573,z,.13,.079,.1,true);

@@ -1,4 +1,4 @@
-import { birchJunction, crossingCenter, crossingDepth, pineAvenue, vistaJunction } from "./junctions";
+import { birchJunction, crossingCenter, crossingDepth, markedJunctions, pineAvenue, vistaJunction } from "./junctions";
 import { halfRoad, type Point } from "./plan";
 import type { Encounter } from "./sidewalks";
 
@@ -46,8 +46,11 @@ export function atTrailSeat(eye:Point):Encounter|undefined {
 // the same edge for entry and exit, irrespective of walking direction.
 // A person passing along the sidewalk does not call for a yield.
 export function occupiedCrossing(p:Point) {
-  const dx=p.x-centralAvenue,dz=p.z-vistaRoad;
-  const across=(d:number)=>Math.abs(Math.abs(d)-crossingCenter)<=crossingDepth/2;
-  if(Math.abs(dx)<=halfRoad && across(dz))return vistaJunction.exits.find(e=>e.dz===Math.sign(dz));
-  if(Math.abs(dz)<=halfRoad && across(dx))return vistaJunction.exits.find(e=>e.dx===Math.sign(dx));
+  for(const node of markedJunctions){
+    const x=p.x-node.x,z=p.z-node.z;
+    for(const arm of node.exits){
+      const along=x*arm.dx+z*arm.dz,across=x*arm.dz-z*arm.dx;
+      if(Math.abs(along-crossingCenter)<=crossingDepth/2 && Math.abs(across)<=halfRoad)return arm;
+    }
+  }
 }

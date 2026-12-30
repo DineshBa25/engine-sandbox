@@ -72,7 +72,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const shapes = {
     box: unit, wall: unit, home:unit, sidewalk:unit, cabin, roof: gable(), hip:hipRoof(), pine: new T.ConeGeometry(.5,1,7),
     leaf: new T.IcosahedronGeometry(.5), column: new T.CylinderGeometry(.5,.5,1,9),
-    light: unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),apron:drivewayGeometry(),
+    light:unit, fence:unit, turf:unit, fir:firCrown(),approach:unit,corner:cornerGeometry(),
+    ramp:cornerGeometry(true),apron:drivewayGeometry(),fieldStrip:unit,
   };
   type Shape = keyof typeof shapes;
   const matte = new T.MeshStandardMaterial({ roughness: .91 });
@@ -181,7 +182,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     drawPlants=planting.finish();
     for (const { shape, local, instances } of batches.values()) {
       const material = shape==="turf" ? grass : shape==="fir" ? needles :
-        shape==="apron" ? apron : shape==="corner" ? corner : shape==="approach" ? approach :
+        shape==="apron" ? apron : shape==="corner" || shape==="ramp" ? corner : shape==="approach" ? approach :
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;

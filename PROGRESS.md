@@ -3662,3 +3662,11 @@ A separate Sierra session began on Birch Lane at night in rain. The pickup trave
 The first seated view put a warning sign in the middle of the sight line. The sign now sits two fence panels farther north. The concrete under the benches uses paving without the corner crossing tiles.
 
 The final local build passed all 1,119 tests. The Integra repeated the parking and walking check. From the northern seat the airfield and tower were visible through the fence, with the warning sign clear of the center of the view. Both the Vista and Birch checkpoints remain local during the production build cooldown recorded above.
+
+### On foot to the airfield and by road to Airport Road
+
+Central Avenue now has two marked crossings over Birch. There are four sloping entries at the two residential corners and two at the fence. Signs face both approaches. In the lane simulation all six legal through and turning movements at Birch waited for a walker at either end of the movement, then continued once the player reached the sidewalk. All 1,119 tests passed before the final scenery batching adjustment.
+
+In Chromium, the Integra driver left the car on Central, crossed to the airfield in daylight, followed the fence, crossed back in rain at night and crossed the mouth of Central. The driver returned to the same car and restarted. The separate Sierra drive started at Pine Hills. It waited for green, turned right at Central, stopped behind the line at Birch, yielded to cross traffic, turned left and followed the three residential blocks to Depot Road. It turned right, queued behind traffic at Airport Road, stopped and turned right again. Total travel was 1,339.3 m without a contact event, reset or change of vehicle. These were two local browser runs with simulated input. The Sierra passed the overlook without parking.
+
+The public site still returned the entry and world bundles from 3d8bfbb on the separate read-only check. The production build cooldown remains in effect.

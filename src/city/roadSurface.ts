@@ -1,7 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
 import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, stopBar, turnShift, vistaJunction } from "./junctions";
+import { carHold, junctions, lanes, minorApproach, reverseLane, standardBay, stopBar, turnShift, markedJunctions } from "./junctions";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
@@ -225,7 +225,7 @@ export function roadSurface() {
   const {profiles}=drainage();
   let edge:Edge|undefined;
   // All boundaries meet edge to edge. End the strip at the stop line on
-  // signal approaches so no parking guides or centerlines cross the zebra.
+  // marked approaches so no parking guides or centerlines cross the zebra.
   function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false,guide=0) {
     const base=positions.length/3;
     const center=offset ? height-(offset===medianOffset ? 1.5:.5)*span : bayRows+plain/2;
@@ -257,8 +257,8 @@ export function roadSurface() {
     const {from,to,dx,dz,length,offset}=lane;
     if(dx<0 || dz<0) continue;
     edge=profiles.get(lane);
-    const start=from===vistaJunction || from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
-    const end=length-(to===vistaJunction || to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
+    const start=markedJunctions.includes(from) || from.signal || minorApproach(from,!!dx) ? stopBar:halfRoad;
+    const end=length-(markedJunctions.includes(to) || to.signal || minorApproach(to,!!dx) ? stopBar:halfRoad);
     if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
     const reverse=reverseLane(lane);
     // Point each swatch toward its own junction. The regular strip fills

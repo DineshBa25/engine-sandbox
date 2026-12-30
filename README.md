@@ -38,9 +38,11 @@ Turn right onto Central Avenue. Between Pine and Birch, look for the three open 
 
 At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Vista traffic must stop. Central Avenue has no signal at this corner.
 
-Stop at the end of Central. The yellow two-way arrow and the blue **Runway Overlook** sign are across Birch Lane. Wait for traffic from both directions and turn left. Park on the right between the two planted islands. The middle space faces the entrance to the shelter.
+Stop at the end of Central. The yellow two-way arrow and the blue **Runway Overlook** sign are across Birch Lane. Check both crossings and wait for traffic from either direction before turning left. Park on the right between the two planted islands. The middle space faces the entrance to the shelter.
 
-Choose **Walk**, then head between the benches toward the fence. Turn to face either seat from the runway side and choose **Sit on bench**. **Stand up** returns you to the same spot. Choose **Back to car** to continue toward Crown Center.
+If you arrive on foot, use the striped crossing on either side of Central. Check for traffic before leaving the ramp. Follow the sidewalk along the fence to the shelter.
+
+From a parked car, choose **Walk**, then head between the benches toward the fence. Turn to face either seat from the runway side and choose **Sit on bench**. **Stand up** returns you to the same spot. Choose **Back to car** to continue toward Crown Center.
 
 ## Driving downtown
 

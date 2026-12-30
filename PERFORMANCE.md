@@ -4452,3 +4452,17 @@ The comparison used the same camera and vehicle position at the start of the par
 The two new parking rows add 4,096 bytes to the R8 curb lookup. The sign sheet grew from 512 × 768 to 512 × 1024, an extra 512 KiB at RGBA8 before mipmaps. No extra sampler is needed. The driver frame included 179 and 180 mirror draws, respectively. The chase frame used 428.8 MB and 433.5 MB of JS heap. Entry took 48.1 s and 102.8 s. The second run shared four cores with another city drive and the full test suite. CPU scheduling and software shader compilation make these two times unsuitable for inferring a change in loading performance.
 
 The final sign and paving adjustment kept the daylight chase at 475 draws and 2,203,124 triangles. The view from the north bench used 573 draws and 1,681,460 triangles after the change, compared with 574 and 1,681,524 in the first shelter build.
+
+### Birch Lane crossings
+
+In an 844 × 390 emulated phone view from Central Avenue, splitting the airfield curb initially raised visible static scenery from 719,528 to 789,512 triangles. The long curb sections enlarged the bounds of two distant 720 m tiles. Grouping long rails and curb edges in their own batch brought the same scenery check to 719,960. The ramp and corner meshes share their material. The new crossing signs reuse Vista’s texture and draw.
+
+Chromium and Mesa llvmpipe rendered the following views of the Integra. Totals include all passes.
+
+| View | Previous draws | New draws | Previous triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| 844 × 390 approach | 643 | 646 | 2,254,614 | 2,255,094 |
+| 320 × 480 approach | 493 | 496 | 1,855,709 | 1,856,237 |
+| 844 × 390 looking across Birch on foot | 464 | 468 | 1,166,978 | 1,167,522 |
+
+Heap at the first view was 430.1 and 432.4 MB. Entry took 60.1 and 121.1 seconds. Median synchronous frame readback was 1,231 and 2,509 ms respectively. The second run shared the four software rendering cores with other checks. These timings include GPU synchronization and cannot establish a frame rate for a phone.

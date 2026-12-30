@@ -1,5 +1,5 @@
 import { canvasMap } from "../aircraft/geometry";
-import { crossingCenter, crossingDepth, vistaJunction } from "./junctions";
+import { birchJunction, crossingCenter, crossingDepth, markedJunctions, minorApproach } from "./junctions";
 import { halfRoad, localOffset } from "./plan";
 import { reflectiveSigns } from "./routeSigns";
 import type { City } from "./scenery";
@@ -40,27 +40,30 @@ function crossingSign() {
   });
 }
 
-export function vistaWalk(city:City) {
-  const {x,z}=vistaJunction;
+export function markedWalks(city:City) {
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
-  for(const side of [-1,1]){
-    // Keep the stripes between wheel tracks and short of the gutter.
-    const v=z+side*crossingCenter;
-    for(const d of [0,localOffset,3.69,5.42,7]){
-      for(const t of d ? [-1,1]:[1])city.box("#efeee5",x+t*d,.013,v,.59,.022,crossingDepth,true);
+  for(const node of markedJunctions)for(const {dx,dz} of node.exits){
+    if(minorApproach(node,!!dx))continue;
+    // Look back along the approach. Leave the gutter and wheel tracks clear.
+    const x=node.x+dx*crossingCenter,z=node.z+dz*crossingCenter;
+    for(const d of [-7,-5.42,-3.69,-localOffset,0,localOffset,3.69,5.42,7]){
+      city.box("#efeee5",x+dz*d,.013,z-dx*d,dx ? crossingDepth:.59,.022,dx ? .59:crossingDepth,true);
     }
-    const u=x+side*(halfRoad+.5),poleZ=v+side*2.17;
+    // Keep the post in the grass behind the airfield sidewalk.
+    const right=halfRoad+(node===birchJunction && dx>0 ? 2.68:.5);
+    const u=x+dx*2.17+dz*right,poleZ=z+dz*2.17-dx*right;
     city.box("#797f79",u,1.823,poleZ,.082,3.646,.082,true);
     city.box("#485255",u,.174,poleZ,.156,.348,.156,true);
     city.solids.add(u,poleZ,.16,.16,3.646);
     const i=positions.length/3;
     for(const [a,b] of [[0,0],[1,0],[0,1],[1,1]]){
-      positions.push(u+(a-.5)*side*1.08,2.11+1.62*b,poleZ+side*.053);
+      const across=(a-.5)*1.08;
+      positions.push(u+dz*across+dx*.053,2.11+1.62*b,poleZ-dx*across+dz*.053);
       uv.push(a,b);
     }
     indices.push(i,i+1,i+2,i+2,i+1,i+3);
   }
-  const pair=reflectiveSigns(city,crossingSign(),positions,uv,indices);
-  pair.name="Vista Road / pedestrian crossing";
-  city.world.add(pair);
+  const signs=reflectiveSigns(city,crossingSign(),positions,uv,indices);
+  signs.name="Central Avenue pedestrian crossings";
+  city.world.add(signs);
 }

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import { fieldEdges } from "../src/city/aviation/fieldEdges";
 import { atRunwayBench, viewingPoint, viewingSeats, birchLane } from "../src/city/central";
+import { birchJunction, crossingCenter } from "../src/city/junctions";
 import { streetNetwork } from "../src/city/streets";
 import { curbside } from "../src/city/walk";
 import { home,halfRoad } from "../src/city/plan";
@@ -49,6 +50,17 @@ test("Birch parking opens onto the viewing area, with both seats and the gutter 
   const city=scenery(new T.Group());
   fieldEdges(city);
   streetNetwork(city);
+  // A straight curb cut faces each residential corner, with no step
+  // under the tactile pad and 1.45 m of level sidewalk behind it.
+  for(const side of [-1,1])for(const offset of [-.45,0,.9]){
+    const x=birchJunction.x+side*(crossingCenter+offset);
+    for(let i=0;i<=29;i++){
+      const depth=i*.075,z=birchLane-halfRoad-depth;
+      const y=city.pavingTops.height(x,z);
+      assert.ok(y!==undefined && Math.abs(y-Math.min(curbHeight,depth*.08))<1e-6);
+      assert.ok(!city.solids.blocked(x,z,0,.35));
+    }
+  }
   const {x,z}=viewingPoint;
   const {gardens,spaces}=city.pine.birch;
   assert.equal(spaces.length,7);
