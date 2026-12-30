@@ -68,10 +68,12 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     low.map=pattern;
     low.position.set(-profile.front,profile.frontY,sign*profile.frontZ).multiplyScalar(scale);
     low.target.position.copy(low.position).add(new T.Vector3(-scale,-dip*scale,0));
-    const tail=new T.SpotLight(stop,0,4*scale,.81,.82,1);
+    // A diffuse lens radiates back towards following traffic. Only the
+    // feathered lower part of that lobe catches the ground by the bumper.
+    const tail=new T.SpotLight(stop,0,4*scale,1.1,1,2);
     tail.name=sign<0 ? "Right rear lamp":"Left rear lamp";
     tail.position.set(profile.back,profile.backY,sign*profile.backZ).multiplyScalar(scale);
-    tail.target.position.copy(tail.position).add(new T.Vector3(scale,-.62*scale,.045*sign*scale));
+    tail.target.position.copy(tail.position).add(new T.Vector3(scale,-.21*scale,.015*sign*scale));
     front.push(low);
     rear.push(tail);
     root.add(low,low.target,tail,tail.target);
@@ -122,7 +124,7 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
       light.map=fogMap??=beamMap(fogPattern,fogAngle,fogDip);
       limit(light,17,reach);
     }
-    const red=(brake ? 8.5:1.45*lamps), clear=reverse ? 6.5:0;
+    const red=(brake ? 8.5:1.45*lamps), clear=reverse ? 9.75:0;
     for(const tail of rear) {
       // Each side uses one existing light for the diffuse spill. Keep
       // the brake and backup contributions when the indicator flashes.
@@ -130,7 +132,8 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
       const flash=on ? 3.4*(model==="mustang" ? indicators!.phase/3:1):0;
       tail.color.setRGB(red*stop.r+clear*white.r+flash*turn.r,
         red*stop.g+clear*white.g+flash*turn.g,red*stop.b+clear*white.b+flash*turn.b);
-      tail.intensity=red+clear+flash>0 ? scale:0;
+      // Compensate for scene units with the same inverse-square law.
+      tail.intensity=red+clear+flash>0 ? scale*scale:0;
       limit(tail,reverse ? 6.5:4.2,reach);
     }
   }

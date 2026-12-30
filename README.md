@@ -118,6 +118,8 @@ Look for the winding road sign beyond Alder Heights and the pavement warning bef
 
 At night, watch for pairs of headlights on the unlit grade. Check the overhead mirror in **Driver** view for lights behind you. In a queue on Library Street, look for the brighter red pair as the driver ahead brakes and the two streaks on wet pavement.
 
+To see your own rear lights, park near a wall at night. In **Chase** view, press and release the brake. The red glow brightens across the pavement and wall. Hold the brake and select reverse to add the white lamps.
+
 Between Westview Drive and Meadow Road, park on Library Street and tap **Walk**. The timber gateways stand halfway down the block. Follow the Plaza Way or Union Sq sign to walk through Pine Hills. Look back toward the lanterns to see the Library St sign.
 
 Look for small blue markers beside the striped median. Each one lines up with a red hydrant on that side of Library Street, between the garden fence and the park entrance.

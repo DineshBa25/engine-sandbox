@@ -4705,3 +4705,11 @@ The largest increase is at the threshold where the full room loads. The old entr
 ### Shop interior visibility
 
 In isolated 844 × 390 WebGL views from the front of the room, Bay Produce went from 9 draws and 164,734 triangles to 7 and 123,612. Lemon Grove went from 9 and 166,570 to 7 and 122,960. Opening the back rooms restored 36,228 triangles in each hall. Three textures per room remained. The door plate map grew from 1,024 × 96 to 1,024 × 512, about 1.63 MiB more at RGBA8 before mipmaps. Only the active interior needs that map.
+
+### Rear lamps
+
+A 460 × 240 WebGL scene used the actual housing positions, road lights and wet reflections. In a dry brake application, the number of pixels with red above 60 out of 255 fell from 15,612 to 9,228 for the Integra and from 17,752 to 9,120 for the Sierra. With the new settings, dry peak red went from 57 to 131 when braking in the Integra and from 45 to 105 in the pickup. Both retained separate bright glints on the wet plane. On a wall 1.61 m behind the lamps, reverse lighting produced peak red values of 204 and 187 with the running lights on. The empty road needed one draw and two triangles. Adding the wall took that to two draws and four triangles in both versions.
+
+These pixel readings compare the same surface, exposure and camera in software Chromium. They do not measure lamp output in candela.
+
+Two night starts at the same point on Ridge Highway ended at the same brake location. Both frames used 409 draws and 1,574,625 triangles across all passes. JS heap was 434.6 and 431.3 MB. Load times were 390 and 209 s. The first three warmed software frame readbacks had medians of 3.52 and 7.51 s with other browser jobs running. To separate the lamps from the rest of the scene, a single browser alternated old and new lights for 20 measured pairs per car and surface. Dry medians changed from 36.05 to 21.60 ms for the Integra and from 29.45 to 32.15 ms for the Sierra. Rain changed from 20.55 to 36.60 and 31.85 to 27.75 ms respectively. The mixed results under CPU contention leave the effect on hardware frame time unresolved.

@@ -3350,3 +3350,7 @@ Each market keeps its own window stock while the player is inside. The other two
 The room layout identifies the two street markets. `marketSigns.ts` uses the same ordered table list for crate colours, overhead names and their placement. The produce artwork and both faces of every aisle board use the texture and geometry of the door signs. The light switch dims the signs, floor and ceiling fixtures together.
 
 The side walls follow the solid exterior returns. At the rear, the stockroom and restroom share an opaque partition. Their furnishings occupy the tail of each existing instance buffer. The renderer checks the camera in room coordinates before drawing. When both doors are shut and the camera is on the shop side, the draw ends at the last visible fixture. From behind the partition or during door travel, the full buffers draw again.
+
+### Light behind the car
+
+Each rear housing projects one fully feathered cone toward following traffic. Intensity falls with the square of distance, with the emitter strength scaled by the square of the scene units per metre. Tail and stop share the red channel. Selecting reverse adds white light and extends the range. The signal on each side still adds its own colour. The existing visibility trace limits the range at a solid and the rain renderer uses the two lens positions independently.

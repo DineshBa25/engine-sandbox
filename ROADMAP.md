@@ -51,6 +51,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Mark the orchard and citrus aisles, match the crates to the overhead signs and skip hidden fittings behind closed stockroom doors.
 - [ ] Let a shopper pick up a piece of fruit, take it to the counter and finish the visit on foot.
 - [x] Drive from Pine Hills to Cedar Pass and back in dry darkness. Stop for fuel and walk to the pier during the trip.
+- [x] Soften the red pools under braking, retain two separate highlights in rain and check the reverse lamps against a wall.
 - [ ] Repeat the full trip on the combined dispenser and pedestrian build with the lighting reversed between cars. Check the approaches in dry darkness and the return after rain begins.
 
 ## Flight expansion

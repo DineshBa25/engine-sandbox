@@ -3944,3 +3944,11 @@ The first walk through the doors revealed matching purple counters, windows agai
 A separate Chromium scene loaded each actual floor and door state from the city, with the same camera for each revision. The comparison covered the entrance, aisle, stock, rear wall, a 320 × 480 view and the lights off. The camera could see the contents of the stockroom through an open door and again from inside with the door closed.
 
 The Crown Avenue walk subsequently returned across Library Street, reached the original car and started the engine with no recorded vehicle contact or browser error. The combined interior and driving build passed 58 focused tests, including the sign layout and both light switches.
+
+### Night on Ridge Highway
+
+Two sharply outlined red patches followed the Integra around Cedar Pass. Three beam settings were compared on a dry surface, wet pavement and a wall, with both the Integra and Sierra. A shallower, feathered beam with inverse-square falloff softened the edge. The stronger reverse contribution keeps a nearby wall visible when backing up.
+
+The stop light still projects about 5.86 times the red of the running light at full night brightness. The reference for keeping those functions distinct was [FMVSS 108, S7.3.12](https://www.law.cornell.edu/cfr/text/49/571.108). The effects are visual estimates.
+
+The full-scene check repeated the same ignition and brake sequence on Ridge Highway. Both cars in the comparison were Integras. The two red patches behind the car softened where they meet, and the white lane line stayed visible through the light.
