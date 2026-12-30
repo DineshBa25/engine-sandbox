@@ -1969,22 +1969,29 @@ test("street displays and concierge directions match the venue and lift without 
   }
 });
 
-test("rain stops at lobby roofs and at the paired entrance awnings, leaving the sidewalk exposed",()=>{
+test("rain stops at both downtown awnings and only the street side on Harbor Drive",()=>{
   const {cover,coverCount,move}=rainCover(labels.lobbyRoofs);
   const covered=(x:number,z:number)=>{
     move(x,z);
     return cover.value.slice(0,coverCount.value).some(v=>Math.abs(v.x-x)<v.z && Math.abs(v.y-z)<v.w);
   };
+  const harbor=city.addresses.all.filter(a=>a.levels[0].frontage);
+  assert.equal(harbor.length,2);
   for(const {roof,canopy} of labels.lobbyRoofs) {
+    const pier=harbor.some(a=>a.x===roof.x && a.z===roof.y);
     assert.ok(covered(roof.x,roof.y));
     for(const s of [-1,1]) {
       const outside=roof.y+s*(roof.w+1.8);
-      assert.ok(covered(canopy.x,outside));
+      assert.equal(covered(canopy.x,outside),!pier || s===-1);
+      if(pier && s===-1){
+        assert.ok(!covered(canopy.x,roof.y-roof.w-2.8));
+        assert.ok(covered(canopy.x,roof.y+roof.w-.1));
+      }
       assert.ok(!covered(roof.x+s*(roof.z-.5),outside));
     }
   }
-  // Check the uniform budget in every 16 m cell across downtown.
-  for(let x=-1824;x<=224;x+=16)for(let z=-1248;z<=-192;z+=16) {
+  // Check the uniform budget in every 16 m cell across downtown and the pier.
+  for(let x=-1824;x<=224;x+=16)for(let z=-1488;z<=-192;z+=16) {
     move(x,z);
     assert.ok(coverCount.value<=cover.value.length);
   }

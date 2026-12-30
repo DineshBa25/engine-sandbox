@@ -453,6 +453,89 @@ test("changing buildings disposes old textures and meshes and keeps one active i
   assert.ok(uses.size>20);
 });
 
+test("Harbor Drive rooms have independent sliding street doors, lamps and working lifts",()=>{
+  const fronts=all.filter(a=>a.levels[0].frontage);
+  assert.deepEqual(fronts.map(a=>a.name).sort(),["Larch Court","Maple Place"]);
+  for(const [index,a] of fronts.entries()){
+    const s=streetSession(),v=s.explore,camera=new T.PerspectiveCamera(),group=new T.Group();
+    const rooms=interiors(group),e=a.entrance!;
+    const world={rooms,homes:city.homes,addresses:city.addresses,ding(){}} as ReturnType<typeof createCity>;
+    const driver={...a.entry,x:a.x+18};
+    const display=city.world.getObjectByName(a.name+" window bays")!;
+    const glass=city.world.getObjectByName("Harbor Drive glazing") as T.InstancedMesh;
+    const slide=new T.Matrix4();
+    const step=(n=1)=>{
+      for(let i=0;i<n;i++){
+        city.homes.step(.1,driver,"sierra",s.pose);
+        explore(s,world,camera,.1);
+        labels(a.x,e.z);
+      }
+    };
+    const key=(code:string)=>shortcut(s,{code} as KeyboardEvent);
+    s.pose={...a.entry};
+    for(const side of [-.55,0,.55]){
+      let height=curbHeight;
+      for(let i=0;i<60;i++){
+        const x=a.x+side,z=e.z-6.4+i*.1;
+        const next=city.pavingTops.height(x,z)!;
+        assert.ok(next>=height && next-height<=.005);
+        assert.ok(!city.solids.blocked(x,z,next,.39));
+        height=next;
+      }
+      assert.ok(Math.abs(a.levels[0].y-height)<.007);
+    }
+    s.pose.x+=6;
+    step();
+    assert.ok(display.visible && !v.preview);
+    s.pose.x-=6;
+    step();
+    assert.ok(!display.visible && v.preview===a && !rooms.indoor && !e.open);
+    const furnished=group.children[0];
+    assert.ok(furnished);
+    glass.getMatrixAt(index*4+2,slide);
+    assert.ok(Math.abs(slide.elements[12]-a.x+.49)<.001);
+    key("KeyO");step(6);
+    assert.ok(!display.visible && v.preview===a && !rooms.indoor);
+    assert.equal(group.children[0],furnished);
+    glass.getMatrixAt(index*4+2,slide);
+    assert.ok(slide.elements[12]-a.x< -1.48);
+    s.pose.z=e.z-.45;
+    s.keys.add("w");step();
+    assert.ok(v.room?.address===a && v.interaction?.blocked && rooms.indoor);
+    assert.equal(group.children[0],furnished);
+    assert.ok(Math.abs(s.pose.z-e.z+.215)<.001);
+    step(10);
+    s.keys.clear();
+    const l=v.room!.plan;
+    assert.ok(l.clear(0,local(a,l.floor,s.pose).z));
+    const q={x:l.floor.frontage!.liftX,z:l.d-.63};
+    for(let x=q.x;x<=0;x+=.1)assert.ok(l.clear(x,q.z),a.name);
+    Object.assign(s.pose,landingPoint(a,l.floor,q));step();
+    assert.equal(v.interaction?.title,"Open lift doors");
+    key("KeyE");step(6);
+    assert.equal(v.interaction?.title,"Choose floor");
+    key("KeyE");
+    assert.equal(v.menu,"floors");
+    v.request={floor:1};step(6);
+    assert.equal(s.pose.height,a.levels[1].y);
+    assert.ok(display.visible && !e.open);
+    v.request={floor:0};step(6);
+    assert.equal(v.interaction?.title,"Open front door");
+    const afterLift=group.children[0];
+    key("KeyL");key("KeyE");step(6);
+    s.keys.add("s");step(18);
+    s.keys.clear();step(6);
+    assert.ok(!v.menu && !v.room && !e.open && !rooms.indoor && v.preview===a);
+    assert.equal(group.children[0],afterLift);
+    assert.ok(s.pose.z<e.z-.47 && s.pose.z>e.z-.85);
+    s.pose.x+=6;
+    step();
+    assert.ok(display.visible && !v.preview && !group.children.length);
+    assert.equal(display.userData.dimmer.value,.12);
+    l.controls!.lit=true;
+  }
+});
+
 test("the lift opens, presents a floor choice and takes the walker to that level",()=>{
   const s=streetSession(),camera=new T.PerspectiveCamera();
   const rooms=interiors(new T.Group());

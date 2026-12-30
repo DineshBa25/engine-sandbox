@@ -83,7 +83,9 @@ export function Buildings({street}:Props){
       <TouchButton key={`${v.near?.seed}-${v.atPatio}-${entry.open}`} className="house-action" aria-keyshortcuts="O" onClick={()=>entry.set(!entry.open)}>
         {entry.open ? "Close ":"Open "}{v.atPatio ? "patio door":"front door"}<kbd>O</kbd>
       </TouchButton>
-      <TouchButton key={v.near?.seed} aria-keyshortcuts="E" onClick={()=>v.request={floor:0}}>Enter home<kbd>E</kbd></TouchButton>
+      <TouchButton key={v.near?.seed} aria-keyshortcuts="E" onClick={()=>v.request={floor:0}}>
+        {floors?.[0].frontage ? "Enter "+v.near?.name:"Enter home"}<kbd>E</kbd>
+      </TouchButton>
     </>}
     {v.interaction && <TouchButton key={v.interaction.title} className="house-action" aria-keyshortcuts="E"
       disabled={v.interaction.blocked} onClick={()=>v.interaction?.use()}>{v.interaction.title}<kbd>E</kbd></TouchButton>}
@@ -95,7 +97,7 @@ export function Buildings({street}:Props){
     {!v.stands && <TouchButton key={`${menu}-${v.near?.seed}`} className="door-guide" aria-haspopup="dialog" aria-keyshortcuts="U"
       onClick={()=>v.menu=menu}>
       <span>{entry?.garage ? "City directory":v.near ? v.room ? v.room.plan.floor.title:v.near.name:menu==="shuttle" ? "Cabin shuttle":"Buildings"}
-        {floors && <em>{v.room ? v.room.address.name:entry ? v.near?.number:"Enter"}{floors.length>1 && " / "+floors.length+" levels"}</em>}
+        {floors && <em>{v.room ? v.room.address.name:entry ? v.near?.number:"Enter"}{floors.length>1 && (v.room || !floors[0].frontage) && " / "+floors.length+" levels"}</em>}
       </span><kbd>U</kbd>
     </TouchButton>}
     {!v.room && !v.shore && v.near && !entry?.garage && <TouchButton onClick={()=>v.menu="places"}>City directory</TouchButton>}

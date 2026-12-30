@@ -70,6 +70,8 @@ On Union Square and Library Street, slow to **20 mph** at the sign just beyond M
 
 At Harbor Drive, stop and yield before turning right. Leave the marked taxi stands free. If you park on the shop side, **Walk** starts on that sidewalk. Use the striped crossings at Union Square or Library Street to reach the promenade. Check both lanes before crossing. From the water side follow the slope under the Harbor Pier sign toward the wheel. The coffee and chowder stands face the entrance.
 
+On the shop side of Harbor Drive, the green canopy marks **Maple Place** at 1699. Choose **Open front door** or press **O** and walk into the reading room. Use **L** to switch the lights. Walk back out through the open door. At **Larch Court**, 1653 Harbor Drive, follow the brass marquee into the lounge. The lift is beside the street entrance. Choose **Open lift doors**, then **Choose floor** to visit the guest suites. The building name still opens the floor list directly.
+
 At **Salt & Fin** on the right, try the chowder. Cross the deck to **Alder Coffee** for a Bay Blend. Wait for the barista to finish pouring and choose **Sip coffee**. At the wheel, the ticket window on the left gives the ride duration and the time between cabins. Choose **Ask about boarding**, then follow the red rails on your right to reach the boarding gate.
 
 ## Driving downtown

@@ -152,13 +152,16 @@ export function homeAction(address:Address,plan:Layout,q:Point,seated=false):Hom
   const state=plan.controls;
   if(!state)return;
   const e=address.entrance;
+  if(e?.open && plan.floor.frontage && q.z>plan.d-.29 && Math.abs(q.x)<.57)
+    return {title:"Clear doorway",blocked:true,use(){}};
   if(!seated && e && plan.floor===address.levels[0] && Math.hypot(q.x,q.z-plan.d)<1.75){
     return {title:e.open ? "Close front door":"Open front door",use:()=>e.set(!e.open)};
   }
   const patio=address.patio;
   if(!seated && patio && plan.floor===address.levels[0] && Math.hypot(q.x+4*patio.side,q.z+plan.d)<1.91)
     return {title:patio.open ? "Close patio door":"Open patio door",use:()=>patio.set(!patio.open)};
-  if(!seated && plan.floor.use!=="house" && Math.hypot(q.x,q.z-plan.d)<1.79){
+  const liftX=plan.floor.frontage?.liftX??0;
+  if(!seated && plan.floor.use!=="house" && Math.hypot(q.x-liftX,q.z-plan.d)<1.79){
     const lift=address.levels.length>1 && !plan.floor.attic;
     return {title:(state.exit.open ? "Close ":"Open ")+(lift ? "lift doors":"exit doors"),
       use(){state.exit.open=!state.exit.open;}};

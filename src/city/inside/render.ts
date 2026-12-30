@@ -8,16 +8,19 @@ import {layout,type Layout} from "./layout";
 import type {RoomCut} from "./cut";
 import {houseWall,shades} from "./windows";
 import {slabs,staircase} from "./stairs";
+import {display} from "./showcase";
 import {roomFittings} from "./roomFittings";
 
 function enclose(k:Kit,a:Address,l:Layout){
   const {w,d,palette:{ink,wood,gold,stone,rust},floor,walls,seed}=l;
-  const {box,round,lit,glass}=k;
+  const {box,glass}=k;
   const h=floor.height;
   const industrial=["garage","warehouse","hangar","shed","booth"].includes(floor.use);
   const solid=floor.attic||industrial;
   const garden=["house","villa","winter","garden","restaurant","loft","control","terminal"].includes(floor.use) && !solid;
   for(let side=0;side<4;side++){
+    // The window wall and the street doors are present from both sides.
+    if(!side && floor.frontage)continue;
     const half=side%2 ? d:w,back=side%2 ? w:d;
     k.local(0,0,side*Math.PI/2);
     // Work in the local positive-Z wall plane, then rotate around room centre.
@@ -100,10 +103,22 @@ function enclose(k:Kit,a:Address,l:Layout){
     box(ink,r.x,h-.137,r.z,r.w+.013,.255,r.d+.013);
     box(wood,r.x,.084,r.z,r.w+.035,.168,r.d+.035);
   }
+  aisle(k,l,industrial,garden);
+  if(floor.frontage)display(k,l);
+  if(!garden && !industrial && !walls.some(r=>r.z-r.d/2< -d+.05 && Math.abs(r.x)<2.4))artwork(k,l,a);
+}
+
+// The runner and overheads are visible down the full length of the aisle
+// from outside. Keep their spacing fixed when the rest of the floor loads.
+function aisle(k:Kit,l:Layout,industrial:boolean,garden:boolean,windowView=false){
+  const {w,d,palette:{ink,wood,gold},floor,walls,seed}=l;
+  const {box,lit,round}=k;
+  const h=floor.height,opening=l.stair?.upper===false ? l.stair:undefined;
   const n=Math.max(1,Math.round(d/1.95));
   const height=Math.max(2.28,h-Math.min(1.6,h*.169));
   for(let i=0;i<n;i++){
     const z=(2*i+1-n)*d/n;
+    if(windowView && z<0)continue;
     const shortened=opening && z>opening.top && z<opening.foot;
     box(wood,shortened ? -opening.sign:0,h-.063,z,w*2-(shortened ? 2:0),.129,.129);
     for(const s of [-1,1])if(!shortened || opening.sign!==s)lit("#ffebbc",s*w*.64,h-.133,z,w*.56,.021,.068);
@@ -128,7 +143,38 @@ function enclose(k:Kit,a:Address,l:Layout){
       box(ink,0,.031,j*.57,.146,.008,.146,0,0,Math.PI/4);
     }
   }
-  if(!garden && !industrial && !walls.some(r=>r.z-r.d/2< -d+.05 && Math.abs(r.x)<2.4))artwork(k,l,a);
+}
+
+// Use the same seeds, positions, furnishings and light switch as the
+// visitable floor. Only the first row is needed behind the display glass.
+export function windowRoom(a:Address,l:Layout){
+  const room=new T.Group();
+  room.name=a.name+" window bays";
+  room.position.set(a.x,l.floor.y,a.z);
+  room.rotation.y=a.yaw;
+  const k=kit(room),{w,d,palette:{stone,wood,ink}}=l;
+  for(const bay of l.bays){
+    if(bay.z>d-6 || bay.z>d-10 && bay.kind==="stacks" && Math.abs(bay.x)<w*.5)furnish(k,l,bay);
+  }
+  k.local();
+  const h=l.floor.height;
+  k.box(wood,0,-.032,0,w*2,.064,d*2);
+  k.box(stone,0,h,0,w*2,.072,d*2);
+  k.box(ink,0,h/2,-d,w*2,h,.15);
+  for(const s of [-1,1])k.box(wood,s*w,h/2,0,.14,h,d*2);
+  aisle(k,l,false,false,true);
+  display(k,l);
+  k.finish();
+  const lights=room.children.find(n=>n.name==="Interior / lit") as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
+  let lit=true;
+  return {room,update(near:boolean){
+    room.visible=near && !l.floor.frontage!.occupied;
+    if(room.visible && lit!==l.controls!.lit){
+      lit=l.controls!.lit;
+      room.userData.dimmer.value=lit ? 1:.12;
+      lights.material.color.setScalar(lit ? 1:.062);
+    }
+  }};
 }
 
 export function buildFloor(a:Address,l:Layout){
@@ -152,8 +198,11 @@ export function buildFloor(a:Address,l:Layout){
 
 export function interiors(world:T.Group,cut?:RoomCut){
   let active:T.Group|undefined,indoor=false;
+  let frontage:Layout["floor"]["frontage"];
   function clear(){
     if(!active)return;
+    if(frontage)frontage.occupied=false;
+    frontage=undefined;
     cut?.close();
     active.removeFromParent();
     const materials=new Set<T.MeshBasicMaterial|T.MeshLambertMaterial>();
@@ -167,19 +216,26 @@ export function interiors(world:T.Group,cut?:RoomCut){
     active=undefined;
     indoor=false;
   }
-  function show(a:Address,l:Layout){
+  function show(a:Address,l:Layout,preview=false){
     clear();
     if(l.stair){
       active=new T.Group();
       active.add(buildFloor(a,l),buildFloor(a,layout(a,l.stair.upper ? 0:1)));
     }else active=buildFloor(a,l);
+    frontage=l.floor.frontage;
+    if(frontage)frontage.occupied=true;
     cut?.open(a,l.floor);
-    indoor=!l.floor.roof;
+    indoor=!preview && !l.floor.roof;
     world.add(active);
+  }
+  function setInside(inside:boolean){
+    // Keep the same furnishings on both sides of a glass door. Only
+    // the walker's weather cover changes when crossing the threshold.
+    indoor=!!active && inside;
   }
   function tick(dt:number){
     if(active?.userData.update)active.userData.update(dt);
     else for(const child of active?.children??[])child.userData.update?.(dt);
   }
-  return {show,clear,tick,get indoor(){return indoor;}};
+  return {show,setInside,clear,tick,get indoor(){return indoor;}};
 }

@@ -7,6 +7,8 @@ export type Use="house"|"villa"|"garage"|"shed"|"cabin"|"winter"|"loft"|"gallery
   "coffee"|"books"|"produce"|"bank"|"bikes"|"garden"|"restaurant"|"hangar"|"terminal"|"control"|"warehouse"|"booth";
 export type Level={
   y:number; height:number; width:number; depth:number; use:Use; title:string;
+  // A street entrance can share the front wall with a separate lift.
+  frontage?:{liftX:number;occupied:boolean};
   // Native rooms have their own collision and interaction logic.
   landing?:Pose;
   offset?:number; lateral?:number;

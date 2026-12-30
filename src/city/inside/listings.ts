@@ -88,5 +88,5 @@ export function registerBlock(city:City,b:BlockFront){
   const k=top>h ? .78:1;
   const roof={...level("garden",b.roof.y,0,width*k,depth*k,"Roof terrace"),roof:true,obstacles:b.roof.obstacles};
   levels.push(roof);
-  city.addresses.add({name,x,z,yaw,entry,doors,levels,accent:tenant?.ink??b.accent});
+  return city.addresses.add({name,x,z,yaw,entry,doors,levels,accent:tenant?.ink??b.accent});
 }

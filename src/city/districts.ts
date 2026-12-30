@@ -30,10 +30,12 @@ import { lobbies, lobbyHeight, paving } from "./parking/lobbies";
 import { entranceAt } from "./parking/sites";
 import { hotels } from "./parking/hotels";
 import {headroom,depth} from "./offices/plan";
+import {harborFronts,onPromenade,storey} from "./harbor/frontage";
 
 const brick = ["#b66a51","#cda278","#925548","#e0cdb2","#d4aa91","#bfb6aa"];
 const tower = ["#52809b","#7498ae","#536477","#aac2cc","#669699","#ede2cd"];
-function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sign"],roof: ReturnType<typeof rooftops>["build"],lobby:ReturnType<typeof lobbies>["build"]) {
+function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["sign"],roof: ReturnType<typeof rooftops>["build"],
+  lobby:ReturnType<typeof lobbies>["build"],fronts:ReturnType<typeof harborFronts>) {
   const { x,z,length:l,width:w } = b;
   const { random, choose, part, box, solids, tree } = city;
   const core = Math.max(0,1-Math.hypot(x+1200,z+615)/526);
@@ -69,7 +71,11 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       // The facade is front-sided. The office behind it looks out through
       // the back faces, preserving the full window grid in flight.
       const skin=suite ? shaft:h;
-      part("wall",wall,cx,(skin+base)/2,cz,len,skin-base,wid);
+      const pier=side===-1 && onPromenade(cx,curb);
+      // Keep the existing tenants, floor heights and solid driving envelope.
+      // Only the exterior skin starts above the furnished first storey.
+      const bottom=pier ? storey:base;
+      part("wall",wall,cx,(skin+bottom)/2,cz,len,skin-bottom,wid);
       box(trim,cx,h,cz,len+.7,.78,wid+.7);
       let top = h;
       if (high && random()<.55) {
@@ -105,7 +111,7 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
           for(const s of [-1,1]) box(trim,cx+s*(len/2-.12),base/2,face-side*.463,.24,base,1.3,true);
         }
         shop=sign(cx,face,side,len,wid,h,i===0 ? -1:i===count-1 ? 1:0);
-      } else {
+      } else if(!pier) {
         for(let post=-len/2;post<=len/2;post+=4) {
           if(Math.abs(post)>1.95) box(trim,cx+post,1.75,face,.32,3.5,.46,true);
         }
@@ -125,8 +131,12 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
           entry(trim,s*1.73,1.56,.35,.14,3.11,.26);
         }
       }
-      registerBlock(city,{x:cx,z:cz,face,side,width:len,depth:wid,h,top,base,hall,shop,roof:deck,
+      const address=registerBlock(city,{x:cx,z:cz,face,side,width:len,depth:wid,h,top,base,hall,shop,roof:deck,
         drive,office:office ? shaft:undefined,accent:canopy});
+      if(pier){
+        fronts.add(address,wall);
+        yield;
+      }
       const tx=cx-len*.35,tz=curb-side*3.8;
       tree(tx,tz,6.7+random()*3.2);
       box("#584538",tx,.129,tz,1.65,.017,1.65,true);
@@ -159,6 +169,7 @@ export function* buildDistricts(city: City) {
   const { sign, update } = storefronts(city);
   const roofs=rooftops(city);
   const halls=lobbies(city);
+  const fronts=harborFronts(city,halls.roofs);
   const driveways:City["parking"]=[];
   const gates:TrailGate[]=[];
   for(const b of blocks) {
@@ -203,7 +214,7 @@ export function* buildDistricts(city: City) {
         }
       }
     } else if (houses) residential(city,b,driveways,gates);
-    else yield* skyline(city,b,sign,roofs.build,halls.build);
+    else yield* skyline(city,b,sign,roofs.build,halls.build,fronts);
     yield;
   }
   // Preserve established curbside model IDs before assigning home parking.
@@ -218,5 +229,6 @@ export function* buildDistricts(city: City) {
     update(x,z);
     fittings(x,z,y,time);
     halls.update(x,z,y,time);
+    fronts.update(x,z,y);
   },{hotel:halls.encounter,officeAt:halls.officeAt,lobbyRoofs:halls.roofs});
 }

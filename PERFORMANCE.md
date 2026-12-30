@@ -4591,3 +4591,9 @@ The ten extra speed panels on Union Square add 20 triangles to the existing sign
 | Integra toward downtown, daylight | 979 | 3,547,087 | 3,542,287 |
 
 Changes in nearby traffic and culling affect these totals. The largest difference in submitted triangles was 0.37%. A separate daylight drive in the Integra measured 1,111 draws and 4,087,337 triangles at Westview, then 1,077 draws and 3,728,467 triangles after the taper. A driver capture on Library Street in Pine Hills reached 5,027,295 triangles including other passes. Profile this part of the trip on hardware before increasing the number of distant buildings or vehicles in view.
+
+### Window displays and taxi stands on Harbor Drive
+
+The two street entrances initially put the static city at 651 meshes. Grouping the eight glass panels across both addresses and sharing one set of entrance planters brought that count to 649. The existing limit is below 650. A single taxi sign mesh now carries 80 faces across 20 bays. Both curbs use the same 1,024 × 528 destination atlas. The symbols on the moving taxi roofs remain independent.
+
+The window displays stop drawing beyond 86 m. In walking range of a door, the full room replaces the display. When returning through that door, the room stays allocated until the walker leaves the entrance area. The interaction check compares the actual room object across both directions of travel. It also checks that the group is empty again as the player walks away.

@@ -12,9 +12,11 @@ export function entrance(k:Kit,l:Layout,a:Address){
   const lift=a.levels.length>1 && !floor.attic;
   const lake=floor.use==="cabin";
   const back=d+Math.min(.341,floor.depth/2-d-.047);
+  const front=floor.frontage;
+  if(front)k.local(front.liftX);
   if(!lake){
     const jamb=.95;
-    for(const s of [-1,1]){
+    if(!front)for(const s of [-1,1]){
       const x=s*(w+jamb)/2;
       box(stone,x,h/2,d,w-jamb,h,.11);
       box(wood,x,.098,d-.035,w-jamb,.196,.138);
@@ -67,5 +69,6 @@ export function entrance(k:Kit,l:Layout,a:Address){
     k.track();
   }
   lit("#ffefc4",0,rise-.049,d-.143,1.78,.042,.062);
-  if(a.levels.length>1)floorPlate(k,l,a,-Math.min(2.18,w-.29));
+  if(a.levels.length>1)floorPlate(k,l,a,front ? 1.37:-Math.min(2.18,w-.29));
+  if(front)k.local();
 }

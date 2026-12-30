@@ -24,6 +24,12 @@
 }
 .door-guide span { min-width:0; white-space:normal; text-align:left; overflow-wrap:anywhere; }
 .door-guide em,.floor-list em { display:block; font:500 11px/1.4 var(--mono); color:#a0d8cc; margin-top:3px; }
+/* Allow a long address to wrap inside the touch target on a narrow stage. */
+#root .vehicle-scene:has(.walk-pad) .street-actions > button.door-guide {
+  height:auto;
+  min-height:40px;
+  padding-block:4px;
+}
 .floor-list {
   color:#f3ecdc;
   background:linear-gradient(152deg,#173940,#101d24 46%);

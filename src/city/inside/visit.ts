@@ -72,9 +72,16 @@ export function moveInRoom(p:Pose,room:Room,keys:Set<string>,dt:number){
   advance(p,keys,dt,(x,z)=>{
     const {floor,stair,clear,d}=room.plan;
     const q=local(address,floor,{x,z});
-    const canExit=floor.use==="house" ? !room.index && (address.entrance?.travel??0)>.94:
-      (room.plan.controls?.exit.travel??0)>.94;
-    if(canExit && !floor.roof && !stair?.upper && q.z>d-radius && Math.abs(q.x)<.57){
+    const canExit=!room.index && (address.entrance?.travel??0)>.94;
+    // Walk continuously across the recess between the room and the street.
+    // Hand movement back outside the building collider and the safety beam.
+    if(floor.frontage && canExit && Math.abs(q.x)<.57 && q.z>d-radius){
+      if(q.z>floor.depth/2+.52)exit=true;
+      return floor.y;
+    }
+    const lift=(room.plan.controls?.exit.travel??0)>.94 && Math.abs(q.x-(floor.frontage?.liftX??0))<.57;
+    if(!floor.roof && !stair?.upper && q.z>d-radius &&
+        (floor.use==="house" ? canExit && Math.abs(q.x)<.57:lift)){
       if(address.patio)room.exit=address.entry;
       exit=true;
     }
@@ -98,13 +105,14 @@ export function moveInRoom(p:Pose,room:Room,keys:Set<string>,dt:number){
   return exit;
 }
 
-function load(s:StreetSession,city:World,a:Address,i:number){
+function load(s:StreetSession,city:World,a:Address,i:number,walking=false){
   const v=s.explore,p=s.pose!,f=a.levels[i];
   // Garage bays use the actual street geometry, including a parked player car.
   if(a.entrance?.garage){s.garageDoor?.use();return;}
   if(!f || v.room?.index===i)return;
   const garden=!v.room && !i && v.atPatio && a.patio;
-  a.entrance?.set(false);
+  const crossing=walking && f.frontage;
+  if(!crossing)a.entrance?.set(false);
   a.patio?.set(false);
   v.window=v.seating=v.interaction=undefined;
   if(f.landing){
@@ -118,9 +126,10 @@ function load(s:StreetSession,city:World,a:Address,i:number){
     const outside=door && door.height===a.entry.height && !a.levels.some(level=>level.landing===door);
     const plan=layout(a,i),exit=v.room?.exit??(outside ? {...p,heading:door.heading,pitch:0}:{...a.entry});
     if(v.preview!==a || i!==0)city.rooms.show(a,plan);
+    else city.rooms.setInside(true);
     v.preview=undefined;
     v.room={address:a,index:i,plan,exit};
-    Object.assign(p,landingPoint(a,f,plan.spawn));
+    if(!crossing)Object.assign(p,landingPoint(a,f,plan.spawn));
     if(f.roof){p.heading+=Math.PI-.73;p.pitch=-.21;}
     if(garden){
       Object.assign(p,landingPoint(a,f,{x:-4*garden.side,z:-plan.d+.515}));
@@ -134,13 +143,18 @@ function load(s:StreetSession,city:World,a:Address,i:number){
   city.ding();
 }
 
-function leave(v:Explorer,p:Pose,city:World){
+function leave(v:Explorer,p:Pose,city:World,crossing=false){
   if(!v.room)return;
   v.room.address.entrance?.set(false);
   v.room.address.patio?.set(false);
   v.window=v.seating=v.interaction=undefined;
-  city.rooms.clear();
-  Object.assign(p,v.room.exit,{heading:v.room.exit.heading+Math.PI});
+  if(crossing){
+    v.preview=v.room.address;
+    city.rooms.setInside(false);
+  }else{
+    city.rooms.clear();
+    Object.assign(p,v.room.exit,{heading:v.room.exit.heading+Math.PI});
+  }
   v.room=undefined;
 }
 
@@ -181,7 +195,7 @@ function livingRoom(s:StreetSession,room:Room,p:Pose){
   v.interaction=homeAction(address,plan,q,!!room.standing);
   const exit=plan.controls?.exit;
   if(exit?.open && exit.travel>.94 && plan.floor.use!=="house" && !room.standing &&
-      Math.hypot(q.x,q.z-plan.d)<1.79){
+      Math.hypot(q.x-(plan.floor.frontage?.liftX??0),q.z-plan.d)<1.79){
     const levels=address.levels.length>1;
     v.interaction={title:levels ? "Choose floor":"Exit building",use(){
       exit.open=false;
@@ -209,11 +223,13 @@ function livingRoom(s:StreetSession,room:Room,p:Pose){
 // Stream only one furnished interior, even when looking in from the porch.
 function porch(v:Explorer,city:World,dt:number){
   const e=v.atPatio ? v.near?.patio:v.near?.entrance;
-  const preview=e && !e.garage && (e.open || e.travel>0) ? v.near:undefined;
+  // The street-facing glass is transparent even with both leaves shut.
+  const glass=v.near?.levels[0].frontage;
+  const preview=e && !e.garage && (glass || e.open || e.travel>0) ? v.near:undefined;
   if(v.preview!==preview){
     v.preview?.entrance?.set(false);
     v.preview?.patio?.set(false);
-    if(preview)city.rooms.show(preview,layout(preview,0));
+    if(preview)city.rooms.show(preview,layout(preview,0),true);
     else city.rooms.clear();
     v.preview=preview;
   }
@@ -261,7 +277,7 @@ export function explore(s:StreetSession,city:World,camera:PerspectiveCamera,dt:n
     const preview=v.preview,e=v.atPatio ? preview?.patio:preview?.entrance;
     if(preview && e && e.open && e.travel>.94 && Math.abs(p.x-e.x)<.48 && (p.z-e.z)*e.side<.52 &&
       (s.keys.has("w") || s.keys.has("arrowup")) && Math.sin(p.heading)*e.side>.6){
-      load(s,city,preview,0);
+      load(s,city,preview,0,true);
     }
   }
   // Preserve E for real shops, lifts and people. U opens the directory.
@@ -278,11 +294,13 @@ export function explore(s:StreetSession,city:World,camera:PerspectiveCamera,dt:n
     if(room.standing){
       p.heading+=dt*1.8*(Number(s.keys.has("arrowright"))-Number(s.keys.has("arrowleft")));
     }else if(moveInRoom(p,room,s.keys,dt)){
-      if(room.address.levels.length>1 && room.plan.floor.use!=="house"){
+      const {floor}=room.plan;
+      const street=!!floor.frontage && Math.abs(local(room.address,floor,p).x)<1;
+      if(!street && room.address.levels.length>1 && floor.use!=="house"){
         state!.exit.open=false;
         v.menu="floors";
         s.keys.clear();
-      }else leave(v,p,city);
+      }else leave(v,p,city,street);
     }
     if(state && v.room)livingRoom(s,room,p);
   }else if(v.shore){

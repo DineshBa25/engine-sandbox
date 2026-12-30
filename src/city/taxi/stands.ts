@@ -2,43 +2,68 @@ import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import type { City } from "../scenery";
 import { curbHeight } from "../paving";
-import { pineAvenue } from "../junctions";
-import { bays } from "./routes";
+import { halfRoad } from "../plan";
+import { bays, ranks } from "./routes";
 
 export function taxiStands(city:City) {
   const {box,part,world}=city;
-  const sign=new T.MeshBasicMaterial({map:canvasMap(512,320,c=>{
-    c.fillStyle="#f9bf25";
-    c.fillRect(0,0,512,320);
-    c.fillStyle="#162129";
-    for(let i=0;i<16;i++) for(const j of [0,1]) c.fillRect(i*32,((i+j)%2)*32+j*256,32,32);
-    c.font="900 153px sans-serif";
+  // Share the destination plates across both curbs. Each checkerboard
+  // faces the street, the waiting passenger and both walking approaches.
+  const w=256,h=176,cols=4,rows=Math.ceil(ranks.length/cols);
+  const atlas=canvasMap(cols*w,rows*h,c=>{
     c.textAlign="center";
-    c.fillText("TAXI",256,213,468);
-  })});
-  const plane=new T.PlaneGeometry(.92,.575);
+    for(const [i,rank] of ranks.entries()){
+      const x=i%cols*w,y=Math.floor(i/cols)*h;
+      c.fillStyle="#172732";
+      c.fillRect(x,y,w,h);
+      c.fillStyle="#ffbd1a";
+      c.fillRect(x,y+3,w,119);
+      c.fillStyle="#162129";
+      for(let k=0;k<16;k++)c.fillRect(x+k*16,y+3+k%2*16,16,16);
+      c.font="900 94px sans-serif";
+      c.fillText("TAXI",x+w/2,y+112,232);
+      c.fillStyle="#fff8df";
+      c.font="bold 28px sans-serif";
+      c.fillText(rank.name.toUpperCase(),x+w/2,y+158,228);
+    }
+  });
+  const vertices:number[]=[],uv:number[]=[],index:number[]=[];
+  function plate(id:number,x:number,z:number,dx:number,dz:number){
+    const i=vertices.length/3;
+    for(const v of [0,1])for(const u of [0,1]){
+      vertices.push(x+dx*(u-.5),2.31+.64*v,z+dz*(u-.5));
+      uv.push((id%cols+.015+.97*u)/cols,1-(Math.floor(id/cols)+.985-.97*v)/rows);
+    }
+    index.push(i,i+1,i+2,i+2,i+1,i+3);
+  }
   const amber="#ffbd1a",iron="#1b2631";
   for(const rank of bays) {
     const d=rank.lane.dx;
-    const x=rank.x+3.2*d,z=rank.lane.from.z+8.31*d;
+    const id=ranks.findIndex(r=>r.name===rank.name);
+    const x=rank.x+3.2*d,z=rank.lane.from.z+(halfRoad+.31)*d;
     part("column",iron,x,1.46,z,.097,2.92,.097);
     part("column",amber,x,.83,z,.107,.37,.107);
-    part("column",iron,x,.24,z,.221,.34,.221);
-    box(iron,x,2.65,z,.976,.63,.113);
+    part("column",iron,x,curbHeight+.17,z,.221,.34,.221);
+    box(iron,x,2.63,z,.976,.698,.113);
+    box(iron,x-.447*d,2.63,z+.448*d,.104,.698,.8);
     for(const side of [-1,1]) {
-      const face=new T.Mesh(plane,sign);
-      face.position.set(x,2.65,z+side*.058);
-      if(side<0) face.rotation.y=Math.PI;
-      world.add(face);
+      plate(id,x-.447*d+side*.063,z+.448*d,0,-.749*side);
+      plate(id,x,z+side*.067,.916*side,0);
       box(amber,rank.x+side*3.48,.007,rank.z,.12,.008,2.56,true);
     }
     box(amber,rank.x,.008,rank.z-1.22*d,6.96,.008,.12,true);
-    if(rank.lane.from.z===pineAvenue) {
-      // Wrap the paint just over the vertical face of the 60 mm curb.
-      box(amber,rank.x,curbHeight/2,z-.22*d,7.04,curbHeight+.008,.19,true);
-    } else box(amber,rank.x,.163,z-.32*d,7.04,.04,.19,true);
-    city.solids.add(x,z,.19,.19,2.96);
+    // The yellow return covers the 60 mm curb from the gutter up to
+    // the walking surface. Extend 5 mm over each face to avoid flicker.
+    box(amber,rank.x,curbHeight/2,z-.22*d,7.04,curbHeight+.01,.19,true);
+    city.solids.add(x,z,.19,.19,2.98);
   }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
+  g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  g.setIndex(index);
+  const signs=new T.Mesh(g,new T.MeshBasicMaterial({map:atlas,toneMapped:false}));
+  signs.name="Taxi stand destinations";
+  world.add(signs);
 }
 
 // Build one small coloured mesh for all roof beacons. The glyphs face both

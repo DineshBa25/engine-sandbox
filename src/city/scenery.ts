@@ -106,9 +106,12 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const palette = new Map<string,T.Color>();
   const tiles: {mesh:T.InstancedMesh;range:number}[]=[];
   const object = new T.Object3D();
-  function part(shape: Shape, color: string, x: number, y: number, z: number,
+  function part(shape: Shape|"wallReturn", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
     if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
+    // Ground-storey returns belong to an existing shell. Share its
+    // facade batch without registering extra building shadows.
+    if(shape==="wallReturn")shape="wall";
     if(shape==="sidewalk" || shape==="approach")pavingTops.add(x,z,length,width,y+height/2);
     // A single city-wide bounding sphere kept every tree and post in the
     // draw list. Tile the dense shapes, leaving sparse scenery batched.

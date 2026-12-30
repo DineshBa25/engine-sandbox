@@ -33,7 +33,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Open the Union Square lobby walls to the street, match the glass to the furnished rooms and vary the adjacent businesses at Willow and Market.
 - [x] Extend the waterfront speed transition at Marina Way to Union Square. Verify the limits on both approaches in traffic.
 - [ ] Check sight lines from both through lanes of Harbor Drive in traffic after dark. Look for pedestrians against the bright deck and shop windows.
-- [ ] Detail the ground floors on Harbor Drive opposite the pier. Check storefronts, signs, door access, nighttime lighting and the curb space around the two taxi stands.
+- [x] Open the ground floors at Maple Place and Larch Court. Walk through both sets of sliding doors, use the lights and hotel lift, and check the taxi curbs and signs from both sides.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 
 ## Flight expansion

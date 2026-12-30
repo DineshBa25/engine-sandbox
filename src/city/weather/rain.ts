@@ -16,10 +16,10 @@ import { passage as crossing } from "../ferry/line";
 import type { WeatherFront } from "./conditions";
 import type { Bus } from "../bus/line";
 
-type LobbyRoof={roof:T.Vector4;canopy:T.Vector4};
+export type LobbyRoof={roof:T.Vector4;canopy:T.Vector4};
 
 // Rain disappears 27 m from the eye. Cache the roofs needed anywhere
-// in this 16 m cell, including the 2.25 m overhang at either entrance.
+// in this 16 m cell, including projecting or offset entrance canopies.
 // The densest downtown cells fit in sixteen pairs of rectangles.
 export function rainCover(roofs:readonly LobbyRoof[]) {
   const cover={value:Array.from({length:32},()=>new T.Vector4())};
@@ -30,8 +30,9 @@ export function rainCover(roofs:readonly LobbyRoof[]) {
     if(cx===lastX && cz===lastZ)return;
     lastX=cx;lastZ=cz;
     let n=0;
+    const outside=(r:T.Vector4)=>Math.abs(cx-r.x)>35+r.z || Math.abs(cz-r.y)>35+r.w;
     for(const {roof,canopy} of roofs) {
-      if(Math.abs(cx-roof.x)>35+roof.z || Math.abs(cz-roof.y)>35+canopy.w)continue;
+      if(outside(roof) && outside(canopy))continue;
       cover.value[n++].copy(roof);
       cover.value[n++].copy(canopy);
     }
