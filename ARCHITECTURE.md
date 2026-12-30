@@ -3440,3 +3440,9 @@ A two-channel map covers 512 × 256 m of the approach. One channel holds contact
 ### Leaving Orchard Farm
 
 Navigation and traffic share the Southport junction. Its three public arms still handle all scheduled routes. The private continuation of Marina Way supplies a fourth sight line for opposing left turns. It runs from the node to the north edge of the fields and uses the same lane offset as the route home. A driver approaching on the gravel can hold the turn at reservation time or before the car reaches its braking limit. Stopping behind the line releases that hold.
+
+### Visibility along South Inlet
+
+Each of the two tree meshes covers the whole valley. The orchard uses 32 m cells and the taller windbreaks use 180 m cells. The box for each cell includes the transformed geometry of every tree in it. The city's existing view checks these boxes against the main and rear cameras together. On foot the check runs after the walking camera has moved.
+
+Visible cells share one instance buffer per species. Positions and foliage tints move together. A stationary view reuses its selection. A skipped render carries pending upload ranges forward to the next draw. The bounds for the complete valley remain valid when the camera turns. Collisions and the shade map always use the complete tree list.

@@ -1,6 +1,7 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
+import type {cityView} from "../visibility";
 
 // Eight cutouts share one mipmapped sheet. The leaf clusters are layered
 // bottom to top, with cooler interior leaves and a broken, sunlit rim.
@@ -129,12 +130,15 @@ export function sprays(){
 }
 
 export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean};
-export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[]){
-  instancedTrees(root,mat,trees.filter(t=>!t.apple),false);
-  instancedTrees(root,mat,trees.filter(t=>t.apple),true);
+type View=ReturnType<typeof cityView>;
+export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View){
+  const tall=instancedTrees(root,mat,trees.filter(t=>!t.apple),false,view);
+  const rows=instancedTrees(root,mat,trees.filter(t=>t.apple),true,view);
+  function draw(){tall?.();rows?.();}
+  return ()=>{if(view && !view.waitForCamera(draw))draw();};
 }
 
-function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],fruit:boolean){
+function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],fruit:boolean,view?:View){
   if(!trees.length)return;
   const brush=sprays();
   if(fruit){
@@ -159,13 +163,70 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],fruit:boolean){
     brush.tuft(0,.04,.48,-.06,1.55,.54,.3,"#ffffdf");
     for(const s of [-1,1])brush.card(0,0,.48,s*.14,1.38,.32,0,"#fffee1",s*.94);
   }
-  const grove=new T.InstancedMesh(brush.finish(),mat,trees.length);
+  // Keep two draws across the entire valley. Each cell has a conservative
+  // box around all its branches, so even the tops of the trees count.
+  const span=fruit ? 32:180,cells=new Map<string,Tree[]>();
+  for(const tree of trees){
+    const key=Math.floor(tree.x/span)+","+Math.floor(tree.z/span);
+    let cell=cells.get(key);
+    if(!cell)cells.set(key,cell=[]);
+    cell.push(tree);
+  }
+  const geometry=brush.finish(),grove=new T.InstancedMesh(geometry,mat,trees.length);
+  geometry.computeBoundingBox();
   const matrix=new T.Matrix4(),scale=new T.Vector3(),paint=new T.Color();
-  trees.forEach(({x,z,y,r,h,tint,turn},i)=>{
-    grove.setMatrixAt(i,matrix.makeRotationY(turn).scale(scale.set(r,h,r)).setPosition(x,y-.08,z));
-    grove.setColorAt(i,paint.set(tint));
+  const box=new T.Box3();
+  let cursor=0;
+  const packets=Array.from(cells.values(),cell=>{
+    const start=cursor,bounds=new T.Box3();
+    for(const {x,z,y,r,h,tint,turn} of cell){
+      matrix.makeRotationY(turn).scale(scale.set(r,h,r)).setPosition(x,y-.08,z);
+      bounds.union(box.copy(geometry.boundingBox!).applyMatrix4(matrix));
+      grove.setMatrixAt(cursor,matrix);
+      grove.setColorAt(cursor++,paint.set(tint));
+    }
+    return {start,bounds,count:cell.length,
+      transforms:grove.instanceMatrix.array.slice(start*16,cursor*16),
+      colors:grove.instanceColor!.array.slice(start*3,cursor*3)};
   });
+  // Three must retain the full bounds after the first camera narrows the batch.
+  grove.computeBoundingSphere();
   grove.name=fruit ? "South Inlet / apple rows":"Canal trees and windbreaks";
   grove.receiveShadow=true;
   root.add(grove);
+  if(!view)return;
+  const transforms=grove.instanceMatrix,colors=grove.instanceColor!;
+  transforms.setUsage(T.DynamicDrawUsage);
+  colors.setUsage(T.DynamicDrawUsage);
+  return ()=>{
+    let count=0,first=Infinity,end=0;
+    for(const packet of packets){
+      if(!view.intersects(packet.bounds)){
+        packet.start=-1;
+        continue;
+      }
+      if(packet.start!==count){
+        transforms.array.set(packet.transforms,16*count);
+        colors.array.set(packet.colors,3*count);
+        packet.start=count;
+        first=Math.min(first,count);
+        end=count+packet.count;
+      }
+      count+=packet.count;
+    }
+    grove.count=count;
+    if(end){
+      // A skipped render can leave the previous edits waiting for upload.
+      const pending=transforms.updateRanges[0];
+      if(pending){
+        first=Math.min(first,pending.start/16);
+        end=Math.max(end,(pending.start+pending.count)/16);
+      }
+      for(const attribute of [transforms,colors]){
+        attribute.clearUpdateRanges();
+        attribute.addUpdateRange(first*attribute.itemSize,(end-first)*attribute.itemSize);
+        attribute.needsUpdate=true;
+      }
+    }
+  };
 }

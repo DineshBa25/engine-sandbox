@@ -1,6 +1,6 @@
 import * as T from "three";
 import {sign} from "./concourse";
-import {windbreaks,type Tree} from "./foliage";
+import type {Tree} from "./foliage";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
@@ -297,5 +297,5 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       tree(first.x+43+i*6.2,first.z-9+j*6.25,4.3+.46*Math.cos(i+2*j),true);
     }
   }
-  return {clear,tree,windbreaks:(root:T.Group,leaves:T.Material)=>windbreaks(root,leaves,trees),yards:build,bridge,pump,path};
+  return {clear,tree,yards:build,bridge,pump,path};
 }

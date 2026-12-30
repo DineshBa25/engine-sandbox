@@ -12,7 +12,8 @@ import {surface} from "./bayPavement";
 import {farmFinishes} from "./farmFinishes";
 import {farmTrim} from "./farmTrim";
 import {gardens} from "./farmGarden";
-import {ruralLeaves,type Tree} from "./foliage";
+import {ruralLeaves,windbreaks,type Tree} from "./foliage";
+import type {cityView} from "../visibility";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
@@ -60,7 +61,7 @@ function field(c:Brush,a:P,b:P,d:P,e:P,rng:()=>number){
   line(c,[a,b,d,e,a],rng()<.65 ? "#586536bd":"#ad9a6aa9",3);
 }
 
-export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?:T.Texture){
+export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?:T.Texture,view?:ReturnType<typeof cityView>){
   const area=new CityLayer(),b=model(),rand=seeded(360538);
   area.name="South Inlet / tide farms";
   const {lamp,finish}=lenses(area,light,0);
@@ -189,7 +190,6 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     yield;
     yield* farm.yards(group);
     farm.path(area);
-    farm.windbreaks(area,leaves);
     // Break the large constant-colour regions up without a per-pixel
     // shader or an additional texture on ordinary city streets.
     for(let i=0;i<9600;i++){
@@ -201,6 +201,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const grass=paint("#ffffff",0,1);
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
+  const forest=windbreaks(area,leaves,trees,view);
   const land=valleyFloor();
   yield* fieldMaterial(grass,land,light,trees,meadow);
   mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
@@ -222,6 +223,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     garden(x,z);trim(x,z);
     const offer=stand(x,z,walker,order);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
+    if(area.visible)forest();
     return rooms(x,z,seconds,walker)??offer;
   };
 }

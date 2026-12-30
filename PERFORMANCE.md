@@ -4846,3 +4846,29 @@ The apple trees share bark, leaves and fruit on the existing sheet. The terrain 
 | Above the farm | 14 | 16 | 186,443 | 212,187 |
 
 With the mirrors on at that first fence, the driver view went from 895 to 897 calls and 3,210,282 to 3,245,894 triangles. The JavaScript heap samples were 448.7 and 450.8 MB. At the farm entrance, the 844 × 390 chase frame went from 410 to 412 calls and 2,021,141 to 2,046,885 triangles. Synchronous pixel readbacks at the bay took 2,779 / 1,698 / 2,870 ms for the Integra and 2,279 / 1,179 / 2,062 ms for the Sierra at 568 × 320 in night rain. Other software WebGL scenes were running on the same host.
+
+### Orchard views after camera filtering
+
+At 974 × 514 in Chromium, the following isolated views of the farm used the same two tree meshes before and after camera filtering. Ten fixed views plus a return to the driveway showed zero pixels changing by more than 3 levels per RGB channel out of 500,636 pixels each. The set includes a runway approach. These counts exclude the player vehicle and the rest of the city.
+
+| Camera | Draws both runs | All trees, triangles | Filtered, triangles |
+| --- | ---: | ---: | ---: |
+| First fence | 7 | 148,946 | 73,026 |
+| Driveway | 19 | 213,501 | 163,495 |
+| Visitor parking | 21 | 242,873 | 200,909 |
+| Garden gate | 20 | 248,791 | 191,427 |
+| Above the farm | 16 | 212,187 | 147,795 |
+
+The 2,125 windbreak trees and 222 apple trees retain their transforms and colours in cell order on the CPU. This uses about 174 KiB for the extra arrays (19 floats per tree), plus cell bounds. The two GPU instance buffers keep their original capacity.
+
+A separate 844 × 390 software WebGL run alternated all six possible orderings twice per view, with the rest of the simulator closed. Each cell below gives the median time in milliseconds across 12 renders with a synchronous pixel readback. The filtered run includes its camera check. These are isolated scenery timings on a shared CPU.
+
+| View | Before planting | New planting, all trees | New planting, camera filtering |
+| --- | ---: | ---: | ---: |
+| Driveway | 208 | 241 | 257 |
+| Visitor parking | 245 | 260 | 259 |
+| Gravel track | 277 | 255 | 315 |
+| Garden gate | 277 | 234 | 275 |
+| Above the farm | 158 | 200 | 218 |
+
+Filtering lowered submitted geometry. The run did not establish a frame time improvement. In particular, the driveway still cost about 24% more than the original farm in this isolated test. Full-game GPU timing on a phone remains open.

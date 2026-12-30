@@ -3,6 +3,36 @@ import { test } from "node:test";
 import * as T from "three";
 import { cityView } from "../src/city/visibility";
 import { scenePixelRatio } from "../src/city/resolution";
+import { windbreaks } from "../src/city/aviation/foliage";
+
+test("apple rows keep their tint across skipped frames, walk turns and mirror views",()=>{
+  const world=new T.Group(),view=cityView(world),material=new T.MeshBasicMaterial();
+  const front=new T.PerspectiveCamera(65,1,.1,100),back=front.clone();
+  back.rotation.y=Math.PI;
+  const draw=windbreaks(world,material,[-42,42].map(z=>({
+    x:0,y:0,z,r:2,h:4,turn:0,tint:z<0 ? "#ff0000":"#00ff00",apple:true
+  })),view);
+  const trees=world.children[0] as T.InstancedMesh;
+  view.prepare(front);
+  draw();
+  assert.equal(trees.count,1);
+  assert.equal(trees.instanceMatrix.array[14],-42);
+  view.defer();
+  draw();
+  assert.equal(trees.instanceMatrix.array[14],-42);
+  view.prepare(back);
+  assert.equal(trees.count,1);
+  assert.equal(trees.instanceMatrix.array[14],42);
+  assert.equal(trees.instanceColor!.array[1],1);
+  view.prepare(front,back);
+  draw();
+  assert.equal(trees.count,2);
+  assert.deepEqual(Array.from(trees.instanceColor!.array),[1,0,0,0,1,0]);
+  assert.equal(trees.instanceMatrix.updateRanges[0].count,32);
+  const version=trees.instanceMatrix.version;
+  draw();
+  assert.equal(trees.instanceMatrix.version,version);
+});
 
 test("visibility follows the driving scale and the aircraft's moving origin",()=>{
   const world=new T.Group(), view=cityView(world);

@@ -4077,3 +4077,11 @@ The road tests started on Marina Way at the same location as the previous drive.
 ### Returning to South Inlet
 
 A Sierra drive in rain exposed a conflict at Southport. In a controlled replay with the pickup leaving one or two seconds after the start of the scenario, a car turning left across the private road made contact at 4.4 and 5.0 seconds. The new check cleared both cases. The same test covers a moving pickup before the turn is reserved and a stationary pickup that stays behind the bar. All 124 selected road, navigation, city, farm and flight tests passed.
+
+### Drawing the South Inlet trees
+
+The entrance became more expensive to draw after planting. Orchard rows and windbreaks now skip whole groups outside the main and mirror views. On foot the selection waits for the new camera pose. The drive into the orchard in the isolated farm scene fell from 213,501 to 163,495 triangles at the same 19 draws. Ten camera positions and the return to the first view passed the image comparison. The 131 selected visibility, road, city, farm, navigation and flight tests passed.
+
+The signed Android build (version code 1798659445) contains the traffic check and tree filtering. All 75 game files matched the web build, including the 20 GLBs. APK v2 and v3 verification passed with the previous signing identity. The local server returned every file in the ZIP. Physical phone testing is still open.
+
+The Sierra completed the trip in night rain on the build with the Southport sight check. It stopped at the visitor sign, switched to walking, restarted and drove around the bales. The return included a 27 s wait at the stop bar before crossing. South Inlet registered arrival with no contacts or browser errors. The daytime Integra run on the preceding orchard build included the cider tap, front steps and front door.
