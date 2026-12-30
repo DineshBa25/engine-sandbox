@@ -17,6 +17,8 @@ import {halfRoad,home,inWater} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
 import {bodies,modelFor,parkedId} from "../src/city/fleet/specs";
 import {centralAvenue,centralBlocks,atTrailSeat,trailSeat} from "../src/city/central";
+import {pedestrianBrake} from "../src/components/powertrain/pedestrianBrake";
+import {integraLayout,unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
 import {pineCurb,garden} from "../src/city/architecture/pine";
 import {inlet} from "../src/city/drainage";
 import {bays} from "../src/city/taxi/routes";
@@ -292,6 +294,37 @@ test("Central Avenue keeps Pine parking clear of the crossing, inlet, taxi stand
   curb.texture.dispose();
 });
 
+test("the pickup near Pine masks a runner until they emerge beside the lane",()=>{
+  const index=city.parking.findIndex(p=>Math.abs(p.x-centralAvenue+6.6)<.2 && p.z>350 && p.z<pineAvenue-17);
+  assert.ok(index>=0);
+  const pickup=city.parking[index],body=bodies[modelFor(parkedId(index),false,false)];
+  assert.ok(body.height>1.8);
+  const path=pickup.z+body.length/2+.72;
+  const x=centralAvenue-1.85,trace=city.solids.beamReach;
+  for(const model of ["integra","sierra"] as const){
+    const rear=(model==="integra" ? integraLayout:vehicleLayout).rearAxleX/unitsPerMetre;
+    const brakes=pedestrianBrake(model,rear),open=pedestrianBrake(model,rear);
+    let masked=false,seen=false;
+    // Run across the street just beyond the parked pickup, starting on
+    // the sidewalk. Compare with the same trajectory on an empty curb.
+    for(let frame=0;frame<40;frame++){
+      const t=frame*.05,z=path-24+8.7*t;
+      const runner={x:centralAvenue-9.32+2.65*t,z:path,facing:0,walking:true,running:true};
+      const street={people:[runner]};
+      const actual=brakes.update(street,trace,.05,x,z,-Math.PI/2,true,8.7,0,.74);
+      if(trace(x,1,z,runner.x,1,path)<1){
+        assert.equal(actual,undefined);
+        if(open.update(street,()=>1,.05,x,z,-Math.PI/2,true,8.7,0,.74))masked=true;
+      }else{
+        assert.equal(actual,"Brake");
+        seen=true;
+        break;
+      }
+    }
+    assert.ok(masked && seen);
+  }
+});
+
 test("Central keeps the travel lanes, parking bays, footpaths and bench approaches open",()=>{
   const curb=pineCurb();
   for(const {start,end,mid} of centralBlocks)for(const side of [-1,1]){
@@ -312,10 +345,15 @@ test("Central keeps the travel lanes, parking bays, footpaths and bench approach
       }
       parked++;
       const slot=city.parking[id],body=bodies[modelFor(parkedId(id),false,false)];
-      assert.equal(slot.heading,side*Math.PI/2);
+      const adjacent=lanes.find(l=>l.from.x===centralAvenue && l.to.x===centralAvenue &&
+        Math.min(l.from.z,l.to.z)<slot.z && Math.max(l.from.z,l.to.z)>slot.z &&
+        Math.sign(l.from.x-l.dz*l.offset-centralAvenue)===Math.sign(slot.x-centralAvenue));
+      assert.ok(adjacent);
+      assert.ok(Math.cos(slot.heading)*adjacent.dx+Math.sin(slot.heading)*adjacent.dz>.999);
       assert.ok(Math.abs(slot.z-mid)>20);
       assert.ok(slot.z-body.length/2>left+.65 && slot.z+body.length/2<right-.65);
-      assert.ok(Math.abs(slot.x-centralAvenue)+body.width/2<halfRoad-.2);
+      const curbGap=halfRoad-Math.abs(slot.x-centralAvenue)-body.width/2;
+      assert.ok(curbGap>.2 && curbGap<.27);
       assert.ok(city.solids.blocked(slot.x,slot.z,body.height-.05,.1));
     }
     assert.equal(parked,2);

@@ -34,7 +34,7 @@ At Pine Hills select **Map**, **City**, **Directions** and **Harbor drive**. Fol
 
 The first right turn passes a low flower bed. Stop behind the white line on red. If you park before the planting and tap **Walk**, follow the level part of the sidewalk to the corner. Face Central Avenue and wait for **Walk** before crossing.
 
-Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Park between the trees and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
+Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Pull into a space on your right, facing the same direction as the other vehicles along that curb. Stop the engine and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
 
 At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Traffic on Vista must stop at the solid white bar. The two thin lines beyond it mark the walking route across the side street. Central Avenue has no signal at this corner.
 

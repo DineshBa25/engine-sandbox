@@ -3970,3 +3970,11 @@ The first walk into the furnished market started inside a parked car and registe
 In the full city at 844 × 390 the walker picked an apple at Bay Produce, carried it across the aisle, scanned it and paid the fictional $0.85. The walker collected the bag at 320 × 568 and checked the empty station at 390 × 844. A separate WebGL room check showed the $0.95 orange sale at Lemon Grove. All five tills and both sets of bins passed the room interaction checks. The checkout build passed 1,155 tests. These runs used Chromium with software rendering and emulated input.
 
 After collection, the shopper walked out through the same doors and returned to the original curb space. The engine restarted with no recorded contacts or browser errors.
+
+### Which way the cars face on Central Avenue
+
+The night return through Vista showed the silver car's grille in the right parking strip. Eight parked cars between Birch and Pine used the opposite heading from their adjacent lanes. The old regression repeated the same sign error. Their heading is now checked against the actual travel lanes. For parking position the reference was [Washington RCW 46.61.575](https://app.leg.wa.gov/RCW/default.aspx?cite=46.61.575). The 16 curbside wheel meshes were 31.3 to 54.5 cm from the curb. With individual body widths and the same eight spaces, the measured gaps are 22.2 to 27.5 cm.
+
+A separate simulation sent a runner across the road just beyond the parked pickup near Pine. With the real city solids, the Integra and Sierra detected the runner as the line of sight cleared, 12.69 m ahead at 8.7 m/s. Without the obstruction the forecast identified the conflict at 18.35 m. This was a controlled trajectory in the street simulation. The browser drive had ordinary live traffic.
+
+The first replay tool still read the earlier street table and could not decode highway lane indices. After updating its input, the Sierra drove 314.29 m from Birch through Vista, stopped in the queue and turned onto Pine on green with zero contacts. The night rain views at 23 mph show the tail of the silver car on the right and the grille of the red car across the road. The production build, 19 focused street tests and all 1,156 combined tests passed.

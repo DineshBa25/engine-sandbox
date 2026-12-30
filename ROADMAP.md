@@ -11,6 +11,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Clear the stalled right turn at Pine and Central while keeping the brakes active for vehicles that obstruct the exit.
 - [x] Give Central Avenue tree islands, street lighting and usable places to stop along the paths between Pine and Birch.
 - [x] Add parked vehicles between the trees. Check both directions through Vista and the turn back onto Pine.
+- [x] Face the eight parked cars along Central with the adjacent traffic. Check the right tires against the curb and repeat the drive toward Pine in night rain.
 - [x] Connect both sidewalks across Central at Vista with sloping corners, marked crossings and pedestrian warnings. Walk across in both directions and check vehicle yielding on all four approaches.
 - [x] Stop at Birch, yield to cross traffic, turn left and park at the Runway Overlook. Walk to the shelter and restart with the route still active.
 - [x] Connect the Pine Hills corners at the end of Central to the airfield sidewalk. Check sight lines from the seats of both vehicles, curb ramps, walks across Birch and yielding by turning drivers.
@@ -36,7 +37,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Watch a pedestrian cross from the storefronts to the pier in front of both reference cars in night rain. Check warning, brake demand, a complete stop and driving away.
 - [x] Check the reverse approach with a pedestrian walking from the deck to the storefronts. Stop the Integra and Sierra in night rain and drive away once the person clears the street.
 - [x] Warn for a narrow miss while leaving the pedals with the driver. Repeat the original approach and yield using a gamepad.
-- [ ] Check the sight line to someone emerging from behind a tall parked vehicle.
+- [x] Check the sight line to a simulated runner emerging from behind the parked pickup near Pine. Use the actual city collision geometry and both cars’ braking logic.
+- [ ] Repeat the occluded crossing with a live pedestrian in the rendered city.
 - [x] Open the ground floors at Maple Place and Larch Court. Walk through both sets of sliding doors, use the lights and hotel lift, and check the taxi curbs and signs from both sides.
 - [x] Keep the downhill route in the return lane through the Ridge Highway taper. Give the first city turn before Westview Drive and count the whole distance to the selected destination.
 - [x] Lower the four Westview corners, lead the striped crossing onto the highway terrain and light the bench landings. Check the downhill approach at the wheel.

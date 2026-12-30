@@ -4723,3 +4723,7 @@ The warning reuses the gear indicator and the list of nearby pedestrians. Only p
 The two daylight walks used the same saved Integra position and stopped at the same coordinates inside Bay Produce. At the apples the full scene used 327 draws in both builds and changed from 1,771,894 triangles to 1,770,922. At the counter the earlier room used 841 draws and 1,866,828 triangles. The new room with an apple and paper bag used 844 draws and 1,869,878 triangles. The register with its printed receipt at 320 × 568 used 281 draws and 1,265,424 triangles. Values include all render passes. Traffic and animation timing vary between walks.
 
 The reported JavaScript heap at the counter was 440.7 MB before and 461.1 MB during the second walk. Initial load took 135 and 258 seconds respectively on shared software WebGL with different concurrent workloads. These are individual process readings. The second walk also rendered an extra view while carrying the fruit. Neither run measures physical phone performance.
+
+### Central Avenue return
+
+Two 844 × 390 emulated Sierra runs reached the comparison frame at 23 mph in night rain, 134.50 m into the drive near Vista. The earlier scene used 899 calls and 1,992,864 triangles across all passes. The corrected scene used 897 and 1,996,840. Other traffic, lamp and streetscape changes also separate these two builds. The comparison checks the direction and placement of the parked cars.

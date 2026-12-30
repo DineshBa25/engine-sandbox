@@ -159,9 +159,9 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
 }
 
 export function parkNearHomes(city:City,driveways:ParkingSpace[]) {
-  function park(space:ParkingSpace){
+  const nextBody=()=>bodies[modelFor(parkedId(city.parking.length),false,false)];
+  function park(space:ParkingSpace,car=nextBody()){
     const {x,z}=space;
-    const car=bodies[modelFor(parkedId(city.parking.length),false,false)];
     city.solids.add(x,z,car.width,car.length,car.height+(space.floor??0));
     city.shade.building(x,z,car.width,car.length,car.height);
     city.parking.push(space);
@@ -175,9 +175,14 @@ export function parkNearHomes(city:City,driveways:ParkingSpace[]) {
       const choices=spaces.filter(s=>direction*((s.left+s.right)/2-mid)>20);
       if(!choices.length)continue;
       const {left,right}=choices[Math.floor(pick()*choices.length)];
-      const x=centralAvenue+side*(6.56+pick()*.14);
+      // Allow for the different tracks of the pickup and compact cars.
+      // Tires sit just inboard of the body on these eight vehicles.
+      const body=nextBody(),gap=.225+pick()*.04;
+      const x=centralAvenue+side*(halfRoad-body.width/2-gap);
       const z=(left+right)/2+(pick()-.5)*.61;
-      park({x,z,heading:side*Math.PI/2});
+      // Fleet headings point along (cos, sin). Traffic beside the
+      // positive-X curb travels toward decreasing Z on Central.
+      park({x,z,heading:-side*Math.PI/2},body);
     }
   }
 }

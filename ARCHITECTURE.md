@@ -3364,3 +3364,7 @@ For a walker moving mainly across the lane, the Integra and Sierra look up to 2.
 The occupied produce floor owns one shopping visit. The six public fruit bins and each register use the positions and rotations of the room furniture. The front edge, shopper distance and facing direction determine which action appears. Back-room crates stay outside the sale area. The same crop record supplies the overhead label, bin colours, selected fruit, unit price and register text.
 
 Crossing the glass doorway preserves the furnished preview. Returning to the street clears the visit, even if the room stays visible through the doors. The paper bag first appears when the shopper picks fruit. The active register draws the total on a small canvas texture that updates on a change of fruit or payment. Taking the bag or turning away after payment finishes the sale. Disposing the room releases the meshes and texture with the other furniture.
+
+### Parallel parking on Central
+
+The traffic fleet uses the vector `(cos heading, sin heading)`. On a street running along Z, the right-hand lane centre is at `streetX − directionZ × laneOffset`. Parked cars on the same side use that direction. Their lateral position uses half the width of the selected body and a small clearance from the curb. The parking seed, longitudinal coordinates and model sequence are unchanged. Rendering, collision and the sunlight blocker take the same position.
