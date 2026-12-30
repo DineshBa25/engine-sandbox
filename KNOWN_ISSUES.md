@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- Crown Green has five separate paths to Willow Street. The paths lead through individual blocks. Cross at the street corners to continue between gardens. Background pedestrians still use the outer sidewalks.
+
 - The nearest crossings to the Runway Overlook are at Central Avenue. There is no midblock crossing at the shelter. The roof blocks falling rain in the renderer. The concrete still uses the shared sidewalk wetness, and the mesh fence remains visible from both seats.
 
 - Crosswalks, stop bars and STOP lettering share the wet asphalt and headlight response. The two yellow lines on local streets are now filtered across the road. Check distant markings and reflective studs on physical phones.

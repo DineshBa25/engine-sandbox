@@ -3690,3 +3690,9 @@ The double yellow lines blurred together from the driver's seat. Two 1280 × 720
 At the corner the stop sign now stands on the verge. In the rain the player walked from 26 m before Airport Road to the ramp landing 10 m before the junction. The height stayed at 60 mm from the first pedestrian update. The driver then returned to the Integra and restarted. A clearance test now includes the signs, lamps and fence. All 1,121 tests passed before the final UV adjustment.
 
 The first version of the STOP word left black streaks on the unmarked asphalt in the 932 × 430 chase view. The later frame at the same location and time showed the plain crossing surface without streaks. The 40 focused checks passed, including a new check for zero-area texture coordinates.
+
+### Crown Green on Airport Road
+
+Five garden paths now have sloping entrances, trees, signs with the adjoining streets and a place to sit. On the block between Laurel and Grove, the same 932 × 430 Chromium capture showed grass where the bench now stands. With the update the driver left a parked Integra, walked to the seat, sat facing the airfield, stood up and followed the path toward Willow. The measured walking height went from 60 mm at the seat to 75 mm on the slope and 149 mm on the path. The driver returned and restarted the same car.
+
+The 40 focused checks, TypeScript, production build and all 1,122 tests passed locally. The separate public check still returned the assets from 3d8bfbb. Publishing remains on hold during the hosting cooldown.

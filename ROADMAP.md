@@ -19,6 +19,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Carry the airfield sidewalk around Depot Road and check the right curb from the driver’s seat.
 - [x] Move the Airport Road stop post off the sidewalk. Check the entire assembled path, including lamps and street furniture.
 - [x] Keep the double yellow lines distinct on local streets. Set STOP lettering into the road surface.
+- [x] Connect the five paths between Airport Road and Willow Street to the sidewalks with gradual slopes. Keep the park seats and planted areas outside both walking lanes.
 - [ ] Pull out of the overlook in moving traffic. Continue past Admiral Avenue, Grove Street and Laurel Street to the turn at Depot Road and the approach to Airport Road.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 

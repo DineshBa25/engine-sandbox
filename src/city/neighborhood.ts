@@ -1,3 +1,4 @@
+import {greens, greenEntrance} from "./park/crownGreen";
 import {centralAvenue} from "./central";
 import {pineAvenue} from "./junctions";
 import {houseLots,driveHalf} from "./architecture/driveway";
@@ -25,6 +26,7 @@ export function greenBlock(city:City,b:Block,park:boolean,homes=false) {
   const inner=l-2*inset,depth=w-2*inset;
   residentialWalk(city,b,homes);
   if(!park) return;
+  if(greens.includes(b))return greenEntrance(city,b);
   city.pavingTops.add(x,z,inner,depth,lawnHeight);
   city.pavingTops.add(x,z,inner,3,.149);
   city.pavingTops.add(x,z,3,depth,.149);

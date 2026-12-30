@@ -38,7 +38,7 @@ function court(city:City,x:number,z:number){
   city.pavingTops.add(x,z,24,12.5,.215);
 }
 
-function parterre(city:City,x:number,z:number,width:number,depth:number,accent:string){
+export function parterre(city:City,x:number,z:number,width:number,depth:number,accent:string){
   const {box,part}=city;
   box("#bcaa90",x,.365,z,width,.48,depth,true);
   box("#574034",x,.593,z,width-.23,.079,depth-.23,true);

@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import {atGreen,greens} from "../src/city/park/crownGreen";
 import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
@@ -98,6 +99,27 @@ test("the entire Depot sidewalk stays clear with the corner signs, fencing and l
   const [a,b]=depotWalk.spans[0];
   for(let z=a+1.1;z<=b-1.1;z+=.2){
     assert.ok(!city.solids.blocked(depotRoad+walkCenter,z,0,1.04),String(z));
+  }
+});
+
+test("Crown Green has step-free paths, working seats and a clear sidewalk on every block",()=>{
+  assert.equal(greens.length,5);
+  for(const b of greens){
+    const edge=b.z+b.width/2-2.5;
+    const seat=atGreen({x:b.x+3.8,z:edge-.62})!;
+    assert.equal(seat.action,"Sit on bench");
+    assert.ok(city.solids.blocked(seat.x,seat.z,0,.1));
+    assert.ok(!city.solids.blocked(seat.x,seat.z+1,0,.43));
+    assert.ok(!atGreen({x:seat.x,z:seat.z-.8}));
+    assert.ok(!atGreen({x:b.x,z:edge-.62}));
+    for(let x=b.x-b.length/2+6;x<b.x+b.length/2-6;x+=.2)
+      assert.ok(!city.solids.blocked(x,edge+1.25,0,.86),String(x));
+    for(let i=0;i<=870;i++)for(const dx of [-1,0,1]){
+      const x=b.x+dx,z=edge-i*.1;
+      const y=curbHeight+(.149-curbHeight)*Math.min(1,(edge-z)/2.35,(z-(2*b.z-edge))/2.35);
+      assert.ok(Math.abs(city.pavingTops.height(x,z)!-y)<1e-6,[x,z].join());
+      assert.ok(!city.solids.blocked(x,z,0,.35),[x,z].join());
+    }
   }
 });
 

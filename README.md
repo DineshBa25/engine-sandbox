@@ -46,6 +46,12 @@ From a parked car, choose **Walk**, then head between the benches toward the fen
 
 If you use a gamepad, release the triggers, center the stick and select **Driving controls** and **Connect gamepad** after getting back into the car. Check for a gap behind you before leaving the overlook. Follow Birch past Admiral, Grove and Laurel. Look for the **Crown Center** and **Airport** arrows. Turn right on Depot Road and keep the striped shoulder on your right. Stop at Airport Road, check both directions and turn right again. On foot you can follow the same side of the street all the way around the north end of the runway.
 
+### A walk through Crown Green
+
+After turning onto Airport Road, look across the street for the five garden entrances. Each sign shows the two streets that bound its block. Coming back north from Union Square, the gardens are on your right.
+
+For a rest, park on the garden side between Laurel and Grove. Choose **Walk** and step onto the level pad in front of the wooden bench. **Sit on bench** faces the airfield. Stand up and follow the gravel path through the trees to Willow Street.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

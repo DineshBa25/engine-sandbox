@@ -18,6 +18,7 @@ import { bodies, modelFor, parkedId } from "./fleet/specs";
 import { isFlagship, room } from "./cafe/plan";
 import { coffeeHouse } from "./cafe/interior";
 import { fillingStation } from "./fillingStation";
+import { greens, greenSigns } from "./park/crownGreen";
 import { greenBlock, residential, parkNearHomes } from "./neighborhood";
 import { hydrantMarkers } from "./architecture/frontage";
 import { centralAvenue } from "./central";
@@ -184,6 +185,7 @@ export function* buildDistricts(city: City) {
     } else if (green) {
       if(terrace)parkApron(city,b,terrace);
       if(name===paws.name) dogPark(city);
+      const alongGreen=greens.includes(b);
       let planted=0;
       for(let i=0;i<23;i++) {
         const dx = (random()-.5)*(l-15), dz = (random()-.5)*(w-15);
@@ -193,7 +195,9 @@ export function* buildDistricts(city: City) {
           // Consume the tree's palette roll even when the parkade replaces it.
           if(terrace && Math.abs(p.x-x)<35 && p.z<terrace.z+51)random();
           else if(fuel) tree(p.x,z+(w/4)+dz*.44,h,fir);
-          else tree(p.x,p.z,h,fir);
+          // Compress the airport-facing half of the grove to clear
+          // the new seats. Keep every original tree and its seed.
+          else tree(p.x,alongGreen && dz>0 ? z+dz*.81:p.z,h,fir);
         }
       }
     } else if (houses) residential(city,b,driveways,gates);
@@ -202,6 +206,7 @@ export function* buildDistricts(city: City) {
   }
   // Preserve established curbside model IDs before assigning home parking.
   parkNearHomes(city,driveways);
+  greenSigns(city);
   const library=gates.filter(g=>g.street!==centralAvenue);
   trailSigns(city,library);
   trailSigns(city,gates.filter(g=>g.street===centralAvenue));
