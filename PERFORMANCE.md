@@ -4874,3 +4874,53 @@ A separate 844 × 390 software WebGL run alternated all six possible orderings t
 Filtering lowered submitted geometry. The run did not establish a frame time improvement. In particular, the driveway still cost about 24% more than the original farm in this isolated test. Full-game GPU timing on a phone remains open.
 
 In the full simulator the final APK's web assets took 63.3 s to start on the test host. At the turn into Orchard Farm the Integra chase frame landed within 8 cm of both earlier runs. At 844 × 390 the original submitted 410 draws and 2,021,141 triangles, the planted version 412 and 2,046,885, and the filtered version 412 and 1,997,187. The last frame sampled 458 MB of JS heap. The view from the driver's seat on the approach included 149 mirror draws. Traffic, camera timing and startup state differed. The controlled clock skipped intermediate renders, so these comparisons do not measure frame rate.
+
+## Pine Hills gardens and the first Harbor drive turn
+
+These 844 × 390 Chromium captures use the web assets extracted from the signed APKs before and after the garden work. Both runs selected Harbor drive and used a stepped clock with a virtual gamepad. The captures include WebGL triangle submissions across all passes. Intermediate steps skipped drawing. The camera and traffic were live, so even a repeat from the same coordinates can show a different passing vehicle.
+
+| Daylight view | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Pine Hills, chase | 495 | 503 | 2,461,752 | 2,460,188 |
+| Pine Hills, driver and mirrors | 1,235 | 1,252 | 4,613,369 | 4,659,101 |
+| Pine at Central, stopped | 515 | 523 | 2,618,884 | 2,615,462 |
+| Right turn | 688 | 695 | 2,758,201 | 2,735,877 |
+| Central at the footpath, chase | 721 | 723 | 2,758,782 | 2,743,888 |
+| Central at the footpath, driver and mirrors | 994 | 1,018 | 4,625,682 | 4,613,222 |
+| Stationary on the sidewalk facing 1566 Pine | 662 | 667 | 2,442,630 | 2,343,858 |
+| Same spot facing the mailbox | 1,095 | 1,101 | 2,587,191 | 2,604,059 |
+
+All six car samples matched to within 1 cm. Driver-view JavaScript heap at the starting point rose from 451.2 to 452.5 MB. At the sidewalk it rose from 449.9 to 452.6 MB. The city fixture has 649 direct instanced meshes. The first garden prototype had 663. Filtering shrubs and blossoms into two shared batches cut that to 645 before adding the two mailboxes and two carts. Tree and plant cutouts use one 768 × 256 RGBA sheet. The lawn contact texture uses 512 KiB before mipmaps. The address texture is 1024 × 1144 for 176 homes.
+
+Three software-rendered frames facing the front walk, including synchronous pixel readback, took 2,821, 2,475 and 2,437 ms before, then 2,051, 1,796 and 1,414 ms after. The initial Integra drive took 61.5 and 96.8 seconds respectively to reach the road controls on this host. The later run shared CPU with another browser and tests. These timings do not establish a change in frame rate or loading speed on a phone.
+
+### Filtering the garden trees
+
+The preceding table describes the first planting build. Moving maple and fir placement into the shared camera selection preserved the two batches and skipped whole trees outside both views. A second drive from the signed build after that change gave the following submissions. The starting driver view sampled 453.7 MB of JS heap. Monitor draw overhead on real hardware, especially when the mirrors refresh.
+
+| Daylight camera | Draws | Triangles after filtering | Reduction from first planting |
+| --- | ---: | ---: | ---: |
+| Pine Hills, chase | 503 | 2,415,654 | 44,534 |
+| Pine Hills, driver and mirrors | 1,252 | 4,593,465 | 65,636 |
+| Pine at Central, stopped | 523 | 2,565,198 | 50,264 |
+| Right turn | 695 | 2,691,919 | 43,958 |
+| Central at the footpath, chase | 723 | 2,689,934 | 53,954 |
+| Central at the footpath, driver and mirrors | 1,018 | 4,550,642 | 62,580 |
+
+In night rain before the final camera change, the Sierra driver frame at the start cost 1,557 draws and 4,081,927 triangles. The old crowns cost 1,540 and 4,034,623. At the Central footpath, the driver view changed from 1,308 and 4,152,238 to 1,322 and 4,142,178. The largest change in total triangles across the nine matched rainy views was 1.18% or less.
+
+For a separate test, desktop Chromium rendered the same group of residential blocks at 900 × 510 with antialiasing, a plain road and no traffic. Each value below is the median of 12 software WebGL frames including a one-pixel readback after two warmups. The three versions ran in alternating order with the other browser tests stopped.
+
+| Garden view | Earlier trees, ms | New trees, ms | New trees with filtering, ms |
+| --- | ---: | ---: | ---: |
+| Front yard | 93.7 | 128.6 | 127.2 |
+| Porch | 96.6 | 134.9 | 120.2 |
+| Road | 81.3 | 109.6 | 106.5 |
+| Along the sidewalk | 68.8 | 113.8 | 112.0 |
+| Night | 108.1 | 138.8 | 174.3 |
+
+In the yard the filtered scene submitted 158,484 triangles in 27 calls, down from 183,982 in 27 calls at first planting. The original had 177,524 triangles in 23 calls. All eight test images matched the first planting byte for byte. The richer gardens still take longer to render than the original on this software renderer. Check overlapping foliage on mobile GPUs before extending this density to other districts.
+
+### Round bales in the South Inlet fields
+
+All 56 bales use the same mesh and 768 × 640 straw texture. Each farm submits its own instances so the camera can skip the other lots. In an isolated view across the two rows at Orchard Farm, draws increased from 12 to 15 and triangles from 182,005 to 184,437, including the short grass beside the track. Looking back from the wheel track, draws changed from 12 to 13 and triangles from 168,589 to 169,453. Each view used one additional texture. In the complete simulator at 1366 × 768, the walk to the front of the bales submitted 35 draws and 223,903 triangles. Looking the other way toward the house and cider stand submitted 241 draws and 1,423,843 triangles.
