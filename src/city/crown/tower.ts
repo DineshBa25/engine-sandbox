@@ -2,6 +2,9 @@ import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { model } from "../harbor/model";
 import type { City } from "../scenery";
+import {curbHeight} from "../paving";
+import {fountains} from "./fountains";
+import {terrace} from "./terrace";
 import { crown, coffeeBar, forecourt, liftAt, overlook, stations, type Run } from "./visit";
 
 const {x,z,level:y,rail,core,lift}=crown;
@@ -32,8 +35,14 @@ function sign(city:City,title:string,sub:string,width:number,at:[number,number,n
 function square(city:City) {
   const {box,part,solids}=city;
   const gate=forecourt.z;
-  box("#9a8d79",x,.128,z+23,10.2,.028,32);
-  for(let i=0;i<8;i++) box(stone,x,.145,z+24+2*i,8.7,.016,.07,true);
+  const top=.142,rise=top-curbHeight,run=2.5,slope=Math.atan(rise/run);
+  box("#9a8d79",x,top-.06,z+22,10.2,.12,30);
+  city.pavingTops.add(x,z+22,10.2,30,top);
+  const start=z+37+run/2;
+  part("box","#9a8d79",x,top-rise/2-.06*Math.cos(slope),start-.06*Math.sin(slope),
+    10.2,.12,Math.hypot(run,rise),false,new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),slope));
+  city.pavingTops.add(x,start,10.2,run,top-rise/2,0,-rise/run);
+  for(let i=0;i<7;i++) box(stone,x,.145,z+24+2*i,8.7,.016,.07,true);
   box(slate,x,3.76,gate,8.8,1.95,.58);
   sign(city,"CROWN CENTER","SKY DECK   /   "+y+" M",8.63,[x,3.77,gate+.30]);
   sign(city,"PORT ALDER","TAXI   /   WEST PLAZA",8.63,[x,3.77,gate-.30],Math.PI);
@@ -42,29 +51,17 @@ function square(city:City) {
     box(slate,u,1.54,gate,.42,3,.55);
     part("light",gold,u,1.54,gate+.29,.1,2.23,.04,true);
     solids.add(u,gate,.47,.6,4.75);
-    box(gold,x+4.85*s,.149,z+23,.14,.02,32);
-    // Sunken reflecting basins and bronze ring sculptures flank the approach.
-    const a=x+15*s,b=z+30;
-    box(stone,a,.36,b,16,.59,8);
-    box("#348894",a,.61,b,15.58,.13,7.58);
-    solids.add(a,b,16,8,5);
-    for(let i=0;i<3;i++) {
-      const mesh=new T.Mesh(new T.TorusGeometry(2.36,.117,8,48),
-        new T.MeshStandardMaterial({color:i===1 ? gold:vermilion,metalness:.23,roughness:.38}));
-      mesh.position.set(a+(i-1)*2,2.83,b);
-      mesh.rotation.y=.38*s*(i-1);
-      city.world.add(mesh);
-    }
-    for(const d of [-1,1]) {
-      const tx=x+31*s,tz=z+24*d;
-      box(stone,tx,.44,tz,13,.63,16);
-      solids.add(tx,tz,13,16,.8);
-      for(let j=-1;j<=1;j++) {
-        part("column",wood,tx,2.56,tz+j*4.6,.38,4.5,.38);
-        part("leaf",j ? "#579374":"#b3763b",tx,5.1,tz+j*4.6,5,5.2,4.8);
-      }
+    box(gold,x+4.85*s,.149,z+22,.14,.02,30);
+    const tx=x+31*s,tz=z-24;
+    box(stone,tx,.44,tz,13,.63,16);
+    solids.add(tx,tz,13,16,.8);
+    for(let j=-1;j<=1;j++) {
+      part("column",wood,tx,2.56,tz+j*4.6,.38,4.5,.38);
+      part("leaf",j ? "#579374":"#b3763b",tx,5.1,tz+j*4.6,5,5.2,4.8);
     }
   }
+  fountains(city);
+  terrace(city);
 }
 
 function viewers(city:City) {

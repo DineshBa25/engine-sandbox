@@ -1,6 +1,6 @@
 import { bench } from "./commons";
 import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
-import { crossingCenter, fuelJunctions, lanes, pierJunctions, ridgeJunction } from "./junctions";
+import { crossingCenter, crownJunction, fuelJunctions, lanes, pierJunctions, ridgeJunction } from "./junctions";
 import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
@@ -47,8 +47,17 @@ export function libraryLights(city:City) {
 
   // Light pedestrians from the approach side of each crossing, just
   // upstream of the warning signs. Leave the curb flares unobstructed.
-  for(const node of pierJunctions)for(const side of [-1,1]){
+  for(const node of [...pierJunctions,crownJunction])for(const side of [-1,1]){
     lamp(city,node.x-side*setback,node.z+side*verge,side,false);
+  }
+
+  // Carry the light past the produce market and the taxi rank. Start
+  // just beyond the stop post at Union Square, outside its curb ramp.
+  const avenue=crownJunction.exits.find(e=>e.dx===-1)!;
+  const spacing=(avenue.length-2*setback)/3;
+  for(let i=1;i<=3;i++){
+    const side=i%2 ? -1:1;
+    lamp(city,crownJunction.x-setback-i*spacing,crownJunction.z+side*verge,side,false);
   }
 
   // Union Square, from the forecourt to the pier. Place one pole on

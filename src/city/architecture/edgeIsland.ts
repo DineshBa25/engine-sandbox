@@ -98,16 +98,19 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       Math.hypot(Math.max(0,Math.abs(x-a)-half),z-b)<radius+r);
   }
   const trees:T.Matrix4[]=[],growth=seeded(16084);
+  function canopy(x:number,z:number,y:number,yaw:number,w:number,height:number){
+    trees.push(new T.Matrix4().makeRotationY(yaw)
+      .scale(new T.Vector3(w,height,w)).setPosition(x,y,z));
+    solids.add(x,z,.39*w,.39*w,y+height*7.92);
+    shade.foliage(x,z,y+height*9.6);
+  }
   function treeIsland(z:number,side:number){
     const x=centralAvenue+side*offset;
     beds[Number(side>0)].list.push(new T.Matrix4().makeRotationY(side*Math.PI/2).setPosition(x,0,z));
     solids.add(x,z,radius*2,2*(half+radius),.48,-Infinity,(a,b,r)=>
       Math.hypot(x-a,Math.max(0,Math.abs(z-b)-half))<radius+r);
     const height=1+growth()*.155,w=.81+growth()*.33;
-    trees.push(new T.Matrix4().makeRotationY(growth()*Math.PI*2)
-      .scale(new T.Vector3(w,height,w)).setPosition(x,0,z));
-    solids.add(x,z,.39*w,.39*w,height*7.92);
-    shade.foliage(x,z,height*9.6);
+    canopy(x,z,0,growth()*Math.PI*2,w,height);
   }
   function finish(){
     function group(name:string,geometry:T.BufferGeometry,paint:T.Material,list:T.Matrix4[]){
@@ -140,5 +143,5 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       }
     };
   }
-  return {island,treeIsland,hedge,finish};
+  return {island,treeIsland,canopy,hedge,finish};
 }

@@ -10,6 +10,8 @@ import { ranks } from "../src/city/taxi/routes";
 import { taxiStands } from "../src/city/taxi/stands";
 import { bay } from "../src/city/harbor/bay";
 import { glassLift } from "../src/city/crown/tower";
+import { benches } from "../src/city/crown/terrace";
+import { curbHeight } from "../src/city/paving";
 import { atCrown, coffeeBar, crown, duration, forecourt, insideDeck, liftAt, overlook, scope, stations } from "../src/city/crown/visit";
 import { curbside, walkingCamera, streetSession } from "../src/city/walk";
 import type { createCity } from "../src/city/world";
@@ -32,6 +34,33 @@ test("Crown Center can be entered from both the map and taxi drop-off",()=>{
     assert.equal(life.update({...driver,...pos},1,driver,true)?.action,"Ride up");
   }
   assert.equal(life.update({...driver,height:crown.level},1,driver,true),undefined);
+});
+
+test("the fountain walk reaches every seat, with space beside the benches and a sloped sky lift approach",()=>{
+  const blocked=(x:number,z:number,r=.29)=>city.solids.blocked(x,z,0,r);
+  for(const {stool,heading} of benches){
+    const {x,z}=stool;
+    assert.ok(blocked(x,z));
+    for(const d of [-1,1]){
+      // Clear space for a companion or a stroller at both ends.
+      for(let j=-1;j<=1;j++)assert.ok(!blocked(x+d*1.64,z+.26*j,.41));
+    }
+    const pos={...driver,x,z:z-1,height:curbHeight};
+    assert.ok(!blocked(pos.x,pos.z));
+    const seat=life.update(pos,1,driver,true)?.place;
+    assert.deepEqual(seat?.stool,stool);
+    assert.equal(seat?.heading,heading);
+    assert.equal(life.update({...pos,z:z+1},1,driver,true)?.place,undefined);
+  }
+  for(let x=crown.x-30;x<=crown.x+30;x+=.2){
+    for(const z of [-525.34,-526.18,-528.97])assert.ok(!blocked(x,z),[x,z].join(","));
+  }
+  for(let i=0;i<=25;i++){
+    const z=crown.z+39.5-.1*i;
+    const y=city.pavingTops.height(crown.x,z)!;
+    assert.ok(!blocked(crown.x,z));
+    assert.ok(Math.abs(y-(curbHeight+(.142-curbHeight)*i/25))<1e-6);
+  }
 });
 
 test("glass doors close before travel and the aircraft sees the same lift car",()=>{

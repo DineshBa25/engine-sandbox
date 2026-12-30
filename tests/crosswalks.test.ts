@@ -6,7 +6,7 @@ import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {pierCrossings} from "../src/city/harbor/crossings";
-import {pierJunctions,reverseLane} from "../src/city/junctions";
+import {crownJunction,pierJunctions,reverseLane} from "../src/city/junctions";
 import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
 import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
@@ -95,8 +95,8 @@ test("a visitor waiting at Union Square leaves room to walk off the street onto 
   assert.ok(checked>19);
 });
 
-test("pedestrians cross both ways at the pier and through traffic waits for them",()=>{
-  for(const [i,node] of pierJunctions.entries()){
+test("pedestrians cross both ways at the pier and Crown Center and traffic waits for them",()=>{
+  for(const [i,node] of [...pierJunctions,crownJunction].entries()){
     const arm=node.exits.find(e=>e.dx===(i ? -1:1))!;
     const lane=reverseLane(arm),next=node.exits.find(e=>e.dx===lane.dx)!;
     const flow=cityTraffic(),car=flow.cars[0];
@@ -116,6 +116,10 @@ test("pedestrians cross both ways at the pier and through traffic waits for them
       visitors.draw(node,p=>{
         if(Math.abs(p.x-node.x)>49)return;
         assert.ok(!city.solids.blocked(p.x,p.z,0,.3),JSON.stringify(p));
+        if(node===crownJunction){
+          const surface=city.pavingTops.height(p.x,p.z)??0;
+          assert.ok(Math.abs(p.height!-surface-.018)<1e-5,JSON.stringify(p));
+        }
         assert.ok(!touchesCar(car,p.x,p.z,.32));
         if(Math.abs(p.z-node.z)<halfRoad){
           assert.ok(visitors.occupied.has(arm));

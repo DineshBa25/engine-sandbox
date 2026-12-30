@@ -165,13 +165,16 @@ export const ridgeJunction=keys.get("-1000:1260")!;
 // roads already get transverse lines from their stop sign assemblies.
 export const depotBirch=keys.get("-1750:108")!,depotAirport=keys.get("-1750:-216")!;
 export const pierJunctions=[keys.get("-1110:-1440")!,keys.get("-1000:-1440")!];
+// The walk from Bay Produce to the tower crosses Crown on the stop
+// controlled side. Library remains the through road on the other axis.
+export const crownJunction=keys.get("-1000:-516")!;
 const willow=stationBlock.z-stationBlock.width/2-halfRoad;
 export const fuelJunctions=stationExits.map(({x})=>keys.get(x+":"+willow)!);
 // Include both the quiet cross streets and the signals on the way to
 // the waterfront. Only the former need new priority markings.
 const onUnion=({x,z}:Point)=>x===fuelJunctions[0].x && z<willow && z>pierJunctions[0].z;
 const unionWalks=junctions.filter(n=>onUnion(n) && !n.signal);
-export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,...pierJunctions,ridgeJunction];
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,crownJunction,...pierJunctions,ridgeJunction];
 // Two bridgeheads have a narrow deck in place of the pair of landings.
 export const hasRamps=(n:Point)=>n.z===pineAvenue || (n.z===marketStreet && n.x!==-780 && n.x!==-630) || onUnion(n);
 // The waterfront and the airfield continue across the ends of the side

@@ -1,11 +1,11 @@
 import type { RoadUser } from "../fleet/footprint";
-import { pierJunctions, type Junction, type Lane } from "../junctions";
+import { crownJunction, pierJunctions, type Junction, type Lane } from "../junctions";
 import type { Resident } from "../people";
-import { curbRamp, rampOffset } from "../paving";
+import { curbHeight, curbRamp, rampOffset } from "../paving";
 import { halfRoad, type Point } from "../plan";
 
-// Distances follow the footpath from the hotel/library side (negative)
-// to the promenade (positive). Bend onto the level part of the landings.
+// Distances follow the footpath from the shops (negative) to the
+// promenade or tower (positive). Bend onto the level part of the landings.
 // Keep the visitor on the inside edge of the sidewalk, leaving room
 // between the visitor and the taxi posts for someone walking straight.
 const wait=halfRoad+curbRamp.run+.125, radius=1.35, arc=radius*Math.PI/2;
@@ -34,11 +34,14 @@ function tooClose(driver:RoadUser,x:number,z:number) {
 }
 
 export function pierCrossings() {
-  const paths=pierJunctions.map((node,i)=>{
-    const arm=node.exits.find(e=>e.dx===(i ? -1:1))!;
-    return {arm,pace:i ? 1.32:1.07,end:i ? 42:31,rest:i ? 16:11,
-      id:75303+i,v:i ? 24:-14,dir:i ? -1:1,side:0,pause:0,walking:true};
-  });
+  // Append Crown so the two existing waterfront records keep their
+  // positions in the shared traffic snapshot.
+  const paths=[
+    {node:pierJunctions[0],dx:1,pace:1.07,end:31,rest:11,v:-14},
+    {node:pierJunctions[1],dx:-1,pace:1.32,end:42,rest:16,v:24},
+    {node:crownJunction,dx:-1,pace:1.25,end:31,rest:13,v:-21},
+  ].map(({node,dx,...walk},i)=>({...walk,arm:node.exits.find(e=>e.dx===dx)!,
+    id:75303+i,dir:-Math.sign(walk.v),side:0,pause:0,walking:true}));
   const occupied=new Set<Lane>();
 
   function step(dt:number,driver:RoadUser|undefined,walker:Point|undefined,
@@ -96,7 +99,8 @@ export function pierCrossings() {
       if(Math.abs(eye.z-p.arm.from.z)>100 || Math.abs(eye.x-p.arm.from.x)>130)continue;
       const {x,z,angle}=route(p.arm,p.v,p.side);
       const facing=p.pause ? -Math.sign(p.v)*Math.PI/2:angle+(p.dir<0 ? Math.PI:0);
-      appear({x,z,facing,id:p.id,walking:p.walking,height:.018,coffee:p.arm.dx>0,
+      const rise=Math.min(1,Math.max(0,(Math.abs(p.v)-halfRoad)/curbRamp.run));
+      appear({x,z,facing,id:p.id,walking:p.walking,height:.018+curbHeight*rise,coffee:p.arm.dx>0,
         stridePhase:p.v*p.dir*Math.PI/.604});
     }
   }
