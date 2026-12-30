@@ -37,15 +37,25 @@ function enclose(k:Kit,a:Address,l:Layout){
       continue;
     }
     const facade=side===0;
-    const partyWall=side%2 && a.levels[0].use==="villa" && floor.use!=="winter";
+    const partyWall=side%2 && (l.market || a.levels[0].use==="villa" && floor.use!=="winter");
     if(floor.use==="house"){
       houseWall(k,a,l,side,half,back);
     }else if((facade && floor.use!=="cabin") || side===2 && !garden || solid || partyWall){
       if(!facade)panel(side===2 ? ink:stone,0,h*.5,2*half,h);
-      const count=Math.floor(half/.64);
-      if(half>2.6)for(let i=-count;i<=count;i++){
-        if(Math.abs(i*.64)<1.23)continue;
-        panel(side===2 ? wood:gold,i*.64,h*.5,.039,h,.06,.072);
+      if(partyWall && l.market){
+        // The outside has solid masonry returns along these two walls.
+        panel(wood,0,.53,2*half,1.06,.065,.067);
+        panel(ink,0,1.068,2*half,.118,.102,.096);
+        panel(gold,0,1.134,2*half,.022,.122,.104);
+        panel(ink,0,h-.427,2*half,.501,.056,.074);
+        const count=Math.ceil(half/1.82);
+        for(let i=1;i<count;i++)panel(wood,-half+2*i*half/count,h/2,.148,h,.119,.092);
+      }else{
+        const count=Math.floor(half/.64);
+        if(half>2.6)for(let i=-count;i<=count;i++){
+          if(Math.abs(i*.64)<1.23)continue;
+          panel(side===2 ? wood:gold,i*.64,h*.5,.039,h,.06,.072);
+        }
       }
     }else{
       const sill=Math.min(.81,h*.218);
@@ -134,7 +144,11 @@ function aisle(k:Kit,l:Layout,industrial:boolean,garden:boolean,windowView=false
       if(h>2.96)k.ring(gold,0,height,z,.89,.89,.52,0,Math.PI/2);
     }
   }
-  if(d>3.1 && !industrial && !garden && (floor.use==="hotel"||floor.use==="library"||seed%4===0)){
+  if(l.market){
+    // Recessed entry mat between the sliding doors and the first displays.
+    box(ink,0,.011,d-.916,2.48,.011,1.58);
+    for(const x of [-1.16,1.16])box(gold,x,.019,d-.916,.024,.006,1.49);
+  }else if(d>3.1 && !industrial && !garden && (floor.use==="hotel"||floor.use==="library"||seed%4===0)){
     const z=d-.624;
     box(ink,0,.012,0,1.328,.015,z*2);
     for(const s of [-1,1])for(const x of [.56,.588])box(gold,s*x,.022,0,.013,.009,z*2);
@@ -186,9 +200,20 @@ export function buildFloor(a:Address,l:Layout){
   const k=kit(root);
   flooring(k,l);
   enclose(k,a,l);
-  for(const bay of l.bays)furnish(k,l,bay);
+  const back=l.market ? l.walls.find(r=>r.w>r.d && r.z<0):undefined;
+  for(const bay of l.bays)if(!back || bay.z>=back.z)furnish(k,l,bay);
   const update=l.controls && roomFittings(root,k,l,l.controls);
-  k.finish();
+  if(back && l.controls){
+    const eye=new T.Vector3(),inverse=new T.Matrix4(),doors=l.controls.panels;
+    k.finish({
+      furnish(){for(const bay of l.bays)if(bay.z<back.z)furnish(k,l,bay);},
+      hidden(camera){
+        if(doors.some(p=>p.open || p.travel>0))return false;
+        eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse.copy(root.matrixWorld).invert());
+        return eye.z>back.z+.3;
+      }
+    });
+  }else k.finish();
   if(update){
     root.userData.update=update;
     update(0);

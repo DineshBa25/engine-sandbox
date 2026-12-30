@@ -60,6 +60,8 @@ From Airport Road, turn left onto Union Square, pass Willow Street and continue 
 
 For a market stop, park on Crown Avenue and choose **Walk**. Walk up the ramp under either market sign, choose **Open front door** and step between the glass panels. The light switch is available inside. Walk back out through the same doorway and use the marked crossing at Library Street to reach the other market.
 
+Inside Bay Produce, follow the hanging signs to the pears and peaches. At Lemon Grove, look for the limes and pomelos. Both stockroom doors slide open. The checkout signs mark the counters. Shopping is not available yet.
+
 Slow down before turning right into the station. Stop short of the sidewalk and check for people approaching from both directions. If you have already edged across the path, hold still. People can step around the front of a stopped car where there is room on the paved apron. Check both directions again before pulling forward.
 
 Follow the arrows between the pump islands. Stop beside a dispenser, turn the engine off and choose **Refuel**. The light below your pump number changes from **Ready** to **Fueling**. Tap the amount to pause. **Resume** continues the same sale while the car stays parked at that nozzle.

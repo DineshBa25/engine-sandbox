@@ -6,6 +6,7 @@ import type {Kit} from "./kit";
 import type {Bay,Layout} from "./layout";
 import {bathroom} from "./washroom";
 import {kitchen} from "./kitchen";
+import {crop} from "./marketSigns";
 
 const coal="#20272d",ivory="#fff4df",brass="#c9924b",leaves=["#284e3b","#57733a","#799452","#3f764f"];
 const sides=[-1,1];
@@ -312,10 +313,25 @@ export function furnish(k:Kit,plan:Layout,b:Bay){
       box(stone,0,.989,.22,3.211,.127,1.734);
       box(gold,0,.859,.996,3.097,.033,.094);
       if(kind==="market"){
+        const fruit=plan.market && crop(plan,b);
         for(let i=-2;i<=2;i++){
           box(wood,i*.618,1.117,.218,.58,.132,1.36);
-          for(let j=-1;j<=1;j++)for(let l=-2;l<=2;l++)
-            ball([rust,"#b94323",gold,"#ecb239","#7ca449"][i+2],i*.618+j*.168,1.222,l*.219+.24,.186,.207,.17);
+          if(fruit){
+            for(const s of sides){
+              box(wood,i*.618+s*.279,1.222,.218,.022,.092,1.34);
+              box(gold,i*.618,1.215,.218+s*.658,.55,.081,.023);
+            }
+          }
+          for(let j=-1;j<=1;j++)for(let l=-2;l<=2;l++){
+            const x=i*.618+j*.168,z=l*.219+.24;
+            if(!fruit){
+              ball([rust,"#b94323",gold,"#ecb239","#7ca449"][i+2],x,1.222,z,.186,.207,.17);
+              continue;
+            }
+            const size=.124+rand()*.027;
+            const h=size*(fruit[0]==="Pears" || fruit[0]==="Lemons" ? 1.27:.95);
+            ball(fruit[rand()<.53 ? 1:2],x+.012*(rand()-.5),1.183+h/2,z+.062*(rand()-.5),size,h,size,.54*(rand()-.5));
+          }
         }
       }else if(kind==="tools"){
         box(wood,0,1.57,-.68,3.191,1.193,.16);

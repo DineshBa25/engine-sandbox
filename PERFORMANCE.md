@@ -4701,3 +4701,7 @@ The first walk in 844 × 390 Chromium compared the same saved curb position with
 | At the door | 385 → 399 | 1,726,844 → 1,890,754 | 438.8 → 439.6 MB |
 
 The largest increase is at the threshold where the full room loads. The old entrance showed a solid wall. Median synchronous frame and pixel readback over three samples went from 5.51 s to 6.61 s and initial load from 287 s to 363 s under concurrent software rendering and build jobs. These timings include contention on the four shared CPU cores. Mobile frame rate and loading time still need hardware measurement.
+
+### Shop interior visibility
+
+In isolated 844 × 390 WebGL views from the front of the room, Bay Produce went from 9 draws and 164,734 triangles to 7 and 123,612. Lemon Grove went from 9 and 166,570 to 7 and 122,960. Opening the back rooms restored 36,228 triangles in each hall. Three textures per room remained. The door plate map grew from 1,024 × 96 to 1,024 × 512, about 1.63 MiB more at RGBA8 before mipmaps. Only the active interior needs that map.

@@ -2,6 +2,7 @@ import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
 import type {Layout} from "./layout";
 import type {Kit} from "./kit";
+import {marketArtwork,marketSigns} from "./marketSigns";
 
 // Bake all door plates on a level into one atlas. Names come from the
 // actual interaction targets, so the room numbers match the action prompt.
@@ -9,7 +10,8 @@ export function wayfinding(root:T.Group,k:Kit,l:Layout){
   const panels=l.controls!.panels;
   if(!panels.length)return;
   const {ink,stone,gold,wood,rust}=l.palette;
-  const height=Math.ceil(panels.length/4)*96;
+  const plates=Math.ceil(panels.length/4)*96;
+  const height=plates+(l.market ? 416:0);
   const map=canvasMap(1024,height,c=>{
     panels.forEach((p,i)=>{
       const x=i%4*256,y=Math.floor(i/4)*96;
@@ -19,6 +21,7 @@ export function wayfinding(root:T.Group,k:Kit,l:Layout){
       c.font="bold 32px Georgia";c.fillText(p.name,x+128,y+57,224);
       c.fillStyle=gold;c.fillRect(x+96,y+74,64,3);
     });
+    if(l.market)marketArtwork(c,l,plates);
   });
   const g=new T.BufferGeometry();
   const pos:number[]=[],uv:number[]=[];
@@ -52,7 +55,10 @@ export function wayfinding(root:T.Group,k:Kit,l:Layout){
     }
   }
   k.local();
+  if(l.market)marketSigns(k,l,pos,uv,plates,height);
   g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-  root.add(new T.Mesh(g,new T.MeshBasicMaterial({map,toneMapped:false})));
+  const signs=new T.Mesh(g,new T.MeshBasicMaterial({map,toneMapped:false}));
+  if(l.market)signs.name="Interior / market signs";
+  root.add(signs);
 }

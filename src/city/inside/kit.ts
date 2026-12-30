@@ -38,7 +38,11 @@ export function kit(root:T.Group) {
     root.add(node);
   }
   const box=stamp("box"),lit=stamp("lit"),round=stamp("round"),ball=stamp("ball");
-  function finish(){
+  // Keep furnishings beyond a closed partition at the end of each
+  // instance buffer. A view from the other side can use the full batch.
+  function finish(partition?:{furnish:()=>void;hidden:(camera:T.Camera)=>boolean}){
+    const limits=partition && new Map([...stamps].map(([shape,batch])=>[shape,batch.length] as const));
+    partition?.furnish();
     const paint=new T.MeshLambertMaterial();
     const dimmer={value:1};
     root.userData.dimmer=dimmer;
@@ -67,6 +71,11 @@ export function kit(root:T.Group) {
       const material=shape==="lit" ? new T.MeshBasicMaterial({toneMapped:false}):
         shape==="glass" ? new T.MeshBasicMaterial({transparent:true,opacity:.125,depthWrite:false}):paint;
       const mesh=new T.InstancedMesh(geo,material,batch.length);
+      const front=limits?.get(shape)??0,full=batch.length;
+      if(partition && front<full){
+        const hidden=partition.hidden;
+        mesh.onBeforeRender=(_renderer,_scene,camera)=>{mesh.count=hidden(camera) ? front:full;};
+      }
       mesh.name="Interior / "+shape;
       const color=new T.Color();
       const moved=new T.Matrix4();

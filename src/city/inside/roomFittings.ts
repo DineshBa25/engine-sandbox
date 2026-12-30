@@ -101,6 +101,8 @@ export function roomFittings(root:T.Group,k:Kit,l:Layout,state:Switches){
       for(const node of root.children){
         if(node instanceof T.Mesh && node.name==="Interior / lit")
           node.material.color.setScalar(last ? 1:.062);
+        if(node instanceof T.Mesh && node.name==="Interior / market signs")
+          node.material.color.setScalar(last ? 1:.37);
         if(node instanceof T.Mesh && node.name==="Interior / flooring")
           node.material.lightMapIntensity=Math.PI*(last ? 1:.33);
       }

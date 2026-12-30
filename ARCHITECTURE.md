@@ -3344,3 +3344,9 @@ Flower buckets at Bay Produce and the juice case at Lemon Grove use the existing
 The two Crown Avenue markets and the two Harbor Drive entrances share the construction code in `inside/streetFronts.ts`. The building address supplies the opening, level and lift position. The same ramp slope drives the pavement mesh and walking height. The doorway controller moves the rails and glass and reopens the door if the threshold is occupied.
 
 Each market keeps its own window stock while the player is inside. The other two addresses use the fitted display bays from the room builder. All four doorways share one glass batch. The camera can reach either the four market panes or the eight waterfront panes within 185 m. The view code checks the final camera and mirrors, then uploads changed transforms for moving doors.
+
+### Produce halls
+
+The room layout identifies the two street markets. `marketSigns.ts` uses the same ordered table list for crate colours, overhead names and their placement. The produce artwork and both faces of every aisle board use the texture and geometry of the door signs. The light switch dims the signs, floor and ceiling fixtures together.
+
+The side walls follow the solid exterior returns. At the rear, the stockroom and restroom share an opaque partition. Their furnishings occupy the tail of each existing instance buffer. The renderer checks the camera in room coordinates before drawing. When both doors are shut and the camera is on the shop side, the draw ends at the last visible fixture. From behind the partition or during door travel, the full buffers draw again.

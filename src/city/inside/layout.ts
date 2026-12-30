@@ -36,7 +36,9 @@ export function layout(address:Address,index:number){
   const floor=address.levels[index],{width,depth,use}=floor;
   const seed=hash(address.seed+"/"+index);
   const rand=seeded(1+seed%2147483645);
-  const [ink,wood,gold,stone,rust]=themes[address.seed%themes.length];
+  const market=use==="produce" && floor.frontage ? address.name:undefined;
+  const [ink,wood,gold,stone,rust]=market==="Bay Produce" ? ["#204937","#885132","#eeb965","#f7e8c8","#557452"]:
+    market==="Lemon Grove" ? ["#703521","#b56d35","#ffcf60","#fff2d4","#c68036"]:themes[address.seed%themes.length];
   const palette={ink,wood,gold,stone,rust,accent:address.accent};
   const margin=use==="coffee"||use==="books"||use==="produce"||use==="bank"||use==="bikes"||use==="hotel" ? 1.32:
     use==="house" ? .56:use==="booth"||use==="shed" ? .16:floor.roof ? .39:.44;
@@ -121,7 +123,7 @@ export function layout(address:Address,index:number){
     if(controls?.panels.some(door=>panelBlocks(door,x,z,r)))return false;
     return !blocks.some(b=>Math.abs(b.x-x)<b.w/2+r && Math.abs(b.z-z)<b.d/2+r);
   }
-  return {floor,w,d,seed,palette,spawn,clear,bays,walls,blocks,stair,controls,style:address.style};
+  return {floor,w,d,seed,palette,spawn,clear,bays,walls,blocks,stair,controls,market,style:address.style};
 }
 export function landingPoint(a:Address,f:Level,point:Point) {
   const c=Math.cos(a.yaw),s=Math.sin(a.yaw),u=point.x+(f.lateral??0),v=point.z+(f.offset??0);

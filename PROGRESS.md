@@ -3936,3 +3936,11 @@ An 844 × 390 touch-emulated walk started beside a parked Integra on Crown Avenu
 On the highway checkpoint e99af43 a single Chromium session drove the Integra through Crown Center at night. The driver stopped at Alder Fuel, added 3.034 L, parked at Harbor Pier, crossed to Salt & Fin and walked back via Union Square. The trip continued to Ridge Highway, rounded the Cedar Pass island and followed directions to Pine Hills. The engine stopped 0.17 m from the selected endpoint.
 
 The street legs totalled 9,574.96 m. The extra climb and descent covered 6,306.08 m. Traffic stayed active and there were no recorded contacts, resets or fast travel after the saved start. The test used gamepad inputs in an 844 × 390 touch viewport. It predates the paired traffic lamps, serving animation, market entrances and subsequent light changes.
+
+### Two distinct market halls
+
+The first walk through the doors revealed matching purple counters, windows against solid masonry and a blank wall across the main aisle. Both interiors now have timber wall panels, individual crop displays and signs that face both directions. Bay Produce uses green and cream with six orchard displays. Lemon Grove has warm ochre, citrus artwork and six varieties of citrus.
+
+A separate Chromium scene loaded each actual floor and door state from the city, with the same camera for each revision. The comparison covered the entrance, aisle, stock, rear wall, a 320 × 480 view and the lights off. The camera could see the contents of the stockroom through an open door and again from inside with the door closed.
+
+The Crown Avenue walk subsequently returned across Library Street, reached the original car and started the engine with no recorded vehicle contact or browser error. The combined interior and driving build passed 58 focused tests, including the sign layout and both light switches.

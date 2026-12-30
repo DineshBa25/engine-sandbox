@@ -48,6 +48,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Serve a bowl at Salt & Fin, finish the meal on foot and return to the car without leaving a stale order behind.
 - [x] Distinguish the markets at Crown Avenue and identify the eight corner tenants from both directions along Library Street.
 - [x] Connect the two market entrances to their matching furnished rooms. Walk in, use the lights and leave through the same doors.
+- [x] Mark the orchard and citrus aisles, match the crates to the overhead signs and skip hidden fittings behind closed stockroom doors.
+- [ ] Let a shopper pick up a piece of fruit, take it to the counter and finish the visit on foot.
 - [x] Drive from Pine Hills to Cedar Pass and back in dry darkness. Stop for fuel and walk to the pier during the trip.
 - [ ] Repeat the full trip on the combined dispenser and pedestrian build with the lighting reversed between cars. Check the approaches in dry darkness and the return after rain begins.
 

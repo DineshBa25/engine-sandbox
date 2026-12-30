@@ -528,6 +528,15 @@ test("Harbor Drive and Crown Avenue rooms have independent sliding street doors,
     assert.equal(v.interaction?.title,"Open front door");
     const afterLift=group.children[0];
     key("KeyL");key("KeyE");step(6);
+    if(market){
+      const signs=afterLift.getObjectByName("Interior / market signs") as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
+      const doors=l.controls!.panels;
+      const boards=l.bays.filter(b=>b.z>doors[0].z && (b.kind==="market" || b.kind==="counter"));
+      // Each board faces both directions. The door plates and back-wall
+      // artwork share its texture and dim with the room.
+      assert.equal(signs.geometry.getAttribute("position").count,(doors.length+2*boards.length+1)*6);
+      assert.ok(signs.material.color.r<.5);
+    }
     s.keys.add("s");step(18);
     s.keys.clear();step(6);
     assert.ok(!v.menu && !v.room && !e.open && !rooms.indoor && v.preview===a);
