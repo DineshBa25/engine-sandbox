@@ -3814,3 +3814,15 @@ The comparison also revealed that the tactile rectangles beside Westview sat on 
 Adding the fitted corners initially raised the static mesh count to 650. The sleeves now share their four lamp posts' batch in the small Westview area. All 134 focused tests passed. They include ramp heights, walking clearance in front of the benches, traffic yielding on the city arms, the priority of a driver coming down the hill and wet lighting at the change of grade. The archive served all 75 build files over local HTTP.
 
 The separate Harbor Drive runs covered 158.15 m eastbound in the Sierra in night rain, 158.08 m westbound in the Integra by day and 158.13 m westbound in the Integra after dark. All three finished without blocked travel or browser errors. At the wheel the pedestrian approaches and the lit windows were visible. A pedestrian walking directly across the player's lane still needs a matched check in both vehicles.
+
+### On foot at Westview
+
+Parked the Sierra downhill from Westview Drive in night rain. Walked the four sides of the intersection, crossed between the two forest benches and returned to the truck on Library Street. The driver got back in and restarted without a page error. A second run kept the companion tab active between short batches of walking steps. Across the four legs it recorded 142, 146, 145 and 147 positions inside the road edges. All four walks covered both lanes. Each landing returned to 60 mm and all recorded ramp heights matched the slope within 1 mm. The shared pose uses 20 mm for a remote walker on the flat road.
+
+The daylight Integra run from the hill to Pine Hills covered 1,186 m. The car waited at the last signal on Union Square, turned onto Pine Avenue and reached the destination with no blocked travel. That run began below the highway turnaround.
+
+### Holding the car on the return grade
+
+The first continuous Integra drive reached the pier and climbed Ridge Highway. It turned around above the city. The gamepad brake trigger was still depressed when the driver selected Pine Hills. The map had rearmed every control, so the car coasted past Meadow Road with no response to steering or pedal input. The run was stopped before it reached home.
+
+In a focused Chromium drive from the same grade, selecting Pine Hills with the brake held now leaves the controller active. The car stayed at the same coordinates with the engine on, 83% brake and 0 mph. All 41 controller tests passed, including changing pressure under the map and rejecting a simultaneous accelerator input.

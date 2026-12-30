@@ -43,12 +43,12 @@ function validButtons(pad:Gamepad, usedButtons:number[]) {
   return true;
 }
 
-function centered(pad:Gamepad, flight:boolean, stickZone:number, triggerZone:number) {
+function centered(pad:Gamepad, flight:boolean, stickZone:number, triggerZone:number, continuingBrake=false) {
   const {axes,buttons}=pad;
   if (flight && (Math.abs(axes[1])>stickZone || Math.abs(axes[3])>stickZone ||
       buttons[0].pressed || buttons[0].value>wheelBrakeZone)) return false;
   if (!flight && (buttons[2].pressed || buttons[3].pressed)) return false;
-  return Math.abs(axes[0])<=stickZone && buttons[6].value<=triggerZone &&
+  return Math.abs(axes[0])<=stickZone && (continuingBrake || buttons[6].value<=triggerZone) &&
     buttons[7].value<=triggerZone && !buttons[1].pressed &&
     !buttons[4].pressed && !buttons[5].pressed;
 }
@@ -64,6 +64,7 @@ export function gameController(profile:"road"|"flight", settings:()=>ControllerS
   const frame = commands();
   let status:ControllerStatus = "off";
   let neutral = false;
+  let resumeBrake = false;
   let trimAvailable = false;
   let index = -1, previous = 0;
   let events:AbortController|undefined;
@@ -83,8 +84,9 @@ export function gameController(profile:"road"|"flight", settings:()=>ControllerS
     publish(next);
   }
   function stop() { if (status!=="off") close("off"); }
-  function rearm() {
+  function rearm(continuingBrake=false) {
     if (index<0) return;
+    resumeBrake=!flight && continuingBrake;
     previous = 0;
     Object.assign(frame,commands());
     publish("centering");
@@ -134,7 +136,12 @@ export function gameController(profile:"road"|"flight", settings:()=>ControllerS
     const trimDown = trimAvailable && pad.buttons[13].pressed;
     neutral = centered(pad,flight,stickZone,triggerZone) && !trimUp && !trimDown;
     if (status==="centering") {
-      if (!neutral) return;
+      // A road driver already braking can keep that foot down on a grade
+      // when dismissing the map. Check every other input as usual. Only
+      // the first sample can carry the brake across this handoff.
+      const braking=resumeBrake && centered(pad,false,stickZone,triggerZone,true);
+      resumeBrake=false;
+      if (!neutral && !braking) return;
       publish("active");
     }
     const {axes,buttons} = pad;

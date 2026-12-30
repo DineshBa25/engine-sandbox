@@ -971,6 +971,41 @@ test("a city walk pauses the selected gamepad and requires fresh input back in t
   controls.dispose();
 });
 
+test("closing the city map on a grade hands an applied brake back to the same driver",()=>{
+  const {selected}=install();
+  const touch=roadPad();
+  const controls=createDriveControls({touch,isEnabled:()=>true});
+  touch.controller.start();
+  controls.read();
+  selected.buttons[6].value=.76;
+  assert.equal(controls.read().brake,75);
+  const close=touch.hold("map");
+  assert.equal(controls.read().brake,100);
+  selected.buttons[6].value=.52;
+  close();
+  assert.deepEqual(controls.read(),{brake:50,throttle:0,steering:0,reset:false});
+  assert.equal(touch.controller.isCentered(),false);
+  assert.equal(touch.controller.read(),"active");
+  selected.buttons[6].value=0;
+  selected.axes[0]=.6;
+  assert.ok(controls.read().steering>0);
+  selected.axes[0]=0;
+  selected.buttons[6].value=.76;
+  controls.read();
+  const exit=touch.hold("map");
+  selected.buttons[7].value=1;
+  exit();
+  assert.equal(controls.read().throttle,0);
+  assert.equal(touch.controller.read(),"centering");
+  selected.buttons[7].value=0;
+  controls.read();
+  assert.equal(touch.controller.read(),"centering");
+  selected.buttons[6].value=0;
+  controls.read();
+  assert.ok(touch.controller.isCentered());
+  controls.dispose();
+});
+
 test("a held trigger cannot resume acceleration behind a panel or immediately after closing it",()=>{
   const {selected}=install();
   const touch=roadPad();

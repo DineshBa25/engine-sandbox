@@ -3278,3 +3278,7 @@ The city graph ends at the intersection. Westview carries the two side approache
 The two priority approaches share a nine-bar pattern, crossing centre and depth. Each shader paints its own surface. The highway ends the hatching, longitudinal lines and reflectors before the stripes. This keeps the paint in contact with the surface and avoids drawing a second layer of pavement.
 
 All four corners use the same ramp casting and walkable planes. On the forest side the casting joins the bench pad along both edges. The two main approaches have a reflectorised crossing sign and a light on the driver's side, ahead of the crossing. The placement follows [FHWA crosswalk visibility guidance](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements). Each 60 mm rise has a 750 mm run, an 8% slope, following the [Access Board guidance on curb ramps](https://www.access-board.gov/prowag/technical.html#r304-curb-ramps-and-blended-transitions).
+
+### Gamepad braking across a map visit
+
+Entering the map while already braking records that the road controller was active. On the first sample after the map closes, the same controller can resume with the brake trigger still down. Read the current value, including the configured trigger dead zone. The first sample still checks the steering stick, accelerator, parking brake, ignition and selector. Any other input outside neutral or a separate control reset requires full centering. Initial connection, returning to the seat after walking and flight controls keep their normal interlocks.

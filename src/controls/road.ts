@@ -94,7 +94,7 @@ export function roadPad() {
     if(steering!==state.steering || throttle!==state.throttle || brake!==state.brake || stickLocked!==state.stickLocked)
       publish({steering,throttle,brake,generation:state.generation,stickLocked});
   }
-  function release(afterImpact=false) {
+  function release(afterImpact=false,continuingBrake=false) {
     hornSources.clear();
     tapped=false;
     // A moving obstacle can overlap a stopped car for several frames. Once
@@ -104,7 +104,7 @@ export function roadPad() {
     grip=undefined;
     throttleTouched=false;
     waitForLift=triggerDown=waitForTrigger=false;
-    controller.rearm();
+    controller.rearm(continuingBrake);
     const steering = afterImpact && tilt.read().status==="active" ? state.steering : 0;
     publish({...neutral, steering, generation:state.generation + 1});
   }
@@ -148,6 +148,7 @@ export function roadPad() {
     panelPressure: () => panelOnly() && (state.throttle || state.brake) ? state : undefined,
     away: () => holds.has("away"),
     hold(reason:BrakeHold) {
+      const braking=reason==="map" && active && state.brake>0 && !holds.size;
       holds.add(reason);
       // Overlays block polling and fresh touch commands. Keep the driver's
       // chosen device while the car is still here and the page has focus.
@@ -156,12 +157,13 @@ export function roadPad() {
         tilt.stop();
       }
       release();
+      const entered=state.generation;
       return () => {
         if (!holds.delete(reason)) return;
         // Settings has its own explicit calibration. For other overlays the
         // driver may have rotated the phone to read a map or a gauge.
         if (reason !== "settings") tilt.recenter();
-        release();
+        release(false,braking && state.generation===entered && !holds.size);
       };
     },
     poll() {
