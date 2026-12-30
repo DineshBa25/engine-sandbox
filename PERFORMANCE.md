@@ -4924,3 +4924,20 @@ In the yard the filtered scene submitted 158,484 triangles in 27 calls, down fro
 ### Round bales in the South Inlet fields
 
 All 56 bales use the same mesh and 768 × 640 straw texture. Each farm submits its own instances so the camera can skip the other lots. In an isolated view across the two rows at Orchard Farm, draws increased from 12 to 15 and triangles from 182,005 to 184,437, including the short grass beside the track. Looking back from the wheel track, draws changed from 12 to 13 and triangles from 168,589 to 169,453. Each view used one additional texture. In the complete simulator at 1366 × 768, the walk to the front of the bales submitted 35 draws and 223,903 triangles. Looking the other way toward the house and cider stand submitted 241 draws and 1,423,843 triangles.
+
+### Pine Hills greenway
+
+Chromium used ANGLE with Mesa llvmpipe and a stepped simulation clock. The walking comparison starts with an Integra parked by the Union Sq gate at 844 × 390. Both builds followed the same steps. Numbers include all passes in the captured frame.
+
+| Daylight view | Previous draws | Current draws | Previous triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Pine Avenue stop line | 523 | 524 | 2,565,198 | 2,567,160 |
+| Bench from the sidewalk | 996 | 990 | 2,535,671 | 2,538,943 |
+| Looking through the gate | 987 | 982 | 2,524,943 | 2,532,544 |
+| Beyond the gate | 856 | 850 | 2,068,063 | 2,069,449 |
+
+The full city fixture has 643 instanced meshes, down from 649. Centering fir tiles on Library Street and keeping Southport’s outer fence pieces with their block saved submissions. The pavers share one material across the 16 gated paths. The four pairs of basins share one mesh and use the union of the main and rear camera views. The inactive water has no draw calls.
+
+On the first stop at the arch, the Integra chase camera submitted 725 draws and 2,710,967 triangles. Its driver camera with mirrors submitted 989 draws and 4,536,816 triangles. At the gate on foot, repeated full-frame readbacks took 1.92–2.97 seconds in daylight and 1.47–2.96 seconds in night rain. The corresponding JavaScript heap samples were 465 MB and 461 MB. Starting the four road and walking sessions from unpacked APK files took 87–125 seconds each, including the first step. These software timings include competing jobs. They do not measure Android startup or gameplay FPS.
+
+For a closer look, a separate 932 × 520 scene drew just the two blocks at the Union Sq gate. With other browser jobs closed, the camera alternated between the previous and current scenes. After two warmups per scene, the median of 12 draws with GPU readback increased from 116.9 to 153.7 ms facing the gate, 82.9 to 102.3 ms along the path, 115.3 to 131.1 ms facing the bench, 96.0 to 165.9 ms from the road and 113.3 to 158.5 ms at night. The texture count stayed at seven. The road view rose from 21 to 23 calls and 57,302 to 64,723 triangles. This is a local rendering cost on a software GPU. Profile foliage overlap and the wet stone shader on hardware before extending this planting to other blocks.

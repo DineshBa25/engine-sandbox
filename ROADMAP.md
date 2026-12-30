@@ -1017,3 +1017,4 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Keep the detailed orchard trees and skip groups outside both driving cameras. Recheck the garden on foot and the view from final approach.
 - [x] Seat the 56 hay rolls on their farm pads, finish the cut ends and rope, and preserve the visitor loop beside the two rows at Orchard Farm.
+- [ ] Break up the bare field beyond the visitor loop with crop rows, field margins and windbreaks. Check the view from the hay, the farmhouse steps and the air.
