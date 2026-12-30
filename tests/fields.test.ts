@@ -17,6 +17,34 @@ import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
 import {farmRoad,orchardLane,visitorBay,packingHouse,farmHint} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
+import {orchardBarn} from "../src/city/aviation/orchardBarn";
+import {cityView} from "../src/city/visibility";
+
+test("closed packing doors hide equipment until an eye clears a corner or a door moves",()=>{
+  const c=new Proxy({}, {get:()=>()=>c});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
+  const root=new T.Group(),view=cityView(root);
+  const update=orchardBarn(root,lighting(),obstacles(),()=>{},view);
+  const interior=root.getObjectByName("Orchard Farm / packing equipment")!;
+  const front=new T.PerspectiveCamera(),side=front.clone();
+  const {x,z,level}=packingHouse;
+  front.position.set(x+26,level+1.74,z);
+  side.position.set(x+8,level+2,z+12);
+  view.prepare(front);
+  update(x+26,z,0);
+  assert.ok(!interior.visible);
+  view.prepare(front,side);
+  update(x+26,z,.1);
+  assert.ok(interior.visible,"keep the room through the side windows in a mirror");
+  view.defer();
+  const p={...home.truck,x:x+18,z,height:level};
+  const door=update(p.x,z,.2,p)!;
+  view.prepare(front);
+  assert.ok(!interior.visible);
+  door.use!();
+  update(p.x,z,.3,p);
+  assert.ok(interior.visible,"the first gap exposes the aisle");
+});
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{
   const c=new Proxy({}, {get:()=>()=>c});

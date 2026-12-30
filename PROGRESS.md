@@ -4137,3 +4137,9 @@ The first full test run found one obstruction on the Crown Avenue market pass. S
 The rainy phone view showed bright prices over nearly black fruit. Bay Produce now lights the cedar and the three racks under the awning. The final approval pass used the files unpacked from version code 1798671334 in Chromium. In a 320 × 568 viewport the visitor used the apple action. At the door the visitor could open the shop again. The earlier mobile pass also covered 390 × 844, 568 × 320, 844 × 390 and 768 × 1024 and reached the terrace in the rain.
 
 All 75 packaged files matched the web build byte for byte. The APK passed alignment and signature checks, and its certificate matched the earlier Sunflowers build. APK verification covered the archive, Android manifest, signing identity and the web game under browser emulation. Physical installation and sustained phone performance remain open.
+
+### Packing house visibility
+
+The full rerun passed all 1,170 tests after correcting the planting setbacks. The subsequent lighting pass passed all 10 farm and market checks. The production entry and world assets for that pass matched the APK. The next visibility pass removed 59,292 triangles from the closed barn approach. Ten focused farm and camera tests passed, including a new test for the first gap between the doors, the side windows, a second camera and a delayed walking camera update.
+
+Android version code 1798671891 includes the camera filter. The web build, TypeScript check, package verification and signing certificate comparison passed. The 75 bundled web files total 46,302,474 bytes, including the 20 vehicle models.

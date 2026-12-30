@@ -4963,3 +4963,15 @@ On the first planted Crown Avenue build, the 1120 × 640 Integra driver view inc
 In the first packaged build the daytime walk to the barn at 960 × 540 showed 541 draws and 1,289,722 triangles at the front elevation, compared with 562 draws and 1,537,476 triangles for the closed original. The two visits used matching camera positions with touch and keyboard overlays respectively. The camera in front of the rollers showed 109 draws and 858,417 triangles. The sample of JavaScript heap there was 463 MB. The five synchronized readbacks after an initial warmup in the lane had a median of 2,326 ms during concurrent testing on software WebGL.
 
 In the 844 × 390 rainy Sierra visit to Crown Avenue, chase went from 1,630 draws and 2,461,296 triangles to 1,636 draws and 2,451,242 triangles. Driver including mirrors went from 1,877 draws and 4,326,193 triangles to 1,868 draws and 4,160,363 triangles. The shop and packing line lighting passes reuse the existing fruit meshes.
+
+### Closed barn sight lines
+
+An isolated South Inlet benchmark showed the equipment still being submitted through the closed front. Each of the two versions rendered at 960 × 540 in Chromium on the software GPU with a synchronous one-pixel read. The order alternated. Each median excludes the first two pairs and includes nine measured pairs.
+
+| Camera | Before filtering | With closed doors filtered | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Visitor lane | 240.9 ms | 155.4 ms | 172,421 | 113,129 |
+| Barn front | 197.2 ms | 152.9 ms | 172,365 | 113,073 |
+| Barn front at night | 168.9 ms | 122.7 ms | 172,365 | 113,073 |
+
+Each view fell from 17 to 15 draws and retained nine textures. The comparison isolates the visibility change between two builds of the new barn. The original solid building in an earlier run took 119.3 ms at the front and used 103,135 triangles. The new building still costs more geometry at this angle. The orchard, front trim, truck, farm sign and moving doors remain visible. No phone frame rate is inferred from this benchmark.

@@ -2,6 +2,7 @@ import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
+import type {cityView} from "../visibility";
 import type {obstacles,Pose} from "../plan";
 import type {RoadUser} from "../fleet/footprint";
 import type {Encounter} from "../sidewalks";
@@ -135,7 +136,8 @@ function inTrack(p?:RoadUser,outside=0){
     Math.abs(z+center*f.s)+Math.abs(length*f.s)+f.radius+.14>=outside;
 }
 
-export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
+export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp,
+  view?:ReturnType<typeof cityView>){
   const barn=new T.Group(),room=new T.Group(),frame=model(),contents=model(),travel={value:0};
   barn.name="Orchard Farm / Packing house";
   barn.position.set(site.x,site.level,site.z);root.add(barn);
@@ -143,8 +145,10 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
   const shell=surface(barn,frame);
   exterior(shell,light);
   const line=packingLine(contents,solids,light);
-  room.add(interior(contents,light,travel,line),line.load,line.pilot,board());
-  barn.add(room);
+  const sign=board();
+  room.name="Orchard Farm / packing equipment";
+  room.add(interior(contents,light,travel,line),line.load,line.pilot);
+  barn.add(room,sign);
   const doors=[-1,1].map(s=>{
     const b=model();
     barnDoor(b,s);
@@ -158,13 +162,24 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
       (_x,z,r)=>Math.abs(z-site.z-s*(travel.value+1.539))<1.541+r);
     return {mesh,s};
   });
+  // The gable ends and roof are opaque. The side windows are real
+  // openings, so keep the room as soon as either eye clears a corner.
+  function canSeeRoom(eye:T.Vector3){
+    const x=eye.x-site.x;
+    if(Math.abs(eye.z-site.z)>7.78)return true;
+    if(x>doorX+.14)return travel.value>0;
+    return x>=-16.05 && eye.y<site.level+9.24;
+  }
+  function visibility(){
+    room.visible=sign.visible && (!view || view.fromCamera(canSeeRoom));
+  }
   let open=false,previous=0;
   return (x:number,z:number,seconds:number,p?:Pose,driver?:RoadUser):Encounter|undefined=>{
     const dt=T.MathUtils.clamp(seconds-previous,0,.1);
     previous=seconds;
     const dx=x-site.x,dz=z-site.z;
-    room.visible=dx*dx+dz*dz<153**2;
-    if(room.visible)line.update(dt);
+    sign.visible=dx*dx+dz*dz<153**2;
+    if(sign.visible)line.update(dt);
     const blocked=inTrack(p)||inTrack(driver);
     if(blocked && !open && travel.value>0)open=true;
     // A late arrival in the opening reverses the doors. If someone is
@@ -173,6 +188,8 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
     if(!open || !inTrack(p,outer) && !inTrack(driver,outer))
       travel.value=T.MathUtils.clamp(travel.value+(open ? 1:-1)*dt*1.54,0,run);
     for(const {mesh,s} of doors)mesh.position.z=s*travel.value;
+    if(!sign.visible)room.visible=false;
+    else if(!view?.waitForCamera(visibility))visibility();
     if(!p || Math.abs(p.height-site.level)>.35)return;
     if(Math.abs(dx-doorX)<2.84 && Math.abs(dz)<3.44){
       return {x:site.x+doorX,z:site.z,name:"Orchard Farm",line:"Packing house",

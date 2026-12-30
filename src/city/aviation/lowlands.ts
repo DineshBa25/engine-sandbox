@@ -224,7 +224,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const garden=gardens(area,leaves),trim=farmTrim(area,light);
   yield;
   const rooms=farmInterior(area,light,solids);
-  const barn=orchardBarn(area,light,solids,lamp);
+  const barn=orchardBarn(area,light,solids,lamp,view);
   yield;
   const stand=appleStand(area,light,solids,lamp);
   const gate=fieldGate(area,solids,lamp,light,slide);
