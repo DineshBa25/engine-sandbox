@@ -4717,3 +4717,9 @@ Two night starts at the same point on Ridge Highway ended at the same brake loca
 ### Harbor Drive crossing warning
 
 The warning reuses the gear indicator and the list of nearby pedestrians. Only people moving mainly across the lane use the longer forecast. A second position check runs in the same path loop. In the 844 × 390 night rain run the driver frame with the amber warning used 772 draws and 3,086,411 triangles across all passes, including 172 mirror draws. Traffic position changes between captures, so the figure describes that view only.
+
+### A market transaction
+
+The two daylight walks used the same saved Integra position and stopped at the same coordinates inside Bay Produce. At the apples the full scene used 327 draws in both builds and changed from 1,771,894 triangles to 1,770,922. At the counter the earlier room used 841 draws and 1,866,828 triangles. The new room with an apple and paper bag used 844 draws and 1,869,878 triangles. The register with its printed receipt at 320 × 568 used 281 draws and 1,265,424 triangles. Values include all render passes. Traffic and animation timing vary between walks.
+
+The reported JavaScript heap at the counter was 440.7 MB before and 461.1 MB during the second walk. Initial load took 135 and 258 seconds respectively on shared software WebGL with different concurrent workloads. These are individual process readings. The second walk also rendered an extra view while carrying the fruit. Neither run measures physical phone performance.

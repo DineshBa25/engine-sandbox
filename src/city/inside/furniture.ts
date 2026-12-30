@@ -7,6 +7,7 @@ import type {Bay,Layout} from "./layout";
 import {bathroom} from "./washroom";
 import {kitchen} from "./kitchen";
 import {crop} from "./marketSigns";
+import {checkout} from "./shopping";
 
 const coal="#20272d",ivory="#fff4df",brass="#c9924b",leaves=["#284e3b","#57733a","#799452","#3f764f"];
 const sides=[-1,1];
@@ -20,6 +21,7 @@ export function furnish(k:Kit,plan:Layout,b:Bay){
   const {kind,turn}=b;
   const rotated=Math.abs(turn)===1;
   const w=rotated ? b.d:b.w,d=rotated ? b.w:b.d;
+  if(kind==="counter" && plan.market)return checkout(k,b,plan.palette);
   const wide=["stacks","tools","cases","map","nursery","bench","counter","kitchen","market","tickets","bank"].includes(kind);
   const sx=Math.min(w/3.4,wide ? 1.46:1.16),sz=Math.min(d/2.6,1.17);
   k.local(b.x,b.z,-turn*Math.PI/2,sx,sz);

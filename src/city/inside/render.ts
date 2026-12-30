@@ -10,6 +10,7 @@ import {houseWall,shades} from "./windows";
 import {slabs,staircase} from "./stairs";
 import {display} from "./showcase";
 import {roomFittings} from "./roomFittings";
+import {produceVisit} from "./shopping";
 
 function enclose(k:Kit,a:Address,l:Layout){
   const {w,d,palette:{ink,wood,gold,stone,rust},floor,walls,seed}=l;
@@ -223,9 +224,11 @@ export function buildFloor(a:Address,l:Layout){
 
 export function interiors(world:T.Group,cut?:RoomCut){
   let active:T.Group|undefined,indoor=false;
+  let shop:ReturnType<typeof produceVisit>|undefined;
   let frontage:Layout["floor"]["frontage"];
   function clear(){
     if(!active)return;
+    shop=undefined;
     if(frontage)frontage.occupied=false;
     frontage=undefined;
     cut?.close();
@@ -247,6 +250,7 @@ export function interiors(world:T.Group,cut?:RoomCut){
       active=new T.Group();
       active.add(buildFloor(a,l),buildFloor(a,layout(a,l.stair.upper ? 0:1)));
     }else active=buildFloor(a,l);
+    if(l.market)shop=produceVisit(active,l);
     frontage=l.floor.frontage;
     if(frontage)frontage.occupied=true;
     cut?.open(a,l.floor);
@@ -257,10 +261,11 @@ export function interiors(world:T.Group,cut?:RoomCut){
     // Keep the same furnishings on both sides of a glass door. Only
     // the walker's weather cover changes when crossing the threshold.
     indoor=!!active && inside;
+    if(!inside)shop?.clear();
   }
   function tick(dt:number){
     if(active?.userData.update)active.userData.update(dt);
     else for(const child of active?.children??[])child.userData.update?.(dt);
   }
-  return {show,setInside,clear,tick,get indoor(){return indoor;}};
+  return {show,setInside,clear,tick,get indoor(){return indoor;},get shop(){return indoor ? shop:undefined;}};
 }

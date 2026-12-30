@@ -3358,3 +3358,9 @@ Each rear housing projects one fully feathered cone toward following traffic. In
 ### A person crossing ahead
 
 For a walker moving mainly across the lane, the Integra and Sierra look up to 2.15 seconds ahead within the existing 23 m path limit. Each sample tests the swept front of the car. A second prediction allows the walker to pause for 0.55 seconds. A conflict found only in that second prediction sets the amber warning and leaves both pedals alone. The remaining samples still check for a braking conflict on the current trajectory. Both predictions use the same line of sight to the person's chest.
+
+### Crown Avenue checkout
+
+The occupied produce floor owns one shopping visit. The six public fruit bins and each register use the positions and rotations of the room furniture. The front edge, shopper distance and facing direction determine which action appears. Back-room crates stay outside the sale area. The same crop record supplies the overhead label, bin colours, selected fruit, unit price and register text.
+
+Crossing the glass doorway preserves the furnished preview. Returning to the street clears the visit, even if the room stays visible through the doors. The paper bag first appears when the shopper picks fruit. The active register draws the total on a small canvas texture that updates on a change of fruit or payment. Taking the bag or turning away after payment finishes the sale. Disposing the room releases the meshes and texture with the other furniture.

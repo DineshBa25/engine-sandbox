@@ -60,7 +60,9 @@ From Airport Road, turn left onto Union Square, pass Willow Street and continue 
 
 For a market stop, park on Crown Avenue and choose **Walk**. Walk up the ramp under either market sign, choose **Open front door** and step between the glass panels. The light switch is available inside. Walk back out through the same doorway and use the marked crossing at Library Street to reach the other market.
 
-Inside Bay Produce, follow the hanging signs to the pears and peaches. At Lemon Grove, look for the limes and pomelos. Both stockroom doors slide open. The checkout signs mark the counters. Shopping is not available yet.
+Inside Bay Produce, turn right just past the doors for apples. At Lemon Grove, look for the oranges on the left. Face the front of a fruit bin and tap **Pick** or press **E**. You can put the fruit back or swap it at another bin.
+
+Carry the paper bag to a **Checkout** sign. Face the scanner, choose **Scan** and check the register total. Choose **Pay**, then **Take bag** when the receipt prints. Turning away before paying returns the fruit to your hand. The prices are fictional and payment takes place entirely in the game.
 
 Slow down before turning right into the station. Stop short of the sidewalk and check for people approaching from both directions. If you have already edged across the path, hold still. People can step around the front of a stopped car where there is room on the paved apron. Check both directions again before pulling forward.
 

@@ -3960,3 +3960,13 @@ In the first rainy night pass, the Integra at 19 mph reached the stripes just af
 Repeating the same approach from 44.08 m away, the amber cue appeared 20.06 m from the crossing with zero brake input. A gamepad brake command stopped the car 11.85 m short. After the person reached the far sidewalk the driver continued and stopped 22.37 m beyond the crossing. There were no recorded contacts.
 
 The separate closer arrivals started 30.07 m away on the preceding build. Automatic braking applied at 13.70 m in the Integra and 14.25 m in the Sierra. Both stopped, waited and pulled away after the pedestrian cleared the street. The stopped distances were 7.69 m and 7.74 m respectively. All distances run from the vehicle reference point to the crossing centerline. Chromium emulated gamepad inputs at 844 × 390.
+
+### Picking fruit on Crown Avenue
+
+Bay Produce and Lemon Grove now have six working bins each, a bag the shopper carries, and counter stations that scan a piece of fruit, display its price and print a receipt after payment. The earlier counters stood 1.05 m high. The new ones have a 0.90 m work surface, using [the U.S. Access Board's checkout counter guidance](https://www.access-board.gov/ada/chapter/ch09/#90432-counter) as a reference. The initial render exposed part of the receipt inside the bag. It now feeds from the printer on the left after the sale.
+
+The first walk into the furnished market started inside a parked car and registered two contacts. Repeating it from the open space eight metres away, the player stepped through the glass door, switched the lights off and back on, walked down the centre aisle, returned to the Integra and restarted with zero contacts. The checkout check used that same space.
+
+In the full city at 844 × 390 the walker picked an apple at Bay Produce, carried it across the aisle, scanned it and paid the fictional $0.85. The walker collected the bag at 320 × 568 and checked the empty station at 390 × 844. A separate WebGL room check showed the $0.95 orange sale at Lemon Grove. All five tills and both sets of bins passed the room interaction checks. The checkout build passed 1,155 tests. These runs used Chromium with software rendering and emulated input.
+
+After collection, the shopper walked out through the same doors and returned to the original curb space. The engine restarted with no recorded contacts or browser errors.

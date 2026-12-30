@@ -550,6 +550,64 @@ test("Harbor Drive and Crown Avenue rooms have independent sliding street doors,
   }
 });
 
+test("Crown Avenue shoppers face a real bin, carry its fruit and use each checkout from the aisle",()=>{
+  for(const a of all.filter(a=>a.levels[0].frontage && a.levels[0].use==="produce")){
+    const s=streetSession(),v=s.explore,camera=new T.PerspectiveCamera(72,.56),group=new T.Group();
+    const rooms=interiors(group);
+    const world={rooms,addresses:city.addresses,ding(){}} as ReturnType<typeof createCity>;
+    const step=()=>explore(s,world,camera,.1);
+    const press=()=>{shortcut(s,{code:"KeyE"} as KeyboardEvent);step();};
+    s.pose={...a.entry};
+    v.request={floor:0};
+    step();
+    const l=v.room!.plan;
+    const bays=l.bays.filter(b=>b.z>l.controls!.panels[0].z);
+    const face=(b:typeof bays[number],away=false)=>{
+      const yaw=-b.turn*Math.PI/2;
+      const depth=(Math.abs(b.turn)===1 ? b.w:b.d)/2+.55;
+      const q={x:b.x+Math.sin(yaw)*depth,z:b.z+Math.cos(yaw)*depth};
+      assert.ok(l.clear(q.x,q.z));
+      const pose=landingPoint(a,l.floor,q);
+      pose.heading+=-yaw+(away ? Math.PI:0);
+      Object.assign(s.pose!,pose);step();
+    };
+    const bins=bays.filter(b=>b.kind==="market"),tills=bays.filter(b=>b.kind==="counter");
+    const title=()=>v.interaction?.title;
+    const names=new Set<string>();
+    for(const b of bins){
+      face(b,true);assert.ok(!title()?.startsWith("Pick"));
+      face(b);assert.match(title()!,/^Pick /);
+      names.add(title()!);
+      press();assert.match(title()!,/^Put back /);
+      press();
+    }
+    assert.equal(names.size,6);
+    const bag=group.getObjectByName("Market purchase")!;
+    assert.ok(!bag.visible && tills.length>=2);
+    for(const till of tills){
+      face(bins[0]);press();
+      face(bins[1]);assert.match(title()!,/^Swap for /);
+      press();
+      face(till);assert.equal(title(),a.name==="Bay Produce" ? "Scan plum":"Scan grapefruit");
+      press();
+      assert.ok(bag.visible && Math.abs(bag.position.y-.936)<.001);
+      const receipt=group.getObjectByName("Receipt")!;
+      assert.ok(!receipt.visible);
+      assert.equal(title(),a.name==="Bay Produce" ? "Pay $0.75":"Pay $1.50");
+      face(till,true);assert.ok(!title()?.startsWith("Pay"));
+      face(till);assert.match(title()!,/^Scan /);
+      press();press();
+      assert.equal(title(),"Take bag");
+      assert.ok(receipt.visible);
+      press();assert.ok(!bag.visible);
+    }
+    face(bins[0]);press();
+    rooms.setInside(false);rooms.setInside(true);step();
+    assert.ok(!bag.visible && title()?.startsWith("Pick"));
+    rooms.clear();
+  }
+});
+
 test("the lift opens, presents a floor choice and takes the walker to that level",()=>{
   const s=streetSession(),camera=new T.PerspectiveCamera();
   const rooms=interiors(new T.Group());

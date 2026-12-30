@@ -1,6 +1,6 @@
 # Known issues and outstanding checks
 
-- Bay Produce and Lemon Grove have walkable produce halls. You can use the doors, lights and lifts. The fruit, flowers and juice are displays. The checkout does not take orders yet.
+- Bay Produce and Lemon Grove sell a single piece of fruit per transaction. Leaving the floor cancels an unpaid selection. Finishing a sale puts the bag away. There is no persistent inventory, wallet or stock count. The flowers and juice remain displays.
 
 - Salt & Fin serves one bowl at the counter. Walking away clears the tray. There is no takeaway or payment. The kitchen equipment is scenery. Fish tacos are on the painted sign but cannot be ordered. The other stands offer coffee and boarding directions. Board the wheel at the gate beside the red rails.
 

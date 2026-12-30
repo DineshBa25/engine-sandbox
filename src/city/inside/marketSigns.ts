@@ -1,15 +1,17 @@
 import type {Kit} from "./kit";
 import type {Bay,Layout} from "./layout";
 
-const orchard=[
-  ["Apples","#b52e21","#dd4530"],["Pears","#a2b344","#d6ca4d"],
-  ["Peaches","#ec9954","#e67344"],["Plums","#62334c","#95355a"],
-  ["Melons","#778445","#b8bc68"],["Apricots","#ef9a3a","#f2ba49"]
+// One record for the aisle sign, crate, fruit in the bag and till.
+type Crop=[label:string,shade:string,skin:string,item:string,cents:number];
+const orchard:Crop[]=[
+  ["Apples","#b52e21","#dd4530","apple",85],["Pears","#a2b344","#d6ca4d","pear",95],
+  ["Peaches","#ec9954","#e67344","peach",125],["Plums","#62334c","#95355a","plum",75],
+  ["Melons","#778445","#b8bc68","melon",350],["Apricots","#ef9a3a","#f2ba49","apricot",65]
 ];
-const grove=[
-  ["Lemons","#ebbe1a","#fed637"],["Limes","#759431","#90bf44"],
-  ["Oranges","#fa8027","#e85b12"],["Grapefruit","#ea8849","#e5aa62"],
-  ["Mandarins","#dd651c","#f58a23"],["Pomelos","#b6bd50","#ded759"]
+const grove:Crop[]=[
+  ["Lemons","#ebbe1a","#fed637","lemon",65],["Limes","#759431","#90bf44","lime",50],
+  ["Oranges","#fa8027","#e85b12","orange",95],["Grapefruit","#ea8849","#e5aa62","grapefruit",150],
+  ["Mandarins","#dd651c","#f58a23","mandarin",75],["Pomelos","#b6bd50","#ded759","pomelo",250]
 ];
 const harvest=(l:Layout)=>l.market==="Lemon Grove" ? grove:orchard;
 // Read the same table order for the hanging boards and the fruit bins.

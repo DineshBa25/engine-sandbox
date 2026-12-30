@@ -314,6 +314,12 @@ export function explore(s:StreetSession,city:World,camera:PerspectiveCamera,dt:n
   const y=p.height||deckHeight(p.x,p.z);
   const eye=v.room?.standing ? 1.26:1.682;
   camera.position.set(p.x*scale,vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius+scale*(y+eye),p.z*scale);
-  camera.rotation.set(p.pitch,Math.PI/2-p.heading,0,"YXZ");
+  const shop=v.room && city.rooms.shop;
+  if(shop && v.room){
+    const {address,plan}=v.room;
+    const action=shop.update(local(address,plan.floor,p),p.heading+address.yaw,p.pitch,camera.aspect,dt,city.ding);
+    if(!v.room.standing)v.interaction??=action;
+  }
+  camera.rotation.set(p.pitch-(shop?.tilt??0),Math.PI/2-p.heading,0,"YXZ");
   return true;
 }
