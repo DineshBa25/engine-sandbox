@@ -3492,3 +3492,9 @@ Local +X faces the lane. `orchardBarn.ts` shares the door travel distance with t
 The rollers, workbench and fruit bins are static geometry. The belt phase moves 66 instanced apples and their contact shadows in three lanes. The sample bin feeds the same purchase queue as Bay Produce. Only a nearby visitor sees the equipment and price sign. The shell stays visible at flight distances.
 
 The gable ends of the packing house are opaque, except for the front door. The room uses the camera positions in city metres after walking and mirror updates. The first opening motion reveals the room. Either camera clearing the side wall keeps the equipment visible through the windows. The sign, doors, collisions and roller phase continue to update when the interior is hidden.
+
+### Southport Road and Orchard Walk
+
+The junction at the east end of Marina Way has three public approaches. Its marked crossings share the pedestrian occupancy checks and turning rules used in the city. The farm road stays private. Its stop line uses the same setback as the city octagons. The eight sections in `orchardEntry.ts` set both the asphalt outline in `roadSurface.ts` and the matching cut in `farmGround.ts`. At the last section the sealed surface meets the 7.4 m gravel track. The benches and walk prompts share coordinates. When the walker steps off the road the raised landings take precedence over the field height.
+
+The bottom row of the orchard foliage sheet packs verge grass, daisies, wheat and bark alongside one another. `fieldPlants.ts` paints the first three once at load. Separate tufts give the grain depth from the driver's seat. The vertex shader uses the weather clock and wind to bend just the upper corners of these plants. Root vertices, bark and instanced trees stay fixed. Local vertex positions hold the wave in place when the camera moves.

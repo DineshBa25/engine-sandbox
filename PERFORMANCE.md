@@ -4975,3 +4975,7 @@ An isolated South Inlet benchmark showed the equipment still being submitted thr
 | Barn front at night | 168.9 ms | 122.7 ms | 172,365 | 113,073 |
 
 Each view fell from 17 to 15 draws and retained nine textures. The comparison isolates the visibility change between two builds of the new barn. The original solid building in an earlier run took 119.3 ms at the front and used 103,135 triangles. The new building still costs more geometry at this angle. The orchard, front trim, truck, farm sign and moving doors remain visible. No phone frame rate is inferred from this benchmark.
+
+### Orchard Walk and the wheat fields
+
+The original 1024 × 512 foliage sheet still covers tree crowns, bark, verge grass, wildflowers and standing grain. The shader moves the upper corners using the existing weather clock. No plant positions are uploaded per frame. The new groups beside each driveway cost 3,024 extra triangles per visible garden. On the ridge the narrower groups cover the same field and leave the same wheel tracks open.

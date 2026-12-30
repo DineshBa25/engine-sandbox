@@ -1,11 +1,12 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
+import {meadowGrass,wheat} from "./fieldPlants";
 import {seeded} from "../plan";
 import type {cityView} from "../visibility";
 
 // Eight cutouts share one mipmapped sheet. The leaf clusters are layered
 // bottom to top, with cooler interior leaves and a broken, sunlit rim.
-export function* ruralLeaves(){
+export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
   const random=seeded(113402);
   const map=yield* buildCanvasMap(1024,512,function*(c){
     function mark(x:number,y:number,w:number,h:number,tint:string,turn=0){
@@ -39,26 +40,10 @@ export function* ruralLeaves(){
           const a=i*2.4,r=Math.sqrt(random())*95,x=128+r*Math.sin(a),y=128+r*Math.cos(a);
           mark(x,y,4.4,4.8,"#af482c");mark(x-1,y-2,2.9,2.6,"#e78442");
         }
-      }else if(cell<7){
-        const straw=cell===6;
-        for(let i=0;i<115;i++){
-          const u=18+random()*220,y=53+random()*131+Math.abs(u-128)*.31;
-          const x=u+random()*47-24;
-          c.beginPath();c.moveTo(u,255);c.quadraticCurveTo(u+8,y+19,x,y);
-          c.lineTo(u-3-random()*(straw ? 6:4),255);c.closePath();
-          c.fillStyle=(straw ? ["#b9843d","#d6ad50","#f3d88b"]:["#40541f","#638536","#92a942","#c0c360"])[Math.floor(random()*(straw ? 3:4))];c.fill();
-        }
-        for(let i=0;i<29;i++){
-          const x=20+random()*216,y=26+random()*123,lean=random()*22-11;
-          c.strokeStyle=straw ? "#dab454":"#698439";c.lineWidth=2.9;
-          c.beginPath();c.moveTo(x-lean,244);c.lineTo(x,y);c.stroke();
-          if(straw)mark(x,y,3.2,18,"#f0ce78",lean*.013);
-          if(cell===5){
-            const color=i%3 ? "#ffeedd":"#ffae23";
-            for(let k=0;k<5;k++)mark(x+Math.cos(k*1.26)*5,y+Math.sin(k*1.26)*5,4,3.6,color);
-            mark(x,y,3.3,3.3,"#b0561a");
-          }
-        }
+      }else if(cell<6){
+        meadowGrass(c,cell===5);
+      }else if(cell===6){
+        wheat(c);
       }else{
         // Bark shares the final cell with the shelterbelt trunks.
         c.fillStyle="#f9f3e7";c.fillRect(0,0,256,256);
@@ -73,10 +58,25 @@ export function* ruralLeaves(){
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.34,vertexColors:true});
   // Each leaf card has a common upward sky normal on both faces.
   m.onBeforeCompile=shader=>{
+    // Only the top corners of grass and grain (cells 4–6) flex. Local
+    // positions keep phase stable when the world origin moves under the
+    // camera. Instanced trees never need these calculations.
+    shader.uniforms.fieldTime=clock;
+    shader.uniforms.fieldWind=wind;
+    shader.vertexShader="uniform float fieldTime;uniform vec2 fieldWind;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>",`#include <begin_vertex>
+      #ifndef USE_INSTANCING
+        if(uv.y<.5 && uv.y>.25 && uv.x<.75){
+          float gust=sin(dot(position.xz,vec2(.66,.44))-fieldTime*2.42);
+          float ripple=sin(dot(position.xz,vec2(1.45,-.83))-fieldTime*4.03);
+          vec2 wind=fieldWind/max(3.,length(fieldWind));
+          transformed.xz+=wind*(.53+.36*gust+.11*ripple)*(uv.x>.5 ? .103:.056);
+        }
+      #endif`);
     shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
       "#include <normal_fragment_begin>\nnormal*=faceDirection;");
   };
-  m.customProgramCacheKey=()=>"soft-orchard";
+  m.customProgramCacheKey=()=>"orchard-breeze";
   return m;
 }
 
@@ -89,7 +89,7 @@ export function sprays(){
     for(let j=0;j<4;j++){
       const top=j>1,k=j%2*2-1,d=k*w*.5*(top ? topWidth:1),lean=(top ? .5:-.5)*slant;
       vertices.push(x+d*sx-lean*sz,y+(top ? h:0),z+d*sz+lean*sx);
-      const hot=top ? 1.18:tile===7 ? .73:.53;
+      const hot=tile===6 ? (top ? 1.08:.31):top ? 1.18:tile===7 ? .73:.53;
       tints.push(c.r*hot,c.g*hot,c.b*hot);
       uv.push((tile%4+(k>0 ? .967:.033))/4,1-(Math.floor(tile/4)+(top ? .033:.967))/2);
       normals.push(k*sx*.43,.87,k*sz*.43);
@@ -97,7 +97,7 @@ export function sprays(){
     indices.push(edge,edge+1,edge+2,edge+2,edge+1,edge+3);
   }
   function tuft(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,color="#fffafa",count=3){
-    for(let j=0;j<count;j++)card(tile,x,y,z,w,h,angle+j*Math.PI/count,color,w*.18*(j%2 ? -1:1));
+    for(let j=0;j<count;j++)card(tile,x,y,z,w,h,angle+j*Math.PI/count,color,w*(tile<4 ? .18:.045)*(j%2 ? -1:1));
   }
   // Tapered wood in the same local coordinates and texture as the leaves.
   // A solid fork stays visible when looking straight along either row.

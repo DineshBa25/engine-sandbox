@@ -77,7 +77,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     i===0 || i===xs.length-1 ? x:x+74*(rand()-.5)+44*Math.sin(z/270+x/350),
     j===0 || j===zs.length-1 ? z:z+74*(rand()-.5)+32*Math.sin(x/309+z/185)
   ]));
-  const leaves=yield* ruralLeaves();
+  const wind={value:new T.Vector2()};
+  const leaves=yield* ruralLeaves(light.front.clock,wind);
   const trees:Tree[]=[];
   const bales:T.Vector3[][]=[];
   // The camera on the ground rarely sees all three roads on both banks.
@@ -233,6 +234,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
+    wind.value.set(light.front.wind.x,light.front.wind.z);
     garden(x,z);trim(x,z);walk(x,z,seconds);
     const packing=barn(x,z,seconds,walker,driver);
     const offer=stand(x,z,walker,order);

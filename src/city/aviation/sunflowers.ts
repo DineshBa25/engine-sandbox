@@ -173,9 +173,12 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
   const straw=sprays();
   for(let j=0;j<ridge.width;j++){
     if(j%12===4 || j%12===5)continue;
-    for(let i=0;i<ridge.length;i+=2.38){
-      const x=ridge.x+i+1.04+random()*.27,z=ridge.z+j+.38+random()*.22;
-      straw.tuft(6,x,fieldRise(x,z)-.26,z,3.02,1.09+random()*.23,.13*random(),j%4 ? "#fff9e7":"#ebdea8",i===0 || j%2 ? 2:1);
+    // Keep the heads near the same scale as the grain beside the house.
+    // Leave the paired wheel tracks open all the way up the slope.
+    for(let i=0;i<ridge.length;i+=1.19){
+      const x=ridge.x+i+.47+random()*.23,z=ridge.z+j+.38+random()*.22;
+      straw.tuft(6,x,fieldRise(x,z)-.25,z,1.54,1.17+random()*.22,.34*(random()-.5),
+        j%4 ? "#fff4d6":"#ebdea8",i===0 || j%2 ? 2:1);
     }
     if(j%16===0)yield;
   }

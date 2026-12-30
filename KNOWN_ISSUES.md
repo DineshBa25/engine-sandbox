@@ -1066,3 +1066,7 @@ A software render of just the farm takes longer on the driveway and above the ho
 ### Orchard Farm packing house
 
 The fruit line is a demonstration. The hopper recirculates fruit, and taking a sample leaves the supply unchanged. The orchard flatbed is a parked scenery vehicle. The rollers and doors return to their initial state if you reload the city. The Android package needs installation and sustained frame pacing checks on a physical device.
+
+### Orchard Walk
+
+The Southport crossings are unsignalized. Check both directions, particularly when traffic turns out of Marina Way. The paths on the farm side end at the benches. People continue along the gravel shoulder to reach the house. The wheat uses intersecting groups of stalks and can look flat when the camera pushes into a plant. The wind bends the tops as a group. Walking or driving over a stalk leaves it standing.

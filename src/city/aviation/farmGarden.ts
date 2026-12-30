@@ -42,11 +42,16 @@ function beds(){
     }
   }
   // Orchard understory and a standing crop across the foreground from the porch.
+  const grain=seeded(692103);
   for(const sign of [-1,1])for(let j=0;j<14;j++){
     for(let i=0;i<27;i++){
-      const x=-23+sign*(4.65+i*1.467+.19*rng());
-      const z=-55.52+j*1.018+.22*rng();
-      brush.tuft(6,x,-.12,z,2.64,1.25+rng()*.24,rng()*.68,j%2 ? "#f3e0af":"#e6cf92",2);
+      const x=-23+sign*(4.61+i*1.467+.33*rng());
+      const z=-55.52+j*1.018+.39*rng();
+      const height=1.16+rng()*.21,angle=rng()*1.55;
+      for(const d of [-1,1]){
+        brush.tuft(6,x+d*.38,-.142,z+.35*(grain()-.5),1.22,height+grain()*.095,
+          angle+d*.53,grain()<.5 ? "#f6dda7":"#fff0cb",2);
+      }
     }
   }
   for(const sign of [-1,1]){

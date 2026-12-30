@@ -4143,3 +4143,11 @@ All 75 packaged files matched the web build byte for byte. The APK passed alignm
 The full rerun passed all 1,170 tests after correcting the planting setbacks. The subsequent lighting pass passed all 10 farm and market checks. The production entry and world assets for that pass matched the APK. The next visibility pass removed 59,292 triangles from the closed barn approach. Ten focused farm and camera tests passed, including a new test for the first gap between the doors, the side windows, a second camera and a delayed walking camera update.
 
 Android version code 1798671891 includes the camera filter. The web build, TypeScript check, package verification and signing certificate comparison passed. The 75 bundled web files total 46,302,474 bytes, including the 20 vehicle models.
+
+### Orchard Walk from Marina Way
+
+Updated both sides of Southport Road, including a tapered approach, reflective crossing paint, tactile ramps, a stop line on the farm side, night lighting, new plantings, street signs and two working benches. The sign on the private road shows Orchard Farm on the way out and Port Alder on the way home. The crossing layout draws on the [FHWA guide to crosswalk visibility](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements), especially the approach lighting.
+
+A Chromium touch run left the car at South Inlet, crossed to the farm, used both benches, returned via the other crossing and got back in. The run included 320 × 568, 568 × 320, 390 × 844, 844 × 390, 768 × 1024 and 1024 × 648 viewports. The road, navigation, crossing and ground checks passed in the 58-test focused run.
+
+Reworked the grass, daisies and wheat from the gravel loop to the ridge. The flag leaves and paired spikelets follow the [University of Minnesota's wheat development illustrations](https://extension.umn.edu/growing-small-grains/spring-wheat-growth-and-development-guide). In four 960 × 540 WebGL views of the isolated farm layer, changing the clock with wind produced motion at the lane, the field edge and the ridge. The same views were pixel-identical with zero wind or a stationary clock. These were browser checks using software rendering.
