@@ -45,11 +45,10 @@ function bridge(city: City, z: number) {
 }
 
 function centralStreet(city:City){
-  for(const {start,end,mid} of centralBlocks) {
-    for(const side of [-1,1]){
-      const {gardens}=city.pine.central(start,end,side);
-      for(const z of gardens)city.planting.treeIsland(z,side);
-    }
+  for(const {side,gardens} of city.pine.central){
+    for(const z of gardens)city.planting.treeIsland(z,side);
+  }
+  for(const {mid} of centralBlocks) {
     // Stagger the luminaires in the gaps between crowns. Offset the
     // middle one from the path to leave the entire apron open.
     for(const [d,side] of [[-55,1],[-28,-1],[3.9,1],[28,-1],[55,1]]){

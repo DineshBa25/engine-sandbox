@@ -1,5 +1,5 @@
 import * as T from "three";
-import { birchLane, centralAvenue, vistaRoad } from "../central";
+import { birchLane, centralAvenue, centralBlocks, vistaRoad } from "../central";
 import { crossingCenter, crossingDepth, pineAvenue } from "../junctions";
 import { halfRoad, streets } from "../plan";
 import { bays } from "../taxi/routes";
@@ -44,13 +44,13 @@ export function pineCurb() {
     const spaces=layout(left,right,side>0 ? rows:0,start,reserved);
     return {gardens,spaces};
   }
-  function central(first:number,last:number,side:number){
+  function face(first:number,last:number,side:number){
     const mid=(first+last)/2,reach=(garden.end-garden.start)/2;
     const gardens=[-47.5,-16.5,16.5,47.5].map(d=>mid+d);
     const beds=gardens.map(z=>({left:z-reach,right:z+reach,type:bed}));
     const row=2*rows+(side>0 ? centralRows:0);
     const spaces=layout(first+halfRoad,last-halfRoad,row,birchLane,beds);
-    return {gardens,spaces};
+    return {gardens,spaces,side,mid};
   }
   function layout(left:number,right:number,row:number,origin:number,reserved:Interval[]){
     const index=(x:number)=>row*columns+Math.round((x-origin)*density);
@@ -77,6 +77,7 @@ export function pineCurb() {
     texture.needsUpdate=true;
     return spaces;
   }
+  const central=centralBlocks.flatMap(({start,end})=>[-1,1].map(side=>face(start,end,side)));
   return {texture,block,central};
 }
 

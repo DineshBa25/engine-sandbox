@@ -4417,3 +4417,9 @@ The curb map grew by 20 KiB. The trees reuse the hedge texture and material with
 | Walking 844 × 390 | 627 | 631 | 2,232,460 | 2,285,906 |
 
 Chase heap went from 429.6 to 430.0 MB. Controlled page entry took 67.1 and 68.1 seconds. Four synchronous frame readbacks had medians of 1,405 and 2,055 ms. The latter run shared CPU with a second renderer and the build. These software numbers measure the test environment. Hardware frame time and mobile memory remain open.
+
+## Parked vehicles on Central
+
+Eight parked vehicles share the existing fleet renderers. In the matched Integra chase view the 844 × 390 frame now took 749 draws and 2,754,342 triangles. Relative to the empty bays at `ec3d28e` this is 24 more draws and 1.5% more triangles. The 320 × 480 view rose from 519 to 537 draws and from 2,041,628 to 2,071,146 triangles. Heap readings for those two layouts were 430.1 and 430.3 MB respectively.
+
+Two concurrent llvmpipe sessions and the build shared four CPU cores. The new page took 128.8 seconds to enter and four frame readbacks took 3,925, 3,553, 4,755 and 3,673 ms. The first build on this machine entered in 67.1 seconds with one browser. Compare geometry and draw counts under these conditions. Frame timing on a dedicated GPU and an actual phone is still needed.

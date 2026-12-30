@@ -1,3 +1,4 @@
+import {centralAvenue} from "./central";
 import {pineAvenue} from "./junctions";
 import {houseLots,driveHalf} from "./architecture/driveway";
 import {house} from "./architecture/homes";
@@ -155,12 +156,26 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
   greenway(city,b,reserve,gate);
 }
 
-export function parkAtHome(city:City,spaces:ParkingSpace[]) {
-  for(const space of spaces) {
+export function parkNearHomes(city:City,driveways:ParkingSpace[]) {
+  function park(space:ParkingSpace){
     const {x,z}=space;
     const car=bodies[modelFor(parkedId(city.parking.length),false,false)];
-    city.solids.add(x,z,car.width,car.length,car.height+lawnHeight);
+    city.solids.add(x,z,car.width,car.length,car.height+(space.floor??0));
     city.shade.building(x,z,car.width,car.length,car.height);
     city.parking.push(space);
+  }
+  for(const driveway of driveways)park(driveway);
+  // Keep existing model IDs. Leave all three spaces at each path open
+  // and select one vehicle in each outer group, facing with traffic.
+  const pick=seeded(8746);
+  for(const {side,mid,spaces} of city.pine.central){
+    for(const direction of [-1,1]){
+      const choices=spaces.filter(s=>direction*((s.left+s.right)/2-mid)>20);
+      if(!choices.length)continue;
+      const {left,right}=choices[Math.floor(pick()*choices.length)];
+      const x=centralAvenue+side*(6.56+pick()*.14);
+      const z=(left+right)/2+(pick()-.5)*.61;
+      park({x,z,heading:side*Math.PI/2});
+    }
   }
 }

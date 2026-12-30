@@ -10,7 +10,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Protect sight lines near signalized Pine Avenue crossings with low planting, striped shoulders and open drainage channels.
 - [x] Clear the stalled right turn at Pine and Central while keeping the brakes active for vehicles that obstruct the exit.
 - [x] Give Central Avenue tree islands, street lighting and usable places to stop along the paths between Pine and Birch.
-- [ ] Add parked vehicles between the trees. Check both directions through Vista and the turn back onto Pine.
+- [x] Add parked vehicles between the trees. Check both directions through Vista and the turn back onto Pine.
+- [ ] Replace the flat tactile markings at Vista with sloping corners. Mark the Central crossings and verify yielding on foot and in traffic.
+- [ ] Check the stop and left turn at Birch Lane, the airfield side of the street and the way to the runway overlook.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 
 ## Flight expansion

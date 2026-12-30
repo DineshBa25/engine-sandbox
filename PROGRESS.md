@@ -3626,3 +3626,9 @@ In Chromium, a simulated gamepad took the Harbor drive right turn out of Pine Hi
 Between Pine and Birch, 16 planted islands separate 36 marked spaces. Ten road lamps alternate between the tree crowns. At each of the four greenway entrances, timber rafters and paired lanterns frame a sign for Union Sq or Admiral Ave. The reverse face points back to Central. Walkers can sit beside the path and stand up where they left off.
 
 In Chromium the Sierra steered 27 m from the travel lane into the middle bay on the Union Sq side. It stopped 0.26 m from the target lateral position without a collision event. The driver got out, faced the path, sat on the bench, stood up and walked under the sign. Returning to the car preserved its position and the engine restarted. Survey checks covered both sidewalks, bay clearances, all four seats and three walking lines along each path. The playthrough used emulated touch, keyboard walking and gamepad inputs on a software renderer.
+
+## Residents’ cars on Central Avenue
+
+The 36 marked spaces now include eight parked cars, with three consecutive open spaces next to every path. The closest body to the curb is a pickup with 303 mm clearance. The 320 × 480 and 844 × 390 Integra views show the cars in their bays and both travel lanes open.
+
+Two continuous browser drives used active traffic and gamepad inputs. In daylight the Integra started at Pine Hills, waited for green, turned right onto Central, passed Vista and stopped on the Birch approach after 305.1 m. On a separate rainy night run the Sierra started near Birch, passed Vista, queued behind traffic at Pine, turned left on green and stopped across from the original start after 314.2 m. Neither drive reported a collision or used a reset. Both used Chromium and Mesa software rendering. The production build and 1,117 automated tests passed. These runs cover the first section of Harbor drive.

@@ -34,7 +34,7 @@ At Pine Hills select **Map**, **City**, **Directions** and **Harbor drive**. Fol
 
 The first right turn passes a low flower bed. Stop behind the white line on red. If you park before the planting and tap **Walk**, follow the level part of the sidewalk to the corner. Face Central Avenue and wait for **Walk** before crossing.
 
-Turn right onto Central Avenue. Between Pine and Birch, park in a marked space between the trees and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
+Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Park between the trees and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
 
 ## Driving downtown
 
