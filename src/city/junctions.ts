@@ -52,6 +52,9 @@ for (const road of roads) {
 export const pineAvenue=400;
 export const marketStreet=-420;
 export const crossingCenter = halfRoad+1.85, crossingDepth = 2.7;
+// Nine longitudinal bars centred across the roadway, including the
+// terrain side of Westview where the city pavement shader ends.
+export const crossingBars={width:.59,pitch:1.75,eachSide:4};
 export const stopBar = crossingCenter+crossingDepth/2+1.5;
 // Keep the 32:24 taper to storage proportions of the painted approach.
 // On a 110 m block two 41 m pockets leave 2.6 m of neutral median.
@@ -155,6 +158,9 @@ for(const lane of lanes)if(lane.leftBay) {
 
 export const birchJunction=keys.get("-1220:108")!;
 export const vistaJunction=keys.get("-1220:250")!;
+// Westview has three city lanes leaving it. The fourth approach lies
+// on the surveyed Ridge Highway terrain, beyond the street graph.
+export const ridgeJunction=keys.get("-1000:1260")!;
 // Mark every existing arm of these unsignalized junctions. The minor
 // roads already get transverse lines from their stop sign assemblies.
 export const depotBirch=keys.get("-1750:108")!,depotAirport=keys.get("-1750:-216")!;
@@ -165,15 +171,12 @@ export const fuelJunctions=stationExits.map(({x})=>keys.get(x+":"+willow)!);
 // the waterfront. Only the former need new priority markings.
 const onUnion=({x,z}:Point)=>x===fuelJunctions[0].x && z<willow && z>pierJunctions[0].z;
 const unionWalks=junctions.filter(n=>onUnion(n) && !n.signal);
-export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,...pierJunctions];
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,...pierJunctions,ridgeJunction];
 // Two bridgeheads have a narrow deck in place of the pair of landings.
 export const hasRamps=(n:Point)=>n.z===pineAvenue || (n.z===marketStreet && n.x!==-780 && n.x!==-630) || onUnion(n);
 // The waterfront and the airfield continue across the ends of the side
 // streets. These T junctions have two ramps on the far curb, not corners.
 export const straightEastCurb=(n:Junction)=>n===birchJunction || pierJunctions.includes(n);
-// The fourth leg at Westview is the drivable highway beyond the city
-// grid. Keep Library Street open and stop the two side approaches.
-export const ridgeJunction=keys.get("-1000:1260")!;
 export function minorApproach(node:Junction,alongX:boolean) {
   if(node.signal || node.exits.length<3)return false;
   if(node===ridgeJunction)return alongX;

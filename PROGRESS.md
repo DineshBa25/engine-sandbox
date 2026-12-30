@@ -3804,3 +3804,13 @@ The first city build exceeded the static mesh limit by two. The shared glazing a
 ### Downhill to Pine Hills
 
 On the way down Ridge Highway the map drew a line to the uphill marker. In one metre of travel the distance to Pine Hills jumped from 32 m to 1,045 m. It now counts down from 1,046 m to 1,045 m at that point. The left turn onto Meadow Road stays visible, counting down from 198 m to 197 m. The same check for Alder Fuel, Crown Center and Harbor Pier keeps the left turn onto Birch Lane.
+
+### Westview Drive at the foot of Ridge Highway
+
+The matched descent in Chromium confirmed a misleading distance 19 m before the junction. In the old build the display showed 42 m to Pine Hills and **Continue 39 m**. At the same position, the new build showed **Pine Hills · 1.1 km** and **Turn left 209 m**. All 1,131 tests passed on the build with the guidance change.
+
+The comparison also revealed that the tactile rectangles beside Westview sat on flat slabs. Both forest benches now have paved approaches with two sloping ramps per corner, as do the two corners by the houses. Nine bars span the highway just beyond the painted median and nine span Library Street on the far side. The minor approaches keep their transverse lines and stops. The two priority approaches have pedestrian warning signs and lights facing the roadway. The hillside and city crossings were both visible to the Integra driver approaching from above in daylight.
+
+Adding the fitted corners initially raised the static mesh count to 650. The sleeves now share their four lamp posts' batch in the small Westview area. All 134 focused tests passed. They include ramp heights, walking clearance in front of the benches, traffic yielding on the city arms, the priority of a driver coming down the hill and wet lighting at the change of grade. The archive served all 75 build files over local HTTP.
+
+The separate Harbor Drive runs covered 158.15 m eastbound in the Sierra in night rain, 158.08 m westbound in the Integra by day and 158.13 m westbound in the Integra after dark. All three finished without blocked travel or browser errors. At the wheel the pedestrian approaches and the lit windows were visible. A pedestrian walking directly across the player's lane still needs a matched check in both vehicles.

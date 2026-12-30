@@ -121,6 +121,9 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // sidewalks and street furniture leave the frustum as the driver
     // passes Westview, even while the last bench is still in view.
     const entrance=z>ridgeJunction.z-18 && Math.abs(x-ridgeJunction.x)<18;
+    // All four lamps at the highway entrance fit in the same small
+    // tile. Draw their sleeves with the poles to avoid a second batch.
+    if(entrance && shape==="column")local=false;
     const key = entrance ? shape+(local ? ":ridge:local":":ridge") :
       cell ? shape + (local ? ":local:" : ":") + Math.floor(x/cell) + ":" + Math.floor(z/cell) : shape;
     let batch = batches.get(key);

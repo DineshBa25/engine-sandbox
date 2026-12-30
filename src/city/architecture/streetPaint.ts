@@ -1,5 +1,5 @@
 import type * as T from "three";
-import { crossingCenter, crossingDepth, markedJunctions, mustStop, stopBar, type Lane } from "../junctions";
+import { crossingBars, crossingCenter, crossingDepth, markedJunctions, mustStop, stopBar, type Lane } from "../junctions";
 import { halfRoad, localOffset, medianOffset, travelWidth } from "../plan";
 import { airportRoad, depotRoad } from "../aviation/fieldWalks";
 import { birchFront, birchLane } from "../central";
@@ -116,8 +116,8 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
           streetInk=coverage(abs(insetLine)-gap,.09,stepSize.x);
         }else{
           // Nine 590 mm bars, leaving the tyre paths unpainted.
-          float nearest=clamp(floor(lateral/1.75+.5),0.,4.)*1.75;
-          streetInk=coverage(lateral-nearest,.295,stepSize.y)
+          float nearest=clamp(floor(lateral/${crossingBars.pitch}+.5),0.,${crossingBars.eachSide}.)*${crossingBars.pitch};
+          streetInk=coverage(lateral-nearest,${crossingBars.width/2},stepSize.y)
             *coverage(insetLine,${crossingDepth/2},stepSize.x);
         }
         if(kind!=${priority}.){

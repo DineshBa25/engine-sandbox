@@ -1,4 +1,5 @@
 import { bench } from "./commons";
+import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
 import { crossingCenter, fuelJunctions, lanes, pierJunctions, ridgeJunction } from "./junctions";
 import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
@@ -65,12 +66,19 @@ export function libraryLights(city:City) {
     }
   }
 
-  // Westview has no block on its forest side. Give both crossings
-  // a paved landing and keep the bench out of the walking line.
+  // The forest side has no city blocks. Give the benches their own
+  // landings and match both ramp faces to the lowered city corners.
   const {x,z}=ridgeJunction;
+  lamp(city,x+verge,z+setback,1,true);
   for(const side of [-1,1]) {
     lamp(city,x-side*setback,z+side*verge,side,false);
-    city.part("sidewalk","#bbb8ab",x+side*(halfRoad+4.75),curbHeight-.12,z+halfRoad+1.7,9.5,.24,3.4);
+    const u=x+side*halfRoad,v=z+halfRoad;
+    placeCorner(city,u,v,side,1);
+    const tail=cornerExtent-walkWidth;
+    const middle=walkWidth+tail/2;
+    city.part("approach","#bbb8ab",u+side*middle,curbHeight-.12,v+middle,tail,.24,tail);
+    const span=9.5-cornerExtent;
+    city.part("approach","#bbb8ab",u+side*(cornerExtent+span/2),curbHeight-.12,v+cornerExtent/2,span,.24,cornerExtent);
     bench(city,x+side*13.9,z+halfRoad+2.9,1,curbHeight);
   }
 }

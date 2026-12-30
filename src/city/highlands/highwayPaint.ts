@@ -1,6 +1,7 @@
 import type { City } from "../scenery";
 import type { Material } from "three";
 import { edge } from "./route";
+import { crossingBars, crossingCenter, crossingDepth, ridgeJunction } from "../junctions";
 import { medianOffset, travelWidth } from "../plan";
 import { grooveStart, grooveEnd, grooveOffset, groovePitch, grooveWidth, highwayLane, lineOffset, taperEnd } from "./highway";
 
@@ -52,6 +53,18 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
       float station=mod(road.y,8.)-4.;
       vec2 reflector=vec2(marking(d-max(0.,inner-.21),.106,pixel.x),marking(d-outer-.12,.102,pixel.x))
         *marking(station,.17,pixel.y);
+      // Westview's forest crossing is on the first terrain strip.
+      // End the hatching before the bars, leaving both tyre paths clear.
+      if(surface.y<${edge+9}.){
+        float along=surface.y-${ridgeJunction.z+crossingCenter};
+        float nearest=clamp(floor(d/${crossingBars.pitch}+.5),0.,${crossingBars.eachSide}.)*${crossingBars.pitch};
+        float bars=marking(d-nearest,${crossingBars.width},pixel.x)*marking(along,${crossingDepth},pixel.y);
+        float keep=smoothstep(${crossingDepth/2+.2}-.5*pixel.y,${crossingDepth/2+.2}+.5*pixel.y,along);
+        yellow*=keep;
+        centre*=keep;
+        reflector*=keep;
+        white=max(bars,white*keep);
+      }
       vec3 amber=vec3(1.,.52,.057),ivory=vec3(.87,.85,.77);
       vec3 paint=mix(mix(asphalt,amber,yellow*.91),ivory,white*.94);
       diffuseColor.rgb*=paint+reflector.x*amber+reflector.y*ivory;

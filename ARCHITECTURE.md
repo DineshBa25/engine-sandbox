@@ -3270,3 +3270,11 @@ The storefront proportions follow the window bases, transoms, recessed doors and
 The Ridge Highway destination on the city map sits in the uphill lane of Library Street. The return route joins the street graph at Westview Drive, where the downhill lane begins. The navigator computes the street route once at that point and keeps a snapshot of its points, distance and first instruction.
 
 On the descent, each position update adds the remaining highway length to both the city distance and the distance to the next manoeuvre. The polyline uses the centre of the downhill lane between the paint limits, projected onto the road normal in curves. The offset fades to zero at the single gravel track. The street navigator takes over at Westview. The city and highway use the same destination throughout the transition.
+
+### Westview Drive crossings
+
+The city graph ends at the intersection. Westview carries the two side approaches, Library Street reaches the city side and the Ridge Highway terrain reaches the forest side. Westview drivers stop at the existing bars. Traffic entering from the grid checks people in the marked crossings before and during turns. Only the player can drive beyond the graph on the highway.
+
+The two priority approaches share a nine-bar pattern, crossing centre and depth. Each shader paints its own surface. The highway ends the hatching, longitudinal lines and reflectors before the stripes. This keeps the paint in contact with the surface and avoids drawing a second layer of pavement.
+
+All four corners use the same ramp casting and walkable planes. On the forest side the casting joins the bench pad along both edges. The two main approaches have a reflectorised crossing sign and a light on the driver's side, ahead of the crossing. The placement follows [FHWA crosswalk visibility guidance](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements). Each 60 mm rise has a 750 mm run, an 8% slope, following the [Access Board guidance on curb ramps](https://www.access-board.gov/prowag/technical.html#r304-curb-ramps-and-blended-transitions).

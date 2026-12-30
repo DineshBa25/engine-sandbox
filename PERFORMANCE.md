@@ -4601,3 +4601,22 @@ The window displays stop drawing beyond 86 m. In walking range of a door, the fu
 ### Route guidance at Westview Drive
 
 A separate Node survey updated directions once per metre from the paved stretch below Cedar Pass to Westview. It tested 3,200 positions each for Pine Hills, Crown Center, Alder Fuel and Harbor Pier. None of the 12,800 updates increased the distance remaining or lost the first city turn. The first segment midpoint stayed within 0.26 m of the lane centre and at least 1.57 m from either stripe centre. The survey followed the painted lane mathematically. It did not drive the cars or measure frame rate.
+
+### Harbor Drive captures
+
+The comparison started at 1acc0fd and used local production builds. The Sierra and Integra each travelled 158 m through the two junctions in Chromium. The frames below include all passes, including mirrors in Driver view. Each pair used the same direction, 844 × 390 viewport and camera. Small differences in position and traffic remain. These moving captures preceded the addition of the fourth face to each projecting taxi sign.
+
+| Frame | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Sierra in night rain, chase | 1,001 | 1,011 | 1,419,037 | 1,476,541 |
+| Sierra in night rain, driver | 1,233 | 1,236 | 2,466,197 | 2,537,823 |
+| Integra in daylight, chase | 496 | 504 | 1,770,647 | 1,826,139 |
+| Integra in daylight, driver | 794 | 806 | 3,360,194 | 3,436,128 |
+
+The parked view used a fresh browser for each build, night rain, the Sierra and a saved spot opposite the pier. The second build included all four sign faces and the closed-door room change. The 1,280 × 720 chase view went from 981 to 992 calls and from 1,431,327 to 1,471,613 triangles. Live WebGL textures went from 44 to 46. After sampling, the reported JavaScript heap went from 427,562,249 to 427,695,430 bytes. This excludes browser and GPU allocations.
+
+Initial load through the first road update took 59.4 s before and 76.5 s after. After two warm-up frames the median of five forced readbacks rose from 1,798 to 2,068 ms. The individual times ranged from 1,207 to 2,321 ms before and 1,687 to 2,920 ms after. These are software WebGL runs on a shared CPU. Both timings were slower on the second run. Repeat the comparison on physical hardware before drawing conclusions about frame rate, especially on phones.
+
+### Westview crossing cost
+
+Two matched 844 × 390 daylight chase frames on the descent had the same draw counts before and after adding the signs, ramps and fourth lamp. At 63 m from the intersection centre the frame used 884 calls and went from 2,983,061 to 2,983,619 triangles. At 19 m it used 894 calls and went from 3,006,103 to 3,006,661 triangles. Both increases were 558 triangles across all passes. At the highway boundary the striping lives in the terrain material, so it has no extra geometry. These counts do not include a measurement of fragment shader time.

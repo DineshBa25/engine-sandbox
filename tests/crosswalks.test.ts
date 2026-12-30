@@ -6,7 +6,7 @@ import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
-import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
+import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
@@ -91,6 +91,21 @@ test("The marked route intersections have two clear curb ramps and a level landi
         assert.ok(Math.abs(height(a,.1)-.03)<1e-6);
         assert.ok(Math.abs(height(a,.6)-.048)<1e-6);
       }
+    }
+  }
+});
+
+test("Westview connects both forest benches to the ramps and lights the downhill crossing",()=>{
+  const {x,z}=ridgeJunction;
+  assert.ok(markedJunctions.includes(ridgeJunction));
+  for(const side of [-1,1]){
+    const lights=city.shade.posts.filter(p=>p.alongZ && Math.abs(p.x-x)<halfRoad &&
+      (p.z-z)*side>halfRoad && (p.z-z)*side<20);
+    assert.ok(lights.some(p=>(p.x-x)*side>0 && p.facing===-side));
+    for(let u=1.2;u<9.1;u+=.1){
+      const px=x+side*(halfRoad+u),pz=z+halfRoad+1.52;
+      assert.equal(city.pavingTops.height(px,pz),curbHeight);
+      assert.ok(!city.solids.blocked(px,pz,0,.4),[px,pz].join());
     }
   }
 });
