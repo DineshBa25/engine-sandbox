@@ -3,6 +3,7 @@ import {model,instances} from "../../city/harbor/model";
 import {canvasMap,loft} from "../geometry";
 import {flush,mint,navy,silver,type V} from "../jet/shape";
 import {readings} from "./instruments";
+import {bay} from "../gannet";
 import {circuitExtent,routePose,type Circuit} from "./circuit";
 import {windowPitch,windowStation} from "./dimensions";
 
@@ -55,9 +56,11 @@ function passengerMap(m:T.MeshBasicMaterial){
   const map=m.map as T.CanvasTexture;
   const c=map.image.getContext("2d")!;
   const path=new Path2D();
+  // Centre the runway so the aircraft symbol clears both ends of either circuit.
+  const scale=.0145, start=200-bay.length*scale/2;
   for(let i=0;i<=200;i++){
     const p=routePose(circuitExtent[0]+i*(circuitExtent[1]-circuitExtent[0])/200);
-    path.lineTo(153+p.u*.016,138+p.v*.016);
+    path.lineTo(start+p.u*scale,138+p.v*scale);
   }
   path.closePath();
   let last="",previous=-Infinity;
@@ -66,16 +69,22 @@ function passengerMap(m:T.MeshBasicMaterial){
     if(s.elapsed>=previous && s.elapsed-previous<.25)return;
     previous=s.elapsed;
     const {knots,feet}=readings(s);
-    const key=[knots,feet,Math.round(s.u/60),Math.round(s.v/60),Math.round(s.yaw*20)].join("/");
+    const key=[s.runway,knots,feet,Math.round(s.u/60),Math.round(s.v/60),Math.round(s.yaw*20)].join("/");
     if(key===last)return;
     last=key;
     c.fillStyle="#0b2138";c.fillRect(0,0,400,224);
     c.fillStyle="#baffef";c.textAlign="left";c.font="bold 19px sans-serif";
     c.fillText("ALDER  /  AIR",18,29);
     c.textAlign="right";c.fillStyle="#d8eefb";c.fillText("GANNET BAY",379,29);
-    c.lineWidth=4;c.strokeStyle="#428085";c.stroke(path);
-    c.fillStyle="#5ed8cb";c.fillRect(153,150,63,4);
-    c.save();c.translate(153+s.u*.016,138+s.v*.016);c.rotate(-s.yaw);
+    c.lineWidth=4;c.strokeStyle="#428085";
+    c.save();
+    if(s.eastbound){
+      c.translate(400,0);
+      c.scale(-1,1);
+    }
+    c.stroke(path);c.restore();
+    c.fillStyle="#5ed8cb";c.fillRect(start,150,bay.length*scale,4);
+    c.save();c.translate(start+s.u*scale,138+s.v*scale);c.rotate(-s.yaw);
     c.fillStyle="#fedd96";c.beginPath();c.moveTo(0,-15);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);
     c.closePath();c.fill();c.restore();
     c.fillStyle="#1e415d";c.fillRect(0,169,400,55);

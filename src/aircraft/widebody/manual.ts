@@ -57,11 +57,11 @@ export class ManualFlight{
   private finalWind=0;
   aligning=false;
   flareActive=false;
-  // Start the 27R exercise established on the centreline with the
-  // wings level. In a northerly the nose points north of west.
+  // Resolve the crosswind to the pilot’s right on either approach.
+  // A north wind comes from the left on 09L and the right on 27R.
   lineUpFinal(s:Circuit){
     this.finalWind=this.motion.south;
-    s.yaw-=Math.asin(this.finalWind*kt/(s.speed*Math.cos(this.path)));
+    s.yaw-=(s.eastbound ? -1:1)*Math.asin(this.finalWind*kt/(s.speed*Math.cos(this.path)));
   }
   // The return circuit flies its own intercept. Arm alignment without
   // rotating the aircraft or resetting any of the aerodynamic rates.
@@ -81,7 +81,8 @@ export class ManualFlight{
     // 40 ft as the practice trigger. The control gains are estimates.
     if(s.height<=flareHeight && s.climbRate<0)this.aligning=true;
     if(!this.aligning)return 0;
-    const error=Math.atan2(Math.cos(s.yaw),Math.sin(s.yaw));
+    const sign=s.eastbound ? -1:1;
+    const error=Math.atan2(sign*Math.cos(s.yaw),sign*Math.sin(s.yaw));
     return clip(-39*(error-.35*this.pedalRate),-.9,.9);
   }
   private path:number;
@@ -202,7 +203,7 @@ export class ManualFlight{
   cue(s:Circuit){
     if(this.flareActive)return "Flare assist";
     if(flareZone(s) && !this.inputs.pitch)return this.throttle>.05 ? "Idle · Flare":"Flare";
-    if(this.aligning && s.height)return "Aligning · 27R";
+    if(this.aligning && s.height)return "Aligning · "+s.runway;
     if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":this.vacate.cue(s);
     if(this.park)return "Release park";
     if(this.vacate.exit)return this.vacate.cue(s);
@@ -320,7 +321,7 @@ export class ManualFlight{
       if(this.aligning){
         // Bank slightly into wind while the rudder straightens the
         // nose. Use the same lagged ailerons and spoilers as the pilot.
-        this.commandedBank=-.004*this.finalWind;
+        this.commandedBank=(s.eastbound ? .004:-.004)*this.finalWind;
       }else if(Math.abs(c.roll)>.01){
         const request=this.commandedBank-c.roll*.224*authority*dt;
         // Bound accumulated demand if prolonged braking limits the

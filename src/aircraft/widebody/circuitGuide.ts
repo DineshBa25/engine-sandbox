@@ -1,6 +1,6 @@
 import {bay} from "../gannet";
 import type {Circuit} from "./circuit";
-import {arc,base,downwind,east,routePose,west} from "./circuitPath";
+import {arc,base,courseU,downwind,east,routePose,west} from "./circuitPath";
 import {flareHeight,pitchAuthority} from "./flare";
 import {glideAim,glideGradient} from "./ils";
 import type {ManualFlight} from "./manual";
@@ -24,7 +24,7 @@ export function arrivalFlaps(s:Circuit,left:number,knots:number){
   else if(left<7800 && knots<178 && lift.lever===3)lift.select(4,knots);
 }
 
-// Limit this short return to the westbound approach with a working
+// Limit the return to either end of the north strip with a working
 // airframe. Evaluate at the tap too, since an open menu does not pause.
 export function canGoAround(s:Circuit){
   if(s.guide && !s.guide.onFinal)return false;
@@ -34,9 +34,10 @@ export function canGoAround(s:Circuit){
   // Reserve more room to arrest a high sink rate or retract deployed
   // spoilers. At normal approach speed the 75 ft minimum still applies.
   const recovery=75*.3048+8*Math.max(0,-s.climbRate-4.5)+30*s.controls.spoilers;
+  const eastbound=s.u<=0,approach=courseU(s.u,eastbound)-bay.length;
   return s.height>=recovery && s.height<=1000*.3048 && s.climbRate>=-6.5 && s.climbRate<=1 &&
-    s.u>=bay.length && s.u<=bay.length+5500 && Math.abs(s.v)<=70 &&
-    Math.sin(groundTrack(s).track)<-.98 && Math.abs(s.bank)<.2 && s.pitch>=-.05 && s.pitch<=.2 &&
+    approach>=0 && approach<=5500 && Math.abs(s.v)<=70 &&
+    Math.sin(groundTrack(s).track)*(eastbound ? 1:-1)>.98 && Math.abs(s.bank)<.2 && s.pitch>=-.05 && s.pitch<=.2 &&
     s.gear===1 && s.highLift.lever>=3 && s.highLift.flap>=25 && knots>=128 && knots<=160 &&
     s.fuel.remaining>4000 && s.cores.every((core,i)=>core.lit && s.started[i]);
 }
@@ -57,7 +58,7 @@ export class CircuitGuide{
       this.leg=this.routeLeg(s.distance);
       return;
     }
-    s.distance=west-s.u;
+    s.distance=west-courseU(s.u,s.eastbound);
     f.handoff(s);
     f.vacate.cancel();
     f.setBrake(s,0);
@@ -76,19 +77,20 @@ export class CircuitGuide{
       f.inputs.pitch=0;
       f.reverse=s.speed>21;
       f.reversePower=clip((s.speed/knot-60)/20,0,1);
-      const error=Math.atan2(-Math.cos(s.yaw),Math.sin(s.yaw));
-      f.inputs.yaw=clip(8*error+.06*s.v,-.55,.55);
+      const sign=s.eastbound ? -1:1;
+      const error=Math.atan2(-sign*Math.cos(s.yaw),sign*Math.sin(s.yaw));
+      f.inputs.yaw=clip(8*error+.06*sign*s.v,-.55,.55);
       return;
     }
 
     // Project onto the local tangent, then steer toward a point about
     // six seconds ahead using actual ground track including wind drift.
-    const p=routePose(s.distance);
+    const p=routePose(s.distance,s.eastbound);
     s.distance-=(s.u-p.u)*Math.sin(p.yaw)+(s.v-p.v)*Math.cos(p.yaw);
     const d=s.distance;
     const {speed,track}=groundTrack(s);
     const look=Math.max(440,speed*6);
-    const target=routePose(d+look);
+    const target=routePose(d+look,s.eastbound);
     const bearing=Math.atan2(target.u-s.u,s.v-target.v);
     const lateral=2*speed**2*Math.sin(bearing-track)/look;
     const limit=s.height<90 ? .16:.49;
@@ -120,7 +122,10 @@ export class CircuitGuide{
       arrivalFlaps(s,left,knots);
       if(left<gearRun)f.gearDown=true;
       if(this.onFinal){
-        if(!f.vacate.exit)f.vacate.select(s,bay.exit);
+        if(!f.vacate.exit){
+          const exit=f.vacate.choices(s)?.[0];
+          if(exit!==undefined)f.vacate.select(s,exit);
+        }
         f.armAlignment();
       }
     }

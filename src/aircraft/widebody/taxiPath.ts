@@ -7,11 +7,11 @@ export const pivot=35;
 const quarter=Math.PI/2,r=bay.radius;
 const radius=48,straight=parkingNose-pivot-bay.parallel-radius;
 export const pushEnd=straight+quarter*radius;
-export function pushPose(d:number){
+export function pushPose(d:number,side=1){
   const a=Math.max(0,Math.min(quarter,(d-straight)/radius));
   return {
     v:parkingNose-pivot-Math.min(d,straight)-radius*Math.sin(a),
-    u:b3.u-radius*(1-Math.cos(a)),yaw:Math.PI+a
+    u:b3.u-side*radius*(1-Math.cos(a)),yaw:Math.PI+side*a
   };
 }
 
@@ -44,8 +44,7 @@ export function inbound(d:number,route=standard){
     return {u:exit+side*(u-bay.exit),v,yaw:Math.PI+side*Math.max(0,(d-turn)/r)};
   }
   if(d<gateTurn+extra)return {u:exit+side*(r+d-onParallel),v:bay.parallel,yaw:Math.PI+side*quarter};
-  const p=pushPose(gateStop+extra-d);
-  return side===1 ? p:{u:2*b3.u-p.u,v:p.v,yaw:2*Math.PI-p.yaw};
+  return pushPose(gateStop+extra-d,side);
 }
 
 type ArrivalPhase="exit"|"inbound"|"parking";

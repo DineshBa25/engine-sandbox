@@ -79,3 +79,34 @@ test("Final 27R resolves headwind and tailwind along the same glide line",()=>{
     assert.ok(s.u<bay.length-350 && s.u>bay.length-540);
   }
 });
+
+test("09L practice reverses crab and headwind, and the left circuit recaptures the same course",()=>{
+  for(const [south,east] of [[10,0],[-10,0],[0,6],[0,-6]]){
+    const s=new Circuit();
+    s.practice(true,south,east,"09L");
+    const g=groundTrack(s);
+    assert.equal(s.landingRunway,"09L");
+    assert.ok(Math.abs(Math.sin(g.track)-1)<1e-8 && Math.abs(s.climbRate+g.speed*glideGradient)<1e-8);
+    if(south)assert.ok(Math.cos(s.yaw)*south>0);
+    if(east)assert.ok((g.speed-s.speed)*east>0);
+    const f=s.pilot!;
+    f.inputs.flareAssist=true;
+    for(let i=0;i<800 && s.height>flareHeight;i++)s.step(.1);
+    f.throttle=0;
+    s.step(7);
+    assert.ok(f.touchdown && f.touchdown<330 && s.u>350 && s.u<620 && Math.abs(s.v)<2);
+  }
+  const s=new Circuit();
+  s.practice(true,-10,0,"09L");
+  s.step(41);
+  assert.ok(s.beginGoAround());
+  assert.equal(s.caption,"Go-around · 09L");
+  for(let i=0;i<600 && !s.canGoAround;i++)s.step(1);
+  assert.ok(s.guide?.onFinal && s.canGoAround);
+  assert.equal(s.landingRunway,"09L");
+  assert.equal(s.manual?.vacate.name,"E3");
+  const before=groundTrack(s);
+  s.takeControls();
+  assert.deepEqual(groundTrack(s),before);
+  assert.ok(s.pilot && !s.guide && Math.sin(before.track)>.999);
+});

@@ -104,7 +104,7 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
           {runway27 && gannetCrosswinds.map(windSouthKt=><TouchButton key={windSouthKt} aria-pressed={options.windSouthKt===windSouthKt}
             onClick={()=>change({...options,windEastKt:0,windSouthKt})}>{crosswindLabel(windSouthKt)}</TouchButton>)}
         </div>
-        <small>{runway27 ? "Wind applies to the circuit and Final 27R. Choose N or S for a crosswind. Flare around 40 ft. Steer or use the pedals to take over alignment.":
+        <small>{runway27 ? "Wind applies to the circuit and both finals. Choose N or S for a crosswind. Flare around 40 ft. Steer or use the pedals to take over alignment.":
           "Wind from the west or east during manual flight. On runway 36, steer slightly left for W or right for E to hold the centerline."}</small>
       </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}

@@ -1,12 +1,13 @@
 import * as T from "three";
 import {canvasMap} from "../geometry";
-import {bay,e4,taxiExits} from "../gannet";
+import {bay,departurePath,e4,lineupStation,taxiExits} from "../gannet";
 import {b3} from "./dimensions";
 import {fuelLoads,referenceMass,zeroFuel} from "./fuel";
 import {groundTrack,knot} from "./wind";
 import {elevatorDegrees,rudderDegrees} from "./actuators";
 import {captions,circuitExtent,routePose,type Circuit} from "./circuit";
 import {arrival,exitArc,inbound} from "./taxiPath";
+import {courseU} from "./circuitPath";
 import {approachSignal} from "./ils";
 
 const white="#e4f4ff",blue="#43deff",green="#63ff98",yellow="#ffdd37",orange="#ffa432",grey="#394753";
@@ -195,8 +196,14 @@ function navigation(c:Pen,s:Circuit){
   }else if(s.taxiingIn){
     for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
     mark(s.taxiPose(s.toStop));
+  }else if(s.phase==="taxi" || s.phase==="hold" || s.phase==="lineup" || s.phase==="idle"){
+    const first=s.phase==="idle" ? courseU(s.u,s.eastbound)-e4.u+bay.radius:s.distance;
+    for(let d=first;d<=lineupStation+35;d+=5){
+      const [u,v]=departurePath(d);
+      mark({u:courseU(u,s.eastbound),v});
+    }
   }else{
-    for(let d=s.guide ? s.distance:circuitExtent[0];d<=circuitExtent[1];d+=160)mark(routePose(d));
+    for(let d=s.guide ? s.distance:circuitExtent[0];d<=circuitExtent[1];d+=160)mark(routePose(d,s.eastbound));
   }
   c.stroke();c.restore();
   arc(c,144,174,124,white);
@@ -369,8 +376,11 @@ function systems(c:Pen,s:Circuit){
 }
 function flightPlan(c:Pen,s:Circuit){
   text(c,"F-PLN   GANNET BAY",144,21,20);
-  fill(c,grey,0,45,288,30);text(c,"FROM B3    RWY 27R",144,61,18,green);
-  const legs=["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP",s.landingRunway+"       LAND",s.exitName+"     B3 IN"];
+  fill(c,grey,0,45,288,30);text(c,"FROM B3    RWY "+s.runway,144,61,18,green);
+  const legs=s.eastbound ?
+    ["E1         HOLD","09L        T/O","STRAIT    CLB","EAST      TURN","BAY       WEST","SOUND     APP"]:
+    ["E4         HOLD","27R        T/O","SOUND     CLB","RIDGE     TURN","BAY       EAST","LANTERN   APP"];
+  legs.push(s.landingRunway+"       LAND",s.exitName+"     B3 IN");
   const names=["taxi","roll","climb","ridge","coast","turn","flare","exit"];
   const phase=Object.keys(captions).indexOf(s.guide?.leg??s.phase);
   const current=s.manual?.vacate.exit ? (s.height ? 6:7):s.pilot ? -1:
@@ -454,7 +464,7 @@ export function instruments(){
     for(const {material} of screens)material.color.setScalar(1-.27*night);
     if(s.elapsed-last<.085 && s.elapsed>=last)return;
     last=s.elapsed;
-    const next=[s.phase,s.guide?.leg,s.u,s.v,s.height,s.yaw,s.motion.east,s.motion.south,
+    const next=[s.runway,s.phase,s.guide?.leg,s.u,s.v,s.height,s.yaw,s.motion.east,s.motion.south,
       s.pitch,s.bank,s.gear,s.flaps,s.slats,s.highLift.label,s.highLift.locked,s.highLift.relief,s.steering,s.airspeed,s.climbRate,s.lever,
       s.controls.sleeve(1)?.position,s.controls.sleeve(2)?.position,s.controls.pitch,s.controls.stabilizer,s.controls.yaw,s.reverseSelected,s.reversePower,
       s.check.axis,s.check.target,s.check.reached,s.controls.roll,s.controls.middleRoll,

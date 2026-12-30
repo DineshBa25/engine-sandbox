@@ -17,7 +17,7 @@ import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
-import {arc,base,downwind,east,routePose,smooth,west} from "./circuitPath";
+import {arc,base,courseU,downwind,east,routePose,smooth,west,type Runway} from "./circuitPath";
 import {arrivalFlaps,canGoAround,CircuitGuide,gearRun,glideStation} from "./circuitGuide";
 import {knot,WindMotion} from "./wind";
 import {acceleration,Departure,powerFor} from "./runway";
@@ -67,12 +67,27 @@ export const captions={
   shutdown:"Fans winding down",off:"B3 · Engines off",boarding:"Connecting both decks",complete:"B3 · Flight complete"
 };
 type Phase=keyof typeof captions;
+const eastboundCaptions:Partial<Record<Phase,string>>={
+  taxi:"Taxi · E1",hold:"Holding short · 09L",lineup:"Line up · 09L",ready:"Runway 09L",
+  roll:"Takeoff · 09L",climb:"Climb · Tern Strait",ridge:"East turn",coast:"Bay waterfront",
+  turn:"Left base",final:"Approach · 09L"
+};
 const actions:Partial<Record<Phase,string>>={
-  docked:"Retract bridges",clear:"Push back",start:"Start engines",idle:"Taxi to 27R",
+  docked:"Retract bridges",clear:"Push back",start:"Start engines",
   hold:"Line up",ready:"Fly circuit",clearRunway:"Taxi to B3",parked:"Shut down",off:"Dock bridges",complete:"New flight"
 };
 export class Circuit{
   phase:Phase="docked";
+  private selectedRunway:Runway="27R";
+  get runway(){return this.selectedRunway;}
+  get eastbound(){return this.runway==="09L";}
+  get canChooseRunway(){
+    return !this.passenger && (this.phase==="docked" || this.phase==="bridges" || this.phase==="clear");
+  }
+  chooseRunway(runway:Runway){
+    // The direction of pushback commits the aircraft to its entry.
+    if(this.canChooseRunway)this.selectedRunway=runway;
+  }
   wingLights:"Auto"|"On"|"Off"="Auto";
   manual:ManualFlight|undefined=undefined;
   readonly motion=new WindMotion();
@@ -170,7 +185,10 @@ export class Circuit{
       this.phase==="parked" || this.phase==="shutdown" || this.phase==="off" ||
       this.phase==="boarding" || this.phase==="complete";
   }
-  get prompt(){return this.sequence && this.phase==="start" ? undefined:actions[this.phase];}
+  get prompt(){
+    if(this.phase==="idle")return "Taxi to "+this.runway;
+    return this.sequence && this.phase==="start" ? undefined:actions[this.phase];
+  }
   private arrival:ReturnType<typeof taxiJoin>=undefined;
   private get stop(){return gateStop+(this.arrival?.route.extra??0);}
   get toStop(){return this.stop-this.distance;}
@@ -182,9 +200,10 @@ export class Circuit{
     if(m?.touchdown!==undefined)return this.taxiOption?.route;
     return this.arrival?.route;
   }
-  get exitName(){return this.plannedRoute?.name??"E2";}
+  get exitName(){return this.plannedRoute?.name??(this.eastbound ? "E3":"E2");}
   get landingRunway(){
-    return approachSignal(this)?.runway??(this.plannedRoute?.west===false ? "09L":"27R");
+    const west=this.plannedRoute?.west;
+    return approachSignal(this)?.runway??(west===undefined ? this.runway:west ? "27R":"09L");
   }
   get approachingStand(){
     return !!this.manual && !this.manual.failed && !this.height && this.gear===1 && this.speed<8 &&
@@ -198,9 +217,10 @@ export class Circuit{
     return this.arrival ? this.arrival.pose(d):inbound(d);
   }
   get caption(){
-    if(this.guide)return this.guide.initial ? "Go-around · 27R":captions[this.guide.leg];
-    if(this.phase==="exit" || this.phase==="clearRunway")return captions[this.phase].replace("E2",this.exitName);
-    return captions[this.phase];
+    if(this.guide?.initial)return "Go-around · "+this.runway;
+    const phase=this.guide?.leg??this.phase;
+    if(phase==="exit" || phase==="clearRunway")return captions[phase].replace("E2",this.exitName);
+    return this.eastbound ? eastboundCaptions[phase]??captions[phase]:captions[phase];
   }
   get taxiOption(){
     const m=this.manual;
@@ -229,6 +249,8 @@ export class Circuit{
   get canGoAround(){return canGoAround(this);}
   beginGoAround(){
     if(!this.canGoAround)return false;
+    // A hand-flown approach may use the opposite end to departure.
+    this.selectedRunway=this.u<=0 ? "09L":"27R";
     if(!this.manual)this.takeControls();
     this.guide=new CircuitGuide(this,this.manual!,true);
     return true;
@@ -243,15 +265,19 @@ export class Circuit{
     this.check.cancel();
     // The demonstration advances in ground metres. Retain both velocity
     // components when joining the free-flight model in moving air.
-    if(this.height && this.motion.active)this.motion.release(this);
+    if(this.height && (this.motion.active || this.eastbound))this.motion.release(this);
+    this.enterManualFlight();
+  }
+  private enterManualFlight(){
     this.manual=new ManualFlight(this);
     this.change("manual");
   }
-  practice(approach=false,south=0,east=0){
+  practice(approach=false,south=0,east=0,runway=this.runway){
     // A runway start uses the dispatch chosen at B3. The final
     // exercise always starts at the reference landing weight.
     const load=this.fuel.block;
     Object.assign(this,new Circuit());
+    this.selectedRunway=runway;
     if(!approach){
       this.loadFuel(load);
       this.controls.flex=this.fuel.sag;
@@ -260,8 +286,8 @@ export class Circuit{
     this.started.fill(true);
     this.gear=1;this.highLift.preset(approach ? 4:2);
     // Start five kilometres up the straight portion of the guided glide.
-    this.u=approach ? bay.length-glideAim+5000:rollAt;
-    this.v=0;this.yaw=quarter;
+    this.u=courseU(approach ? bay.length-glideAim+5000:rollAt,this.eastbound);
+    this.v=0;this.yaw=this.eastbound ? -quarter:quarter;
     if(approach){
       this.controls.flex=1.85;
       this.speed=138*knot;
@@ -269,7 +295,7 @@ export class Circuit{
       this.height=5000*glideGradient;
       // Keep 138 kt through the air while following the three-degree
       // path over the ground. Resolve the wind along and normal to it.
-      const angle=Math.atan(glideGradient),wind=east*knot;
+      const angle=Math.atan(glideGradient),wind=(this.eastbound ? -east:east)*knot;
       const along=Math.sqrt(this.speed**2-(south*knot)**2-(wind*Math.sin(angle))**2)-wind*Math.cos(angle);
       this.climbRate=-along*Math.sin(angle);
       if(east){
@@ -286,8 +312,9 @@ export class Circuit{
     this.fuel.advance(this,0);
     this.air.onEngines();
     this.change(approach ? "final":"ready");
-    this.takeControls();
+    // The preset already specifies airspeed including the descent.
     this.motion.south=south;this.motion.east=east;
+    this.enterManualFlight();
     if(approach && south)this.manual!.lineUpFinal(this);
     this.gearState.advance(this,0,0,this.speed,this.climbRate);
     this.hydraulics.advance(this,0);
@@ -310,7 +337,7 @@ export class Circuit{
       case "docked":this.change("bridges");break;
       case "clear":this.change("push");break;
       case "start":this.sequence=true;this.timer=0;break;
-      case "idle":this.distance=this.u-tangent;this.change("taxi");break;
+      case "idle":this.distance=courseU(this.u,this.eastbound)-tangent;this.change("taxi");break;
       case "hold":this.change("lineup");break;
       case "ready":this.change("roll");break;
       case "clearRunway":this.change("inbound");break;
@@ -383,10 +410,10 @@ export class Circuit{
     const coast=this.phase==="land" || (this.manual?.vacate.exit && !this.height) ?
       acceleration(this,this.airspeed,1,liftScale(this,this.airspeed,1),liftCoefficient(this,this.pitch)):0;
     this.brakes.advance(this,dt,wet,coast);
-    // In wind, start flying the actual aerodynamics once clear of
+    // For wind and the 09L circuit, fly the aerodynamics once clear of
     // the runway. Keep one aircraft through the turns, flare and any
     // handoff. This also covers selecting a wind while already aloft.
-    if(!this.manual && this.motion.active && this.height>2 && this.canTakeControls){
+    if(!this.manual && (this.motion.active || this.eastbound) && this.height>2 && this.canTakeControls){
       this.takeControls();
       this.guide=new CircuitGuide(this,this.manual!,false);
     }
@@ -414,7 +441,7 @@ export class Circuit{
         break;
       case "push":{
         const done=this.ground(pushEnd,2,.42,dt);
-        Object.assign(this,pushPose(this.distance));
+        Object.assign(this,pushPose(this.distance,this.eastbound ? -1:1));
         if(done)this.change("release");
         break;
       }
@@ -436,19 +463,23 @@ export class Circuit{
         [this.u,this.v]=departurePath(d);
         this.yaw=3*quarter+Math.min(quarter,Math.max(0,d/bay.radius))
           +Math.max(0,Math.min(quarter,(d-lineupStation)/bay.radius+quarter));
+        if(this.eastbound){
+          this.u=bay.length-this.u;
+          this.yaw=2*pi-this.yaw;
+        }
         if(done)this.change(taxi ? "hold":"ready");
         break;
       }
       case "roll":
         if(this.departure.roll(this,dt)){
-          this.liftoff=this.distance=west-this.u;
+          this.liftoff=this.distance=west-courseU(this.u,this.eastbound);
           this.change("climb");
         }
         break;
       case "climb":case "ridge":case "coast":case "turn":case "final":case "flare":{
         const d=this.distance+=dt*this.speed;
         const left=base+final-d;
-        Object.assign(this,routePose(d));
+        Object.assign(this,routePose(d,this.eastbound));
         const travel=d-this.liftoff;
         this.height=guidedHeight(travel,left);
         const path=Math.atan2(this.height-oldHeight,dt*this.speed);

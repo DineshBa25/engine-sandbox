@@ -97,7 +97,7 @@ function Flight(){
     refresh();
     return true;
   }
-  function startAt(target:"stand"|"runway"|"final"|"here"){
+  function startAt(target:"stand"|"runway"|"27R"|"09L"|"here"){
     pilot.release();rate(1);pause(false);
     if(target==="here"){
       s.takeControls();
@@ -107,7 +107,7 @@ function Flight(){
       Object.assign(s,new Circuit());
       look("Tour");
     }else{
-      s.practice(target==="final",options.windSouthKt,options.windEastKt);
+      s.practice(target!=="runway",options.windSouthKt,options.windEastKt,target==="runway" ? s.runway:target);
       look(options.runwayCamera==="Auto" ? "Cockpit":options.runwayCamera);
     }
     refresh();
@@ -174,10 +174,21 @@ function Flight(){
       }}>{selected ? "Cancel "+name+" brake":"Brake to "+name}</TouchButton>;
   });
   const available=s.canGoAround;
-  const retry=(available || approachSignal(s)?.runway==="27R") &&
+  const course=approachSignal(s)?.runway;
+  const retry=(available || course==="27R" || course==="09L") &&
     <GoAroundButton disabled={paused || !available} engage={goAround}
-      title="Stable 27R final between 75 and 1,000 ft with landing gear down and flaps 3 or FULL."/>;
+      title="Stable 27R or 09L final between 75 and 1,000 ft with landing gear down and flaps 3 or FULL."/>;
+  const finals=(["27R","09L"] as const).map(runway=>
+    <TouchButton key={runway} onClick={()=>startAt(runway)}>Final {runway}</TouchButton>);
   const setup=<FlightSetup controls={controls} jet runway27>
+    {s.canChooseRunway && <section className="flight-choice" data-setting="Circuit runway">
+      Circuit runway
+      <div role="group" aria-label="Circuit runway">
+        {(["27R","09L"] as const).map(runway=><TouchButton key={runway}
+          aria-pressed={s.runway===runway} onClick={()=>{s.chooseRunway(runway);refresh();}}>{runway}</TouchButton>)}
+      </div>
+      <small>{s.eastbound ? "Eastbound via E1. Left turns and exit E3.":"Westbound via E4. Right turns and exit E2."} Choose before pushback.</small>
+    </section>}
     {!hud && retry && <div className="engine-toggles">{retry}</div>}
     {!hud && braking && <div className="engine-toggles">{braking}</div>}
     {!hud && arm}
@@ -198,7 +209,7 @@ function Flight(){
     view==="Pedestal" ? manual ? "Drag speed brake or flaps":"Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
-  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart 27R":"Fly manually"}</TouchButton>;
+  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart "+s.runway:"Fly manually"}</TouchButton>;
   const rewind=flight?.canRewind && <TouchButton className={flight.failed ? "primary":undefined}
     title="Go back about 15 seconds in this flight" onClick={()=>{
       pilot.release();flight.rewind(s);scene.current?.invalidate();refresh();
@@ -250,7 +261,7 @@ function Flight(){
           {setup}
           <FlightWeather/>
           {startManual}
-          <TouchButton onClick={()=>startAt("final")}>Final 27R</TouchButton>
+          {finals}
           <TouchButton onClick={()=>look("Pedestal")}>{manual ? "Pedestal":"Engine masters"}</TouchButton>
           <TouchButton onClick={()=>look("Panel")}>Instruments</TouchButton>
           <TouchButton onClick={()=>look("Fuel")}>Fuel</TouchButton>
@@ -266,13 +277,13 @@ function Flight(){
           {!flight && <div className="hud-auto">
             <span>{label}{status && <small>{status}</small>}</span>
             {playback}
-            {s.phase==="docked" && <TouchButton onClick={()=>startAt("runway")}>Fly 27R</TouchButton>}
+            {s.phase==="docked" && <TouchButton onClick={()=>startAt("runway")}>Fly {s.runway}</TouchButton>}
             {transfer}{action}
           </div>}
           {flight?.failed && <div className="hud-auto">{rewind || stand}{recover || startManual}</div>}
         </>}
       </FlightHud> : <>
-        <div className="routes">{setup}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
+        <div className="routes">{setup}{finals}<FlightWeather/><TouchButton onClick={()=>pause(!paused)}>{paused ? "Resume":"Pause"}</TouchButton></div>
         {cameraBar}
         {masters}
         {pads && <div className="flight-hud">{pads}</div>}

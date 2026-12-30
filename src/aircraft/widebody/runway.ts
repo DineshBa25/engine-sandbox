@@ -63,7 +63,7 @@ export class Departure{
     const v=s.speed,air=s.airspeed,q=liftScale(s,air,1),cl=liftCoefficient(s,s.pitch);
     this.lastAcceleration=this.brakeRelease*acceleration(s,air,1,q,cl);
     s.speed=Math.max(0,v+dt*this.lastAcceleration);
-    s.u-=dt*(s.speed+v)*.5;
+    s.u+=(s.eastbound ? 1:-1)*dt*(s.speed+v)*.5;
     if(s.pitch<=.035)return false;
     const pressure=liftScale(s,s.airspeed,1)*s.controls.liftRemaining;
     if(pressure*cl<g)return false;

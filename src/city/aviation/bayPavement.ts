@@ -113,29 +113,46 @@ function stripe(b:Batch,width:number,path:number[][]){
   }
 }
 
-// The taxiway location sits on black. The runway entry has a red
-// mandatory sign, facing the pilot approaching each holding position.
-function taxiSign(root:T.Group,b:Batch,u:number,v:number,entry:boolean,destination="← E4"){
-  const width=entry ? 5.1:4.2,h=1.03;
-  const map=canvasMap(512,112,c=>{
-    c.fillStyle=entry ? "#b91420":"#ffd54b";c.fillRect(0,0,512,112);
-    c.fillStyle="#181a20";c.fillRect(0,0,188,112);
-    c.strokeStyle="#ffdc47";c.lineWidth=5;c.strokeRect(3,3,182,106);
-    c.fillStyle="#ffdc47";c.font="bold 88px sans-serif";
-    c.textAlign="center";c.textBaseline="middle";
-    c.fillText(entry ? "E4":"E",94,61);
-    c.fillStyle=entry ? "#ffffff":"#181a20";
-    c.fillText(entry ? "27R":destination,350,61,305);
-  });
-  const sign=new T.Mesh(new T.PlaneGeometry(width,h),new T.MeshBasicMaterial({map,toneMapped:false}));
-  if(entry)sign.rotation.y=Math.PI/2;
-  sign.position.set(v+(entry ? .165:0),.97,-u+(entry ? 0:.165));
-  root.add(sign);
-  b.box("#1e2428",[v,.97,-u],entry ? .26:width,h+.08,entry ? width:.26);
-  for(const side of [-1,1]){
-    const d=side*width*.35;
-    b.box("#7f8883",[v+(entry ? 0:d),.25,-u+(entry ? d:0)],.12,.51,.12);
+// FAA AIM 2-3-8. Pair each runway entrance with its black location
+// panel. A single atlas covers both ends, including the opposite-facing
+// turn signs seen while taxiing away from B3.
+function entrySigns(root:T.Group,b:Batch,paint:Batch,lamp:Lamp){
+  const signs=[{u:b3.u-182,v:parallel-35,location:"E",label:"B3 →",direction:1}];
+  for(const [u,location,label,dir] of [[taxiExits[0],"E1","09L",-1],[e4.u,"E4","27R",1]] as const){
+    signs.push({u:u-dir*75,v:parallel-35,location:"E",label:dir>0 ? "← E4":"E1 →",direction:dir});
+    for(const side of [-1,1]){
+      signs.push({u:u+side*20,v:e4.hold-2,location,label,direction:0});
+      lamp(u+side*16,e4.hold,.68,"#ffae16",1.75);
+      b.box("#292c2b",[e4.hold,.37,-u-side*16],.34,.74,.6);
+      for(let v=e4.hold+2;v<parallel-bay.radius-1;v+=3)
+        line(paint,"#ffd54d",.18,u+side*.56,v,u+side*.56,v+1.5);
+    }
   }
+  const map=canvasMap(512,112*signs.length,c=>{
+    c.font="bold 88px sans-serif";c.textAlign="center";c.textBaseline="middle";
+    signs.forEach(({location,label,direction},i)=>{
+      const y=i*112;
+      c.fillStyle=direction ? "#ffd54b":"#b91420";c.fillRect(0,y,512,112);
+      c.fillStyle="#181a20";c.fillRect(0,y,188,112);
+      c.strokeStyle="#ffdc47";c.lineWidth=5;c.strokeRect(3,y+3,182,106);
+      c.fillStyle="#ffdc47";c.fillText(location,94,y+61);
+      c.fillStyle=direction ? "#181a20":"#ffffff";c.fillText(label,350,y+61,305);
+    });
+  });
+  const faces=signs.map(({u,v,direction},i)=>{
+    const entry=!direction,width=entry ? 5.1:4.2,h=1.03;
+    const face=new T.PlaneGeometry(width,h);
+    const uv=face.attributes.uv;
+    for(let j=0;j<uv.count;j++)uv.setY(j,1-(i+.98-.96*uv.getY(j))/signs.length);
+    face.rotateY((1-direction)*Math.PI/2);
+    b.box("#1e2428",[v,.97,-u],entry ? .26:width,h+.08,entry ? width:.26);
+    for(const side of [-1,1]){
+      const d=side*width*.35;
+      b.box("#7f8883",[v+(entry ? 0:d),.25,-u+(entry ? d:0)],.12,.51,.12);
+    }
+    return face.translate(v+(entry ? .165:0),.97,-u+direction*.165);
+  });
+  root.add(new T.Mesh(mergeGeometries(faces),new T.MeshBasicMaterial({map,toneMapped:false})));
 }
 
 // Partition the ground into strips across the runway. Every asphalt edge
@@ -211,15 +228,7 @@ function e4Turn(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
     if(i%12===0 && b>1)lamp(a,b,.065,b<e4.hold && i%24 ? "#ffca45":"#41eca1",1);
   }
   stripe(paint,.47,path);
-  // Enhanced centreline flanking the last stretch before the solid bars.
-  for(let v=e4.hold+2;v<parallel-bay.radius-1;v+=3)
-    for(const side of [-1,1])line(paint,"#ffd54d",.18,e4.u+side*.56,v,e4.u+side*.56,v+1.5);
-  taxiSign(root,fixtures,e4.u-75,parallel-35,false);
-  for(const side of [-1,1]){
-    taxiSign(root,fixtures,e4.u+side*20,e4.hold-2,true);
-    lamp(e4.u+side*16,e4.hold,.68,"#ffae16",1.75);
-    fixtures.box("#292c2b",[e4.hold,.37,-e4.u-side*16],.34,.74,.6);
-  }
+  entrySigns(root,fixtures,paint,lamp);
   // Outline the parking box around the rear and front tractor axles.
   const x=bay.z-serviceBay.z,z=serviceBay.x-bay.x;
   for(const s of [-1,1]){
@@ -249,7 +258,6 @@ function taxiBack(root:T.Group,paint:Batch,fixtures:Batch,lamp:Lamp){
   guide(east,0,onParallel);
   guide(arrival(e3,false),0,exitArc);
   guide(east,gateTurn+east.extra,aligned+east.extra);
-  taxiSign(root,fixtures,b3.u-182,parallel-35,false,"B3 →");
   // One atlas and draw for both directions, beyond the runway shoulder.
   const signs=taxiExits.flatMap(u=>[1,-1].filter(dir=>u+92*dir>0 && u+92*dir<length)
     .map(dir=>({u:u+92*dir,dir,label:dir===1 ? "← "+arrival(u).name:arrival(u).name+" →"})));

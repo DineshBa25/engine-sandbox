@@ -28,6 +28,7 @@ import {condensation} from "./condensation";
 import {b3,bodyGear,noseGear} from "./dimensions";
 import {gearMotion} from "./landingGear";
 import {Circuit} from "./circuit";
+import {courseU} from "./circuitPath";
 import {deckViews,flightDeck,interiorPose,type DeckView} from "./deck";
 import {cabin,cabinViews,type CabinView} from "./cabin";
 import {dockingBoard} from "./docking";
@@ -87,9 +88,10 @@ function guided(s:Circuit,rate:number):Preset{
     return s.check.axis==="pitch" ? "Elevators":s.check.axis==="roll" ? "Controls":"Tail";
   }
   if(phase==="parking" || phase==="parked")return "Cockpit";
-  if(phase==="coast" && s.u>4800 && s.u<10400)return "Strait";
-  if(phase==="final" && s.u<10000 && s.u>6040)return "Harbour";
-  if(phase==="ready" || phase==="roll" || (phase==="final" && s.u<=6040) || phase==="flare")return "Cockpit";
+  const along=courseU(s.u,s.eastbound);
+  if(phase==="coast" && along>4800 && along<10400)return "Strait";
+  if(phase==="final" && along<10000 && along>6040)return "Harbour";
+  if(phase==="ready" || phase==="roll" || (phase==="final" && along<=6040) || phase==="flare")return "Cockpit";
   switch(phase){
     case "bridges":case "clear":case "off":case "boarding":case "complete":return "Bridges";
     case "start":case "shutdown":return "Engines";
@@ -378,11 +380,13 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     }
     tug.root.visible=s.tow<1;
     if(tug.root.visible){
+      // Clear the nose toward the apron on either pushback heading.
+      const side=s.eastbound ? -1:1;
       const turn=T.MathUtils.smoothstep(s.tow,.06,.61)*Math.PI/2;
       tug.root.position.set(noseGear-pivot-12*Math.sin(turn)-3.2*Math.min(1,s.tow*7),
-        0,-12*(1-Math.cos(turn))-41*Math.max(0,(s.tow-.61)/.39)).applyQuaternion(yaw);
-      tug.root.rotation.y=s.yaw+s.steering-turn;
-      tug.move(-s.distance+64*s.tow,turn>0 && turn<Math.PI/2 ? .24:0,(s.elapsed*1.5)%1<.25);
+        0,-side*(12*(1-Math.cos(turn))+41*Math.max(0,(s.tow-.61)/.39))).applyQuaternion(yaw);
+      tug.root.rotation.y=s.yaw+s.steering-side*turn;
+      tug.move(-s.distance+64*s.tow,turn>0 && turn<Math.PI/2 ? side*.24:0,(s.elapsed*1.5)%1<.25);
     }
   }
   const focus=new T.Vector3(),upRight=new T.Vector3();

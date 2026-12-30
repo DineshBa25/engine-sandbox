@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {test} from "node:test";
-import {airportIsland,bay,bayPaved,bayPoint,e4} from "../src/aircraft/gannet";
+import {airportIsland,bay,bayPaved,bayPoint,e4,taxiExits} from "../src/aircraft/gannet";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 import {Circuit,guidedHeight} from "../src/aircraft/widebody/circuit";
 import {inspectionPower} from "../src/aircraft/widebody/inspection";
@@ -3760,6 +3760,47 @@ function circuit(wet:number){
   assert.deepEqual(f,new Circuit());
   return slowed;
 }
+test("09L pushes west, holds at E1 and returns via E3 with all 22 tires on the pavement",()=>{
+  const s=new Circuit();
+  s.chooseRunway("09L");
+  s.motion.south=10;
+  let northTurn=false,flared=false,braked=false;
+  const prompts:string[]=[];
+  for(let i=0;i<30000;i++){
+    if(s.prompt){
+      prompts.push(s.prompt);
+      if(s.phase==="complete")break;
+      if(s.phase==="start")assert.equal(readings(s).heading,"270");
+      if(s.phase==="hold"){
+        assert.equal(s.u,taxiExits[0]);
+        assert.ok(s.v-pivot>=e4.hold+1.99);
+      }
+      if(s.phase==="ready")assert.equal(readings(s).heading,"090");
+      if(s.phase==="clearRunway"){
+        assert.equal(s.u,taxiExits[2]);
+        assert.equal(s.exitName,"E3");
+        assert.ok(s.v+pivot-length>e4.hold+6);
+      }
+      s.command();
+      if(s.phase==="push"){
+        s.chooseRunway("27R");
+        assert.equal(s.runway,"09L");
+      }
+    }
+    s.step(.05,1,1);
+    if(!s.height)onPavement(s);
+    if(s.guide?.leg==="ridge" && s.bank>.25 && s.v< -500)northTurn=true;
+    if(s.manual?.aligning && s.manual.flareActive && s.bank>0)flared=true;
+    if(s.manual?.vacate.active && s.controls.reversers===1 && s.brakes.decel>0)braked=true;
+  }
+  assert.deepEqual(prompts,["Retract bridges","Push back","Start engines","Taxi to 09L","Line up",
+    "Fly circuit","Taxi to B3","Shut down","Dock bridges","New flight"]);
+  assert.ok(northTurn && flared && braked);
+  assert.equal(s.u,b3.u);
+  assert.equal(s.v,parkingNose-pivot);
+  assert.ok(s.canVisit);
+});
+
 test("the guided 380 tracks all 22 wheels from B3 through E4, 27R and E2 back to B3 in the dry and wet",()=>{
   const dry=circuit(0),wet=circuit(1);
   assert.ok(dry>wet+300 && wet>bay.exit+100);
