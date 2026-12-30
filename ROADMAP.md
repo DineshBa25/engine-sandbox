@@ -88,12 +88,14 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Give the pilot independent exterior light switches in the overhead panel. Verify the steering beam and wet apron reflections with the other lamps off.
 - [x] Mark the direction of the apron on C where the next bend passes below the captain’s view.
 - [x] Rebuild the divide and coastal slopes seen from the port windows. Protect the return turn and the Lake Alder skyline and check the approach from the cockpit and cabin.
-- [ ] Carry ground detail beyond the runway shoulders. Break up the repeating fields with drainage, farm access roads, hedges and outbuildings while keeping the runway approaches clear.
+- [x] Carry ground detail beyond the runway shoulders at South Inlet. Break up the repeating fields with drainage, farm access roads, hedges and outbuildings while keeping the runway approach clear.
 - [x] Couple 738 wing loading and roll to both banks of flight spoilers. Compare left and right roll at approach speed with speed brakes down and at the flight detent.
 - [x] Arm the 738 speed brake from the flight deck. Follow the lever through touchdown, reverse and automatic retraction on the ground. Check both sets of radio displays and the captain’s view.
 - [x] Retain practice wind through a 738 go-around. Check spoiler response, heading and rollout on both approaches after manual flight.
 - [x] Wire the FPV keys to both primary displays. Follow wind drift, localizer and rising runway through the flare.
 - [x] Connect the South Inlet farmland to the fishing village road in the approach scenery. Check the canal, farmyards and runway from both sides of the 738.
+- [x] Put the A380 on Port Alder runway 36 with departure, final approach, wind, pavement and off-runway recovery. Keep the regular Gannet Bay circuit available.
+- [x] Shape South Inlet around the canal, level the farmyards, detail the houses and connect their porches and the three bridge decks to walking.
 - [ ] Extend the farm road into the driving network with physically modelled crossings, traffic and a destination.
 - [x] Fit a working integrated standby display to the centre of the 738 panel. Check pressure, attitude reset, both approach modes, a wet go-around, manual handoff and small-screen visibility.
 - [ ] Model the standby power supply and failure states. Compare standby indications with the two primary displays during a simulated air data fault.

@@ -53,11 +53,11 @@ export function AircraftPicker({active,city,status,onChange,children}:Props) {
         {aircraft.map(({id,name,type,href,image})=>{
           const label=<>
             <img width="480" height="240" alt="" src={image}/>
-            <span>{name}<small>{type}</small>{active===id && <em>Current</em>}</span>
+            <span>{name}<small>{id==="a380" && active==="vehicle" && city ? "A380 · Port Alder 36":type}</small>{active===id && <em>Current</em>}</span>
           </>;
           return active===id ?
             <TouchButton key={id} className="aircraft-choice" aria-current="page" onClick={close}>{label}</TouchButton> :
-            <TouchLink key={id} className="aircraft-choice" href={href+(city ? "?city" : "")}
+            <TouchLink key={id} className="aircraft-choice" href={href+(city ? id==="a380" && active==="vehicle" ? "?alder":"?city" : "")}
               target={newTab ? "_blank" : undefined} rel={newTab ? "noopener" : undefined}
               onClick={newTab ? close : undefined}>{label}</TouchLink>;
         })}

@@ -1,4 +1,5 @@
-import {airportIsland,bay,grassAt} from "../gannet";
+import {airportIsland,bay} from "../gannet";
+import {alderEdge,softSurface} from "./airfield";
 import type {Circuit} from "./circuit";
 import {DampedMode} from "./dampedMode";
 import {noseGear,trucks} from "./dimensions";
@@ -16,12 +17,13 @@ export function soilAfterRoll(soil:number,turf:boolean,distance:number,wet:numbe
   return remaining<.001 ? 0:remaining;
 }
 
-function support(u:number,v:number){
-  if(!grassAt(u,v))return 0;
+function support(alder:boolean,u:number,v:number){
+  if(!softSurface(alder,u,v))return 0;
   const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
   // The tire rolls off the lip over part of its radius. Allow a few
   // centimetres of local yield in the soil under a loaded wheel.
-  const t=Math.min(1,Math.max(-u,u-bay.length,inset-edge)/.37);
+  const depth=alder ? alderEdge(u,v):Math.max(-u,u-bay.length,inset-edge);
+  const t=Math.min(1,depth/.37);
   return (airportIsland.turf-.017+.011*grassBump(u,v))*t*t*(3-2*t);
 }
 
@@ -37,8 +39,8 @@ function bed(s:Circuit,leg:Leg,sn:number,cs:number,sample:boolean){
       const yaw=leg.z ? a.yaw:s.steering;
       const du=.5*a.track*(yaw ? Math.cos(s.yaw+yaw):cs);
       const dv=.5*a.track*(yaw ? Math.sin(s.yaw+yaw):sn);
-      left=support(u+du,v-dv);
-      right=support(u-du,v+dv);
+      left=support(s.alder,u+du,v-dv);
+      right=support(s.alder,u-du,v+dv);
     }
     a.bed=(left+right)*.5;
     a.camber=(right-left)*.5;
@@ -69,7 +71,7 @@ export class FieldRide{
   advance(s:Circuit,legs:Leg[],dt:number){
     const inset=Math.min(Math.abs(s.v),Math.abs(s.v-bay.separation));
     const sample=!!s.manual && s.gear===1 && s.height<2.6 &&
-      (inset>edge-33 || s.u<33 || s.u>bay.length-33);
+      (s.alder || inset>edge-33 || s.u<33 || s.u>bay.length-33);
     if(!sample && !this.sampled && !this.heave.position && !this.nod.position && !this.roll.position &&
       !this.heave.rate && !this.nod.rate && !this.roll.rate)return;
     const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);

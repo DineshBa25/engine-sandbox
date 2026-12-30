@@ -1,3 +1,4 @@
+import {strip} from "../flight";
 import {bay} from "../gannet";
 import {frontCourse,slope} from "../ils";
 import type {Circuit} from "./circuit";
@@ -15,6 +16,7 @@ export function approachSignal(s:Circuit){
   if(!s.height || s.manual?.failed || (s.guide && !s.guide.onFinal) || goAroundPower(s) || s.climbRate>1 ||
     (!s.manual && s.phase!=="final" && s.phase!=="flare"))return;
   const {speed,track}=groundTrack(s);
+  if(s.alder)return speed>=1 ? frontCourse("36",strip.start-strip.end,glideAim,s.v-strip.start,-s.u,s.height,Math.cos(track)):undefined;
   const along=Math.sin(track),west=along<0,south=s.v>bay.separation/2;
   const offset=s.v-(south ? bay.separation:0);
   // The two parallel approaches have distinct front courses. Leave

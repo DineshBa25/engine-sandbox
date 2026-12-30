@@ -1,5 +1,6 @@
 import {useEffect,useLayoutEffect,useReducer,useRef,useState} from "react";
 import {createRoot} from "react-dom/client";
+import {CityOpening} from "../../components/CityOpening";
 import {GraphicsGuard} from "../../components/GraphicsGuard";
 import SimulatorNav from "../../components/SimulatorNav";
 import {CameraBar,SoundTool,Tool} from "../../components/SimulatorUI";
@@ -31,18 +32,24 @@ function Flight(){
   const host=useRef<HTMLDivElement>(null);
   const [muted,mute]=useState(true),[unavailable,failed]=useState(false);
   const [volume,level]=useState(100);
-  const [s]=useState(()=>new Circuit());
+  const controls=useFlightControls();
+  const {hud,editing,controller,options}=controls;
+  const [s]=useState(()=>{
+    const flight=new Circuit(),query=new URLSearchParams(location.search);
+    if(query.has("alder"))flight.practice(query.get("final")==="36",options.windSouthKt,options.windEastKt,"36");
+    return flight;
+  });
   const scene=useRef<ReturnType<typeof flightScene>>();
   const [,refresh]=useReducer(x=>x+1,0);
   const [paused,pause]=useState(false);
-  const [speed,rate]=useState(1),[view,select]=useState<Camera>("Tour");
-  const controls=useFlightControls();
-  const {hud,editing,controller,options}=controls;
+  const [speed,rate]=useState(1),[view,select]=useState<Camera>(()=>s.alder ?
+    options.runwayCamera==="Auto" ? "Cockpit":options.runwayCamera:"Tour");
   const [pilot]=useState(()=>widebodyPilot(s,controller));
   const flight=s.pilot,motion=s.motion,person=s.passenger;
   const manual=!!flight && !flight.failed;
   useEffect(()=>{
     const sim=scene.current=flightScene(host.current!,s,refresh,()=>{failed(true);mute(true);},pilot.sample,controller.poll);
+    if(s.alder)sim.look(view);
     return ()=>sim.dispose();
   },[s,pilot,controller]);
   useEffect(()=>scene.current?.play(paused||editing,speed),[paused,editing,speed]);
@@ -99,17 +106,18 @@ function Flight(){
     refresh();
     return true;
   }
-  function startAt(target:"stand"|"runway"|"27R"|"09L"|"here"){
+  function startAt(target:"stand"|"runway"|"27R"|"09L"|"36"|"here"){
     pilot.release();rate(1);pause(false);
     if(target==="here"){
       s.takeControls();
       // Keep the exact camera pose, including any orbit, seat or head movement.
       select(scene.current?.holdView()??view);
     }else if(target==="stand"){
+      if(s.alder){location.assign("./a380.html");return;}
       Object.assign(s,new Circuit());
       look("Tour");
     }else{
-      s.practice(target!=="runway",options.windSouthKt,options.windEastKt,target==="runway" ? s.runway:target);
+      s.practice(target!=="runway",options.windSouthKt,options.windEastKt,target==="runway" ? undefined:target);
       look(options.runwayCamera==="Auto" ? "Cockpit":options.runwayCamera);
     }
     refresh();
@@ -187,12 +195,18 @@ function Flight(){
     onClick={e=>{if(guide("land"))e.currentTarget.closest("dialog")?.close();}}>
     Guide landing{offer.reason && <small>{offer.reason}</small>}
   </TouchButton>;
-  const finals=(["27R","09L"] as const).map(runway=>
+  const airport=<TouchButton onClick={()=>location.assign(s.alder ? "./a380.html":"./a380.html?alder")}>
+    {s.alder ? "Gannet Bay · B3":"Port Alder · 36"}
+  </TouchButton>;
+  const finals=(s.alder ? ["36"] as const:["27R","09L"] as const).map(runway=>
     <TouchButton key={runway} onClick={e=>{
       e.currentTarget.closest("dialog")?.close();
       startAt(runway);
     }}>Final {runway}</TouchButton>);
-  const setup=<FlightSetup controls={controls} jet runway27>
+  const setup=<FlightSetup controls={controls} jet runway27 alder380={s.alder}>
+    {s.alder && <section className="flight-choice">Port Alder · 36
+      <small>Short-field challenge · 1,600 m. Departure starts with 20 t of fuel. Use full thrust. On final, use idle at 40 ft and brake promptly after touchdown.</small>
+    </section>}
     {s.canChooseRunway && <section className="flight-choice" data-setting="Circuit runway">
       Circuit runway
       <div role="group" aria-label="Circuit runway">
@@ -202,7 +216,7 @@ function Flight(){
       <small>{s.eastbound ? "Eastbound via E1. Left turns and exit E3.":"Westbound via E4. Right turns and exit E2."} Choose before pushback.</small>
     </section>}
     {!hud && retry && <div className="engine-toggles">{retry}{landing}</div>}
-    {!hud && <div className="engine-toggles">{finals}</div>}
+    {!hud && <div className="engine-toggles">{airport}{s.alder && <TouchButton onClick={()=>startAt("runway")}>Restart 36</TouchButton>}{finals}</div>}
     {!hud && braking && <div className="engine-toggles">{braking}</div>}
     {!hud && arm}
     {!hud && <div className="engine-toggles">{wingLightSwitch}{wipeSwitches}</div>}
@@ -222,7 +236,7 @@ function Flight(){
     view==="Pedestal" ? manual ? "Drag speed brake or flaps":"Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
-  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart "+s.runway:"Fly manually"}</TouchButton>;
+  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart "+(s.alder ? "36":s.runway):"Fly manually"}</TouchButton>;
   const rewind=flight?.canRewind && <TouchButton className={flight.failed ? "primary":undefined}
     title="Go back about 15 seconds in this flight" onClick={()=>{
       pilot.release();flight.rewind(s);scene.current?.invalidate();refresh();
@@ -247,7 +261,7 @@ function Flight(){
       pilot.release();rate(1);s.acceptTaxi(taxi.label);refresh();
     }}>{compact ? taxi.label:<>{action} <span>{taxi.label} ›</span></>}</TouchButton>;
   }
-  const stand=<TouchButton onClick={()=>startAt("stand")}>Restart at B3</TouchButton>;
+  const stand=s.alder ? null:<TouchButton onClick={()=>startAt("stand")}>Restart at B3</TouchButton>;
   const transfer=s.canTakeControls && <TouchButton onClick={()=>startAt("here")}>Take controls</TouchButton>;
   const pads=manual && !paused && !editing && <ManualControls s={s} pilot={pilot} controls={controls} refresh={refresh}/>;
   const adjust=manual && adjustments(s,refresh);
@@ -260,11 +274,13 @@ function Flight(){
     {!hud && !person && nav}
     <div className="viewport sim-stage">
       <div ref={host} className="canvas"/>
+      {s.alder && <CityOpening backTo="hangar" leave={()=>location.assign("./a380.html")}/>}
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
         approach={manual && scene.current?.forwardView() && <ApproachScale signal={signal}/>}
         adjustments={adjust} warning={flight?.warning(s)}
         advisory={visit || (offerTaxi && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
+          {airport}
           {retry}
           {landing}
           {!flight?.failed && recover}

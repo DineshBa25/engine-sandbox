@@ -4,6 +4,7 @@ export const avenues = [-1440, -1300, -1150, -1020, -900, -804, -708, -612, -516
 export const streets = [-2700, -2510, -2320, -2130, -1940, -1750, -1610, -1470, -1330, -1220, -1110,
   -1000, -890, -780, -630, -490, -350, -200, -27, 150, 340, 540, 740];
 export const harbor = -1454;
+export const southInlet={north:780,south:3760,west:770};
 export const wharves=[-2380,-2120,-1380,-80,280];
 export const warehouseBay={width:25,depth:68,z:harbor-53};
 export const hasWarehouse=(x:number)=>x>=-1800;
@@ -54,6 +55,7 @@ export const home: Record<"truck" | "plane", Pose> = {
 };
 
 export function district(x: number, z: number) {
+  if(x>=southInlet.north && x<=southInlet.south && z>=harbor && z<=southInlet.west)return "South Inlet";
   if(z>1268) return z>=6110 ? "Eagle Lookout":z>=4520 ? "Cedar Pass":z>=2110 ? "Ridge Highway":"Alder Heights";
   if (Math.abs(x-soundPier.x)<pier.width/2 && z<harbor+19 && z>harbor-pier.length) return soundPier.name;
   if(Math.abs(x-paws.x)<68 && z<-216 && z>-324) return paws.name;

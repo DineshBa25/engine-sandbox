@@ -20,6 +20,7 @@ export class BrakeToVacate{
     return (s.u-this.exit)*(this.west ? 1:-1)-bay.radius;
   }
   choices(s:Circuit){
+    if(s.alder)return;
     const m=s.manual;
     if(!m || m.failed || !s.height || !m.gearDown || !m.armed || m.throttle>=.8 ||
       s.climbRate>1 || Math.abs(s.v)>600 || Math.abs(Math.sin(s.yaw))<.92)return;

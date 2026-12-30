@@ -14,7 +14,7 @@ class Trail{
   advance(s:Circuit,leg:Leg){
     const a=leg.axles[leg.axles.length-1];
     const {u,v}=a;
-    if(!a.grass || !a.contact || !onAirportIsland(u,v)){
+    if(!a.grass || !a.contact || (!s.alder && !onAirportIsland(u,v))){
       this.active=false;
       return false;
     }

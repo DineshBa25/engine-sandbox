@@ -1,6 +1,8 @@
 import {acceleration} from "./runway";
 import {bay,onAirportIsland} from "../gannet";
-import {bayGrassCue} from "../runwayRecovery";
+import {strip} from "../flight";
+import {inWater} from "../../city/plan";
+import {bayGrassCue,runwayBearing} from "../runwayRecovery";
 import {noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} from "./wingLoad";
@@ -60,8 +62,8 @@ export class ManualFlight{
   // Resolve the crosswind to the pilot’s right on either approach.
   // A north wind comes from the left on 09L and the right on 27R.
   lineUpFinal(s:Circuit){
-    this.finalWind=this.motion.south;
-    s.yaw-=(s.eastbound ? -1:1)*Math.asin(this.finalWind*kt/(s.speed*Math.cos(this.path)));
+    this.finalWind=s.alder ? this.motion.east:this.motion.south;
+    s.yaw-=(s.alder || s.eastbound ? -1:1)*Math.asin(this.finalWind*kt/(s.speed*Math.cos(this.path)));
   }
   // The return circuit flies its own intercept. Arm alignment without
   // rotating the aircraft or resetting any of the aerodynamic rates.
@@ -71,7 +73,7 @@ export class ManualFlight{
     if(!this.finalWind)return c.yaw;
     // Only assist the selected practice approach. Manual lateral input,
     // a wind change or a go-around returns control for the rest of flight.
-    if(this.finalWind!==this.motion.south || !s.height || !this.gearDown ||
+    if(this.finalWind!==(s.alder ? this.motion.east:this.motion.south) || !s.height || !this.gearDown ||
       this.throttle>.65 || c.rudderHeld || Math.abs(c.roll)>.01 || Math.abs(c.yaw)>.01){
       this.finalWind=0;
       this.aligning=false;
@@ -82,7 +84,8 @@ export class ManualFlight{
     if(s.height<=flareHeight && s.climbRate<0)this.aligning=true;
     if(!this.aligning)return 0;
     const sign=s.eastbound ? -1:1;
-    const error=Math.atan2(sign*Math.cos(s.yaw),sign*Math.sin(s.yaw));
+    const error=s.alder ? Math.atan2(-Math.sin(s.yaw),Math.cos(s.yaw)):
+      Math.atan2(sign*Math.cos(s.yaw),sign*Math.sin(s.yaw));
     return clip(-39*(error-.35*this.pedalRate),-.9,.9);
   }
   private path:number;
@@ -136,9 +139,15 @@ export class ManualFlight{
     if(!this.canReturn(s))return;
     this.vacate.cancel();
     this.clearHistory();
-    s.u=clip(s.u,90,bay.length-90);
-    s.v=s.v<bay.separation/2 ? 0:bay.separation;
-    s.yaw=s.u>=bay.length/2 ? Math.PI/2:-Math.PI/2;
+    if(s.alder){
+      s.u=0;
+      s.v=clip(s.v,strip.end+65,strip.start-65);
+      s.yaw=s.v<(strip.start+strip.end)/2 ? Math.PI:0;
+    }else{
+      s.u=clip(s.u,90,bay.length-90);
+      s.v=s.v<bay.separation/2 ? 0:bay.separation;
+      s.yaw=s.u>=bay.length/2 ? Math.PI/2:-Math.PI/2;
+    }
     s.speed=s.steering=s.pitch=s.bank=0;
     this.pitchRate=this.rollRate=this.pedalRate=this.commandedBank=0;
     this.motion.slip=this.motion.lateral=0;
@@ -203,7 +212,7 @@ export class ManualFlight{
   cue(s:Circuit){
     if(this.flareActive)return "Flare assist";
     if(flareZone(s) && !this.inputs.pitch)return this.throttle>.05 ? "Idle · Flare":"Flare";
-    if(this.aligning && s.height)return "Aligning · "+s.runway;
+    if(this.aligning && s.height)return "Aligning · "+s.landingRunway;
     if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":this.vacate.cue(s);
     if(this.park)return "Release park";
     if(this.vacate.exit)return this.vacate.cue(s);
@@ -211,7 +220,8 @@ export class ManualFlight{
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";
     if(s.controls.reversers)return "REV · Stowing";
     const rotate=s.fuel.rotation;
-    if(s.gearState.pavement.grass && s.airspeed<rotate*kt)return bayGrassCue(s.u,s.v,-s.yaw);
+    if(s.gearState.pavement.grass && s.airspeed<rotate*kt)return s.alder ?
+      runwayBearing(-s.u,clip(s.v,strip.end,strip.start)-s.v,-s.yaw):bayGrassCue(s.u,s.v,-s.yaw);
     if(this.touchdown!==undefined)return "Landing · "+this.touchdown+" fpm";
     if(s.speed>25 && this.throttle>.55)return s.airspeed>=rotate*kt ? "Rotate":"Rotate at "+rotate+" kt";
   }
@@ -321,7 +331,7 @@ export class ManualFlight{
       if(this.aligning){
         // Bank slightly into wind while the rudder straightens the
         // nose. Use the same lagged ailerons and spoilers as the pilot.
-        this.commandedBank=(s.eastbound ? .004:-.004)*this.finalWind;
+        this.commandedBank=(s.alder || s.eastbound ? .004:-.004)*this.finalWind;
       }else if(Math.abs(c.roll)>.01){
         const request=this.commandedBank-c.roll*.224*authority*dt;
         // Bound accumulated demand if prolonged braking limits the
@@ -389,9 +399,8 @@ export class ManualFlight{
         else if(s.pitch>.196)this.failed="Tail strike";
         this.path=0;
       }
-      // The entire airport island supports a ground roll. Only leaving
-      // the island itself puts the aircraft in the bay.
-      if(!this.failed && !onAirportIsland(s.u,s.v))this.failed="Water contact";
+      // Preserve grass rollout and the optional tow on either airfield.
+      if(!this.failed && (s.alder ? inWater(s.v,-s.u):!onAirportIsland(s.u,s.v)))this.failed="Water contact";
     }
   }
 }

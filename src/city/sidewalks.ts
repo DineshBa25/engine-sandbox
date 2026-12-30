@@ -3,6 +3,7 @@ import * as T from "three";
 import type { Point, Pose } from "./plan";
 import { sidewalkRoutes, walkers } from "./footpaths";
 import { atGreen } from "./park/crownGreen";
+import {porchSeat} from "./aviation/farmhouse";
 import { atTerrace } from "./crown/terrace";
 import { atRunwayBench, atTrailSeat } from "./central";
 import { atStreetLevel } from "./paving";
@@ -261,6 +262,8 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       if (priority<best) { best=priority; encounter=e; }
     }
     if(onFoot)encounter=atTrailSeat(eye)??atRunwayBench(eye)??atGreen(eye)??atTerrace(eye)??encounter;
+    // Farm porches sit above the sidewalk height range, even on a level pad.
+    if(walking)encounter=porchSeat(eye)??encounter;
     const station=onFoot && entry(eye);
     if(onFoot && events.buses) encounter=stopNotice(events.buses,eye)??encounter;
     if(station) encounter={...station,rail:true,name:"River Line / "+station.name,

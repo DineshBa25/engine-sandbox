@@ -1,0 +1,124 @@
+import * as T from "three";
+import {harbor,southInlet} from "../plan";
+
+const {north,south,west}=southInlet;
+export const bottomland:[number,number,number,number]=[north,south,harbor,west];
+const width=south-north,depth=west-harbor;
+export const channelX=(z:number)=>2070+.284*(z-harbor)+95*Math.sin(z/238)+32*Math.cos(z/83);
+export const roads=[
+  (x:number)=>-1120+54*Math.sin(x/304)-17*Math.cos(x/102),
+  (x:number)=>-356+(1-T.MathUtils.smoothstep(x,3250,3710))*(43*Math.cos(x/207)-42*Math.sin(x/505)),
+  (x:number)=>434+46*Math.cos(x/260)+19*Math.cos(x/105)
+];
+// Road, station, driveway length and farm type. A negative driveway
+// leads towards the sea. Keep the centre of the approach free of roofs.
+const lots:[number,number,number,"dairy"|"grower"|"house"][]=[
+  [0,1154,112,"house"],[0,1642,-121,"grower"],[0,1948,101,"dairy"],
+  [0,2610,-92,"house"],[0,3090,133,"grower"],[0,3240,-137,"house"],
+  [1,1238,-148,"dairy"],[1,1675,116,"house"],[1,1842,-84,"house"],
+  [1,2690,-134,"grower"],[1,3004,103,"dairy"],[1,3245,92,"house"],
+  [2,1107,-97,"grower"],[2,1390,113,"house"],[2,1890,-130,"dairy"],
+  [2,2166,93,"house"],[2,2437,-126,"grower"],[2,3112,122,"dairy"]
+];
+
+// Broad moraine ridges on either side of the tidal valley. Keep the
+// floodway level through the three crossings and around the settling pond.
+const smooth=T.MathUtils.smoothstep,cols=168,rows=126;
+const dx=width/cols,dz=depth/rows;
+function folds(x:number,z:number){
+  const spur=z+104*Math.sin(x/291)+37*Math.cos(x/154);
+  const ground=17+10*Math.sin(x/194+spur/230)+8*Math.cos(spur/143)+
+    3*Math.sin(x/129-spur/114)+1.6*Math.cos(x/64+z/104);
+  const bank=Math.abs(x-channelX(z));
+  const divide=1-smooth(Math.abs(z+87),35,430);
+  const pond=smooth(Math.hypot((x-channelX(700)-65)*.62,z-700),69,232);
+  const outer=Math.min(x-north,south-x,z-harbor,west-z);
+  const blend=smooth(outer,24,230)*smooth(bank,74,355)*pond;
+  // Hold the centre of final low and leave vertical room for shelterbelts.
+  return blend*Math.min(Math.max(0,(x-1000)*.019),Math.max(1,ground)*(1-.77*divide));
+}
+export const yards=lots.map(([i,x,d,kind])=>{
+  const z=roads[i](x)+d;
+  return {x,z,d,kind,level:folds(x,z)*smooth(Math.abs(x-channelX(z)),180,265)};
+});
+
+function height(x:number,z:number){
+  let h=folds(x,z);
+  for(const yard of yards){
+    const edge=Math.max(Math.abs(x-yard.x)-91,Math.abs(z-yard.z)-72);
+    if(edge<=0){h=yard.level;break;}
+    if(edge<115)h+=(yard.level-h)*(1-smooth(edge,0,115));
+  }
+  const border=Math.min(x-north,south-x,z-harbor,west-z);
+  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98);
+}
+const grid=new Float32Array((cols+1)*(rows+1));
+for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+  grid[j*(cols+1)+i]=height(north+i*dx,harbor+j*dz);
+}
+
+// Sample the same two triangles per parcel as PlaneGeometry. Evaluating
+// the analytic field under a trunk can otherwise leave roots in mid-air.
+export function fieldRise(x:number,z:number){
+  if(x<=north || x>=south || z<=harbor || z>=west)return 0;
+  const a=(x-north)/dx,b=(z-harbor)/dz;
+  const i=Math.min(cols-1,Math.floor(a)),j=Math.min(rows-1,Math.floor(b)),n=j*(cols+1)+i;
+  const u=a-i,v=b-j,R=grid[n+1],B=grid[n+cols+1];
+  return u+v<=1 ? grid[n]*(1-u-v)+R*u+B*v:
+    grid[n+cols+2]*(u+v-1)+R*(1-v)+B*(1-u);
+}
+
+export function valleyFloor(){
+  const land=new T.PlaneGeometry(width,depth,cols,rows).rotateX(-Math.PI/2);
+  const position=land.attributes.position;
+  for(let i=0;i<position.count;i++)position.setY(i,grid[i]);
+  land.computeVertexNormals();
+  return land;
+}
+
+// A gravel path from the last Port Alder sidewalk joins the first lane.
+export function footway(x:number){
+  return -1150+(roads[0](995)+1150)*smooth(x,775,995);
+}
+export const crossings=roads.map(road=>{
+  let x=channelX(road(2200));
+  for(let i=0;i<8;i++)x=channelX(road(x));
+  const angle=Math.atan2(road(x+6)-road(x-6),12);
+  return {x,z:road(x),angle,cs:Math.cos(angle),sn:Math.sin(angle)};
+});
+
+export const homesteads=yards.filter(y=>y.kind==="house").map(y=>({
+  x:y.x+23,z:y.z+14*Math.sign(y.d),side:Math.sign(y.d),level:y.level,
+}));
+
+// Deck and steps are measured in the same local frame as the porch model.
+export function farmFloor(x:number,z:number){
+  if(x<770 || x>south-6 || z<harbor+6 || z>west-6)return;
+  for(const d of crossings){
+    const dx=x-d.x,dz=z-d.z;
+    const along=Math.abs(dx*d.cs+dz*d.sn),across=Math.abs(dz*d.cs-dx*d.sn);
+    if(along<=37 && across<4.88){
+      if(along<=31.28 && across>3.7)return;
+      return .515*Math.min(1,(37-along)/6);
+    }
+  }
+  if(Math.abs(x-channelX(z))<11.4 ||
+    z>670 && x>channelX(700)-28 && x<channelX(700)+149 && z<745)return;
+  for(const h of homesteads){
+    const a=Math.abs(x-h.x),out=(h.z-z)*h.side;
+    if(a<=6.87 && out>=4.8 && out<=7.27)return h.level+.64;
+    if(a<=1.21 && out>7.27 && out<8.25)
+      return h.level+(out<7.59 ? .55:out<7.92 ? .37:.19);
+  }
+  return fieldRise(x,z);
+}
+
+export function farmHint(x:number,z:number){
+  if(x<749 || x>south || z<harbor || z>west)return;
+  if(x<north && Math.abs(z+1150)>10)return;
+  const nearest=homesteads.reduce((a,b)=>
+    Math.hypot(a.x-x,a.z-z)<Math.hypot(b.x-x,b.z-z) ? a:b);
+  const distance=Math.round(Math.hypot(nearest.x-x,nearest.z-z-nearest.side*7));
+  if(distance<13)return "South Inlet · Farmhouse";
+  return "Farmhouse · "+distance+" m";
+}

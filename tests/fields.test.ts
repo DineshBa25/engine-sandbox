@@ -6,11 +6,14 @@ import {strip} from "../src/aircraft/flight";
 import {bottomland,buildLowlands,channelX} from "../src/city/aviation/lowlands";
 import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
-import {obstacles} from "../src/city/plan";
+import {district,home,obstacles} from "../src/city/plan";
 import {paintFields} from "../src/aircraft/fields";
+import {crossings,farmFloor,fieldRise,footway,homesteads,roads,yards} from "../src/city/aviation/farmGround";
+import {scenery} from "../src/city/scenery";
+import {sidewalks} from "../src/city/sidewalks";
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{
-  const c=new Proxy({}, {get:()=>()=>{}});
+  const c=new Proxy({}, {get:()=>()=>c});
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
   const root=new T.Group(),solids=obstacles();
   const ground=new T.Mesh(fieldSurface(bottomland));
@@ -41,6 +44,49 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(!farms.visible && inset.visible);
   setView(2200,0);
   assert.ok(farms.visible);
+
+  let peak=0;
+  for(let x=north+21;x<south;x+=57)for(let z=sea+31;z<hill;z+=63)peak=Math.max(peak,fieldRise(x,z));
+  assert.ok(peak>30);
+  for(const {x,z,level} of yards){
+    for(const dx of [-52,52])for(const dz of [-33,33]){
+      const ray=new T.Raycaster(new T.Vector3(x+dx,70,z+dz),new T.Vector3(0,-1,0));
+      const h=ray.intersectObject(inset)[0].point.y+.09;
+      assert.ok(Math.abs(h-level)<.001 && Math.abs(fieldRise(x+dx,z+dz)-h)<.001);
+    }
+  }
+  for(let z=sea+24;z<675;z+=20)assert.equal(fieldRise(channelX(z),z),0);
+  assert.equal(farmFloor(channelX(-616),-616),undefined);
+  function clear(x:number,z:number){
+    const y=farmFloor(x,z);
+    assert.ok(y!==undefined && !solids.blocked(x,z,y,.29),`path at ${x}, ${z}`);
+    return y;
+  }
+  for(const {x,z,cs,sn} of crossings){
+    assert.equal(clear(x,z),.515);
+    for(let d=-39;d<39;d+=.5)clear(x+d*cs,z+d*sn);
+    assert.equal(farmFloor(x-4*sn,z+4*cs),undefined);
+  }
+  for(let x=771;x<995;x++)clear(x,footway(x));
+  for(let x=995;x<=1154;x++)clear(x,roads[0](x));
+  const life=sidewalks(scenery(new T.Group()));
+  for(const {x,z,side,level} of homesteads){
+    let y=level;
+    for(let d=15;d>6;d-=.13){
+      const next=clear(x,z-side*d);
+      assert.ok(Math.abs(next-y)<.3);
+      y=next;
+    }
+    assert.ok(Math.abs(y-level-.64)<.001);
+    assert.equal(district(x,z),"South Inlet");
+    const spot={...home.truck,x:x+2,z:z-side*6.24};
+    const pose={...spot,height:farmFloor(spot.x,spot.z)!};
+    assert.equal(life.update({...spot,height:level},1,home.truck,true)?.place,undefined);
+    assert.equal(life.update(pose,1,home.truck,false)?.place,undefined);
+    const seat=life.update(pose,1,home.truck,true);
+    assert.equal(seat?.action,"Sit on porch");
+    assert.ok(seat?.place?.picnic);
+  }
 });
 
 test("parcels crossing the grass texture edge meet identical plots on the opposite edge",()=>{

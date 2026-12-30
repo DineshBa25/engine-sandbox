@@ -4,6 +4,7 @@ import {canvasMap,loft} from "../geometry";
 import {flush,mint,navy,silver,type V} from "../jet/shape";
 import {readings} from "./instruments";
 import {bay} from "../gannet";
+import {strip} from "../flight";
 import {circuitExtent,routePose,type Circuit} from "./circuit";
 import {windowPitch,windowStation} from "./dimensions";
 
@@ -75,16 +76,25 @@ function passengerMap(m:T.MeshBasicMaterial){
     c.fillStyle="#0b2138";c.fillRect(0,0,400,224);
     c.fillStyle="#baffef";c.textAlign="left";c.font="bold 19px sans-serif";
     c.fillText("ALDER  /  AIR",18,29);
-    c.textAlign="right";c.fillStyle="#d8eefb";c.fillText("GANNET BAY",379,29);
+    c.textAlign="right";c.fillStyle="#d8eefb";c.fillText(s.alder ? "PORT ALDER":"GANNET BAY",379,29);
     c.lineWidth=4;c.strokeStyle="#428085";
-    c.save();
-    if(s.eastbound){
-      c.translate(400,0);
-      c.scale(-1,1);
+    if(s.alder){
+      const size=Math.min(.016,49/(Math.abs(s.v)+1),174/(Math.abs(s.u)+1));
+      c.fillStyle="#5ed8cb";c.fillRect(197,101+strip.end*size,6,(strip.start-strip.end)*size);
+      c.fillStyle="#d8eefb";c.fillText("36",183,102+strip.start*size);
+      c.fillStyle="#428085";c.fillRect(199,102+strip.start*size,2,55);
+      c.save();c.translate(200+s.u*size,101+s.v*size);
+    }else{
+      c.save();
+      if(s.eastbound){
+        c.translate(400,0);
+        c.scale(-1,1);
+      }
+      c.stroke(path);c.restore();
+      c.fillStyle="#5ed8cb";c.fillRect(start,150,bay.length*scale,4);
+      c.save();c.translate(start+s.u*scale,138+s.v*scale);
     }
-    c.stroke(path);c.restore();
-    c.fillStyle="#5ed8cb";c.fillRect(start,150,bay.length*scale,4);
-    c.save();c.translate(start+s.u*scale,138+s.v*scale);c.rotate(-s.yaw);
+    c.rotate(-s.yaw);
     c.fillStyle="#fedd96";c.beginPath();c.moveTo(0,-15);c.lineTo(10,10);c.lineTo(0,6);c.lineTo(-10,10);
     c.closePath();c.fill();c.restore();
     c.fillStyle="#1e415d";c.fillRect(0,169,400,55);

@@ -9,6 +9,8 @@ import * as T from "three";
 import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {studioEnvironment} from "../../components/studioEnvironment";
 import {graphicsPaused} from "../../components/graphics";
+import {createCityEntry,waitForCityFiles} from "../../city/entry";
+import type {FlightCity} from "../flightCity";
 import {coast} from "../../city/aviation/gannet";
 import {soundWater} from "../../city/aviation/soundWater";
 import {lighting,skyDome} from "../../city/lighting";
@@ -124,7 +126,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   host.append(canvas);
   const resolution=sceneResolution(renderer);
   const env=studioEnvironment(scene,renderer);
-  const light=lighting(),sky=skyDome(light),fill=new T.HemisphereLight(),key=new T.DirectionalLight();
+  const light=lighting(),sky=s.alder ? undefined:skyDome(light),fill=new T.HemisphereLight(),key=new T.DirectionalLight();
   key.castShadow=true;
   key.shadow.mapSize.set(1536,1536);
   key.shadow.normalBias=.062;
@@ -132,7 +134,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   Object.assign(key.shadow.camera,{left:-53,right:53,top:53,bottom:-53,near:6,far:193});
   key.shadow.camera.updateProjectionMatrix();
   scene.fog=new T.FogExp2(0xc9d4dd,.0002);
-  scene.add(aircraft,world,sky,fill,key);
+  scene.add(aircraft,world,fill,key);
+  if(sky)scene.add(sky);
   const jet=widebody(),tug=towModel(scene);
   const contact=tireShadows(scene,jet.wheels);
   const mist=tireMist(scene);
@@ -146,12 +149,18 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const [mast,stand]=bayPoint(b3.u-29,318);
   apron.position.set(mast,17.4,stand);
   apron.target.position.set(mast-34,3,stand-25);
-  world.add(apron,apron.target);
+  if(!s.alder)world.add(apron,apron.target);
   const solids=obstacles();
-  const harbor=coast(world,light,solids);
-  const standGuide=dockingBoard(world);
-  const {tide}=soundWater(world);
-  const rain=rainfall(world,light.front);
+  const harbor=s.alder ? undefined:coast(world,light,solids);
+  const standGuide=s.alder ? undefined:dockingBoard(world);
+  const sea=s.alder ? undefined:soundWater(world);
+  const rain=s.alder ? undefined:rainfall(world,light.front);
+  let city:FlightCity;
+  const entry=createCityEntry(canvas,function*(){
+    const {buildFlightCity}=yield* waitForCityFiles(import("../flightCity"));
+    city=yield* buildFlightCity(light);
+    scene.add(city.field.world);
+  });
 
   // Keep the orbit in aircraft coordinates. Banking and pitch move the
   // model independently of the horizon, except at the window seat.
@@ -359,7 +368,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       // Keep a free camera out of the pier and above the ramp.
       const ramp=view==="Gear bay" ? 1.31:.57;
       camera.position.y=Math.max(camera.position.y,ramp-s.height);
-      if(s.v>242 && s.v<325 && Math.abs(s.u-b3.u)<145 && s.height+camera.position.y<45){
+      if(!s.alder && s.v>242 && s.v<325 && Math.abs(s.u-b3.u)<145 && s.height+camera.position.y<45){
         // The boarding pier is immediately ahead when parked. Slide
         // along it to preserve a useful view instead of zooming into
         // the skin as the eye approaches the terminal wall.
@@ -382,7 +391,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       if(attached)camera.up.copy(up);
       if(view==="Elevators")camera.rotateX(-tailLookDown);
     }
-    sky.position.copy(camera.position);
+    sky?.position.copy(camera.position);
     if(jet.root.visible){
       jet.fans(s.rotation,s.n1,paused || !!s.manual?.failed);
       jet.wheels(s.gear,s.steering,s.wheelDistance,s.gearState);
@@ -411,6 +420,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     const dt=last ? Math.max(0,Math.min(.12,(now-last)*.001)):0;
     last=now;
     if(graphicsPaused() || document.hidden){quiet();return;}
+    if(!entry.prepare(s.alder)){last=0;return;}
     if((paused || s.manual?.failed) && !dirty && !light.transitioning())return;
     dirty=false;
     const prior=s.phase;
@@ -425,8 +435,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         s.step(dt*(s.pilot ? 1:rate),wet,light.front.rain.value);
       }
     }
-    const [x,z]=bayPoint(s.u,s.v);
-    if(s.manual && !s.manual.failed && (harbor.elevation(x,z)>s.height+1 || solids.blocked(x,z,s.height+2,3.5))){
+    const [x,z]=s.alder ? [s.v,-s.u]:bayPoint(s.u,s.v);
+    if(s.manual && !s.manual.failed && (harbor ?
+      harbor.elevation(x,z)>s.height+1 || solids.blocked(x,z,s.height+2,3.5):city.field.blocked(x,z,s.height,3.5))){
       s.manual.failed="Terrain or obstacle";
       if(s.guide)s.takeControls();
     }
@@ -438,7 +449,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       passengerView(camera,{x,z},person);
       if(view==="Flap drive")jet.flaps(s.flaps,s.controls,s.slats);
       jet.root.visible=true;
-      sky.position.copy(camera.position);
+      sky?.position.copy(camera.position);
     }else position();
     contact(aircraft,s,jet.root.visible && s.gear===1);
     tracks(s);
@@ -458,19 +469,24 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       jet.wheels.front.detail(scale,Math.hypot(observerEar.x-noseGear,ear.y-1,ear.z)-1);
     }
     audio.current?.(s,pan,view==="Wing",muted||paused||!!s.manual?.failed,interior(view),section?.listener,gain,light.front.rain.value,observerEar,view==="Nose");
-    world.position.set(-x,-s.height,-z);
-    light.step(timeOfDay(),dt,s.elapsed,s.height);
+    const air=s.motion;
+    light.front.wind.x=air.south*knot;
+    light.front.wind.z=-air.east*knot;
+    if(s.alder){
+      city.field.world.position.set(-x,-s.height,-z);
+      city.field.update({x,z,height:s.height,heading:-s.yaw,pitch:s.pitch,bank:s.bank},camera);
+    }else{
+      world.position.set(-x,-s.height,-z);
+      light.step(timeOfDay(),dt,s.elapsed,s.height);
+    }
     light.illuminate(scene,fill,key);
     // Extend the shadow volume to the tips without changing sun direction.
     key.position.multiplyScalar(4.5);
     if(scene.fog instanceof T.FogExp2)scene.fog.density*=.47-.25*T.MathUtils.smoothstep(s.height,20,990);
     const eyeX=x+camera.position.x,eyeZ=z+camera.position.z;
-    const air=s.motion;
-    light.front.wind.x=air.south*knot;
-    light.front.wind.z=-air.east*knot;
-    harbor.update(person ? eyeX:x,person ? eyeZ:z,person,s.elapsed,s.bridge);
-    standGuide(s);
-    apron.intensity=light.lamps.value*1860;
+    harbor?.update(person ? eyeX:x,person ? eyeZ:z,person,s.elapsed,s.bridge);
+    standGuide?.(s);
+    apron.intensity=s.alder ? 0:light.lamps.value*1860;
     const enginesOn=s.n1.some(n=>n>0);
     const night=light.lamps.value;
     jet.film.set(s.wingWake.film,s.wingWake.runback,Math.min(1,s.airspeed/82),night);
@@ -485,15 +501,15 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       view==="Gear bay" || view==="Bogie" || view==="Nose gear" ? "gear":view==="Flap drive" && "flap";
     jet.lamps?.update(camera,lamps,!person && bay,!person && (view==="Controls" ? "full":detail && "detail"));
     beams(lamps.forward,camera.position,night,s.height);
-    tide.value=s.elapsed;
+    if(sea)sea.tide.value=s.elapsed;
     const shelter=!!person && (person.ride ? person.ride.inside:person.shore && indoors(person));
     // In a passenger seat the eye focuses through a wet side window.
     // Long, fast streaks outside contribute much less than the beads.
     const throughGlass=section && !person ? .49-.31*s.windshield.panes.flow:1;
-    rain(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter,throughGlass);
+    rain?.(eyeX,eyeZ,s.elapsed,s.height+camera.position.y,undefined,shelter,throughGlass);
     resolution.frame(now);
     jet.heat?.(s,camera,canvas,!person && !interior(view) && !reduced?.matches);
-    renderer.render(scene,camera);
+    entry.render(renderer,scene,camera);
     if(person)return;
     if(section)section.update(renderer,s,light.lamps.value);
     else if(interior(view))deck!.update(renderer,s,light.lamps.value);
@@ -508,6 +524,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     dispose(){
       cancelAnimationFrame(frame);
       observer.disconnect();
+      entry.dispose();
+      city?.field.dispose();city?.car.dispose();
       audio.dispose();
       document.removeEventListener("visibilitychange",visibility);
       orbit.removeEventListener("change",invalidate);

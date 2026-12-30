@@ -4762,3 +4762,13 @@ The water brought the count of top-level static instance batches in the city tes
 At the lobby in night rain, the 844 × 390 view used 146 main draws in both recordings. Main triangles changed from 1,035,176 to 1,036,884. A 320 × 568 view changed from 761,872 to 763,432 triangles at 113 draws. The sky deck used 133 draws in both captures. These were stepped Chromium runs with software WebGL.
 
 In an eight-second Chromium audio export, the revised fountain layer peaked at 0.046 of full scale. Turning through the same position reversed the 12 dB stereo difference. The wet spray and resonant layer together measured −49.38 dBFS on foot and −63.28 dBFS inside the car. The comparison recordings share a 16 dB playback boost.
+
+## South Inlet field survey
+
+The 168 × 126 grid uses 42,336 terrain triangles. The inspected field groups include 63,150 triangles for trees and windbreaks and 61,294 for structures, bridges and equipment. The road sign face adds two. The survey found a 35.98 m crest, zero height through the canal and pond samples and less than 0.1 mm of deviation across all 18 sampled farm pads. After adjusting the grade near two silos, the surveyed obstacles cleared the 1 in 50 approach check. This is a game clearance test. It does not establish airport suitability.
+
+A stepped Chromium walk at 844 × 390 along Orchard Walk recorded 13 draws and 137,946 triangles in the primary view, 24 draws and 311,276 triangles across the frame in the pre-release build. Later changes added surface grain, fence collision and roof detail. The test used software rendering. A physical phone frame-rate measurement remains open.
+
+## Port Alder A380 practice
+
+Offline Chromium with software WebGL ran the A380 page extracted from the first signed package. The flight used the same runway mesh and pavement plan as the other city aircraft. At 844 × 390 the aircraft reached 5.05 m above the strip after travelling 1,145 m. It climbed to 41 m with gear selected up before the pilot selected a separate Final 36. The approach passed the canal at 138 kt. A tablet-sized chase view and a 390 × 844 stopped view checked rotation. With flare assist, thrust closed at 11.78 m and full braking after contact, the dry landing registered 244 ft/min. The aircraft stopped on centreline at city X −945.37 m with about 595 m of runway left. No JavaScript or WebGL errors were recorded. Controls used emulated taps and keyboard input. The browser stepped through frames. Physical phone frame rates remain unmeasured.

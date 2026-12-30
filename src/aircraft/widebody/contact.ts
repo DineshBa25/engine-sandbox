@@ -1,6 +1,7 @@
 import * as T from "three";
 import {canvasMap} from "../geometry";
-import {airportIsland,grassAt} from "../gannet";
+import {airportIsland} from "../gannet";
+import {softSurface} from "./airfield";
 import type {Circuit} from "./circuit";
 import type {landingGear} from "./landingGear";
 import {trucks} from "./dimensions";
@@ -46,7 +47,7 @@ export function tireShadows(scene:T.Scene,wheels:ReturnType<typeof landingGear>)
         centre.setFromMatrixPosition(pose);
         centre.x-=pivot;
         centre.applyQuaternion(body.quaternion).add(body.position);
-        const surface=s.manual && grassAt(s.u-centre.z,s.v+centre.x) ? airportIsland.turf:0;
+        const surface=s.manual && softSurface(s.alder,s.u-centre.z,s.v+centre.x) ? airportIsland.turf:0;
         const clearance=centre.y+height-radius-surface;
         const gap=Math.max(0,clearance);
         if(gap>=.84)continue;

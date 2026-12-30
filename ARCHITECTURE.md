@@ -3382,3 +3382,11 @@ The two basins share one water mesh. Four parabolic jets per pool share the same
 The nozzle positions, impact points and ring axes in `city/crown/visit.ts` drive the water model and the stereo sources. The procedural recordings combine spray with decaying bubble resonances. The references are [Minnaert on the sound of water](https://doi.org/10.1080/14786443309462277) and [Cornell’s bubble synthesis work](https://www.cs.cornell.edu/projects/Sound/bubbles/). The spectra and levels are artistic estimates.
 
 The lift reads one motion state for the car, doors, passenger and indicator. The moving digits select a static glyph texture. The canopy footprint also controls visitor umbrellas and the rain mask.
+
+## South Inlet and the A380 on runway 36
+
+`city/aviation/farmGround.ts` owns the three lane curves, canal, bridge frames, farm pads and the triangular terrain grid. `fieldRise` samples the same diagonal used by Three.js so trees, building bases, pedestrians and terrain checks agree. The waterway, pond, outside edge and centre of the approach stay low. `lowlands.ts` applies a continuous land-use map and repeating surface grain. `steadings.ts` batches the structures and vegetation with the detailed homes in `farmhouse.ts`. The walking surface adds stepped porches and bridge decks. The porch bench uses the existing seating and picnic actions.
+
+`a380.html?alder` starts manual practice at Port Alder. Adding `&final=36` starts on final. The widebody coordinates remain metres east and south. City X is south and Z is west, so convert with `[v,-u]` for the camera, obstacles and pavement. `widebody/airfield.ts` queries paved surfaces per wheel. The city entry loader prepares the shared world, sky, light, rain, vehicle view and collision field before the aircraft can move. Gannet Bay retains its original airport, apron and circuit. Changing airports loads the other scene separately.
+
+References include [Airbus A380 aircraft characteristics, section 7](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf) for gear dimensions and [NPS Preservation Brief 20](https://www.nps.gov/orgs/1739/upload/preservation-brief-20-barns.pdf) for farm building forms and their relationship to the working landscape.

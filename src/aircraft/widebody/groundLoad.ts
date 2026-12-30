@@ -1,4 +1,5 @@
-import {airportIsland,apronGrid,bay,grassAt} from "../gannet";
+import {airportIsland,apronGrid,bay} from "../gannet";
+import {alderEdge,softSurface} from "./airfield";
 import type {Circuit} from "./circuit";
 import type {Leg} from "./undercarriage";
 import {pivot} from "./taxiPath";
@@ -72,8 +73,8 @@ export class GroundLoad{
     const sn=Math.sin(s.yaw),cs=Math.cos(s.yaw);
     const sp=Math.sin(s.gearState.pitch),cp=Math.cos(s.gearState.pitch);
     const sb=Math.sin(s.gearState.bank),cb=Math.cos(s.gearState.bank);
-    const runway=Math.min(Math.abs(s.v),Math.abs(s.v-bay.separation))<bay.width/2;
-    const along=s.speed*sn;
+    const runway=s.alder ? alderEdge(s.u,s.v)<=0:Math.min(Math.abs(s.v),Math.abs(s.v-bay.separation))<bay.width/2;
+    const along=s.speed*(s.alder ? cs:sn);
     const moving=dt>1e-7 && s.speed>.12;
     for(const leg of legs){
       const {x,z,wing}=leg;
@@ -90,7 +91,7 @@ export class GroundLoad{
         const dz=z+leg.dz-axle.offset*tilt*sb;
         const arm=dx*cp+(dy*cb-dz*sb)*sp,side=dz*cb+dy*sb;
         const u=s.u+arm*sn-side*cs,v=s.v+arm*cs+side*sn;
-        const soft=axle.grass=!!s.manual && grassAt(u,v);
+        const soft=axle.grass=!!s.manual && softSurface(s.alder,u,v);
         if(soft)this.grass+=share;
         // Retain the latest spin-up per axle in runway coordinates.
         // Stop at rolling contact, even at 10x or between render frames.
@@ -121,8 +122,8 @@ export class GroundLoad{
           if(z)this.mainBump+=share*bump;
           else this.noseBump=bump;
         }else if(moving && runway){
-          impulse=share*dt*ripple(u,v,along);
-        }else if(moving && v>=near && v<=far && u>=west && u<=east &&
+          impulse=share*dt*(s.alder ? ripple(-v,u,along):ripple(u,v,along));
+        }else if(moving && !s.alder && v>=near && v<=far && u>=west && u<=east &&
           Math.abs(u-axle.u)<slab && Math.abs(v-axle.v)<slab){
           const hit=Math.max(joint(axle.u,u,v-near,dt),joint(axle.v-near,v-near,u,dt));
           impulse=share*.74*hit;

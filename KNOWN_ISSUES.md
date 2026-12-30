@@ -481,7 +481,7 @@ The 738 forward lamps use fitted cones on airport pavement. Wet glints are local
 
 ### South Inlet farms
 
-The lanes, ditches, pond and canal use a flat aerial map. The bridges, tide gate and farm buildings are 3D. Fields remain outside the supported driving area. Traffic, water flow and bridge crossings have no local simulation. The obstacle grid represents buildings and windbreaks but omits small field equipment, parapets and the pump gates. A separate pass should blend the boundary toward the foothills and add moving traffic on the village road.
+Orchard Walk, the bridge decks and the porches are accessible on foot. The farmhouse doors and windows are exterior details. Vehicle handling and traffic still follow the city road network. The field lanes and ditches are painted onto the rolling surface. Water levels are fixed. The flight obstacle grid covers buildings and windbreaks but omits small equipment, parapets and pump gates.
 
 ### 738 flap inspection
 
@@ -524,6 +524,8 @@ The 87.5° roll, 8° forward and 11° aft travel are estimates. Both trim switch
 Wheel inspection deliberately lowers the camera. Use Forward or Home to fly with the runway and approach cues in view. The drag and simultaneous tap checks used emulated Chromium touch input. Real phones and mobile Safari still need testing.
 
 ### A380-class circuit and manual flight
+
+- Port Alder runway 36 is 1,600 m long and 32 m wide. This is a manual sandbox challenge with a light 20 t departure fuel load. It does not represent an approved A380 operation. The short strip leaves little margin for a late touchdown. B3, guided circuits, automated landing and exit selection require Gannet Bay. Changing airports starts a new flight.
 
 - Wing bending estimates load from flight motion. The nominal 1.85 m tip rise, panel deflections, actuator rates, strut paths and hydraulic sounds are approximations. The model omits independent hydraulic failures. Tire compression and structural vibration are estimates. The synthesized fan and exhaust mix has no measured Trent 900 sound calibration. Check fan aliasing, fine panel seams and audio levels on physical phones. Sampled tire clearances and coplanar faces do not cover every contact or view angle.
 - The A380 uses estimated track stations, rotation angles and lateral load response. The clearance check uses a level runway, fixed strut length, zero bank and a rotation about the aft axle. It does not cover uneven pavement, tire compression, lateral drift or the whole aircraft at every attitude. The exterior camera follows wing displacement with conservative boxes. Light seen through an open flap slot is intentional.

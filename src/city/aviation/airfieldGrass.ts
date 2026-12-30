@@ -5,7 +5,7 @@ import {seeded} from "../plan";
 
 // Use the same tile at three scales. Fine strokes near the tires,
 // clumps of grass, and patches of drier ground seen from the air.
-function grain(){
+export function groundGrain(){
   const size=256,random=seeded(7523);
   const data=new Uint8Array(size*size*4);
   for(let i=0;i<data.length;i+=4){
@@ -31,7 +31,7 @@ export function airfieldGrass({material,geometry}:T.Mesh<T.BufferGeometry,T.Mesh
   const uv=new T.BufferAttribute(new Float32Array(p.count*2),2);
   for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i),-p.getZ(i));
   geometry.setAttribute("uv",uv);
-  material.map=grain();
+  material.map=groundGrain();
   material.customProgramCacheKey=()=>"airfield-grass";
   material.onBeforeCompile=shader=>{
     shader.uniforms.wet=front.wet;

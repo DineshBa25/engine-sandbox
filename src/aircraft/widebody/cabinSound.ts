@@ -55,7 +55,7 @@ export function floorVibration(s:Circuit,x:number,side:number){
       // Sample the two runway profile wavelengths used by GroundLoad.
       // Wheels on the same track encounter the same rough patches in
       // turn. Audio-rate noise carries the fine texture between them.
-      const texture=a.grass ? 1.56+.56*grassBump(a.u,a.v):runwayTexture(a.u,a.v);
+      const texture=a.grass ? 1.56+.56*grassBump(a.u,a.v):s.alder ? runwayTexture(-a.v,a.u):runwayTexture(a.u,a.v);
       const speed=Math.min(1.16,Math.abs(a.speed)/72);
       energy+=(path*texture)**2*(a.deflection/leg.squash)*speed**3;
     }

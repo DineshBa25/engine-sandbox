@@ -1,3 +1,4 @@
+import {strip} from "../flight";
 import {bay} from "../gannet";
 import type {Circuit} from "./circuit";
 import {wingTrack} from "./dimensions";
@@ -16,6 +17,8 @@ export const goAroundPower=(s:Circuit)=>(s.manual?.throttle??s.lever)>=.75;
 // Both ends of each Gannet runway. Use ground track so a crabbed
 // crosswind approach can qualify. Leave room for the outer tires.
 export function overRunway(s:Circuit){
+  if(s.alder)return Math.abs(s.u)<=strip.halfWidth-wingTrack-1 && Math.cos(groundTrack(s).track)>Math.cos(5*Math.PI/180) &&
+    s.v<=strip.start+100 && s.v-strip.end>=850;
   const offset=Math.min(Math.abs(s.v),Math.abs(s.v-bay.separation));
   if(offset>bay.width/2-wingTrack-1)return false;
   const {track}=groundTrack(s);

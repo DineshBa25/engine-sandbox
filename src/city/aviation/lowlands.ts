@@ -6,13 +6,15 @@ import {harbor,seeded,type obstacles} from "../plan";
 import {model} from "../harbor/model";
 import {lenses} from "./bayLights";
 import {surface} from "./bayPavement";
+import {groundGrain} from "./airfieldGrass";
 import {steadings} from "./steadings";
+import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
+export {bottomland,channelX} from "./farmGround";
 
 type P=[number,number];
 type Brush=CanvasRenderingContext2D;
 type Solids=ReturnType<typeof obstacles>;
-const north=780,south=3760,west=770;
-export const bottomland:[number,number,number,number]=[north,south,harbor,west];
+const [north,south,,west]=bottomland;
 const width=south-north,depth=west-harbor;
 const crops=["#76864c","#8c9a61","#a29b68","#91a16d","#788853","#948453","#797d4e",
   "#a79464","#73825a","#938760","#8e8856","#597646","#84704c","#b3a977","#607948"];
@@ -31,12 +33,6 @@ function strip(c:Brush,path:P[],color:string){
 
 // Aerial texture in the same metre grid as the farm buildings, roads and
 // shelterbelts. The canal cuts across the property lines to the tide gate.
-export const channelX=(z:number)=>2070+.284*(z-harbor)+95*Math.sin(z/238)+32*Math.cos(z/83);
-const roads=[
-  (x:number)=>-1120+54*Math.sin(x/304)-17*Math.cos(x/102),
-  (x:number)=>-356+(1-T.MathUtils.smoothstep(x,3250,3710))*(43*Math.cos(x/207)-42*Math.sin(x/505)),
-  (x:number)=>434+46*Math.cos(x/260)+19*Math.cos(x/105)
-];
 const orchard=(x:number,z:number)=>(x<1840 && z>200) || (x>2800 && z< -588);
 function field(c:Brush,a:P,b:P,d:P,e:P,rng:()=>number){
   const [x,z]=at(a,d,.5);
@@ -85,7 +81,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
     }
     // Windbreaks, levees and drainage. Lay down the grass and dirt under
     // the crowns before stamping the gravel tracks and crossing decks.
-    const farm=steadings(b,c,solids,lamp,roads);
+    const farm=steadings(b,c,solids,lamp);
     for(let j=1;j<grid.length;j++){
       for(let i=1;i<xs.length;i++){
         const a=grid[j-1][i],d=grid[j][i];
@@ -158,6 +154,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
       line(c,path,main ? "#716f69":"#948369",main ? 11:6);
       if(main)line(c,path,"#d2be88",.45);
     }
+    lane(Array.from({length:45},(_,i):P=>[775+i*5,footway(775+i*5)]),false);
     for(const x of [995,3400])lane([[x,roads[0](x)],[x,roads[2](x)]],false);
     for(const [i,road] of roads.entries()){
       const end=i===1 ? south:3400;
@@ -167,13 +164,13 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
       });
       lane(route,i===1);
       // The two curves intersect at the bridge deck's centre.
-      let x=channelX(road(2200));
-      for(let j=0;j<8;j++)x=channelX(road(x));
-      farm.bridge(x,road(x),Math.atan2(road(x+6)-road(x-6),12));
+      const {x,z,angle}=crossings[i];
+      farm.bridge(x,z,angle);
     }
     farm.pump(channelX(harbor+18),harbor+18);
     yield;
     yield* farm.yards();
+    farm.path(area);
     farm.windbreaks(area);
     // Break the large constant-colour regions up without a per-pixel
     // shader or an additional texture on ordinary city streets.
@@ -185,7 +182,28 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
   }
   const grass=paint("#ffffff",0,1);
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
-  mesh(root,new T.PlaneGeometry(width,depth,24,18).rotateX(-Math.PI/2),grass,
+  grass.map.anisotropy=4;
+  // The parcel map covers nearly three kilometres. A second, mipmapped
+  // metre grid keeps the gravel and grass readable at walking height.
+  grass.roughnessMap=groundGrain();
+  grass.customProgramCacheKey=()=>"south-inlet";
+  grass.onBeforeCompile=shader=>{
+    shader.uniforms.moisture=light.front.wet;
+    shader.fragmentShader="uniform float moisture;\n"+shader.fragmentShader.replace(
+      "#include <roughnessmap_fragment>",`
+        vec2 metres=vMapUv*vec2(${width.toFixed(1)},${depth.toFixed(1)});
+        vec3 fine=texture2D(roughnessMap,metres*.136).rgb-.5;
+        vec3 patchwork=texture2D(roughnessMap,mat2(.014,.006,-.006,.014)*metres).rgb-.5;
+        float pasture=smoothstep(-.01,.04,diffuseColor.g-diffuseColor.r);
+        float water=smoothstep(.04,.075,diffuseColor.b-diffuseColor.r);
+        float grain=dot(fine,vec3(.29,.34,.18))+patchwork.g*.32;
+        diffuseColor.rgb*=1.+mix(grain,.11*patchwork.b,water);
+        diffuseColor.g*=1.+pasture*.24*patchwork.r;
+        diffuseColor.rgb*=1.-.21*moisture;
+        float roughnessFactor=mix(.93-.17*moisture+.12*fine.g,.39,water);
+      `);
+  };
+  mesh(root,valleyFloor(),grass,
     [north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
   surface(area,b).name="Farm roofs, bridges and tide gate";
   finish();

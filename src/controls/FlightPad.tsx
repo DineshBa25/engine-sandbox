@@ -59,8 +59,8 @@ export function useFlightControls() {
     clean:layout==="clean", focus:layout==="flight-focus"};
 }
 
-export function FlightSetup({controls, children, manual=true, jet=false, runway27=false}:{
-  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; manual?:boolean; jet?:boolean; runway27?:boolean;
+export function FlightSetup({controls, children, manual=true, jet=false, runway27=false, alder380=false}:{
+  controls:ReturnType<typeof useFlightControls>; children?:ReactNode; manual?:boolean; jet?:boolean; runway27?:boolean; alder380?:boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const {options, change, setEditing, tilt, controller} = controls;
@@ -104,7 +104,7 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
           {runway27 && gannetCrosswinds.map(windSouthKt=><TouchButton key={windSouthKt} aria-pressed={options.windSouthKt===windSouthKt}
             onClick={()=>change({...options,windEastKt:0,windSouthKt})}>{crosswindLabel(windSouthKt)}</TouchButton>)}
         </div>
-        <small>{runway27 ? "Wind applies to the circuit and both finals. Choose N or S for a crosswind. Flare around 40 ft. Steer or use the pedals to take over alignment.":
+        <small>{alder380 ? "Wind on runway 36. Choose E or W for a crosswind. Use the pedals to take over alignment.":runway27 ? "Wind applies to the circuit and both finals. Choose N or S for a crosswind. Flare around 40 ft. Steer or use the pedals to take over alignment.":
           "Wind from the west or east during manual flight. On runway 36, steer slightly left for W or right for E to hold the centerline."}</small>
       </section>
       <TouchCenterSetting control="yoke" checked={options.centerOnTouch}

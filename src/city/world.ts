@@ -8,6 +8,7 @@ import { buildPackCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
+import {fieldRise} from "./aviation/farmGround";
 import {bottomland,buildLowlands} from "./aviation/lowlands";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
@@ -98,9 +99,8 @@ type RoadEvents={
 
 export const createCity=buildNow(buildCity);
 
-export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront,ambient:number)=>void) {
+export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront,ambient:number)=>void, light=lighting()) {
   const resume=vehicle==="truck" ? handoff:undefined;
-  const light=lighting();
   yield "Airfield";
   const { world:outside, sky } = yield* buildAirfield(light,bottomland);
   const world=new CityLayer();
@@ -348,7 +348,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   function blocked(x:number,z:number,height=0,radius=1.2) {
     const deck=garages.blocked(x,z,height,radius);
     if(deck!==undefined)return deck;
-    return height<groundAt(x,z)-.01 || height<crossing.elevation(x,z)-.01 || house.gateBlocked(x,z,height,radius) || house.applianceBlocked(x,z,height,radius) ||
+    return height<groundAt(x,z)-.01 || height<fieldRise(x,z)-.09 || height<crossing.elevation(x,z)-.01 || house.gateBlocked(x,z,height,radius) || house.applianceBlocked(x,z,height,radius) ||
       city.solids.blocked(x,z,height,radius) || touchesDisplay(x,z,height,radius) ||
       hitsTrain(x,z,height,radius,rail) || hitsFerry(x,z,height,radius,seconds) ||
       nearby.some(car=>touchesCar(car,x,z,radius,height)) ||

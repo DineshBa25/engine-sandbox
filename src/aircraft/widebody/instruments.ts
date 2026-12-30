@@ -1,4 +1,6 @@
 import * as T from "three";
+import {strip} from "../flight";
+import {exits,taxi} from "../taxiways";
 import {canvasMap} from "../geometry";
 import {bay,departurePath,e4,lineupStation,taxiExits} from "../gannet";
 import {b3} from "./dimensions";
@@ -157,7 +159,18 @@ function navigation(c:Pen,s:Circuit){
   c.save();c.translate(144,174);c.beginPath();c.arc(0,0,123,0,2*Math.PI);c.clip();
   arc(c,0,0,61,"#4b6a86");
   const p=(u:number,v:number)=>relative(s,u,v).map(n=>n*scale);
-  for(const v of [0,bay.separation]){
+  if(s.alder){
+    path(c,"#e3e2de",Math.max(3,strip.halfWidth*2*scale),...p(0,strip.start),...p(0,strip.end));
+    if(nm<=2){
+      path(c,"#899ab2",3,...p(-taxi.parallel,exits[0].x),...p(-taxi.parallel,exits[2].x));
+      for(const exit of exits)path(c,"#899ab2",3,...p(0,exit.x),...p(-taxi.parallel,exit.x));
+    }else{
+      for(const [u,v,label] of [[548,-1055,"CITY"],[356,1850,"INLET"],[1440,-1200,"PIER"]] as const){
+        const [x,y]=p(u,v);
+        text(c,label,x+22,y,10,blue,"left");
+      }
+    }
+  }else for(const v of [0,bay.separation]){
     const a=p(0,v),b=p(bay.length,v);
     path(c,"#e3e2de",Math.max(3,bay.width*scale),...a,...b);
     if(nm<=2){
@@ -166,9 +179,11 @@ function navigation(c:Pen,s:Circuit){
       for(const u of taxiExits)path(c,"#899ab2",3,...p(u,v),...p(u,taxi));
     }
   }
-  path(c,yellow,2,...p(b3.u,bay.parallel),...p(b3.u,b3.stop));
-  const [x,y]=p(b3.u,b3.stop);
-  text(c,"B3",x,y+10,14,yellow);
+  if(!s.alder){
+    path(c,yellow,2,...p(b3.u,bay.parallel),...p(b3.u,b3.stop));
+    const [x,y]=p(b3.u,b3.stop);
+    text(c,"B3",x,y+10,14,yellow);
+  }
   c.strokeStyle=green;c.lineWidth=2;c.beginPath();
   // Trace the actual clearance from the current bogie station, including
   // the pilot's lead-in and the correct side of the stand.
@@ -177,7 +192,12 @@ function navigation(c:Pen,s:Circuit){
     c.lineTo(x,y);
   };
   const plan=s.manual?.vacate;
-  if(plan?.exit){
+  if(s.alder){
+    c.strokeStyle=signal ? "#ff79fa":blue;
+    c.setLineDash([9,5]);
+    mark({u:0,v:strip.start});
+    mark({u:0,v:strip.start+35000});
+  }else if(plan?.exit){
     // Use the same reference as the bogie path, including the radius
     // before the exit centreline. Only highlight the selected turn.
     const route=arrival(plan.exit,plan.west);
@@ -240,7 +260,7 @@ function navigation(c:Pen,s:Circuit){
   const route=plan?.exit ? "BTV "+plan.name+"  /  "+Math.max(0,Math.round(plan.remaining(s)))+" M":
     signal && signal.d>0 ? "RWY "+signal.runway+"  /  "+(signal.d/1852).toFixed(1)+" NM":
     s.phase==="exit" || s.phase==="clearRunway" ? runway+"  /  "+s.exitName:
-    s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":"GANNET BAY  /  "+runway;
+    s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":s.alder ? "PORT ALDER  /  36":"GANNET BAY  /  "+runway;
   text(c,route,144,363,18,plan?.late ? orange:green);
 }
 
@@ -375,6 +395,16 @@ function systems(c:Pen,s:Circuit){
   travel("FLAPS",161,flap,s.flaps,h.flapTarget/33);
 }
 function flightPlan(c:Pen,s:Circuit){
+  if(s.alder){
+    text(c,"F-PLN   PORT ALDER",144,21,20);
+    fill(c,grey,0,45,288,30);text(c,"MANUAL    RWY 36",144,61,18,green);
+    text(c,"SOUTH INLET",144,117,18);
+    text(c,"360°     3.0°",144,155,18,green);
+    text(c,"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
+    text(c,"WIDTH     "+strip.halfWidth*2+" M",144,248,18);
+    text(c,"SHORT FIELD",144,356,16,orange);
+    return;
+  }
   text(c,"F-PLN   GANNET BAY",144,21,20);
   fill(c,grey,0,45,288,30);text(c,"FROM B3    RWY "+s.runway,144,61,18,green);
   const legs=s.eastbound ?

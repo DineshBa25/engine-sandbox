@@ -14,6 +14,7 @@ import {ControlCheck} from "./controlCheck";
 import {HydraulicDemand} from "./hydraulics";
 import {Undercarriage} from "./undercarriage";
 import {atDoor,b3Passenger,type Passenger} from "../jet/arrivals";
+import {strip} from "../flight";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
@@ -77,6 +78,8 @@ const actions:Partial<Record<Phase,string>>={
   hold:"Line up",ready:"Fly circuit",clearRunway:"Taxi to B3",parked:"Shut down",off:"Dock bridges",complete:"New flight"
 };
 export class Circuit{
+  // Both fields use east (u), south (v). The origin for 36 is the city origin.
+  alder=false;
   phase:Phase="docked";
   private selectedRunway:Runway="27R";
   get runway(){return this.selectedRunway;}
@@ -202,11 +205,12 @@ export class Circuit{
   }
   get exitName(){return this.plannedRoute?.name??(this.eastbound ? "E3":"E2");}
   get landingRunway(){
+    if(this.alder)return "36";
     const west=this.plannedRoute?.west;
     return approachSignal(this)?.runway??(west===undefined ? this.runway:west ? "27R":"09L");
   }
   get approachingStand(){
-    return !!this.manual && !this.manual.failed && !this.height && this.gear===1 && this.speed<8 &&
+    return !this.alder && !!this.manual && !this.manual.failed && !this.height && this.gear===1 && this.speed<8 &&
       this.v>bay.parallel+35 && this.v<parkingNose && Math.abs(this.u-b3.u)<12 && Math.cos(this.yaw)<-.94;
   }
   get taxiingIn(){
@@ -217,6 +221,7 @@ export class Circuit{
     return this.arrival ? this.arrival.pose(d):inbound(d);
   }
   get caption(){
+    if(this.alder)return "Port Alder · 36";
     if(this.guide?.initial)return "Go-around · "+this.runway;
     if(this.guide?.leg==="final" && (Math.abs(this.v)>5 ||
       Math.abs(this.height-(glideStation-this.distance)*glideGradient)>3))return "Intercept · "+this.runway;
@@ -225,6 +230,7 @@ export class Circuit{
     return this.eastbound ? eastboundCaptions[phase]??captions[phase]:captions[phase];
   }
   get taxiOption(){
+    if(this.alder)return;
     const m=this.manual;
     // Wait for the pilot's selected braking run to finish. An earlier
     // taxi calculation can briefly prefer the wrong exit at 23 kt.
@@ -248,7 +254,7 @@ export class Circuit{
   get canTakeControls(){
     return !!this.guide || this.taxiingIn || ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land"].includes(this.phase);
   }
-  get canGoAround(){return canGoAround(this);}
+  get canGoAround(){return !this.alder && canGoAround(this);}
   beginLanding(){
     // Recheck on activation. Only the route cursor changes, so the
     // pilot can take the same aircraft straight back at any point.
@@ -286,12 +292,13 @@ export class Circuit{
     this.manual=new ManualFlight(this);
     this.change("manual");
   }
-  practice(approach=false,south=0,east=0,runway=this.runway){
+  practice(approach=false,south=0,east=0,runway:Runway|"36"=this.alder ? "36":this.runway){
     // A runway start uses the dispatch chosen at B3. The final
     // exercise always starts at the reference landing weight.
-    const load=this.fuel.block;
+    const load=runway==="36" ? 20000:this.fuel.block;
     Object.assign(this,new Circuit());
-    this.selectedRunway=runway;
+    if(runway==="36")this.alder=true;
+    else this.selectedRunway=runway;
     if(!approach){
       this.loadFuel(load);
       this.controls.flex=this.fuel.sag;
@@ -300,8 +307,14 @@ export class Circuit{
     this.started.fill(true);
     this.gear=1;this.highLift.preset(approach ? 4:2);
     // Start five kilometres up the straight portion of the guided glide.
-    this.u=courseU(approach ? bay.length-glideAim+5000:rollAt,this.eastbound);
-    this.v=0;this.yaw=this.eastbound ? -quarter:quarter;
+    if(this.alder){
+      this.u=0;
+      this.v=strip.start+(approach ? 5000-glideAim:-44);
+      this.yaw=0;
+    }else{
+      this.u=courseU(approach ? bay.length-glideAim+5000:rollAt,this.eastbound);
+      this.v=0;this.yaw=this.eastbound ? -quarter:quarter;
+    }
     if(approach){
       this.controls.flex=1.85;
       this.speed=138*knot;
@@ -309,10 +322,10 @@ export class Circuit{
       this.height=5000*glideGradient;
       // Keep 138 kt through the air while following the three-degree
       // path over the ground. Resolve the wind along and normal to it.
-      const angle=Math.atan(glideGradient),wind=(this.eastbound ? -east:east)*knot;
-      const along=Math.sqrt(this.speed**2-(south*knot)**2-(wind*Math.sin(angle))**2)-wind*Math.cos(angle);
+      const angle=Math.atan(glideGradient),wind=(this.alder ? south:this.eastbound ? -east:east)*knot;
+      const along=Math.sqrt(this.speed**2-((this.alder ? east:south)*knot)**2-(wind*Math.sin(angle))**2)-wind*Math.cos(angle);
       this.climbRate=-along*Math.sin(angle);
-      if(east){
+      if(wind){
         const density=Math.exp(-this.height/9700);
         this.lever=powerFor(this,density,liftScale(this,this.speed,density),0);
       }
@@ -329,7 +342,7 @@ export class Circuit{
     // The preset already specifies airspeed including the descent.
     this.motion.south=south;this.motion.east=east;
     this.enterManualFlight();
-    if(approach && south)this.manual!.lineUpFinal(this);
+    if(approach && (this.alder ? east:south))this.manual!.lineUpFinal(this);
     this.gearState.advance(this,0,0,this.speed,this.climbRate);
     this.hydraulics.advance(this,0);
   }

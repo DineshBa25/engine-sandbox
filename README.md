@@ -27,6 +27,14 @@ Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For dev
 | [Skyhawk](http://127.0.0.1:4173/aircraft.html) | Hangar with Runway and Take off actions |
 | [Alder Air 738](http://127.0.0.1:4173/jet.html) | Hangar with Fly manually and Board flight actions |
 | [Skyhawk flyover](http://127.0.0.1:4173/aircraft.html?city) · [738 flyover](http://127.0.0.1:4173/jet.html?city) | Chase camera above the city |
+| [Alder Air 380 at Port Alder](http://127.0.0.1:4173/a380.html?alder) · [Final 36](http://127.0.0.1:4173/a380.html?alder&final=36) | Start on the runway or fly in over South Inlet |
+| [Alder Air 380 at Gannet Bay](http://127.0.0.1:4173/a380.html) | Stand B3, manual flying and guided circuits |
+
+## From the city to South Inlet
+
+In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → Alder Air 380**. You can also use **Map → Choose aircraft**. From Gannet Bay, use **Flight menu → Port Alder · 36**. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings, then bring thrust to idle at 40 ft and brake promptly on touchdown. The short 1,600 m strip is a sandbox challenge. For the regular guided circuit, choose **Gannet Bay · B3**.
+
+On foot, start at Marina Way and Southport Road. Follow Orchard Walk into the fields. Take the first driveway on the right. Climb the steps of the red farmhouse, move near the bench and choose **Sit on porch**. Choose **Stand up** to continue exploring.
 
 ## Starting Harbor drive in Pine Hills
 
