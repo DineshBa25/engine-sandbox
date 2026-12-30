@@ -159,7 +159,11 @@ export const vistaJunction=keys.get("-1220:250")!;
 // Mark every existing arm of these unsignalized junctions. The minor
 // roads already get transverse lines from their stop sign assemblies.
 export const depotBirch=keys.get("-1750:108")!,depotAirport=keys.get("-1750:-216")!;
-export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport];
+export const pierJunctions=[keys.get("-1110:-1440")!,keys.get("-1000:-1440")!];
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...pierJunctions];
+// The waterfront and the airfield continue across the ends of the side
+// streets. These T junctions have two ramps on the far curb, not corners.
+export const straightEastCurb=(n:Junction)=>n===birchJunction || pierJunctions.includes(n);
 // The fourth leg at Westview is the drivable highway beyond the city
 // grid. Keep Library Street open and stop the two side approaches.
 export const ridgeJunction=keys.get("-1000:1260")!;

@@ -6,7 +6,7 @@ import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
-import {crossings,hasRamps,birchJunction,markedJunctions,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
+import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
@@ -66,11 +66,11 @@ test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the
   walk.dispose();
 });
 
-test("Pine, Market, Vista, Birch and Depot have two clear curb ramps and a level landing at each full corner",()=>{
+test("Pine, Market, Vista, Birch, Depot and Harbor have two clear curb ramps and a level landing at each full corner",()=>{
   const route=[...crossings.filter(hasRamps),...markedJunctions];
   assert.ok(route.some(n=>n.z===marketStreet) && route.some(n=>n.z===pineAvenue));
   for(const node of route)for(const sx of [-1,1])for(const sz of [-1,1]){
-    if(node===birchJunction && sz<0)continue; // The airfield has a straight curb.
+    if(straightEastCurb(node) && sz<0)continue; // Straight ramps are checked separately.
     const x=node.x+sx*halfRoad,z=node.z+sz*halfRoad;
     const mural=node.x===-490 && node.z===marketStreet && sx===1;
     assert.equal(city.solids.blocked(x+sx*(mural ? 3.94:.48),z+sz*.48,0,.08),node.signal);

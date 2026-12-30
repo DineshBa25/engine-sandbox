@@ -23,6 +23,10 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Pull out of the overlook in moving traffic. Continue past Admiral Avenue, Grove Street and Laurel Street to the turn at Depot Road and the approach to Airport Road.
 - [x] Drive the Integra from Pine Hills to Crown Center in one session including a walk to the shelter. Verify the change of destination to Alder Fuel.
 - [x] Keep the selected gamepad when returning to a parked car. Confirm that held ignition and accelerator inputs cannot start or move the car.
+- [x] Drive from Crown Center to Alder Fuel in the Sierra in night rain. Stop at the pump, refuel, walk, cycle the door, restart and move off.
+- [x] Drive the Integra from Pine Hills through Crown Center to Alder Fuel in one session. Restart after both walks and check the directions to Harbor Pier.
+- [x] Stop and turn at Harbor Drive. Park beyond the taxi stand, cross at Library Street, visit Salt & Fin and return to the car via the Union Square crossing.
+- [ ] Detail the ground floors on Harbor Drive opposite the pier. Check storefronts, signs, door access, nighttime lighting and the curb space around the two taxi stands.
 - [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
 
 ## Flight expansion

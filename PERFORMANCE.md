@@ -4507,3 +4507,15 @@ With other builds and tests stopped, a fresh browser loaded each local build at 
 | Markings and Crown Green · fc92c67 | 554 | 2,187,198 | 429.7 MB | 56.3 s | 1,306 ms |
 
 The revised scene added 4,164 triangles (0.19%). The large timing difference under concurrent load did not recur. Both runs used Chromium with llvmpipe software WebGL and synchronous pixel readback. Individual readings overlap. A single run per build cannot establish a speedup or predict hardware frame rates.
+
+### Harbor Drive crossings
+
+These captures use the same daylight approach to Harbor Drive from Union Square in the Integra. In each 844 × 390 browser run the car stops at the sign and waits for traffic. The counts include the additional rendering passes and, in the driver view, the mirrors.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Chase, 36 m to the turn | 392 | 396 | 1,470,545 | 1,488,577 |
+| Chase, 19 m to the turn | 397 | 401 | 1,481,083 | 1,499,115 |
+| Driver, 18 m to the turn | 957 | 959 | 3,160,039 | 3,161,431 |
+
+The crossings, signs and graded pavement added about 1.2% to the chase view and 0.04% to the driver view by triangle count. Both builds used the same software renderer. These simultaneous drives were used for geometry comparisons only.

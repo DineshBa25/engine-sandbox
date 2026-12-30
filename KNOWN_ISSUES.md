@@ -6,7 +6,7 @@
 
 - Crosswalks, stop bars and STOP lettering share the wet asphalt and headlight response. The two yellow lines on local streets are now filtered across the road. Check distant markings and reflective studs on physical phones.
 
-- Vista, Birch and both ends of the new Depot Road sidewalk have no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
+- Vista, Birch, both ends of the Depot Road sidewalk and the Harbor Drive crossings at Union Square and Library Street have no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
 
 - The lamps and fence on Depot Road stop either side of the runway approach. The sidewalk continues across this darker stretch. There is no pedestrian route through the airfield to the terminal. Follow the fence around to Airport Road.
 

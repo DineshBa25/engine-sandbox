@@ -1,7 +1,7 @@
 import * as T from "three";
 import { model } from "./harbor/model";
 import { driveHalf, driveway, houseLots, walkWidth } from "./architecture/driveway";
-import { birchJunction, crossings, hasRamps, markedJunctions, pineAvenue } from "./junctions";
+import { crossings, hasRamps, markedJunctions, pineAvenue, straightEastCurb } from "./junctions";
 import { curbHeight as h } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
 import type { City } from "./scenery";
@@ -26,7 +26,7 @@ export function rampLanding(p:Location){
   const offset=halfRoad+walkWidth-.1;
   for(const node of ramped){
     const {x,z}=node;
-    if(node===birchJunction && p.z<z)continue;
+    if(straightEastCurb(node) && p.z<z)continue;
     const dx=p.x-x,dz=p.z-z;
     if(Math.abs(dz)<halfRoad || Math.abs(dz)>halfRoad+extent)continue;
     if(Math.abs(dx)>=halfRoad && Math.abs(dx)<=halfRoad+extent)

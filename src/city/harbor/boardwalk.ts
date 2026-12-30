@@ -101,7 +101,8 @@ export function platform(city:City,x:number) {
   planks.receiveShadow=true;
   city.world.add(planks);
   box("#755442",x,y-.68,mid,width,1.3,length);
-  box("#bcb3a3",x,.032,harbor+3,width,.176,6);
+  // Harbor Pier has a continuous sloping approach in the promenade.
+  if(x!==pier.x)box("#bcb3a3",x,.032,harbor+3,width,.176,6);
   // Leave exactly the sliding gate opening clear at the ferry landing.
   const rail=width/2-.42;
   const end=harbor-length+.42;

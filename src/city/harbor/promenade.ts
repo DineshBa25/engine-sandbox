@@ -1,15 +1,62 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { bench } from "../commons";
-import { harbor, pier, river, wharves } from "../plan";
+import { rampOffset, rampWidth, straightRamp } from "../curbRamps";
+import { pierJunctions } from "../junctions";
+import { curbHeight } from "../paving";
+import { harbor, halfRoad, pier, pierWalk } from "../plan";
 import type { City } from "../scenery";
 
 const teal="#135663",navy="#173843",brass="#bb8950";
 const edge=harbor+.32;
 const sections=[
-  [wharves[2]+32.5,pier.x-pier.width/2],
-  [pier.x+pier.width/2,river.north-.5],
+  [pierWalk.start,pier.x-pier.width/2],
+  [pier.x+pier.width/2,pierWalk.end-.5],
 ];
+const ramps=pierJunctions.flatMap(n=>[-1,1].map(side=>n.x+side*(halfRoad+rampOffset)));
+export const nearLanding=(x:number,halfWidth:number)=>
+  ramps.some(u=>Math.abs(u-x)<rampWidth/2+halfWidth);
+
+function paving(city:City) {
+  const {start,end,curb,depth}=pierWalk;
+  const inside=curb-depth;
+  // Keep a 1.37 m level route behind the flares. Split the actual top
+  // of the seawall so no slab fills in the bottom of a curb ramp.
+  let a=start;
+  function level(b:number){
+    city.part("approach","#bbb8ab",(a+b)/2,curbHeight-.12,curb-depth/2,b-a,.24,depth);
+  }
+  for(const x of ramps){
+    level(x-rampWidth/2);
+    straightRamp(city,x,curb,-1,depth);
+    a=x+rampWidth/2;
+  }
+  level(end);
+
+  // Rise 190 mm over the remaining 3.88 m to the timber deck. The
+  // surface either side meets the bases of the original posts and seats.
+  const run=inside-harbor;
+  function apron(left:number,right:number,top:number){
+    const rise=top-curbHeight,angle=Math.atan2(rise,run);
+    const c=(left+right)/2,y=(top+curbHeight)/2,z=(inside+harbor)/2;
+    const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),angle);
+    city.part("box",top===pier.deck ? "#c7b69d":"#b4aa97",c,
+      y-.16*Math.cos(angle),z-.16*Math.sin(angle),right-left,.32,Math.hypot(run,rise),false,q);
+    city.pavingTops.add(c,z,right-left,run,y,0,-rise/run);
+  }
+  const left=pier.x-pier.width/2,right=pier.x+pier.width/2;
+  apron(start,left,.08);
+  apron(left,right,pier.deck);
+  apron(right,end,.08);
+  // Return the stone coping beside the two exposed edges of the rise.
+  // Leave the level promenade and the flared end of each ramp clear.
+  const length=run-.42,z=harbor+length/2;
+  for(const x of [left,right]){
+    city.box("#aa9981",x,.252,z,.28,.414,length);
+    city.box("#dbcfbc",x,.492,z,.34,.066,length);
+    city.solids.add(x,z,.34,length,.525);
+  }
+}
 
 function lantern({box,part,shade,solids}:City,x:number) {
   const z=harbor+1.54;
@@ -31,6 +78,7 @@ function lantern({box,part,shade,solids}:City,x:number) {
 
 export function promenade(city:City) {
   const {world,solids,shade,box}=city;
+  paving(city);
   // Keep the posts and rails solid. A mipmapped mask averages the narrow
   // pickets into a stable silhouette when viewed from the road or the air.
   const pickets=canvasMap(64,4,c=>{
@@ -64,7 +112,8 @@ export function promenade(city:City) {
     // Harbor Drive open. Benches leave gaps for the two pier approaches.
     for(let x=18*Math.ceil((a+3-9)/18)+9;x<b-3;x+=18){
       lantern(city,x);
-      if(x+6<b)bench(city,x+4,harbor+1.83,1,.08);
+      const seat=x+(nearLanding(x+4,1.23) ? 7.8:4);
+      if(seat+2<b)bench(city,seat,harbor+1.83,1,.065);
     }
   });
   world.add(panels);

@@ -54,6 +54,14 @@ After turning onto Airport Road, look across the street for the five garden entr
 
 For a rest, park on the garden side between Laurel and Grove. Choose **Walk** and step onto the level pad in front of the wooden bench. **Sit on bench** faces the airfield. Stand up and follow the gravel path through the trees to Willow Street.
 
+### Crown Center, Alder Fuel and Harbor Pier
+
+From Airport Road, turn left onto Union Square, pass Willow Street and continue through Market Street on green. Turn right on Crown Avenue. The taxi stands flank the block with the observation lift. When directions advance to **Alder Fuel**, turn right on Library Street. Keep right at Market and look for the price sign just beyond Willow.
+
+Turn right into the station after checking the sidewalk. Follow the arrows between the pump islands. Stop beside a dispenser, turn the engine off and choose **Refuel**. Tap the amount to stop early. You can get out and open the driver’s door here. Return, start up and continue toward the exit on Union Square.
+
+At Harbor Drive, stop and yield before turning right. Leave the marked taxi stands free. If you park on the shop side, **Walk** starts on that sidewalk. Use the striped crossings at Union Square or Library Street to reach the promenade. Check both lanes before crossing. From the water side follow the slope under the Harbor Pier sign toward the wheel. The coffee and chowder stands face the entrance.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

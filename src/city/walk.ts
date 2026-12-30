@@ -22,7 +22,7 @@ import {valet} from "./parking/valet";
 import {parkingGuide} from "./parking/access";
 import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
-import { halfRoad, blocks, home, inWater, harbor, pier, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
+import { halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
 import { coffeeStand } from "./harbor/boardwalk";
@@ -152,8 +152,20 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
   }
   if(Math.abs(x-soundPier.x)<10 && z<harbor+17 && !blocked(soundPier.x,harbor+3,0,.45))
     return {x:soundPier.x,z:harbor+3};
-  if ((Math.abs(x-pier.x)<pier.width/2 || Math.abs(x-soundPier.x)<pier.width/2) && z<harbor+17 && !blocked(x,harbor+3,0,.45))
+  if(Math.abs(x-soundPier.x)<pier.width/2 && z<harbor+17 && !blocked(x,harbor+3,0,.45))
     return {x,z:harbor+3};
+  // Only the west side has building lots. A blanket pier override used
+  // to put drivers across two traffic lanes. Follow the actual parking
+  // curb even outside the width of the pier itself.
+  if(x>=pierWalk.start && x<pierWalk.end && z<=pierWalk.curb+halfRoad && z>=harbor) {
+    const foot=pierWalk.curb-1.45;
+    for(const delta of [0,-.9,.9,-1.8,1.8,-2.7,2.7]){
+      const u=x+delta;
+      if(u<pierWalk.start+.45 || u>pierWalk.end-.45 || Math.hypot(delta,foot-z)<2.5)continue;
+      if(!blocked(u,foot,0,.45))return {x:u,z:foot};
+    }
+    return;
+  }
   // The lot search only sees the opposite sidewalk here. Step onto
   // the public path on this side, without crossing the travel lanes.
   for(const curb of fieldCurbs){

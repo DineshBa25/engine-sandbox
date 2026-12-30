@@ -21,6 +21,8 @@ export const pier = { x: -1070, width: 65, length: 99, deck: .25, wheelZ: harbor
 export const river = { north: -768, south: -642, end: -228 };
 export const bridges = [-1300, -804, -420];
 export const halfRoad = 8;
+// The continuous public promenade between Sailmakers Hall and the river.
+export const pierWalk={start:wharves[2]+32.5,end:river.north,curb:avenues[0]-halfRoad,depth:2.12};
 // The same width in both directions accommodates a city bus. The river
 // crossings and Library Street have a painted median that clears rail piers.
 // Keep curb parking in the same place on both street types.

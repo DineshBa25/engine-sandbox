@@ -3712,3 +3712,23 @@ The isolated Depot Road comparison kept all 554 draws and added 0.19% more trian
 A second daylight drive repeated the stop at the Runway Overlook. After standing up, the driver held the accelerator at 90%, steering at 71% and the ignition button down. On **Back to car** the wheel showed **Center pad**. The car stayed at 0 mph and 0 RPM. Centering the stick and releasing the accelerator still left ignition held, so no input was accepted. Once all three were released the pad was active again. The driver restarted in the same place and steered out of the bay without reopening the settings.
 
 TypeScript, the production build, all 40 controller checks and all 1,123 tests passed for this change. This used a simulated standard gamepad in Chromium. Physical controller reconnection still needs a device test.
+
+### From Crown Center to the pump in rain
+
+A separate night drive started in the Sierra on Crown Avenue. The truck followed directions to Alder Fuel, stopped before Library Street and turned right. It waited at Market, continued past Willow and entered the signed driveway. The trip to the first dispenser covered 302.4 m. The pump was disabled until the engine stopped. The stored level increased from 72.61 to 75.65 L. Dispensing stopped when the driver tapped the amount. The driver got out, opened and closed the door, returned to the truck, centered the same pad and restarted. It drove another 3.13 m along the lane. No contact was reported.
+
+### Pine Hills to Alder Fuel in one daylight drive
+
+On 7d22a34 the Integra drove 359.9 m from Pine Hills to the airfield, pulled into the Runway Overlook and stopped for a walk. After sitting on the bench the driver returned and centered the same gamepad. The next 1,782.8 m took the car around the airfield and through the Market Street queue to Crown Center. From Crown Avenue the car continued another 301.5 m via Library Street to the dispenser. Directions advanced to **4/5 · Harbor Pier** inside the station. These three distances exclude the parking maneuver at the overlook.
+
+The pump required the engine to be off. The fuel level rose from 37.40 to 40.43 L. The driver stopped dispensing, walked, opened and closed the door, returned and restarted. The car moved another 3.25 m. The entire session used live traffic without a reset, a relocation or recorded contact. The test used a stepped clock, a simulated gamepad, touch and keyboard input and selected rendered frames in an 844 × 390 Chromium viewport. The rest of the trip to the pier and the highway still needs a continuous drive.
+
+### Connecting the pier on foot
+
+Union Square and Library Street now have marked crossings of Harbor Drive and a pair of straight ramps each on the water side. The project replaces 579.5 m of the old waterfront slab, keeping a continuous level path behind the ramps. A tree and a bench moved out of the crossing paths. The stone apron in front of the pier climbs 19 cm over 3.88 m to the boards.
+
+On 7d22a34, choosing **Walk** while stopped beside the pier on the inland travel lane placed the driver 12.84 m from the car across Harbor Drive. Repeating the same stop now places the driver 7.44 m away, on the inland sidewalk. At the parking strip the driver stepped out 2.64 m from the center of the car. On the other side of the street a geometry check outside the width of the pier found a clear position on the promenade 2.98 m from a parked car.
+
+TypeScript and the production build passed. The full test run passed all 1,124 checks. The assembled scene was also sampled across all four paths to the water with a 40 cm clearance radius.
+
+A separate 844 × 390 browser trip began on Union Square 39 m from Harbor Drive. The Integra followed the pier directions, stopped and waited for traffic, turned right and pulled into a marked space beyond the taxi stand. The driver walked from the bay to Library Street and crossed to the promenade. The first sidewalk and the landing measured 60 mm above the road. The next 60 m led to Harbor Pier. Height reached 237 mm near the top of the new slope and 250 mm on the timber. At Salt & Fin, **Try the chowder** returned the vendor’s reply. The driver came back across the Union Square crossing, followed the sidewalk to the same parking space and restarted without reconnecting the controller. No contact was recorded. This trip checks the waterfront separately from the fuel stop.

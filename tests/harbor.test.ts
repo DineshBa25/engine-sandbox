@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { destinations, harbor, home, inWater, onBoardwalk, pier, walkableShore } from "../src/city/plan";
+import { destinations, harbor, home, inWater, onBoardwalk, pier, pierWalk, walkableShore } from "../src/city/plan";
+import { crossingCenter, pierJunctions } from "../src/city/junctions";
+import { curbHeight } from "../src/city/paving";
 import { scenery } from "../src/city/scenery";
 import { sidewalks } from "../src/city/sidewalks";
 import { dogPosition } from "../src/city/people";
@@ -18,6 +20,32 @@ const city=scenery(new T.Group());
 const animate=waterfront(city);
 city.finish();
 const driver={...home.truck,...destinations[1]};
+
+test("Harbor Drive exits stay on the parked side and the crossing ramps meet the pier walk",()=>{
+  const {curb,depth}=pierWalk;
+  const height=city.pavingTops.height;
+  for(const [x,z,side] of [[-1063,-1438.15,1],[-1041,-1433.47,1],[-1033,-1446.47,-1]]) {
+    const foot=curbside({...driver,x,z},city.solids.blocked)!;
+    assert.ok((foot.z-z)*side>0 && Math.hypot(foot.x-x,foot.z-z)<8);
+    if(side<0)assert.equal(height(foot.x,foot.z),curbHeight);
+  }
+  for(const node of pierJunctions)for(const side of [-1,1]){
+    const x=node.x+side*crossingCenter;
+    for(let i=0;i<=10;i++){
+      assert.ok(Math.abs(height(x,curb-i*.075)!-i*.006)<1e-6);
+    }
+    for(let d=.8;d<depth;d+=.1){
+      assert.equal(height(x,curb-d),curbHeight);
+      assert.ok(!city.solids.blocked(x,curb-d,0,.4));
+    }
+  }
+  const start=curb-depth;
+  assert.ok((pier.deck-curbHeight)/(start-harbor)<.05);
+  for(let i=0;i<=20;i++){
+    const h=height(pier.x,start+(harbor-start)*i/20);
+    assert.ok(Math.abs(h!-(curbHeight+(pier.deck-curbHeight)*i/20))<1e-6);
+  }
+});
 
 test("Harbor Pier is accessible on foot without opening up water for cars",()=>{
   const spawn=curbside(driver,city.solids.blocked)!;

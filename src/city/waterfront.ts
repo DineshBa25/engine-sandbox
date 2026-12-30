@@ -1,13 +1,13 @@
 import {soundWater} from "./aviation/soundWater";
 import * as T from "three";
-import { harbor, pier, river, soundPier,wharves,hasWarehouse,warehouseBay } from "./plan";
+import { harbor, pier, pierWalk, river, soundPier,wharves,hasWarehouse,warehouseBay } from "./plan";
 import {approach,level} from "./inside/addresses";
 import { concert } from "./festival/stage";
 import { setAt } from "./festival/show";
 import type { City } from "./scenery";
 import { observationWheel } from "./harbor/wheel";
 import { boardwalk } from "./harbor/boardwalk";
-import { promenade } from "./harbor/promenade";
+import { nearLanding, promenade } from "./harbor/promenade";
 import { bay } from "./harbor/bay";
 import { riverTraffic } from "./harbor/river";
 import { clubhouse } from "./harbor/club";
@@ -32,14 +32,15 @@ export function waterfront(city: City) {
   }
   for(const [a,b] of [[-50000,river.north],[river.south,50000]]) {
     box("#667687",(a+b)/2,-1.3,harbor+1,b-a,2.4,2);
-    box("#b4aa97",(a+b)/2,-.08,harbor+3,b-a,.32,6);
+    const end=b===pierWalk.end ? pierWalk.start:b;
+    box("#b4aa97",(a+end)/2,-.08,harbor+3,end-a,.32,6);
   }
   for (const x of [river.north,river.south]) box("#7f8382",x,-1.2,-841,1.5,2.4,1226);
   box("#7f8382",-705,-1.2,river.end,126,2.4,1.5);
   promenade(city);
   for(let x=-2700;x<710;x+=18) {
     if((x>river.north-10 && x<river.south+10) || Math.abs(x-pier.x)<pier.width/2) continue;
-    if(Math.abs(x-soundPier.x)>8) tree(x,harbor+3,7.6);
+    if(Math.abs(x-soundPier.x)>8) tree(nearLanding(x,.55) ? x+3.8:x,harbor+3,7.6);
   }
   for(const x of wharves) {
     box("#856f61",x,-.32,harbor-49,65,1.6,100);

@@ -3212,3 +3212,11 @@ The sign, street label, bench and sitting position all refer to the same block. 
 ### Returning to a parked car
 
 The driving scene owns the gamepad connection. The wheel and pedals disappear during a walk, so unmounting those controls releases their size listener only. Both seat transitions clear the keys, pedal pressures and tilt tracking and put the existing gamepad back into centering. The simulation skips polling while the driver is away. A held trigger, stick or mapped button cannot act on the first frame back. The same device must first report neutral. A disconnected controller stays disconnected. Page interruption, context loss, changing vehicles, reset and fast travel still close the connection.
+
+### Harbor Drive at Union Square and Library Street
+
+Both T intersections use the same approach list for striping, warnings and yielding as the Birch crossing. Each has two full corners on the shop side and two straight ramps on the promenade. The crossing layout follows [FHWA guidance on visibility at uncontrolled intersections](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements). The 60 mm curb rise over 750 mm, flared sides and 1.37 m of level space behind the ramps were sized with [Access Board R304](https://www.access-board.gov/prowag/technical.html#r304-curb-ramps-and-blended-transitions) in mind.
+
+Between Sailmakers Hall and the river, the promenade replaces the top of the seawall. At the pier the pavement rises from 60 to 250 mm over 3.88 m to meet the deck. The collision and walking surfaces use the same rise and run as the concrete. Short stone returns protect the exposed sides. The entrance no longer has two overlapping slabs. The original Sound Pier apron remains in place.
+
+Only the inland side of this road has building lots. When leaving a car on the other side, the game searches the promenade for a clear position along the curb. A car on the shop side uses the inland sidewalk search, including directly opposite the pier.
