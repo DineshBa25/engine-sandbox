@@ -4487,7 +4487,7 @@ The 512 × 192 destination board uses one canvas texture for both locations. The
 
 ### Local lane markings and stop lettering
 
-The two-way lines use the existing road material and block coordinates. In the matched 1280 × 720 chase view, the lane change alone retained 554 draws and 2,183,034 triangles across all passes. The driver view recorded 749 draws and 3,699,182 versus 3,699,174 triangles. Driver-view JavaScript heap was 435.6 versus 430.4 MB. Shared software rendering gave median frame readbacks of 1,586 and 4,170 ms under different loads. This needs a comparison without other jobs running.
+The two-way lines use the existing road material and block coordinates. In the matched 1280 × 720 chase view, the lane change alone retained 554 draws and 2,183,034 triangles across all passes. The driver view recorded 749 draws and 3,699,182 versus 3,699,174 triangles. Driver-view JavaScript heap was 435.6 versus 430.4 MB. Shared software rendering gave median frame readbacks of 1,586 and 4,170 ms under different loads. The isolated comparison below repeats the scene with the final markings and gardens.
 
 Integrating the STOP words removes a 256 × 256 image and a batch of 263 separate quads. The first Depot Road comparison after that change used 553 draws and 2,154,167 triangles at 932 × 430, including the extra passes. The daylight capture used exactly the same draw and triangle counts after repairing the plain texture coordinates.
 
@@ -4496,3 +4496,14 @@ Integrating the STOP words removes a 256 × 256 image and a batch of 263 separat
 Two local runs with the same Integra, pedestrian and traffic starting positions compared 86a81a8 and the park update. On a 932 × 430 emulated screen the northbound chase view used 476 draws and 1,839,400 triangles before planting and 477 draws and 1,843,798 afterward. The increase is 0.24% in that view. At the garden entrance on foot, the counts were 476 and 1,583,720 versus 477 and 1,590,162. The five signs share a 512 × 740 canvas texture. The benches, planters, sloping entrances and trees use the city batches.
 
 The northbound view used 425.7 and 425.9 MB of JavaScript heap. Time to the first active scene was 139.9 and 142.6 seconds in shared software rendering with concurrent tests. The developer machine does not model a physical phone GPU.
+
+### Depot Road in separate browser runs
+
+With other builds and tests stopped, a fresh browser loaded each local build at the same 1280 × 720 position in daylight. Both runs used an Integra in chase view. Counts include the additional rendering passes. Each median uses the last eight of ten timed frame readbacks.
+
+| Build | Draw calls | Triangles | JS heap | First active scene | Median readback |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Depot sidewalk · 1f96ac3 | 554 | 2,183,034 | 429.7 MB | 69.9 s | 1,664 ms |
+| Markings and Crown Green · fc92c67 | 554 | 2,187,198 | 429.7 MB | 56.3 s | 1,306 ms |
+
+The revised scene added 4,164 triangles (0.19%). The large timing difference under concurrent load did not recur. Both runs used Chromium with llvmpipe software WebGL and synchronous pixel readback. Individual readings overlap. A single run per build cannot establish a speedup or predict hardware frame rates.

@@ -3696,3 +3696,13 @@ The first version of the STOP word left black streaks on the unmarked asphalt in
 Five garden paths now have sloping entrances, trees, signs with the adjoining streets and a place to sit. On the block between Laurel and Grove, the same 932 × 430 Chromium capture showed grass where the bench now stands. With the update the driver left a parked Integra, walked to the seat, sat facing the airfield, stood up and followed the path toward Willow. The measured walking height went from 60 mm at the seat to 75 mm on the slope and 149 mm on the path. The driver returned and restarted the same car.
 
 The 40 focused checks, TypeScript, production build and all 1,122 tests passed locally. The separate public check still returned the assets from 3d8bfbb. Publishing remains on hold during the hosting cooldown.
+
+### From Pine Hills to Crown Center
+
+On fc92c67 an Integra followed **Harbor drive** from the Pine Hills starting position. The driver stopped for the signal at Pine, waited at Birch, turned left, pulled into the center bay at the Runway Overlook and walked to the north bench. After sitting down and standing up, the driver returned to the parked car and reconnected the gamepad. The car pulled out into a gap, followed Birch, turned onto Depot, stopped at Airport Road and yielded to cross traffic.
+
+The driver turned right past Crown Green, queued before Union Square and turned left. After following a van through Market Street the car turned right onto Crown Avenue. The last 1,782.8 m from the parking bay ended beside the taxi stands. Directions advanced to **3/5 · Alder Fuel · 290 m**. There were no contact events, relocations or resets.
+
+This was one daylight Chromium session at 844 × 390 using emulated touch, a virtual gamepad and keyboard input on foot. The browser advanced the simulator clock in steps, with software WebGL presenting selected frames. The run checks travel and interactions. Wall time for this run cannot measure frame rate.
+
+The isolated Depot Road comparison kept all 554 draws and added 0.19% more triangles. Both builds used 429.7 MB of JavaScript heap. The lane marking slowdown observed during the concurrent runs did not repeat. See PERFORMANCE.md for all measurements.
