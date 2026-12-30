@@ -117,6 +117,18 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   setView(customer.x,customer.z,1,customer,cup);
   const kiosk=root.getObjectByName("Orchard Farm / Cider stand")!;
   assert.ok(kiosk.visible);
+  // Both sides of the approach are paved all the way to the porch walk.
+  const gate=homesteads[0],walk=root.getObjectByName("South Inlet / porch and dormers")!;
+  for(const offset of [-.48,.48]){
+    let gap=0;
+    const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.35);
+    for(let z=stand.z-2.8;z<stand.z;z+=.02){
+      ray.ray.origin.set(gate.x+offset,gate.level+.2,z);
+      const stones=ray.intersectObjects([kiosk,walk]);
+      gap=stones.some(hit=>Math.abs(hit.point.y-gate.level)<.01) ? 0:gap+.02;
+      assert.ok(gap<.05,`missing paving at ${z}`);
+    }
+  }
   assert.equal(setView(visitorBay.x,visitorBay.z,2),undefined);
   const life=sidewalks(scenery(new T.Group()));
   let t=0;

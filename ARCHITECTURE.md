@@ -3424,3 +3424,7 @@ The road replaces a strip of the South Inlet terrain. Shorter triangles span the
 The crown follows the [FHWA Gravel Roads Construction and Maintenance Guide](https://www.fhwa.dot.gov/construction/pubs/ots15002.pdf) recommendation of approximately four percent. The lane width, taper and lower grip on loose stone are simulator tuning choices.
 
 The apple stand shares the existing order timer and hand-held cup. The barrel stream reads `Service.progress` and follows the cup when an order appears on the shared road frame. Static parts share one batch plus a fascia. The stand disappears beyond 236 m.
+
+### Garden paving and parking marks
+
+The stand apron and porch approach share the same sandstone profile. The edges follow the elevation of the walk and bevel down into the joints. Each row belongs to its existing building batch. The parking stripes use the coordinates of `visitorBay` on the soil mesh, with a screen-space filter across the chalk edges. The eight-house yard texture carries no parking paint. The gravel material samples the same packed tile at two scales for the loose chips and grass blades.

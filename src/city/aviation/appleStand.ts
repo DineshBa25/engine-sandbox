@@ -8,7 +8,7 @@ import type {Lighting} from "../lighting";
 import {surface} from "./bayPavement";
 import type {Lamp} from "./bayLights";
 import {yards} from "./farmGround";
-import {farmFinishes} from "./farmFinishes";
+import {farmFinishes,flagstone} from "./farmFinishes";
 
 const yard=yards[0];
 export const stand={x:yard.x+29,z:yard.z+.15,height:yard.level};
@@ -51,13 +51,13 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
     b.box(tint,[x,y,z],w,h,d);
   const round=(tint:string,x:number,y:number,z:number,r:number,h:number,r2=r)=>
     b.addOwned(new T.CylinderGeometry(r,r2,h,16),tint,[x,y,z]);
-  // Flush stone path along the passenger side, joining the front walk
-  // at the garden gate. Continue the final courses up to the counter.
+  // Turn both courses from the gate onto the apron. The last porch
+  // flag ends 684 mm in front of the counter origin.
   for(let row=0;row<4;row++){
-    const start=row===3 ? 6:0;
-    for(let i=start;i<13;i++){
-      const stone=["#bda681","#c6b293","#b59f82","#ccb58c"][(i*7+row*row+Math.floor(i/3))%4];
-      box(stone,-5.705+i*.608,-.049,-2.939+row*.576,.592,.102,.558);
+    const z=-.975-row*.569;
+    for(const s of [-1,1])flagstone(b,-6+s*.511,z,1.002,.548,row*3+s+2);
+    for(let i=row===0 ? 6:0;i<12;i++){
+      flagstone(b,-4.682+i*.58,z,.564,.548,i*7+row*row+Math.floor(i/3));
     }
   }
   box(wood,0,.425,-.09,3.36,1.03,1.35);

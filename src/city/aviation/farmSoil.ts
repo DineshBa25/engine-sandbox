@@ -1,7 +1,7 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {bottomland,footway,orchardGate,yards} from "./farmGround";
+import {bottomland,footway,orchardGate,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import type {Lighting} from "../lighting";
 
@@ -68,8 +68,6 @@ function* courtyard(c:CanvasRenderingContext2D){
     oval(x,z,random()*.44+.06,random()*.25+.04,random()<.53 ? "#f6e2b321":"#281f1721");
     if(i%550===0)yield;
   }
-  rectangle(20,-5,8,3.24,"#e9c48929");
-  for(const i of [-1,1])rectangle(20,-5+1.59*i,7.8,.13,"#fff4d4be");
   // A mown yard, gravel walk and pavers between the gate and veranda.
   rectangle(23,14,32,24,"#748b40");
   for(let i=0;i<19;i++)rectangle(7.7+i*1.71,14,.85,24,"#bdc86030");
@@ -110,11 +108,12 @@ function* courtyard(c:CanvasRenderingContext2D){
   rectangle(-25,18.8,22,14,"#2c241b63");
 }
 
-// The unused channel of the shared noise tile encodes individual gravel
-// chips with a dark down-slope rim. Wrap at both edges before mipmapping.
+// Pack chipped stone in alpha and bent blades in blue. The same mipmapped
+// tile is sampled once at rut scale and again for the view at arm's length.
 function grit(){
   const texture=groundGrain(),rng=seeded(14591);
   const n=texture.image.width,data=texture.image.data!;
+  const address=(x:number,z:number)=>4*((x+n)%n+n*((z+n)%n));
   for(let i=3;i<data.length;i+=4)data[i]=126;
   for(let i=0;i<2180;i++){
     const x=Math.floor(rng()*n),z=Math.floor(rng()*n);
@@ -123,8 +122,16 @@ function grit(){
     for(let k=-3;k<=3;k++)for(let j=-3;j<=3;j++){
       const d=((k*cs-j*sn)/a)**2+((k*sn+j*cs)/b)**2;
       if(d>1.4)continue;
-      const pixel=4*(((x+k+n)%n)+n*((z+j+n)%n))+3;
+      const pixel=address(x+k,z+j)+3;
       data[pixel]=d>1 ? 72:Math.min(248,tone-29*(k+j)/a);
+    }
+  }
+  for(let i=0;i<5160;i++){
+    const x=Math.floor(rng()*n),z=Math.floor(rng()*n),a=rng()*Math.PI*2;
+    const dx=Math.cos(a),dz=Math.sin(a),length=3+8*rng(),tone=66+rng()*131;
+    for(let j=0;j<length;j++){
+      const at=address(Math.round(x+j*dx),Math.round(z+j*dz))+2;
+      data[at]=tone-41+86*j/length;
     }
   }
   texture.anisotropy=8;
@@ -158,6 +165,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 fieldMetres=vec2(${north}.+${south-north}.*vMapUv.x,${west}.-${west-sea}.*vMapUv.y);
         vec3 coarse=texture2D(roughnessMap,fieldMetres*.0028).rgb-.5;
         vec4 chips=texture2D(roughnessMap,mat2(.108,.034,-.034,.108)*fieldMetres)-.5;
+        vec4 flecks=texture2D(roughnessMap,mat2(.389,-.219,.219,.389)*fieldMetres)-.5;
         vec3 stones=chips.rgb;
         vec3 gravel=texture2D(roughnessMap,fieldMetres*.024).rgb-.5;
         vec2 local=vYard.xy;
@@ -198,15 +206,25 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         tone=mix(tone,vec3(.81,.8,.71),bar*step(-4.,lateral)*step(lateral,-.08));
         vec3 verge=mix(tone,vec3(.144,.196,.054),smoothstep(-.13,.34,edge));
         diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+        // A 125 mm chalk line belongs only to the signed parking space.
+        // Filter the edges in screen space so the two lines hold at an angle.
+        vec2 bay=abs(fieldMetres-vec2(${visitorBay.x.toFixed(3)},${visitorBay.z.toFixed(3)}));
+        float mark=max(bay.x-3.9,abs(bay.y-1.59)-.0625);
+        float aa=max(.004,.54*fwidth(mark));
+        float chalk=(1.-smoothstep(-aa,aa,mark+.025*stones.r))*(1.-smoothstep(.08,.24,aa));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.8,.64),chalk*(.85+.19*chips.a));
       `)
       .replace("#include <roughnessmap_fragment>",`
         float pasture=smoothstep(-.006,.045,diffuseColor.g-diffuseColor.r);
         float water=smoothstep(.04,.075,diffuseColor.b-diffuseColor.r);
-        float grain=dot(stones,vec3(.32,.24,.19))+dot(gravel,vec3(.27,.19,.18))+.21*coarse.x;
-        grain+=chips.a*(1.-pasture)*1.37*(1.-.72*apron*route);
+        float grain=dot(stones,vec3(.26,.22,.15))+dot(gravel,vec3(.24,.15,.15))+.18*coarse.x;
+        float rock=(1.17*chips.a+1.11*flecks.a+.31*flecks.r)*(1.-.72*apron*route);
+        float blade=.79*flecks.b+.42*chips.b+.24*flecks.g;
+        grain+=mix(rock,blade,pasture);
         float cut=fieldMetres.x*1.27+.1*coarse.y;
         float furrow=sin(cut*6.283)*(1.-smoothstep(.12,.39,fwidth(cut)));
-        diffuseColor.rgb*=1.+mix(grain,.14*coarse.b,water);
+        diffuseColor.rgb*=max(.15,1.+mix(grain,.14*coarse.b,water));
+        diffuseColor.rgb*=1.+vec3(.25,.04,-.14)*pasture*(gravel.r+.61*blade);
         diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
         diffuseColor.rgb*=1.-.21*moisture;
         diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));

@@ -1,6 +1,27 @@
 import * as T from "three";
 import type {Lighting} from "../lighting";
 import {finishes} from "./farmhouse";
+import type {Batch} from "./bayPavement";
+
+const sandstone=["#baa586","#c2ae92","#b9a17e","#cdb797"];
+type V=[number,number,number];
+
+// Hand-set flags. Leave the underside open against the soil. The bevel
+// meets the vertical edge below grade so there is no overlapping cap.
+export function flagstone(b:Batch,x:number,z:number,width:number,depth:number,tint:number){
+  const color=sandstone[tint%sandstone.length];
+  const corners=(inset:number,y:number):V[]=>{
+    const a=width/2-inset,d=depth/2-inset;
+    return [[x-a,y,z-d],[x-a,y,z+d],[x+a,y,z+d],[x+a,y,z-d]];
+  };
+  const top=corners(.012,.003),lip=corners(0,-.008),base=corners(0,-.108);
+  b.faces(color,[top[0],top[1],top[2],top[2],top[3],top[0]]);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    b.faces(color,[top[i],lip[i],lip[j],lip[j],top[j],top[i]]);
+    b.faces("#917c62",[lip[i],base[i],base[j],base[j],lip[j],lip[i]]);
+  }
+}
 
 // Preserve one draw for the working buildings. Give their existing paint
 // swatches a material index once, while building the vertex buffers.
@@ -13,7 +34,8 @@ for(const [n,group] of [
   ["#48697c","#384444","#426787","#2f414a"],
   ["#904933","#827969","#a59a82"],
   ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b"],
-  finishes.map(set=>set[2])
+  finishes.map(set=>set[2]),
+  sandstone
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
@@ -52,7 +74,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
         return fract((q.x+q.y)*q.z);
       }
     `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-      float style=vFinish.w;
+      float style=floor(vFinish.w+.5);
       float lighted=0.;
       float wood=vWall.x,up=vWall.y;
       vec2 warp=vec2(wood,up);
@@ -87,8 +109,16 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
         }else if(style<6.5){
           float grainLine=up*28.+.43*sin(wood*2.7)+sin(wood*8.)*.061;
           diffuseColor.rgb*=1.-.27*joint(grainLine,.113);
-        }else{
+        }else if(style<7.5){
           diffuseColor.rgb*=1.-.52*joint(up/.109,.17)+.24*joint(up/.109+.26,.091);
+        }else{
+          // Cross bedding and mineral flecks fade before they shimmer.
+          vec2 p=vFinish.xz;
+          float scale=length(fwidth(p));
+          float strata=sin(59.*p.y+27.*p.x+sin(15.*p.x+12.*p.y));
+          float grit=knot(floor(p*135.))-.5;
+          diffuseColor.rgb*=1.+.074*strata*(1.-smoothstep(.02,.06,scale))
+            +.41*grit*(1.-smoothstep(.003,.014,scale));
         }
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>

@@ -4059,3 +4059,9 @@ Added a graded two-way road out of Port Alder, a visitor parking loop, turn guid
 The first walk from the cider barrel stopped 95 cm short of the garden path. A parking marker occupied the crossing. The bay now has one sign at the arrival end, with a stone walk from the counter to the gate. The field test samples the centre and both sides of that walk. All 28 focused checks passed, covering the farm, city, beverage service and navigation.
 
 The daylight Integra returned to South Inlet and the Sierra reached the bay in night rain. Both runs used a simulated controller in Chromium from the same start on Marina Way and both reached the parking target within 5 cm. The Android package retained its signing identity. The browser ran the packaged web assets with the network disabled.
+
+### Connecting the walk to the apple stand
+
+A close inspection showed an 82 cm gap in the paving and fuzzy parking lines. Both halves of the garden walk now extend through the joint and turn into the apron. New ray samples check for missing flags across the two rows. All 24 farm, navigation and city checks passed. The stripes are drawn at the signed visitor bay only.
+
+The Vite production build passed. A Chromium walk from the bay used the tap, drank the cider, crossed the new stones and opened the front door at porch level. Back to car returned to the parked Integra with no browser errors. This walking test used the map shortcut for arrival.

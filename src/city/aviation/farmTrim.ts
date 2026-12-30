@@ -1,7 +1,7 @@
 import * as T from "three";
 import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
-import {farmFinishes} from "./farmFinishes";
+import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {homesteads} from "./farmGround";
 
@@ -105,7 +105,7 @@ export function farmTrim(root:T.Group,light:Lighting){
   }
   for(let i=0;i<11;i++){
     const z=-8.57-.569*i;
-    for(const s of [-1,1])block((i+s+2)%3 ? "#b7a489":"#c8b599",s*.511,-.051,z,1.002,.107,.548);
+    for(const s of [-1,1])flagstone(b,s*.511,z,1.002,.548,i*i+3*i+s+2);
   }
   // Split rails at the headland, leaving a clear truck entrance.
   for(const sign of [-1,1]){
