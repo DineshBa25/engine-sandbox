@@ -59,7 +59,12 @@ export function* ruralLeaves(){
           }
         }
       }else{
-        c.fillStyle="#ffffff";c.fillRect(0,0,256,256);
+        // Bark shares the final cell with the shelterbelt trunks.
+        c.fillStyle="#f9f3e7";c.fillRect(0,0,256,256);
+        for(let i=0;i<460;i++){
+          const x=random()*256,y=random()*298-42;
+          mark(x,y,.7+random()*2.3,4+random()*31,i%3 ? "#80553242":"#fffdf379",random()*.2-.1);
+        }
       }
       c.restore();yield;
     }
@@ -93,6 +98,25 @@ export function sprays(){
   function tuft(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,color="#fffafa",count=3){
     for(let j=0;j<count;j++)card(tile,x,y,z,w,h,angle+j*Math.PI/count,color,w*.18*(j%2 ? -1:1));
   }
+  // Tapered wood in the same local coordinates and texture as the leaves.
+  // A solid fork stays visible when looking straight along either row.
+  function limb(x:number,z:number,start:number,end:number,r:number,tip:number,sides:number){
+    const offset=vertices.length/3;
+    for(let i=0;i<=sides;i++){
+      const angle=i*2*Math.PI/sides,c=Math.cos(angle),s=Math.sin(angle);
+      const slope=(r-tip-c*x-s*z)/(end-start);
+      const bark=(i%sides)%2 ? 1:.83;
+      for(const top of [false,true]){
+        const radius=top ? tip:r,tone=bark*(top ? 1:.67);
+        vertices.push((top ? x:0)+radius*c,top ? end:start,(top ? z:0)+radius*s);
+        normals.push(c,slope,s);
+        uv.push(.76+.23*i/sides,top ? .48:.02);
+        tints.push(.29*tone,.174*tone,.114*tone);
+      }
+      const a=offset+2*i,b=a+2;
+      if(i<sides)indices.push(a,a+1,b,b,a+1,b+1);
+    }
+  }
   function finish(){
     const geometry=new T.BufferGeometry().setIndex(indices);
     for(const [key,a,n] of [["position",vertices,3],["normal",normals,3],["uv",uv,2],["color",tints,3]] as const){
@@ -101,29 +125,47 @@ export function sprays(){
     geometry.computeBoundingSphere();
     return geometry;
   }
-  return {card,tuft,finish};
+  return {card,tuft,limb,finish};
 }
 
-export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string};
+export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean};
 export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[]){
+  instancedTrees(root,mat,trees.filter(t=>!t.apple),false);
+  instancedTrees(root,mat,trees.filter(t=>t.apple),true);
+}
+
+function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],fruit:boolean){
+  if(!trees.length)return;
   const brush=sprays();
-  for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
-  // Offset boughs break the outline and intersect in depth. Two shallow
-  // cards keep the crown intact from the window of a banking airliner.
-  for(let i=0;i<6;i++){
-    const angle=i*1.047;
-    brush.card(i%4===0 ? 1:0,.44*Math.sin(angle),.23+(i%3)*.061,.44*Math.cos(angle),
-      1.27,.53,angle+.33,i%2 ? "#c5cca3":"#eef4e0",.41);
+  if(fruit){
+    // Low, spreading crowns on a short trunk with five scaffold branches.
+    brush.limb(0,0,-.03,.425,.084,.048,7);
+    for(let i=0;i<5;i++){
+      const a=i*2.4,k=Math.sin(a),j=-Math.cos(a),base=.17+.041*(i%3);
+      brush.limb(.49*k,.49*j,base,base+.34,.055,.021,5);
+      brush.card(1,.53*k,base+.126,.53*j,1.18,.505,a,i%2 ? "#dfddbe":"#fff4d3",-.24);
+      brush.card(1,.36*k,base+.197,.36*j,1.22,.421,a+.92,"#fff6d1",-.37);
+    }
+    brush.tuft(0,0,.502,0,1.56,.489,.66,"#ffffda");
+  }else{
+    for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
+    // Offset boughs break the outline and intersect in depth. Two shallow
+    // cards keep the crown intact from the window of a banking airliner.
+    for(let i=0;i<6;i++){
+      const angle=i*1.047;
+      brush.card(i%4===0 ? 1:0,.44*Math.sin(angle),.23+(i%3)*.061,.44*Math.cos(angle),
+        1.27,.53,angle+.33,i%2 ? "#c5cca3":"#eef4e0",.41);
+    }
+    brush.tuft(0,.04,.48,-.06,1.55,.54,.3,"#ffffdf");
+    for(const s of [-1,1])brush.card(0,0,.48,s*.14,1.38,.32,0,"#fffee1",s*.94);
   }
-  brush.tuft(0,.04,.48,-.06,1.55,.54,.3,"#ffffdf");
-  for(const s of [-1,1])brush.card(0,0,.48,s*.14,1.38,.32,0,"#fffee1",s*.94);
   const grove=new T.InstancedMesh(brush.finish(),mat,trees.length);
   const matrix=new T.Matrix4(),scale=new T.Vector3(),paint=new T.Color();
   trees.forEach(({x,z,y,r,h,tint,turn},i)=>{
     grove.setMatrixAt(i,matrix.makeRotationY(turn).scale(scale.set(r,h,r)).setPosition(x,y-.08,z));
     grove.setColorAt(i,paint.set(tint));
   });
-  grove.name="Canal trees and windbreaks";
+  grove.name=fruit ? "South Inlet / apple rows":"Canal trees and windbreaks";
   grove.receiveShadow=true;
   root.add(grove);
 }

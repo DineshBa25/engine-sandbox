@@ -12,7 +12,7 @@ import {surface} from "./bayPavement";
 import {farmFinishes} from "./farmFinishes";
 import {farmTrim} from "./farmTrim";
 import {gardens} from "./farmGarden";
-import {ruralLeaves} from "./foliage";
+import {ruralLeaves,type Tree} from "./foliage";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
@@ -71,6 +71,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     j===0 || j===zs.length-1 ? z:z+74*(rand()-.5)+32*Math.sin(x/309+z/185)
   ]));
   const leaves=yield* ruralLeaves();
+  const trees:Tree[]=[];
   // The camera on the ground rarely sees all three roads on both banks.
   // Keep each bank of a road together for frustum culling.
   const farms=new Map<number,ReturnType<typeof model>>();
@@ -98,7 +99,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     }
     // Windbreaks, levees and drainage. Lay down the grass and dirt under
     // the crowns before stamping the gravel tracks and crossing decks.
-    const farm=steadings(b,c,solids,lamp);
+    const farm=steadings(b,c,solids,lamp,trees);
     for(let j=1;j<grid.length;j++){
       for(let i=1;i<xs.length;i++){
         const a=grid[j-1][i],d=grid[j][i];
@@ -201,7 +202,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
   const land=valleyFloor();
-  yield* fieldMaterial(grass,land,light,meadow);
+  yield* fieldMaterial(grass,land,light,trees,meadow);
   mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
   for(const parts of [b,...farms.values()]){
     const structures=surface(area,parts);

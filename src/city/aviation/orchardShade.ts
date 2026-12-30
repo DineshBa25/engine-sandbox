@@ -1,0 +1,77 @@
+import * as T from "three";
+import type {Tree} from "./foliage";
+import {yards,footway} from "./farmGround";
+import {dayShadow} from "../lighting";
+
+// One footprint per trunk, in metres on the ground mesh. R stores local
+// contact, G the daylight silhouette. Sampling from the soil keeps it
+// attached on slopes and avoids a second sheet of geometry in the mirrors.
+const scale=3,baseX=736,baseZ=-1216,width=512*scale,depth=256*scale;
+export const shadeFrame=new T.Vector4(baseX,baseZ,scale/width,scale/depth);
+
+export function orchardShade(trees:Tree[]){
+  const data=new Uint8Array(width*depth*2);
+  function stamp(x:number,z:number,a:number,b:number,opacity:number,channel:0|1,square=false){
+    const u=(x-baseX)*scale-.5,v=(z-baseZ)*scale-.5;
+    const m=a*scale,n=b*scale;
+    for(let j=Math.max(1,Math.floor(v-n));j<=Math.min(v+n,depth-2);j++){
+      const dy=Math.abs(j-v)/n;
+      for(let i=Math.max(1,Math.floor(u-m));i<=Math.min(u+m,width-2);i++){
+        const dx=Math.abs(i-u)/m;
+        const d=square ? Math.max(dx,dy):dx*dx+dy*dy;
+        const index=2*(j*width+i)+channel;
+        const feather=square ? Math.min(m,n)*.71:2.2;
+        const t=Math.min(1,Math.max(0,(1-d)*feather));
+        data[index]=Math.max(data[index],255*opacity*t);
+      }
+    }
+  }
+  for(const {x,z,r,h} of trees){
+    if(x<baseX || x>=baseX+width || z<baseZ || z>=baseZ+depth)continue;
+    const reach=h*.61;
+    stamp(x,z,r*.98,r*.95,.32,0);
+    stamp(x,z,1.13,1.13,.87,0);
+    stamp(x,z,.54,.54,1,0);
+    // The narrower shadow connects the foot to the first branch.
+    for(let i=1;i<9;i++){
+      const d=i*reach/9;
+      stamp(x+d*dayShadow.x,z+d*dayShadow.y,.34,.34,.72,1);
+    }
+    stamp(x+reach*dayShadow.x,z+reach*dayShadow.y,r*.97,r*.85,.71,1);
+    // Seven overlapping boughs leave an irregular rim of light.
+    for(let i=0;i<7;i++){
+      const angle=i*.898+x+z,d=h*(.53+.21*Math.sin(i*2.42));
+      stamp(x+d*dayShadow.x+Math.cos(angle)*r*.49,
+        z+d*dayShadow.y+Math.sin(angle)*r*.43,r*.53,r*.5,.85,1);
+    }
+  }
+  for(let x=756;x<990;x+=8){
+    for(const side of [-1,1])stamp(x,footway(x)+side*5.48,.61,.61,.82,0);
+  }
+  const {x,z}=yards[0];
+  function footprint(u:number,v:number,w:number,d:number,h:number){
+    stamp(x+u,z+v,w/2+.44,d/2+.44,.78,0,true);
+    for(let i=1;i<=6;i++){
+      const y=i*h/6;
+      stamp(x+u+y*dayShadow.x,z+v+y*dayShadow.y,w/2+.23,d/2+.23,.83,1,true);
+    }
+  }
+  footprint(-23,-9,32,16,6);
+  footprint(-25,17,20,13,5);
+  footprint(-4.55,0,2.52,8.24,2.58);
+  footprint(23,14,15.5,10.6,6.28);
+  footprint(23,8,14.1,3.51,3.12);
+  footprint(29,.06,3.65,1.54,2.85);
+  footprint(38,-18,8,1.71,1.47);
+  footprint(37,-20,6,1.71,1.47);
+  for(const side of [-1,1]){
+    stamp(x+23+side*8.72,z+1.89,7.36,.66,.68,0,true);
+    stamp(x+side*24,z-35,20.1,7.82,.63,0,true);
+  }
+  const map=new T.DataTexture(data,width,depth,T.RGFormat);
+  map.magFilter=T.LinearFilter;
+  map.minFilter=T.LinearMipmapLinearFilter;
+  map.generateMipmaps=true;
+  map.needsUpdate=true;
+  return map;
+}

@@ -4065,3 +4065,11 @@ The daylight Integra returned to South Inlet and the Sierra reached the bay in n
 A close inspection showed an 82 cm gap in the paving and fuzzy parking lines. Both halves of the garden walk now extend through the joint and turn into the apron. New ray samples check for missing flags across the two rows. All 24 farm, navigation and city checks passed. The stripes are drawn at the signed visitor bay only.
 
 The Vite production build passed. A Chromium walk from the bay used the tap, drank the cider, crossed the new stones and opened the front door at porch level. Back to car returned to the parked Integra with no browser errors. This walking test used the map shortcut for arrival.
+
+### Through the apple rows
+
+The road test exposed a stretch of mown ground with little depth between the turn and the wheat. The entrance now passes low apple trees and a verge of short grass, taller clumps and wildflowers. An early close-up showed black speckles in the forks of the trees. Giving the trunks and branches continuous bark coordinates cleared the marks on the repeat render. The main orchard road, visitor bay and stand now have shade that fades as the sky darkens.
+
+All 72 focused tests passed across the city, navigation, fields and aviation suites. The production build passed and the signed APK contained all 75 web assets including 20 GLBs. The package requested no Android permissions. The signing certificate matched the prior installable build and the version code increased to 1798657332.
+
+The road tests started on Marina Way at the same location as the previous drive. With no map shortcut on the way to the garden, both vehicles passed Southport and stopped within 5 cm of the visitor target. The Integra used the driveway at 10 mph in daylight and the pickup arrived in rain at night. The camera captures include a 320 × 568 walk beside the Sierra, the driver's seat with working mirrors and the 768 × 1024 view beside the Integra.

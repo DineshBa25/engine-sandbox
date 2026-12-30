@@ -4830,3 +4830,19 @@ On the build with the cider stand and grass blend, the same chase view in files 
 ### Stone path
 
 Matched 974 × 514 renders of the lowlands alone in Chromium showed 18 calls at the gate before and after finishing the stones. Submitted triangles rose from 223,047 to 223,527. The visitor bay used 19 calls both times and rose from 217,129 to 217,609 triangles. The soil uses one more sample from the existing 256 × 256 tile. These scene comparisons exclude the car, mirrors and city.
+
+### Orchard planting
+
+The 844 × 390 road runs used a stepped clock, an emulated gamepad and software WebGL in Chromium. Only sampled frames reached the GPU. A matched 1024 × 694 chase frame at the first fence differed in position by less than 1 mm between the two Integra runs. The whole scene went from 327 to 328 draw calls and from 1,499,009 to 1,516,881 triangles (+1.2%). The initial loads took 68.4 s and 78.6 s under different host loads. The second drive ran alongside a Sierra test. Neither startup time predicts phone performance.
+
+The apple trees share bark, leaves and fruit on the existing sheet. The terrain adds a 1536 × 768 RG8 texture, 2.25 MiB before mipmaps and approximately 3 MiB with the chain. The foliage at the driveway is culled beyond 243 m. Fixed camera passes over just the farm used the following counts at 974 × 514.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Apple trees by the fence | 6 | 7 | 131,206 | 148,946 |
+| Entrance drive | 17 | 19 | 187,757 | 213,501 |
+| Visitor parking | 19 | 21 | 217,129 | 242,873 |
+| Garden gate | 18 | 20 | 223,047 | 248,791 |
+| Above the farm | 14 | 16 | 186,443 | 212,187 |
+
+With the mirrors on at that first fence, the driver view went from 895 to 897 calls and 3,210,282 to 3,245,894 triangles. The JavaScript heap samples were 448.7 and 450.8 MB. At the farm entrance, the 844 × 390 chase frame went from 410 to 412 calls and 2,021,141 to 2,046,885 triangles. Synchronous pixel readbacks at the bay took 2,779 / 1,698 / 2,870 ms for the Integra and 2,279 / 1,179 / 2,062 ms for the Sierra at 568 × 320 in night rain. Other software WebGL scenes were running on the same host.

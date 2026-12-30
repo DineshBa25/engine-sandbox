@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {fieldRise,homesteads,orchardLane} from "./farmGround";
+import {fieldRise,homesteads,orchardLane,yards} from "./farmGround";
 import {sprays} from "./foliage";
 
 function beds(){
@@ -64,6 +64,48 @@ function beds(){
   return brush.finish();
 }
 
+// Mow a narrow shoulder and the walking route. Taller grass follows
+// the hollows, with dense clumps under the rails and between the trees.
+function drivePlanting(){
+  const brush=sprays(),rng=seeded(39571),yard=yards[0];
+  function clump(x:number,z:number,h:number,flower=false){
+    const y=fieldRise(yard.x+x,yard.z+z)-yard.level;
+    const warm=rng()>.72;
+    brush.tuft(flower ? 5:4,x,y-.127,z,h*(1.49+.61*rng()),h,rng()*Math.PI,
+      warm ? "#ffe5ac":"#dde8b1",2);
+  }
+  for(const s of [-1,1]){
+    for(let i=0;i<353;i++){
+      const z=-94+rng()*63;
+      const width=1.17+1.16*(.5+.5*Math.sin(z*.38+s))+rng();
+      const d=rng()*width,growth=.64+.36*Math.sin(.55*z+s*3.72);
+      const mown=Math.min(1,d/1.21);
+      clump(s*(3.59+d),z,.18+growth*mown*(.13+.57*rng()),d>1.06&&i%14===0);
+    }
+    for(let i=0;i<128;i++){
+      const z=-98.56+rng()*1.05;
+      clump(s*(4.36+rng()*13.53),z,.35+rng()*.49,i%9===0);
+    }
+    for(let row=0;row<4;row++){
+      // Leave the root circles bare. The strips run between planted rows.
+      for(let i=0;i<79;i++){
+        const z=-94+49*rng(),x=11.8+6.2*row+1.53*(rng()-.5);
+        clump(x*s,z,.36+rng()*.45,i%12===0);
+      }
+    }
+  }
+  for(let i=0;i<200;i++){
+    const x=13.4+rng()*22;
+    if(Math.abs(x-23)<1.54 || x>26.75 && x<31.3)continue;
+    clump(x,.24+rng()*1.07,.21+rng()*.29,i%8===1);
+  }
+  for(let i=0;i<160;i++){
+    const x=34.23+rng()*9.23,z=-21.46+rng()*4.38;
+    clump(x,z,.35+rng()*.36,i%14===0);
+  }
+  return brush.finish();
+}
+
 // All eight homes use the same geometry. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
 export function gardens(area:T.Group,leaves:T.Material){
@@ -79,6 +121,8 @@ export function gardens(area:T.Group,leaves:T.Material){
     patches.push({mesh,x,z,range});
   }
   for(const h of homesteads)plot(geometry,h.x,h.level,h.z,h.side,260);
+  const entrance=yards[0];
+  plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243);
   const rng=seeded(412459);
   for(let row=0;row<4;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;

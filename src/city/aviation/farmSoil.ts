@@ -4,6 +4,8 @@ import {seeded} from "../plan";
 import {bottomland,footway,orchardGate,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import type {Lighting} from "../lighting";
+import type {Tree} from "./foliage";
+import {orchardShade,shadeFrame} from "./orchardShade";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -138,7 +140,7 @@ function grit(){
   return texture;
 }
 
-export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,meadow?:T.Texture){
+export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,trees:Tree[],meadow?:T.Texture){
   const p=land.attributes.position;
   const frame=new T.BufferAttribute(new Float32Array(p.count*3),3);
   const sites=yards.filter(site=>site.kind==="house");
@@ -154,13 +156,24 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   const yard=yield* buildCanvasMap(1024,896,courtyard);
   // Track the second map on the material so the normal city teardown owns it.
   mat.alphaMap=yard;
+  const shade=orchardShade(trees);
+  mat.addEventListener("dispose",()=>shade.dispose());
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
+    shader.uniforms.groveMap={value:shade};
+    shader.uniforms.groveFrame={value:shadeFrame};
+    shader.uniforms.groveTime=light.sky.phase;
+    shader.uniforms.groveCloud=light.sky.cloud;
     shader.uniforms.moisture=light.front.wet;
     shader.uniforms.borderGrass={value:meadow??mat.map};
     shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>","#include <begin_vertex>\nvYard=yardFrame;");
-    shader.fragmentShader="uniform sampler2D borderGrass; uniform float moisture; varying vec3 vYard;\n"+shader.fragmentShader
+    shader.fragmentShader=`
+      uniform sampler2D borderGrass, groveMap;
+      uniform float moisture, groveTime, groveCloud;
+      uniform vec4 groveFrame;
+      varying vec3 vYard;
+    `+shader.fragmentShader
       .replace("#include <alphamap_fragment>",`
         vec2 fieldMetres=vec2(${north}.+${south-north}.*vMapUv.x,${west}.-${west-sea}.*vMapUv.y);
         vec3 coarse=texture2D(roughnessMap,fieldMetres*.0028).rgb-.5;
@@ -228,6 +241,13 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
         diffuseColor.rgb*=1.-.21*moisture;
         diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
+        vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
+        // Fade the directional part with cloud and the setting sun.
+        // Contact at roots and foundations survives the transition.
+        float sunlight=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));
+        float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
+        diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
+        diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
         float roughnessFactor=mix(.93-.17*moisture+.12*stones.g,.39,water);
       `);
   };

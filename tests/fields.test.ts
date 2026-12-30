@@ -56,6 +56,21 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   });
   assert.ok(roofs>0);
   const farms=root.getObjectByName("South Inlet / tide farms")!;
+  const apples=farms.getObjectByName("South Inlet / apple rows") as T.InstancedMesh;
+  const placement=new T.Matrix4();
+  let byDrive=0;
+  for(let i=0;i<apples.count;i++){
+    apples.getMatrixAt(i,placement);
+    const {x,y,z}=new T.Vector3().setFromMatrixPosition(placement);
+    assert.ok(Math.abs(y+.08-fieldRise(x,z))<.002,"orchard root at field grade");
+    assert.ok(Math.abs(z-orchardLane(x))>9,"keep orchard rows back from the road");
+    if(z>orchardLane(x) && z<yards[0].z){
+      const d=Math.abs(x-yards[0].x);
+      assert.ok(d>8,"keep the driveway clear");
+      if(d<12)byDrive++;
+    }
+  }
+  assert.ok(byDrive>=12);
   setView(2200,-26000);
   assert.ok(!farms.visible && inset.visible);
   setView(2200,0);

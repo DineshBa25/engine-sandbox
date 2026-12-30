@@ -3428,3 +3428,11 @@ The apple stand shares the existing order timer and hand-held cup. The barrel st
 ### Garden paving and parking marks
 
 The stand apron and porch approach share the same sandstone profile. The edges follow the elevation of the walk and bevel down into the joints. Each row belongs to its existing building batch. The parking stripes use the coordinates of `visitorBay` on the soil mesh, with a screen-space filter across the chalk edges. The eight-house yard texture carries no parking paint. The gravel material samples the same packed tile at two scales for the loose chips and grass blades.
+
+### South Inlet apple rows
+
+The tree list supplies the collision volumes, instance transforms and shade on the ground. The rows have their own low crowns and forked trunks. Sloping branches and bark share the existing foliage atlas. Planting follows the terrain height sampler. Grass and flowers beside the driveway use one local batch that sleeps beyond the fields.
+
+The [University of Minnesota Extension apple guide](https://extension.umn.edu/fruit/growing-apples) informed mature tree height and spacing. The mixed heights and 5.85 m spacing up the drive leave room between crowns. Sections 1.16 and 2.2 of the [FHWA gravel road guide](https://www.fhwa.dot.gov/construction/pubs/ots15002.pdf) informed the mown shoulders and taller grass beyond the drainage line.
+
+A two-channel map covers 512 × 256 m of the approach. One channel holds contact under trunks and structures. The second holds the projection from the city's daytime light direction. Cloud cover and the time transition suppress the direct component. Both channels use terrain coordinates in the main view and mirrors, so a camera move cannot separate the shade from its surface. The soil material owns and releases this texture.

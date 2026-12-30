@@ -15,6 +15,10 @@ const stops = [
 ].map(s=>({...s,sky:new T.Color(s.sky),bounce:new T.Color(s.bounce),sun:new T.Color(s.sun),
   haze:new T.Color(s.haze),light:new T.Vector3(...s.light).normalize()}));
 
+// Displacement on the ground per metre above it under the daytime sun.
+const noon=stops[0].light;
+export const dayShadow=new T.Vector2(-noon.x/noon.y,-noon.z/noon.y);
+
 export function lighting() {
   const front=weatherFront(weather());
   const phase={value:times.indexOf(timeOfDay())};

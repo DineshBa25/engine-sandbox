@@ -52,6 +52,8 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
   m.customProgramCacheKey=()=>"farm-siding";
   m.onBeforeCompile=s=>{
     s.uniforms.farmNight=light.lamps;
+    s.uniforms.farmPhase=light.sky.phase;
+    s.uniforms.farmCover=light.sky.cloud;
     s.vertexShader="attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
       .replace("#include <begin_vertex>",`#include <begin_vertex>
         vFinish=vec4(position,finishId);
@@ -61,7 +63,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
     s.fragmentShader=`
       varying vec4 vFinish;
       varying vec2 vWall;
-      uniform float farmNight;
+      uniform float farmNight,farmPhase,farmCover;
 
       // Fade a seam as its repeat approaches the pixel footprint.
       float joint(float u,float w){
@@ -115,10 +117,14 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           // Cross bedding and mineral flecks fade before they shimmer.
           vec2 p=vFinish.xz;
           float scale=length(fwidth(p));
-          float strata=sin(59.*p.y+27.*p.x+sin(15.*p.x+12.*p.y));
+          float strata=sin(59.*p.y+27.*p.x+sin(15.*p.x+12.*p.y)*2.7);
           float grit=knot(floor(p*135.))-.5;
-          diffuseColor.rgb*=1.+.074*strata*(1.-smoothstep(.02,.06,scale))
+          diffuseColor.rgb*=1.+.038*strata*(1.-smoothstep(.02,.06,scale))
             +.41*grit*(1.-smoothstep(.003,.014,scale));
+          // Flags in the stand's frame sit beneath its striped canopy.
+          float edge=max(abs(p.x-1.45)-1.97,abs(p.y+1.4)-1.17);
+          float sun=(1.-smoothstep(.0,.88,farmPhase))*(1.-.94*min(1.,farmCover));
+          diffuseColor.rgb*=1.-vec3(.5,.47,.4)*sun*(1.-smoothstep(-.04,.07,edge));
         }
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
