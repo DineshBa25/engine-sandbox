@@ -3871,3 +3871,26 @@ The starting position was loaded once. An emulated gamepad supplied steering, th
 A saved Sierra position on the driveway reproduced one contact when an outer runner appeared inside the bumper on the first frame. Giving the overlapping runner a short delay on first placement removed that contact. In both runs the engine was off and the parking brake was released. In the first 13 seconds both trucks rolled backward about 2.1 m. The unbraked movement came from the grade. The corrected version kept normal gravity and brake behaviour.
 
 The rainy Sierra drive stopped earlier for a different runner, released the brakes after the runner was clear and reached pump 3 without contact. The tank increased from 72.328 L to 75.361 L. This run used the detour build before first-placement handling and the display change.
+
+### With the parking brake set
+
+The matching daylight replay at the Alder Fuel driveway used the in-game parking brake right after loading the saved Sierra. In the older build the first runner produced a contact before the brake was set. After about a minute several people stood in line at the same bumper. In `00b9ec2` the recorded position stayed fixed after brake application, the queue cleared and the contact count was zero. The final positions were about 2 mm apart between builds. With the parking brake released both versions rolled about 2.28 m before coming to rest.
+
+The production build completed, and all 1,142 tests passed with none skipped. The packaged build served all 75 output files through a local HTTP server. A desktop and a 320 px browser check exercised the offline comparison slider, image viewer and links from the drive log.
+
+### Night rain round trip
+
+The Sierra reached all five stops and returned to Pine Hills in one browser session with the same controls as the daylight Integra run. The driver stopped for the runner at Alder Fuel, refueled, used the driver's door and parked beside the library at (−1036.33, −1433.42). After the visit to Salt & Fin and the return via Union Square the engine restarted at those same coordinates. The pickup passed Westview, made a 138.31 m turnaround above town and held position while selecting Pine Hills. It waited for traffic at the last left, turned onto Pine Avenue and stopped with Arrived showing. Engine shutdown left the speed at zero. There were no vehicle contact events, browser errors, resets or position changes by the controller.
+
+| Measured leg | Daylight Integra | Sierra in night rain |
+| --- | ---: | ---: |
+| Pine Hills to Crown Center | 2165.41 m | 2167.67 m |
+| Downtown to the pump | 301.46 m | 302.03 m |
+| Pump to Harbor Pier | 1237.95 m | 1238.56 m |
+| Leaving the waterfront to the hill stop | 4524.25 m | 4526.24 m |
+| Hill stop to Pine Hills | 1345.99 m | 1347.09 m |
+| Sum before rounding | 9575.07 m | 9581.60 m |
+
+These legs exclude parking, walking and the hill turns. The Sierra drive used the first pedestrian detour build. The later combined build has separate evidence for first placement and the dispensers. A repeat of both entire trips on that combined build, occupied-lane merging and physical phone performance remain open.
+
+At 11:21 UTC on 30 December, GitHub still showed both branches at `f959a9c`. Vercel's production status there requested a 24-hour wait from 03:46:04 UTC. Both entry and world assets on the public city URL still matched `3d8bfbbd`. The subsequent work is local.

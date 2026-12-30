@@ -4641,3 +4641,16 @@ The meters add 192 rows to the existing 512 px wide station sign sheet, or 384 K
 | On foot, 1280 × 720 | 453 | 1,800,510 | 1,801,118 |
 
 The first road update took 136.58 s before and 119.89 s after while two other browser scenes were running. At the desktop capture the reported JS heap was 443.0 MB before and 434.4 MB after. Earlier heap readings varied with collection. These timings come from concurrent software WebGL runs and cannot establish a speedup or a physical device frame rate.
+
+### Return to Pine Hills
+
+These 844 × 390 chase frames include all WebGL triangle draws, including auxiliary passes. The cars, weather, traffic and stage of development differed. The table records the workload encountered during the two trips.
+
+| Capture | Integra daylight calls | Triangles | Sierra night rain calls | Triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Harbor Drive parking bay | 538 | 2,164,218 | 937 | 1,473,206 |
+| Highway taper | 448 | 1,725,233 | 881 | 1,224,877 |
+| Above Westview | 400 | 1,570,550 | 831 | 1,068,849 |
+| Pine Hills arrival | 521 | 2,617,748 | 938 | 2,109,422 |
+
+The driving controller advanced intermediate simulation frames without submitting a complete image. Elapsed wall time for a trip is unsuitable for reporting gameplay FPS. The tall geometry counts at the city end of the trip warrant GPU profiling on mobile.

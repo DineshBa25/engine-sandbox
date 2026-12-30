@@ -40,7 +40,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Lower the four Westview corners, lead the striped crossing onto the highway terrain and light the bench landings. Check the downhill approach at the wheel.
 - [x] Give pedestrians a clear paved detour around a stationary nose at the Alder Fuel driveway. Keep the brake engaged until the route is clear.
 - [x] Connect all eight dispenser faces to actual delivery volumes. Keep one running total across a pause and resume at the same nozzle, then check it on foot.
-- [ ] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic.
+- [x] Take both reference vehicles through Crown Center, stop to refuel at Alder Fuel, park and walk at Harbor Pier, then join Ridge Highway and drive back with traffic. The Integra ran in daylight and the Sierra in night rain.
+- [ ] Carry traffic beyond Westview onto the grade. Test an actual joining driver, including a too-small gap, an accepted gap and the approach from the downhill direction. The existing through lane narrows its median without a lane change.
+- [ ] Repeat the full trip on the combined dispenser and pedestrian build with the lighting reversed between cars. Check the approaches in dry darkness and the return after rain begins.
 
 ## Flight expansion
 
