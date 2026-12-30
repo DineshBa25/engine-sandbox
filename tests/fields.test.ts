@@ -15,7 +15,8 @@ import {stand} from "../src/city/aviation/appleStand";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {farmRoad,orchardLane,visitorBay} from "../src/city/aviation/farmGround";
+import {farmRoad,orchardLane,visitorBay,packingHouse,farmHint} from "../src/city/aviation/farmGround";
+import {doorX,run} from "../src/city/aviation/barnFrame";
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{
   const c=new Proxy({}, {get:()=>()=>c});
@@ -182,6 +183,47 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.equal(visit(gx+2).use?.(),"Gate closing");
   for(let i=0;i<26;i++)visit(gx+2);
   assert.ok(solids.blocked(gx+fieldGate.offset,gz,height,.29));
+
+  // Walk the actual lane to the packing house, open it and check both
+  // sides of the doorway with the same obstacle map as the pickup.
+  const barn=packingHouse;
+  const door=barn.x+doorX;
+  const here=(a:number,d=0,car?:typeof pickup)=>{
+    const p={...home.truck,x:barn.x+a,z:barn.z+d,height:barn.level};
+    return setView(p.x,p.z,clock+=.08,p,undefined,car);
+  };
+  const panel=farms.getObjectByName("Packing house / door 1")!;
+  const roller=farms.getObjectByName("Orchard Farm / roller conveyor") as T.InstancedMesh;
+  const stopped=roller.instanceMatrix.version;
+  for(let x=visitorBay.x;x>door+.55;x-=.16)clear(x,barn.z);
+  assert.ok(solids.blocked(door,barn.z,barn.level,.29));
+  assert.equal(here(18)?.use?.(),"Doors opening");
+  for(let j=0;j<8;j++)here(doorX+.51,5.2);
+  assert.equal(panel.position.z,0,"hold if the side track is occupied");
+  for(let j=0;j<30;j++)here(18);
+  assert.equal(panel.position.z,run);
+  for(let x=door+3;x>=barn.x-13;x-=.125){
+    clear(x,barn.z);
+    assert.ok(!solids.blocked(x,barn.z,barn.level,1.2));
+  }
+  assert.ok(solids.blocked(door,barn.z+4,barn.level,.29));
+  assert.ok(solids.blocked(barn.x,barn.z+4.22,barn.level,.29));
+  const parked=driverBody({x:door-3.3,z:barn.z,heading:0},"sierra");
+  assert.equal(here(14,0,parked)?.use?.(),"Move clear of the doors first.");
+  assert.equal(here(14)?.use?.(),"Doors closing");
+  for(let j=0;j<5;j++)here(14);
+  assert.equal(here(doorX)?.action,"Close barn doors","reverse if a walker steps into the opening");
+  assert.equal(farmHint(barn.x,barn.z,barn.level),"Orchard Farm · Packing house");
+  assert.equal(here(1.16,2.55)?.use?.(),"Sorting apples");
+  here(1.16,2.55);
+  assert.ok(roller.instanceMatrix.version>stopped);
+  assert.equal(here(1.16,2.55)?.use?.(),"Rollers stopped");
+  const last=roller.instanceMatrix.version;
+  assert.equal(here(5.524,2.62)?.fruit?.item[3],"apple");
+  assert.equal(roller.instanceMatrix.version,last);
+  assert.equal(here(14)?.use?.(),"Doors closing");
+  for(let j=0;j<30;j++)here(14);
+  assert.ok(solids.blocked(door,barn.z,barn.level,.29));
   // Both sides of the approach are paved all the way to the porch walk.
   const gate=homesteads[0],walk=root.getObjectByName("South Inlet / porch and dormers")!;
   for(const offset of [-.48,.48]){

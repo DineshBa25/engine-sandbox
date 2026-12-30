@@ -6,6 +6,7 @@ import {harbor,seeded,type obstacles,type Pose} from "../plan";
 import {farmInterior} from "./farmInterior";
 import type {Service} from "../coffee";
 import {appleStand} from "./appleStand";
+import {orchardBarn} from "./orchardBarn";
 import {model} from "../harbor/model";
 import {lenses} from "./bayLights";
 import {surface} from "./bayPavement";
@@ -223,6 +224,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const garden=gardens(area,leaves),trim=farmTrim(area,light);
   yield;
   const rooms=farmInterior(area,light,solids);
+  const barn=orchardBarn(area,light,solids,lamp);
+  yield;
   const stand=appleStand(area,light,solids,lamp);
   const gate=fieldGate(area,solids,lamp,light,slide);
   finish();
@@ -231,10 +234,11 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
     garden(x,z);trim(x,z);walk(x,z,seconds);
+    const packing=barn(x,z,seconds,walker,driver);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     if(area.visible)forest();
-    return rooms(x,z,seconds,walker)??offer??field;
+    return rooms(x,z,seconds,walker)??offer??field??packing;
   };
 }

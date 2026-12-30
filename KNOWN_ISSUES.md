@@ -1062,3 +1062,7 @@ The right-turn clearance check uses the player’s current position, vehicle sha
 ### Orchard performance
 
 A software render of just the farm takes longer on the driveway and above the house after planting the rows. The camera filter reduces submitted triangles but the remaining leaves still cover a large fraction of the screen. See PERFORMANCE.md for the five matched views. Physical Android frame times remain unmeasured.
+
+### Orchard Farm packing house
+
+The fruit line is a demonstration. The hopper recirculates fruit, and taking a sample leaves the supply unchanged. The orchard flatbed is a parked scenery vehicle. The rollers and doors return to their initial state if you reload the city. The Android package needs installation and sustained frame pacing checks on a physical device.

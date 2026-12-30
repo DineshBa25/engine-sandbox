@@ -1,0 +1,188 @@
+import * as T from "three";
+import {canvasMap} from "../../aircraft/geometry";
+import {model} from "../harbor/model";
+import type {Lighting} from "../lighting";
+import type {obstacles,Pose} from "../plan";
+import type {RoadUser} from "../fleet/footprint";
+import type {Encounter} from "../sidewalks";
+import {packingHouse as site} from "./farmGround";
+import {surface,type Batch} from "./bayPavement";
+import type {Lamp} from "./bayLights";
+import {farmFinishes} from "./farmFinishes";
+import {barnFrame,barnDoor,doorX,run} from "./barnFrame";
+import {packingLine} from "./packingLine";
+
+// Each leaf moves past the fixed wall lights. Use the live object offset
+// so the pools remain anchored to the building while the doors travel.
+function exterior(mesh:ReturnType<typeof surface>,light:Lighting){
+  farmFinishes(mesh,light);
+  const mat=mesh.material,finish=mat.onBeforeCompile;
+  mat.customProgramCacheKey=()=>"packing-house-walls";
+  mat.onBeforeCompile=(shader,renderer)=>{
+    finish.call(mat,shader,renderer);
+    shader.uniforms.barnOffset={value:mesh.position};
+    shader.fragmentShader="uniform vec3 barnOffset;\n"+shader.fragmentShader.replace(
+      "#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+        vec3 local=vFinish.xyz+barnOffset;
+        if(local.x>15.93 && farmNight>.0){
+          vec2 side=vec2(local.y-3.21,abs(local.z)-7.195);
+          vec2 strip=vec2(local.y-4.55,max(0.,abs(local.z)-2.16));
+          float wall=(1.-smoothstep(-.14,.21,side.x))*1.94/(1.+dot(side,side));
+          float door=(1.-smoothstep(.0,.18,strip.x))*1.46/(1.+dot(strip,strip));
+          totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.614,.311)*(wall+door)*farmNight;
+        }
+      `);
+  };
+}
+
+function board(){
+  const map=canvasMap(1536,256,c=>{
+    c.fillStyle="#173b34";c.fillRect(0,0,1536,256);
+    c.strokeStyle="#fbd17e";c.lineWidth=5;c.strokeRect(11,11,1514,234);
+    c.textAlign="center";c.fillStyle="#ffebbd";c.font="bold 133px Georgia, serif";
+    c.fillText("ORCHARD FARM",768,145,1180);
+    c.fillStyle="#ffc768";c.font="bold 54px sans-serif";
+    c.fillText("P A C K I N G   H O U S E",768,217);
+    for(const sign of [-1,1]){
+      c.fillRect(768+sign*421-92,194,184,5);
+      const x=768+sign*674;
+      c.fillStyle="#eb5539";
+      for(const s of [-1,1]){
+        c.beginPath();c.ellipse(x+s*16,148,32,46,s*.28,0,2*Math.PI);c.fill();
+      }
+      c.fillStyle="#ffcf78";c.fillRect(x-4,66,8,46);
+      c.fillStyle="#afc465";c.beginPath();c.ellipse(x+24,84,25,11,-.5,0,2*Math.PI);c.fill();
+    }
+  });
+  const mesh=new T.Mesh(new T.PlaneGeometry(6,1),new T.MeshBasicMaterial({map,toneMapped:false}));
+  mesh.rotation.y=Math.PI/2;mesh.position.set(16.214,5.195,0);
+  return mesh;
+}
+
+function interior(b:Batch,light:Lighting,travel:{value:number},line:ReturnType<typeof packingLine>){
+  for(const x of [-11.23,-2.25,6.75])for(const z of [-3.5,3.5]){
+    b.box("#343631",[x,4.987,z],.035,1.016,.035);
+    b.addOwned(new T.CylinderGeometry(.107,.397,.231,16),"#205348",[x,4.389,z]);
+    b.addOwned(new T.SphereGeometry(.179,10,6),"#ffe6aa",[x,4.266,z]);
+  }
+  const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  material.customProgramCacheKey=()=>"packing-shed";
+  // Local lighting in the building frame. The strip of daylight widens
+  // with the doors and reaches the floor and the packing machinery.
+  material.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,{travel,night:light.lamps,cloud:light.sky.cloud,feed:line.phase});
+    s.vertexShader="varying vec3 barnPoint,barnNormal;\n"+s.vertexShader
+      .replace("#include <begin_vertex>","#include <begin_vertex>\n barnPoint=position;barnNormal=normal;");
+    s.fragmentShader=`
+      varying vec3 barnPoint,barnNormal;
+      uniform float travel,night,cloud,feed;
+    `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+      vec3 p=barnPoint;
+      vec3 n=normalize(barnNormal);
+      float day=(1.-.92*night)*(1.-.43*cloud);
+      float dx=abs(p.x-clamp(floor((p.x+6.74)/8.99),-1.,1.)*8.99+2.25);
+      float dz=abs(p.z)-3.5;
+      vec3 d=vec3(dx,p.y-4.266,dz);
+      float pool=1./(1.+dot(d,d)*.123);
+      float door=(1.-smoothstep(travel-.1,travel+.3,abs(p.z)))*smoothstep(5.,16.,p.x)*smoothstep(.0,.6,travel);
+      float window=1.-smoothstep(1.29,2.42,abs(mod(p.x+4.5,9.)-4.5));
+      window*=smoothstep(1.86,7.34,abs(p.z));
+      float reach=day*(.35+.64*door+.54*window);
+      vec3 light=vec3(.095)+vec3(.96,.77,.51)*pool+vec3(.95,.99,1.)*reach;
+      float uplight=.713+.25*n.y+.133*n.x-.118*n.z;
+      if(p.y<-.025){
+        vec2 q=p.xz/4.;
+        vec2 line=abs(fract(q+.5)-.5);
+        vec2 width=max(fwidth(q),vec2(.0001));
+        vec2 joint=1.-smoothstep(vec2(.002),.003+width,line);
+        float grit=fract(sin(dot(floor(71.*p.xz),vec2(17.49,64.08)))*3424.7);
+        light*=1.-.39*max(joint.x,joint.y)+.13*(grit-.5)*(1.-smoothstep(.003,.016,length(width)));
+        light*=.45+.55*smoothstep(.0,1.32,min(7.87-abs(p.z),p.x>0. ? 8.:15.88+p.x));
+        float lineShadow=max(abs(p.x)-5.16,abs(p.z-4.22)-.65);
+        lineShadow=min(lineShadow,max(abs(p.x)-4.75,abs(p.z+5.45)-.58));
+        light*=.53+.47*smoothstep(-.1,.41,lineShadow);
+        float bins=max(abs(abs(p.x)-11.635)-2.66,abs(abs(p.z)-6.35)-.59);
+        bins=min(bins,max(abs(p.x-5.524)-.64,abs(p.z-4.22)-.61));
+        light*=.38+.62*smoothstep(-.14,.49,bins);
+        float paint=1.-smoothstep(.024,.044+fwidth(p.z),abs(abs(p.z)-2.12));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.96,.48,.085),paint*(.38+.44*grit));
+      }else if(abs(p.z-${line.z})<.544 && abs(p.x)<4.93 && p.y>.955 && p.y<1.031){
+        // The same three lanes and conveyor phase drive the soft shadows.
+        float lane=clamp(floor((p.z-${line.z})/${line.lanes}+.5),-1.,1.);
+        float u=p.x-(${line.start})-feed-(lane+1.)*${line.stagger};
+        vec2 delta=vec2(mod(u+${line.pitch/2},${line.pitch})-${line.pitch/2},p.z-${line.z}-lane*${line.lanes});
+        light*=.29+.71*smoothstep(.016,.104,length(delta));
+      }else if(diffuseColor.r>diffuseColor.g*1.48 && diffuseColor.g>diffuseColor.b*1.42){
+        float along=abs(n.x)>.6 ? p.z:p.x;
+        float wood=(p.y+.008*sin(7.*along)+.004*sin(5.*along+83.*p.y))*58.;
+        light*=1.+.092*sin(wood*6.283)*(1.-smoothstep(.18,.53,fwidth(wood)));
+      }
+      diffuseColor.rgb*=light*uplight;
+      if(dot(d,d)<.035)diffuseColor.rgb=vec3(1.,.76,.38);
+    `);
+  };
+  return new T.Mesh(b.finish(),material);
+}
+
+// Include the footprint behind the pickup's origin when the driver steps out.
+function inTrack(p?:RoadUser,outside=0){
+  if(!p)return false;
+  const f=p.footprint,x=p.x-site.x-doorX,z=p.z-site.z;
+  if(!f)return Math.abs(x)<.58 && Math.abs(z)<run+3.54 && Math.abs(z)+.44>=outside;
+  const center=(f.front+f.rear)*.5,length=(f.rear-f.front)*.5;
+  return Math.abs(x+center*f.c)<Math.abs(length*f.c)+f.radius+.23 &&
+    Math.abs(z+center*f.s)<Math.abs(length*f.s)+f.radius+run+3.18 &&
+    Math.abs(z+center*f.s)+Math.abs(length*f.s)+f.radius+.14>=outside;
+}
+
+export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
+  const barn=new T.Group(),room=new T.Group(),frame=model(),contents=model(),travel={value:0};
+  barn.name="Orchard Farm / Packing house";
+  barn.position.set(site.x,site.level,site.z);root.add(barn);
+  barnFrame(frame,contents,solids);
+  const shell=surface(barn,frame);
+  exterior(shell,light);
+  const line=packingLine(contents,solids,light);
+  room.add(interior(contents,light,travel,line),line.load,line.pilot,board());
+  barn.add(room);
+  const doors=[-1,1].map(s=>{
+    const b=model();
+    barnDoor(b,s);
+    const mesh=surface(barn,b);
+    exterior(mesh,light);
+    mesh.name="Packing house / door "+s;
+    mesh.position.x=doorX;
+    lamp(-site.z-s*7.195,site.x+16.389,site.level+3.241,"#ffdb94",1.07);
+    // The broad phase covers the whole rail. Only the moving leaf is solid.
+    solids.add(site.x+doorX,site.z+s*(run+3.077)*.5,.321,run+3.077,site.level+4.21,-Infinity,
+      (_x,z,r)=>Math.abs(z-site.z-s*(travel.value+1.539))<1.541+r);
+    return {mesh,s};
+  });
+  let open=false,previous=0;
+  return (x:number,z:number,seconds:number,p?:Pose,driver?:RoadUser):Encounter|undefined=>{
+    const dt=T.MathUtils.clamp(seconds-previous,0,.1);
+    previous=seconds;
+    const dx=x-site.x,dz=z-site.z;
+    room.visible=dx*dx+dz*dz<153**2;
+    if(room.visible)line.update(dt);
+    const blocked=inTrack(p)||inTrack(driver);
+    if(blocked && !open && travel.value>0)open=true;
+    // A late arrival in the opening reverses the doors. If someone is
+    // standing in a side pocket, pause before the outer edge reaches them.
+    const outer=travel.value+3.077;
+    if(!open || !inTrack(p,outer) && !inTrack(driver,outer))
+      travel.value=T.MathUtils.clamp(travel.value+(open ? 1:-1)*dt*1.54,0,run);
+    for(const {mesh,s} of doors)mesh.position.z=s*travel.value;
+    if(!p || Math.abs(p.height-site.level)>.35)return;
+    if(Math.abs(dx-doorX)<2.84 && Math.abs(dz)<3.44){
+      return {x:site.x+doorX,z:site.z,name:"Orchard Farm",line:"Packing house",
+        action:open ? "Close barn doors":"Open barn doors",reply:"",
+        use(){
+          if(open && blocked)return "Move clear of the doors first.";
+          open=!open;
+          return open ? "Doors opening":"Doors closing";
+        }};
+    }
+    return line.offer(dx,dz);
+  };
+}

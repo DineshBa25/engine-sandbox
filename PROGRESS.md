@@ -4125,3 +4125,11 @@ On the separate gamepad runs, both cars drove in from the South Inlet side of So
 The trees on the blocks around Crown Center now have forked trunks and individual sprays of leaves. Recessed planting beds replace the rows of raised bars. Bay Produce sells the first three orchard crops at cedar sidewalk racks. The cider stand at Orchard Farm uses the same shaped apples.
 
 In the desktop daylight visit the Integra started on Crown Avenue. Its driver switched between chase and driver views, stopped the engine and walked to Bay Produce. After buying an apple for $0.85, the visitor crossed Crown Avenue by Library Street, walked around to the fountain side of a bench, sat down and ate the apple. The bag emptied. A duplicate entrance shortcut visible while choosing fruit prompted a follow-up fix.
+
+### An operating packing house at Orchard Farm
+
+The visitor lane now leads to a timber barn. Six open windows, a ribbed roof with vented cupolas, a loading light, steel tracks and braced doors surround the original footprint. The flatbed beside the door gained a loaded deck, dual rear axles, mirrors, wipers and headlight and wheel details.
+
+The Integra visitor chose Orchard Farm in the City map, stopped the engine and walked down the lane. In desktop Chromium the visitor opened the barn, started and stopped the rollers, took a sample, closed and reopened the doors from inside, walked out with the bag and poured cider. The shadow of each moving apple now follows the roller phase. The night check used the farm model in isolation. It caught glowing cab glass and a dark belt, prompting another lighting pass. It also showed the fixed lamps lighting the doors in their open and closed positions.
+
+The first full test run found one obstruction on the Crown Avenue market pass. Six pedestrian trajectories overlapped planting rims. Moving the beds and their trunks 32 cm away from the curb cleared the paths. All 47 focused tests passed, including the complete simulated crossings and barn obstruction checks. In Chromium with touch emulation, the Sierra visitor bought an apple on a 320 × 568 screen in night rain, then opened the actual store door after moving over to the ramp.

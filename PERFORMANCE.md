@@ -4957,3 +4957,9 @@ The sampled JavaScript heap at visitor parking was 470 MB in the daylight run an
 A matched daytime walk from the Integra to the field side of the sunflower gate submitted 637 draws and 2,028,541 triangles looking toward the barn before filtering. With distant fittings and hidden crews filtered it submitted 607 draws and 1,636,377 triangles. Facing the flowers on the cross path stayed at 42 draws and 288,549 triangles. At the far end of that path, five synchronized software WebGL frames had median readbacks of 2,025 and 2,466 ms with different concurrent workloads. Those timings cannot establish a speedup.
 
 On the first planted Crown Avenue build, the 1120 × 640 Integra driver view including the mirror went from 1,540 draws and 4,928,927 triangles to 1,521 draws and 4,668,237 triangles. The walk toward the shops went from 1,001 draws and 2,425,493 triangles to 999 draws and 2,355,681 triangles. These are Chromium submission counts including the other render passes.
+
+### Packing house and market checks
+
+In the first packaged build the daytime walk to the barn at 960 × 540 showed 541 draws and 1,289,722 triangles at the front elevation, compared with 562 draws and 1,537,476 triangles for the closed original. The two visits used matching camera positions with touch and keyboard overlays respectively. The camera in front of the rollers showed 109 draws and 858,417 triangles. The sample of JavaScript heap there was 463 MB. The five synchronized readbacks after an initial warmup in the lane had a median of 2,326 ms during concurrent testing on software WebGL.
+
+In the 844 × 390 rainy Sierra visit to Crown Avenue, chase went from 1,630 draws and 2,461,296 triangles to 1,636 draws and 2,451,242 triangles. Driver including mirrors went from 1,877 draws and 4,326,193 triangles to 1,868 draws and 4,160,363 triangles. The shop and packing line lighting passes reuse the existing fruit meshes.

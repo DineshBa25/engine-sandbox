@@ -44,6 +44,11 @@ export const yards=lots.map(([i,x,d,kind])=>{
   return {x,z,d,kind,level:folds(x,z)*smooth(Math.abs(x-channelX(z)),180,265)};
 });
 
+export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
+export function inPackingHouse(x:number,z:number){
+  return Math.abs(x-packingHouse.x)<16 && Math.abs(z-packingHouse.z)<8;
+}
+
 // Beyond the apple rows the land rises to a low saddle, then falls
 // back into the pasture. Leave the house pad, road and orchard track
 // on their surveyed grades. The same grid drives tires, feet and plants.
@@ -231,6 +236,7 @@ export function farmFloor(x:number,z:number,current=0){
 
 export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
+  if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(x<north && Math.abs(z+1150)>10)return;
   const nearest=homesteads.reduce((a,b)=>
     Math.hypot(a.x-x,a.z-z)<Math.hypot(b.x-x,b.z-z) ? a:b);

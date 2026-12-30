@@ -3482,3 +3482,11 @@ Bay Produce uses the same crop records and prices inside and on the street. A sh
 The [Seattle street tree guidance](https://streetsillustrated.seattle.gov/design-standards/street-trees/) informed the open mulch area and 50 mm recess. Each planted opening measures 1.86 × 1.22 m. At a 4.12 m setback the narrow side of the bed leaves 3.44 m to the curb before other fixtures. See [NACTO sidewalk zones](https://nacto.org/publication/urban-street-design-guide/street-design-elements/sidewalks/sidewalk-zones/) for the distinction between furnishing and through zones. Beds and trunks share the city obstacle grid.
 
 Small fittings follow the structural instances in each static tile. At street level a tile can stop drawing the trailing instances once both cameras are more than 460 m away. Overhead and unprepared views keep them. Rowing crews use the two river banks as occluders and sample the race clock when they come back into view.
+
+### Orchard Farm packing house
+
+The first yard's original 32 × 16 m barn now has a shared frame in `aviation/barnFrame.ts`. The [National Park Service guide to historic barns](https://www.nps.gov/orgs/1739/upload/preservation-brief-20-barns.pdf) informed the wood cladding, exposed framing, center wagon doors and diagonal bracing. The other farm buildings retain their original batches.
+
+Local +X faces the lane. `orchardBarn.ts` shares the door travel distance with the panels, the obstacle grid and the strip of daylight across the slab. A parked pickup can prevent closing even after the driver steps out. During a close the doors reverse for a late arrival. An occupied side track holds the opening motion. Walking and driving under the roof suppress the nearby rain effect and attenuate the sound.
+
+The rollers, workbench and fruit bins are static geometry. The belt phase moves 66 instanced apples and their contact shadows in three lanes. The sample bin feeds the same purchase queue as Bay Produce. Only a nearby visitor sees the equipment and price sign. The shell stays visible at flight distances.

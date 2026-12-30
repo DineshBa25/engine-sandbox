@@ -1,6 +1,7 @@
 import * as T from "three";
 import {sign} from "./concourse";
 import type {Tree} from "./foliage";
+import {farmTruck} from "./farmTruck";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
@@ -93,7 +94,11 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       c.fillStyle="#87745c";
       for(const i of [-1,1])c.fillRect(x-1+i*1.47,Math.min(z,z-d),1.33,Math.abs(d));
       const color=roof[Math.floor(rng()*roof.length)];
-      barn(b,x-23,z-9*s,32,16,6,kind==="house" ? "#495553":color,kind==="house" ? "#a64433":"#d4cdaf",y);
+      // The visitor farm has a hollow timber building with sliding doors.
+      const visitor=x===yards[0].x && z===yards[0].z;
+      if(visitor){
+        c.fillStyle="#27301b85";c.fillRect(x-36,z-21,32,16);
+      }else barn(b,x-23,z-9*s,32,16,6,kind==="house" ? "#495553":color,kind==="house" ? "#a64433":"#d4cdaf",y);
       barn(b,x-25,z+17*s,20,13,5,"#515659","#cdc8b5",y);
       const pad=kind==="dairy";
       if(pad){
@@ -130,33 +135,37 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       }
       // Service apron, parked flatbed and a sheltered yard entrance.
       const truck=x-4.55;
-      b.box("#334240",[truck,y+.7,z],2.08,.48,7.82);
-      b.box("#bc5332",[truck,y+1.18,z-s*2.63],2.38,.89,2.52);
-      b.box("#2f414a",[truck,y+2.07,z-s*2.47],2.22,.93,2.07);
-      b.box("#edd9be",[truck,y+2.58,z-s*2.47],2.44,.14,2.34);
-      b.box("#a44428",[truck,y+1.14,z-s*3.763],2.21,.664,.57);
-      b.box("#c86b49",[truck,y+1.468,z-s*3.763],2.26,.11,.631);
-      b.box("#363f41",[truck,y+1.115,z-s*4.06],1.116,.458,.111);
-      b.box("#a5a69a",[truck,y+.719,z-s*4.01],2.41,.181,.27);
-      for(let i=0;i<4;i++)b.box("#c1c1b5",[truck,y+.96+.095*i,z-s*4.123],1.12,.03,.039);
-      b.box("#823f28",[truck,y+2.079,z-s*3.51],.045,.91,.071);
-      b.box("#95816b",[truck,y+1.12,z+s*1.41],2.42,.44,5.11);
-      for(const i of [-1,1]){
-        b.box("#f5de9f",[truck+.83*i,y+1.177,z-s*4.089],.384,.24,.12);
-        b.box("#973b27",[truck+i*1.103,y+2.046,z-s*3.456],.129,.937,.14);
-        b.box("#ab412c",[truck+i*1.074,y+2.046,z-s*1.496],.131,.905,.16);
-        b.box("#5e605a",[truck+i*1.22,y+1.447,z-s*1.96],.09,.081,.231);
-        b.box("#35393a",[truck+i*1.314,y+1.923,z-s*3.198],.186,.32,.198);
-        b.box("#e2d2ba",[truck+i*1.12,y+1.51,z+s*1.41],.1,.35,5.11);
-        for(let j=-1;j<=1;j++)b.box("#6f6a54",[truck+i*1.191,y+1.391,z+s*(1.41+j*2.37)],.089,.63,.11);
-        for(const axle of [-2.61,1.66,2.86]){
-          b.addOwned(new T.CylinderGeometry(.53,.53,.41,14).rotateZ(Math.PI/2),"#272927",
-            [truck+i*1.02,y+.45,z+axle*s]);
-          b.addOwned(new T.CylinderGeometry(.316,.316,.042,12).rotateZ(Math.PI/2),"#abb1aa",
-            [truck+i*1.244,y+.45,z+axle*s]);
+      if(visitor)farmTruck(b,truck,y,z);
+      else{
+        b.box("#334240",[truck,y+.7,z],2.08,.48,7.82);
+        b.box("#bc5332",[truck,y+1.18,z-s*2.63],2.38,.89,2.52);
+        b.box("#2f414a",[truck,y+2.07,z-s*2.47],2.22,.93,2.07);
+        b.box("#edd9be",[truck,y+2.58,z-s*2.47],2.44,.14,2.34);
+        b.box("#a44428",[truck,y+1.14,z-s*3.763],2.21,.664,.57);
+        b.box("#c86b49",[truck,y+1.468,z-s*3.763],2.26,.11,.631);
+        b.box("#363f41",[truck,y+1.115,z-s*4.06],1.116,.458,.111);
+        b.box("#a5a69a",[truck,y+.719,z-s*4.01],2.41,.181,.27);
+        for(let i=0;i<4;i++)b.box("#c1c1b5",[truck,y+.96+.095*i,z-s*4.123],1.12,.03,.039);
+        b.box("#823f28",[truck,y+2.079,z-s*3.51],.045,.91,.071);
+        b.box("#95816b",[truck,y+1.12,z+s*1.41],2.42,.44,5.11);
+        for(const i of [-1,1]){
+          b.box("#f5de9f",[truck+.83*i,y+1.177,z-s*4.089],.384,.24,.12);
+          b.box("#973b27",[truck+i*1.103,y+2.046,z-s*3.456],.129,.937,.14);
+          b.box("#ab412c",[truck+i*1.074,y+2.046,z-s*1.496],.131,.905,.16);
+          b.box("#5e605a",[truck+i*1.22,y+1.447,z-s*1.96],.09,.081,.231);
+          b.box("#35393a",[truck+i*1.314,y+1.923,z-s*3.198],.186,.32,.198);
+          b.box("#e2d2ba",[truck+i*1.12,y+1.51,z+s*1.41],.1,.35,5.11);
+          for(let j=-1;j<=1;j++)b.box("#6f6a54",[truck+i*1.191,y+1.391,z+s*(1.41+j*2.37)],.089,.63,.11);
+          for(const axle of [-2.61,1.66,2.86]){
+            b.addOwned(new T.CylinderGeometry(.53,.53,.41,14).rotateZ(Math.PI/2),"#272927",
+              [truck+i*1.02,y+.45,z+axle*s]);
+            b.addOwned(new T.CylinderGeometry(.316,.316,.042,12).rotateZ(Math.PI/2),"#abb1aa",
+              [truck+i*1.244,y+.45,z+axle*s]);
+          }
         }
       }
-      solids.add(truck,z,2.45,7.94,y+2.68);
+      if(visitor)solids.add(truck,z-.155,2.51,8.17,y+2.68);
+      else solids.add(truck,z,2.45,7.94,y+2.68);
       for(const sign of [-1,1]){
         const gx=x+sign*4.31,gz=z-d+14*s,level=fieldRise(gx,gz);
         b.box("#805b37",[gx,level+.73,gz],.28,1.72,.28);
