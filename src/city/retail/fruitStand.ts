@@ -80,6 +80,21 @@ export function fruitStand(city:City,shop:Shop){
       reply:"Paid "+price(item)+" · "+item[0],fruit:{market,item}};
   });
   const material=new T.MeshLambertMaterial({vertexColors:true});
+  // The pavement gets its light from the shop shader. Let the same
+  // evening switch illuminate the racks under the awning, in local space.
+  material.onBeforeCompile=s=>{
+    s.uniforms.shopLamps=city.lamps;
+    s.vertexShader="varying float rackLight;\n"+s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+      vec3 lamp=vec3(clamp(floor(position.x/1.38+.5),-1.,1.)*1.38,2.97,-.28);
+      vec3 ray=lamp-position;
+      float facing=max(dot(normal,normalize(ray)),0.);
+      rackLight=(.22+.75*facing)*4./(1.+dot(ray,ray));
+    `);
+    s.fragmentShader="varying float rackLight;uniform float shopLamps;\n"+s.fragmentShader.replace(
+      "#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.79,.55)*shopLamps*rackLight;
+      `);
+  };
   group.add(new T.Mesh(b.finish(),material),boards(city));
   return {
     update(eye:Point){
