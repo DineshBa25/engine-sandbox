@@ -12,7 +12,7 @@ import { bay } from "../src/city/harbor/bay";
 import { glassLift } from "../src/city/crown/tower";
 import { benches } from "../src/city/crown/terrace";
 import { curbHeight } from "../src/city/paving";
-import { atCrown, coffeeBar, crown, duration, forecourt, insideDeck, liftAt, overlook, scope, stations } from "../src/city/crown/visit";
+import { atCrown, coffeeBar, crown, duration, entryFloor, forecourt, insideDeck, liftAt, overlook, scope, stations, underRoof } from "../src/city/crown/visit";
 import { curbside, walkingCamera, streetSession } from "../src/city/walk";
 import type { createCity } from "../src/city/world";
 
@@ -59,8 +59,50 @@ test("the fountain walk reaches every seat, with space beside the benches and a 
     const z=crown.z+39.5-.1*i;
     const y=city.pavingTops.height(crown.x,z)!;
     assert.ok(!blocked(crown.x,z));
-    assert.ok(Math.abs(y-(curbHeight+(.142-curbHeight)*i/25))<1e-6);
+    assert.ok(Math.abs(y-(curbHeight+(entryFloor-curbHeight)*i/25))<1e-6);
   }
+  assert.equal(city.pavingTops.height(crown.x,crown.z+crown.lift+1.54),liftAt(undefined,0).height);
+  for(let z=crown.z+26.13;z<forecourt.z+4;z+=.13)
+    for(const x of [crown.x-.37,crown.x,crown.x+.37])assert.ok(!blocked(x,z),[x,z].join(","));
+  assert.ok(underRoof({...driver,...forecourt,height:entryFloor}));
+  assert.ok(!underRoof({...driver,...forecourt,height:crown.level}));
+  assert.ok(!underRoof({...driver,...benches[1].stool,height:curbHeight}));
+});
+
+test("a paid apple goes back in the car and can be eaten once on the terrace",()=>{
+  const world={seconds:0,cafes:city.storefronts,blocked:city.solids.blocked,paving:city.pavingTops.height} as unknown as ReturnType<typeof createCity>;
+  const session=streetSession(),camera=new T.PerspectiveCamera(72,320/568);
+  const walk=walkingCamera(session,camera,handlers as HTMLCanvasElement);
+  const update=()=>{
+    session.encounter=life.update(session.pose!,1,driver,true);
+    walk.update(world,driver,.05);
+  };
+  session.purchases.push({market:"Bay Produce",item:["Apples","#b52e21","#dd4530","apple",85]});
+  assert.ok(walk.enter(world,driver));
+  update();
+  const bag=camera.getObjectByName("Market purchase")!;
+  assert.ok(bag.visible);
+  walk.exit();
+  assert.ok(!bag.visible);
+  assert.ok(walk.enter(world,driver));
+  const {x,z}=benches[0].stool;
+  Object.assign(session.pose!,{x,z:z-1,height:curbHeight});
+  update();
+  assert.ok(bag.visible);
+  assert.equal(session.encounter?.action,"Sit on bench");
+  session.action=true;update();
+  assert.equal(session.encounter?.action,"Eat apple");
+  session.action=true;update();
+  assert.equal(session.purchases.length,0);
+  assert.ok(!bag.visible && camera.getObjectByName("Market slice")?.visible);
+  session.toggleStool=true;update();
+  assert.ok(!session.seat && !camera.getObjectByName("Market slice"));
+  assert.equal(session.pose?.z,z-1);
+  update();
+  session.action=true;update();
+  assert.ok(session.seat && !session.encounter);
+  walk.dispose();
+  assert.ok(!camera.getObjectByName("Market purchase"));
 });
 
 test("glass doors close before travel and the aircraft sees the same lift car",()=>{

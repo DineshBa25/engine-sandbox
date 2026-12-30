@@ -1,6 +1,6 @@
 # Engine Sandbox
 
-Drive through Port Alder, fly a Cessna 172S Skyhawk or take the Alder Air 738 over the same city. Use **Aircraft** to choose either plane. From a studio you enter the hangar. From an active city session you start in flight.
+Drive through Port Alder or see it from the Skyhawk, Alder Air 738 or four-engine A380. Use **Aircraft** to choose a plane.
 
 ## Run the simulator
 
@@ -65,6 +65,10 @@ To reach the fountains from Bay Produce, walk to Library Street and cross Crown 
 Inside Bay Produce, turn right just past the doors for apples. At Lemon Grove, look for the oranges on the left. Face the front of a fruit bin and tap **Pick** or press **E**. You can put the fruit back or swap it at another bin.
 
 Carry the paper bag to a **Checkout** sign. Face the scanner, choose **Scan** and check the register total. Choose **Pay**, then **Take bag** when the receipt prints. Turning away before paying returns the fruit to your hand. The prices are fictional and payment takes place entirely in the game.
+
+Walk out with the bag and cross Crown Avenue at Library Street. Follow the sound of the fountains and find a timber bench by the three rings. Choose **Sit on bench** and **Eat apple** or the name of the fruit you bought. Each snack uses one purchase. **Stand up** returns you to the same path.
+
+Pass between the pools and walk under the illuminated canopy. The lift beside the Red Bridge and Alder Eye posters travels to the 210 m sky deck. Choose **Ride down** to return to the plaza.
 
 Slow down before turning right into the station. Stop short of the sidewalk and check for people approaching from both directions. If you have already edged across the path, hold still. People can step around the front of a stopped car where there is room on the paved apron. Check both directions again before pulling forward.
 

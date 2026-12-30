@@ -317,7 +317,7 @@ export function explore(s:StreetSession,city:World,camera:PerspectiveCamera,dt:n
   const shop=v.room && city.rooms.shop;
   if(shop && v.room){
     const {address,plan}=v.room;
-    const action=shop.update(local(address,plan.floor,p),p.heading+address.yaw,p.pitch,camera.aspect,dt,city.ding);
+    const action=shop.update(local(address,plan.floor,p),p.heading+address.yaw,p.pitch,camera.aspect,dt,city.ding,s.purchases);
     if(!v.room.standing)v.interaction??=action;
   }
   camera.rotation.set(p.pitch-(shop?.tilt??0),Math.PI/2-p.heading,0,"YXZ");

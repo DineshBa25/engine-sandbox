@@ -13,6 +13,7 @@ const station=(b:Bay)=>{
 };
 const surface=.9,printerX=-.435,readerX=.432,steel="#aab4b6",black="#20262d";
 type Item=ReturnType<typeof crop>;
+export type Purchase={item:Item;market:string};
 const price=(item:Item)=>"$"+(item[4]/100).toFixed(2);
 
 export function checkout(k:Kit,b:Bay,{ink,wood,gold,stone}:Layout["palette"]){
@@ -44,7 +45,7 @@ export function checkout(k:Kit,b:Bay,{ink,wood,gold,stone}:Layout["palette"]){
     box(j===2 && i===1 ? "#6bc983":steel,readerX+i*.044,1.065-j*.011,plate+.036+j*.034,.035,.012,.024,0,.32);
 }
 
-function paperBag(root:T.Group){
+export function paperBag(root:T.Object3D){
   const bag=new T.Group();
   bag.name="Market purchase";
   root.add(bag);
@@ -130,7 +131,7 @@ export function produceVisit(root:T.Group,l:Layout){
     if(goods)goods.bag.visible=false;
     if(terminal)terminal.desk.visible=false;
   }
-  function action(stall:Stall,ring:()=>void):HomeAction|undefined{
+  function action(stall:Stall,ring:()=>void,purchases:Purchase[]):HomeAction|undefined{
     const fruit=stall.fruit;
     if(fruit){
       if(fruit===item)return {title:"Put back "+fruit[3],use:clear};
@@ -141,10 +142,19 @@ export function produceVisit(root:T.Group,l:Layout){
       till=stall;
       ring();
     }};
-    if(!paid)return {title:"Pay "+price(item),use(){paid=true;}};
+    if(!paid){
+      const sale=item;
+      return {title:"Pay "+price(sale),use(){
+        // Keep the receipt on the till and the purchase on the walk.
+        // Moving away from the plate after paying also takes the bag.
+        if(paid || item!==sale || till!==stall)return;
+        paid=true;
+        purchases.push({item:sale,market:l.market!});
+      }};
+    }
     return {title:"Take bag",use:clear};
   }
-  function update(p:Point,h:number,pitch:number,aspect:number,dt:number,ring:()=>void){
+  function update(p:Point,h:number,pitch:number,aspect:number,dt:number,ring:()=>void,purchases:Purchase[]){
     const c=Math.cos(h),s=Math.sin(h);
     const stall=stalls.find(({b,nx,nz,depth,width,fruit})=>{
       const dx=p.x-b.x,dz=p.z-b.z;
@@ -183,7 +193,7 @@ export function produceVisit(root:T.Group,l:Layout){
         bag.rotation.y=view.y-.22;
       }
     }
-    return stall && action(stall,ring);
+    return stall && action(stall,ring,purchases);
   }
-  return {update,clear,get tilt(){return focus*.35;}};
+  return {update,clear,get tilt(){return focus*.35;},get busy(){return !!item;}};
 }

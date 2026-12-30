@@ -21,7 +21,8 @@ import { harbor, onBoardwalk, onSoundPier, river, type Point, type Pose } from "
 import { bandSound } from "./festival/music";
 import type { SetTime } from "./festival/show";
 import { pitch, type Match } from "./ballpark/shootout";
-import { crown } from "./crown/visit";
+import { crown,underRoof } from "./crown/visit";
+import { fountainSound } from "./crown/waterSound";
 import { timeOfDay } from "./timeOfDay";
 import { insideHall } from "./motors/lot";
 import { insideCafe } from "./cafe/plan";
@@ -98,6 +99,7 @@ function soundscape(context:AudioContext) {
   surf.frequency.value=780;
   swell.gain.value=0;
   wash.connect(surf).connect(swell).connect(output);
+  const terrace=fountainSound(wash,output);
   const propeller=context.createBiquadFilter(),marine=context.createGain();
   propeller.type="bandpass";
   propeller.Q.value=5;
@@ -335,7 +337,8 @@ function soundscape(context:AudioContext) {
     const indoors=walking && (insideMarket(eye) || insideHall(eye) || insideCafe(eye) || insideBooks(eye) ||
       (eye.height===line.deck && Math.abs(eye.z-line.z)<1.58));
     const opening=market(eye,sounds.market,walking && gain>0);
-    const exposed=walking && ashore && !indoors ? 1:opening;
+    terrace(eye,sounds.heading??eye.heading,walking,now);
+    const exposed=walking && ashore && !indoors && !underRoof(eye) ? 1:opening;
     patter.frequency.setTargetAtTime(815+1395*exposed,now,.15);
     shower.gain.setTargetAtTime(rain*stationRainGain(eye)*(.088+.076*exposed)*(.92+.08*Math.sin(now*1.53)),now,.12);
     const wave=.5+.34*Math.sin(now*1.13)+.16*Math.sin(now*2.54);

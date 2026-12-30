@@ -4,6 +4,7 @@ import {pierZ} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
 import * as T from "three";
 import { viewingRoof } from "../central";
+import {canopy,crown} from "../crown/visit";
 import { harbor, seeded } from "../plan";
 import { coffeeStand, fishStand, ticketStand, stallRoof } from "../harbor/booths";
 import { stands as festivalStands } from "../festival/show";
@@ -75,7 +76,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{speed,breeze,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
-      market:shelter(marketRoof),pumps:shelter(pumpRoof),viewing:shelter(viewingRoof),
+      market:shelter(marketRoof),pumps:shelter(pumpRoof),viewing:shelter(viewingRoof),plaza:shelter(canopy),
       stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
       bookstore:{value:new T.Vector4(books.x-store.half,books.z+store.back,books.x+store.half,books.z+1.88)},
@@ -86,7 +87,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
       attribute vec4 drop;
       uniform vec2 speed;
       uniform vec4 breeze;
-      uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps, viewing;
+      uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps, viewing, plaza;
       uniform vec4 cover[${cover.value.length}];
       uniform int coverCount;
       uniform vec2 cart, stationTops;
@@ -114,6 +115,10 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         if(p.y<10. && b2.x>=398. && b2.x<405. && abs(b2.y)<187.)exposure=0.;
         if(p.y<6.1 && b2.x>305. && b2.x<330. && b2.y> -1.6 && b2.y<15.)exposure=0.;
         if(p.y<${viewingRoof.top} && all(lessThan(abs(p.xz-viewing.xy),viewing.zw))) exposure=0.;
+        if(p.y<${canopy.top} && all(lessThan(abs(p.xz-plaza.xy),plaza.zw))) exposure=0.;
+        // The glass shaft has a fixed head above the upper landing.
+        if(p.y<${(crown.level+4.5).toFixed(1)} && all(lessThan(
+          abs(p.xz-vec2(${crown.x.toFixed(1)},${(crown.z+crown.lift).toFixed(1)})),vec2(1.6,1.48)))) exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
         if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
         if(p.y<${stallRoof.top.toFixed(2)} && p.z<${harbor.toFixed(1)} && exposure>0.){

@@ -23,7 +23,7 @@ export function atGreen(eye:Point):Encounter|undefined {
   const stool=seats.find(s=>Math.abs(eye.x-s.x)<1.08);
   if(!stool)return;
   return {...stool,name,line:"Airport Rd · Willow St path",action:"Sit on bench",reply:"",
-    place:{stool,name,heading:-Math.PI/2,pitch:.055,
+    place:{stool,name,picnic:true,heading:-Math.PI/2,pitch:.055,
       cup:{x:stool.x+.89,z:stool.z+.04,y:curbHeight+.475}}};
 }
 

@@ -33,7 +33,7 @@ export function towerCamera(street:StreetSession,camera:PerspectiveCamera) {
       street.taxiMenu=street.action=street.changeSeat=false;
       street.keys.clear();
       p.heading=-Math.PI/2;
-      p.pitch=-.12;
+      p.pitch=.065;
     }
     const visit=street.tower;
     if(visit.descend && !street.brewing) {
@@ -44,7 +44,7 @@ export function towerCamera(street:StreetSession,camera:PerspectiveCamera) {
       city.lift.set(visit.run);
       street.keys.clear();
       p.heading=-Math.PI/2;
-      p.pitch=-.22;
+      p.pitch=.065;
       fov(72);
     }
     if(!visit.deck) {

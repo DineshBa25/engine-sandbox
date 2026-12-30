@@ -585,6 +585,7 @@ test("Crown Avenue shoppers face a real bin, carry its fruit and use each checko
     const bag=group.getObjectByName("Market purchase")!;
     assert.ok(!bag.visible && tills.length>=2);
     for(const till of tills){
+      const paid=s.purchases.length;
       face(bins[0]);press();
       face(bins[1]);assert.match(title()!,/^Swap for /);
       press();
@@ -595,16 +596,25 @@ test("Crown Avenue shoppers face a real bin, carry its fruit and use each checko
       assert.ok(!receipt.visible);
       assert.equal(title(),a.name==="Bay Produce" ? "Pay $0.75":"Pay $1.50");
       face(till,true);assert.ok(!title()?.startsWith("Pay"));
+      assert.equal(s.purchases.length,paid);
       face(till);assert.match(title()!,/^Scan /);
-      press();press();
+      press();
+      const pay=v.interaction!;
+      press();
+      pay.use();
       assert.equal(title(),"Take bag");
       assert.ok(receipt.visible);
-      press();assert.ok(!bag.visible);
+      if(till===tills[0])press();else face(till,true);
+      assert.ok(!bag.visible);
+      assert.equal(s.purchases.length,paid+1);
+      assert.equal(s.purchases[paid].item[3],a.name==="Bay Produce" ? "plum":"grapefruit");
+      assert.equal(s.purchases[paid].market,a.name);
     }
     face(bins[0]);press();
     rooms.setInside(false);rooms.setInside(true);step();
     assert.ok(!bag.visible && title()?.startsWith("Pick"));
     rooms.clear();
+    assert.equal(s.purchases.length,tills.length);
   }
 });
 

@@ -4003,3 +4003,9 @@ These are Playwright runs at 844 × 390 in Chromium with software WebGL, an emul
 The Crown Avenue and Library Street corner now has separate ramps and tactile strips for each crossing. One pedestrian walks from the storefronts to the tower, waits behind the curb for committed traffic and takes the return trip. On the Crown approach, drivers stop at the existing line. On Library, drivers yield to people on the stripes.
 
 In Chromium I left a parked Integra on the market side, inspected the pools from across the street, walked up to the bronze rings and sat on the timber bench. The camera returned to the same position on standing. The lift prompt was still available from the approach. I also walked the new crossing in night rain. The four seats, eight clear spaces beside them, paths along the pools and slope to the lift passed geometry checks.
+
+## Market picnic and Crown Center lift
+
+An Integra trip in Chromium covered the apple bin at Bay Produce, the $0.85 scanner total, checkout, the crossing at Library Street and a seat at the fountain. The 320 × 568 touch viewport exposed the eat action. After the snack, the shopper returned on foot to the curb and restarted the same car.
+
+In night rain the Sierra remained parked outside Crown Center during both lift rides. The new entrance has a timber ceiling, lights, a level entrance mat and two landmark posters. The car reached the 210 m deck and returned to its starting point. The player resumed driving without a recorded collision. The landscape capture framed the interior panel too high, so both rides now start with a slightly upward gaze. The camera remains steerable.

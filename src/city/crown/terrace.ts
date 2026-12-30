@@ -2,7 +2,7 @@ import type {Point} from "../plan";
 import type {City} from "../scenery";
 import type {Encounter} from "../sidewalks";
 import {curbHeight as ground} from "../paving";
-import {courts} from "./fountains";
+import {courts} from "./visit";
 
 const iron="#273f42",brass="#be8d51",stone="#d6c7ac";
 const name="Crown Center";
@@ -18,7 +18,7 @@ export function atTerrace(eye:Point):Encounter|undefined{
   if(!seat)return;
   const {stool,heading}=seat;
   return {...stool,name,line:"Fountain terrace",action:"Sit on bench",reply:"",place:{
-    name,stool,heading,pitch:.057,cup:{x:stool.x+.72,z:stool.z,y:ground+.46},
+    name,stool,heading,picnic:true,pitch:.057,cup:{x:stool.x+.72,z:stool.z,y:ground+.46},
   }};
 }
 

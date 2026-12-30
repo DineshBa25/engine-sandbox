@@ -6,7 +6,7 @@ import { atCrown, coffeeBar, crown, forecourt, overlook, stations } from "./visi
 export function sightseeing(eye:Pose,time:number,appear:(r:Resident)=>void,say:(e:Encounter)=>void) {
   if(Math.abs(eye.x-crown.x)>110 || Math.abs(eye.z-crown.z)>110) return;
   if(eye.height<50) {
-    appear({x:forecourt.x-2.9,z:forecourt.z-1,walking:false,id:84001,facing:1.18,shirt:"#1d6975",speaking:true});
+    appear({x:forecourt.x-2.9,z:forecourt.z-1,walking:false,id:84001,facing:1.18,shirt:"#1d6975",speaking:true,sheltered:true});
     for(let i=0;i<10;i++) {
       const a=i*Math.PI*.2+time*.066;
       appear({...overlook(a,13),id:84010+i,walking:true,facing:a+Math.PI/2,coffee:i%3===0});

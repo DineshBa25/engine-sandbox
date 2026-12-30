@@ -3,11 +3,10 @@ import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {SceneShader} from "../../SceneShader";
 import {model} from "../harbor/model";
 import type {City} from "../scenery";
-import {crown} from "./visit";
+import {courts,spray} from "./visit";
 
-const radius=2.36,ringY=2.83,turn=.38,spacing=2,surface=.495;
-const jetStart=6.64,landing=3.74,row=1.85;
-export const courts=[-1,1].map(side=>({x:crown.x+15*side,z:crown.z+30,side}));
+const radius=2.36,ringY=2.83,turn=.38,spacing=2;
+const {jetStart,landing,row,surface}=spray;
 
 // Both pools use the same local coordinates. The second instance turns
 // through 180 degrees so the outer rings cant towards the other court.
@@ -156,8 +155,15 @@ export function fountains(city:City){
   const finish=new T.MeshStandardMaterial({vertexColors:true,metalness:.23,roughness:.38});
   finish.onBeforeCompile=shader=>{
     shader.uniforms.night=city.lamps;
-    shader.fragmentShader="uniform float night;\n"+shader.fragmentShader.replace("#include <color_fragment>",
-      "#include <color_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*night*.47;");
+    // The pool lights strike the underside of the bronze. Interpolate
+    // the falloff on the rings instead of adding lights to the city.
+    shader.vertexShader="varying float poolLight;\n"+shader.vertexShader.replace("#include <begin_vertex>",`
+      #include <begin_vertex>
+      float down=max(0.,dot(normal,normalize(vec3(.19,-1.,.37))));
+      float height=max(position.y-${surface},0.);
+      poolLight=(.31+.91*down+.37*pow(down,8.))/(1.+.044*height*height);`);
+    shader.fragmentShader="uniform float night;varying float poolLight;\n"+shader.fragmentShader.replace("#include <color_fragment>",
+      "#include <color_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*night*poolLight;");
   };
   const sculpture=new T.Mesh(bronze.finish(),finish);
   sculpture.name="Crown Center / bronze rings";

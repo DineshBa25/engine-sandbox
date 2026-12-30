@@ -3363,7 +3363,7 @@ For a walker moving mainly across the lane, the Integra and Sierra look up to 2.
 
 The occupied produce floor owns one shopping visit. The six public fruit bins and each register use the positions and rotations of the room furniture. The front edge, shopper distance and facing direction determine which action appears. Back-room crates stay outside the sale area. The same crop record supplies the overhead label, bin colours, selected fruit, unit price and register text.
 
-Crossing the glass doorway preserves the furnished preview. Returning to the street clears the visit, even if the room stays visible through the doors. The paper bag first appears when the shopper picks fruit. The active register draws the total on a small canvas texture that updates on a change of fruit or payment. Taking the bag or turning away after payment finishes the sale. Disposing the room releases the meshes and texture with the other furniture.
+Crossing the glass doorway preserves the furnished preview. Returning to the street clears the visit, even if the room stays visible through the doors. The paper bag first appears when the shopper picks fruit. The active register draws the total on a small canvas texture that updates on a change of fruit or payment. Payment appends the fruit and its market to the walking session. Taking the bag or turning away finishes the transaction. The room can then release its register and furniture. The outdoor bag and picnic use the session queue. Eating removes one item and leaving the seat releases its cut fruit mesh.
 
 ### Parallel parking on Central
 
@@ -3376,3 +3376,9 @@ Crown at Library uses the existing priority road crossing rules. All four corner
 Each seat is 460 mm high with a roughly 550 mm deep surface and room at the ends. The dimensions use [US Access Board section 903](https://www.access-board.gov/ada/chapter/ch09/#903-benches) as a reference. Planting and seating stay off the through sidewalk. [New York's public plaza provisions](https://zr.planning.nyc.gov/article-iii/chapter-7/37-741) informed the seating arrangement.
 
 The two basins share one water mesh. Four parabolic jets per pool share the same shader as the surface. The shader reflects the eye ray in the moving water, intersects the planes of the three sculptures and shades the nearest ring. The ring centres, radius and cant match the bronze mesh. The water uses the city's weather clock, rainfall and lamp level. This avoids additional cameras and render targets.
+
+## The fountain walk and lift
+
+The nozzle positions, impact points and ring axes in `city/crown/visit.ts` drive the water model and the stereo sources. The procedural recordings combine spray with decaying bubble resonances. The references are [Minnaert on the sound of water](https://doi.org/10.1080/14786443309462277) and [Cornell’s bubble synthesis work](https://www.cs.cornell.edu/projects/Sound/bubbles/). The spectra and levels are artistic estimates.
+
+The lift reads one motion state for the car, doors, passenger and indicator. The moving digits select a static glyph texture. The canopy footprint also controls visitor umbrellas and the rain mask.

@@ -4756,3 +4756,9 @@ Matched local builds at `5b8516f` and `c0e6ddb` with the same parked Integra, cl
 The fountain approach used 445.5 → 451.2 MB of JavaScript heap. One run to driving controls took 86.9 → 103.8 seconds under varying host load. A close view of the new water took 1,064.5 ms median across three synchronous pixel reads after one warm-up. These are software WebGL timings on the shared host. They do not establish device frame rates or a loading speed change.
 
 The water brought the count of top-level static instance batches in the city test fixture to 650. Keeping the trees on the last 20 m of Southport Road with the rest of their block reduced it to 641. The 185 m detail batches and bounds computed from actual instance transforms remain separate.
+
+## Crown Center lift and fountain recordings
+
+At the lobby in night rain, the 844 × 390 view used 146 main draws in both recordings. Main triangles changed from 1,035,176 to 1,036,884. A 320 × 568 view changed from 761,872 to 763,432 triangles at 113 draws. The sky deck used 133 draws in both captures. These were stepped Chromium runs with software WebGL.
+
+In an eight-second Chromium audio export, the revised fountain layer peaked at 0.046 of full scale. Turning through the same position reversed the 12 dB stereo difference. The wet spray and resonant layer together measured −49.38 dBFS on foot and −63.28 dBFS inside the car. The comparison recordings share a 16 dB playback boost.

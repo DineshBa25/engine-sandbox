@@ -5,7 +5,8 @@ import type { City } from "../scenery";
 import {curbHeight} from "../paving";
 import {fountains} from "./fountains";
 import {terrace} from "./terrace";
-import { crown, coffeeBar, forecourt, liftAt, overlook, stations, type Run } from "./visit";
+import { crown, coffeeBar, entryFloor, liftAt, overlook, stations, type Run } from "./visit";
+import {cabFittings,cabIndicator,pavilion} from "./pavilion";
 
 const {x,z,level:y,rail,core,lift}=crown;
 const stone="#ebdfc7",gold="#ebab50",vermilion="#b73322",slate="#213943",wood="#9a552e";
@@ -34,24 +35,17 @@ function sign(city:City,title:string,sub:string,width:number,at:[number,number,n
 
 function square(city:City) {
   const {box,part,solids}=city;
-  const gate=forecourt.z;
-  const top=.142,rise=top-curbHeight,run=2.5,slope=Math.atan(rise/run);
+  const top=entryFloor,rise=top-curbHeight,run=2.5,slope=Math.atan(rise/run);
   box("#9a8d79",x,top-.06,z+22,10.2,.12,30);
   city.pavingTops.add(x,z+22,10.2,30,top);
   const start=z+37+run/2;
   part("box","#9a8d79",x,top-rise/2-.06*Math.cos(slope),start-.06*Math.sin(slope),
     10.2,.12,Math.hypot(run,rise),false,new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),slope));
   city.pavingTops.add(x,start,10.2,run,top-rise/2,0,-rise/run);
-  for(let i=0;i<7;i++) box(stone,x,.145,z+24+2*i,8.7,.016,.07,true);
-  box(slate,x,3.76,gate,8.8,1.95,.58);
-  sign(city,"CROWN CENTER","SKY DECK   /   "+y+" M",8.63,[x,3.77,gate+.30]);
-  sign(city,"PORT ALDER","TAXI   /   WEST PLAZA",8.63,[x,3.77,gate-.30],Math.PI);
+  for(let i=0;i<5;i++) box(stone,x,top+.001,z+28+2*i,8.7,.006,.047,true);
+  pavilion(city);
   for(const s of [-1,1]) {
-    const u=x+s*4.19;
-    box(slate,u,1.54,gate,.42,3,.55);
-    part("light",gold,u,1.54,gate+.29,.1,2.23,.04,true);
-    solids.add(u,gate,.47,.6,4.75);
-    box(gold,x+4.85*s,.149,z+22,.14,.02,30);
+    box(gold,x+4.85*s,top+.001,z+22,.14,.007,30);
     const tx=x+31*s,tz=z-24;
     box(stone,tx,.44,tz,13,.63,16);
     solids.add(tx,tz,13,16,.8);
@@ -174,11 +168,13 @@ export function glassLift(world:T.Group) {
   const group=new T.Group();
   group.name="Crown express";
   world.add(group);
+  const display=cabIndicator(group);
   const cabin=model(),material=new T.MeshStandardMaterial({vertexColors:true,roughness:.49,metalness:.22});
   cabin.box(slate,[0,-.17,0],3.23,.34,2.94);
   cabin.box(wood,[0,-.019,0],3.16,.04,2.89);
   cabin.box(slate,[0,2.89,0],3.23,.3,2.94);
   cabin.box(stone,[0,2.739,0],2.96,.025,2.67);
+  cabFittings(cabin);
   const glass=new T.MeshBasicMaterial({color:"#83cadd",transparent:true,opacity:.14,depthWrite:false,side:T.DoubleSide});
   function window(parent:T.Group,px:number,pz:number,angle:number,width:number) {
     const pane=new T.Mesh(new T.PlaneGeometry(width,2.57),glass);
@@ -214,6 +210,7 @@ export function glassLift(world:T.Group) {
   function update(time:number) {
     const {height,open}=liftAt(run,time);
     group.position.set(x,height,z+lift);
+    display(height,!!run?.down);
     for(const {s,end,leaf} of doors) {
       const opening=height>y/2 ? -1:1;
       leaf.position.set(s*(.398+(opening===end ? .76*open:0)),0,end*1.31);

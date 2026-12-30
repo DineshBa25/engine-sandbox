@@ -2,7 +2,16 @@ import { pier, type Point, type Pose } from "../plan";
 import { wheel } from "../harbor/ride";
 
 export const crown={x:-1055,z:-564,level:210,rail:22.4,core:8.6,lift:24.2};
+export const courts=[-1,1].map(side=>({x:crown.x+15*side,z:crown.z+30,side}));
+export const spray={jetStart:6.64,landing:3.74,row:1.85,surface:.495};
 export const forecourt={x:crown.x,z:crown.z+34};
+export const entryFloor=.13;
+export const canopy={x:crown.x,z:forecourt.z-3.24,length:9.38,width:9.78,top:3.87};
+export function underRoof(p:Pose){
+  if(Math.abs(p.x-crown.x)>canopy.length/2)return false;
+  return (p.height<canopy.top && Math.abs(p.z-canopy.z)<canopy.width/2) ||
+    (Math.abs(p.x-crown.x)<1.54 && Math.abs(p.z-crown.z-crown.lift)<1.42 && p.height<=crown.level);
+}
 export const coffeeBar={x:crown.x-11.4,z:crown.z};
 export function atCrown(p:Point) {
   return Math.abs(p.x-forecourt.x)<4.6 && p.z>crown.z+25.6 && p.z<crown.z+40;
@@ -34,7 +43,7 @@ const smooth=(x:number)=>x*x*(3-2*x);
 // Two seconds of constant acceleration, cruise, then the mirrored brake.
 // The lift pauses for the sliding doors before anyone walks out.
 export function liftAt(run:Run|undefined,seconds:number) {
-  if(!run) return {height:.13,open:1,done:true};
+  if(!run) return {height:entryFloor,open:1,done:true};
   const t=Math.max(0,seconds-run.started);
   const travel=duration-2, ramp=2.2;
   const u=Math.max(0,Math.min(travel,t-1));
@@ -43,7 +52,7 @@ export function liftAt(run:Run|undefined,seconds:number) {
   const up=u<travel*.5 ? distance:1-distance;
   const fraction=run.down ? 1-up:up;
   const open=smooth(Math.max(0,1-Math.min(t,Math.max(0,duration-t))));
-  return {height:.13+(crown.level-.13)*fraction,open,done:t>=duration};
+  return {height:entryFloor+(crown.level-entryFloor)*fraction,open,done:t>=duration};
 }
 
 export type Visit={

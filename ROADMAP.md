@@ -55,7 +55,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Mark the orchard and citrus aisles, match the crates to the overhead signs and skip hidden fittings behind closed stockroom doors.
 - [x] Let a shopper pick a piece of fruit, carry it to the counter and finish the sale on foot.
 - [x] Connect the market corner to Crown Center with paired curb cuts, lights and a pedestrian route. Build the fountain walk and give the seats room for companions.
-- [ ] Carry a paid purchase out of the market and use it at a park bench.
+- [x] Carry a paid purchase out of the market and eat it at a bench.
+- [x] Make the lift entrance at Crown Center visible from across the avenue and shelter the approach from rain.
 - [x] Drive from Pine Hills to Cedar Pass and back in dry darkness. Stop for fuel and walk to the pier during the trip.
 - [x] Soften the red pools under braking, retain two separate highlights in rain and check the reverse lamps against a wall.
 - [x] Repeat the full trip through Cedar Pass with the Integra in dry darkness and the Sierra in daylight. Begin rain above Westview on the Sierra's return, follow directions to Pine Hills and shut down.

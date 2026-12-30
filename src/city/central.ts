@@ -17,7 +17,7 @@ export function atRunwayBench(eye:Point):Encounter|undefined {
   if(!stool)return;
   const name="Runway Overlook";
   return {...stool,name,line:"Birch Lane · Runway 36",action:"Sit on bench",reply:"",
-    place:{stool,name,heading:Math.PI/2,pitch:.13,
+    place:{stool,name,picnic:true,heading:Math.PI/2,pitch:.13,
       cup:{x:stool.x+.94,z:stool.z-.02,y:.568}}};
 }
 
@@ -38,7 +38,7 @@ export function atTrailSeat(eye:Point):Encounter|undefined {
     if(Math.hypot(eye.x-stool.x,eye.z-stool.z)>1.76)continue;
     const name="Central Ave";
     return {...stool,name,line:"Pine Hills greenway",action:"Sit on bench",reply:"",
-      place:{stool,name,heading:side===1 ? 0:Math.PI,pitch:.035,
+      place:{stool,name,picnic:true,heading:side===1 ? 0:Math.PI,pitch:.035,
         cup:{x:stool.x-side*.1,z:stool.z+side*.925,y:.782}}};
   }
 }
