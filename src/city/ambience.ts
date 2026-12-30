@@ -362,7 +362,7 @@ function soundscape(context:AudioContext) {
     let road=.03,balance=0,fastest=0,pressure=ship.moored && range<16 ? Math.abs(Math.sin(Math.PI*ship.gate))*.64:0;
     for(const car of cars) {
       const x=car.x-eye.x,z=car.z-eye.z;
-      const d=Math.hypot(x,z,eye.height);
+      const d=Math.hypot(x,z,eye.height-(car.floor??0));
       if(car.bike) {
         if(car.blockedByPlayer && car.wait>1.5 && d<12 && now>nextHorn) {
           bell(d);

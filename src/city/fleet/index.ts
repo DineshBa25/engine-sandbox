@@ -264,6 +264,7 @@ export function* buildFleet(world:T.Group, parking:ParkingSpace[], lamps={value:
     if(view && !view.sees(car.x,floor+1+lift/2,car.z,4+Math.abs(lift)/2)) return;
     matrix.makeRotationY(Math.PI-car.heading).setPosition(car.x,floor+lift+.009,car.z);
     if("motion" in car && car.motion?.pitch)matrix.multiply(slope.makeRotationZ(-car.motion.pitch));
+    if("lane" in car && car.motion?.roll)matrix.multiply(slope.makeRotationX(-car.motion.roll));
     const planned="lane" in car ? roadModel(car):car.kind;
     if(display && !models.has(display)) return;
     const kind=available(planned);

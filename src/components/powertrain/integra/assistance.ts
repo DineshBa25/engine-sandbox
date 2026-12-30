@@ -60,9 +60,9 @@ export function observe(p:DriverPose,near:Surroundings,reverse:boolean,
   function inspect(car:Motorist|Parked) {
     const parked="kind" in car;
     const {length,width,height}=parked ? roadBodies[car.kind]:trafficBody(car);
-    // Traffic moves at street level. Parked bodies have already been
-    // filtered against the active deck, including any workshop lift.
-    const floor=near.height??0;
+    // Compare with the moving car's road level on the grade. Parked
+    // bodies have already been filtered against the active deck.
+    const floor=(near.height??0)-(parked ? 0:car.floor??0);
     if(!parked && (floor<=-1.4 || floor>=height))return;
     const dx=car.x-p.x,dz=car.z-p.z;
     const x=dx*c+dz*s,z=dz*c-dx*s;

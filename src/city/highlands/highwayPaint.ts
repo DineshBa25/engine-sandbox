@@ -1,9 +1,9 @@
 import type { City } from "../scenery";
 import type { Material } from "three";
-import { edge } from "./route";
+import { edge, trailHalfWidth, trailStart } from "./route";
 import { crossingBars, crossingCenter, crossingDepth, ridgeJunction } from "../junctions";
 import { medianOffset, travelWidth } from "../plan";
-import { grooveStart, grooveEnd, grooveOffset, groovePitch, grooveWidth, highwayLane, lineOffset, taperEnd } from "./highway";
+import { grooveStart, grooveEnd, grooveOffset, groovePitch, grooveWidth, highwayLane, lineOffset, passMedian, passTurn, taperEnd } from "./highway";
 
 // Pavement occupies the first quarter of the terrain atlas. Its UVs
 // carry signed cross-road metres and distance along the graded alignment.
@@ -25,15 +25,34 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
       float d=abs(road.x);
       float blend=smoothstep(${edge}.0,${taperEnd}.0,surface.y);
       float inner=mix(${(medianOffset-travelWidth/2).toFixed(3)},${lineOffset},blend);
+      inner+=${(passMedian-lineOffset).toFixed(3)}*smoothstep(${passTurn.start}.,${passTurn.z}.,surface.y);
       float outer=inner+mix(${travelWidth},${highwayLane},blend);
-      float centre=marking(d-inner,.117,pixel.x);
+      // Round off the no-driving zone, leaving a clear turning circle
+      // and two open approaches to the narrower, unpaved forest road.
+      float cap=max(0.,surface.y-${passTurn.z}.);
+      float radial=length(vec2(d,cap));
+      float finish=smoothstep(0.,${trailStart-passTurn.z}.,cap);
+      outer=mix(outer,${trailHalfWidth},finish);
+      float ringPixel=max(pixel.x,(d*pixel.x+cap*pixel.y)/max(radial,.1));
+      float centre=marking(radial-inner,.117,ringPixel);
       float white=marking(d-outer,.14,pixel.x);
-      float median=1.-smoothstep(inner-.11,inner,d);
+      float median=1.-smoothstep(inner-.11,inner,radial);
       float shoulder=smoothstep(outer-.01,outer+.16,d);
       float diagonal=marking(mod(road.y+road.x,4.)-2.,.21,pixel.x+pixel.y);
       float yellow=max(centre,diagonal*median*smoothstep(.25,.72,inner));
+      if(surface.y>${passTurn.z-18}. && surface.y<${passTurn.z-10}. && road.x<0.) {
+        // A split arrow on the uphill approach points to the trail and
+        // the return lane. Keep the stem aligned with the curving lane.
+        float u=road.x+(inner+outer)*.5+.17;
+        float v=surface.y-${passTurn.z-14}.;
+        float stem=marking(u,.23,pixel.x)*marking(v+.78,4.32,pixel.y);
+        float head=marking(u,max(0.,.69*(2.92-v)),pixel.x+pixel.y*.35)*marking(v-2.09,1.66,pixel.y);
+        float branch=marking(v+.36,.38,pixel.y)*marking(u-.35,.7,pixel.x);
+        float tip=marking(v+.36,max(0.,2.7*(1.43-u)),pixel.y+pixel.x*1.35)*marking(u-1.04,.78,pixel.x);
+        white=max(white,max(max(head,stem),max(branch,tip)));
+      }
       vec3 asphalt=texture2D(map,vec2(.125+clamp(road.x,-8.,8.)*.014,texel.y)).rgb;
-      float wheel=abs(abs(d-(inner+outer)*.5)-.81);
+      float wheel=abs(abs(d-(inner*(1.-finish)+outer)*.5)-.81);
       float track=1.-smoothstep(.06,.47,wheel);
       float seam=marking(d-outer-.17,.048,pixel.x);
       asphalt*=1.-.15*track-.36*seam-.17*median;
@@ -51,7 +70,7 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
       float film=.37+.17*track+.08*sin(road.y*.43+road.x*2.);
       asphalt*=1.-roadWet*film;
       float station=mod(road.y,8.)-4.;
-      vec2 reflector=vec2(marking(d-max(0.,inner-.21),.106,pixel.x),marking(d-outer-.12,.102,pixel.x))
+      vec2 reflector=vec2(marking(radial-max(0.,inner-.21),.106,ringPixel),marking(d-outer-.12,.102,pixel.x))
         *marking(station,.17,pixel.y);
       // Westview's forest crossing is on the first terrain strip.
       // End the hatching before the bars, leaving both tyre paths clear.

@@ -3894,3 +3894,13 @@ The Sierra reached all five stops and returned to Pine Hills in one browser sess
 These legs exclude parking, walking and the hill turns. The Sierra drive used the first pedestrian detour build. The later combined build has separate evidence for first placement and the dispensers. A repeat of both entire trips on that combined build, occupied-lane merging and physical phone performance remain open.
 
 At 11:21 UTC on 30 December, GitHub still showed both branches at `f959a9c`. Vercel's production status there requested a 24-hour wait from 03:46:04 UTC. Both entry and world assets on the public city URL still matched `3d8bfbbd`. The subsequent work is local.
+
+### Westview Drive to Cedar Pass
+
+Cars from Library Street and Westview now take Highway 8 up to Cedar Pass, round a marked island and drive back into Port Alder. The gravel road remains open beyond the turnaround. The revised guide follows the corresponding lane around the island. A vehicle retains its identity along the full route. Bus lines, dispatched taxis, couriers and response routes stay on the street grid.
+
+A 20-minute simulation with transit counted 47 cars joining the grade, 52 rounding the island and 59 entering town. The initial 36 highway cars account for the different totals. Thirteen were climbing and eleven descending at the end. A separate test followed one Library Street vehicle for more than 6.9 km through both lanes. Wet-curve braking, crosswalk clearance, left and right entries, and traffic handoff passed. The production build and all 1,147 tests passed.
+
+In local Chromium, an Integra drove 165.39 m downhill through Westview by day. A Sierra came from Westview in night rain, stopped behind the marked line, waited through a 6.42 s gap and took a 13.77 s gap to turn left. The truck reached the grade after crossing behind a teal car and finished the 205.73 m run without a contact. The estimated times came from the scripted gamepad driver's reading of the live traffic packet. These were separate approaches using saved starts, with no mid-drive repositioning. The sign and arrow at Cedar Pass were checked from the shoulder after the drive tests.
+
+At 11:51 UTC on 30 December, both GitHub branches were at `f959a9c`. The public city entry and world assets still matched `3d8bfbb`. Production requested a 24-hour wait from 03:46:04 UTC. These local changes are outside that deployment.

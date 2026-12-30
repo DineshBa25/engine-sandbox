@@ -1,10 +1,12 @@
 import { occupiedCrossing } from "./central";
 import { approachOffset, bayOffsetAt, bayProgress, baySlope, compactBay, committedToApproach, crossingCenter, crossingDepth,
-  crossings, junctions, lanes, mustStop, reverseLane, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
+  crossings, junctions, lanes, mustStop, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
   turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Junction, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
 import { routeOptions, type Itinerary, type Rank } from "./taxi/routes";
-import { destinations, medianOffset, seeded, type Point } from "./plan";
+import { destinations, seeded, type Point } from "./plan";
+import { downhill, highwayGap, highwaySpeed, locateHighway, opposite, passSignal, trafficExits, trafficLanes, uphill } from "./highlands/highwayTraffic";
+import { highwayOffset } from "./highlands/highway";
 import { roadBodies, trafficBody as body } from "./fleet/specs";
 import type { RoadUser } from "./fleet/footprint";
 import { atCurb, dispatchLoop, dwell, loop, onward, stopGap, stopOn } from "./bus/line";
@@ -20,6 +22,7 @@ export type Motorist = Point & {
   id: number; lane: Lane; next: Lane; distance: number;
   cruise: number; speed: number; heading: number; odometer: number;
   braking: boolean; wait: number; blockedByPlayer: boolean; admitted: boolean;
+  floor?:number; motion?:{pitch:number;roll:number;bend:number};
   staged?:boolean;
   responder:boolean;
   duty?:"responding"|"service";
@@ -34,17 +37,14 @@ const leftSeconds=5.5,crossSeconds=3.2;
 // Transit already uses the low bits for doors, sprints and parcels.
 // Keep the waiting position independent in the same six-float packet.
 const transitWaiting=1<<20;
-// Off-grid traffic consists of the player returning down the grade. Give
-// them a sight line without adding a dead end to taxi and bus routing.
-type SightLine=Pick<Lane,"from"|"dx"|"dz"|"offset"|"length">;
-const highway:SightLine={from:ridgeJunction,dx:0,dz:1,offset:medianOffset,length:240};
 
 // Right is positive; keep the signal active while queued and on the turn
 // until the outgoing lane takes over. Vary the relay timing by vehicle.
 export function turnSignal(car:Motorist,time:number) {
+  const turnaround=car.motion && passSignal(car);
   const signalAt=usesBay(car.lane,car.next) ? car.lane.leftBay!.entry+13:Math.max(36,car.speed*3.5);
-  if (!car.curbSignal && car.lane.length-car.distance>signalAt) return 0;
-  const turn=car.curbSignal || turnSign(car.lane,car.next);
+  if (!turnaround && !car.curbSignal && car.lane.length-car.distance>signalAt) return 0;
+  const turn=turnaround || car.curbSignal || turnSign(car.lane,car.next);
   if(!turn) return 0;
   const phase=(time*(1.37+.027*(car.id%8))+car.id*.371)%1;
   return phase<.54 ? turn*(.01+phase/.54):0;
@@ -52,7 +52,8 @@ export function turnSignal(car:Motorist,time:number) {
 
 // Signed curvature of the lane in the intersection. Ease the steering
 // linkages over the first and last metre instead of snapping at the tangent.
-export function turnCurvature({lane,next,distance,curbTurn,bus}:Motorist) {
+export function turnCurvature({lane,next,distance,curbTurn,bus,motion}:Motorist) {
+  if(motion)return motion.bend;
   if(curbTurn) return curbTurn;
   const sign=turnSign(lane,next);
   if (!sign) return 0;
@@ -75,6 +76,11 @@ export function turnCurvature({lane,next,distance,curbTurn,bus}:Motorist) {
 // Tangent-continuous paths keep the rear from sliding sideways on turns.
 export function locate(car: Motorist) {
   const { lane, next, distance } = car;
+  if(lane===uphill || lane===downhill && distance<=lane.length-tangent)return locateHighway(car);
+  if(car.motion) {
+    car.floor=0;
+    car.motion=undefined;
+  }
   const sign = turnSign(lane,next);
   car.heading = headings[lane.index];
   let u = distance, v = lane.offset;
@@ -100,13 +106,14 @@ export function locate(car: Motorist) {
     }
   }
   car.x = lane.from.x+lane.dx*u-lane.dz*v;
-  car.z = lane.from.z+lane.dz*u+lane.dx*v;
+  car.z = lane===downhill ? ridgeJunction.z+(lane.length-u):lane.from.z+lane.dz*u+lane.dx*v;
   if(car.bus) atCurb(car);
   if(car.bike?.drop) deliveries.pullOver(car.bike.drop,car);
 }
 
-function route(lane: Lane, seed: number) {
-  const options = lane.to.exits.filter(edge => edge.to !== lane.from);
+function route(lane: Lane, seed: number, highway=false) {
+  if(lane===uphill)return downhill;
+  const options = (highway ? trafficExits(lane.to):lane.to.exits).filter(edge => edge.to !== lane.from);
   const through = options.find(edge => edge.dx === lane.dx && edge.dz === lane.dz);
   return through && seed < .56 ? through : options[Math.floor(seed*217)%options.length];
 }
@@ -114,15 +121,15 @@ function route(lane: Lane, seed: number) {
 export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   const random = seeded(119718);
   const cars: Motorist[] = [];
-  const queues = lanes.map(():Motorist[]=>[]);
-  const counts=new Uint16Array(lanes.length);
+  const queues = trafficLanes.map(():Motorist[]=>[]);
+  const counts=new Uint16Array(trafficLanes.length);
   // Body identity is fixed by ID. A dispatched taxi follows the regular
   // fleet in the live packet and uses the fallback during its trip.
   const halfLengths:number[]=[];
   const nose=(car:Motorist)=>halfLengths[car.id]??body(car).length*.5;
   // Leave turning room even for two short cars in the same queue.
   const spacing=(a:Motorist,b:Motorist)=>Math.max(6.1,nose(a)+nose(b)+1.75);
-  const occupied = junctions.map(() => new Set<Motorist>());
+  const occupied = [...junctions,uphill.to].map(() => new Set<Motorist>());
   const pedestrians=crosswalks();
   const closed = new Set<Lane>();
   let stoppedAt: Point | undefined;
@@ -150,7 +157,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
       const distance = 18+(i+.15+.7*random())*(lane.length-38)/slots;
       const cruise = (lane.busy ? 8 : 7)+random()*5.4;
       const car: Motorist = {
-        lane, next:route(lane,random()), distance, cruise, id:cars.length,
+        lane, next:route(lane,random(),cars.length%53!==14), distance, cruise, id:cars.length,
         speed:0,
         odometer:0, heading:0, x:0, z:0, braking:false, wait:0, admitted:false, staged:false, blockedByPlayer:false,
         responder:cars.length%53===14
@@ -177,6 +184,20 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   for(const rider of riders) {
     locate(rider);
     cars.push(rider);
+  }
+  // Stagger the first wave far enough apart for turns from Westview.
+  // Keep every existing city, responder and transit ID stable.
+  const ridgeRandom=seeded(3008);
+  for(const lane of [uphill,downhill]) {
+    for(let i=0;i<18;i++) {
+      const fromCity=(i+(lane===uphill ? .22:.59)+.18*ridgeRandom())*lane.length/18;
+      const car:Motorist={id:cars.length,lane,next:route(lane,ridgeRandom()),distance:lane===uphill ? fromCity:lane.length-fromCity,
+        x:0,z:0,heading:0,speed:0,cruise:8+ridgeRandom()*4,odometer:0,braking:false,wait:0,
+        admitted:false,blockedByPlayer:false,responder:false};
+      locate(car);
+      car.speed=highwaySpeed(car,nose(car));
+      cars.push(car);
+    }
   }
   for(const car of cars)halfLengths[car.id]=body(car).length*.5;
   const regularCount=cars.length;
@@ -236,9 +257,9 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   // The reverse of an outbound lane leads into this junction. Side roads
   // yield at the line. A left turn needs a gap across the opposing lane,
   // including on a permissive green. Reservations handle admitted traffic.
-  function approaching(exit:Lane,driver:RoadUser|undefined,left:boolean) {
-    const seconds=left ? leftSeconds:crossSeconds;
-    const line=left ? 0:stopBar;
+  function approaching(exit:Lane,driver:RoadUser|undefined,left:boolean,fromStop=0) {
+    const seconds=fromStop || (left ? leftSeconds:crossSeconds);
+    const line=left || fromStop ? 0:stopBar;
     for(const other of queues[reverse[exit.index]]) {
       if(other.admitted)continue;
       // Two opposed left turns must not wait for one another indefinitely.
@@ -251,15 +272,17 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
       // green tick. Let it start before granting a permissive left.
       if(left && other.lane.to.signal && gap<stopBar+1 && !other.blockedByPlayer && exitOpen(other))return true;
       if(other.speed>.5 && gap<seconds*other.speed)return true;
+      if(fromStop && !other.blockedByPlayer && gap<seconds*Math.min(8,other.speed+2))return true;
       break;
     }
-    return !!driver && driverApproaching(exit,driver,left);
+    return !!driver && driverApproaching(exit,driver,left,fromStop);
   }
-  function driverApproaching(exit:SightLine,driver:RoadUser,left:boolean) {
+  function driverApproaching(exit:Lane,driver:RoadUser,left:boolean,fromStop=0) {
     const x=driver.x-exit.from.x,z=driver.z-exit.from.z;
     const along=x*exit.dx+z*exit.dz;
-    if(along<(left ? -5:0) || along>exit.length ||
-        Math.abs(x*exit.dz-z*exit.dx-exit.offset)>2.25)return false;
+    if(along<(left ? -5:0) || along>exit.length)return false;
+    const offset=exit===uphill ? highwayOffset(driver.z):exit.offset;
+    if(Math.abs(x*exit.dz-z*exit.dx-offset)>2.25)return false;
     const closing=-vx*exit.dx-vz*exit.dz;
     if(along<stopBar)return true;
     if(closing<=.45)return false;
@@ -267,7 +290,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     // Check the full crossing time from either end of Library Street.
     const ridge=exit.from===ridgeJunction && exit.dz!==0;
     if(!left && !ridge)return along-stopBar<crossSeconds*closing;
-    const seconds=ridge ? 6.5:leftSeconds;
+    const seconds=fromStop || (ridge ? 6.5:leftSeconds);
     const acceleration=Math.max(0,-ax*exit.dx-az*exit.dz);
     // Project the initial pull-away for 1.5 s, then coast through the
     // balance of the gap. A stationary vehicle can still be passed.
@@ -293,9 +316,12 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const {to,dx,dz}=car.lane;
     const left=turnSign(car.lane,car.next)<0;
     if(!left && !stop)return false;
-    if(to===ridgeJunction && driver && driverApproaching(highway,driver,!stop))return true;
-    for(const exit of to.exits) {
-      if(stop && !!exit.dx!==!!dx && approaching(exit,driver,false))return true;
+    // FHWA Case B. From a stop on Westview a right turn joins only
+    // the near stream. Crossing the median or turning left needs both.
+    const fromStop=stop && to===ridgeJunction ? (left ? 7.5:6.5):0;
+    for(const exit of trafficExits(to)) {
+      if(fromStop && !left && exit===car.next)continue;
+      if(stop && !!exit.dx!==!!dx && approaching(exit,driver,false,fromStop))return true;
       if(left && exit.dx===dx && exit.dz===dz &&
         (approaching(exit,driver,true) || driver && startingOnGreen(exit,driver,seconds)))return true;
     }
@@ -306,7 +332,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
   // reservation, but check again until the turning vehicle must commit.
   function leftTurnGap(car:Motorist,driver:RoadUser,grip:number) {
     const {lane,next,distance}=car;
-    const opposing=lane.to===ridgeJunction && lane.dz===1 ? highway:throughExit[lane.index];
+    const opposing=throughExit[lane.index];
     if(!opposing || !driverApproaching(opposing,driver,true))return Infinity;
     const r=turnRadius(lane,next,-1,!!car.bus),half=nose(car);
     const offset=lane.pairedBay && !car.bus ? -turnShift:approachOffset(lane,-1);
@@ -386,7 +412,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // A walker can close just one arm of an unsignalized junction.
         // A turn into the occupied arm also needs a clear exit.
         if(walking && (reverse[lane.index]===walking.index || car.next===walking))continue;
-        if(pedestrians.pier.occupied.size && (pedestrians.pier.occupied.has(lanes[reverse[lane.index]]) ||
+        if(pedestrians.pier.occupied.size && (pedestrians.pier.occupied.has(trafficLanes[reverse[lane.index]]) ||
           pedestrians.pier.occupied.has(car.next)))continue;
         const stop=mustStop(car.lane);
         if(stop) {
@@ -540,7 +566,9 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         if(adjacent?.lane===lane && lane.length-adjacent.distance+nose(adjacent)>stopBar+lane.leftBay!.storage &&
           (ahead?.lane!==lane || adjacent.distance<ahead.distance))ahead=adjacent;
         const remaining = lane.length-distance;
-        let gap = car.admitted ? Infinity : remaining-stopBar-nose(car);
+        const onRidge=lane===uphill || lane===downhill;
+        const through=car.admitted || lane===uphill;
+        let gap = through ? Infinity : remaining-stopBar-nose(car);
         // A rider needs a short straight push-off to get both hands back
         // on the grips before the front wheel starts steering.
         if(car.staged)gap=remaining-tangent+turnLead(lane,next,sign,!!car.bus)-(car.bike ? .85:0);
@@ -549,7 +577,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         if (incident?.unit===car && lane===incident.site.lane) gap=Math.min(gap,incident.site.stop-distance);
         if (trip && car===trip.car && lane===trip.to.lane) gap=Math.min(gap,trip.to.distance-distance);
         if (ahead?.lane===lane) gap = Math.min(gap,ahead.distance-distance-spacing(car,ahead));
-        if (car.admitted) {
+        if (through) {
           const onward = queues[next.index];
           const leader=onward[onward.length-1];
           if (leader?.lane===next) gap = Math.min(gap,remaining-tangent+turnLength(lane,next,!!car.bus)
@@ -576,8 +604,12 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           const target=i ? walker:driver;
           if(!target) continue;
           const x=target.x-car.x,z=target.z-car.z;
-          if(Math.abs(x)>34 || Math.abs(z)>34)continue;
-          const space=playerGap(car,x,z,!!i,i ? undefined:driver?.footprint);
+          const range=onRidge ? 80:34;
+          if(Math.abs(x)>range || Math.abs(z)>range)continue;
+          const space=onRidge && car.motion && target.z>ridgeJunction.z+tangent ?
+            highwayGap(car,target,i ? 1.54:(driver?.footprint?.radius??1.2)+body(car).width/2+.16)
+              -nose(car)-(i ? 1.25:5.8):
+            playerGap(car,x,z,!!i,i ? undefined:driver?.footprint);
           if(space<gap) {
             gap=space;
             car.blockedByPlayer=true;
@@ -597,8 +629,9 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // Start slowing sooner in poor visibility. The hard gap cap still
         // applies when a pedestrian steps out or another vehicle cuts in.
         const boost=car.bike?.sprint ? 1.48:car.duty==="responding" ? 1.24:1;
-        const limit=car.duty==="responding" || car.bike ? Infinity:zoneSpeed(lane,next,distance,nose(car),grip,pace);
-        const target = Math.min(car.cruise*pace*boost,limit,corner,Math.sqrt((car.bus || car.bike ? 4.6:7)*pace*grip*Math.max(0,gap)));
+        const limit=onRidge ? highwaySpeed(car,nose(car),grip,pace):
+          Math.min(car.cruise*pace*boost,car.duty==="responding" || car.bike ? Infinity:zoneSpeed(lane,next,distance,nose(car),grip,pace));
+        const target = Math.min(limit,corner,Math.sqrt((car.bus || car.bike ? 4.6:7)*pace*grip*Math.max(0,gap)));
         const acceleration=car.bus ? 1.65:car.bike ? 1.36*boost:2.8;
         const speed = Math.min(Math.max(0,gap)/dt,Math.max(car.speed-5.4*grip*dt,Math.min(target,car.speed+acceleration*grip*dt)));
         car.braking = speed < car.speed-.05 || speed<.3;
@@ -630,7 +663,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           } else if(trip && car===trip.car) {
             trip.index++;
             car.next=trip.path[trip.index+1] ?? route(next,0);
-          } else car.next=route(next,random());
+          } else car.next=route(next,random(),!car.bike && !car.responder);
         }
         locate(car);
         if (trip && car===trip.car) positionCab(trip);
@@ -694,9 +727,10 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     if(hasTrip && (!remote || remote.path[remote.index]!==lanes[data[end-6]] ||
       (remote.index<remote.path.length-1 && remote.path[remote.index+1]!==lanes[data[end-5]]))) return false;
     for (let i=0;i<end;i+=6) {
-      const lane=lanes[data[i]],next=lanes[data[i+1]];
+      const lane=trafficLanes[data[i]],next=trafficLanes[data[i+1]];
       if (!lane || !next || lane.to!==next.from || !Number.isFinite(data[i+2]+data[i+3]+data[i+4])) return false;
       const c=cars[i/6];
+      if((c?.responder || c?.bike || c?.bus) && (lane.index>=lanes.length || next.index>=lanes.length))return false;
       if(c?.bike || c?.bus) {
         const holding=data[i+5]>=transitWaiting;
         const flags=data[i+5]-(holding ? transitWaiting:0);
@@ -711,8 +745,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     for (const set of occupied) set.clear();
     for (const c of cars) {
       const i=c.id*6;
-      c.lane=lanes[data[i]];
-      c.next=lanes[data[i+1]];
+      c.lane=trafficLanes[data[i]];
+      c.next=trafficLanes[data[i+1]];
       c.distance=data[i+2];
       c.speed=data[i+3];
       c.odometer=data[i+4];
@@ -732,19 +766,20 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     options:(from:Rank)=>routeOptions(from,closed), get trip(){return trip;} };
 }
 
-const laneIndex = new Map(lanes.map((lane,i)=>[lane,i]));
-const headings=lanes.map(lane=>Math.atan2(lane.dz,lane.dx));
-const reverse = lanes.map(lane => reverseLane(lane).index);
-const throughExit=lanes.map(lane=>lane.to.exits.find(e=>e.dx===lane.dx && e.dz===lane.dz));
-const priority=lanes.map(lane=>!mustStop(lane) && lane.to.exits.some(e=>mustStop(reverseLane(e))));
-const approaches=junctions.map(node=>node.exits.flatMap(exit=>{
-  const lane=reverseLane(exit);
+const laneIndex = new Map(trafficLanes.map((lane,i)=>[lane,i]));
+const headings=trafficLanes.map(lane=>Math.atan2(lane.dz,lane.dx));
+const reverse = trafficLanes.map(lane => opposite(lane).index);
+const throughExit=trafficLanes.map(lane=>trafficExits(lane.to).find(e=>e.dx===lane.dx && e.dz===lane.dz));
+const priority=trafficLanes.map(lane=>!mustStop(lane) && trafficExits(lane.to).some(e=>mustStop(opposite(e))));
+const approaches=junctions.map(node=>trafficExits(node).flatMap(exit=>{
+  const lane=opposite(exit);
   return lane.leftBay ? [{lane,bay:false},{lane,bay:true}] : [{lane,bay:false}];
 }));
 
 export function touchesCar(car: Motorist | Rank, x: number, z: number, radius: number, height=0) {
   const spec="id" in car ? body(car):roadBodies.prius;
-  if(height>spec.height) return false;
+  const above=height-("floor" in car ? car.floor??0:0);
+  if(above>spec.height || above< -1.4) return false;
   const dx=x-car.x, dz=z-car.z;
   const c=Math.cos(car.heading), s=Math.sin(car.heading);
   const u=Math.max(0,Math.abs(dx*c+dz*s)-spec.length*.5);

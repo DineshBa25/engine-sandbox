@@ -4,7 +4,22 @@ import {directions} from "../src/city/navigation";
 import {destinations,home,inWater} from "../src/city/plan";
 import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
-import {highwayEdges} from "../src/city/highlands/highway";
+import {highwayEdges, normalScale, passTurn} from "../src/city/highlands/highway";
+import {center, trailStart} from "../src/city/highlands/route";
+
+test("the guide follows the correct side of the Cedar Pass island on both journeys",()=>{
+  for(const side of [-1,1]) {
+    const guide=directions(side<0 ? "Eagle Lookout":"Pine Hills");
+    guide.update({x:-1000,z:side<0 ? 1510:trailStart+12,heading:side*Math.PI/2});
+    const approach=guide.state.points.filter(p=>p.z>=passTurn.start && p.z<trailStart-12);
+    assert.ok(approach.length>=6);
+    for(const p of approach) {
+      const {inner,outer}=highwayEdges(p.z);
+      const across=(p.x-center(p.z))*side*normalScale(p.z);
+      assert.ok(Math.abs(across-(inner+outer)/2)<.01);
+    }
+  }
+});
 
 test("directions from Market Street reach every destination on land, including the airfield gate",()=>{
   for(const target of destinations) {

@@ -1,6 +1,7 @@
 import { birchJunction, crossingCenter, crossingDepth, markedJunctions, pineAvenue, vistaJunction } from "./junctions";
 import { halfRoad, type Point } from "./plan";
 import type { Encounter } from "./sidewalks";
+import { trafficExits } from "./highlands/highwayTraffic";
 
 export const centralAvenue=vistaJunction.x,birchLane=birchJunction.z,vistaRoad=vistaJunction.z;
 const north=birchJunction.exits.find(e=>e.dx===-1)!.to.x;
@@ -48,7 +49,7 @@ export function atTrailSeat(eye:Point):Encounter|undefined {
 export function occupiedCrossing(p:Point) {
   for(const node of markedJunctions){
     const x=p.x-node.x,z=p.z-node.z;
-    for(const arm of node.exits){
+    for(const arm of trafficExits(node)){
       const along=x*arm.dx+z*arm.dz,across=x*arm.dz-z*arm.dx;
       if(Math.abs(along-crossingCenter)<=crossingDepth/2 && Math.abs(across)<=halfRoad)return arm;
     }

@@ -4,7 +4,7 @@ import type {model} from "../harbor/model";
 import type {City} from "../scenery";
 import {reflectiveSigns} from "../routeSigns";
 import {center,groundAt,roadWidth} from "./route";
-import {highwaySlope} from "./highway";
+import {highwaySlope,passTurn,speedChange} from "./highway";
 
 const black="#101319",paper="#fffff4",gold="#ffbf08";
 const green="#075044",cream="#fff3cd";
@@ -78,6 +78,19 @@ function atlas() {
     border(4,443,248,61,gold,black);
     c.font="bold 31px sans-serif";c.fillText("WESTVIEW DR",128,485,221);
     c.fillStyle=paper;c.fillRect(276,443,60,60);
+    // Use the last rectangle on the warning atlas for the fork at the pass.
+    border(344,442,166,68,green,paper,6);
+    c.lineWidth=3;
+    c.beginPath();c.moveTo(349,476);c.lineTo(505,476);c.stroke();
+    c.fillRect(364,456,4,14);
+    c.beginPath();c.moveTo(358,460);c.lineTo(366,450);c.lineTo(374,460);c.fill();
+    c.lineWidth=4;
+    c.beginPath();c.moveTo(374,501);c.lineTo(374,489);
+    c.arc(366,489,8,0,-Math.PI,true);c.lineTo(358,494);c.stroke();
+    c.beginPath();c.moveTo(352,492);c.lineTo(358,502);c.lineTo(364,492);c.fill();
+    c.font="bold 20px sans-serif";
+    c.fillText("Forest Rd 8",440,469,118);
+    c.fillText("Port Alder",440,499,118);
   });
 }
 
@@ -91,10 +104,10 @@ const signs={
 // Positive side is the right shoulder heading down to Westview.
 // Place a warning in advance of the crest, never in the estate driveway.
 export const warnings=[
-  [1651,1,"hill"],[1457,1,"slower"],[1371,1,"limit25"],[1338,1,"cross"],
-  [1371,-1,"limit35"],[2048,1,"limit35"],[2119,-1,"winding"],[4417,-1,"ends"],
+  [1651,1,"hill"],[1457,1,"slower"],[speedChange,1,"limit25"],[1338,1,"cross"],
+  [speedChange,-1,"limit35"],[2048,1,"limit35"],[2119,-1,"winding"],[4417,-1,"ends"],
 ] as const;
-const welcome=1393;
+const welcome=1393,fork=passTurn.z+9;
 type Builder=ReturnType<typeof model>;
 
 export function highwaySigns(city:City) {
@@ -126,6 +139,18 @@ export function highwaySigns(city:City) {
       if(kind==="cross")panel(x,base-.408,z,side,1.372,.337,[4,443,248,61]);
     }
     if(start<=welcome && end>welcome)gateway(posts);
+    if(start<=fork && end>fork) {
+      const x=center(fork)-roadWidth(fork)-3.35,y=groundAt(x,fork);
+      for(const px of [x-1.57,x+1.57]) {
+        const base=groundAt(px,fork);
+        posts.box("#79898e",[px,(y+base+3.16)/2,fork],.125,y-base+3.32,.12);
+        posts.box("#505c61",[px,base+.17,fork],.22,.48,.21);
+        city.solids.add(px,fork,.22,.21,y+3.22);
+      }
+      posts.box("#657377",[x,y+2.48,fork],4.87,1.99,.15);
+      city.solids.add(x,fork,4.87,.15,y+3.48,y+1.48);
+      panel(x,y+1.48,fork,-1,4.88,2,[344,442,166,68],.087);
+    }
   }
   function gateway(posts:Builder) {
     const z=welcome,x=center(z)+roadWidth(z)+3.74,y=groundAt(x,z);

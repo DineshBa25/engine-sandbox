@@ -279,7 +279,7 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
         }
         if(car.braking)lamp(car.x-a*3.979,2.556,car.z-b*3.979,tail,1.04,.62,-a,-b);
       } else vehicle(car.x,car.z,car.heading,trafficBody(car),car.braking);
-      if(car.bus || (car.x-p.x)**2+(car.z-p.z)**2+p.height**2<74**2) {
+      if(car.bus || (car.x-p.x)**2+(car.z-p.z)**2+(p.height-(car.floor??0))**2<74**2) {
         const phase=turnSignal(car,seconds),both=car.duty==="service" && hazards;
         if(phase || both) {
           const kind=car.bus ? undefined:roadModel(car);

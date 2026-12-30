@@ -11,7 +11,7 @@ import { buildAirfield } from "../aircraft/airfield";
 import {bottomland,buildLowlands} from "./aviation/lowlands";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
-import { groundAt } from "./highlands/route";
+import { edge, groundAt } from "./highlands/route";
 import { buildParking } from "./parking";
 import { enclosed, siteAt } from "./parking/sites";
 import { buildTerrain } from "./highlands/terrain";
@@ -258,8 +258,10 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     previous=now;
     if (!lastDriver || Math.hypot(lastDriver.x-driver.x,lastDriver.z-driver.z)>9) flow.clearSpawn(driver);
     lastDriver=driver;
+    const onFoot=walker??road?.walker;
     const localWalker=walker && atStreetLevel(walker.height) ? walker:undefined;
-    const pedestrian=localWalker??(road?.walker && atStreetLevel(road.walker.height) ? road.walker:undefined);
+    const pedestrian=onFoot && (atStreetLevel(onFoot.height) ||
+      onFoot.z>=edge && Math.abs(onFoot.height-groundAt(onFoot.x,onFoot.z))<.2) ? onFoot:undefined;
     city.shopDoor.step(dt,walker??road?.walker);
     city.market.display?.(p,events.basket);
     while (dt>0) {
@@ -349,8 +351,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     return height<groundAt(x,z)-.01 || height<crossing.elevation(x,z)-.01 || house.gateBlocked(x,z,height,radius) || house.applianceBlocked(x,z,height,radius) ||
       city.solids.blocked(x,z,height,radius) || touchesDisplay(x,z,height,radius) ||
       hitsTrain(x,z,height,radius,rail) || hitsFerry(x,z,height,radius,seconds) ||
-      (height<busBody.height && (nearby.some(car=>touchesCar(car,x,z,radius,height)) ||
-        (height<1.6 && life.blocked(x,z,radius)) ||
+      nearby.some(car=>touchesCar(car,x,z,radius,height)) ||
+      (height<busBody.height && ((height<1.6 && life.blocked(x,z,radius)) ||
         bays.some(r=>r!==flow.trip?.from && r!==flow.trip?.to && touchesCar(r,x,z,radius,height))));
   }
   function pause() {

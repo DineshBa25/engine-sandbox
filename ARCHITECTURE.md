@@ -1696,7 +1696,7 @@ The 738 now mounts the same flap and trim switches in manual and guided flight. 
 
 ### Westview Drive and Ridge Highway
 
-Library Street crosses Westview as it becomes Highway 8. The city lane graph ends at that junction. One additional sight line covers the 240 m return from the grade without routing a taxi onto the mountain. Drivers crossing the wide median project an approaching player's motion over 6.5 s, including up to 1.5 s of acceleration. Left turns from Library recheck the downhill gap after reservation. Both Westview approaches use the existing stop logic, road cuts and sign hardware.
+Library Street crosses Westview as it becomes Highway 8. A pair of traffic lanes extends the grid to Cedar Pass. Both Westview approaches use the existing stop lines. The gap check includes moving traffic and the player, allowing for up to 1.5 s of initial acceleration. A driver turning left from Library rechecks the downhill gap after reserving the junction.
 
 Lamps alternate down both stretches of Library Street. Two more arms face across Westview. All share the static ground shading, car light grid and rain pass. The forest-side landings have an open line to the benches. Moving a rock and shrub out of this space preserves the placement of the 5,250 trees.
 
@@ -3287,7 +3287,17 @@ On the descent, each position update adds the remaining highway length to both t
 
 ### Westview Drive crossings
 
-The city graph ends at the intersection. Westview carries the two side approaches, Library Street reaches the city side and the Ridge Highway terrain reaches the forest side. Westview drivers stop at the existing bars. Traffic entering from the grid checks people in the marked crossings before and during turns. Only the player can drive beyond the graph on the highway.
+Westview carries the two side approaches. Library Street reaches the city side and the Ridge Highway terrain reaches the forest side. A single crossing query covers all four arms. Turning drivers and through traffic check for a walker on the actual entry and exit arms. A reservation made before the walker arrives can still be held behind the stripes.
+
+The [FHWA intersection sight distance review, cases B1 to B3](https://www.fhwa.dot.gov/publications/research/safety/ihsdm/02045/3.cfm) gives the passenger car time gaps used here. A driver starting from a stop on Westview looks for 7.5 seconds to turn left and 6.5 seconds to turn right or cross. A right turn needs the near stream. A left turn or crossing needs both streams. Occupied exits and intersection reservations remain separate checks.
+
+### Highway traffic and the Cedar Pass turnaround
+
+The street geometry and dispatch graph still ends at Westview. `highlands/highwayTraffic.ts` appends two lanes for ordinary motorists to the traffic queues and handoff table. Bus, cab, courier and response routes keep the original graph. Initial highway vehicles follow the existing city IDs. A moving car keeps its body, odometer and queue position when it changes roads. Both tabs reconstruct the same position from the lane and distance.
+
+The highway survey runs along Z. Sample both lane centres every two metres, including the curve normal correction. Integrate each length separately and interpolate the headings. The road elevation comes from the same terrain triangles as the player vehicle. Resolve grade along and across the body for pitch and roll. Project the ends of the player's footprint onto the curved path to measure available stopping space. Elevation also enters collision checks, parking sensors, tire spray, sound and wet reflections.
+
+The last 56 metres before the turn widen around a hatched island. A 6.4 m radius semicircle links the two paths. Its apex is the zero point for distance around the turn. The queue transfers one tangent beyond it so the same spacing rule works across the handoff. The target turn speed limits lateral acceleration to 2.1 m/s² on dry pavement. Both branches of the navigator follow the lane offsets, then converge on the gravel track. The island, edge lines and arrow are part of the terrain shader. The road sign uses the existing reflective atlas.
 
 The two priority approaches share a nine-bar pattern, crossing centre and depth. Each shader paints its own surface. The highway ends the hatching, longitudinal lines and reflectors before the stripes. This keeps the paint in contact with the surface and avoids drawing a second layer of pavement.
 

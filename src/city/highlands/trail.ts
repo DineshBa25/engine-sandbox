@@ -181,7 +181,7 @@ export function* buildWilderness(city:City) {
     [1306,"RIDGE HIGHWAY","Alder Heights   /   Cedar Pass"],
     [1662,"GLASSHOUSE","Left drive in 50 m"],
     [2280,"CEDAR PASS","Follow Hwy 8 west   /   2.4 km"],
-    [4478,"CEDAR PASS","Pavement ends   /   Low gear"],
+    [4448,"CEDAR PASS","Turnaround   /   Pavement ends"],
     [4557,"FOREST ROAD 8","Steep grades   /   20 km/h"],
     [4530,"CROSS-AXLE RUTS","Crawl straight ahead   /   8 km/h"],
     [4648,"AXLE TWIST","Cross ruts   /   Crawl in low gear"],

@@ -7,6 +7,7 @@ import { roadBodies, trafficBody } from "../fleet/specs";
 import type { WeatherFront } from "./conditions";
 import { exposure, garageCover, type WheelStations } from "./shelter";
 import { siteAt } from "../parking/sites";
+import { groundAt } from "../highlands/route";
 
 // Keep all spray in one draw. Each trailing tire gets one quad stream whose
 // particles age in the shader, so traffic doesn't allocate per-drop objects.
@@ -73,14 +74,14 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   mesh.name="Tire spray";
   world.add(mesh);
   function tires(x:number,z:number,{length,width}:ReturnType<typeof trafficBody>,heading:number,speed:number,id:number,
-    axles?:WheelStations,reverse=false,pose?:Pose) {
+    axles?:WheelStations,reverse=false,floor=0,pitch=0) {
     if(speed<=1.6 || geometry.instanceCount>=capacity) return;
     const dx=Math.cos(heading), dz=Math.sin(heading);
     const trail=axles ? (reverse ? -axles.front:axles.rear):length*.33;
     // Height at the trailing axle and grade in the direction of the spray.
-    const grade=pose ? Math.sin(pose.pitch)*(reverse ? 1:-1):0;
-    const height=(pose?.height??0)+grade*trail;
-    const cover=pose && (height || grade) ? garageCover(siteAt(x,z),height):0;
+    const grade=Math.sin(pitch)*(reverse ? 1:-1);
+    const height=floor+grade*trail;
+    const cover=!id && (height || grade) ? garageCover(siteAt(x,z),height):0;
     if(cover===1)return;
     for(let side=-1;side<=1;side+=2) {
       const track=side*(axles?.half??(width*.5-.12));
@@ -96,11 +97,12 @@ export function tireSpray(world:T.Group,front:WeatherFront) {
   return (p:Pose,cars:Motorist[],driver:Pose,car?:Pick<RoadFrame,"kind"|"velocity">,axles?:WheelStations)=>{
     geometry.instanceCount=0;
     mesh.visible=false;
-    if(front.wet.value<.01 || p.height>50) return;
+    if(front.wet.value<.01 || p.height-groundAt(p.x,p.z)>50) return;
     const close=(x:number,z:number)=>(p.x-x)**2+(p.z-z)**2<68**2;
     if(car && close(driver.x,driver.z))
-      tires(driver.x,driver.z,roadBodies[car.kind],driver.heading+(car.velocity<0 ? 0:Math.PI),Math.abs(car.velocity),0,axles,car.velocity<0,driver);
-    for(const c of cars) if(!c.bike && close(c.x,c.z)) tires(c.x,c.z,trafficBody(c),c.heading,c.speed,c.id+1);
+      tires(driver.x,driver.z,roadBodies[car.kind],driver.heading+(car.velocity<0 ? 0:Math.PI),Math.abs(car.velocity),0,axles,car.velocity<0,driver.height,driver.pitch);
+    for(const c of cars) if(!c.bike && close(c.x,c.z))
+      tires(c.x,c.z,trafficBody(c),c.heading,c.speed,c.id+1,undefined,false,c.floor,c.motion?.pitch);
     if(!geometry.instanceCount) return;
     origin.needsUpdate=travel.needsUpdate=slope.needsUpdate=true;
     mesh.visible=true;

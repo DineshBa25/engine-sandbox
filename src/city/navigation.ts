@@ -8,7 +8,7 @@ import { shopParking, returnParking } from "./books/plan";
 import { roadName } from "./streetNames";
 import { parkingAt } from "./architecture/trail";
 import { course, edge, gateway, stops, trailStart } from "./highlands/route";
-import { highwayEdges, normalScale } from "./highlands/highway";
+import { highwayOffset } from "./highlands/highway";
 import {garageStops,terraceStops} from "./parking/sites";
 import {arrivals} from "./parking/hotels";
 
@@ -61,16 +61,19 @@ function routeCost(path:Lane[],target:Point) {
 // destination is on the other side of the median, past this junction.
 const inbound=ridgeJunction.exits.find(lane=>lane.dz===-1)!;
 const westview={...onLane(inbound,0),heading:Math.PI/2};
+function highwayPath(from:number,to:number) {
+  const path=course(from,to);
+  const side=from<to ? -1:1;
+  // Follow each painted lane around the island. Ease to a single path
+  // over the last section where the pavement meets Forest Road 8.
+  for(const point of path)if(point.z<trailStart) {
+    point.x+=side*highwayOffset(point.z)*Math.min(1,(trailStart-point.z)/12);
+  }
+  return path;
+}
 function downhill(p:Driver,street:Guidance):Guidance{
   const path:Point[]=[p];
-  for(const {x,z} of course(p.z,westview.z)){
-    if(z===p.z || z===westview.z)continue;
-    // Follow the centre of the painted lane through the taper. The
-    // single dirt track above Cedar Pass has no separate return lane.
-    const {inner,outer}=highwayEdges(z);
-    const paint=Math.min(1,Math.max(0,(trailStart-z)/60));
-    path.push({x:x+paint*(inner+outer)/(2*normalScale(z)),z});
-  }
+  for(const point of highwayPath(p.z,westview.z))if(point.z!==p.z && point.z!==westview.z)path.push(point);
   let length=0;
   for(let i=0;i<path.length;i++)length+=distance(path[i],path[i+1]??westview);
   const extra=Math.round(length);
@@ -110,7 +113,7 @@ export function directions(name:string,stop?:Driver & {name:string}) {
       state.street=undefined;
       return;
     }
-    const path=course(uphill ? p.z:gateway.z,goal.z);
+    const path=highwayPath(uphill ? p.z:gateway.z,goal.z);
     let length=0;
     for(let i=1;i<path.length;i++) length+=distance(path[i-1],path[i]);
     if(!uphill) {

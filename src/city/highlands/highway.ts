@@ -1,4 +1,4 @@
-import { center, edge, trailStart } from "./route";
+import { center, edge, trailHalfWidth, trailStart } from "./route";
 import { medianOffset, travelWidth } from "../plan";
 
 export const highwayLane=3.66;
@@ -6,6 +6,11 @@ export const taperEnd=edge+92;
 export const lineOffset=.13;
 export const grooveStart=2120,grooveEnd=trailStart-110;
 export const groovePitch=.3048,grooveWidth=.305,grooveOffset=.41;
+// Flare around the painted island on the last level apron. Forest Road 8
+// continues through the opening beyond the turnaround.
+export const passTurn={start:trailStart-92,z:trailStart-36,radius:6.4};
+export const passMedian=passTurn.radius-highwayLane/2;
+export const speedChange=1371;
 
 // The terrain survey runs along Z. Project each cross-section onto the
 // normal of the centreline so the lanes don't pinch in a bend.
@@ -15,8 +20,20 @@ const median=medianOffset-travelWidth/2;
 export function highwayEdges(z:number) {
   const t=Math.min(1,Math.max(0,(z-edge)/(taperEnd-edge)));
   const a=t*t*(3-2*t);
-  const inner=median+(lineOffset-median)*a;
-  return {inner,outer:inner+travelWidth+(highwayLane-travelWidth)*a};
+  const turn=Math.min(1,Math.max(0,(z-passTurn.start)/(passTurn.z-passTurn.start)));
+  const inner=median+(lineOffset-median)*a+(passMedian-lineOffset)*turn*turn*(3-2*turn);
+  const outer=inner+travelWidth+(highwayLane-travelWidth)*a;
+  if(z<=passTurn.z)return {inner,outer};
+  // Beyond the nose of the island these are the through-lane guides.
+  // The gap between the two paths stays open for returning vehicles.
+  const end=Math.min(1,(z-passTurn.z)/(trailStart-passTurn.z));
+  const mix=end*end*(3-2*end);
+  return {inner:inner*(1-mix),outer:outer+(trailHalfWidth-outer)*mix};
+}
+
+export function highwayOffset(z:number) {
+  const {inner,outer}=highwayEdges(z);
+  return (inner+outer)*.5/normalScale(z);
 }
 
 // Returns the fraction of a tire's contact width crossing the milled

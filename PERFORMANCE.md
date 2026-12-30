@@ -4654,3 +4654,16 @@ These 844 × 390 chase frames include all WebGL triangle draws, including auxili
 | Pine Hills arrival | 521 | 2,617,748 | 938 | 2,109,422 |
 
 The driving controller advanced intermediate simulation frames without submitting a complete image. Elapsed wall time for a trip is unsuitable for reporting gameplay FPS. The tall geometry counts at the city end of the trip warrant GPU profiling on mobile.
+
+### Ridge Highway traffic and the Cedar Pass turn
+
+The initial traffic packet grew from 2,211 to 2,247 road users with transit enabled. The six-float records grew from 53,064 to 53,928 bytes. On this shared Linux host, Node ran the previous and updated traffic steps in alternating order, reversing the order for the second pair. Each run warmed up for 240 ticks. Across 60 groups of 24 ticks per build, the median process CPU cost per 50 ms step was 8.32 / 7.92 ms and the 95th percentile was 21.82 / 23.24 ms. Other builds and the software renderer were active. These numbers include garbage collection and show variation at the slow end.
+
+Local Chromium used Mesa llvmpipe with a stepped clock. Counts include all submitted passes in the captured frame. Heap figures are live JavaScript allocations in decimal MB. The first comparison used the initial turnaround paint. The second includes the directional sign, arrow and revised road guidance.
+
+| Integra view | Draws before / after | Triangles before / after | Heap MB before / after |
+| --- | ---: | ---: | ---: |
+| Cedar Pass approach, 960 × 540 | 337 / 335 | 1,344,696 / 1,344,658 | 422.76 / 423.06 |
+| Parked on the shoulder, 1280 × 720 | 334 / 332 | 1,334,810 / 1,334,834 | 421.16 / 423.56 |
+
+The first pair took 61.83 / 65.54 seconds to reach the interactive page. Medians for five complete frames with a synchronous pixel readback were 2,178.7 / 2,159.0 ms. Parallel jobs made the later loading times much longer. These are software rendering measurements. The viewport and touch checks do not establish a frame rate on physical hardware.
