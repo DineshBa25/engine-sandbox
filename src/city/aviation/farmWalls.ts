@@ -1,0 +1,118 @@
+import * as T from "three";
+import {model} from "../harbor/model";
+import type {Batch} from "./bayPavement";
+import {downstairs,upstairs} from "./farmGround";
+
+export type Barrier=[x:number,z:number,length:number,width:number,bottom:number,top:number];
+export type Blocker=(...rect:Barrier)=>void;
+type Gap={at:number;width:number;bottom:number;top:number;passage?:boolean};
+const ivory="#fff2d9";
+const first=[-5.3,-2.72,2.72,5.3],second=[-5.3,-2.72,0,2.72,5.3];
+const windows=(xs:number[],center:number,width=1.12,height=1.59)=>
+  xs.map(at=>({at,width,bottom:center-height/2,top:center+height/2}));
+const entrance={at:0,width:1.41,bottom:downstairs,top:2.96,passage:true};
+const passage={at:-3.2,width:2.18,bottom:downstairs,top:3,passage:true};
+
+// Cut the same openings into the cladding, plaster and physical walls.
+// All pieces are local to the house. +Z leads towards the kitchen yard.
+export function envelope(palette:string[],far:boolean,inside?:Batch,glass?:Batch,stop?:Blocker){
+  const [siding,,shutter,door]=palette,b=model();
+  function wall(across:boolean,offset:number,lo:number,hi:number,base:number,cap:number,gaps:Gap[]){
+    const dir=Math.sign(offset),inner=offset-dir*.195;
+    function piece(batch:Batch,c:string,u:number,y:number,d:number,w:number,h:number,t:number){
+      if(w<.0001 || h<.0001)return;
+      if(far){
+        // Beyond walking range the glazed rooms are closed. Keep all
+        // sash bars and paint, and only submit the outward faces.
+        const depth=d+dir*t*.5;
+        const corner=(a:number,k:number):[number,number,number]=>across ?
+          [u+w*.5*a,y+h*.5*k,depth]:[depth,y+h*.5*k,u+w*.5*a];
+        const wind=across ? dir:-dir;
+        const p=corner(-wind,-1),q=corner(wind,-1),r=corner(wind,1),s=corner(-wind,1);
+        batch.faces(c,[p,q,r,p,r,s]);
+        return;
+      }
+      if(across)batch.box(c,[u,y,d],w,h,t);
+      else batch.box(c,[d,y,u],t,h,w);
+    }
+    function panel(a:number,end:number,y:number,top:number){
+      const u=(a+end)*.5,h=top-y,w=end-a;
+      piece(b,siding,u,y+h*.5,offset-dir*.09,w,h,.18);
+      if(!inside)return;
+      piece(inside,"#f3e5c6",u,y+h*.5,inner,w,h,.032);
+      const run=Math.min(top,base+.165)-y;
+      if(run>0)piece(inside,ivory,u,y+run/2,inner-dir*.025,w,run,.033);
+    }
+    function solid(a:number,end:number){
+      if(across)stop?.((a+end)/2,offset-dir*.084,end-a,.21,base-.2,cap);
+      else stop?.(offset-dir*.084,(a+end)/2,.21,end-a,base-.2,cap);
+    }
+    let x=lo,through=lo;
+    if(far)panel(lo,hi,base,cap);
+    for(const {at:u,width:w,bottom,top,passage} of gaps){
+      const left=u-w/2,right=u+w/2,mid=(top+bottom)/2,h=top-bottom;
+      if(!far){
+        panel(x,left,base,cap);
+        panel(left,right,base,bottom);
+        panel(left,right,top,cap);
+      }
+      x=right;
+      if(passage){
+        solid(through,left);
+        through=right;
+        continue;
+      }
+      // Deep sills, outside casings and divided sashes. The painted
+      // distant pane gives way to transparent glazing at walking range.
+      for(const s of [-1,1]){
+        piece(b,ivory,u+s*(w/2+.063),mid,offset+dir*.012,.129,h+.014,.154);
+        piece(b,ivory,u,mid+s*(h/2+.065),offset+dir*.016,w+.26,.136,.17);
+        if(across && offset<6)piece(b,shutter,u+s*(w/2+.29),mid,offset+dir*.045,.319,h+.254,.13);
+        if(inside){
+          piece(inside,ivory,u+s*(w/2+.04),mid,inner+dir*.055,.096,h+.156,.189);
+          piece(inside,ivory,u,mid+s*(h/2+.057),inner+dir*.027,w+.21,.127,s===1 ? .236:.374);
+        }
+      }
+      piece(b,ivory,u,mid,offset+(far ? .021:-.034)*dir,w,.07,.085);
+      piece(b,ivory,u,mid,offset+(far ? .013:-.046)*dir,.048,h,.058);
+      if(far)piece(b,"#48697c",u,mid,offset,w+.035,h+.036,.042);
+      else if(glass)piece(glass,"#bfdadf",u,mid,offset-.121*dir,w+.014,h+.014,.005);
+    }
+    if(!far)panel(x,hi,base,cap);
+    solid(through,hi);
+  }
+  for(const upper of [false,true]){
+    const base=upper ? upstairs:downstairs,cap=upper ? 6.24:upstairs,h=upper ? 4.83:1.96;
+    const front=windows(upper ? second:first,h);
+    wall(true,-4.8,-7.25,7.25,base,cap,upper ? front:[...front.slice(0,2),entrance,...front.slice(2)]);
+    wall(true,4.8,-7.25,7.25,base,cap,upper ? front.slice(0,-1):[passage,front[2]]);
+    for(const s of [-1,1])wall(false,7.25*s,-4.62,4.62,base,cap,windows([-2.38,2.38],h,1.2));
+  }
+  wall(true,9.8,-6.9,.5,downstairs,3.52,windows([-5.08,-1.28],2.27,1.48,1.28));
+  for(const x of [-6.9,.5])wall(false,x,4.795,9.62,downstairs,3.52,[]);
+  if(far){
+    b.box(door,[0,1.79,-4.835],1.425,2.345,.094);
+    b.box("#48697c",[0,2.19,-4.892],.98,1.04,.065);
+  }
+  return b;
+}
+
+export const hinge={x:-.686,z:-4.694,length:1.372};
+export function panelDoor(){
+  const b=model(),x=hinge.length/2;
+  const deep="#17443b",green="#2d5e50";
+  b.box(deep,[x,1.146,0],1.362,.991,.081);
+  b.box(deep,[x,2.84,0],1.362,.215,.081);
+  for(const i of [-1,1]){
+    b.box(deep,[x+.581*i,2.18,0],.205,1.152,.081);
+    b.box(ivory,[x+i*.159,2.178,0],.031,1.095,.06);
+    b.box(ivory,[x,2.179+i*.174,0],.998,.026,.056);
+    b.box(green,[x+.29*i,1.126,0],.51,.788,.107);
+    b.box("#0e302c",[x+.29*i,1.126,0],.426,.694,.115);
+    b.box(green,[x+.29*i,1.126,0],.39,.656,.127);
+    b.box("#bb8c47",[1.25,1.61,i*.062],.108,.239,.056);
+    b.addOwned(new T.SphereGeometry(.056,10,7),"#ecbc66",[1.25,1.625,i*.115]);
+  }
+  for(const h of [.94,1.78,2.63])b.addOwned(new T.CylinderGeometry(.022,.022,.134,8),"#b98b4f",[.01,h,.049]);
+  return b;
+}

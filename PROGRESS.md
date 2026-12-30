@@ -4033,3 +4033,11 @@ Compared fixed views of the yards and hillside in WebGL, then inspected the hous
 The City category now lists South Inlet. Directions calculated a 1.8 km drive from Market Street in a 320 × 568 Chromium touch viewport. Fast travel placed the Integra on the southbound curb of Marina Way and Walk put the player on the adjoining sidewalk. The route continues on foot across Southport Road. A braced timber fence and a green Orchard Farm sign mark the first right. The first close look revealed a fence brace touching the lettering. The sign now occupies its own bay.
 
 The browser runs used the content of the signed APK. The walk from the opposite curb reached the porch, returned to the Integra and restarted the engine. The navigation checks cover arrival in each travel lane. The final terrain, navigation and Port Alder widebody tests passed. Android installation and phone frame rates still need physical device verification.
+
+### Inside Orchard Farm
+
+The old walk stopped at the solid front of a farmhouse. All eight homes now open onto a hall with a switch and a staircase. The kitchen occupies the actual rear wing, with a working coffee machine under the window. The dining room seats face the table. In the parlor, light the fireplace and sit on the sofa. The return landing leads to a furnished bedroom and a window desk overlooking the porch. The light switch, door and fire belong to the individual address.
+
+The layout draws on the [National Park Service description of the Eisenhower home](https://www.nps.gov/places/eisenhower-home.htm), particularly its separate kitchen wing. The 17 equal rises, 285 mm treads, contrasting edges and rails use the [U.S. Access Board stairway guide](https://www.access-board.gov/ada/guides/chapter-5-stairways/) for proportion and visibility. The house is an original game design. The upper floor has stair access only.
+
+A first render exposed intermittent bands across the rugs and missing segments in the fire. Rounding the interpolated material number fixed both. A second inspection exposed exterior trim across two ceilings. The eaves now end at the outside walls. The bed moved from the middle of the room to the space between the gable windows.

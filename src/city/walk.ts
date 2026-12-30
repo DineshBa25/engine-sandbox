@@ -657,7 +657,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     function clear(x:number,z:number) {
       if(session.tower?.deck) return insideDeck(x,z) && !city.deckBlocked(x,z,.29);
       if (Math.abs(p.height-driver.height)<2.4 && overlapsBody(kind,driver,x,z,panels.open)) return false;
-      const farm=x>770 ? farmFloor(x,z):undefined;
+      const farm=x>770 ? farmFloor(x,z,p.height):undefined;
       const floor=farm??city.officeAt?.(x,z,p.height)?.floor??hotelFloor(x,z,p.height)??parkingY(x,z,p.height)??walkingSurface(x,z,p.height);
       if(Math.abs(floor-p.height)>.39) return false;
       return (farm!==undefined || accessible(x,z) || onLanding(x-lodge.x,z-lodge.z)) && walkableShore(x,z) && !city.blocked(x,z,floor,.29);
@@ -680,7 +680,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       }
     }
     session.office=city.officeAt?.(p.x,p.z,p.height);
-    if(!session.tower?.deck) p.height=(p.x>770 ? farmFloor(p.x,p.z):undefined)??session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
+    if(!session.tower?.deck) p.height=(p.x>770 ? farmFloor(p.x,p.z,p.height):undefined)??session.office?.floor??hotelFloor(p.x,p.z,p.height)??parkingY(p.x,p.z,p.height)??
       (p.height<.5 ? city.paving?.(p.x,p.z):undefined)??walkingSurface(p.x,p.z,p.height);
     const deck=p.height || deckHeight(p.x,p.z);
     if(atStreetLevel(deck) && !session.seat) session.crossing=city.crossing?.(p,city.seconds);

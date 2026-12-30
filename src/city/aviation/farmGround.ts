@@ -99,9 +99,23 @@ export const crossings=roads.map(road=>{
 export const homesteads=yards.filter(y=>y.kind==="house").map(y=>({
   x:y.x+23,z:y.z+14*Math.sign(y.d),side:Math.sign(y.d),level:y.level,
 }));
+export type Homestead=typeof homesteads[number];
+export const downstairs=.64,upstairs=3.48;
+export const flight={x:1.42,width:1.42,start:-2.12,tread:.285,steps:17};
+export const riser=(upstairs-downstairs)/flight.steps;
+export const landing=flight.start+(flight.steps-1)*flight.tread;
+
+export function inFarmhouse(x:number,z:number){
+  if(x<780)return false;
+  return homesteads.some(h=>{
+    const u=x-h.x,v=(z-h.z)*h.side;
+    return Math.abs(u)<7.25 && Math.abs(v)<4.8 ||
+      u> -6.9 && u<.5 && v>=4.8 && v<9.8;
+  });
+}
 
 // Deck and steps are measured in the same local frame as the porch model.
-export function farmFloor(x:number,z:number){
+export function farmFloor(x:number,z:number,current=0){
   if(x<770 || x>south-6 || z<harbor+6 || z>west-6)return;
   for(const d of crossings){
     const dx=x-d.x,dz=z-d.z;
@@ -114,7 +128,16 @@ export function farmFloor(x:number,z:number){
   if(Math.abs(x-channelX(z))<11.4 ||
     z>670 && x>channelX(700)-28 && x<channelX(700)+149 && z<745)return;
   for(const h of homesteads){
-    const a=Math.abs(x-h.x),out=(h.z-z)*h.side;
+    const u=x-h.x,a=Math.abs(u),out=(h.z-z)*h.side;
+    if(a<7.25 && Math.abs(out)<4.8){
+      if(Math.abs(u-flight.x)<=flight.width/2 && -out>=flight.start && -out<landing){
+        const step=1+Math.floor((-out-flight.start)/flight.tread);
+        return h.level+downstairs+step*riser;
+      }
+      // A landing can be directly over a ground-floor passage.
+      return h.level+(current-h.level>upstairs-.42 ? upstairs:downstairs);
+    }
+    if(u> -6.9 && u<.5 && out<=-4.8 && out> -9.8)return h.level+downstairs;
     if(a<=6.87 && out>=4.8 && out<=7.27)return h.level+.64;
     if(a<=1.21 && out>7.27 && out<8.25)
       return h.level+(out<7.59 ? .55:out<7.92 ? .37:.19);
@@ -122,11 +145,18 @@ export function farmFloor(x:number,z:number){
   return fieldRise(x,z);
 }
 
-export function farmHint(x:number,z:number){
+export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
   if(x<north && Math.abs(z+1150)>10)return;
   const nearest=homesteads.reduce((a,b)=>
     Math.hypot(a.x-x,a.z-z)<Math.hypot(b.x-x,b.z-z) ? a:b);
+  if(inFarmhouse(x,z)){
+    const u=x-nearest.x,v=(z-nearest.z)*nearest.side;
+    if(v>4.8)return "Farmhouse · Kitchen";
+    if(Math.abs(u-flight.x)<flight.width/2 && v>=flight.start && v<landing)return "Farmhouse · Stairs";
+    if(height-nearest.level>=upstairs-.15)return "Farmhouse · Upstairs";
+    return u< -1.32 ? "Farmhouse · Dining":u>2.2 ? "Farmhouse · Parlor":"Farmhouse · Hall";
+  }
   const distance=Math.round(Math.hypot(nearest.x-x,nearest.z-z-nearest.side*7));
   if(distance<13)return "South Inlet · Farmhouse";
   return "Farmhouse · "+distance+" m";

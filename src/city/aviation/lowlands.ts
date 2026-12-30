@@ -2,7 +2,8 @@ import * as T from "three";
 import {buildCanvasMap,mesh,paint} from "../../aircraft/geometry";
 import {CityLayer} from "../cityLayer";
 import type {Lighting} from "../lighting";
-import {harbor,seeded,type obstacles} from "../plan";
+import {harbor,seeded,type obstacles,type Pose} from "../plan";
+import {farmInterior} from "./farmInterior";
 import {model} from "../harbor/model";
 import {lenses} from "./bayLights";
 import {surface} from "./bayPavement";
@@ -207,12 +208,15 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
     yield;
   }
   const garden=gardens(area,leaves),trim=farmTrim(area,light);
+  yield;
+  const rooms=farmInterior(area,light,solids);
   finish();
   root.add(area);
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
-  return (x:number,z:number)=>{
+  return (x:number,z:number,seconds=0,walker?:Pose)=>{
     garden(x,z);trim(x,z);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
+    return rooms(x,z,seconds,walker);
   };
 }

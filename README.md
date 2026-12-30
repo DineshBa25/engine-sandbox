@@ -42,7 +42,11 @@ Keep the signing key and password in `.android-local/` private and back them up 
 
 In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → Alder Air 380**. You can also use **Map → Choose aircraft**. From Gannet Bay, use **Flight menu → Port Alder · 36**. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings, then bring thrust to idle at 40 ft and brake promptly on touchdown. The short 1,600 m strip is a sandbox challenge. For the regular guided circuit, choose **Gannet Bay · B3**.
 
-For the farm, open **Map → City → South Inlet**. Choose **Directions** to drive there or **Fast travel** to park on Marina Way near Southport Road. Choose **Walk**. Cross Southport toward the green South Inlet sign and follow the gravel wheel tracks between the fences on Orchard Walk. Turn right at the **Orchard Farm** sign and follow the driveway between the wheat plots. Pass the red barn, walk through the opening in the white picket fence and climb the farmhouse steps. Move near the bench and choose **Sit on porch**. Choose **Stand up** to continue exploring.
+For the farm, open **Map → City → South Inlet**. Choose **Directions** to drive there or **Fast travel** to park on Marina Way near Southport Road. Choose **Walk**. Cross Southport toward the green South Inlet sign and follow the gravel wheel tracks between the fences on Orchard Walk. Turn right at the **Orchard Farm** sign and follow the driveway between the wheat plots. Pass the red barn, walk through the opening in the white picket fence and climb the farmhouse steps. Move near the bench for **Sit on porch**, or stand in front of the green door and choose **Open door**.
+
+Inside, try the **Lights off** switch to the left of the stairs. Head toward the clock, turn left into the dining room and take the wide doorway on your right into the kitchen. Choose **Brew coffee** at the machine under the window and wait two seconds. Drink it there or carry it back to the table.
+
+Across the hall, stand by the mantel to **Light fire**. Walk between the sofa and coffee table to sit down. Use **Stand up** before exploring upstairs. At the top, turn left to find the desk by the window or right to see the bedroom. Come down between the banister posts and walk through the door to return to the porch.
 
 ## Starting Harbor drive in Pine Hills
 

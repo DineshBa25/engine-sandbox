@@ -3408,3 +3408,11 @@ The farm buildings stay in six batches by road and canal bank. A finish attribut
 ### Finding Orchard Farm
 
 `orchardParking` in the city plan marks an open curb space beside the last junction of Marina Way. The city map uses that point for fast travel and routes drivers to the appropriate lane for directions. Drivers on either side can arrive alongside the space. The existing pedestrian system handles the last leg. The driveway sign faces the first agricultural road and the short flanking fences sample the terrain at each post.
+
+## The houses at South Inlet
+
+Each yard defines a house level and a sign for the direction of its driveway. In house coordinates, the porch is at negative Z. `farmWalls.ts` cuts openings for the sashes, front door and passage into the kitchen. The cladding, plaster, collision boxes and glazing derive from the same openings. `farmRooms.ts` and `farmKitchen.ts` build the furniture and its contact shapes. The stair dimensions in `farmGround.ts` drive both the rendered treads and the walking height. On the landing, the previous walking height distinguishes the upper floor from the ground-floor passage directly below.
+
+`farmInterior.ts` places one set of rooms at the nearest address within 72 m. At longer distances only the outside faces of the walls, closed door and painted windows are needed. Each address retains its own door angle, switch and fireplace. A moving door checks the projected walking radius against the next angle before rotating. `farmLighting.ts` shades the floor, brickwork, woodwork, lights and moving flames together with the city's cloud and time settings. The house adds no global lights or reflection cameras.
+
+The city handles seating, coffee orders, rain shelter and returning to the vehicle through the existing walking session. The hall, stairs and kitchen remain in the shared outdoor scene, so the player can see through the windows and leave through the same door.

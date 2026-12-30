@@ -8,7 +8,7 @@ import { buildPackCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
-import {fieldRise,orchardGate} from "./aviation/farmGround";
+import {fieldRise,inFarmhouse,orchardGate} from "./aviation/farmGround";
 import {bottomland,buildLowlands} from "./aviation/lowlands";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
@@ -281,7 +281,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     timetable.seconds=seconds;
     rail=passage(seconds);
     shuttle.update(rail);
-    lowlands(p.x,p.z);
+    const farm=lowlands(p.x,p.z,seconds,walker);
+    const farmhouse=!!walker && inFarmhouse(p.x,p.z);
     if(events.jet){
       light.front.wind.x=0;
       light.front.wind.z=events.jet.windZ;
@@ -295,7 +296,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     liveLoop.buses=flow.buses;
     buses(p,seconds);
     const cafe=!!person?.shore && !person.ride && inRoasters(person);
-    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || !!(person?.pod && person.pod.elapsed>=0) || (alder && p.z<apronZ+6 && p.z>streetZ-6));
+    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || farmhouse || !!(person?.pod && person.pod.elapsed>=0) || (alder && p.z<apronZ+6 && p.z>streetZ-6));
     const call=flow.service.call;
     glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);
@@ -338,11 +339,11 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     audio?.current?.update(p,{jet,heading:Math.atan2(-facing.z,-facing.x),cars:nearby,dogs:life.dogs,walking:!!walker,alarm,ferry,seconds,train:rail,match,
       market:city.shopDoor,tires:events.tires,wipers:events.wipers,wet:light.front.wet.value*
         (events.axles ? tireExposure(driver.x,driver.z,driver.heading,events.axles,driver.height,driver.pitch):1-covered),
-      rain:light.front.rain.value*(rooms.indoor || cafe ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
+      rain:light.front.rain.value*(rooms.indoor || cafe || farmhouse ? .12:1-covered),order,signal:walkSignal,call,broadcast,radio,aircraft:flights.tracks,
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,
       sizzle:garages.sizzle,hydrophone:garages.hydrophone,meridian:house.meridian,putting:events.putting});
-    return walker ? garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
+    return walker ? farm??garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
       undefined:house.prompt(walker)??encounter):encounter;
   }
   function blocked(x:number,z:number,height=0,radius=1.2) {

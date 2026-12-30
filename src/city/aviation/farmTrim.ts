@@ -69,10 +69,7 @@ export function farmTrim(root:T.Group,light:Lighting){
         b.faces(trim,[[a-.074,1.167,-12.213],[a+.074,1.167,-12.213],[a,1.248,-12.213]]);
       }
     }
-    // Moulded door panels and brass porch lamps.
-    block("#162e28",i*.293,1.117,-5.09,.49,.789,.052);
-    block("#36524a",i*.293,1.117,-5.126,.397,.694,.04);
-    block(trim,i*.165,2.19,-5.15,.034,1.02,.034);
+    // Brass porch lamps. The door trim travels with its hinges.
     block(iron,i*1.118,2.38,-4.95,.12,.65,.31);
     block("#ffda8b",i*1.118,2.35,-5.15,.175,.296,.185);
     block(iron,i*1.118,2.171,-5.15,.232,.063,.236);
@@ -97,7 +94,6 @@ export function farmTrim(root:T.Group,light:Lighting){
     for(const k of [-1,1])if(Math.abs(x+k*.67)<6.95)
       b.span(trim,[x,2.396,-7.06],[x+k*.632,3.011,-7.06],.101);
   }
-  block(shade,0,2.024,-5.16,1.036,.038,.04);
   block(iron,0,3.023,-6.87,.36,.12,.36);
   block(iron,0,2.647,-6.87,.27,.059,.27);
   for(const x of [-.11,.11])for(const z of [-6.986,-6.757])block(iron,x,2.83,z,.026,.364,.026);

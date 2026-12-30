@@ -485,7 +485,7 @@ The APK requires a current Android System WebView and hardware WebGL 2 support. 
 
 ### South Inlet farms
 
-Orchard Walk, the bridge decks and the porches are accessible on foot. The farmhouse doors and windows are exterior details. Map directions end at the Marina Way curb. The remaining half kilometre is on foot. Vehicle handling and traffic still follow the city road network. The eight residential farms share a yard layout. Windows simulate reflected light. The close crops, garden beds and porch trim disappear at distance. The gravel, ditches and wheel tracks use the rolling terrain material. The ruts have no collision depth. Water levels are fixed. The flight obstacle grid covers buildings and windbreaks but omits small equipment, parapets and pump gates.
+Orchard Walk, the bridge decks, porches and both farmhouse floors are accessible on foot. The front door, hall switch, fireplace, coffee machine and selected seats work. The windows are fixed and most other furnishings are decorative. Light, door and fire settings are local to each house for the current visit to the simulation. Map directions end at the Marina Way curb. The remaining half kilometre is on foot. Vehicle handling and traffic still follow the city road network. The eight residential farms share a floor plan and yard layout. Distant houses use painted panes. Glazing and the furnished rooms appear within 72 m. The close crops, garden beds and porch trim disappear at distance. The gravel, ditches and wheel tracks use the rolling terrain material. The ruts have no collision depth. Water levels are fixed. The flight obstacle grid covers buildings and windbreaks but omits small equipment, parapets and pump gates.
 
 ### 738 flap inspection
 

@@ -8,7 +8,7 @@ import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
 import {paintFields} from "../src/aircraft/fields";
-import {crossings,farmFloor,fieldRise,footway,homesteads,orchardGate,roads,yards} from "../src/city/aviation/farmGround";
+import {crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 
@@ -83,6 +83,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   for(let x=771;x<995;x++)clear(x,footway(x));
   for(let x=995;x<=1154;x++)clear(x,roads[0](x));
   const life=sidewalks(scenery(new T.Group()));
+  let t=0;
   for(const {x,z,side,level} of homesteads){
     let y=level;
     for(let d=15;d>6;d-=.13){
@@ -99,6 +100,38 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     const seat=life.update(pose,1,home.truck,true);
     assert.equal(seat?.action,"Sit on porch");
     assert.ok(seat?.place?.picnic);
+    const visit=(u:number,v:number,h=downstairs)=>{
+      const p={...spot,x:x+u,z:z+v*side,height:level+h};
+      return setView(p.x,p.z,t+=.147,p);
+    };
+    const door=visit(0,-6.24);
+    assert.equal(door?.action,"Open door");
+    assert.ok(solids.blocked(x,z-side*4.69,y,.29));
+    door?.use?.();
+    for(let n=0;n<5;n++)visit(0,-6.24);
+    for(let d=-6.24;d<-2.9;d+=.11)clear(x,z+d*side);
+    assert.equal(visit(-.46,-2.08)?.action,"Lights off");
+    assert.equal(visit(-1.57,8.13)?.action,"Brew coffee");
+    assert.equal(visit(-2.76,-.1)?.action,"Sit at table");
+    assert.equal(visit(4.82,2.78)?.action,"Light fire");
+    assert.equal(visit(4.66,.75)?.action,"Sit on sofa");
+    assert.ok(inFarmhouse(x-1.57,z+side*8.13));
+    assert.ok(!inFarmhouse(x,z-side*6.24));
+    const climb=(v:number)=>{
+      const a=x+flight.x,b=z+side*v;
+      const next=farmFloor(a,b,y)!;
+      assert.ok(Math.abs(next-y)<.18 && !solids.blocked(a,b,next,.29),"stair at "+v);
+      y=next;
+    };
+    for(let v=-3.2;v<3.38;v+=.11)climb(v);
+    assert.ok(Math.abs(y-level-upstairs)<.001);
+    assert.equal(visit(-4.04,-2.27,upstairs)?.action,"Sit at desk");
+    assert.equal(visit(-4.04,-2.27),undefined);
+    for(let v=3.38;v> -3.2;v-=.11)climb(v);
+    assert.ok(Math.abs(y-level-downstairs)<.001);
+    visit(0,-6.24)?.use?.();
+    for(let n=0;n<5;n++)visit(0,-6.24);
+    assert.ok(solids.blocked(x,z-side*4.69,y,.29));
   }
 });
 

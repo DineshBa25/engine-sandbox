@@ -4792,3 +4792,16 @@ The full-game 1,024 × 690 approach on foot went from 175 draws and 945,157 tria
 The signed build with the South Inlet map stop contains 46,192,899 bytes of game files. All 76 assets matched the build output, including 20 models in GLB format. The 13,085,635-byte APK passed archive integrity, alignment, v2 and v3 signature checks. The browser ZIP also served all 76 assets over local HTTP.
 
 After adding the braced wooden entrance and sign, the same 974 × 514 isolated house view submitted 9 draws and 176,009 triangles. In the full city, the Orchard Walk entrance after extending the gravel measured 39 draws and 362,971 triangles across the frame, compared with 39 draws and 360,457 before. The gate survey still found zero obstructions in the 1 in 50 clearance check and zero pad corner errors above 0.1 mm.
+
+### Furnished South Inlet farmhouses
+
+Compared with `c670ac4`, the farm layer uses 12,569,779 bytes of distinct geometry buffers, up from 9,777,361 bytes, or 2.66 MiB extra. The count of distinct textures on these materials stayed at six. These figures count the raw typed arrays for vertex attributes and indices, excluding driver allocations, render targets and JavaScript objects.
+
+| Fixed camera in the farm layer | Previous draws / triangles | Furnished draws / triangles |
+| --- | --- | --- |
+| Looking down the driveway from the lane | 11 / 181,561 | 16 / 176,647 |
+| Facing the house from 28 m | 8 / 176,009 | 16 / 207,291 |
+| On the porch at the door | 9 / 180,163 | 18 / 211,883 |
+| Above the valley | 7 / 139,636 | 8 / 135,862 |
+
+The table counts visible triangles and draws in the lowlands geometry with a 956 × 536 camera frustum, excluding the sky, city and extra passes. Replacing the far walls with exterior faces reduced distant geometry. At the porch the new work includes the furnished floors, transparent panes, moving door and frames. Only one of the eight plots draws the near rooms at a time.
