@@ -8,6 +8,7 @@ import type {Lamp} from "./bayLights";
 import {surface} from "./bayPavement";
 import {gate} from "./sunflowerPlot";
 import {farmFinishes} from "./farmFinishes";
+import {gateLamp,illuminateGate,pathLamp,pathOffset,postPitch,railPosts,step} from "./fieldLamps";
 import type {Lighting} from "../lighting";
 
 const half=gate.span/2,travel=gate.span+.18,offset=gate.offset;
@@ -51,9 +52,9 @@ export function fieldGate(root:T.Group,solids:ReturnType<typeof obstacles>,lamp:
   panel.position.x=offset;fence.add(panel);
   const fixed=model(),moving=model();
   for(const side of [-1,1]){
-    const count=side===-1 ? 16:2;
+    const count=side===-1 ? railPosts:2;
     for(let i=0;i<=count;i++){
-      const z=side*(half+i*3),height=i===0 ? 1.48:1.18,w=i===0 ? .227:.168;
+      const z=side*(half+i*postPitch),height=i===0 ? 1.48:1.18,w=i===0 ? .227:.168;
       fixed.box(cedar,[0,height/2-.06,z],w,height+.12,w);
       fixed.box(iron,[0,height+.024,z],w+.03,.048,w+.03);
       fixed.box(oak,[0,height+.064,z],w-.016,.032,w-.016);
@@ -61,17 +62,22 @@ export function fieldGate(root:T.Group,solids:ReturnType<typeof obstacles>,lamp:
         for(const y of [.34,1.18])fixed.box(iron,[0,y,z],.24,.071,.24);
         fixed.box("#c74720",[-.117,1.31,z],.03,.116,.078);
         fixed.box(iron,[0,1.59,z],.184,.054,.19);
-        fixed.box("#ffd688",[0,1.707,z],.138,.183,.14);
+        fixed.box("#ffd688",[0,gateLamp,z],.138,.183,.14);
         fixed.box(iron,[0,1.82,z],.239,.052,.24);
         fixed.addOwned(new T.ConeGeometry(.167,.112,4).rotateY(Math.PI/4),iron,[0,1.902,z]);
-        lamp(-(gate.z+z),gate.x,gate.height+1.62,"#ffdc8e",.81);
+        lamp(-(gate.z+z),gate.x,gate.height-.09+gateLamp,"#ffdc8e",.81);
+      }else if(side<0 && i%step===0){
+        fixed.box(iron,[.116,1.098,z],.089,.163,.142);
+        fixed.box(iron,[pathOffset,1.168,z],.184,.049,.229);
+        fixed.box("#ffd688",[pathOffset,pathLamp,z],.089,.081,.152);
+        lamp(-(gate.z+z),gate.x+pathOffset,gate.height-.09+pathLamp,"#ffcc84",.44);
       }
       for(const y of [.29,.657,1.023]){
-        if(i>0)fixed.box(i%3 ? oak:"#a87141",[0,y,z-1.5*side],.074,.132,2.861);
+        if(i>0)fixed.box(i%3 ? oak:"#a87141",[0,y,z-postPitch*.5*side],.074,.132,postPitch-.139);
         fixed.box(iron,[-w/2,y,z],.023,.03,.031);
       }
     }
-    solids.add(gate.x,gate.z+side*(half+count*1.5),.21,3*count+.21,gate.height+1.17);
+    solids.add(gate.x,gate.z+side*(half+count*postPitch*.5),.21,postPitch*count+.21,gate.height+1.17);
     moving.box(enamel,[0,.66,side*half],.086,1.16,.086);
     moving.box(enamel,[0,.66,side*.71],.058,1.079,.048);
     moving.span(enamel,[.014,.135,side*(half-.045)],[.014,1.16,0],.052);
@@ -94,8 +100,12 @@ export function fieldGate(root:T.Group,solids:ReturnType<typeof obstacles>,lamp:
   moving.box(enamel,[0,.66,1.825],.061,1.036,.079);
   moving.box(brass,[-.088,.893,1.825],.032,.303,.046);
   for(const y of [.75,1.037])moving.box(iron,[-.057,y,1.825],.061,.048,.056);
-  farmFinishes(surface(fence,fixed),light);
-  surface(panel,moving);panel.add(plaque());
+  const posts=surface(fence,fixed),bars=surface(panel,moving),plate=plaque();
+  panel.add(plate);
+  farmFinishes(posts,light);
+  illuminateGate(posts.material,light,"posts",slide);
+  illuminateGate(bars.material,light,"panel",slide);
+  illuminateGate(plate.material,light,"plate",slide);
 
   let open=false,previous=0;
   // Register the swept area once. Only the current moving edge collides.

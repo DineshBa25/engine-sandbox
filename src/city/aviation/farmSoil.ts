@@ -7,6 +7,7 @@ import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
 import {gate,plot,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
+import {fieldLamps} from "./fieldLamps";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -166,15 +167,26 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.uniforms.groveTime=light.sky.phase;
     shader.uniforms.groveCloud=light.sky.cloud;
     shader.uniforms.gateSlide=slide;
+    shader.uniforms.fieldNight=light.lamps;
     shader.uniforms.moisture=light.front.wet;
     shader.uniforms.borderGrass={value:meadow??mat.map};
-    shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard;\n"+shader.vertexShader.replace(
-      "#include <begin_vertex>","#include <begin_vertex>\nvYard=yardFrame;");
+    shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard,vEyeRay;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>",`#include <begin_vertex>
+        vYard=yardFrame;
+        vEyeRay=-(modelViewMatrix*vec4(position,1.)).xyz*mat3(modelViewMatrix);`);
     shader.fragmentShader=`
       uniform sampler2D borderGrass, groveMap;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform vec4 groveFrame;
-      varying vec3 vYard;
+      varying vec3 vYard,vEyeRay;
+      ${fieldLamps}
+      float wetGlint(vec3 lamp,vec3 p,vec3 eye,float grit){
+        vec3 ray=lamp-p;
+        float r=dot(ray,ray);
+        vec3 mirror=reflect(-normalize(ray),vec3(0.,1.,0.));
+        float spec=pow(max(0.,dot(mirror,eye)),18.+10.*grit);
+        return spec*(1.-smoothstep(5.,31.,r))/(1.+.36*r);
+      }
     `+shader.fragmentShader
       .replace("#include <alphamap_fragment>",`
         vec2 fieldMetres=vec2(${north}.+${south-north}.*vMapUv.x,${west}.-${west-sea}.*vMapUv.y);
@@ -283,6 +295,17 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        if(fieldNight>.001 && abs(entryWay.x)<6. && abs(entryWay.y+23.)<32.){
+          vec3 p=vec3(entryWay.x,0.,entryWay.y);
+          vec3 spill=diffuseColor.rgb*fieldLight(p)*.93;
+          if(moisture>.01){
+            vec3 eye=normalize(vEyeRay);
+            float spec=wetGlint(leftLamp,p,eye,rock)+wetGlint(rightLamp,p,eye,rock);
+            if(p.x>0.)spec+=wetGlint(railLamp(p.z),p,eye,rock)*.58;
+            spill+=fieldNight*moisture*spec*max(0.,.37+.61*rock+.27*gravel.b);
+          }
+          totalEmissiveRadiance+=tungsten*spill;
+        }
         float roughnessFactor=mix(.93-.17*moisture+.12*stones.g,.39,water);
       `);
   };
