@@ -2,6 +2,7 @@ import {terminalPassengers,quayPassengers,alderPassengers} from "./aviation/grou
 import * as T from "three";
 import type { Point, Pose } from "./plan";
 import { sidewalkRoutes, walkers } from "./footpaths";
+import { atTrailSeat } from "./central";
 import { atStreetLevel } from "./paving";
 import type { RoadUser } from "./fleet/footprint";
 export { pedestrianRoute } from "./footpaths";
@@ -251,6 +252,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       const priority=e.book && walking ? d*.105 : e.aid!==undefined ? d*.18 : e.cafe && walking && d<3.65 ? d*.24 : d;
       if (priority<best) { best=priority; encounter=e; }
     }
+    if(onFoot)encounter=atTrailSeat(eye)??encounter;
     const station=onFoot && entry(eye);
     if(onFoot && events.buses) encounter=stopNotice(events.buses,eye)??encounter;
     if(station) encounter={...station,rail:true,name:"River Line / "+station.name,

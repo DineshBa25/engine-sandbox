@@ -34,6 +34,8 @@ At Pine Hills select **Map**, **City**, **Directions** and **Harbor drive**. Fol
 
 The first right turn passes a low flower bed. Stop behind the white line on red. If you park before the planting and tap **Walk**, follow the level part of the sidewalk to the corner. Face Central Avenue and wait for **Walk** before crossing.
 
+Turn right onto Central Avenue. Between Pine and Birch, park in a marked space between the trees and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

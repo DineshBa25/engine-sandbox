@@ -8,7 +8,7 @@ const iron="#344856",aluminium="#85959b",brass="#b27b40";
 const setback=crossingCenter+5.9,verge=halfRoad+.47;
 
 // A shared pole and luminaire, with the arm pointing across the road.
-function lamp(city:City,x:number,z:number,side:number,alongZ:boolean) {
+export function lamp(city:City,x:number,z:number,side:number,alongZ:boolean) {
   const {box,part,solids,shade}=city;
   const dx=alongZ ? -side:0,dz=alongZ ? 0:-side;
   const lx=x+dx*3.64,lz=z+dz*3.64;

@@ -3620,3 +3620,9 @@ On a drive from Pine Hills, the controller saw a nominal green phase while the a
 The production build and all 1,115 tests passed. The new cases cover a waiting Integra, a waiting Sierra in rain and a Sierra with its rear across the exit. In the last case the approaching car stopped and continued only after the obstruction cleared.
 
 In Chromium, a simulated gamepad took the Harbor drive right turn out of Pine Hills with traffic active. The Integra drove 105.1 m in daylight and the Sierra drove 105.5 m at night in rain. Both stopped at red, started on a green checked against the actual rendered signal and stopped on Central without contact or a reset. A separate Integra run repeated the parking, crossing and restart check after the traffic change. The browser stepped the simulation clock and drew selected frames in full. Touch and desktop checks included 320 × 480, 844 × 390, 768 × 1024, 1024 × 660 and 1366 × 768. These runs do not establish performance on physical devices.
+
+## Central Avenue greenways · 2026-12-30
+
+Between Pine and Birch, 16 planted islands separate 36 marked spaces. Ten road lamps alternate between the tree crowns. At each of the four greenway entrances, timber rafters and paired lanterns frame a sign for Union Sq or Admiral Ave. The reverse face points back to Central. Walkers can sit beside the path and stand up where they left off.
+
+In Chromium the Sierra steered 27 m from the travel lane into the middle bay on the Union Sq side. It stopped 0.26 m from the target lateral position without a collision event. The driver got out, faced the path, sat on the bench, stood up and walked under the sign. Returning to the car preserved its position and the engine restarted. Survey checks covered both sidewalks, bay clearances, all four seats and three walking lines along each path. The playthrough used emulated touch, keyboard walking and gamepad inputs on a software renderer.

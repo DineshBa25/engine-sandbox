@@ -20,6 +20,7 @@ import { coffeeHouse } from "./cafe/interior";
 import { fillingStation } from "./fillingStation";
 import { greenBlock, residential, parkAtHome } from "./neighborhood";
 import { hydrantMarkers } from "./architecture/frontage";
+import { centralAvenue } from "./central";
 import { trailSigns, type TrailGate } from "./architecture/greenway";
 import {square} from "./commons";
 import { terraceBlock } from "./parking/sites";
@@ -201,8 +202,10 @@ export function* buildDistricts(city: City) {
   }
   // Preserve established curbside model IDs before assigning home parking.
   parkAtHome(city,driveways);
-  trailSigns(city,gates);
-  hydrantMarkers(city,gates);
+  const library=gates.filter(g=>g.street!==centralAvenue);
+  trailSigns(city,library);
+  trailSigns(city,gates.filter(g=>g.street===centralAvenue));
+  hydrantMarkers(city,library);
   const fittings=roofs.finish();
   return Object.assign((x:number,z:number,y=0,time=0)=>{
     update(x,z);

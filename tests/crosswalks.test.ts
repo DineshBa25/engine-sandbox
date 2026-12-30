@@ -9,6 +9,7 @@ import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
+import {centralAvenue,centralBlocks,atTrailSeat,trailSeat} from "../src/city/central";
 import {pineCurb,garden} from "../src/city/architecture/pine";
 import {inlet} from "../src/city/drainage";
 import {bays} from "../src/city/taxi/routes";
@@ -135,6 +136,33 @@ test("Central Avenue keeps Pine parking clear of the crossing, inlet, taxi stand
       assert.ok(left>=rank.x+4 || right<=rank.x-4);
       assert.ok(drives.every(d=>left>d+driveHalf || right<d-driveHalf));
     }
+  }
+  curb.texture.dispose();
+});
+
+test("Central keeps the travel lanes, parking bays, footpaths and bench approaches open",()=>{
+  const curb=pineCurb();
+  for(const {start,end,mid} of centralBlocks)for(const side of [-1,1]){
+    const x=(d:number)=>centralAvenue+d*side;
+    const {gardens,spaces}=curb.central(start,end,side);
+    assert.equal(spaces.length,9);
+    for(const z of gardens){
+      assert.ok(city.solids.blocked(x(6.47),z,1.1,.14));
+      assert.ok(!city.solids.blocked(x(6.47),z+3.8,0,.25));
+    }
+    for(const {left,right} of spaces){
+      assert.ok(left>start+17 && right<end-17 && right-left>=7.2);
+      for(let z=left+1.23;z<right-1.2;z+=.25)assert.ok(!city.solids.blocked(x(6.47),z,0,1.2));
+    }
+    for(let z=start+13;z<end-13;z+=.25){
+      assert.ok(!city.solids.blocked(x(1.85),z,0,1.75));
+      assert.ok(!city.solids.blocked(x(9.36),z,curbHeight,.43));
+    }
+    const seat=trailSeat(mid,side),z=seat.z;
+    assert.ok(city.solids.blocked(seat.x,z,lawnHeight,.29));
+    assert.ok(!atTrailSeat({x:x(9.36),z}) && !atTrailSeat({x:x(13.2),z}));
+    assert.deepEqual(atTrailSeat({x:x(11.35),z})?.place?.stool,seat);
+    for(let d=9.36;d<=11.35;d+=.1)assert.ok(!city.solids.blocked(x(d),z,lawnHeight,.29));
   }
   curb.texture.dispose();
 });

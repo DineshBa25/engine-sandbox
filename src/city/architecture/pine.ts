@@ -1,4 +1,5 @@
 import * as T from "three";
+import { birchLane, centralAvenue, vistaRoad } from "../central";
 import { crossingCenter, crossingDepth, pineAvenue } from "../junctions";
 import { halfRoad, streets } from "../plan";
 import { bays } from "../taxi/routes";
@@ -6,10 +7,13 @@ import { driveHalf } from "./driveway";
 
 // Positive and negative curb faces have different entrances even when the
 // lots face one another. Store a longitudinal section at 32 samples/metre.
-// The asphalt shader reads this only on Pine, outside the white edge line.
+// Pack Pine along X and Central along Z in one texture. Each face uses
+// whole rows so one lookup never lands on the opposite curb.
 const density=32,columns=2048;
 const start=streets[0],length=streets[streets.length-1]-start;
 const rows=Math.ceil(length*density/columns);
+const centralRows=Math.ceil((pineAvenue-birchLane)*density/columns);
+const totalRows=2*(rows+centralRows);
 const parking=8,drive=1,taxi=2,bed=3;
 const visibility=crossingCenter+crossingDepth/2+6.1;
 export const garden={start:11.85,end:18.85,inner:5.65,outer:7.29};
@@ -17,9 +21,9 @@ type Interval={left:number;right:number;type:number};
 const middle=(r:Interval)=>(r.left+r.right)/2;
 
 export function pineCurb() {
-  const band=new Uint8Array(2*rows*columns);
-  const texture=new T.DataTexture(band,columns,rows*2,T.RedFormat);
-  texture.name="Pine Avenue curb use";
+  const band=new Uint8Array(totalRows*columns);
+  const texture=new T.DataTexture(band,columns,totalRows,T.RedFormat);
+  texture.name="Pine Hills curb use";
   function block(left:number,right:number,side:number,drives:number[],near:boolean,far:boolean){
     const reserved:Interval[]=drives.map(x=>({left:x-driveHalf-1,right:x+driveHalf+1,type:drive}));
     for(const rank of bays)if(rank.lane.from.z===pineAvenue && rank.lane.dx===side && rank.x>left && rank.x<right){
@@ -37,8 +41,19 @@ export function pineCurb() {
       reserved.push(plot);
       gardens.push(middle(plot));
     }
-    const base=side>0 ? rows*columns:0;
-    const index=(x:number)=>base+Math.round((x-start)*density);
+    const spaces=layout(left,right,side>0 ? rows:0,start,reserved);
+    return {gardens,spaces};
+  }
+  function central(first:number,last:number,side:number){
+    const mid=(first+last)/2,reach=(garden.end-garden.start)/2;
+    const gardens=[-47.5,-16.5,16.5,47.5].map(d=>mid+d);
+    const beds=gardens.map(z=>({left:z-reach,right:z+reach,type:bed}));
+    const row=2*rows+(side>0 ? centralRows:0);
+    const spaces=layout(first+halfRoad,last-halfRoad,row,birchLane,beds);
+    return {gardens,spaces};
+  }
+  function layout(left:number,right:number,row:number,origin:number,reserved:Interval[]){
+    const index=(x:number)=>row*columns+Math.round((x-origin)*density);
     const first=left-halfRoad+visibility,last=right+halfRoad-visibility;
     const spaces:Interval[]=[];
     function park(a:number,b:number) {
@@ -60,9 +75,9 @@ export function pineCurb() {
     }
     park(cursor,last);
     texture.needsUpdate=true;
-    return {gardens,spaces};
+    return spaces;
   }
-  return {texture,block};
+  return {texture,block,central};
 }
 
 export function pineFinish(material:T.MeshStandardMaterial,texture:T.DataTexture) {
@@ -74,12 +89,16 @@ export function pineFinish(material:T.MeshStandardMaterial,texture:T.DataTexture
     shader.fragmentShader="uniform highp sampler2D pineCurb;\n"+shader.fragmentShader.replace(
       "#include <color_fragment>",`#include <color_fragment>
       float pinePaint=0.;
-      float verge=pavement.y-${pineAvenue}.;
+      // Positive curbRun.y is +Z on Pine, but -X on Central.
+      bool central=pavement.y>${birchLane+halfRoad}. && pavement.y<${pineAvenue-halfRoad}.
+        && abs(pavement.y-${vistaRoad}.)>${halfRoad}.;
+      float verge=central ? pavement.x-(${centralAvenue}.) : pavement.y-${pineAvenue}.;
       float lateralPine=abs(verge);
-      if(curbRun.z>0. && lateralPine<8. && lateralPine>3.78 && abs(curbRun.y-verge)<.01) {
-        float x=pavement.x;
-        int n=int((x-(${start.toFixed(1)}))*${density}.);
-        ivec2 uv=ivec2(n%${columns},n/${columns}+(verge>0. ? ${rows}:0));
+      if(curbRun.z>0. && lateralPine<8. && lateralPine>3.78 && abs(curbRun.y-(central ? -verge:verge))<.01) {
+        float x=central ? pavement.y:pavement.x;
+        int n=int((x-(central ? ${birchLane}. : ${start.toFixed(1)}))*${density}.);
+        int row=central ? ${rows*2}+(verge>0. ? ${centralRows}:0) : (verge>0. ? ${rows}:0);
+        ivec2 uv=ivec2(n%${columns},n/${columns}+row);
         float code=floor(texelFetch(pineCurb,uv,0).r*255.+.5);
         // The patched strip replaces the generic repeating parking marks.
         // Tire paths and inlets stay in the original street coordinates.
@@ -101,7 +120,7 @@ export function pineFinish(material:T.MeshStandardMaterial,texture:T.DataTexture
             (1.-smoothstep(.33-aa.y,.33+aa.y,abs(lateralPine-5.59)));
           pinePaint=max(line*min(1.,.075/aa.y),cap*min(1.,.086/aa.x)*fade);
         }else if(code==${bed}.) {
-          float diag=abs(mod(sign(verge)*x+lateralPine,2.6)-1.3);
+          float diag=abs(mod(sign(curbRun.y)*x+lateralPine,2.6)-1.3);
           float stripe=1.-smoothstep(.21-aa.x,.21+aa.x,diag);
           float band=1.-smoothstep(.72-aa.y,.72+aa.y,abs(lateralPine-4.57));
           pinePaint=band*stripe*fade;

@@ -4404,3 +4404,16 @@ Matched WebGL frames in Chromium at Pine and Central, facing down Pine toward Ce
 The 844 × 390 chase view used 427.3 MB of JavaScript heap before and 427.6 MB after. The controlled cold entries took 55.1 and 114.3 seconds. A single frame including readback took 57.6 seconds on the second run. Other software WebGL sessions and tests competed for CPU at different times, so elapsed times cannot establish a change in frame rate or startup cost. Physical phones and hardware GPU timings remain open.
 
 The finished hedge geometry in Chromium with Mesa llvmpipe at 844 × 390 produced 478 draws and 2,532,862 triangles in the same chase view. The two frame readbacks took 2,040 and 1,849 ms. The resolved hedge ends added 18 triangles to that view. A 768 × 1024 touch viewport produced 407 draws and 2,202,446 triangles. The 1366 × 768 desktop view produced 457 draws and 2,501,462 triangles. These are software renders under concurrent load. The difference from SwiftShader cannot be attributed to the street changes.
+
+## Central Avenue street trees and paths · 2026-12-30
+
+The curb map grew by 20 KiB. The trees reuse the hedge texture and material with one new instanced mesh. The Central signs use a 512 × 384 atlas. In Chromium with Mesa llvmpipe, an Integra facing Birch 24 m before the first path gave these full frame counts relative to `3d8bfbb`.
+
+| Day view | Earlier draws | New draws | Earlier triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Chase 844 × 390 | 721 | 725 | 2,658,328 | 2,713,136 |
+| Chase 320 × 480 | 515 | 519 | 1,986,856 | 2,041,628 |
+| Driver 1024 × 660 with mirrors | 914 | 917 | 4,152,466 | 4,271,730 |
+| Walking 844 × 390 | 627 | 631 | 2,232,460 | 2,285,906 |
+
+Chase heap went from 429.6 to 430.0 MB. Controlled page entry took 67.1 and 68.1 seconds. Four synchronous frame readbacks had medians of 1,405 and 2,055 ms. The latter run shared CPU with a second renderer and the build. These software numbers measure the test environment. Hardware frame time and mobile memory remain open.

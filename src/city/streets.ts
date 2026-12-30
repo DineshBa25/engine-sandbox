@@ -1,7 +1,8 @@
-import { bridges, river } from "./plan";
+import { centralAvenue, centralBlocks } from "./central";
+import { bridges, halfRoad, river } from "./plan";
 import type { City } from "./scenery";
 import { trafficLights } from "./signals";
-import { libraryLights } from "./libraryLights";
+import { lamp, libraryLights } from "./libraryLights";
 import { pavement } from "./roadSurface";
 
 function bridge(city: City, z: number) {
@@ -43,10 +44,25 @@ function bridge(city: City, z: number) {
   }
 }
 
+function centralStreet(city:City){
+  for(const {start,end,mid} of centralBlocks) {
+    for(const side of [-1,1]){
+      const {gardens}=city.pine.central(start,end,side);
+      for(const z of gardens)city.planting.treeIsland(z,side);
+    }
+    // Stagger the luminaires in the gaps between crowns. Offset the
+    // middle one from the path to leave the entire apron open.
+    for(const [d,side] of [[-55,1],[-28,-1],[3.9,1],[28,-1],[55,1]]){
+      lamp(city,centralAvenue+side*(halfRoad+.47),mid+d,side,true);
+    }
+  }
+}
+
 export function streetNetwork(city: City) {
   pavement(city);
   city.box("#494e55",-27,-.035,-193,16,.065,30);
   for (const z of bridges) bridge(city,z);
   libraryLights(city);
+  centralStreet(city);
   return trafficLights(city);
 }

@@ -3,7 +3,7 @@ import {houseLots,driveHalf} from "./architecture/driveway";
 import {house} from "./architecture/homes";
 import {fencedYard} from "./architecture/yards";
 import {greenway} from "./commons";
-import {libraryGate, pathHalf, type TrailGate} from "./architecture/greenway";
+import {centralGate, libraryGate, pathHalf, type TrailGate} from "./architecture/greenway";
 import {lawnHeight} from "./paving";
 import {residentialWalk,walkWidth as inset} from "./curbRamps";
 import {approach,faceYaw,level} from "./inside/addresses";
@@ -82,7 +82,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
   const lots=houseLots(b);
   const reserve=Math.max(2.55,w/2-48);
   const infill=seeded(1+Math.round((x+3700)*4096+z+1700));
-  const gate=libraryGate(b,inset,reserve);
+  const gate=libraryGate(b,inset,reserve)??centralGate(b,inset,reserve);
   if(gate) {
     gates?.push(gate);
     // Stop the lawn at the path. Its height would mask the foot of the ramp.

@@ -2,6 +2,7 @@ import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { curbHeight, lawnHeight, pathTop } from "../paving";
 import { halfRoad, type Block } from "../plan";
+import { centralAvenue, centralBlocks, trailSeat } from "../central";
 import { ridgeJunction } from "../junctions";
 import { reflectiveSigns } from "../routeSigns";
 import type { City } from "../scenery";
@@ -12,12 +13,16 @@ const ramp=2.35, setback=5.4, pier=2.34;
 const iron="#243b3d",cream="#e9daba",timber="#a26136",cedar="#754226",stone="#938777";
 const face=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.PI/2);
 
-export function libraryGate(b:Block,inset:number,reserve:number) {
-  const street=ridgeJunction.x,side=Math.sign(b.x-street);
+function streetGate(street:number,b:Block,inset:number,reserve:number) {
+  const side=Math.sign(b.x-street);
   if(b.z<108 || b.x-side*(b.length/2+halfRoad)!==street)return;
   const start=street+side*(halfRoad+inset);
-  return {x:start+side*setback,z:b.z,side,reserve,span:b.length-2*inset,
+  return {street,x:start+side*setback,z:b.z,side,reserve,span:b.length-2*inset,
     to:streetAt(2*b.x-street),from:streetAt(street)};
+}
+export const libraryGate=(b:Block,inset:number,reserve:number)=>streetGate(ridgeJunction.x,b,inset,reserve);
+export function centralGate(b:Block,inset:number,reserve:number) {
+  if(centralBlocks.some(block=>b.z===block.mid))return streetGate(centralAvenue,b,inset,reserve);
 }
 export type TrailGate=NonNullable<ReturnType<typeof libraryGate>>;
 
@@ -68,6 +73,14 @@ export function trailEntrance(city:City,gate:TrailGate) {
   box(cedar,x,3.051,z,.448,.148,5.26);
   box(iron,x,3.544,z,.238,.914,4.35);
   box(timber,x,4.084,z,.532,.25,5.73);
+  if(gate.street===centralAvenue){
+    // Open rafters let daylight reach the walk between the two gardens.
+    for(let i=-4;i<=4;i++)box(cedar,x,4.31,z+i*.69,1.82,.202,.144,true);
+    for(const s of [-1,1])box(iron,x+s*.72,4.448,z,.094,.074,5.99,true);
+    solids.add(x,z,1.82,5.99,4.49,2.977);
+    trailBench(city,gate);
+    return;
+  }
   part("roof","#384b4d",x,4.707,z,5.98,1.04,1.95,false,face);
   box(iron,x,5.225,z,2.08,.111,.198,true);
   for(const s of [-1,1]){
@@ -75,6 +88,25 @@ export function trailEntrance(city:City,gate:TrailGate) {
     for(const t of [-1,1])city.beam(cream,[x+t*.979,4.218,z+s*2.96],[x+t*.979,5.23,z],.103);
   }
   solids.add(x,z,1.95,5.98,5.28,2.977);
+}
+
+function trailBench(city:City,gate:TrailGate) {
+  const {side}=gate,{x,z}=trailSeat(gate.z,side);
+  const {box,solids}=city;
+  for(const d of [-1,1]) {
+    const u=z+d*.849;
+    box(stone,x,.168,u,.68,.086,.214,true);
+    box(iron,x,.366,u,.14,.31,.11,true);
+    box(iron,x,.511,u,.60,.061,.107,true);
+    city.beam(iron,[x+side*.228,.513,u],[x+side*.34,1.097,u],.084);
+    box(iron,x-side*.156,.643,u,.062,.244,.062,true);
+    box(iron,x+side*.055,.759,u,.492,.052,.084,true);
+  }
+  for(let i=-2;i<=2;i++)box(i%2 ? timber:cedar,x+i*.107,.566,z,.096,.054,2.02,true);
+  for(let i=0;i<3;i++)box(i===1 ? cedar:timber,x+side*(.2+i*.026),.741+i*.138,z,.066,.116,2.02,true);
+  // A wider end on one arm supports the player's takeaway cup.
+  box(timber,x-side*.1,.76,z+side*.968,.26,.044,.154,true);
+  solids.add(x,z,.66,2.085,1.1);
 }
 
 function bed(city:City,{x,z,side}:TrailGate,s:number) {
@@ -134,6 +166,6 @@ export function trailSigns(city:City,gates:TrailGate[]) {
     indices.push(base,base+1,base+2,base,base+2,base+3);
   }
   const signs=reflectiveSigns(city,map,positions,uv,indices);
-  signs.name="Pine Hills / greenway signs";
+  signs.name=gates[0].street===centralAvenue ? "Central Avenue / greenway signs":"Pine Hills / greenway signs";
   city.world.add(signs);
 }

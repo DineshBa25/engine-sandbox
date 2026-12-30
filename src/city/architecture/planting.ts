@@ -105,3 +105,48 @@ export function hedgeMaterial(shade:ReturnType<typeof groundShade>,noise:T.Textu
   };
   return material;
 }
+
+// One high-branching street tree, in metres. Separate forks carry the
+// irregular lobes of the crown, leaving the lower approach open to sight.
+export function streetTree(){
+  const m=model(),rand=seeded(9817),up=new T.Vector3(0,1,0);
+  type Point=[number,number,number];
+  function branch(start:Point,end:Point,r0:number,r1:number){
+    const d=new T.Vector3(...end).sub(new T.Vector3(...start));
+    const g=new T.CylinderGeometry(r1,r0,d.length(),7,1,true);
+    const q=new T.Quaternion().setFromUnitVectors(up,d.normalize());
+    m.addOwned(g,r0>.12 ? "#60432e":"#735238",
+      [(start[0]+end[0])/2,(start[1]+end[1])/2,(start[2]+end[2])/2],q);
+  }
+  const greens=["#3e6232","#618337","#7d993c","#92a841"];
+  function clump([x,y,z]:Point,r:number,shade:number) {
+    const g=new T.IcosahedronGeometry(1,1);
+    const v=g.attributes.position;
+    // A position-based perturbation keeps duplicated facet edges closed.
+    for(let i=0;i<v.count;i++){
+      const a=v.getX(i),b=v.getY(i),c=v.getZ(i);
+      const k=r*(1+.13*Math.sin(a*8+b*4+c*13+x*3));
+      v.setXYZ(i,a*k,b*k*1.11,c*k);
+    }
+    g.computeVertexNormals();
+    m.addOwned(g,greens[shade],[x,y,z]);
+  }
+  const fork:Point=[.07,3.18,-.09];
+  branch([0,.103,0],fork,.194,.141);
+  branch(fork,[-.22,7.92,.1],.153,.046);
+  for(let i=0;i<8;i++){
+    const lower=i<5;
+    const a=2.4*i,dx=Math.cos(a),dz=Math.sin(a);
+    const reach=(lower ? 1.88:1.24)+.55*rand();
+    const y=(lower ? 5.96:7.51)+.49*rand();
+    const elbow:Point=[dx*1.09,y-1.74,dz*1.09],tip:Point=[dx*reach,y,dz*reach];
+    branch(lower ? fork:[-.04,4.51,-.03],elbow,.095,.066);
+    branch(elbow,tip,.073,.033);
+    branch(elbow,[tip[0]+.71*dz,y-.12,tip[2]-.71*dx],.048,.021);
+    clump(tip,1.18+.45*rand(),(lower ? 0:1)+i%2);
+    clump([dx*(reach+.35)+dz*.88,y+.53,dz*(reach+.35)-dx*.88],.89+.23*rand(),1+i%3);
+  }
+  clump([-.33,8.17,.23],1.73,2);
+  clump([.58,6.27,-.21],1.95,1);
+  return m.finish();
+}

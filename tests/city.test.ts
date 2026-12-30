@@ -8,7 +8,8 @@ import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/component
 import { blocks, bridges, destinations, district, harbor, laneCenter, inWater, river, roads } from "../src/city/plan";
 import { scenery } from "../src/city/scenery";
 import { buildDistricts, districts } from "../src/city/districts";
-import { libraryGate } from "../src/city/architecture/greenway";
+import { centralGate, libraryGate } from "../src/city/architecture/greenway";
+import { centralAvenue } from "../src/city/central";
 import { streetNetwork } from "../src/city/streets";
 import { waterfront } from "../src/city/waterfront";
 import { taxiStands } from "../src/city/taxi/stands";
@@ -39,22 +40,25 @@ function generate(steps?:number[]) {
 const lobbySteps:number[]=[];
 const city = generate(lobbySteps);
 
-test("Library Street paths reach the named sidewalk on a continuous grade and fit two walkers",()=>{
-  const panels=city.world.getObjectByName("Pine Hills / greenway signs") as T.Mesh;
+for(const [name,street,count,build,from,west,east] of [
+  ["Pine Hills",-1000,12,libraryGate,"Library St","Plaza Way","Union Sq"],
+  ["Central Avenue",centralAvenue,4,centralGate,"Central Ave","Union Sq","Admiral Ave"]
+] as const)test(from+" paths reach the named sidewalk on a continuous grade and fit two walkers",()=>{
+  const panels=city.world.getObjectByName(name+" / greenway signs") as T.Mesh;
   const points=panels.geometry.getAttribute("position");
-  assert.equal(points.count,12*8);
+  assert.equal(points.count,count*8);
   for(let i=0;i<points.count;i+=8){
     const x=points.getX(i),z=(points.getZ(i)+points.getZ(i+1))/2;
     const block=blocks.find(b=>b.z===z && Math.abs(x-b.x)<b.length/2)!;
-    const gate=libraryGate(block,2.5,block.width/2-48)!;
-    assert.equal(gate.from,"Library St");
-    assert.equal(gate.to,gate.side===1 ? "Plaza Way":"Union Sq");
+    const gate=build(block,2.5,block.width/2-48)!;
+    assert.equal(gate.from,from);
+    assert.equal(gate.to,gate.side===1 ? west:east);
     assert.ok(city.solids.blocked(gate.x,z+2.34,.3,.1));
     assert.ok(city.solids.blocked(gate.x,z,3.5,.1));
     for(const dz of [-.97,0,.97]){
       let last=.06;
       for(let step=0;step<=924;step++){
-        const u=-1000+gate.side*(8.8+step*.1);
+        const u=street+gate.side*(8.8+step*.1);
         const y=city.pavingTops.height(u,z+dz)!;
         assert.ok(!city.solids.blocked(u,z+dz,y,.29),`obstacle at ${u}, ${z+dz}`);
         assert.ok(Math.abs(y-last)<=.00401,`step at ${u}, ${z+dz}`);

@@ -2,9 +2,10 @@ import * as T from "three";
 import { model } from "../harbor/model";
 import { seeded, type obstacles } from "../plan";
 import type { cityView } from "../visibility";
-import { hedgeGeometry, hedgeMaterial } from "./planting";
+import { hedgeGeometry, hedgeMaterial, streetTree } from "./planting";
 import type { groundShade } from "../shade";
 import { garden } from "./pine";
+import { centralAvenue } from "../central";
 import { pineAvenue } from "../junctions";
 
 const radius=(garden.outer-garden.inner)/2;
@@ -96,17 +97,33 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     solids.add(x,z,2*(half+radius),radius*2,.48,-Infinity,(a,b,r)=>
       Math.hypot(Math.max(0,Math.abs(x-a)-half),z-b)<radius+r);
   }
+  const trees:T.Matrix4[]=[],growth=seeded(16084);
+  function treeIsland(z:number,side:number){
+    const x=centralAvenue+side*offset;
+    beds[Number(side>0)].list.push(new T.Matrix4().makeRotationY(side*Math.PI/2).setPosition(x,0,z));
+    solids.add(x,z,radius*2,2*(half+radius),.48,-Infinity,(a,b,r)=>
+      Math.hypot(x-a,Math.max(0,Math.abs(z-b)-half))<radius+r);
+    const height=1+growth()*.155,w=.81+growth()*.33;
+    trees.push(new T.Matrix4().makeRotationY(growth()*Math.PI*2)
+      .scale(new T.Vector3(w,height,w)).setPosition(x,0,z));
+    solids.add(x,z,.39*w,.39*w,height*7.92);
+    shade.foliage(x,z,height*9.6);
+  }
   function finish(){
     function group(name:string,geometry:T.BufferGeometry,paint:T.Material,list:T.Matrix4[]){
       const mesh=new T.InstancedMesh(geometry,paint,list.length);
-      mesh.name="Pine Avenue / "+name;
+      mesh.name=name;
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       world.add(mesh);
       return {batch:view.batch(mesh),list};
     }
     const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
-      group("planted islands",islandGeometry(warm),material,list));
-    if(hedgeRows.length)groups.push(group("front gardens",hedgeGeometry(),hedgeMaterial(shade,noise),hedgeRows));
+      group("Pine Avenue / planted islands",islandGeometry(warm),material,list));
+    if(hedgeRows.length || trees.length){
+      const leaves=hedgeMaterial(shade,noise);
+      if(hedgeRows.length)groups.push(group("Pine Avenue / front gardens",hedgeGeometry(),leaves,hedgeRows));
+      if(trees.length)groups.push(group("Central Avenue / street trees",streetTree(),leaves,trees));
+    }
     const last=new T.Vector3(Infinity,Infinity,Infinity);
     return (eye:T.Vector3)=>{
       const refresh=eye.distanceToSquared(last)>5**2;
@@ -123,5 +140,5 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       }
     };
   }
-  return {island,hedge,finish};
+  return {island,treeIsland,hedge,finish};
 }
