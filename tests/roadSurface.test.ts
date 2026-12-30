@@ -614,9 +614,10 @@ test("Westview yields across the median to a driver coming down Ridge Highway",(
   }
 });
 
-test("Library traffic decelerates to 20 by the Marina sign and waits for 25 on the return",()=>{
+for(const [street,x] of [["Library Street",-1000],["Union Square",-1110]] as const)
+test(street+" traffic slows to 20 by the Marina sign and waits for 25 on the return",()=>{
   for(const dz of [-1,1])for(const rain of [false,true]){
-    const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===-1150 && l.dz===dz)!;
+    const lane=lanes.find(l=>l.to.x===x && l.to.z===-1150 && l.dz===dz)!;
     const next=lane.to.exits.find(e=>e.dz===dz)!;
     assert.ok(speedSigns.includes(next));
     assert.equal(postedMph(next),dz<0 ? 20:25);

@@ -4580,3 +4580,14 @@ At the same Sierra starting point near Linden Street, compare dd3f477 with the l
 The three views added 1.0 to 1.4% more draws and 1.3 to 1.7% more triangles. In the desktop sample, JS heap after the readbacks was 427.8 and 428.5 MB. A 512 × 80 sign costs 160 KiB of RGBA pixels before mipmaps. The city paints these maps on approach and reuses them for identical names and finishes.
 
 Elapsed load through the first controlled frame was 153.9 and 81.3 s. Median forced readback time for the final eight of ten desktop frames was 5,310 and 4,338 ms. Other builds and browser runs shared CPU time in different proportions. The timings are diagnostics only. Hardware frame rates, GPU memory and physical phones remain unmeasured here.
+
+### Marina Way and the Ridge Highway approach
+
+The ten extra speed panels on Union Square add 20 triangles to the existing sign mesh. Posts and bases use the existing street batches. The signs share the existing atlas. In each direction the before and after driver captures were within 0.2 m of one another on the road. Both used an 844 × 390 viewport in Chromium with software WebGL and included the mirrors.
+
+| Driver view after crossing Marina Way | Draws before and after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: |
+| Sierra toward the pier, night rain | 1,260 | 2,654,135 | 2,664,031 |
+| Integra toward downtown, daylight | 979 | 3,547,087 | 3,542,287 |
+
+Changes in nearby traffic and culling affect these totals. The largest difference in submitted triangles was 0.37%. A separate daylight drive in the Integra measured 1,111 draws and 4,087,337 triangles at Westview, then 1,077 draws and 3,728,467 triangles after the taper. A driver capture on Library Street in Pine Hills reached 5,027,295 triangles including other passes. Profile this part of the trip on hardware before increasing the number of distant buildings or vehicles in view.

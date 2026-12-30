@@ -66,6 +66,8 @@ On Union Square, follow the streetlights past Market Street toward the waterfron
 
 Look for Good Earth opposite Pedal House at Willow Street. Just before Linden Street, park by the right-hand curb and choose **Walk**. The windows of Tamarack Point face Union Square. Follow them to the corner and enter at 1653 Linden Street.
 
+On Union Square and Library Street, slow to **20 mph** at the sign just beyond Marina Way when you’re heading toward the pier. Harbor Drive also has a 20 mph limit. On the way back, wait for the **25 mph** sign after crossing Marina Way. Allow more stopping distance in the rain.
+
 At Harbor Drive, stop and yield before turning right. Leave the marked taxi stands free. If you park on the shop side, **Walk** starts on that sidewalk. Use the striped crossings at Union Square or Library Street to reach the promenade. Check both lanes before crossing. From the water side follow the slope under the Harbor Pier sign toward the wheel. The coffee and chowder stands face the entrance.
 
 At **Salt & Fin** on the right, try the chowder. Cross the deck to **Alder Coffee** for a Bay Blend. Wait for the barista to finish pouring and choose **Sip coffee**. At the wheel, the ticket window on the left gives the ride duration and the time between cabins. Choose **Ask about boarding**, then follow the red rails on your right to reach the boarding gate.

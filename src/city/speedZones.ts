@@ -1,12 +1,13 @@
-import { lanes, type Lane } from "./junctions";
+import { lanes, pierJunctions, type Lane } from "./junctions";
 
 // The airfield separates the downtown and residential stretches.
 const marina=-1150;
+const pierStreets=new Set(pierJunctions.map(node=>node.x));
 export const signDistance=25;
 export function postedMph(lane:Lane) {
   if(lane.dx && lane.from.z===-1440)return 20;
   if(lane.dz && lane.from.x===-1000 && lane.from.z>=108)return 25;
-  if(lane.dz && lane.from.x===-1000 && lane.from.z<=-216)
+  if(lane.dz && pierStreets.has(lane.from.x) && lane.from.z<=-216)
     return Math.max(lane.from.z,lane.to.z)<=marina ? 20:25;
   return undefined;
 }
@@ -21,8 +22,8 @@ export const speedSigns=lanes.filter(lane=>{
 
 const mph=.44704;
 const limits=lanes.map(lane=>(postedMph(lane)??Infinity)*mph);
-const changes=lanes.map(lane=>lane.dz && lane.from.x===-1000 && lane.from.z===marina);
-const drops=lanes.map(lane=>lane.dz===-1 && lane.to.x===-1000 && lane.to.z===marina);
+const changes=lanes.map(lane=>lane.dz && pierStreets.has(lane.from.x) && lane.from.z===marina);
+const drops=lanes.map(lane=>lane.dz===-1 && pierStreets.has(lane.to.x) && lane.to.z===marina);
 
 // Distances on a through movement run past the intersection centre until
 // the next lane takes over. Keep one continuous braking profile across it.
