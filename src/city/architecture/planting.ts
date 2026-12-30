@@ -2,6 +2,7 @@ import * as T from "three";
 import {gardenBrush} from "./gardenTrees";
 import { model } from "../harbor/model";
 import { seeded } from "../plan";
+import { pineAvenue } from "../junctions";
 import type { groundShade } from "../shade";
 
 // Dimensions are fractions of tree height. Lower whorls droop past the
@@ -42,20 +43,44 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
   noise.minFilter=T.LinearMipmapLinearFilter;
   noise.generateMipmaps=noise.needsUpdate=true;
   const mat=new T.MeshStandardMaterial({map:noise,roughness:1});
+  // The city sun mask covers 2 m per pixel. For the four residential
+  // blocks use a finer R8 strip under small objects and foundation beds.
+  const x0=-1492,z0=pineAvenue-32,density=4,w=512*density,h=64*density;
+  const pixels=new Uint8Array(w*h);
+  const contactMap=new T.DataTexture(pixels,w,h,T.RedFormat);
+  contactMap.magFilter=T.LinearFilter;
+  contactMap.minFilter=T.LinearMipmapLinearFilter;
+  contactMap.generateMipmaps=contactMap.needsUpdate=true;
+  mat.addEventListener("dispose",()=>contactMap.dispose());
+  function contact(x:number,z:number,width:number,depth:number,fade:number,strength=.73){
+    const u=(x-x0)*density-.5,v=(z-z0)*density-.5;
+    const a=width*density/2,b=depth*density/2,r=fade*density;
+    if(u-a-r<0 || u+a+r>=w-1 || v-b-r<0 || v+b+r>=h-1)return;
+    for(let j=Math.ceil(v-b-r);j<=v+b+r;j++)for(let i=Math.ceil(u-a-r);i<=u+a+r;i++){
+      const d=Math.hypot(Math.max(0,Math.abs(u-i)-a),Math.max(0,Math.abs(v-j)-b));
+      const t=Math.max(0,1-d/r);
+      pixels[j*w+i]=Math.max(pixels[j*w+i],Math.round(255*strength*t*t*(3-2*t)));
+    }
+  }
   shade.receive(mat);
   const paint=mat.onBeforeCompile;
   mat.onBeforeCompile=(s,renderer)=>{
     paint.call(mat,s,renderer);
-    s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`
+    s.uniforms.gardenContact={value:contactMap};
+    s.fragmentShader="uniform sampler2D gardenContact;\n"+s.fragmentShader.replace("#include <map_fragment>",`
       float turf=texture2D(map,site.xz*.255).r-.5;
       float clumps=texture2D(map,site.xz*.0068).r-.5;
+      float blades=texture2D(map,vec2(site.x+.37*site.z,site.z*.54)).r-.5;
+      vec2 yard=(site.xz-vec2(${x0}.,${z0}.))/vec2(${w/density}.,${h/density}.);
+      float contact=texture2D(gardenContact,yard).r;
       float cut=sin(site.z*2.34+.24*sin(site.x*.47));
       cut*=1.-smoothstep(.2,.96,fwidth(site.z));
-      diffuseColor.rgb*=vec3(.78,.90,.88)+vec3(.98,1.,.67)*turf
-        +vec3(.44,.22,.13)*clumps+vec3(.052)*cut;
+      diffuseColor.rgb*=vec3(.72,.86,.83)+vec3(.7,.76,.57)*turf
+        +vec3(.4,.24,.13)*clumps+vec3(.052)*cut+vec3(.55,.61,.38)*blades;
+      diffuseColor.rgb*=1.-contact;
     `);
   };
-  return mat;
+  return {grass:mat,contact};
 }
 
 // A clipped hedge at sidewalk height. The outer shoulders roll up into

@@ -3151,6 +3151,14 @@ The [ATSB report on QF32, p. 3](https://www.faa.gov/sites/faa.gov/files/QantasA3
 
 The housings share the fuselage batch. Each view and its lens use one station and downward angle in `externalCameras.ts`. The optical center stays in body coordinates as the nose leg steers and folds. The taxi camera borrows the gear inspection light at night while the gear is out. This only affects the aircraft material. The runway turnoff and taxi beams keep their own power logic.
 
+### Pine Hills gardens
+
+`architecture/gardenTrees.ts` paints maple sprays, fir shoots, bark and blossom heads onto one 768 × 256 sheet. Six-sided branches and crossing sprays give the trees volume when the camera turns. The block geometry uses separate seeds for plant shapes so the district generator still places the same houses, driveways and vehicles. The high fork on Central keeps the lower sight line open. The two tree profiles follow NC State Extension descriptions of [red maple](https://plants.ces.ncsu.edu/plants/acer-rubrum/) and [Douglas fir](https://plants.ces.ncsu.edu/plants/pseudotsuga-menziesii/).
+
+The walking camera and mirrors share the close planting selection in `architecture/edgeIsland.ts`. When the visible order changes, `cityView.batch` copies the tint and matrix from the same placement. The turf shader samples a 2048 × 256 single-channel contact mask under planting and posts on the four Pine Avenue blocks around Central. Only lawn geometry receives this mask. The larger city shade map still handles sun and lamp spill.
+
+`architecture/mailbox.ts` faces each box toward the lane, using the house directory number on the door and both sides. Each plate uses the same cell in a shared texture. The 100 mm square timber and 1.092 m box floor take their scale from [USPS mounting guidance](https://www.usps.com/manage/mailboxes.htm). These are garden posts behind the public walk. The cart and post use separate footprints in the shared obstacle grid.
+
 ### Parking and driveway crossings on Pine Avenue
 
 The street mesh keeps the two 3.35 m traffic lanes. Each block supplies the two ends of its sidewalk, the driveway centres for occupied lots and the position of each crossing. The garage wall, driveway, roof and curb cut use the same garage offset. The sidewalk stops at each apron. Its mesh and wheel surface share the 60 mm rise, diagonal side flares, 1.23 m level path and second rise to the 127 mm driveway. A ray test compares the top triangles to the height used for driving and walking.

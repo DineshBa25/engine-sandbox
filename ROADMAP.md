@@ -7,6 +7,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 Work along Harbor drive in both directions, starting on Pine Avenue. Check each section from the driver’s seat and on foot in daylight, darkness and rain. Keep the shared flight world working while the city takes priority.
 
 - [x] Fit parking bays around actual garage entrances, lower the vehicle crossings and keep the Pine Hills taxi stand clear of driveways.
+- [x] Give the first Pine Hills blocks layered maples, firs, porch beds and shaded lawns. Match Pine Avenue mailbox numbers to house entrances and keep posts and carts clear of the paths.
 - [x] Protect sight lines near signalized Pine Avenue crossings with low planting, striped shoulders and open drainage channels.
 - [x] Clear the stalled right turn at Pine and Central while keeping the brakes active for vehicles that obstruct the exit.
 - [x] Give Central Avenue tree islands, street lighting and usable places to stop along the paths between Pine and Birch.

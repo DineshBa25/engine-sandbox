@@ -58,12 +58,14 @@ test("turning in place refreshes static props and mirrors restore both direction
   const view=cityView(new T.Group());
   const camera=new T.PerspectiveCamera(60,1,.1,100);
   const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),2);
-  const batch=view.batch(mesh);
-  batch.candidates.push(new T.Matrix4().makeTranslation(0,0,-10),new T.Matrix4().makeTranslation(0,0,10));
+  const front=new T.Matrix4().makeTranslation(0,0,-10),back=new T.Matrix4().makeTranslation(0,0,10);
+  const batch=view.batch(mesh,new Map([[front,new T.Color(1,0,0)],[back,new T.Color(0,1,0)]]));
+  batch.candidates.push(front,back);
   view.prepare(camera);
   batch.draw(true);
   assert.equal(mesh.count,1);
   assert.equal(mesh.instanceMatrix.array[14],-10);
+  assert.equal(mesh.instanceColor!.array[0],1);
   const version=mesh.instanceMatrix.version;
   camera.position.x=.1;
   view.prepare(camera);
@@ -74,9 +76,11 @@ test("turning in place refreshes static props and mirrors restore both direction
   batch.draw(false);
   assert.equal(mesh.count,1);
   assert.equal(mesh.instanceMatrix.array[14],10);
+  assert.equal(mesh.instanceColor!.array[1],1);
   view.prepare();
   batch.draw(false);
   assert.equal(mesh.count,2);
+  assert.deepEqual([...mesh.instanceColor!.array],[1,0,0,0,1,0]);
   assert.ok(view.sees(0,0,-10,1));
   assert.ok(view.sees(0,0,10,1));
   batch.candidates.length=0;

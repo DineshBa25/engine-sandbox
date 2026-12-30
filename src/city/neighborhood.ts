@@ -145,12 +145,17 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     if(pine)city.planting.hedge(cx-4.4,curb-side*4.6,side);
     else box("#4b6742",cx-4.4,.46,curb-side*4.6,6.6,.92,1.25,true);
     solids.add(cx-4.4,curb-side*4.6,6.6,1.25,.93);
-    box(oak,cx+1.754,.68,curb-side*3.77,.13,1.194,.13,true);
-    box(style===4 ? "#c84532":iron,cx+1.754,1.28,curb-side*3.77,.369,.33,.568,true);
-    box("#d26937",cx+1.956,1.401,curb-side*3.66,.049,.257,.221,true);
-    if(style!==2) {
-      box(style===0 ? "#2e6277":"#385b48",garage-2.9,.64,curb-side*5,.677,1,.718,true);
-      box(iron,garage-2.9,1.17,curb-side*5,.717,.079,.769,true);
+    const mailX=cx+1.754,mailZ=curb-side*3.77;
+    if(pine){
+      city.planting.delivery({x:mailX,z:mailZ,side,number:home.number.split(" ")[0]},style,garage);
+    }else{
+      box(oak,mailX,.68,mailZ,.13,1.194,.13,true);
+      box(style===4 ? "#c84532":iron,mailX,1.28,mailZ,.369,.33,.568,true);
+      box("#d26937",cx+1.956,1.401,curb-side*3.66,.049,.257,.221,true);
+      if(style!==2) {
+        box(style===0 ? "#2e6277":"#385b48",garage-2.9,.64,curb-side*5,.677,1,.718,true);
+        box(iron,garage-2.9,1.17,curb-side*5,.717,.079,.769,true);
+      }
     }
     // The widest crown reaches 41% of the height. Keep it clear of the eaves.
     const maxTree=(Math.abs(curb-cz)-8-8.4)/.41;

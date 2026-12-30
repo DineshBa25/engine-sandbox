@@ -152,6 +152,21 @@ test("both modes build the same city and batch the static geometry", () => {
   assert.ok(blocks.length > 350);
 });
 
+test("Pine numbers face the street and the post leaves the front walk and sidewalk open",()=>{
+  const plates=city.world.getObjectByName("Pine Avenue / house numbers") as T.Mesh;
+  const pos=plates.geometry.getAttribute("position"),normal=plates.geometry.getAttribute("normal");
+  const sides=new Set<number>();
+  for(let i=0;i<pos.count;i+=12){
+    const side=normal.getZ(i),x=(pos.getX(i)+pos.getX(i+1))/2,z=pos.getZ(i)-side*.291;
+    sides.add(side);
+    assert.ok(side*(400-z)>0);
+    assert.ok(city.solids.blocked(x,z,.13,.1));
+    assert.ok(!city.solids.blocked(x-1.754,z,.13,.39));
+    assert.ok(!city.solids.blocked(x,400-side*9.4,.13,.39));
+  }
+  assert.deepEqual(sides,new Set([-1,1]));
+});
+
 test("walking tiles follow the final scaled camera and keep nearby objects available for mirrors",()=>{
   const world=new T.Group(),street=scenery(world);
   world.scale.setScalar(4);

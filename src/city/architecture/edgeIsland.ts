@@ -2,8 +2,10 @@ import * as T from "three";
 import { model } from "../harbor/model";
 import { seeded, type obstacles } from "../plan";
 import type { cityView } from "../visibility";
-import { hedgeGeometry, hedgeMaterial, streetTree } from "./planting";
+import { hedgeGeometry, hedgeMaterial, streetTree, type turfMaterial } from "./planting";
 import { shrub } from "./gardenTrees";
+import { houseNumbers, mailbox, wheelCart, type Letterbox } from "./mailbox";
+import { lawnHeight } from "../paving";
 import type { groundShade } from "../shade";
 import { garden } from "./pine";
 import { centralAvenue } from "../central";
@@ -85,14 +87,46 @@ function islandGeometry(warm:boolean){
 // mirror passes. A second flower colour shares the same culling pass.
 export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     solids:ReturnType<typeof obstacles>,material:T.MeshStandardMaterial,
-    shade:ReturnType<typeof groundShade>,noise:T.Texture,branches:T.Material){
+    shade:ReturnType<typeof groundShade>,noise:T.Texture,branches:T.Material,contact:ReturnType<typeof turfMaterial>["contact"]){
   const hedgeRows:T.Matrix4[]=[];
+  const laurel=["#94bb9c","#b9ceab","#abc48f"].map(c=>new T.Color(c));
   const flowers={shrub:new Map<T.Matrix4,T.Color>(),blossom:new Map<T.Matrix4,T.Color>()};
   function flower(shape:keyof typeof flowers,matrix:T.Matrix4,tint:T.Color){
     flowers[shape].set(matrix.clone(),tint);
+    const a=matrix.elements;
+    if(shape==="shrub" && a[13]<.75)contact(a[12],a[14],a[0]*.43,a[10]*.41,.46,.58);
+  }
+  const addresses:Letterbox[]=[],posts:T.Matrix4[][]=[[],[]],carts:T.Matrix4[][]=[[],[]];
+  function delivery(address:Letterbox,style:number,garage:number){
+    const {x,z,side}=address;
+    const face=(a:number,b:number)=>new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(a,lawnHeight,b);
+    addresses.push(address);
+    posts[Number(style===4)].push(face(x,z));
+    solids.add(x,z,.33,.65,1.41);
+    contact(x,z-.115*side,.092,.092,.43,.89);
+    if(style===2)return;
+    const u=garage-2.9,v=z-side*1.23;
+    carts[Number(style===0)].push(face(u,v));
+    solids.add(u,v,.67,.77,lawnHeight+1.01);
+    contact(u,v,.46,.49,.46,.84);
   }
   function hedge(x:number,z:number,side:number){
     hedgeRows.push(new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,0,z));
+    contact(x,z,5.89,.67,.76);
+    // Keep the dense clipped core. Stagger sprays along both shoulders
+    // so the silhouette breaks up equally from the sidewalk and porch.
+    for(let i=0;i<21;i++){
+      const turn=i*2.4+x*.23,end=Math.abs(i-10)/10;
+      const m=new T.Matrix4().makeRotationY(.35*Math.sin(turn))
+        .scale(new T.Vector3(1.09,.91+.1*Math.cos(turn),.86))
+        .setPosition(x+(i-10)*.29,.555-.09*end**6,z+(i%2 ? .34:-.34));
+      flowers.shrub.set(m,laurel[i%3]);
+    }
+    for(const s of [-1,1])for(const t of [-1,1]){
+      const cap=new T.Matrix4().makeRotationY(s*t*.42)
+        .scale(new T.Vector3(.72,.87,.95)).setPosition(x+s*3.04,.49,z+t*.236);
+      flowers.shrub.set(cap,laurel[1+s]);
+    }
   }
   const beds=[false,true].map(warm=>({warm,list:[] as T.Matrix4[]}));
   function island(x:number,side:number,axis=pineAvenue){
@@ -128,6 +162,17 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     }
     const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
       group("Pine Avenue / planted islands",islandGeometry(warm),material,list));
+    const plates=addresses.length ? houseNumbers(addresses):undefined;
+    if(plates){
+      const paint=new T.MeshLambertMaterial({vertexColors:true});
+      shade.receive(paint);
+      for(const i of [0,1]){
+        if(posts[i].length)groups.push(group("Pine Avenue / mailboxes",mailbox(!!i),paint,posts[i]));
+        if(carts[i].length)groups.push(group("Pine Avenue / carts",wheelCart(!!i),paint,carts[i]));
+      }
+      shade.receive(plates.material);
+      world.add(plates);
+    }
     for(const shape of ["shrub","blossom"] as const){
       const colors=flowers[shape];
       if(colors.size)groups.push(group("Pine Hills / "+shape,shrub(shape==="blossom"),branches,[...colors.keys()],colors));
@@ -141,6 +186,7 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     return (eye:T.Vector3)=>{
       const refresh=eye.distanceToSquared(last)>5**2;
       if(refresh)last.copy(eye);
+      if(plates && refresh)plates.visible=addresses.some(p=>(p.x-eye.x)**2+(p.z-eye.z)**2+eye.y**2<85**2);
       for(const {batch,list} of groups){
         if(refresh){
           batch.candidates.length=0;
@@ -153,5 +199,5 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       }
     };
   }
-  return {island,treeIsland,canopy,hedge,flower,finish};
+  return {island,treeIsland,canopy,hedge,flower,delivery,finish};
 }

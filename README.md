@@ -58,6 +58,8 @@ Across the hall, stand by the mantel to **Light fire**. Walk between the sofa an
 
 At Pine Hills select **Map**, **City**, **Directions** and **Harbor drive**. Follow Pine Avenue toward Central Avenue. There is one through lane each way. The short white ends mark parking bays. Keep the yellow taxi stand, driveway openings and diagonal stripes clear.
 
+To explore the starting block, park in a marked bay, stop the engine and choose **Walk**. Read the numbers on the sides of the mailboxes as you follow the sidewalk. Each matches the house behind it. The narrow paths between the flowering beds lead to the front doors. The wide concrete crossings lead to the garages.
+
 The first right turn passes a low flower bed. Stop behind the white line on red. If you park before the planting and tap **Walk**, follow the level part of the sidewalk to the corner. Face Central Avenue and wait for **Walk** before crossing.
 
 Turn right onto Central Avenue. Between Pine and Birch, look for the three open spaces by each path. Pull into a space on your right, facing the same direction as the other vehicles along that curb. Stop the engine and tap **Walk**. Follow the timber sign for Union Sq or Admiral Ave. Step off the sidewalk toward the front of a wooden bench to **Sit on bench**. Choose **Stand up** to resume your walk.

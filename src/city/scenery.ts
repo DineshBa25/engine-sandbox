@@ -93,9 +93,9 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const anchors=signalBases(world);
   const approach=sidewalkMaterial(shade,front,false),corner=cornerMaterial(shade,front);
   const cedar=fenceMaterial();
-  const grass=turfMaterial(shade);
+  const {grass,contact}=turfMaterial(shade);
   const branches=gardenLeaves();
-  const planting=pinePlanting(world,view,solids,apron,shade,grass.map!,branches);
+  const planting=pinePlanting(world,view,solids,apron,shade,grass.map!,branches,contact);
   let drawPlants:ReturnType<typeof planting.finish>|undefined;
   const needles=new T.MeshLambertMaterial({vertexColors:true});
   const luminous = new T.MeshBasicMaterial({ toneMapped: false });
@@ -172,6 +172,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
     if(pineHillsGarden(x,z)){
+      contact(x,z,trunk*.87,trunk*.87,.56);
+      contact(x,z,.5,.5,1.85,.37);
       const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
       const color=new T.Color(green).multiplyScalar(fir ? 4:2.8).lerp(new T.Color(1,1,1),.57);
       part(fir ? "douglas":"maple","#"+color.getHexString(),x,0,z,h,h,h,false,yaw);
