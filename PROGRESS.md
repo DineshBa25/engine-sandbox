@@ -4021,3 +4021,9 @@ In night rain the Sierra remained parked outside Crown Center during both lift r
 ## Offline Android game
 
 Built and signed two local Android packages. Verified the package contents, alignment, v2 and v3 signatures, manifest, matching signing certificate and increasing version code. The game starts in Port Alder and includes the simulator assets. The standalone Gannet Bay entry opened at B3 and showed Port Alder · 36 alongside both existing finals. An offline browser walk with the corrected assets reached the porch, sat down and stood up with the South Inlet district visible. Physical installation and performance remain open.
+
+## South Inlet at walking distance
+
+Rebuilt the farmyard surfaces, planted orchard rows and wheat, and detailed the house, garden and working barns. The porch camera looks past the post. The first walk exposed a plain strip at the Southport end of the lane. The city and farm now share matching cutouts for the full gravel path.
+
+Compared fixed views of the yards and hillside in WebGL, then inspected the house with daylight, sunset, night and wet-night lighting. Walked from Marina Way to the red house in Chromium using game files extracted from the signed Android package. Climbed the steps, sat in landscape and portrait, and stood up. A terrain regression checks the texture coordinates and single surface on either side of the gate. All 99 focused city, fields, parking, Crown Center, aviation and A380 tests passed.

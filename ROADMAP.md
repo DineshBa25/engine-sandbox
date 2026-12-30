@@ -96,6 +96,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Connect the South Inlet farmland to the fishing village road in the approach scenery. Check the canal, farmyards and runway from both sides of the 738.
 - [x] Put the A380 on Port Alder runway 36 with departure, final approach, wind, pavement and off-runway recovery. Keep the regular Gannet Bay circuit available.
 - [x] Shape South Inlet around the canal, level the farmyards, detail the houses and connect their porches and the three bridge decks to walking.
+- [x] Bring gravel and wheel tracks to the Southport sidewalk. Add apple rows, windbreaks, standing wheat, kitchen gardens and close views of the porches and working barns.
 - [ ] Extend the farm road into the driving network with physically modelled crossings, traffic and a destination.
 - [x] Fit a working integrated standby display to the centre of the 738 panel. Check pressure, attitude reset, both approach modes, a wet go-around, manual handoff and small-screen visibility.
 - [ ] Model the standby power supply and failure states. Compare standby indications with the two primary displays during a simulated air data fault.

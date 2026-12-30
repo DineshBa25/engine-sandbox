@@ -1,0 +1,97 @@
+import * as T from "three";
+import type {Lighting} from "../lighting";
+import {finishes} from "./farmhouse";
+
+// Preserve one draw for the working buildings. Give their existing paint
+// swatches a material index once, while building the vertex buffers.
+const colorKey=(r:number,g:number,b:number)=>Math.round(r*1023)*1048576+Math.round(g*1023)*1024+Math.round(b*1023);
+const paint=new Map<number,number>();
+for(const [n,group] of [
+  finishes.map(set=>set[0]),
+  ["#a64433","#934537","#d4cdaf","#cdc8b5","#cbbaa2","#363935","#875042","#7c3429"],
+  [...finishes.map(set=>set[1]),"#813e2b","#555957","#aa5036","#768688","#9d8872","#515659","#ac503b","#495553"],
+  ["#48697c","#384444","#426787","#2f414a"],
+  ["#904933","#827969","#a59a82"],
+  ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b"],
+  finishes.map(set=>set[2])
+].entries()){
+  for(const tint of group){
+    const c=new T.Color(tint);
+    paint.set(colorKey(c.r,c.g,c.b),n+1);
+  }
+}
+export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,light:Lighting){
+  const {geometry:g,material:m}=mesh;
+  const color=g.attributes.color;
+  const roles=new Uint8Array(color.count);
+  for(let i=0;i<color.count;i++)
+    roles[i]=paint.get(colorKey(color.getX(i),color.getY(i),color.getZ(i)))??0;
+  g.setAttribute("finishId",new T.Uint8BufferAttribute(roles,1));
+  m.customProgramCacheKey=()=>"farm-siding";
+  m.onBeforeCompile=s=>{
+    s.uniforms.farmNight=light.lamps;
+    s.vertexShader="attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
+      .replace("#include <begin_vertex>",`#include <begin_vertex>
+        vFinish=vec4(position,finishId);
+        vWall=vec2(abs(normal.x)>.6 ? position.z:position.x,
+          abs(normal.y)>.84 ? position.z:position.y);
+      `);
+    s.fragmentShader=`
+      varying vec4 vFinish;
+      varying vec2 vWall;
+      uniform float farmNight;
+
+      // Fade a seam as its repeat approaches the pixel footprint.
+      float joint(float u,float w){
+        float blur=max(fwidth(u),.0001);
+        return (1.-smoothstep(w*.5,w+blur,abs(fract(u)-.5)))*(1.-smoothstep(.14,.52,blur));
+      }
+      float knot(vec2 p){
+        vec3 q=fract(vec3(p.xyx)*vec3(.103,.097,.114));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+    `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+      float style=vFinish.w;
+      float lighted=0.;
+      float wood=vWall.x,up=vWall.y;
+      vec2 warp=vec2(wood,up);
+      if(style>.5){
+        float grain=knot(floor(warp*vec2(7.,42.)))-.5;
+        float fine=1.-smoothstep(.03,.12,length(fwidth(warp)));
+        diffuseColor.rgb*=1.+.145*fine*grain;
+        if(style<1.5){
+          float boards=up/.184;
+          float face=fract(boards-.5);
+          float subtle=1.-smoothstep(.12,.55,fwidth(boards));
+          diffuseColor.rgb*=1.-.31*joint(boards,.048)+subtle*(.145*face-.058);
+        }else if(style<2.5){
+          float plank=wood/.265;
+          diffuseColor.rgb*=1.-.38*joint(plank,.063)+.13*joint(plank-.107,.049)
+            +.15*(knot(vec2(floor(plank+.5),1.))-.5)*(1.-smoothstep(.24,.66,fwidth(plank)));
+        }else if(style<3.5){
+          float u=vFinish.x/.524;
+          diffuseColor.rgb*=1.-.46*joint(u,.056)+.36*joint(u-.069,.062)-.15*joint(vFinish.z/.411,.055);
+        }else if(style<4.5){
+          float canopy=.31+.17*sin(wood*3.73)+.08*cos(wood*10.);
+          vec3 dir=normalize(vViewPosition);
+          float tree=smoothstep(canopy-.075,canopy+.07,-dir.y*4.+dir.x*.24+.69);
+          diffuseColor.rgb=mix(vec3(.019,.041,.052),vec3(.15,.29,.41),tree);
+          diffuseColor.rgb+=.069*joint(up*.94+wood*.52,.063);
+          lighted=farmNight*(.39+.29*sin(floor(wood*.26)*29.13));
+        }else if(style<5.5){
+          float r=up/.188;
+          float jointX=wood/.426+.5*mod(floor(r+.5),2.);
+          float gap=max(joint(r,.07),joint(jointX,.044));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.395,.329,.245),gap*.69);
+        }else if(style<6.5){
+          float grainLine=up*28.+.43*sin(wood*2.7)+sin(wood*8.)*.061;
+          diffuseColor.rgb*=1.-.27*joint(grainLine,.113);
+        }else{
+          diffuseColor.rgb*=1.-.52*joint(up/.109,.17)+.24*joint(up/.109+.26,.091);
+        }
+      }
+    `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+       totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;`);
+  };
+}

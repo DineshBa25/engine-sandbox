@@ -1,0 +1,129 @@
+import * as T from "three";
+import {buildCanvasMap} from "../../aircraft/geometry";
+import {seeded} from "../plan";
+
+// Eight cutouts share one mipmapped sheet. The leaf clusters are layered
+// bottom to top, with cooler interior leaves and a broken, sunlit rim.
+export function* ruralLeaves(){
+  const random=seeded(113402);
+  const map=yield* buildCanvasMap(1024,512,function*(c){
+    function mark(x:number,y:number,w:number,h:number,tint:string,turn=0){
+      c.fillStyle=tint;c.beginPath();c.ellipse(x,y,w,h,turn,0,Math.PI*2);c.fill();
+    }
+    for(let cell=0;cell<8;cell++){
+      c.save();c.translate(cell%4*256,Math.floor(cell/4)*256);
+      c.beginPath();c.rect(3,3,250,250);c.clip();
+      if(cell<=3){
+        const leaves=cell<2 ? ["#3b4c34","#576739","#759045","#99ae5c","#b9bf71"]:
+          ["#253f22","#34602c","#698b33","#8fb33f","#b4cc6b"];
+        for(let i=0;i<48;i++){
+          const phi=i*2.4,rad=Math.sqrt(random()),x=128+rad*84*Math.cos(phi),y=132+rad*82*Math.sin(phi);
+          mark(x,y,21+random()*15,19+random()*15,leaves[1]);
+        }
+        for(let i=0;i<85;i++){
+          const a=2.4*i,r=86*Math.sqrt(random());
+          const x=128+Math.sin(a)*r,y=127+Math.cos(a)*r;
+          const bright=random()*1.3-y/180;
+          for(let j=0;j<33;j++){
+            const d=random()*32,t=6.28*random(),dy=Math.sin(t)*d;
+            const tone=Math.max(0,Math.min(4,Math.floor(1.39+bright+random()*1.84-dy/12)));
+            mark(x+Math.cos(t)*d,y+dy,3.4+random()*6,2.7+random()*4,leaves[tone],t);
+          }
+          if(cell===3 && i%2){
+            const shade=["#a12b42","#d15268","#f6a89d","#fff0cf"];
+            for(let j=0;j<15;j++)mark(x+random()*23,y-random()*15,4.7,4.9,shade[Math.floor(j/4)]);
+          }
+        }
+        if(cell===1)for(let i=0;i<37;i++){
+          const a=i*2.4,r=Math.sqrt(random())*95,x=128+r*Math.sin(a),y=128+r*Math.cos(a);
+          mark(x,y,4.4,4.8,"#af482c");mark(x-1,y-2,2.9,2.6,"#e78442");
+        }
+      }else if(cell<7){
+        const straw=cell===6;
+        for(let i=0;i<115;i++){
+          const u=18+random()*220,y=53+random()*131+Math.abs(u-128)*.31;
+          const x=u+random()*47-24;
+          c.beginPath();c.moveTo(u,255);c.quadraticCurveTo(u+8,y+19,x,y);
+          c.lineTo(u-3-random()*(straw ? 6:4),255);c.closePath();
+          c.fillStyle=(straw ? ["#b9843d","#d6ad50","#f3d88b"]:["#40541f","#638536","#92a942","#c0c360"])[Math.floor(random()*(straw ? 3:4))];c.fill();
+        }
+        for(let i=0;i<29;i++){
+          const x=20+random()*216,y=26+random()*123,lean=random()*22-11;
+          c.strokeStyle=straw ? "#dab454":"#698439";c.lineWidth=2.9;
+          c.beginPath();c.moveTo(x-lean,244);c.lineTo(x,y);c.stroke();
+          if(straw)mark(x,y,3.2,18,"#f0ce78",lean*.013);
+          if(cell===5){
+            const color=i%3 ? "#ffeedd":"#ffae23";
+            for(let k=0;k<5;k++)mark(x+Math.cos(k*1.26)*5,y+Math.sin(k*1.26)*5,4,3.6,color);
+            mark(x,y,3.3,3.3,"#b0561a");
+          }
+        }
+      }else{
+        c.fillStyle="#ffffff";c.fillRect(0,0,256,256);
+      }
+      c.restore();yield;
+    }
+  });
+  const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.34,vertexColors:true});
+  // Each leaf card has a common upward sky normal on both faces.
+  m.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
+      "#include <normal_fragment_begin>\nnormal*=faceDirection;");
+  };
+  m.customProgramCacheKey=()=>"soft-orchard";
+  return m;
+}
+
+export function sprays(){
+  const vertices:number[]=[],uv:number[]=[],tints:number[]=[],normals:number[]=[],indices:number[]=[];
+  function card(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,color:string,
+    slant=0,topWidth=1){
+    const sx=Math.cos(angle),sz=Math.sin(angle),c=new T.Color(color);
+    const edge=vertices.length/3;
+    for(let j=0;j<4;j++){
+      const top=j>1,k=j%2*2-1,d=k*w*.5*(top ? topWidth:1),lean=(top ? .5:-.5)*slant;
+      vertices.push(x+d*sx-lean*sz,y+(top ? h:0),z+d*sz+lean*sx);
+      const hot=top ? 1.18:tile===7 ? .73:.53;
+      tints.push(c.r*hot,c.g*hot,c.b*hot);
+      uv.push((tile%4+(k>0 ? .967:.033))/4,1-(Math.floor(tile/4)+(top ? .033:.967))/2);
+      normals.push(k*sx*.43,.87,k*sz*.43);
+    }
+    indices.push(edge,edge+1,edge+2,edge+2,edge+1,edge+3);
+  }
+  function tuft(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,color="#fffafa",count=3){
+    for(let j=0;j<count;j++)card(tile,x,y,z,w,h,angle+j*Math.PI/count,color,w*.18*(j%2 ? -1:1));
+  }
+  function finish(){
+    const geometry=new T.BufferGeometry().setIndex(indices);
+    for(const [key,a,n] of [["position",vertices,3],["normal",normals,3],["uv",uv,2],["color",tints,3]] as const){
+      geometry.setAttribute(key,new T.Float32BufferAttribute(a,n));
+    }
+    geometry.computeBoundingSphere();
+    return geometry;
+  }
+  return {card,tuft,finish};
+}
+
+export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string};
+export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[]){
+  const brush=sprays();
+  for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
+  // Offset boughs break the outline and intersect in depth. Two shallow
+  // cards keep the crown intact from the window of a banking airliner.
+  for(let i=0;i<6;i++){
+    const angle=i*1.047;
+    brush.card(i%4===0 ? 1:0,.44*Math.sin(angle),.23+(i%3)*.061,.44*Math.cos(angle),
+      1.27,.53,angle+.33,i%2 ? "#c5cca3":"#eef4e0",.41);
+  }
+  brush.tuft(0,.04,.48,-.06,1.55,.54,.3,"#ffffdf");
+  for(const s of [-1,1])brush.card(0,0,.48,s*.14,1.38,.32,0,"#fffee1",s*.94);
+  const grove=new T.InstancedMesh(brush.finish(),mat,trees.length);
+  const matrix=new T.Matrix4(),scale=new T.Vector3(),paint=new T.Color();
+  trees.forEach(({x,z,y,r,h,tint,turn},i)=>{
+    grove.setMatrixAt(i,matrix.makeRotationY(turn).scale(scale.set(r,h,r)).setPosition(x,y-.08,z));
+    grove.setColorAt(i,paint.set(tint));
+  });
+  grove.name="Canal trees and windbreaks";
+  grove.receiveShadow=true;
+  root.add(grove);
+}

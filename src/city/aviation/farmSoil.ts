@@ -1,0 +1,189 @@
+import * as T from "three";
+import {buildCanvasMap} from "../../aircraft/geometry";
+import {seeded} from "../plan";
+import {bottomland,footway,yards} from "./farmGround";
+import {groundGrain} from "./airfieldGrass";
+import type {Lighting} from "../lighting";
+
+const [north,south,sea,west]=bottomland;
+type Point=[number,number];
+
+// One 128 × 112 m survey of the residential yards. Local +Z points away
+// from the lane, matching the house, beds and driveway on either bank.
+function* courtyard(c:CanvasRenderingContext2D){
+  const random=seeded(21308);
+  c.translate(512,448);
+  c.scale(8,8);
+  function oval(x:number,z:number,w:number,h:number,color:string,angle=0){
+    c.fillStyle=color;c.beginPath();c.ellipse(x,z,w,h,angle,0,Math.PI*2);c.fill();
+  }
+  function line(points:Point[],width:number,color:string){
+    c.strokeStyle=color;c.lineWidth=width;
+    c.beginPath();c.moveTo(...points[0]);
+    for(let i=1;i<points.length-1;i++){
+      const [a,b]=points[i],[x,z]=points[i+1];
+      c.quadraticCurveTo(a,b,(a+x)*.5,(b+z)*.5);
+    }
+    c.lineTo(...points[points.length-1]);
+    c.stroke();
+  }
+  function rectangle(x:number,z:number,w:number,h:number,color:string){
+    c.fillStyle=color;c.fillRect(x-w/2,z-h/2,w,h);
+  }
+  function shade(x:number,z:number,w:number,h:number){
+    for(const m of [2,1,.5,.25,.1])rectangle(x,z,w+m,h+m,"#1b211b30");
+  }
+  rectangle(0,0,128,112,"#788647");
+  for(let i=0;i<46;i++)rectangle(0,i*2.46-55,128,1.23,"#b9c26829");
+  for(let i=0;i<1800;i++){
+    oval(random()*130-65,random()*114-57,.3+random()*5,.16+random()*1.5,random()<.6 ? "#38491e13":"#b4b85b23",random()*.36);
+    if(i%450===0)yield;
+  }
+  const turns:Point[]=[[0,-59],[0,-29],[-1.2,-19],[-4,-12],[-4,7],[-2,12],[4,14],[8,11],[10,3],[10,-12],[8,-18],[0,-29]];
+  const drive:Point[]=[[0,-55],[0,-28],[0,-8],[5,-5],[21,-4],[26,-3],[27,-1]];
+  c.lineJoin="round";c.lineCap="round";
+  const tracks:Point[][]=[turns,drive,[[-42,-9],[1,-9]],[[0,16],[-25,16]],[[4,-13],[25,-13],[41,-17]]];
+  for(const course of tracks){
+    const w=course===drive ? 5.7:course===turns ? 5.1:7.1;
+    line(course,w+1.2,"#716e40");line(course,w+.35,"#90815d");line(course,w,"#ae9770");
+  }
+  rectangle(-23,-8,34,21,"#ad9974");
+  rectangle(-24,15,24,16,"#a69875");
+  for(const course of tracks){
+    for(const offset of [-.92,.92]){
+      const p:Point[]=course.map(([x,z],i)=>{
+        const [ax,az]=course[Math.max(i-1,0)],[bx,bz]=course[Math.min(i+1,course.length-1)];
+        const k=offset/Math.hypot(bx-ax,bz-az);
+        return [x-k*(bz-az),z+k*(bx-ax)];
+      });
+      line(p,1.03,"#71533232");line(p,.58,"#6c59473d");line(p,.41,"#cfb2896e");
+      line(p,.083,"#70593b4a");
+    }
+  }
+  for(let i=0;i<2200;i++){
+    const x=random()*89-45,z=random()*54-29;
+    oval(x,z,random()*.44+.06,random()*.25+.04,random()<.53 ? "#f6e2b321":"#281f1721");
+    if(i%550===0)yield;
+  }
+  // A mown yard, gravel walk and pavers between the gate and veranda.
+  rectangle(23,14,32,24,"#748b40");
+  for(let i=0;i<19;i++)rectangle(7.7+i*1.71,14,.85,24,"#bdc86030");
+  line([[23,-7],[23,7]],2.52,"#887453");
+  line([[23,-7],[23,7]],2.14,"#c5af86");
+  for(let i=0;i<12;i++){
+    rectangle(23,i*.6-.72,2,.548,"#7a6951");
+    rectangle(23,i*.6-.68,1.91,.48,i%3===0?"#c5b898":"#baa98c");
+  }
+  for(const i of [-1,1]){
+    rectangle(23+i*4.32,5.84,5.63,1.84,"#58472d");
+    rectangle(23+i*8.72,1.9,14.43,.57,"#526030");
+    shade(23+i*4.31,6.18,5.72,1.49);
+    for(let j=0;j<6;j++)shade(23+i*(1.6+2.85*j),1.9,.42,.41);
+    const x=23+i*11.5;
+    for(let k=0;k<90;k++){
+      const a=random()*6.28,r=random()*3.7;
+      oval(x+Math.cos(a)*r,5.5+Math.sin(a)*r,1.5,.91,"#182f1b11",a);
+    }
+    oval(x,5.5,1.32,1.34,"#4f4229");
+  }
+  for(let i=0;i<5;i++)rectangle(33+1.46*i,17,1.13,11.35,"#584830");
+  shade(23,13,15.4,13.68);shade(20,21,8,6);
+  shade(-23,-9,32,16);shade(-25,17,20,13);
+  shade(-4.55,0,2.64,8.17);
+  shade(38,-19,8.36,4.33);
+  for(const side of [-1,1]){
+    rectangle(24*side,-35,40,14.56,"#b28c46");
+    for(let i=0;i<16;i++)rectangle(24*side,-41.7+.87*i,40,.38,"#dfb361");
+    for(let j=0;j<14;j++)shade(side*(4.55+j*3),-43.43,.23,.32);
+    for(let i=0;i<78;i++){
+      const a=random()*6.28,r=random()*4;
+      oval(23+side*11.5+Math.cos(a)*r-.9,5.5+Math.sin(a)*r+1.5,1.66,1.21,"#192a1a13",a);
+    }
+  }
+  for(const i of [0,1,2])rectangle(21,15+i,18,14,"#1a30132a");
+  rectangle(-23,-7.5,33,18,"#2c241b61");
+  rectangle(-25,18.8,22,14,"#2c241b63");
+}
+
+// The unused channel of the shared noise tile encodes individual gravel
+// chips with a dark down-slope rim. Wrap at both edges before mipmapping.
+function grit(){
+  const texture=groundGrain(),rng=seeded(14591);
+  const n=texture.image.width,data=texture.image.data!;
+  for(let i=3;i<data.length;i+=4)data[i]=126;
+  for(let i=0;i<2180;i++){
+    const x=Math.floor(rng()*n),z=Math.floor(rng()*n);
+    const a=.63+2.3*rng()**2,b=a*(.51+rng()*.52);
+    const tone=97+rng()*114,t=rng()*Math.PI,cs=Math.cos(t),sn=Math.sin(t);
+    for(let k=-3;k<=3;k++)for(let j=-3;j<=3;j++){
+      const d=((k*cs-j*sn)/a)**2+((k*sn+j*cs)/b)**2;
+      if(d>1.4)continue;
+      const pixel=4*(((x+k+n)%n)+n*((z+j+n)%n))+3;
+      data[pixel]=d>1 ? 72:Math.min(248,tone-29*(k+j)/a);
+    }
+  }
+  texture.anisotropy=8;
+  return texture;
+}
+
+export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting){
+  const p=land.attributes.position;
+  const frame=new T.BufferAttribute(new Float32Array(p.count*3),3);
+  const sites=yards.filter(site=>site.kind==="house");
+  // Blend back into the aerial map entirely within a shared triangle
+  // neighbourhood. A second coplanar ground sheet would shimmer in motion.
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i)+(north+south)/2,z=p.getZ(i)+(sea+west)/2;
+    const site=sites.find(s=>Math.abs(x-s.x)<83 && Math.abs(z-s.z)<75);
+    if(site)frame.setXYZ(i,x-site.x,(z-site.z)*Math.sign(site.d),1);
+  }
+  land.setAttribute("yardFrame",frame);
+  mat.roughnessMap=grit();
+  const yard=yield* buildCanvasMap(1024,896,courtyard);
+  // Track the second map on the material so the normal city teardown owns it.
+  mat.alphaMap=yard;
+  mat.customProgramCacheKey=()=>"south-inlet-gravel";
+  mat.onBeforeCompile=shader=>{
+    shader.uniforms.moisture=light.front.wet;
+    shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard;\n"+shader.vertexShader.replace(
+      "#include <begin_vertex>","#include <begin_vertex>\nvYard=yardFrame;");
+    shader.fragmentShader="uniform float moisture; varying vec3 vYard;\n"+shader.fragmentShader
+      .replace("#include <alphamap_fragment>",`
+        vec2 fieldMetres=vec2(${north}.+${south-north}.*vMapUv.x,${west}.-${west-sea}.*vMapUv.y);
+        vec3 coarse=texture2D(roughnessMap,fieldMetres*.0028).rgb-.5;
+        vec4 chips=texture2D(roughnessMap,mat2(.108,.034,-.034,.108)*fieldMetres)-.5;
+        vec3 stones=chips.rgb;
+        vec3 gravel=texture2D(roughnessMap,fieldMetres*.024).rgb-.5;
+        vec2 local=vYard.xy;
+        vec2 tile=.5+local*vec2(1./128.,-1./112.);
+        float weight=(1.-smoothstep(.39,.495,max(abs(tile.x-.5),abs(tile.y-.5))))*smoothstep(.998,1.,vYard.z);
+        vec3 paint=texture2D(alphaMap,tile+.0023*gravel.xy).rgb;
+        diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
+
+        // Keep Orchard Walk and the driveway edges crisp at eye level.
+        float pathZ=-1150.+${(footway(995)+1150).toFixed(4)}*smoothstep(775.,995.,fieldMetres.x);
+        float laneZ=-1120.+54.*sin(fieldMetres.x/304.)-17.*cos(fieldMetres.x/102.);
+        float ramp=smoothstep(974.,995.,fieldMetres.x);
+        float mainPath=abs(fieldMetres.y-mix(pathZ,laneZ,ramp));
+        float entry=abs(fieldMetres.x-1154.);
+        float drive=max(entry,max(-1158.2-fieldMetres.y,fieldMetres.y+1083.));
+        float distanceToPath=min(mainPath,drive)+.32*coarse.x+.2*gravel.z;
+        float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(4.4,6.8,distanceToPath))*(1.-weight);
+        vec3 gravelTone=mix(vec3(.387,.285,.17),vec3(.27,.18,.117),1.-smoothstep(.08,.48,abs(distanceToPath-.97)));
+        vec3 verge=mix(gravelTone,vec3(.176,.236,.066),smoothstep(2.31,2.75,distanceToPath));
+        diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+      `)
+      .replace("#include <roughnessmap_fragment>",`
+        float pasture=smoothstep(-.006,.045,diffuseColor.g-diffuseColor.r);
+        float water=smoothstep(.04,.075,diffuseColor.b-diffuseColor.r);
+        float grain=dot(stones,vec3(.32,.24,.19))+dot(gravel,vec3(.27,.19,.18))+.21*coarse.x;
+        grain+=chips.a*(1.-pasture)*1.37;
+        float cut=fieldMetres.x*1.27+.1*coarse.y;
+        float furrow=sin(cut*6.283)*(1.-smoothstep(.12,.39,fwidth(cut)));
+        diffuseColor.rgb*=1.+mix(grain,.14*coarse.b,water);
+        diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
+        diffuseColor.rgb*=1.-.21*moisture;
+        float roughnessFactor=mix(.93-.17*moisture+.12*stones.g,.39,water);
+      `);
+  };
+}

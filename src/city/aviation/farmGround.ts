@@ -1,8 +1,10 @@
 import * as T from "three";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {harbor,southInlet} from "../plan";
 
 const {north,south,west}=southInlet;
 export const bottomland:[number,number,number,number]=[north,south,harbor,west];
+export const orchardGate:[number,number,number,number]=[749,north,-1160,-1140];
 const width=south-north,depth=west-harbor;
 export const channelX=(z:number)=>2070+.284*(z-harbor)+95*Math.sin(z/238)+32*Math.cos(z/83);
 export const roads=[
@@ -73,7 +75,14 @@ export function valleyFloor(){
   const position=land.attributes.position;
   for(let i=0;i<position.count;i++)position.setY(i,grid[i]);
   land.computeVertexNormals();
-  return land;
+  // Carry the same surface up to the last city sidewalk. Negative U here
+  // is intentional. The gravel uses metre coordinates across the join.
+  const [from,to,east,end]=orchardGate;
+  const gate=new T.PlaneGeometry(to-from,end-east).rotateX(-Math.PI/2)
+    .translate((from+to-north-south)/2,0,(east+end-harbor-west)/2);
+  const {uv,position:p}=gate.attributes;
+  for(let i=0;i<p.count;i++)uv.setXY(i,.5+p.getX(i)/width,.5-p.getZ(i)/depth);
+  return mergeGeometries([land,gate]);
 }
 
 // A gravel path from the last Port Alder sidewalk joins the first lane.

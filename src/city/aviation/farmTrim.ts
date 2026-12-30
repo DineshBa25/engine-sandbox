@@ -1,0 +1,142 @@
+import * as T from "three";
+import {model} from "../harbor/model";
+import type {Lighting} from "../lighting";
+import {farmFinishes} from "./farmFinishes";
+import {surface} from "./bayPavement";
+import {homesteads} from "./farmGround";
+
+type V=[number,number,number];
+const trim="#fff0d6",shade="#b3a890",ridge="#374348",iron="#293636",glass="#426787";
+
+// A single near model is shared by the eight homesteads. All offsets are
+// measured from the main block, with negative local Z toward the road.
+export function farmTrim(root:T.Group,light:Lighting){
+  const b=model();
+  const block=(tone:string,x:number,y:number,z:number,l:number,h:number,w:number)=>
+    b.box(tone,[x,y,z],l,h,w);
+  function crown(x:number,z:number,y:number,w:number,rise:number,reach:number){
+    const apex:V=[x,y+rise,z];
+    b.faces(trim,[[x-w,y,z],[x+w,y,z],apex]);
+    for(const side of [-1,1]){
+      const r=x+side*w;
+      const run=w+.12;
+      const peak=y+rise+.043;
+      b.addOwned(new T.BoxGeometry(run*Math.hypot(1,rise/w),.105,reach+.2)
+        .rotateZ(-side*Math.atan(rise/w)),ridge,[x+side*run/2,peak-run*.5*rise/w,z+reach*.5]);
+      b.span(trim,[x,peak,z-.117],[x+run*side,y-rise*.12/w,z-.117],.105);
+      b.span(shade,[x,peak-.146,z-.025],[r,y-.13,z-.025],.055);
+    }
+    block(trim,x,y,z,w*2+.24,.117,.22);
+    block(ridge,x,y+rise+.09,z+reach/2,.115,.081,reach+.16);
+  }
+  // Sheltered entrance and louvred vent.
+  crown(0,-8.03,2.97,1.71,.79,2.74);
+  b.addOwned(new T.CylinderGeometry(.214,.214,.072,18).rotateX(Math.PI/2),iron,[0,3.28,-8.05]);
+  for(const y of [3.194,3.27,3.343])block(shade,0,y,-8.099,.29,.025,.035);
+  for(const i of [-1,1]){
+    const x=3.61*i;
+    // Two projecting dormers with a small double sash and sill.
+    block(trim,x,7.31,-3.115,2.04,1.64,2.51);
+    block(iron,x,7.46,-4.392,1.29,1.37,.103);
+    block(glass,x,7.46,-4.453,1.12,1.18,.056);
+    block(trim,x,7.46,-4.487,.066,1.29,.051);
+    block(trim,x,7.46,-4.487,1.21,.064,.051);
+    block(trim,x,6.766,-4.483,1.53,.12,.32);
+    crown(x,-4.51,8.11,1.125,.62,3.92);
+    for(const offset of [-.91,.91])block(shade,x+offset,7.36,-4.39,.061,1.44,.091);
+    for(const z of [-4.93,4.93]){
+      block(iron,i*7.25,3.09,z,.1,6.23,.11);
+      block(shade,i*7.25,.32,z,.14,.41,.14);
+    }
+    for(const x of [2.72*i,5.3*i]){
+      block("#694331",x,3.827,-5.118,1.56,.21,.49);
+      block("#af7951",x,3.915,-5.27,1.65,.087,.28);
+      const hook:V=[x,3.054,-7.22];
+      b.addOwned(new T.CylinderGeometry(.274,.156,.245,10),"#9a4a2c",[x,2.05,-7.24]);
+      block(iron,x,2.981,-7.215,.049,.32,.053);
+      for(const side of [-1,1]){
+        b.span(iron,hook,[x+.25*side,2.14,-7.24],.013);
+        block(iron,x+.59*side,3.716,-5.08,.07,.21,.37);
+      }
+    }
+    for(let k=0;k<6;k++){
+      const x=i*(1.6+k*2.85);
+      block(trim,x,1.231,-12.1,.343,.108,.345);
+      b.addOwned(new T.ConeGeometry(.234,.121,4).rotateY(.785),trim,[x,1.34,-12.1]);
+      if(k<5)for(let j=1;j<8;j++){
+        const a=x+i*j*.356;
+        block("#efead4",a,.6,-12.185,.148,1.137,.064);
+        b.faces(trim,[[a-.074,1.167,-12.213],[a+.074,1.167,-12.213],[a,1.248,-12.213]]);
+      }
+    }
+    // Moulded door panels and brass porch lamps.
+    block("#162e28",i*.293,1.117,-5.09,.49,.789,.052);
+    block("#36524a",i*.293,1.117,-5.126,.397,.694,.04);
+    block(trim,i*.165,2.19,-5.15,.034,1.02,.034);
+    block(iron,i*1.118,2.38,-4.95,.12,.65,.31);
+    block("#ffda8b",i*1.118,2.35,-5.15,.175,.296,.185);
+    block(iron,i*1.118,2.171,-5.15,.232,.063,.236);
+    b.addOwned(new T.ConeGeometry(.196,.158,4).rotateY(.785),iron,[i*1.118,2.58,-5.15]);
+  }
+  for(const x of [-5.3,-2.72,0,2.72,5.3]){
+    for(const h of [1.96,4.83]){
+      if(!x && h<3)continue;
+      block(trim,x,h+.945,-4.95,1.57,.11,.24);
+      block(shade,x,h-.928,-4.95,1.48,.109,.31);
+      for(const s of [-1,1]){
+        block(trim,x,h+s*.398,-4.97,1.13,.037,.057);
+        block("#a09679",x+.878*s,h-.73,-4.928,.308,.067,.038);
+        block("#9c9d87",x+.878*s,h+.73,-4.928,.308,.067,.038);
+      }
+    }
+  }
+  for(const x of [-6.72,-3.95,-1.35,1.35,3.95,6.72]){
+    block(trim,x,1.016,-7.06,.426,.108,.44);
+    block(trim,x,2.942,-7.06,.454,.126,.45);
+    block(shade,x,2.828,-7.06,.323,.082,.323);
+    for(const k of [-1,1])if(Math.abs(x+k*.67)<6.95)
+      b.span(trim,[x,2.396,-7.06],[x+k*.632,3.011,-7.06],.101);
+  }
+  block(shade,0,2.024,-5.16,1.036,.038,.04);
+  block(iron,0,3.023,-6.87,.36,.12,.36);
+  block(iron,0,2.647,-6.87,.27,.059,.27);
+  for(const x of [-.11,.11])for(const z of [-6.986,-6.757])block(iron,x,2.83,z,.026,.364,.026);
+  for(let i=0;i<13;i++)block("#513b29",0,.644,-5.025-i*.178,13.72,.012,.012);
+  for(let i=0;i<3;i++)block("#a59a82",0,.573-i*.18,-7.43-i*.33,2.46,.052,.372);
+  for(const a of [2.34,4.46]){
+    block("#693824",a,1.286,-5.666,.102,.49,.113);
+    block("#aa6631",a,1.527,-5.475,.144,.096,.79);
+  }
+  for(let i=0;i<11;i++){
+    const z=-8.57-.569*i;
+    for(const s of [-1,1])block((i+s+2)%3 ? "#b7a489":"#c8b599",s*.511,-.051,z,1.002,.107,.548);
+  }
+  // Split rails at the headland, leaving a clear truck entrance.
+  for(const sign of [-1,1]){
+    const x=(d:number)=>-23+sign*d;
+    for(let j=0;j<14;j++){
+      const d=4.55+3*j;
+      block("#79583d",x(d),.48,-57.43,.184,1.228,.184);
+      if(j<13)for(const h of [.38,.89])block("#a68a61",x(d+1.5),h,-57.43,3.04,.116,.114);
+    }
+  }
+  block("#77492c",-1.97,.266,-12.636,.14,1.65,.15);
+  block("#30545b",-1.97,1.183,-12.626,.421,.27,.591);
+  b.addOwned(new T.CylinderGeometry(.216,.216,.59,12,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2),
+    "#375e63",[-1.97,1.299,-12.626]);
+  block("#c03c1a",-1.736,1.415,-12.746,.044,.487,.048);
+  block("#ee5f37",-1.732,1.635,-12.685,.053,.12,.176);
+  const template=surface(new T.Group(),b),items:T.Mesh[]=[];
+  farmFinishes(template,light);
+  for(const {x,z,side,level} of homesteads){
+    const item=new T.Mesh(template.geometry,template.material);
+    item.name="South Inlet / porch and dormers";
+    item.position.set(x,level,z);
+    item.scale.z=side;
+    item.receiveShadow=true;
+    items.push(item);root.add(item);
+  }
+  return (x:number,z:number)=>{
+    for(const m of items)m.visible=(x-m.position.x)**2+(z-m.position.z)**2<560**2;
+  };
+}

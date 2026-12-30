@@ -1,5 +1,6 @@
 import * as T from "three";
 import {sign} from "./concourse";
+import {windbreaks,type Tree} from "./foliage";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,roads} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
@@ -8,12 +9,12 @@ import type {Lamp} from "./bayLights";
 
 type V=[number,number,number];
 
-const leaf=["#3c592e","#344d32","#415934","#536834","#536d42","#355642"];
+const leaf=["#cadcae","#b5cbbf","#c9d9ca","#f0df9c","#ffefaf","#93bfbf"];
 const roof=["#813e2b","#555957","#aa5036","#768688","#9d8872"];
 export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<typeof obstacles>,
   lamp:Lamp){
   const rng=seeded(111357);
-  const trees:{x:number;z:number;y:number;r:number;h:number;tint:string;turn:number}[]=[];
+  const trees:Tree[]=[];
   function clear(x:number,z:number){
     return yards.every(y=>Math.abs(x-y.x)>86 || Math.abs(z-y.z)>70 &&
       (Math.abs(x-y.x)>14 || (z-y.z)*(z-y.z+y.d)>0));
@@ -30,43 +31,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     solids.add(x,z,.22*r,.22*r,y+h);
     solids.add(x,z,1.45*r,1.45*r,y+h,y+h*.36);
   }
-  // Write the crown only once. All windbreaks share the same normals
-  // and vary in diameter, height, colour and orientation.
-  function windbreaks(root:T.Group){
-    const top:V=[.16,1,-.12],bottom:V=[0,.23,0],vertices:number[]=[],colors:number[]=[];
-    function triangles(tone:number,points:V[]){
-      for(const [x,y,z] of points){
-        vertices.push(x,y,z);
-        if(tone===0)colors.push(.8,.42,.22);
-        else colors.push(tone,tone,tone);
-      }
-    }
-    const point=(i:number,radius:number,y:number):V=>{
-      const angle=i*2*Math.PI/5;
-      return [Math.cos(angle)*radius,y,-Math.sin(angle)*radius];
-    };
-    for(let i=0;i<5;i++){
-      const a=point(i,.79,.82),d=point(i+1,.79,.82),p=point(i,1,.48),q=point(i+1,1,.48);
-      triangles(1.32,[top,a,d]);
-      triangles(1,[p,q,d,p,d,a]);
-      triangles(.58,[p,bottom,q]);
-      const l=point(i,.094,-.022),r=point(i+1,.094,-.022);
-      triangles(0,[l,r,point(i,.054,.42),r,point(i+1,.054,.42),point(i,.054,.42)]);
-    }
-    const geometry=new T.BufferGeometry().setAttribute("position",new T.Float32BufferAttribute(vertices,3));
-    geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-    geometry.computeVertexNormals();
-    const grove=new T.InstancedMesh(geometry,new T.MeshStandardMaterial({roughness:1,vertexColors:true}),trees.length);
-    const matrix=new T.Matrix4(),scale=new T.Vector3(),paint=new T.Color();
-    trees.forEach(({x,z,y,r,h,tint,turn},i)=>{
-      grove.setMatrixAt(i,matrix.makeRotationY(turn).scale(scale.set(r,h,r)).setPosition(x,y-.08,z));
-      grove.setColorAt(i,paint.set(tint));
-    });
-    grove.name="Canal trees and windbreaks";
-    grove.receiveShadow=true;
-    root.add(grove);
-  }
-  function barn(x:number,z:number,l:number,w:number,h:number,tin:string,wall:string,y=0){
+  function barn(b:Batch,x:number,z:number,l:number,w:number,h:number,tin:string,wall:string,y=0){
     const peak=y+h+Math.min(5,w*.19);
     const a:V=[x-l/2,y+h,z-w/2],d:V=[x+l/2,y+h,z-w/2];
     const u:V=[x-l/2,y+h,z+w/2],v:V=[x+l/2,y+h,z+w/2];
@@ -85,26 +50,41 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     }
     for(const sign of [-1,1]){
       const side=x+sign*(l/2+.05);
-      b.box("#363935",[side,y+h*.32,z],.24,h*.64,w*.43);
+      b.box(wall==="#a64433" ? "#7c3429":"#363935",[side,y+h*.32,z],.24,h*.64,w*.43);
       b.box("#cac9b9",[side,y+h*.67,z],.46,.58,w*.46);
       b.box("#bbc4b8",[side,y+h*.32,z],.36,h*.64,.13);
       b.box("#dedac2",[x,y+h-.11,z+sign*w*.5],l,.24,.31);
       b.box("#8a8271",[x,y+.17,z+sign*w*.5],l,.52,.18);
+      b.box("#e9e2ca",[side,y+h,z],.19,.158,w);
+      b.box("#f6f0d8",[side+sign*.19,y+h+.785,z],.16,1.346,1.77);
+      b.box("#384444",[side+sign*.29,y+h+.785,z],.108,1.13,1.554);
+      b.box("#f4e9ce",[side+sign*.357,y+h+.785,z],.065,1.19,.083);
+      b.box("#f4e9ce",[side+sign*.357,y+h+.785,z],.065,.081,1.59);
+      b.box("#332f25",[side+sign*.18,y+h*.71,z],.14,.089,w*.71);
+      for(const i of [-1,1]){
+        b.box("#e4d8b8",[side+sign*.165,y+h*.607,z+i*w*.11],.11,.145,w*.21);
+        b.box("#e4d8b8",[side+sign*.165,y+.21,z+i*w*.11],.11,.15,w*.21);
+      }
       for(const i of [-1,0,1]){
         const bx=x+l*.28*i,bz=z+sign*(w*.5+.06);
         b.box("#ede1cb",[bx,y+h*.54,bz],l*.147,h*.31,.12);
         b.box("#384444",[bx,y+h*.54,bz+.081*sign],l*.128,h*.249,.1);
         b.box("#d3ceb8",[bx,y+h*.54,bz+.16*sign],.14,h*.26,.086);
+        b.box("#e8e1cb",[bx,y+h*.54,bz+.17*sign],l*.13,.083,.089);
       }
       for(const i of [-1,1]){
         b.box("#e8ddbc",[side,y+h*.32,z+i*w*.22],.44,h*.65,.26);
-        b.span("#d6ceaf",[side+.077*sign,y+h*.05,z+i*w*.204],[side+.077*sign,y+h*.61,z],.15);
+        b.span("#f6ead3",[side+.161*sign,y+h*.05,z+i*w*.204],[side+.161*sign,y+h*.61,z],.134);
+        if(l>28)b.span("#f6ead3",[side+.178*sign,y+h*.61,z+i*w*.204],[side+.178*sign,y+h*.05,z],.121);
+        b.span("#f9edda",[side+.13*sign,y+h-.021,z+i*w*.51],[side+.13*sign,peak+.044,z],.227);
+        b.box("#fff4db",[side,y+h*.5,z+i*(w*.5-.06)],.228,h,.235);
       }
     }
     solids.add(x,z,l,w,peak+(l>28 ? 2.22:.14));
   }
-  function* build(){
+  function* build(group:(x:number,z:number)=>Batch){
     for(const {x,z,d,kind,level:y} of yards){
+      const b=group(x,z);
       const s=Math.sign(d);
       c.fillStyle="#a29477";c.fillRect(x-3,Math.min(z,z-d),6,Math.abs(d));
       c.fillStyle="#7e8551";c.fillRect(x-71,z-51,142,102);
@@ -112,11 +92,12 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       c.fillRect(x-4,Math.min(z,z-55*s),8,55);
       c.fillStyle="#87745c";
       for(const i of [-1,1])c.fillRect(x-1+i*1.47,Math.min(z,z-d),1.33,Math.abs(d));
-      barn(x-23,z-9*s,32,16,6,roof[Math.floor(rng()*roof.length)],"#d4cdaf",y);
-      barn(x-25,z+17*s,20,13,5,"#515659","#cdc8b5",y);
+      const color=roof[Math.floor(rng()*roof.length)];
+      barn(b,x-23,z-9*s,32,16,6,kind==="house" ? "#495553":color,kind==="house" ? "#a64433":"#d4cdaf",y);
+      barn(b,x-25,z+17*s,20,13,5,"#515659","#cdc8b5",y);
       const pad=kind==="dairy";
       if(pad){
-        barn(x+25,z+s*12,43,22,8,"#ac503b","#cbbaa2",y);
+        barn(b,x+25,z+s*12,43,22,8,"#ac503b","#cbbaa2",y);
         for(const v of [17,31]){
           b.addOwned(new T.CylinderGeometry(5,5,15,12),"#b7baba",[x+v,y+7.42,z-s*16]);
           b.addOwned(new T.ConeGeometry(5.3,3,12),"#818887",[x+v,y+16.4,z-s*16]);
@@ -133,6 +114,12 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         }
       }else{
         farmhouse(b,c,solids,lamp,x+23,y,z+14*s,s);
+        for(const i of [-1,1]){
+          const a=x+23+i*11.5,d=z+s*5.5;
+          trees.push({x:a,y,z:d,r:i===-1 ? 4.52:4,h:i===-1 ? 9.46:8.4,tint:i===-1 ? "#d5d782":"#accd91",turn:i*.8});
+          solids.add(a,d,.76,.76,y+9.46);
+          solids.add(a,d,6.82,6.82,y+9.46,y+2.34);
+        }
         for(let i=0;i<7;i++){
           const u=x+35+2.03*(i%4)+.11*rng(),v=z-(18+2.1*Math.floor(i/4)+.18*rng())*s;
           b.addOwned(new T.CylinderGeometry(.8,.8,1.61,10).rotateZ(Math.PI/2),"#c49c53",[u,y+.72,v]);
@@ -146,12 +133,26 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       b.box("#bc5332",[truck,y+1.18,z-s*2.63],2.38,.89,2.52);
       b.box("#2f414a",[truck,y+2.07,z-s*2.47],2.22,.93,2.07);
       b.box("#edd9be",[truck,y+2.58,z-s*2.47],2.44,.14,2.34);
+      b.box("#a44428",[truck,y+1.14,z-s*3.763],2.21,.664,.57);
+      b.box("#c86b49",[truck,y+1.468,z-s*3.763],2.26,.11,.631);
+      b.box("#363f41",[truck,y+1.115,z-s*4.06],1.116,.458,.111);
+      b.box("#a5a69a",[truck,y+.719,z-s*4.01],2.41,.181,.27);
+      for(let i=0;i<4;i++)b.box("#c1c1b5",[truck,y+.96+.095*i,z-s*4.123],1.12,.03,.039);
+      b.box("#823f28",[truck,y+2.079,z-s*3.51],.045,.91,.071);
       b.box("#95816b",[truck,y+1.12,z+s*1.41],2.42,.44,5.11);
       for(const i of [-1,1]){
+        b.box("#f5de9f",[truck+.83*i,y+1.177,z-s*4.089],.384,.24,.12);
+        b.box("#973b27",[truck+i*1.103,y+2.046,z-s*3.456],.129,.937,.14);
+        b.box("#ab412c",[truck+i*1.074,y+2.046,z-s*1.496],.131,.905,.16);
+        b.box("#5e605a",[truck+i*1.22,y+1.447,z-s*1.96],.09,.081,.231);
+        b.box("#35393a",[truck+i*1.314,y+1.923,z-s*3.198],.186,.32,.198);
         b.box("#e2d2ba",[truck+i*1.12,y+1.51,z+s*1.41],.1,.35,5.11);
+        for(let j=-1;j<=1;j++)b.box("#6f6a54",[truck+i*1.191,y+1.391,z+s*(1.41+j*2.37)],.089,.63,.11);
         for(const axle of [-2.61,1.66,2.86]){
-          b.addOwned(new T.CylinderGeometry(.53,.53,.41,9).rotateZ(Math.PI/2),"#272927",
+          b.addOwned(new T.CylinderGeometry(.53,.53,.41,14).rotateZ(Math.PI/2),"#272927",
             [truck+i*1.02,y+.45,z+axle*s]);
+          b.addOwned(new T.CylinderGeometry(.316,.316,.042,12).rotateZ(Math.PI/2),"#abb1aa",
+            [truck+i*1.244,y+.45,z+axle*s]);
         }
       }
       solids.add(truck,z,2.45,7.94,y+2.68);
@@ -188,19 +189,12 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
   }
   function pump(x:number,z:number){
     c.fillStyle="#8b836d";c.fillRect(x-55,z-12,39,62);
-    barn(x-36,z+9,21,16,6,"#706556","#c1b695");
+    barn(b,x-36,z+9,21,16,6,"#706556","#c1b695");
     for(let j=-2;j<=2;j++)b.box("#666964",[x+j*7,1,z],1.5,3.8,15);
     b.box("#a5aaa9",[x,3,z],32,1.2,4);
     lamp(-z,x,5.3,"#ffd38c",1.3);
   }
   function path(root:T.Group){
-    // Bring the first gravel lane all the way to the sidewalk, including
-    // the gap between the city ground and the field texture.
-    for(let x=749;x<782;x+=3){
-      const a:V=[x,-.055,footway(x)-2.3],d:V=[x,-.055,footway(x)+2.3];
-      const p:V=[x+3,-.055,footway(x+3)-2.3],q:V=[x+3,-.055,footway(x+3)+2.3];
-      b.faces("#a08e70",[a,d,p,p,d,q]);
-    }
     for(let x=756;x<990;x+=8){
       for(const side of [-1,1]){
         const z=footway(x)+side*3.72;
@@ -225,6 +219,19 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         tree(u,v,4.72+.65*Math.sin(i+j));
       }
     }
+    // Old apple rows run along the outside of the bend. Leave a gap
+    // between blocks for the tractor and keep the farm road in sight.
+    for(let i=0;i<23;i++){
+      if(i===8 || i===9 || i===18)continue;
+      for(let row=0;row<4;row++){
+        const x=762+9.35*i+.42*Math.sin(i+row);
+        tree(x,footway(x)-10.3-row*8,5.95+Math.sin(i*2.35+row)*.9);
+      }
+    }
+    for(let i=0;i<4;i++){
+      const x=765+8.4*i;
+      tree(x,footway(x)+9.6,7.5+.7*Math.cos(i));
+    }
   }
-  return {clear,tree,windbreaks,yards:build,bridge,pump,path};
+  return {clear,tree,windbreaks:(root:T.Group,leaves:T.Material)=>windbreaks(root,leaves,trees),yards:build,bridge,pump,path};
 }

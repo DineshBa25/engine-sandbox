@@ -4778,3 +4778,11 @@ Offline Chromium with software WebGL ran the A380 page extracted from the first 
 The South Inlet build packages 46,171,120 bytes of game assets into a 13,073,347-byte signed APK including the WebView shell. All 76 assets matched the web release byte for byte, including five HTML entry points and 20 GLB files. The package passed alignment, v2 and v3 signature checks. The manifest declares API 26 minimum, API 36 target, OpenGL ES 3.0 and WebView, with no requested permissions. The second build kept the signing certificate and increased the Android version code. Local HTTP tests served every built resource from the browser ZIP.
 
 The first APK was opened as a ZIP and its files supplied directly to offline Chromium requests at the Android appassets origin. An emulated 320 × 568 city view drew the Sierra and surrounding city. This checks the contents and request paths. The Java activity, Android OS, GPU compatibility and installation still need a device.
+
+## South Inlet close views
+
+A 1,536 × 1,152 map over 2,980 × 2,224 m gave the yard about 1.94 m per texel. The shared 1,024 × 896 inset covers 128 × 112 m at 0.125 m per texel. The garden and orchard share one 1,024 × 512 sheet. Neither image needs a network request.
+
+A fixed 974 × 514 software WebGL view facing the first farmhouse measured 4 draws and 166,780 triangles in the old isolated scene. The detailed scene reached 208,073 triangles before splitting the farmyards into six batches. After the split and the entrance orchard it submitted 9 draws and 175,481 triangles. The barn view submitted 8 draws and 133,791 triangles. Draw calls increased to let off-camera farms fall out of view.
+
+The full-game 1,024 × 690 approach on foot went from 175 draws and 945,157 triangles to 180 draws and 951,526 triangles in a reference run before extending the gravel to the sidewalk. The reported JS heaps were 445.8 and 447.1 MB respectively. These browser snapshots include traffic and other scenery. They do not establish frame rate, GPU memory or phone performance.

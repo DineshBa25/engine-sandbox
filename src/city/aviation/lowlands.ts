@@ -6,7 +6,11 @@ import {harbor,seeded,type obstacles} from "../plan";
 import {model} from "../harbor/model";
 import {lenses} from "./bayLights";
 import {surface} from "./bayPavement";
-import {groundGrain} from "./airfieldGrass";
+import {farmFinishes} from "./farmFinishes";
+import {farmTrim} from "./farmTrim";
+import {gardens} from "./farmGarden";
+import {ruralLeaves} from "./foliage";
+import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
@@ -63,6 +67,16 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
     i===0 || i===xs.length-1 ? x:x+74*(rand()-.5)+44*Math.sin(z/270+x/350),
     j===0 || j===zs.length-1 ? z:z+74*(rand()-.5)+32*Math.sin(x/309+z/185)
   ]));
+  const leaves=yield* ruralLeaves();
+  // The camera on the ground rarely sees all three roads on both banks.
+  // Keep each bank of a road together for frustum culling.
+  const farms=new Map<number,ReturnType<typeof model>>();
+  function group(x:number,z:number){
+    const key=(x<channelX(z) ? -1:1)*(z< -800 ? 1:z<0 ? 2:3);
+    let parts=farms.get(key);
+    if(!parts)farms.set(key,parts=model());
+    return parts;
+  }
   function* paintValley(c:Brush){
     c.scale(scale,1152/depth);c.translate(-north,-harbor);
     c.fillStyle="#75854c";c.fillRect(north,harbor,width,depth);
@@ -169,9 +183,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
     }
     farm.pump(channelX(harbor+18),harbor+18);
     yield;
-    yield* farm.yards();
+    yield* farm.yards(group);
     farm.path(area);
-    farm.windbreaks(area);
+    farm.windbreaks(area,leaves);
     // Break the large constant-colour regions up without a per-pixel
     // shader or an additional texture on ordinary city streets.
     for(let i=0;i<9600;i++){
@@ -183,34 +197,22 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids){
   const grass=paint("#ffffff",0,1);
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
-  // The parcel map covers nearly three kilometres. A second, mipmapped
-  // metre grid keeps the gravel and grass readable at walking height.
-  grass.roughnessMap=groundGrain();
-  grass.customProgramCacheKey=()=>"south-inlet";
-  grass.onBeforeCompile=shader=>{
-    shader.uniforms.moisture=light.front.wet;
-    shader.fragmentShader="uniform float moisture;\n"+shader.fragmentShader.replace(
-      "#include <roughnessmap_fragment>",`
-        vec2 metres=vMapUv*vec2(${width.toFixed(1)},${depth.toFixed(1)});
-        vec3 fine=texture2D(roughnessMap,metres*.136).rgb-.5;
-        vec3 patchwork=texture2D(roughnessMap,mat2(.014,.006,-.006,.014)*metres).rgb-.5;
-        float pasture=smoothstep(-.01,.04,diffuseColor.g-diffuseColor.r);
-        float water=smoothstep(.04,.075,diffuseColor.b-diffuseColor.r);
-        float grain=dot(fine,vec3(.29,.34,.18))+patchwork.g*.32;
-        diffuseColor.rgb*=1.+mix(grain,.11*patchwork.b,water);
-        diffuseColor.g*=1.+pasture*.24*patchwork.r;
-        diffuseColor.rgb*=1.-.21*moisture;
-        float roughnessFactor=mix(.93-.17*moisture+.12*fine.g,.39,water);
-      `);
-  };
-  mesh(root,valleyFloor(),grass,
-    [north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
-  surface(area,b).name="Farm roofs, bridges and tide gate";
+  const land=valleyFloor();
+  yield* fieldMaterial(grass,land,light);
+  mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
+  for(const parts of [b,...farms.values()]){
+    const structures=surface(area,parts);
+    structures.name=parts===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";
+    farmFinishes(structures,light);
+    yield;
+  }
+  const garden=gardens(area,leaves),trim=farmTrim(area,light);
   finish();
   root.add(area);
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number)=>{
+    garden(x,z);trim(x,z);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
   };
 }

@@ -8,7 +8,7 @@ import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
 import {paintFields} from "../src/aircraft/fields";
-import {crossings,farmFloor,fieldRise,footway,homesteads,roads,yards} from "../src/city/aviation/farmGround";
+import {crossings,farmFloor,fieldRise,footway,homesteads,orchardGate,roads,yards} from "../src/city/aviation/farmGround";
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 
@@ -16,7 +16,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const c=new Proxy({}, {get:()=>()=>c});
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
   const root=new T.Group(),solids=obstacles();
-  const ground=new T.Mesh(fieldSurface(bottomland));
+  const ground=new T.Mesh(fieldSurface(bottomland,orchardGate));
   ground.position.y=-.09;
   root.add(ground);
   const setView=buildNow(buildLowlands)(root,lighting(),solids);
@@ -31,6 +31,19 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
       assert.equal(hits[0].object,x>north && x<south && z<hill ? inset:ground);
       assert.ok(Math.abs(hits[0].point.y+.09)<1e-5);
     }
+  }
+  // The gravel begins at the sidewalk and its texture coordinates cross
+  // the main terrain seam continuously. Keep a single ground surface.
+  for(const x of [748.8,749.2,768.2,north-.1,north+.1]){
+    const z=footway(x)+.83;
+    const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
+    const hits=ray.intersectObjects([ground,inset]);
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].object,x<749 ? ground:inset);
+    if(x<749)continue;
+    const uv=hits[0].uv!;
+    assert.ok(Math.abs(north+uv.x*(south-north)-x)<.001);
+    assert.ok(Math.abs(hill-uv.y*(hill-sea)-z)<.001);
   }
   let roofs=0;
   solids.forEachBeamBlock(2300,-300,1700,b=>{

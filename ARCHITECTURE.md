@@ -3398,3 +3398,9 @@ References include [Airbus A380 aircraft characteristics, section 7](https://www
 Android keeps the same view through rotation, applies display cutout insets, pauses timers in the background and uses Back for page history. A renderer exit offers a fresh start. See [Android guidance on loading local content](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content). The shell uses the platform request interception API and the reserved appassets host.
 
 `android/package.sh` invokes aapt2, javac, D8, zipalign and apksigner. The temporary build tree contains the Vite output and compiled classes. The signing identity stays outside both the archive and Git.
+
+## Orchard Walk and farm materials
+
+The South Inlet terrain and its short connection to Southport occupy separate openings in `fieldSurface`. The two meshes merge into the same draw. The western edge of the gate shares the valley UV scale, so the gravel shader can reconstruct metres along the entire walk. Each house uses the same local coordinates on both sides of the road. A vertex attribute blends the aerial survey into one 128 × 112 m yard map. A repeating texture carries ground variation and individual stones in its alpha channel. The surface follows the existing triangulated terrain and receives rain through the shared weather uniform.
+
+The farm buildings stay in six batches by road and canal bank. A finish attribute selects clapboards, metal seams, slate, glass, brickwork, timber and shutters. The houses reuse porch trim and garden geometry. The windbreaks use instanced tree crowns and a shared sheet of painted leaf clusters, fruit, grasses and flowers. The near plant beds and wheat draw within 260 m, sections of the roadside verge within 178 m and small architectural details within 560 m.

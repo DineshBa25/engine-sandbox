@@ -5,13 +5,13 @@ import type {Point,obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
 import type {Lamp} from "./bayLights";
 
-const finishes=[
+export const finishes=[
   ["#efe5ce","#445760","#29504c","#983e29"],
   ["#d2dac6","#8c4938","#37504e","#2c5550"],
-  ["#b85741","#424b51","#ffedc9","#324846"],
+  ["#ad4637","#34454e","#2b4c43","#215247"],
   ["#e7ca8d","#485256","#6a4030","#275157"]
 ];
-const trim="#fff2d9",glass="#2a4349",stone="#827969",timber="#805a38";
+const trim="#fff2d9",glass="#48697c",stone="#827969",timber="#805a38";
 type V=[number,number,number];
 
 // Front doors and garden gates face the lane on either side of the road.
@@ -92,10 +92,9 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     box(trim,i*4.04,1.45,-7.08,5.46,.135,.16);
     box(trim,i*4.04,.8,-7.08,5.46,.105,.13);
     for(let j=0;j<11;j++)box(trim,i*(1.65+j*.47),1.12,-7.08,.08,.64,.08);
-    box("#425a30",i*4.35,.44,-7.87,5.03,1.02,1.1);
-    box("#7e9453",i*4.35,.97,-7.87,4.73,.26,.91);
-    box("#b74b36",i*1.83,.27,-8.14,.56,.69,.58);
-    box("#53833b",i*1.83,.79,-8.14,.74,.48,.75);
+    box("#53452c",i*4.35,.021,-7.98,5.03,.23,1.2);
+    b.addOwned(new T.CylinderGeometry(.365,.233,.66,14),"#b85834",p(i*1.83,.25,-8.14));
+    b.addOwned(new T.CylinderGeometry(.41,.4,.12,14),"#da774e",p(i*1.83,.54,-8.14));
   }
   for(let j=0;j<3;j++)box(stone,0,.44-j*.18,-7.42-.33*j,2.4,.22,.35);
   box("#ffdb82",0,2.83,-6.87,.24,.35,.24);
@@ -113,19 +112,20 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
   for(const i of [-1,1]){
     solids.add(x+4.04*i,z-side*7.52,5.55,1.86,y+1.75);
     solids.add(x+8.73*i,z-side*12.1,14.52,.19,y+1.19);
+    solids.add(x-23+24.05*i,z-side*57.43,39.19,.2,y+1.12);
   }
   solids.add(x+4.94,z+.91*side,1.1,1.15,y+10.56);
   solids.add(x-3.2,z+7.2*side,7.45,5.2,y+5.17);
 
   // Timber boundary with an opening opposite the steps, and a kitchen plot.
   for(const i of [-1,1]){
-    for(let j=0;j<6;j++)box(timber,i*(1.6+2.85*j),.54,-12.1,.24,1.35,.24);
-    for(const h of [.43,.98])box("#b59360",8.73*i,h,-12.1,14.3,.16,.12);
+    for(let j=0;j<6;j++)box("#f3eed9",i*(1.6+2.85*j),.54,-12.1,.24,1.35,.24);
+    for(const h of [.43,.98])box("#efebd1",8.73*i,h,-12.1,14.3,.16,.12);
   }
   for(let j=0;j<5;j++){
     const a=10+j*1.46;
     box("#624b30",a,.086,3,.98,.32,11);
-    box(j%2 ? "#63934c":"#839f43",a,.42,3,.74,.44,10.8);
+    for(const i of [-1,1])box(timber,a+.51*i,.082,3,.08,.41,11.2);
   }
 }
 
@@ -136,7 +136,7 @@ export function porchSeat(eye:Point & {height:number}):Encounter|undefined{
     if(distance<5.36 || distance>6.92 || Math.abs(eye.x-h.x-3.4)>1.88 || Math.abs(eye.height-h.level-.64)>.08)continue;
     const stool={x:h.x+3.4,z:h.z-5.5*h.side},name="South Inlet";
     return {...stool,name,line:"Farmhouse porch",action:"Sit on porch",reply:"",
-      place:{name,stool,picnic:true,heading:h.side*Math.PI/2,pitch:-.04,
+      place:{name,stool,picnic:true,heading:h.side*1.25,pitch:-.094,
         cup:{x:stool.x+.73,z:stool.z,y:h.level+1.15}}};
   }
 }
