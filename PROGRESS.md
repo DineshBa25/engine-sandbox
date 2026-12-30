@@ -3646,3 +3646,19 @@ In the parked-car build the Integra stopped within 0.14 m of the target center i
 ### Deployment record
 
 GitHub received `f959a9c` on both branches. Its development preview succeeded. Vercel reported a production build rate limit at 03:46 UTC on 30 December 2026 with a 24-hour retry window. The public city entry and world script still matched `3d8bfbb` after the preview finished. The subsequent Vista changes were built and tested locally. Verify the production assets again after the next permitted release.
+
+## Birch Lane and the Runway Overlook · 2026-12-30
+
+From the stop at the end of Central the Integra faced the airport fence. A reflective two-way arrow now marks the end of the street, beside a guide for the left turn into Birch Lane. Seven full-size parking spaces, two low planted islands and an open shelter with timber seats line the airfield side of the road. Each bench faces the runway. The canopy stops falling rain beneath it.
+
+In the previous build, parking near the middle of the viewing area and choosing **Walk** placed the Integra driver 15.89 m away, across both travel lanes. The Sierra repeated the problem in rain at night. The field has no building lots, so the old curb search skipped its sidewalk. The walkable edge now uses the same lengths as the rendered sidewalk, including the entrance gap on Airport Road.
+
+The production build and 1,119 tests passed. The geometry and interaction checks cover parking, obstacles, access to both benches, the clear pedestrian route and open drains alongside the planters. The downloadable build was extracted, served over HTTP and checked against all 75 original resources.
+
+In Chromium a single Integra session used **Harbor drive**, waited for the light on Pine, drove through Vista and stopped on Central behind the bar. It waited for cross traffic, turned left at Birch and braked beside the overlook after 359.9 m. The gamepad then guided it another 23.6 m along the street and into the center space. The simulator reported no contact events. **Walk** placed the driver 2.65 m away on the airfield sidewalk. The player sat on the northern bench, stood up, returned to the Integra and restarted with directions to Crown Center still active. No map relocation or reset was used after the Pine Hills start.
+
+A separate Sierra session began on Birch Lane at night in rain. The pickup traveled 31.8 m along the street into the center space without a contact event. The driver got out 2.53 m away on the field side, reached the southern bench, sat, stood, returned and restarted. Both tests used simulated gamepad, touch and keyboard controls in a software-rendered Chromium browser. They establish access to the shelter. The complete drive to Crown Center and back remains open.
+
+The first seated view put a warning sign in the middle of the sight line. The sign now sits two fence panels farther north. The concrete under the benches uses paving without the corner crossing tiles.
+
+The final local build passed all 1,119 tests. The Integra repeated the parking and walking check. From the northern seat the airfield and tower were visible through the fence, with the warning sign clear of the center of the view. Both the Vista and Birch checkpoints remain local during the production build cooldown recorded above.

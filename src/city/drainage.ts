@@ -1,3 +1,4 @@
+import {birchFront} from "./central";
 import {blocks,halfRoad,type Pose} from "./plan";
 import {lanes,type Lane} from "./junctions";
 import type {JointHit} from "./forecourtRide";
@@ -15,7 +16,9 @@ const key=(x:number,z:number)=>x*8192+z;
 // side of a perimeter road, a river span or a taxiway. The two directions
 // of a road share a single set of stations, including across turn bays.
 export function streetEdges(){
-  const faces=new Set<number>();
+  // The apron perimeter is outside the lot grid. The public overlook
+  // has a continuous curb on the field side of Birch Lane.
+  const faces=new Set([key(birchFront.mid,birchFront.z)]);
   for(const b of blocks)for(const side of [-1,1]){
     faces.add(key(b.x+side*b.length/2,b.z));
     faces.add(key(b.x,b.z+side*b.width/2));

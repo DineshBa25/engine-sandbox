@@ -1,4 +1,4 @@
-import { centralAvenue, centralBlocks } from "./central";
+import { birchLane, centralAvenue, centralBlocks } from "./central";
 import { bridges, halfRoad, river } from "./plan";
 import type { City } from "./scenery";
 import { trafficLights } from "./signals";
@@ -45,6 +45,7 @@ function bridge(city: City, z: number) {
 }
 
 function centralStreet(city:City){
+  for(const x of city.pine.birch.gardens)city.planting.island(x,-1,birchLane);
   for(const {side,gardens} of city.pine.central){
     for(const z of gardens)city.planting.treeIsland(z,side);
   }

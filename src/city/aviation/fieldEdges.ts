@@ -1,3 +1,6 @@
+import { viewingRoof } from "../central";
+import { fieldWalks, walkCenter, walkDepth } from "./fieldWalks";
+import { paintOverlook, runwayOverlook } from "./birch";
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { curbHeight } from "../paving";
@@ -48,7 +51,8 @@ function meshFence(city:City) {
 }
 
 function airportBoards(city:City) {
-  const map=canvasMap(512,768,c=>{
+  const map=canvasMap(512,1024,c=>{
+    paintOverlook(c);
     c.textAlign="center";
     for(const [i,label] of ["AIRPORT","TERMINAL","RUNWAY","AIRFIELD"].entries()){
       const y=192*i;
@@ -97,7 +101,7 @@ export function fieldEdges(city:City) {
       solids.add(x,z+d,.105,.105,2.96);
     }
     box(frame,x,2.96,z,.128,1.38,3.63,true);
-    boards.panel(x-side*.067,2.96,z,0,side*3.58,1.33,1,.751-row*.25,.248);
+    boards.panel(x-side*.067,2.96,z,0,side*3.58,1.33,1,.8135-row*.1875,.1855);
     solids.add(x,z,.13,3.63,3.66,2.26);
   }
   function span(a:number,b:number,edge:number,side:number) {
@@ -117,17 +121,21 @@ export function fieldEdges(city:City) {
       box("#939896",x,.124,z,.286,.249,.257,true);
       box(frame,x,2.487,z,.138,.066,.138,true);
       if(i%36===0 && i<posts-1){
-        box(frame,x+1.5,1.52,z,.93,.398,.072,true);
-        boards.panel(x+1.5,1.52,z-side*.04,-side*.9,0,.375,1,.001,.248);
+        // Move the notice two fence panels along at the overlook so
+        // neither seated visitor looks straight into a solid board.
+        const u=x+1.5;
+        const notice=side<0 && Math.abs(u-viewingRoof.x)<viewingRoof.length/2
+          ? u-2*length/posts:u;
+        box(frame,notice,1.52,z,.93,.398,.072,true);
+        boards.panel(notice,1.52,z-side*.04,-side*.9,0,.375,1,.251,.1855);
       }
     }
   }
-  for(const side of [1,-1]){
-    const edge=side===1 ? -216:108;
+  for(const {side,edge,spans} of fieldWalks){
     const at=(d:number)=>edge+side*d;
-    for(const [a,b] of (side===1 ? [[-1742,-35],[-19,142]]:[[-1742,142]])) {
+    for(const [a,b] of spans) {
       const length=b-a;
-      sidewalk((a+b)/2,at(9.1),length,2.2);
+      sidewalk((a+b)/2,at(walkCenter),length,walkDepth);
       box("#ded9c9",(a+b)/2,.055,at(8.085),length,.022,.17);
       for(let x=a+18;x<b-12;x+=42) {
         if(side===1 && (Math.abs(x+83)<7 || Math.abs(x+276)<7 || Math.abs(x+56)<6))continue;
@@ -158,18 +166,7 @@ export function fieldEdges(city:City) {
     } else {
       span(-1720,120,edge,side);
       board(-1244,edge,side,2);
-      // A public spot to watch arriving aircraft from outside the wire.
-      const x=-1270;
-      sidewalk(x,at(12.1),12,3.8);
-      for(const u of [x-3,x+3]){
-        for(const s of [-.82,.82]){
-          box(frame,u+s,.29,at(11.47),.075,.46,.54,true);
-          box(frame,u+s,.687,at(11.22),.075,.73,.076,true);
-        }
-        for(let i=0;i<4;i++)box("#996746",u,.534,at(11.29+i*.13),2.19,.068,.11,true);
-        for(let i=0;i<3;i++)box("#9c704b",u,.68+i*.139,at(11.225),2.19,.113,.058,true);
-        solids.add(u,at(11.49),2.2,.59,1.05);
-      }
+      runwayOverlook(city,boards.panel);
     }
   }
   wire.finish("Airfield chain link");

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
 import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
-  ridgeJunction, vistaJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
+  birchJunction, ridgeJunction, vistaJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { dwell, loop, onward } from "../src/city/bus/line";
@@ -52,7 +52,9 @@ test("painted approaches and bare junctions cover each connected block exactly o
 test("both ends of a block, including reversed turn bays, paint inlets exactly where the wheels find them",()=>{
   const {profiles,cells}=drainage();
   const count=[...profiles.values()].reduce((n,e)=>n+Number(e.left)+Number(e.right),0);
-  assert.equal(count,4*blocks.length);
+  assert.equal(count,4*blocks.length+1);
+  const overlook=reverseLane(birchJunction.exits.find(e=>e.dx===-1)!);
+  assert.ok(profiles.get(overlook)?.left && profiles.get(overlook)?.right);
   const surface=roadSurface(),p=surface.getAttribute("position"),g=surface.getAttribute("gutter");
   const key=(x:number,z:number)=>[Math.round(x*1000),Math.round(z*1000)].join();
   const iron=new Set([...cells.values()].flat().map(f=>key(f.x,f.z)));

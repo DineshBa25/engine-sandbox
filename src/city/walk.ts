@@ -1,5 +1,6 @@
 import { WalkKeys } from "./walkKeys";
 import { atStreetLevel } from "./paving";
+import { fieldWalks, walkCenter } from "./aviation/fieldWalks";
 import { rampLanding } from "./curbRamps";
 import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
@@ -21,7 +22,7 @@ import {valet} from "./parking/valet";
 import {parkingGuide} from "./parking/access";
 import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
-import { blocks, home, inWater, harbor, pier, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
+import { halfRoad, blocks, home, inWater, harbor, pier, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
 import { coffeeStand } from "./harbor/boardwalk";
@@ -153,6 +154,22 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
     return {x:soundPier.x,z:harbor+3};
   if ((Math.abs(x-pier.x)<pier.width/2 || Math.abs(x-soundPier.x)<pier.width/2) && z<harbor+17 && !blocked(x,harbor+3,0,.45))
     return {x,z:harbor+3};
+  // The lot search only sees the opposite sidewalk here. Step onto
+  // the public path on this side, without crossing the travel lanes.
+  for(const {side,edge,spans} of fieldWalks){
+    const d=(z-edge)*side;
+    if(d<=0 || d>halfRoad)continue;
+    for(const [a,b] of spans){
+      if(x<a || x>b)continue;
+      const pz=edge+side*walkCenter;
+      for(const dx of [0,-.9,.9,-1.8,1.8,-2.7,2.7]){
+        const px=x+dx;
+        if(px<a+.45 || px>b-.45 || Math.hypot(dx,pz-z)<2.5)continue;
+        if(!blocked(px,pz,0,.45))return {x:px,z:pz};
+      }
+      return;
+    }
+  }
   let best=18;
   let spot:Point|undefined;
   for (const b of blocks) {

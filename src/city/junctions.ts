@@ -154,6 +154,7 @@ for(const lane of lanes)if(lane.leftBay) {
   lane.pairedBay=!!reverseLane(through).leftBay;
 }
 
+export const birchJunction=keys.get("-1220:108")!;
 export const vistaJunction=keys.get("-1220:250")!;
 // The fourth leg at Westview is the drivable highway beyond the city
 // grid. Keep Library Street open and stop the two side approaches.

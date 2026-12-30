@@ -4437,3 +4437,18 @@ Additional daylight views of the second block at `f959a9c` used the same softwar
 | Integra desktop 1366 × 768 | 609 | 2,229,022 | 429.7 MB |
 | Sierra tablet 768 × 1024 | 966 | 1,476,948 | 425.0 MB |
 | Sierra phone 390 × 844 | 934 | 1,390,565 | 425.5 MB |
+
+## Runway Overlook on Birch Lane
+
+The comparison used the same camera and vehicle position at the start of the parking strip. It covers the first shelter build against `470fd00`, before the final fence sign and paving adjustment. Local Chromium used Mesa llvmpipe. Counts include all passes for the frame.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+| --- | ---: | ---: | ---: | ---: |
+| Daylight chase 844 × 390 | 474 | 475 | 2,199,350 | 2,203,124 |
+| Daylight driver 1024 × 660 | 1,248 | 1,250 | 3,657,219 | 3,664,767 |
+| Night rain Sierra chase 844 × 390 | 910 | 911 | 1,701,510 | 1,705,288 |
+| Night rain Sierra parked 844 × 390 | 911 | 912 | 1,706,300 | 1,708,712 |
+
+The two new parking rows add 4,096 bytes to the R8 curb lookup. The sign sheet grew from 512 × 768 to 512 × 1024, an extra 512 KiB at RGBA8 before mipmaps. No extra sampler is needed. The driver frame included 179 and 180 mirror draws, respectively. The chase frame used 428.8 MB and 433.5 MB of JS heap. Entry took 48.1 s and 102.8 s. The second run shared four cores with another city drive and the full test suite. CPU scheduling and software shader compilation make these two times unsuitable for inferring a change in loading performance.
+
+The final sign and paving adjustment kept the daylight chase at 475 draws and 2,203,124 triangles. The view from the north bench used 573 draws and 1,681,460 triangles after the change, compared with 574 and 1,681,524 in the first shelter build.

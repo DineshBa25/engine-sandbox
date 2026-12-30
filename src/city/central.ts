@@ -1,8 +1,25 @@
-import { crossingCenter, crossingDepth, pineAvenue, vistaJunction } from "./junctions";
+import { birchJunction, crossingCenter, crossingDepth, pineAvenue, vistaJunction } from "./junctions";
 import { halfRoad, type Point } from "./plan";
 import type { Encounter } from "./sidewalks";
 
-export const centralAvenue=vistaJunction.x,birchLane=108,vistaRoad=vistaJunction.z;
+export const centralAvenue=vistaJunction.x,birchLane=birchJunction.z,vistaRoad=vistaJunction.z;
+const north=birchJunction.exits.find(e=>e.dx===-1)!.to.x;
+export const birchFront={north,south:centralAvenue,mid:(north+centralAvenue)/2,z:birchLane-halfRoad};
+export const viewingPoint={x:centralAvenue-50,z:birchLane-11.49};
+export const viewingRoof={x:viewingPoint.x,z:birchLane-12,length:10.94,width:3.52,top:3.182};
+export const viewingSeats=[-3,3].map(d=>({...viewingPoint,x:viewingPoint.x+d}));
+
+export function atRunwayBench(eye:Point):Encounter|undefined {
+  const dz=eye.z-viewingPoint.z;
+  if(dz>0 || dz< -1.8)return;
+  const stool=viewingSeats.find(p=>Math.abs(eye.x-p.x)<1.2);
+  if(!stool)return;
+  const name="Runway Overlook";
+  return {...stool,name,line:"Birch Lane · Runway 36",action:"Sit on bench",reply:"",
+    place:{stool,name,heading:Math.PI/2,pitch:.13,
+      cup:{x:stool.x+.94,z:stool.z-.02,y:.568}}};
+}
+
 export const centralBlocks=[[birchLane,vistaRoad],[vistaRoad,pineAvenue]].map(([start,end])=>
   ({start,end,mid:(start+end)/2}));
 

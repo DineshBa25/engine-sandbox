@@ -1,5 +1,5 @@
 import * as T from "three";
-import { birchLane, centralAvenue, centralBlocks, vistaRoad } from "../central";
+import { birchFront, birchLane, centralAvenue, centralBlocks, viewingPoint, vistaRoad } from "../central";
 import { crossingCenter, crossingDepth, pineAvenue } from "../junctions";
 import { halfRoad, streets } from "../plan";
 import { bays } from "../taxi/routes";
@@ -13,7 +13,9 @@ const density=32,columns=2048;
 const start=streets[0],length=streets[streets.length-1]-start;
 const rows=Math.ceil(length*density/columns);
 const centralRows=Math.ceil((pineAvenue-birchLane)*density/columns);
-const totalRows=2*(rows+centralRows);
+const birchRow=2*(rows+centralRows);
+const birchRows=Math.ceil((birchFront.south-birchFront.north)*density/columns);
+const totalRows=birchRow+birchRows;
 const parking=8,drive=1,taxi=2,bed=3;
 const visibility=crossingCenter+crossingDepth/2+6.1;
 export const garden={start:11.85,end:18.85,inner:5.65,outer:7.29};
@@ -78,7 +80,13 @@ export function pineCurb() {
     return spaces;
   }
   const central=centralBlocks.flatMap(({start,end})=>[-1,1].map(side=>face(start,end,side)));
-  return {texture,block,central};
+  // Seven full-length stalls with a low planted buffer at either end.
+  // Keep the middle stall opposite the open path between the benches.
+  const reach=(garden.end-garden.start)/2;
+  const gardens=[-1,1].map(s=>viewingPoint.x+s*(3.5*8.2+reach));
+  const beds=gardens.map(x=>({left:x-reach,right:x+reach,type:bed}));
+  const spaces=layout(birchFront.north+halfRoad,birchFront.south-halfRoad,birchRow,birchFront.north,beds);
+  return {texture,block,central,birch:{gardens,spaces}};
 }
 
 export function pineFinish(material:T.MeshStandardMaterial,texture:T.DataTexture) {
@@ -93,12 +101,15 @@ export function pineFinish(material:T.MeshStandardMaterial,texture:T.DataTexture
       // Positive curbRun.y is +Z on Pine, but -X on Central.
       bool central=pavement.y>${birchLane+halfRoad}. && pavement.y<${pineAvenue-halfRoad}.
         && abs(pavement.y-${vistaRoad}.)>${halfRoad}.;
-      float verge=central ? pavement.x-(${centralAvenue}.) : pavement.y-${pineAvenue}.;
+      bool birch=pavement.x>${birchFront.north+halfRoad}. && pavement.x<${birchFront.south-halfRoad}.
+        && pavement.y<${birchLane}.;
+      float verge=central ? pavement.x-(${centralAvenue}.) : pavement.y-(birch ? ${birchLane}. : ${pineAvenue}.);
       float lateralPine=abs(verge);
       if(curbRun.z>0. && lateralPine<8. && lateralPine>3.78 && abs(curbRun.y-(central ? -verge:verge))<.01) {
         float x=central ? pavement.y:pavement.x;
-        int n=int((x-(central ? ${birchLane}. : ${start.toFixed(1)}))*${density}.);
-        int row=central ? ${rows*2}+(verge>0. ? ${centralRows}:0) : (verge>0. ? ${rows}:0);
+        float origin=birch ? ${birchFront.north}. : central ? ${birchLane}. : ${start.toFixed(1)};
+        int n=int((x-origin)*${density}.);
+        int row=birch ? ${birchRow} : central ? ${rows*2}+(verge>0. ? ${centralRows}:0) : (verge>0. ? ${rows}:0);
         ivec2 uv=ivec2(n%${columns},n/${columns}+row);
         float code=floor(texelFetch(pineCurb,uv,0).r*255.+.5);
         // The patched strip replaces the generic repeating parking marks.

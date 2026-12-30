@@ -49,7 +49,7 @@ export function captureRoad(kind:RoadModel,paint:string,wheels:T.Object3D[],moti
       const seated=!!street.seat;
       const can=street.market.basket?.till===undefined ? street.market.held:undefined;
       const walking=street.sailing?.walking ?? (!!last && !seated && !street.loan.reading && Math.hypot(last.x-x,last.z-z)>.001);
-      walker={x,z,height,seated,facing:seated ? Math.PI/2:heading+Math.PI,walking,running:walking && street.keys.has("shift"),
+      walker={x,z,height,seated,facing:(street.seat?.heading??heading)+Math.PI,walking,running:walking && street.keys.has("shift"),
         book:street.loan.reading || undefined,coffee:(street.carrying || !!can) && !street.loan.reading,drink:street.carrying ? street.drink:can};
     }
     last=walker;

@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { stopLanes, type Lane } from "./junctions";
+import { birchJunction, stopLanes, type Lane } from "./junctions";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
 import { postedMph, signDistance, speedSigns } from "./speedZones";
@@ -43,7 +43,10 @@ export function routeSigns(city:City) {
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
   function install(lane:Lane,arrow:boolean) {
     const {from,dx,dz}=lane;
-    const along=arrow ? lane.length+halfRoad+.55:signDistance;
+    // A 2.2 m public sidewalk runs continuously along the airfield.
+    // The support belongs in the strip behind it.
+    const setback=lane.to===birchJunction ? 2.68:.55;
+    const along=arrow ? lane.length+halfRoad+setback:signDistance;
     const across=arrow ? lane.offset:halfRoad+.55;
     const x=from.x+dx*along-dz*across,z=from.z+dz*along+dx*across;
     const width=arrow ? 1.524:.6096,height=.762;
@@ -62,9 +65,9 @@ export function routeSigns(city:City) {
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
   for(const lane of speedSigns)install(lane,false);
-  for(const lane of stopLanes)if(lane.to.z===-1440 && lane.dz===-1)install(lane,true);
+  for(const lane of stopLanes)if(lane.to===birchJunction || (lane.to.z===-1440 && lane.dz===-1))install(lane,true);
   const mesh=reflectiveSigns(city,routePanels(),positions,uv,indices);
-  mesh.name="Speed limits and waterfront arrows";
+  mesh.name="Speed limits and T-junction arrows";
   city.world.add(mesh);
 }
 

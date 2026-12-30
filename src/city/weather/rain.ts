@@ -3,6 +3,7 @@ import {galleries} from "../../aircraft/widebody/galleries";
 import {pierZ} from "../../aircraft/jet/causeway";
 import {bay} from "../../aircraft/gannet";
 import * as T from "three";
+import { viewingRoof } from "../central";
 import { seeded } from "../plan";
 import { marketRoof, pumpRoof } from "../fuel";
 import { depth, entrance } from "../motors/lot";
@@ -66,7 +67,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
     uniforms:{speed,breeze,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
-      market:shelter(marketRoof),pumps:shelter(pumpRoof),
+      market:shelter(marketRoof),pumps:shelter(pumpRoof),viewing:shelter(viewingRoof),
       stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
       bookstore:{value:new T.Vector4(books.x-store.half,books.z+store.back,books.x+store.half,books.z+1.88)},
@@ -77,7 +78,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
       attribute vec4 drop;
       uniform vec2 speed;
       uniform vec4 breeze;
-      uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps;
+      uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps, viewing;
       uniform vec4 cover[${cover.value.length}];
       uniform int coverCount;
       uniform vec2 cart, stationTops;
@@ -104,6 +105,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
         ${covers}
         if(p.y<10. && b2.x>=398. && b2.x<405. && abs(b2.y)<187.)exposure=0.;
         if(p.y<6.1 && b2.x>305. && b2.x<330. && b2.y> -1.6 && b2.y<15.)exposure=0.;
+        if(p.y<${viewingRoof.top} && all(lessThan(abs(p.xz-viewing.xy),viewing.zw))) exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
         if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
         if(p.y<5.45 && exposure>0.) {

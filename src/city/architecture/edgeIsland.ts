@@ -90,8 +90,8 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     hedgeRows.push(new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,0,z));
   }
   const beds=[false,true].map(warm=>({warm,list:[] as T.Matrix4[]}));
-  function island(x:number,side:number){
-    const z=pineAvenue+side*offset;
+  function island(x:number,side:number,axis=pineAvenue){
+    const z=axis+side*offset;
     const index=Math.abs(Math.round(x*10)+(side>0 ? 1:0))%2;
     beds[index].list.push(new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,0,z));
     solids.add(x,z,2*(half+radius),radius*2,.48,-Infinity,(a,b,r)=>

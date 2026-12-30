@@ -2,6 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
 import { fieldEdges } from "../src/city/aviation/fieldEdges";
+import { atRunwayBench, viewingPoint, viewingSeats, birchLane } from "../src/city/central";
+import { streetNetwork } from "../src/city/streets";
+import { curbside } from "../src/city/walk";
+import { home,halfRoad } from "../src/city/plan";
+import { inlet } from "../src/city/drainage";
 import { scenery } from "../src/city/scenery";
 import { curbHeight } from "../src/city/paving";
 
@@ -34,4 +39,45 @@ test("the field fence keeps both public sidewalks and the apron entrance clear",
   for(let x=-1750;x<=150;x+=5)assert.ok(!city.solids.blocked(x,0,0,20));
   assert.ok(city.solids.blocked(-1267,96.51,0,.3));
   assert.ok(!city.solids.blocked(-1270,96.51,0,.6));
+});
+
+test("Birch parking opens onto the viewing area, with both seats and the gutter clear",t=>{
+  const document=globalThis.document;
+  t.after(()=>Object.assign(globalThis,{document}));
+  const brush=new Proxy({},{get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const city=scenery(new T.Group());
+  fieldEdges(city);
+  streetNetwork(city);
+  const {x,z}=viewingPoint;
+  const {gardens,spaces}=city.pine.birch;
+  assert.equal(spaces.length,7);
+  assert.equal((spaces[3].left+spaces[3].right)/2,x);
+  for(const {left,right} of spaces){
+    assert.ok(right-left>=8.19);
+    const parked={...home.truck,x:(left+right)/2,z:birchLane-6.47};
+    const foot=curbside(parked,city.solids.blocked)!;
+    assert.equal(foot.x,parked.x);
+    assert.equal(foot.z,birchLane-9.1);
+    assert.equal(city.pavingTops.height(foot.x,foot.z),curbHeight);
+    for(let u=left+1.2;u<=right-1.2;u+=.25)
+      assert.ok(!city.solids.blocked(u,birchLane-6.47,0,1.18));
+  }
+  for(const u of gardens)assert.ok(city.solids.blocked(u,birchLane-6.47,0,.2));
+  for(let u=-1322;u<-1228;u+=.25){
+    assert.ok(!city.solids.blocked(u,birchLane-halfRoad+inlet.centre,0,inlet.halfWidth));
+    assert.ok(!city.solids.blocked(u,birchLane-1.85,0,1.75));
+  }
+  for(let v=z-1.63;v<birchLane-halfRoad;v+=.1){
+    assert.ok(!city.solids.blocked(x,v,curbHeight,.65));
+    assert.equal(city.pavingTops.height(x,v),curbHeight);
+  }
+  for(const seat of viewingSeats){
+    assert.ok(city.solids.blocked(seat.x,z,0,.3));
+    assert.ok(!atRunwayBench({x:seat.x,z:z+1}) && !atRunwayBench({x,z:z-1}));
+    for(let t=0;t<=1;t+=.1)assert.ok(!city.solids.blocked(x+(seat.x-x)*t,z-1,curbHeight,.4));
+    const place=atRunwayBench({x:seat.x,z:z-1})?.place;
+    assert.deepEqual(place?.stool,seat);
+    assert.equal(place?.heading,Math.PI/2);
+  }
 });
