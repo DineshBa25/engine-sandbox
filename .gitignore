@@ -9,3 +9,9 @@ vite.config.d.ts
 .backup-static/
 
 .cache/
+.android-local/
+*.apk
+*.idsig
+*.keystore
+*.jks
+*.p12

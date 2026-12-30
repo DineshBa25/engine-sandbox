@@ -30,6 +30,14 @@ Open [Engine Sandbox](http://127.0.0.1:4173/) in a browser with WebGL 2. For dev
 | [Alder Air 380 at Port Alder](http://127.0.0.1:4173/a380.html?alder) · [Final 36](http://127.0.0.1:4173/a380.html?alder&final=36) | Start on the runway or fly in over South Inlet |
 | [Alder Air 380 at Gannet Bay](http://127.0.0.1:4173/a380.html) | Stand B3, manual flying and guided circuits |
 
+## Android download and build
+
+Open the signed APK on an Android 8 or newer device with a current Android System WebView and hardware WebGL 2 support. If Android asks, allow the app opening this download to install it. You can revoke that permission after installation. Start **Engine Sandbox** to open Port Alder. The app includes the game files for offline play. It stores progress separately from the browser and needs a new APK to update.
+
+To build on Linux, install a JDK with the compiler and keytool (tested on 21), Android SDK Platform 36, Build Tools 36.0.0, OpenSSL and zip. Set `ANDROID_HOME` to the SDK directory. Run `npm ci` followed by `npm run build:apk`. The output is `.android-local/Engine-Sandbox.apk`. The script compiles the web game, packages it, signs it and verifies the signature and alignment.
+
+Keep the signing key and password in `.android-local/` private and back them up securely. Only distribute the APK. An in-place update needs the same signing key and a higher version code. The default uses Unix time in seconds. Set `APK_VERSION_CODE` and `APK_VERSION_NAME` for explicit versioning, or `APK_OUTPUT` for another output path.
+
 ## From the city to South Inlet
 
 In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → Alder Air 380**. You can also use **Map → Choose aircraft**. From Gannet Bay, use **Flight menu → Port Alder · 36**. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings, then bring thrust to idle at 40 ft and brake promptly on touchdown. The short 1,600 m strip is a sandbox challenge. For the regular guided circuit, choose **Gannet Bay · B3**.

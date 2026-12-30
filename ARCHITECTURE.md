@@ -3390,3 +3390,11 @@ The lift reads one motion state for the car, doors, passenger and indicator. The
 `a380.html?alder` starts manual practice at Port Alder. Adding `&final=36` starts on final. The widebody coordinates remain metres east and south. City X is south and Z is west, so convert with `[v,-u]` for the camera, obstacles and pavement. `widebody/airfield.ts` queries paved surfaces per wheel. The city entry loader prepares the shared world, sky, light, rain, vehicle view and collision field before the aircraft can move. Gannet Bay retains its original airport, apron and circuit. Changing airports loads the other scene separately.
 
 References include [Airbus A380 aircraft characteristics, section 7](https://www.aircraft.airbus.com/sites/default/files/2025-12/AC_A380_20251201.pdf) for gear dimensions and [NPS Preservation Brief 20](https://www.nps.gov/orgs/1739/upload/preservation-brief-20-barns.pdf) for farm building forms and their relationship to the working landscape.
+
+## Offline Android package
+
+`android/Simulator.java` hosts the production game in one hardware-accelerated system WebView. It opens `/?city` at a private HTTPS origin and reads each local request from `assets/game`. Local module, font, GLB, audio and image responses carry the relevant MIME type. Requests to other origins, file access, content providers and mixed content are blocked. The package requests no Android permissions. There is no native JavaScript bridge.
+
+Android keeps the same view through rotation, applies display cutout insets, pauses timers in the background and uses Back for page history. A renderer exit offers a fresh start. See [Android guidance on loading local content](https://developer.android.com/develop/ui/views/layout/webapps/load-local-content). The shell uses the platform request interception API and the reserved appassets host.
+
+`android/package.sh` invokes aapt2, javac, D8, zipalign and apksigner. The temporary build tree contains the Vite output and compiled classes. The signing identity stays outside both the archive and Git.

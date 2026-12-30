@@ -479,6 +479,10 @@ The divide and surrounding coastal hills are visual scenery. Only the existing d
 
 The 738 forward lamps use fitted cones on airport pavement. Wet glints are local estimates. Only the short-range nose spotlight also illuminates ordinary city geometry. There is no separate occlusion map for the wing lamps, no retractable landing light pair and no scattering through rain or fog. The captain can see closer pavement while taxiing, but on the two tightest turns on C the paint still passes under the nose. The APRON board gives the next turn direction. Use Nose or Orbit to inspect the ground in these turns.
 
+### Android package
+
+The APK requires a current Android System WebView and hardware WebGL 2 support. Closing the game, a renderer restart or memory pressure can end an unsaved drive or flight. A physical Android installation, rotation around camera cutouts, audio focus, Bluetooth input, thermal behavior and sustained frame rate remain unverified. App storage is separate from the browser. Install a higher-version APK signed with the original key to update in place.
+
 ### South Inlet farms
 
 Orchard Walk, the bridge decks and the porches are accessible on foot. The farmhouse doors and windows are exterior details. Vehicle handling and traffic still follow the city road network. The field lanes and ditches are painted onto the rolling surface. Water levels are fixed. The flight obstacle grid covers buildings and windbreaks but omits small equipment, parapets and pump gates.

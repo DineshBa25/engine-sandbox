@@ -275,6 +275,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 
 ## P0 · Reliable entry and input
 
+- [x] Package Port Alder, the aircraft and all simulator resources in a signed APK that can start offline. Check the packaged files against the web release.
+- [ ] Install on physical Android phones. Test updates, storage, returning from the background, sound, cutouts and sustained driving and flight on battery.
+
 - [x] Restore Linux clean install, test discovery and production build.
 - [x] Share common test code on disk, isolate simultaneous test runs and verify exact timing for traffic messages.
 - [x] Exercise every simulator at 320 × 568 and 568 × 320. Fix inaccessible primary actions, obstruction of the stage and stuck inputs first.
