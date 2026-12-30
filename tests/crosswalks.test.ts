@@ -1,9 +1,10 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {districts} from "../src/city/districts";
-import {crossings,hasRamps,birchJunction,vistaJunction,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
+import {crossings,hasRamps,birchJunction,markedJunctions,lanes,marketStreet,pineAvenue,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
@@ -34,6 +35,7 @@ districts(city);
 market(city);
 viaduct(city);
 taxiStands(city);
+fieldEdges(city);
 
 test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the stripes",()=>{
   const driver={...home.truck,x:-996.45,z:413,heading:Math.PI/2};
@@ -62,8 +64,8 @@ test("Pine Avenue shows WALK at the curb and keeps clearance instructions on the
   walk.dispose();
 });
 
-test("Pine, Market, Vista and Birch have two clear curb ramps and a level landing at each full corner",()=>{
-  const route=[...crossings.filter(hasRamps),vistaJunction,birchJunction];
+test("Pine, Market, Vista, Birch and Depot have two clear curb ramps and a level landing at each full corner",()=>{
+  const route=[...crossings.filter(hasRamps),...markedJunctions];
   assert.ok(route.some(n=>n.z===marketStreet) && route.some(n=>n.z===pineAvenue));
   for(const node of route)for(const sx of [-1,1])for(const sz of [-1,1]){
     if(node===birchJunction && sz<0)continue; // The airfield has a straight curb.

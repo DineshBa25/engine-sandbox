@@ -1,5 +1,5 @@
 import { canvasMap } from "../aircraft/geometry";
-import { birchJunction, crossingCenter, markedJunctions, minorApproach } from "./junctions";
+import { birchJunction, crossingCenter, depotBirch, markedJunctions, minorApproach } from "./junctions";
 import { halfRoad } from "./plan";
 import { reflectiveSigns } from "./routeSigns";
 import type { City } from "./scenery";
@@ -47,7 +47,8 @@ export function markedWalks(city:City) {
     // Look back along the approach from the edge of the crossing.
     const x=node.x+dx*crossingCenter,z=node.z+dz*crossingCenter;
     // Keep the post in the grass behind the airfield sidewalk.
-    const right=halfRoad+(node===birchJunction && dx>0 ? 2.68:.5);
+    const field=dx>0 && (node===birchJunction || node===depotBirch);
+    const right=halfRoad+(field ? 2.68:.5);
     const u=x+dx*2.17+dz*right,poleZ=z+dz*2.17-dx*right;
     city.box("#797f79",u,1.823,poleZ,.082,3.646,.082,true);
     city.box("#485255",u,.174,poleZ,.156,.348,.156,true);
@@ -61,6 +62,6 @@ export function markedWalks(city:City) {
     indices.push(i,i+1,i+2,i+2,i+1,i+3);
   }
   const signs=reflectiveSigns(city,crossingSign(),positions,uv,indices);
-  signs.name="Central Avenue pedestrian crossings";
+  signs.name="Pedestrian crossings on priority streets";
   city.world.add(signs);
 }

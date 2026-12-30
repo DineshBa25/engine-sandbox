@@ -4472,3 +4472,15 @@ Heap at the first view was 430.1 and 432.4 MB. Entry took 60.1 and 121.1 seconds
 At the Birch checkpoint there were 376 signal arms, 263 stop approaches and four priority crossings. The previous geometry used 4,209 boxes for these markings, or 50,508 triangles before culling. The new layout uses six bytes per road vertex and no additional texture. The city still consumes the same seeded random sequence without painting 30,000 flecks on an offscreen canvas.
 
 In the same 844 × 390 Integra approach, the scene went from 646 draws and 2,255,094 triangles to 646 draws and 2,254,734 triangles for all passes. The 320 × 480 view changed from 496 draws and 1,856,237 triangles to 496 and 1,855,949. The larger saving is outside this view. Heap on approach was 429.9 MB. Entry took 108.5 seconds and median readback was 2,801 ms in shared llvmpipe. The fragment work needs a physical GPU comparison.
+
+### Depot Road
+
+The Integra faced east on Depot Road. These are complete scene counts including mirrors and shadows where active. The earlier build was c10bddd. Both captures used the same starting pose, input sequence and simulated time in Chromium.
+
+| View | Earlier draws | New draws | Earlier triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Daylight chase, 932 × 430 | 594 | 599 | 2,227,116 | 2,236,170 |
+| Driver, 1280 × 720 | 746 | 751 | 3,748,098 | 3,699,318 |
+| Night rain, 844 × 390 | 602 | 607 | 2,337,084 | 2,346,106 |
+
+The 512 × 192 destination board uses one canvas texture for both locations. The chase view used 428.6 and 429.1 MB of JavaScript heap. Time to the first active scene was 134.3 and 87.4 seconds on the shared llvmpipe host. Those times include software graphics initialization and variable CPU contention.

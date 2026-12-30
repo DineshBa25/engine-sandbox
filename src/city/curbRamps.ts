@@ -13,6 +13,7 @@ import type { WeatherFront } from "./weather/conditions";
 // All dimensions start at the intersection of the two curb faces.
 export {walkWidth};
 const run=.75,flare=.625,start=run+flare,end=start+1.4,extent=end+flare;
+export {extent as cornerExtent};
 const corners=crossings.filter(hasRamps);
 const ramped=[...corners,...markedJunctions];
 const hasCorner=(x:number,z:number)=>ramped.some(n=>n.x===x && n.z===z);
@@ -33,7 +34,7 @@ export function rampLanding(p:Location){
   }
 }
 
-function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
+export function placeCorner(city:City,x:number,z:number,sx:number,sz:number){
   const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.atan2(sx-sz,sx+sz));
   // This is the actual top surface of the block. It must remain present
   // even when the fasteners on the nearby poles are too small to draw.

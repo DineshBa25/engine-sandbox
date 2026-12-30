@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
+import { depotRoad, depotWalk, walkCenter } from "../src/city/aviation/fieldWalks";
 import { fieldEdges } from "../src/city/aviation/fieldEdges";
 import { atRunwayBench, viewingPoint, viewingSeats, birchLane } from "../src/city/central";
 import { birchJunction, crossingCenter } from "../src/city/junctions";
@@ -29,6 +30,18 @@ test("the field fence keeps both public sidewalks and the apron entrance clear",
     assert.ok(city.solids.blocked(-1128,at(14.4),0,.28));
     assert.equal(city.solids.beamReach(-1128,1,at(9),-1128,1,at(18)),1);
     assert.ok(!city.solids.blocked(-1128,at(14.4),3,.28));
+  }
+  const [a,b]=depotWalk.spans[0];
+  for(let z=a+.8;z<b-.8;z+=.25){
+    const x=depotRoad+walkCenter;
+    assert.equal(city.pavingTops.height(x,z),curbHeight);
+    assert.ok(!city.solids.blocked(x,z,0,.65));
+    assert.ok(!city.solids.blocked(depotRoad+1.85,z,0,1.75));
+  }
+  for(const z of [65,0,-108,-172]){
+    const foot=curbside({...home.truck,x:depotRoad+1.85,z,heading:Math.PI/2},city.solids.blocked)!;
+    assert.deepEqual(foot,{x:depotRoad+walkCenter,z});
+    assert.equal(city.pavingTops.height(foot.x,foot.z),curbHeight);
   }
   for(let z=-208;z<=-178;z+=.25){
     for(const x of [-30,-27,-24]){

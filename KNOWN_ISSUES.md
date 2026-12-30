@@ -4,7 +4,9 @@
 
 - Crosswalks and stop bars share the wet asphalt and headlight response. The STOP lettering still uses a separate plane. Check fine line visibility at low resolution on a physical phone.
 
-- Vista and Birch have no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
+- Vista, Birch and both ends of the new Depot Road sidewalk have no protected pedestrian phase. Traffic approaching the marked crossings yields to the player on foot. Check moving vehicles before stepping out, especially where a turning driver has already entered the crossing. The background walkers still follow their existing routes.
+
+- The lamps and fence on Depot Road stop either side of the runway approach. The sidewalk continues across this darker stretch. There is no pedestrian route through the airfield to the terminal. Follow the fence around to Airport Road.
 
 - Parking follows actual curb use on Pine Avenue, on Central Avenue between Pine and Birch and along the airfield side of the Birch overlook block. Other local streets still use repeating parking guides. The sloped driveway entrances cover both sides of Pine Avenue. Planting protects the ends of the parking strip only where the driveway leaves room. The original crosswalk length and signal timing remain in use. The eight parked cars on Central have fixed locations between sessions. The simulator does not yet show residents arriving or pulling out of those spaces.
 

@@ -44,6 +44,8 @@ If you arrive on foot, use the striped crossing on either side of Central. Check
 
 From a parked car, choose **Walk**, then head between the benches toward the fence. Turn to face either seat from the runway side and choose **Sit on bench**. **Stand up** returns you to the same spot. Choose **Back to car** to continue toward Crown Center.
 
+Check for a gap behind you before leaving the overlook. Follow Birch past Admiral, Grove and Laurel. Look for the **Crown Center** and **Airport** arrows. Turn right on Depot Road and keep the striped shoulder on your right. Stop at Airport Road, check both directions and turn right again. On foot you can follow the same side of the street all the way around the north end of the runway.
+
 ## Driving downtown
 
 When approaching Market Street on Library Street, look for the gap in the striped median. Move across the dotted white line to turn left. Wait at the stop bar and yield to oncoming traffic on green. Stay in the outside lane for straight travel or a right turn. Grand Avenue and Ferry Boulevard also have turn lanes at selected signals.

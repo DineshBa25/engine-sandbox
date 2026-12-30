@@ -3188,3 +3188,9 @@ Two L-shaped corners face two straight curb cuts at the airfield. The [Access Bo
 The three values in the `approaches` road attribute describe the incoming movement at each end and the length of the block in metres. The same classification determines where to stop the longitudinal markings. `streetPaint.ts` uses the gutter station and the direction of travel to locate the crossing and stop line. The two ends remain aligned when the left pocket uses reversed texture coordinates. Junction squares carry zeros.
 
 The [FHWA crosswalk guidance](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B18) informed the nine 590 mm stripes at 1.75 m spacing. Minor approaches use two transverse lines. A 400 mm stop bar extends over a left pocket only when one exists. Priority approaches have no bar. Subpixel coverage reduces shimmer. Aggregate uses city coordinates so the small patch of unmarked texture inside a junction no longer stretches the stones. The material applies partial wear in the wheel paths before shadows, wetness and [headlight return](https://highways.dot.gov/safety/other/visibility/pavement-markings).
+
+### From Birch Lane around Depot Road
+
+The two corners on the airfield side and the six facing lots share the same ramp geometry and surface heights. `fieldWalks.ts` records the public sidewalk from Birch to Airport Road in the same coordinates used for exiting the car. It lists the exposed field edges separately from building lots so that the curb inlet shader and wheel contacts see the same drains.
+
+Both [destination signs](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part2/part2d.htm) stand behind the sidewalk. The [diagonal markings](https://mutcd.fhwa.dot.gov/htm/2009r1r2r3/part3/part3b.htm#section3B24) run at 45 degrees. The spacing follows world coordinates along each curb through the T intersections. The two fence returns end 60 m either side of the runway axis and the closest lamps stand 65 m from it.

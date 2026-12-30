@@ -3674,3 +3674,11 @@ The public site still returned the entry and world bundles from 3d8bfbb on the s
 ### Pavement through the junction
 
 The Integra walk at Birch exposed a blurry square in the middle of the crossing. The asphalt grain now continues through the same space as the lane and turn markings. The crossings and stop bars lie flat and reflect the vehicle lights. The walk repeated with the new finish from Central to the airfield in daylight and back in night rain. The player re-entered and started the same car. The approach, both walking directions, the 320 px layout and the 1024 × 660 driver view were captured in Chromium. The road suite passed all 25 checks including a comparison of each rendered crossing location against its incoming lane. TypeScript and the site build passed.
+
+### Depot Road
+
+The route around the end of the airfield now has a 308 m sidewalk, returning fences, streetlights and a striped shoulder. Both junctions have ramped corners and crossings. Reflective arrows on Birch Lane and Depot Road point toward Crown Center and the airport.
+
+On a separate run starting on Depot Road in the Integra, the driver selected night and rain, stopped, shut off the engine and chose **Walk**. The player appeared on the field side, walked 262.0 m east toward Airport Road, returned with **Back to car** and restarted at the same location. The corner photo showed the stop sign still standing inside the sidewalk. The tests measured the walkway on its own, without that sign. Check the assembled corner as well.
+
+The production build, TypeScript and all 1,120 tests passed for this local checkpoint. The spot checks used Chromium with emulated input and software WebGL.

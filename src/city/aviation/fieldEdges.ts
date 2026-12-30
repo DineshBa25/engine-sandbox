@@ -1,10 +1,11 @@
 import { birchLane, centralAvenue, viewingRoof } from "../central";
-import { rampOffset, rampWidth, straightRamp } from "../curbRamps";
+import { cornerExtent, placeCorner, rampOffset, rampWidth, straightRamp } from "../curbRamps";
 import { halfRoad } from "../plan";
-import { fieldWalks, walkCenter, walkDepth } from "./fieldWalks";
+import { airportRoad, depotRoad, depotWalk, fieldWalks, walkCenter, walkDepth } from "./fieldWalks";
 import { paintOverlook, runwayOverlook } from "./birch";
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
+import { depotGuide } from "./depot";
 import { curbHeight } from "../paving";
 import type { City } from "../scenery";
 
@@ -88,8 +89,8 @@ function airportBoards(city:City) {
   return panels(city,material);
 }
 
-// These are the two long sides of the field. Leave both runway ends
-// open and stop short of the public apron access on Airport Road.
+// Fit the perimeter to the public paths. Keep the runway approaches
+// open and stop short of the vehicle gate on Airport Road.
 export function fieldEdges(city:City) {
   const {box,part,solids}=city;
   const wire=meshFence(city),boards=airportBoards(city);
@@ -106,18 +107,22 @@ export function fieldEdges(city:City) {
     boards.panel(x-side*.067,2.96,z,0,side*3.58,1.33,1,.8135-row*.1875,.1855);
     solids.add(x,z,.13,3.63,3.66,2.26);
   }
-  function span(a:number,b:number,edge:number,side:number) {
-    const at=(d:number)=>edge+d*side;
-    const center=(a+b)/2,length=b-a,z=at(14.4);
+  const setback=14.4;
+  function span(a:number,b:number,edge:number,side:number,turn=false) {
+    const center=(a+b)/2,length=b-a,across=edge+side*setback;
+    const u=(d:number)=>turn ? across:d,v=(d:number)=>turn ? d:across;
+    const dx=turn ? 0:length,dz=turn ? length:0;
     const posts=Math.ceil(length/3.1);
-    wire.panel(center,1.23,z,length,0,2.4,length/.8,0,3);
+    wire.panel(u(center),1.23,v(center),dx,dz,2.4,length/.8,0,3);
     // Permeable to light but solid at walking and driving height.
-    solids.add(center,z,length+.1,.11,2.48,0,()=>true);
-    // Keep the long rails and curb lips out of building tiles. A single
+    solids.add(u(center),v(center),dx+.11,dz+.11,2.48,0,()=>true);
+    // Keep long rails and curb lips out of building tiles. A single
     // span can otherwise pull whole districts into the view at a ramp.
-    for(const y of [.085,2.42])part("fieldStrip",metal,center,y,z,length,.054,.06);
+    for(const y of [.085,2.42])part("fieldStrip",metal,u(center),y,v(center),dx||.06,.054,dz||.06);
     for(let i=0;i<=posts;i++){
-      const x=a+length*i/posts;
+      // The adjoining straight already supplies the corner post.
+      if(turn && (a>0 ? i===posts:i===0))continue;
+      const station=a+length*i/posts,x=u(station),z=v(station);
       const heavy=i%12===0 || i===posts;
       const width=heavy ? .112:.068;
       box(metal,x,1.242,z,width,2.484,width,true);
@@ -125,25 +130,32 @@ export function fieldEdges(city:City) {
       box("#939896",x,.124,z,.286,.249,.257,true);
       box(frame,x,2.487,z,.138,.066,.138,true);
       if(i%36===0 && i<posts-1){
-        // Move the notice two fence panels along at the overlook so
-        // neither seated visitor looks straight into a solid board.
-        const u=x+1.5;
-        const notice=side<0 && Math.abs(u-viewingRoof.x)<viewingRoof.length/2
-          ? u-2*length/posts:u;
-        box(frame,notice,1.52,z,.93,.398,.072,true);
-        boards.panel(notice,1.52,z-side*.04,-side*.9,0,.375,1,.251,.1855);
+        const sign=station+1.5;
+        if(turn){
+          box(frame,x,1.52,sign,.072,.398,.93,true);
+          boards.panel(x-.04,1.52,sign,0,.9,.375,1,.251,.1855);
+        }else{
+          // Move notices clear of the sight line from either bench.
+          const notice=side<0 && Math.abs(sign-viewingRoof.x)<viewingRoof.length/2
+            ? sign-2*length/posts:sign;
+          box(frame,notice,1.52,z,.93,.398,.072,true);
+          boards.panel(notice,1.52,z-side*.04,-side*.9,0,.375,1,.251,.1855);
+        }
       }
     }
   }
+  const firstPost=depotRoad+setback;
   for(const {side,edge,spans} of fieldWalks){
     const at=(d:number)=>edge+side*d;
     for(const [a,b] of spans) {
       const ramps=edge===birchLane ? [-1,1].map(s=>centralAvenue+s*(halfRoad+rampOffset))
         .filter(x=>a<x && x<b):[];
-      let start=a;
+      const depot=a===depotRoad+halfRoad;
+      if(depot)placeCorner(city,a,at(halfRoad),1,side);
+      let start=depot ? a+cornerExtent:a;
       function section(end:number){
         const x=(start+end)/2,length=end-start;
-        part(ramps.length ? "approach":"sidewalk",walk,x,curbHeight-.09,at(walkCenter),length,.18,walkDepth);
+        part(depot || ramps.length ? "approach":"sidewalk",walk,x,curbHeight-.09,at(walkCenter),length,.18,walkDepth);
         part("fieldStrip","#ded9c9",x,.055,at(halfRoad+.085),length,.022,.17);
       }
       for(const x of ramps){
@@ -173,18 +185,27 @@ export function fieldEdges(city:City) {
       }
     }
     if(side===1) {
-      for(const [a,b] of [[-1720,-279],[-273,-86],[-80,-37],[-17,120]])span(a,b,edge,side);
+      for(const [a,b] of [[firstPost,-279],[-273,-86],[-80,-37],[-17,120]])span(a,b,edge,side);
       // Taxi rank, terminal walkway and both sides of the vehicle gate.
       for(const x of [-276,-83,-36,-18])sidewalk(x,-191.9,2,27.8);
       board(-1279,edge,side,0);
       board(-706,edge,side,0);
       board(-56,edge,side,1);
     } else {
-      span(-1720,120,edge,side);
+      span(firstPost,120,edge,side);
       board(-1244,edge,side,2);
       runwayOverlook(city,boards.panel);
     }
   }
+  // Join the two corner landings behind Runway 18. Keep poles and
+  // mesh clear of the extended centreline so the approach stays open.
+  const [start,end]=depotWalk.spans[0];
+  const length=end-start-2*cornerExtent,mid=(start+end)/2;
+  part("approach",walk,depotRoad+walkCenter,curbHeight-.09,mid,walkDepth,.18,length);
+  part("fieldStrip","#ded9c9",depotRoad+halfRoad+.085,.055,mid,.17,.022,length);
+  span(airportRoad+setback,-60,depotRoad,1,true);
+  span(60,birchLane-setback,depotRoad,1,true);
+  depotGuide(city);
   wire.finish("Airfield chain link");
   boards.finish("Airport Road and Birch Lane signs");
 }

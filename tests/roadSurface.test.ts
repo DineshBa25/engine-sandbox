@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
 import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
-  birchJunction, ridgeJunction, vistaJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
+  birchJunction, markedJunctions, ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { trafficBody } from "../src/city/fleet/specs";
 import { dwell, loop, onward } from "../src/city/bus/line";
@@ -57,7 +57,7 @@ test("crossings lie on their incoming lanes at both ends of every painted block"
   const stripes=new Map<string,number>();
   for(const lane of lanes){
     const paint=approachPaint(lane);
-    const marked=lane.to.signal || mustStop(lane) || lane.to===vistaJunction || lane.to===birchJunction;
+    const marked=lane.to.signal || mustStop(lane) || markedJunctions.includes(lane.to);
     assert.equal(!!paint,marked);
     if(marked)stripes.set(key(lane.to.x-lane.dx*crossingCenter,lane.to.z-lane.dz*crossingCenter),paint);
   }
@@ -79,7 +79,7 @@ test("crossings lie on their incoming lanes at both ends of every painted block"
 test("both ends of a block, including reversed turn bays, paint inlets exactly where the wheels find them",()=>{
   const {profiles,cells}=drainage();
   const count=[...profiles.values()].reduce((n,e)=>n+Number(e.left)+Number(e.right),0);
-  assert.equal(count,4*blocks.length+1);
+  assert.equal(count,4*blocks.length+7);
   const overlook=reverseLane(birchJunction.exits.find(e=>e.dx===-1)!);
   assert.ok(profiles.get(overlook)?.left && profiles.get(overlook)?.right);
   const surface=roadSurface(),p=surface.getAttribute("position"),g=surface.getAttribute("gutter");
@@ -151,8 +151,8 @@ test("a Sierra waiting diagonally at Alder Fuel keeps approaching traffic behind
   assert.ok(!car.blockedByPlayer && car.z>waiting.z);
 });
 
-test("Vista and Birch hold through and turning traffic on both crossed arms until the walker reaches the sidewalk",()=>{
-  for(const {x,z,exits} of [vistaJunction,birchJunction]){
+test("Marked intersections hold through and turning traffic on both crossed arms until the walker reaches the sidewalk",()=>{
+  for(const {x,z,exits} of markedJunctions){
     for(const entry of exits)for(const next of exits){
       if(entry===next)continue;
       const lane=reverseLane(entry);

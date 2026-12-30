@@ -1,6 +1,6 @@
 import { WalkKeys } from "./walkKeys";
 import { atStreetLevel } from "./paving";
-import { fieldWalks, walkCenter } from "./aviation/fieldWalks";
+import { depotWalk, fieldCurbs, walkCenter } from "./aviation/fieldWalks";
 import { rampLanding } from "./curbRamps";
 import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
@@ -156,15 +156,19 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
     return {x,z:harbor+3};
   // The lot search only sees the opposite sidewalk here. Step onto
   // the public path on this side, without crossing the travel lanes.
-  for(const {side,edge,spans} of fieldWalks){
-    const d=(z-edge)*side;
+  for(const curb of fieldCurbs){
+    const {side,edge,spans}=curb;
+    const alongX=curb!==depotWalk;
+    const u=alongX ? x:z,v=alongX ? z:x;
+    const d=(v-edge)*side;
     if(d<=0 || d>halfRoad)continue;
     for(const [a,b] of spans){
-      if(x<a || x>b)continue;
-      const pz=edge+side*walkCenter;
-      for(const dx of [0,-.9,.9,-1.8,1.8,-2.7,2.7]){
-        const px=x+dx;
-        if(px<a+.45 || px>b-.45 || Math.hypot(dx,pz-z)<2.5)continue;
+      if(u<a || u>b)continue;
+      const across=edge+side*walkCenter;
+      for(const delta of [0,-.9,.9,-1.8,1.8,-2.7,2.7]){
+        const along=u+delta;
+        if(along<a+.45 || along>b-.45 || Math.hypot(delta,across-v)<2.5)continue;
+        const px=alongX ? along:across,pz=alongX ? across:along;
         if(!blocked(px,pz,0,.45))return {x:px,z:pz};
       }
       return;

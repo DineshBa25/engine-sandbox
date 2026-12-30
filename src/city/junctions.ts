@@ -158,7 +158,8 @@ export const birchJunction=keys.get("-1220:108")!;
 export const vistaJunction=keys.get("-1220:250")!;
 // Mark every existing arm of these unsignalized junctions. The minor
 // roads already get transverse lines from their stop sign assemblies.
-export const markedJunctions=[vistaJunction,birchJunction];
+export const depotBirch=keys.get("-1750:108")!,depotAirport=keys.get("-1750:-216")!;
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport];
 // The fourth leg at Westview is the drivable highway beyond the city
 // grid. Keep Library Street open and stop the two side approaches.
 export const ridgeJunction=keys.get("-1000:1260")!;

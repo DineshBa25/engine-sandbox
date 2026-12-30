@@ -1,6 +1,8 @@
 import type * as T from "three";
 import { crossingCenter, crossingDepth, markedJunctions, mustStop, stopBar, type Lane } from "../junctions";
 import { halfRoad, localOffset, medianOffset, travelWidth } from "../plan";
+import { airportRoad, depotRoad } from "../aviation/fieldWalks";
+import { birchFront, birchLane } from "../central";
 import { inlet } from "../drainage";
 
 // The approach type belongs to the incoming lane, including the end
@@ -81,6 +83,31 @@ export function streetPaint(material:T.MeshStandardMaterial) {
         streetInk*=coverage(right,${(halfRoad-inlet.gutter).toFixed(2)},stepSize.y);
         streetInk*=clamp(.94+.16*mottling+.3*chips-worn*.22,.42,1.);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.807,.735),streetInk);
+      }
+      // The airfield side stays clear beyond the marked public lot.
+      // Follow the unbroken curb through each T. A side street on the
+      // opposite verge must not restart the hatch or move a reflector.
+      vec2 clearance=vec2(pavement.x-(${depotRoad}.),${birchLane}.-pavement.y);
+      bool depot=clearance.x>3.25 && clearance.x<${halfRoad}.
+        && pavement.y>${airportRoad+stopBar} && pavement.y<${birchLane-stopBar};
+      bool fence=clearance.y>3.25 && clearance.y<${halfRoad}.
+        && pavement.x>${depotRoad+stopBar} && pavement.x<${birchFront.north-halfRoad}.;
+      if(depot || fence){
+        float d=depot ? clearance.x:clearance.y;
+        float u=depot ? pavement.y:pavement.x;
+        vec2 aa=max(depot ? roadPixel.yx:roadPixel,vec2(.002));
+        float legible=1.-smoothstep(.45,1.3,aa.y);
+        float edge=${(localOffset+travelWidth/2).toFixed(3)};
+        float shoulder=smoothstep(edge-.25,edge-.09,d)*(1.-smoothstep(7.1,7.3,d));
+        float dash=coverage(mod(u+d,8.)-4.,.16,aa.x+aa.y);
+        float hatch=dash*coverage(d-5.39,1.53,aa.y);
+        float ink=max(coverage(d-edge,.06,aa.y),hatch);
+        float stud=coverage(mod(u,8.)-4.,.068,aa.x)*coverage(d-edge-.15,.06,aa.y);
+        float seam=1.-smoothstep(.02,.08+aa.y,abs(d-edge-.29-.06*mottling));
+        vec3 margin=vec3(.073,.082,.088)*(1.+.29*mottling+.55*chips-.2*seam);
+        vec3 paint=vec3(.75,.74,.69)*(.93+.12*mottling+.28*chips);
+        diffuseColor.rgb=mix(diffuseColor.rgb,mix(margin,paint,max(ink,stud)),shoulder*legible);
+        streetInk=max(streetInk,legible*(hatch+24.*stud));
       }`);
   };
 }
