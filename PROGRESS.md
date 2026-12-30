@@ -3978,3 +3978,22 @@ The night return through Vista showed the silver car's grille in the right parki
 A separate simulation sent a runner across the road just beyond the parked pickup near Pine. With the real city solids, the Integra and Sierra detected the runner as the line of sight cleared, 12.69 m ahead at 8.7 m/s. Without the obstruction the forecast identified the conflict at 18.35 m. This was a controlled trajectory in the street simulation. The browser drive had ordinary live traffic.
 
 The first replay tool still read the earlier street table and could not decode highway lane indices. After updating its input, the Sierra drove 314.29 m from Birch through Vista, stopped in the queue and turned onto Pine on green with zero contacts. The night rain views at 23 mph show the tail of the silver car on the right and the grille of the red car across the road. The production build, 19 focused street tests and all 1,156 combined tests passed.
+
+### Harbor drive through Cedar Pass in both cars
+
+The dry night Integra trip on the earlier highway build covered 15.88 km. The daylight Sierra trip on `1c085b7` covered 15.89 km with rain on the last approach to Pine Hills. Both used the shared city with live traffic, the fuel stop, parking at the waterfront, a walk to Salt & Fin, a return to the original car, the highway and a turn at Cedar Pass. The night drive predates the new chowder service, approach warning and lamp changes.
+
+The first daylight parking attempt made contact with queued traffic. The test driver had switched from following traffic to a fixed pull-in without checking the queue. A second attempt stopped at the parking approach when the test runner could not call its new headway check. Neither run counts as a completed trip. The next run started again in Pine Hills. The test driver required a clear approach and continued watching for traffic during the manoeuvre. In that run the first measured opening was 28.16 m.
+
+| Sierra section | Measured distance |
+| --- | ---: |
+| Pine Hills to Crown Center | 2,167.65 m |
+| Crown Center to Alder Fuel | 302.25 m |
+| Alder Fuel to Harbor Pier | 1,238.67 m |
+| Harbor Pier to the uphill lane above Westview | 4,526.27 m |
+| Cedar Pass turnaround and descent | 6,306.93 m |
+| Westview to Pine Hills in rain | 1,347.10 m |
+
+The leg counters omit the short pull into the parking bay and all walking. The Sierra's tank rose from 72.39 to 75.42 litres. After cycling the door at the station and restarting, the driver parked at the pier, crossed at Library Street, ate the chowder, returned the bowl and walked back via Union Square. The truck restarted in the same space. On the return grade, the driver stopped, selected Rain from the city map, requested directions to Pine Hills and drove home. The final navigation cue said Arrived. The vehicle stopped at 0 mph and the engine shut down. Each completed run recorded zero contacts and no browser errors, resets or teleports after the saved start.
+
+These are Playwright runs at 844 × 390 in Chromium with software WebGL, an emulated touch viewport, generated gamepad input and a stepped simulation clock. They exercise the route and interactions. They do not establish physical-device performance.

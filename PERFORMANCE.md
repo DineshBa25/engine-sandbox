@@ -4724,6 +4724,21 @@ The two daylight walks used the same saved Integra position and stopped at the s
 
 The reported JavaScript heap at the counter was 440.7 MB before and 461.1 MB during the second walk. Initial load took 135 and 258 seconds respectively on shared software WebGL with different concurrent workloads. These are individual process readings. The second walk also rendered an extra view while carrying the fruit. Neither run measures physical phone performance.
 
+The isolated Bay Produce counter took seven draws before and after the change at rest. Geometry fell from 123,612 to 122,640 triangles. With the apple on the plate, the live display and the printed receipt, the room used 12 draws and 123,786 triangles. The following medians include a synchronous pixel readback in Chromium on Mesa llvmpipe. Each group interleaved the three views over three warm-ups and twelve measured frames.
+
+| View and concurrent work | Former counter | New counter, empty | Paid sale |
+| --- | ---: | ---: | ---: |
+| 844 × 390 during the test suite and drives | 310.4 ms | 398.0 ms | 330.4 ms |
+| 320 × 568 during the test suite and drives | 153.9 ms | 164.5 ms | 265.0 ms |
+| 844 × 390 during one drive | 96.9 ms | 97.6 ms | 85.2 ms |
+| 320 × 568 during one drive | 72.5 ms | 50.0 ms | 54.2 ms |
+
+The timing differences reverse under different loads. Check frame pacing on physical hardware before drawing a performance conclusion.
+
 ### Central Avenue return
 
 Two 844 × 390 emulated Sierra runs reached the comparison frame at 23 mph in night rain, 134.50 m into the drive near Vista. The earlier scene used 899 calls and 1,992,864 triangles across all passes. The corrected scene used 897 and 1,996,840. Other traffic, lamp and streetscape changes also separate these two builds. The comparison checks the direction and placement of the parked cars.
+
+### Daylight Sierra to Cedar Pass and back in rain
+
+The continuous run on `1c085b7` captured 21 in-game views at 844 × 390. The Crown Center stop registered 1,494 calls and 2,168,594 triangles across all passes. Parking by Maple Place registered 996 and 1,726,894. A bowl at Salt & Fin registered 73 and 404,104. The Cedar Pass turn registered 761 and 758,216. The rainy approach to Meadow Road registered 1,226 and 2,291,256. Arrival at Pine Hills registered 940 and 2,136,957. This run advanced the simulation between captures using a stepped clock. It supplies no real-time frame rate.
