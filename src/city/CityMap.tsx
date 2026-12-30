@@ -4,7 +4,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStor
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
 import { forecourt } from "./fuel";
-import { destinations, district, harbor, paws, pier, river, roads, soundPier, type Pose } from "./plan";
+import { destinations, district, harbor, orchardParking, paws, pier, river, roads, soundPier, type Pose } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
 import "./city.css";
 import { AircraftPicker } from "../components/AircraftPicker";
@@ -287,6 +287,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           </>}
           {(!driving || section==="All" || section==="City") && <>
           <div className="line-title">Port Alder <small>City centre</small></div>
+          {driving && <TouchButton className="club-stop" onClick={()=>choose(orchardParking)}
+            title="Park on Marina Way and follow the green sign across Southport Road">
+            <span>{orchardParking.name}</span><small>Orchard Walk · Farmhouse</small>
+          </TouchButton>}
           {street && !street.bus && (!routing || street.pose) && <TouchButton className="club-stop"
             title="Park at Market Station and board the nearest live bus"
             onClick={()=>{

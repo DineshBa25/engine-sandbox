@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {directions} from "../src/city/navigation";
-import {destinations,home,inWater} from "../src/city/plan";
+import {destinations,home,inWater,localOffset,orchardParking} from "../src/city/plan";
 import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
 import {highwayEdges, normalScale, passTurn} from "../src/city/highlands/highway";
@@ -38,6 +38,20 @@ test("the guide follows the correct side of the Cedar Pass island on both journe
       const across=(p.x-center(p.z))*side*normalScale(p.z);
       assert.ok(Math.abs(across-(inner+outer)/2)<.01);
     }
+  }
+});
+
+test("South Inlet directions finish at the Marina Way curb on either approach",()=>{
+  for(const side of [-1,1]){
+    const guide=directions(orchardParking.name);
+    guide.update(home.truck);
+    const {points,metres}=guide.state;
+    assert.ok(metres>1000);
+    const end=points.at(-1)!;
+    assert.equal(end.x,orchardParking.x);
+    assert.ok(Math.abs(end.z+1150)<4);
+    guide.update({x:end.x,z:-1150+side*localOffset,heading:side>0 ? Math.PI:0});
+    assert.equal(guide.state.instruction,"Arrived");
   }
 });
 

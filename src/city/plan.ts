@@ -35,6 +35,8 @@ function avenueStart(name:string, x:number, z:number) {
   return {name,x,z:z-laneCenter(true,z),heading:0};
 }
 export const soundPier = avenueStart("Sound Pier",-390,-1440);
+// A southbound curb space at the last crossing before Orchard Walk.
+export const orchardParking={name:"South Inlet",x:719,z:-1150+halfRoad-1.55,heading:Math.PI};
 export const motors = { name:"Alder Motors", x:-935, z:-222.5, heading:0 };
 export const paws = avenueStart("Paws Park",-420,-216);
 export const destinations = [

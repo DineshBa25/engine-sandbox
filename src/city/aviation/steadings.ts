@@ -210,6 +210,29 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     b.box("#183f35",location,.18,1.15,3);
     b.box("#785639",[756,.8,-1146.26],.2,1.84,.2);
     sign(root,[755.898,2.21,-1146.26],2.95,1.11,"South Inlet","Orchard Walk    •    0.5 km",-Math.PI/2,"#183f35");
+    // Frame the turn off Orchard Walk with short fence returns. Step
+    // the rails with the slope and leave the gravel drive open.
+    const first=yards[0],gateZ=first.z-first.d+14;
+    for(const side of [-1,1]){
+      let gx=first.x+side*4.31,gy=fieldRise(gx,gateZ);
+      const stain="#805b37";
+      if(side===-1){
+        const mid=gx-1.68,base=fieldRise(mid,gateZ);
+        b.box("#f1dbaf",[mid,base+1.18,gateZ],3.26,1.05,.132);
+        b.box("#244339",[mid,base+1.18,gateZ],3.17,.95,.16);
+        sign(root,[mid,base+1.18,gateZ-.092],3.09,.89,"Orchard Farm","House and garden",Math.PI,"#244339");
+        b.box("#4b4839",[mid,base+1.756,gateZ],3.45,.1,.36);
+      }
+      for(let i=0;i<4;i++){
+        const nx=gx+side*3.36,ny=fieldRise(nx,gateZ);
+        b.box(stain,[nx,ny+.64,gateZ],.216,1.55,.216);
+        b.box("#dcdab9",[nx,ny+1.432,gateZ],.246,.104,.246);
+        for(const h of [.41,.83,1.19])b.span("#a37d52",[gx,gy+h,gateZ+.042],[nx,ny+h,gateZ+.042],.116);
+        if(i===0 && side===1)b.span("#805b37",[gx,gy+.37,gateZ-.02],[nx,ny+1.2,gateZ-.02],.118);
+        solids.add((gx+nx)/2,gateZ,3.44,.24,Math.max(gy,ny)+1.47);
+        gx=nx;gy=ny;
+      }
+    }
     // Orchard blocks follow the hillside. Leave the approaches to each
     // steading and the planted bank of the canal unobstructed.
     for(const [x,z] of [[1082,539],[1510,227],[2920,-866],[3510,-1032]]){

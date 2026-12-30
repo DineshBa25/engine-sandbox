@@ -4027,3 +4027,9 @@ Built and signed two local Android packages. Verified the package contents, alig
 Rebuilt the farmyard surfaces, planted orchard rows and wheat, and detailed the house, garden and working barns. The porch camera looks past the post. The first walk exposed a plain strip at the Southport end of the lane. The city and farm now share matching cutouts for the full gravel path.
 
 Compared fixed views of the yards and hillside in WebGL, then inspected the house with daylight, sunset, night and wet-night lighting. Walked from Marina Way to the red house in Chromium using game files extracted from the signed Android package. Climbed the steps, sat in landscape and portrait, and stood up. A terrain regression checks the texture coordinates and single surface on either side of the gate. All 99 focused city, fields, parking, Crown Center, aviation and A380 tests passed.
+
+## A map stop for Orchard Farm
+
+The City category now lists South Inlet. Directions calculated a 1.8 km drive from Market Street in a 320 × 568 Chromium touch viewport. Fast travel placed the Integra on the southbound curb of Marina Way and Walk put the player on the adjoining sidewalk. The route continues on foot across Southport Road. A braced timber fence and a green Orchard Farm sign mark the first right. The first close look revealed a fence brace touching the lettering. The sign now occupies its own bay.
+
+The browser runs used the content of the signed APK. The walk from the opposite curb reached the porch, returned to the Integra and restarted the engine. The navigation checks cover arrival in each travel lane. The final terrain, navigation and Port Alder widebody tests passed. Android installation and phone frame rates still need physical device verification.

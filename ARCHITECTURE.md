@@ -3401,6 +3401,10 @@ Android keeps the same view through rotation, applies display cutout insets, pau
 
 ## Orchard Walk and farm materials
 
-The South Inlet terrain and its short connection to Southport occupy separate openings in `fieldSurface`. The two meshes merge into the same draw. The western edge of the gate shares the valley UV scale, so the gravel shader can reconstruct metres along the entire walk. Each house uses the same local coordinates on both sides of the road. A vertex attribute blends the aerial survey into one 128 × 112 m yard map. A repeating texture carries ground variation and individual stones in its alpha channel. The surface follows the existing triangulated terrain and receives rain through the shared weather uniform.
+The South Inlet terrain and its short connection to Southport occupy separate openings in `fieldSurface`. The two meshes merge into the same draw. The gate shares the valley UV scale, so the gravel shader can reconstruct metres along the entire walk. Each house uses the same local coordinates on both sides of the road. A vertex attribute blends the aerial survey into one 128 × 112 m yard map. A repeating texture carries ground variation and individual stones in its alpha channel. The surface follows the existing triangulated terrain and receives rain through the shared weather uniform.
 
 The farm buildings stay in six batches by road and canal bank. A finish attribute selects clapboards, metal seams, slate, glass, brickwork, timber and shutters. The houses reuse porch trim and garden geometry. The windbreaks use instanced tree crowns and a shared sheet of painted leaf clusters, fruit, grasses and flowers. The near plant beds and wheat draw within 260 m, sections of the roadside verge within 178 m and small architectural details within 560 m.
+
+### Finding Orchard Farm
+
+`orchardParking` in the city plan marks an open curb space beside the last junction of Marina Way. The city map uses that point for fast travel and routes drivers to the appropriate lane for directions. Drivers on either side can arrive alongside the space. The existing pedestrian system handles the last leg. The driveway sign faces the first agricultural road and the short flanking fences sample the terrain at each post.

@@ -1,6 +1,6 @@
 import { bayOffsetAt, bayProgress, lanes, ridgeJunction, turnSign, usesBay, type Lane } from "./junctions";
 import { drivewayHalf, forecourt, station as fuelStation, stationBlock, stationExits } from "./fuel";
-import { halfRoad, soundPier, type Point, type Pose } from "./plan";
+import { halfRoad, orchardParking, soundPier, type Point, type Pose } from "./plan";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
 import { club } from "./harbor/course";
@@ -192,10 +192,13 @@ function stationRoute(side:number,goal:Point & {lane:Lane}) {
 function streetDirections(name:string,stop?:Driver & {name:string}) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
   const fuel=name===fuelStation.name;
-  const station=stop??[...railStops,club,{...forecourt,x:stationExits[1].x,heading:-Math.PI/2},soundPier,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
+  const station=stop??[...railStops,club,{...forecourt,x:stationExits[1].x,heading:-Math.PI/2},soundPier,orchardParking,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
+  // Orchard Walk begins on foot. Accept either travel lane alongside
+  // the parking bay so drivers can arrive from both ends of Marina Way.
+  const arrivalRadius=station===orchardParking ? halfRoad+1:station ? 3:18;
   const state:Guidance={destination,points:[],metres:0,instruction:"Continue",next:0};
   let route:Lane[]=[];
   let exit:ReturnType<typeof stationRoute>|undefined;
@@ -204,7 +207,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     // Route to the actual curb cut, then onto the forecourt. Off-road
     // matching would otherwise send a driver at a pump back to the grid.
     const inside=fuel && onForecourt(p);
-    if(inside || (!fuel && distance(goal,p)<(station ? 3:18))) {
+    if(inside || (!fuel && distance(goal,p)<arrivalRadius)) {
       state.instruction="Arrived";
       state.metres=state.next=0;
       state.points=[];
