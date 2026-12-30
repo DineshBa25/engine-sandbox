@@ -1,6 +1,6 @@
 # Known issues and outstanding checks
 
-- The pier counters offer the existing chowder conversation, coffee order and boarding directions. The kitchen equipment is scenery. Fish tacos are on the painted sign but cannot be ordered. The wheel is boarded at the gate beside the red rails.
+- Salt & Fin serves one bowl at the counter. Walking away clears the tray. There is no takeaway or payment. The kitchen equipment is scenery. Fish tacos are on the painted sign but cannot be ordered. The other stands offer coffee and boarding directions. Board the wheel at the gate beside the red rails.
 
 - Crown Green has five separate paths to Willow Street. The paths lead through individual blocks. Cross at the street corners to continue between gardens. Background pedestrians still use the outer sidewalks.
 

@@ -221,6 +221,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   const terrace=terraceLens(session,camera);
   const rail=railCamera(session,camera);
   const park=fetchCamera(session,camera);
+  let trayPitch=0,trayYaw=0,manualLook=false;
   let replyUntil=0, bob=0;
   let dropOff:(()=>void)|undefined, lastHeading=0;
   let rooms:World["rooms"]|undefined;
@@ -316,6 +317,8 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     return true;
   }
   function exit() {
+    trayPitch=trayYaw=0;
+    manualLook=false;
     (session.explore.room?.address??session.explore.preview)?.entrance?.set(false);
     (session.explore.room?.address??session.explore.preview)?.patio?.set(false);
     rooms?.clear();
@@ -685,7 +688,28 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       camera.updateProjectionMatrix();
     }
     camera.position.set(p.x*scale,vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius+scale*eyeLevel,p.z*scale);
-    camera.rotation.set(p.pitch,Math.PI/2-p.heading,0,"YXZ");
+    // Glance down at the serving tray without changing the walker’s
+    // bearing. A drag or a step gives the view back immediately.
+    const tray=session.encounter?.tray;
+    if(!tray)manualLook=false;
+    else if(session.lookDrag || f || r || down("arrowleft") || down("arrowright"))manualLook=true;
+    if(tray || trayPitch || trayYaw) {
+      let pitch=0,yaw=0;
+      if(tray && !manualLook) {
+        const dx=p.x-tray.x,dz=p.z-tray.z;
+        const angle=Math.atan2(dz,dx)-p.heading;
+        yaw=Math.atan2(Math.sin(angle),Math.cos(angle));
+        // Frame the food just below centre. Leave the cook's face below
+        // the taller toolbar on narrow screens, with space to lift the spoon.
+        const below=.105-.052*T.MathUtils.smoothstep(camera.aspect,.77,1.6);
+        const offset=Math.atan(2*below*Math.tan(fov*Math.PI/360));
+        pitch=Math.atan2(tray.height-eyeLevel,Math.hypot(dx,dz))+offset-p.pitch;
+      }
+      trayPitch=T.MathUtils.damp(trayPitch,pitch,9,dt);
+      trayYaw=T.MathUtils.damp(trayYaw,yaw,9,dt);
+      if(Math.abs(trayPitch)+Math.abs(trayYaw)<.001)trayPitch=trayYaw=0;
+    }
+    camera.rotation.set(p.pitch+trayPitch,Math.PI/2-p.heading-trayYaw,0,"YXZ");
     if(session.seat?.pool)lookDown(camera,p.height);
     if(session.seat?.golf)overGreen(camera);
     if(session.seat?.race)raceCamera(camera,p.height);

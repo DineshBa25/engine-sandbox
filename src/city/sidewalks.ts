@@ -14,6 +14,7 @@ import { buildNow } from "./entry";
 import { buildMarket, type Meeting } from "./market";
 import type { City } from "./scenery";
 import { visitors } from "./harbor/visitors";
+import { chowderCounter } from "./harbor/chowder";
 import { commuters as ferryRiders } from "./ferry/passengers";
 import { atPort, type Port } from "./ferry/line";
 import { sailingNotice } from "./ferry/ride";
@@ -49,6 +50,7 @@ import { flightSchool } from "./aviation/visitors";
 import { byScope, type Track } from "./aviation/pattern";
 
 export type Encounter = Point & {
+  tray?:Point & {height:number};
   place?:import("./cafe/plan").Place;
   use?:()=>string;
   lift?:import("./parking/access").Lift;
@@ -107,6 +109,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
   const shops=yield* buildMarket(city);
   yield;
   const actors=crowd(city);
+  const chowder=chowderCounter(city.world);
   const walks=sidewalkRoutes();
   const near:Resident[]=[];
   const passage={city,nearby:[] as Resident[]};
@@ -138,6 +141,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
     count=0;
     queued ||= city.view.waitForCamera(finish);
     const onFoot=walking && atStreetLevel(eye.height);
+    chowder.update(eye,time,onFoot);
     passage.nearby.length=0;
     for(const p of near)passage.nearby.push(p);
     near.length=dogs.length=0;
@@ -233,7 +237,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
         say({x,z:z+shop.side*1.32,name:identity(shop).name,line:timeOfDay()==="Day" ? "Morning! What can I get you?":"Evening! Coffee for the road?",
           action:"Order coffee",reply:"One house roast, fresh off the machine. Enjoy!",cafe:"house"});
       }
-      visitors(eye,time,appear,say);
+      visitors(eye,time,appear,say,chowder);
       festivalGuests(eye,broadcast??setAt(time),time,appear,say);
       if(events.aircraft) flightSchool(eye,time,events.aircraft,appear,say,events.alder);
       salesFloor(eye,time,appear,say);

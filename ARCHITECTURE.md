@@ -3326,3 +3326,9 @@ Two visitors walk between the shops and the promenade. They cross the arm facing
 Before stepping down, visitors check for existing vehicle reservations, traffic clearing the far side and the player's approach. The occupied arm blocks new through or turning movements that would cross it. A turn using only the other two arms can continue. The player's position and the two visitors are checked independently. A visitor can step aside to pass a person on foot. The car and aircraft snapshots carry distance, direction, walking state, lateral movement and time at the end of each path in eight floats. Signal timings remain separate.
 
 The former 11 m proximity check clipped the predicted braking path of both reference cars. While driving, the nearby list now includes pedestrians within 27 m. The brake controller can test up to 23 m of travel plus the nose offset and contact margin. It still checks obstructions, floor height, speed and steering. Once braking begins, subtract the car’s travel from the original stopping path each step. Someone still occupying this path keeps the brakes applied even as the instantaneous stopping distance shrinks. The short release timer starts once the path clears. Walking retains the 11 m local list.
+
+### Counter service at Salt & Fin
+
+The pier owns one reusable tray. The sidewalk clock drives the handoff, the cook's reach, two spoon lifts, the soup level and the return. The first order builds the bowl, sourdough, spoon and steam. These parts stay local to the stall. A driver leaving on foot, reentering a vehicle or leaving deck level cancels the order.
+
+The walking camera glances down at the tray without moving the player or saving a new direction. The angular offset depends on the vertical field of view and the screen shape. Moving or dragging gives the player control again. Nearby conversations, coffee and the wheel keep their existing camera behavior.

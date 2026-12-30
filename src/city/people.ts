@@ -15,7 +15,7 @@ export type Resident=Point & {
   seated?:boolean; typing?:boolean; dog?:boolean; coffee?:boolean; speaking?:boolean; barista?:boolean;
   running?:boolean; height?:number; shirt?:string; look?:number;
   stridePhase?:number; serving?:number; drink?:Drink; phone?:boolean; book?:boolean; parcel?:boolean;
-  mechanic?:boolean; repairHeight?:number; sheltered?:boolean;
+  mechanic?:boolean; repairHeight?:number; sheltered?:boolean; cook?:number;
   act?:Act; rhythm?:number;
 };
 
@@ -48,9 +48,11 @@ export function crowd(city:City,interior=false) {
 
   function draw(person:Resident,time:number,near:boolean,alert=false) {
     const {id,x,z,seated,dog:pet,coffee,walking,speaking,barista,running,serving}=person;
-    const coat=barista ? "#f8eddb" : person.shirt ?? coats[id%coats.length];
+    const cook=person.cook;
+    const uniform=barista || cook!==undefined;
+    const coat=uniform ? "#f8eddb" : person.shirt ?? coats[id%coats.length];
     const denim=pants[Math.floor(id/4)%pants.length], face=skin[Math.floor(id/3)%skin.length];
-    const size=seated || barista || (person.act && person.act!=="dance") ? 1:residentScale(id);
+    const size=seated || uniform || (person.act && person.act!=="dance") ? 1:residentScale(id);
     const t=time+id*3.34;
     const cycle=person.stridePhase ?? t*(running ? 11:6.2);
     const gait=walking ? Math.sin(cycle):0;
@@ -62,7 +64,7 @@ export function crowd(city:City,interior=false) {
     const breadth=.92+(id%5)*.042;
     const y=person.height??.125;
     const sip=coffee && !walking && !speaking && !person.look ? Math.max(0,Math.sin(t*.81))**7:0;
-    const apron=barista ? menu[person.drink??"house"].sleeve:undefined;
+    const apron=cook!==undefined ? "#124566":barista ? menu[person.drink??"house"].sleeve:undefined;
     const jacket=!apron && !running && id%3!==2;
     const shoulder=.19*breadth;
     anchor(x,y,z,person.facing,size);
@@ -90,7 +92,7 @@ export function crowd(city:City,interior=false) {
       } else {
         for(const u of [.312,.356]) part(model.band,cream,0,hip+u,0,breadth,1,breadth);
       }
-      if(!person.act && !barista && !seated && !running && id%3===0) {
+      if(!person.act && !uniform && !seated && !running && id%3===0) {
         part(ball,"#844b36",-.17,hip+.273,0,.211,.461,.339);
         part(box,"#623926",-.266,hip+.164,0,.066,.143,.248);
         for(const s of [-1,1]) {
@@ -101,7 +103,7 @@ export function crowd(city:City,interior=false) {
     }
     const tilt=person.look ?? (walking ? .051*Math.sin(t*2):.119*Math.sin(t*1.3));
     if(near) anchor(x,y,z,person.facing+tilt,size);
-    portrait(id,t,hip+.721+(speaking ? .008*Math.sin(t*6):0),face,coat,near,speaking,barista);
+    portrait(id,t,hip+.721+(speaking ? .008*Math.sin(t*6):0),face,coat,near,speaking,uniform);
     if(near) anchor(x,y,z,person.facing,size);
     const play=person.act && perform(model,person.act,beat,hip,id);
     for(const s of [-1,1]) {
@@ -131,7 +133,8 @@ export function crowd(city:City,interior=false) {
       const target=person.repairHeight===undefined ? undefined:person.repairHeight/size;
       const ratchet=target!==undefined;
       const stroke=Math.sin(t*6.2);
-      const targetHand=person.typing ? [.483+.017*Math.cos(t*5+s),hip+.301+.013*Math.sin(t*14+s),s*.134]:
+      const targetHand=cook!==undefined ? [.31+.285*cook,hip+.181-.148*cook,s*.217]:
+        person.typing ? [.483+.017*Math.cos(t*5+s),hip+.301+.013*Math.sin(t*14+s),s*.134]:
         person.parcel ? [.337,hip+.218,s*.161]:person.book ? [.402,hip+.323,s*.164]:play?.(s);
       const hand=targetHand ? targetHand[0]:ratchet ? .35+.025*stroke:reading ? .363:raised ? .235:presenting ? .313+.175*reach:gesture ? .385:
         holding ? seated ? .403-.19*sip:.318-.105*sip:leash ? .23:seated || barista ? .324:.093-stride*.78;
@@ -140,7 +143,7 @@ export function crowd(city:City,interior=false) {
         gesture ? .456+.066*Math.sin(t*5):holding ? seated ? .389+.19*sip:.273+.306*sip:
         leash ? .064:barista ? .335:reading ? .427:seated ? .114:running ? .237:-.044+Math.abs(stride)*.22);
       const side=targetHand ? targetHand[2]:s*(ratchet ? .13:raised ? .24:leash ? .273:holding ? .233-.172*sip:reading ? .092:seated ? .187:.244);
-      const elbow=play ? hand*.39:.047-stride*.58+(.11*sip+.104*reach)*(s===1 ? 1:0);
+      const elbow=play || cook!==undefined ? hand*.39:.047-stride*.58+(.11*sip+.104*reach)*(s===1 ? 1:0);
       const elbowY=play ? (hip+.42+wrist)*.5-.127:hip+.191+.105*(s===1 ? sip:0);
       limb(coat,0,hip+.437,s*shoulder,elbow,elbowY,s*.252,.132);
       limb(jacket ? coat:face,elbow,elbowY,s*.252,hand,wrist,side,.095);

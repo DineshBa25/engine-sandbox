@@ -3,6 +3,7 @@ import type { Resident } from "../people";
 import type { Encounter } from "../sidewalks";
 import { boarding, atGate } from "./ride";
 import { coffeeStand, fishStand, ticketStand } from "./boardwalk";
+import type { chowderCounter } from "./chowder";
 
 // Each promenade has two counter-rotating circuits around its kiosk. Stagger
 // the groups but keep speed constant within a lane so they can't catch up.
@@ -19,17 +20,23 @@ export function stroller(i:number,time:number):Resident {
     walking:true,dog:i%9===0,coffee:i%3===1 && i%9!==0};
 }
 
-export function visitors(eye:Pose,time:number,appear:(person:Resident)=>void,say:(event:Encounter)=>void) {
+export function visitors(eye:Pose,time:number,appear:(person:Resident)=>void,say:(event:Encounter)=>void,
+  chowder?:ReturnType<typeof chowderCounter>) {
   if (Math.abs(eye.x-pier.x)>119 || Math.abs(eye.z-pier.wheelZ)>149) return;
   const height=pier.deck;
   const queue=[coffeeStand,fishStand,ticketStand];
   for(const [i,p] of queue.entries()) {
-    appear({...p,z:p.z+.055,id:76001+i*11,height:height+.17,walking:false,facing:Math.PI/2,sheltered:true,speaking:true,barista:i===0,drink:i===0 ? "bay":undefined});
+    const reach=i===1 ? chowder?.reach??0:0;
+    appear({...p,z:p.z+.055+reach*.172,id:76001+i*11,height:height+.17,walking:false,
+      facing:Math.PI/2,sheltered:true,speaking:!reach,barista:i===0,drink:i===0 ? "bay":undefined,
+      cook:i===1 ? reach:undefined});
     const x=p.x,z=p.z+1.75;
     if (i===0) say({x,z,cafe:"bay",name:"Alder Coffee",line:"Something hot for the sea breeze?",
       action:"Order coffee",reply:"One Bay Blend. Mind the gulls!"});
-    if (i===1) say({x,z,name:"Salt & Fin",line:"Catch came in at six. Want a taste?",
-      action:"Try the chowder",reply:"Cod, potatoes and a little smoked salt. That's the whole secret."});
+    if (i===1) {
+      const order=chowder?.offer(eye);
+      if(order)say(order);
+    }
     if (i===2) say({x,z,name:"Wheel attendant",line:"Looking to ride the Eye?",
       action:"Ask about boarding",reply:"Follow the red rails on your right. One lap takes just under two minutes."});
   }

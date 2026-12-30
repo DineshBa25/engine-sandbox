@@ -13,6 +13,7 @@ import { boarding, interval, nextCabin, rideStatus, suspension, wheel } from "..
 import { stroller, visitors } from "../src/city/harbor/visitors";
 import { carriesUmbrella } from "../src/city/weather/umbrellas";
 import { coffeeStand, fishStand, ticketStand } from "../src/city/harbor/boardwalk";
+import { chowderCounter } from "../src/city/harbor/chowder";
 import type { createCity } from "../src/city/world";
 
 const brush=new Proxy({},{get:()=>()=>brush});
@@ -136,6 +137,42 @@ test("kiosks, coffee and the ride have reachable interaction points",()=>{
     assert.equal(life.update(p,i*3,driver,true)?.action,"Ride the wheel");
     assert.ok(!life.blocked(p.x,p.z,.3));
   }
+});
+
+test("the chowder counter hands out one portion, takes the bowl back and clears abandoned orders",()=>{
+  const world=new T.Group(),service=chowderCounter(world);
+  const customer={...driver,x:fishStand.x,z:fishStand.z+2.04,height:pier.deck};
+  function at(time:number) {
+    service.update(customer,time,true);
+    return service.offer(customer)!;
+  }
+  assert.equal(service.offer({...customer,z:fishStand.z-2}),undefined);
+  assert.equal(world.children.length,0);
+  assert.match(at(0).use!(),/Cod/);
+  assert.equal(at(.7).action,"");
+  assert.ok(service.reach>.95);
+  const tray=world.children[0],soup=tray.getObjectByName("Cod, potato and chives")!;
+  const first=tray.position.z;
+  assert.equal(at(2).action,"Take a spoonful");
+  assert.ok(tray.position.z>first && tray.position.z<fishStand.z+1.14);
+  const full=soup.position.y;
+  at(2).use!();
+  assert.equal(at(2.55).use,undefined);
+  assert.ok(tray.getObjectByName("Spoon")!.position.y>.25);
+  assert.equal(at(4).action,"Finish chowder");
+  assert.ok(soup.visible && soup.position.y<full);
+  at(4).use!();
+  assert.equal(at(6).action,"Return bowl");
+  assert.ok(!soup.visible && tray.visible);
+  at(6).use!();
+  assert.equal(at(8).action,"Try the chowder");
+  assert.ok(!tray.visible);
+  at(9).use!();
+  at(11);
+  service.update({...customer,x:customer.x+6},11.1,true);
+  assert.ok(!tray.visible);
+  assert.equal(at(12).action,"Try the chowder");
+  assert.equal(world.children.length,1);
 });
 
 test("walking camera cancels before boarding, exits at height, and resets after the full ride",()=>{

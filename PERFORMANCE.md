@@ -4679,3 +4679,7 @@ A second run of the alternating traffic CPU comparison, with both browser drives
 A survey from 1.35 m above the driving lane tested 27 points on each of 12 timber boards. Six paved approaches per board and four gravel approaches per board gave 1,512 rays. Before clearing the approaches, trees and other roadside objects intercepted 53 rays at Cedar Pass, Axle Twist, The Chute and Pine Camp. After relocation the same survey reported zero. The 5,250 firs still occupy 48 batches. Placement runs once when building each tile.
 
 In the matching 1280 × 720 Cedar Pass view, the updated sign frames and planting kept 333 submitted draws and increased geometry from 1,304,212 to 1,304,500 triangles. The board at 40 m from the turn was fully visible from the original start.
+
+### Salt & Fin
+
+The first order builds five meshes. The cook shares the existing pedestrian batch. With the bowl on the counter, the first 844 × 390 night visit in software Chromium recorded 85 draws and 440,308 triangles across all passes. The spoon lift recorded 87 draws and 436,300 triangles. The camera moves during service, so these whole-frame figures include visibility changes. No tray is built for a player who drives past.

@@ -45,7 +45,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Open a paved turnaround at Cedar Pass. Keep the gravel connection open and route the navigator around the painted island in either direction.
 - [x] Separate oncoming traffic headlights and brighten stop lamps. Align wet-road streaks with the model's outer lenses and verify depth occlusion.
 - [x] Give city-bound drivers a turnaround instruction on the climb. Check signs against roadside planting through the bends and follow the entire turn into the downhill lane.
-- [ ] Serve a bowl at Salt & Fin, finish the meal on foot and return to the car without leaving a stale order behind.
+- [x] Serve a bowl at Salt & Fin, finish the meal on foot and return to the car without leaving a stale order behind.
 - [ ] Repeat the full trip on the combined dispenser and pedestrian build with the lighting reversed between cars. Check the approaches in dry darkness and the return after rain begins.
 
 ## Flight expansion
