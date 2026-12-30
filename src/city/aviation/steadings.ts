@@ -250,22 +250,15 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         gx=nx;gy=ny;
       }
     }
-    // A pull-through parking space beside the garden gate. Keep the
-    // pedestrian path and the return loop clear of the rail ends.
-    const {x:px,z:pz,height:py}=visitorBay;
-    for(const dir of [-1,1]){
-      const x=px+dir*3.56,z=pz+2.15;
-      b.box("#785639",[x,py+.31,z],.164,.85,.164);
-      b.box("#f1dbaf",[x,py+.714,z],.189,.113,.189);
-      solids.add(x,z,.17,.17,py+.77);
-      if(dir<0){
-        b.box("#805b37",[x,py+.99,z],.16,.61,.16);
-        b.box("#254539",[x,py+1.36,z],.14,.69,1.58);
-        sign(root,[x-.08,py+1.36,z],1.54,.64,"P   Visitors","Garden gate  →",-Math.PI/2,"#254539");
-        b.box("#4c4639",[x,py+1.73,z],.31,.08,1.67);
-        lamp(-z,x-.16,py+1.662,"#ffe6ac",.55);
-      }
-    }
+    // Only mark the arrival end. The other end crosses the garden walk.
+    const px=visitorBay.x-3.56,pz=visitorBay.z+2.15,py=visitorBay.height;
+    b.box("#785639",[px,py+.55,pz],.164,1.32,.164);
+    b.box("#f1dbaf",[px,py+.714,pz],.189,.113,.189);
+    solids.add(px,pz,.17,.17,py+1.76);
+    b.box("#254539",[px,py+1.36,pz],.14,.69,1.58);
+    sign(root,[px-.09,py+1.36,pz],1.54,.64,"P   Visitors","Garden gate  →",-Math.PI/2,"#254539");
+    b.box("#4c4639",[px,py+1.73,pz],.31,.08,1.67);
+    lamp(-pz,px-.16,py+1.662,"#ffe6ac",.55);
     // Orchard blocks follow the hillside. Leave the approaches to each
     // steading and the planted bank of the canal unobstructed.
     for(const [x,z] of [[1082,539],[1510,227],[2920,-866],[3510,-1032]]){

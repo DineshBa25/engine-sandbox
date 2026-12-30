@@ -4053,3 +4053,9 @@ The revised 320 × 568 desk view showed flowers, fields and hills through the gl
 ## Drive to Orchard Farm
 
 Added a graded two-way road out of Port Alder, a visitor parking loop, turn guidance, driveway signs and an apple stand beside the garden. The old release stopped an Integra at x = 768.29 when the road continued in plain view. In a mobile Chromium drive, the Integra left Marina Way under gamepad control, stopped before Southport and drove up to the garden without a collision or reset. The arrival cue appeared as the car rolled into the bay. The 34 checks covering fields, maps, routes, city generation and wheel contact passed after the new stand and ground transition were added.
+
+## Orchard Farm garden path
+
+The first walk from the cider barrel stopped 95 cm short of the garden path. A parking marker occupied the crossing. The bay now has one sign at the arrival end, with a stone walk from the counter to the gate. The field test samples the centre and both sides of that walk. All 28 focused checks passed, covering the farm, city, beverage service and navigation.
+
+The daylight Integra returned to South Inlet and the Sierra reached the bay in night rain. Both runs used a simulated controller in Chromium from the same start on Marina Way and both reached the parking target within 5 cm. The Android package retained its signing identity. The browser ran the packaged web assets with the network disabled.

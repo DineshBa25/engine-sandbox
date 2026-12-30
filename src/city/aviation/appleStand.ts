@@ -51,6 +51,15 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
     b.box(tint,[x,y,z],w,h,d);
   const round=(tint:string,x:number,y:number,z:number,r:number,h:number,r2=r)=>
     b.addOwned(new T.CylinderGeometry(r,r2,h,16),tint,[x,y,z]);
+  // Flush stone path along the passenger side, joining the front walk
+  // at the garden gate. Continue the final courses up to the counter.
+  for(let row=0;row<4;row++){
+    const start=row===3 ? 6:0;
+    for(let i=start;i<13;i++){
+      const stone=["#bda681","#c6b293","#b59f82","#ccb58c"][(i*7+row*row+Math.floor(i/3))%4];
+      box(stone,-5.705+i*.608,-.049,-2.939+row*.576,.592,.102,.558);
+    }
+  }
   box(wood,0,.425,-.09,3.36,1.03,1.35);
   for(let i=0;i<18;i++)box(i%3 ? claret:"#ab4935",(i-8.5)*.18,.47,-.773,.17,.84,.04);
   for(const h of [.056,.831])box(cream,0,h,-.809,3.35,.083,.06);

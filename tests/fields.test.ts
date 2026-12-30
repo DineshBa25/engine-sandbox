@@ -102,6 +102,10 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(Math.abs(farmRoad(visitorBay.x,visitorBay.z)!-visitorBay.height)<.001);
   assert.equal(farmRoad(channelX(-616),-616),undefined);
   const customer={...home.truck,...stand,z:stand.z-2};
+  for(let x=stand.x;x>=homesteads[0].x;x-=.08){
+    // Include both edges of the path between the barrel and garden gate.
+    for(const side of [-1,0,1])clear(x,stand.z-2.54+side*.64);
+  }
   assert.ok(solids.blocked(stand.x,stand.z,stand.height,.29));
   assert.equal(clear(customer.x,customer.z),fieldRise(customer.x,customer.z));
   const offer=setView(customer.x,customer.z,0,customer)!;
