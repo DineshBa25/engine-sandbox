@@ -19,6 +19,7 @@ import {rainfall} from "../../city/weather/rain";
 import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
 import {widebody} from "./airframe";
+import {exteriorViews} from "./externalCameras";
 import {signalLights} from "./signals";
 import {tireShadows} from "./contact";
 import {runwayBeams} from "./forwardLights";
@@ -40,6 +41,7 @@ import {driveStation,flapHinge,section as wingSection,skin,WingBend} from "./win
 
 const [driveX,driveY]=skin(wingSection(-driveStation),flapHinge,-1,0);
 const views={
+  ...exteriorViews,
   Front:[-56,9.4,-5.4,-32,5.96,0,34],
   Nose:[-36,6.6,0,-117,2,0,56],
   Orbit:[-23,17,-95,-3,6,0,32],
@@ -76,6 +78,9 @@ const views={
 const starting=[-77,4.45,0,-12,3.3,0,29.5];
 type Preset=keyof typeof views|DeckView|CabinView|"Flyby";
 function interior(target:Preset):target is DeckView|CabinView{return target!=="Flyby" && !(target in views);}
+function mounted(target:Preset){
+  return target==="Wing" || target==="Nose" || target in exteriorViews;
+}
 function passenger(target:Preset):target is CabinView{return target==="Main deck" || target==="Upper deck" || target==="Wing seat";}
 export type Camera=Preset|"Tour";
 function guided(s:Circuit,rate:number):Preset{
@@ -164,7 +169,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
   const pass=new Flyby(),velocity=new T.Vector3();
   let gain=1;
   let view:Preset="Orbit",tour=true,startView=false,frame=0,paused=false,rate=1,dirty=true;
-  let wingLookDown=0,tailLookDown=0,shortEngine=0;
+  let wingLookDown=0,tailLookDown=0,taxiLookDown=0,shortEngine=0;
   let deck:ReturnType<typeof flightDeck>|undefined;
   const cabins:Partial<Record<CabinView,ReturnType<typeof cabin>>>={};
   let section:ReturnType<typeof cabin>|undefined;
@@ -217,6 +222,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     // tip in the extra vertical field. Portrait already has ample room.
     const wide=view==="Wing" ? T.MathUtils.smoothstep(camera.aspect,.95,1.73):0;
     wingLookDown=.134*wide;
+    // The pedal and yoke borders meet the wheel contact patch on short
+    // portrait phones. Look a little farther down to keep the stripe in view.
+    taxiLookDown=.1*(1-T.MathUtils.smoothstep(h,500,700))*(1-T.MathUtils.smoothstep(camera.aspect,.86,1.2));
     const landscape=T.MathUtils.smoothstep(camera.aspect,1,1.7);
     shortEngine=(1-T.MathUtils.smoothstep(h,320,460))*landscape;
     // Keep the outer trailing edge above the gear and thrust controls
@@ -234,7 +242,9 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
         view==="Flap drive" && h<400 ? 11*T.MathUtils.smoothstep(camera.aspect,1,1.7):
         view==="Ailerons" && h<400 ? 6*T.MathUtils.smoothstep(camera.aspect,1,1.7):4*wide;
       // The tall fin needs less horizontal room than the main wings.
-      const fit=view==="Tail" ? 1.31:1.76;
+      // Preserve the contact patch and a usable stretch of taxiway on
+      // narrow screens without stretching the edges of the fin camera.
+      const fit=view==="Tail cam" ? 1.34:view==="Taxi cam" ? 1.1:view==="Tail" ? 1.31:1.76;
       const lens=startView ? starting[6]:views[view][6];
       camera.fov=2*T.MathUtils.radToDeg(Math.atan(Math.tan((lens+extra)*Math.PI/360)*Math.max(1,fit/camera.aspect)));
     }
@@ -250,7 +260,7 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     section=undefined;
     jet.root.visible=!interior(view) || passenger(view);
     orbit.minDistance=view==="Flap drive" ? 2:4;
-    orbit.enabled=!interior(view) && view!=="Wing" && view!=="Nose" && view!=="Flyby" && view!=="Flap drive";
+    orbit.enabled=!interior(view) && !mounted(view) && view!=="Flyby" && view!=="Flap drive";
     canvas.style.cursor=view==="Panel" || view==="Pedestal" || view==="Fuel" ? "pointer":"";
     if(view==="Flyby"){pass.reset();resize();return;}
     if(interior(view)){
@@ -306,10 +316,11 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       camera.quaternion.premultiply(aircraft.quaternion).multiply(rig.quaternion);
       // Align the sloping track and lift the aft joint above the brake.
       camera.rotateZ(-.243);
-    }else if(view==="Wing" || view==="Nose"){
+    }else if(mounted(view)){
       camera.position.copy(rig.position).applyQuaternion(aircraft.quaternion).add(aircraft.position);
       camera.quaternion.copy(aircraft.quaternion).multiply(rig.quaternion);
       if(view==="Wing")camera.rotateX(-wingLookDown);
+      if(view==="Taxi cam")camera.rotateX(-taxiLookDown);
     }else{
       // Keep the full right wing above the pedals while banking. The
       // inspection orbit stays in body axes so the relative movement
@@ -470,7 +481,8 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
     jet.windows(night*(enginesOn && s.height<250 ? .17:1.14),!!person,lamps.beacon*night);
     if(jet.root.visible)jet.wipers(s.windshield.state,s.elapsed,night);
     const detail=view==="Spoilers" || view==="Flap tracks" || view==="Ailerons" || view==="Elevators";
-    const bay=view==="Gear bay" || view==="Bogie" || view==="Nose gear" ? "gear":view==="Flap drive" && "flap";
+    const bay=view==="Taxi cam" && s.gear>0 ? "taxi":
+      view==="Gear bay" || view==="Bogie" || view==="Nose gear" ? "gear":view==="Flap drive" && "flap";
     jet.lamps?.update(camera,lamps,!person && bay,!person && (view==="Controls" ? "full":detail && "detail"));
     beams(lamps.forward,camera.position,night,s.height);
     tide.value=s.elapsed;

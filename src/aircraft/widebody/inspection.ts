@@ -134,10 +134,13 @@ export function inspection(root:T.Group,metal:T.MeshStandardMaterial){
       }
       #include <opaque_fragment>`);
   };
-  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:"gear"|"flap"|false,wing:"full"|"detail"|false){
+  return {scan,update(camera:T.Camera,light:ExteriorLights,bay:"gear"|"flap"|"taxi"|false,wing:"full"|"detail"|false){
     // The full-span camera sits much farther away than the close-ups.
     // Extend the work light's reach without increasing near brightness.
-    inspectionEye.value.set(bay==="flap" ? 2:Number(!!bay),wing ? Math.min(light.night,light.scan):0,wing==="full" ? .003:.009);
+    // The ventral camera illuminates the nose leg in low light. Keep
+    // its exposure local to the airframe and independent of WING.
+    if(bay==="taxi")inspectionEye.value.set(0,light.night,.009);
+    else inspectionEye.value.set(bay==="flap" ? 2:Number(!!bay),wing ? Math.min(light.night,light.scan):0,wing==="full" ? .003:.009);
     power.value.set(light.scan,light.logo,light.night,light.wing);
     lenses.value=light.lenses;
     beacon.value=light.beacon*light.night;

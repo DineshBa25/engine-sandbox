@@ -3594,3 +3594,13 @@ Chromium followed the guided 738 past C onto the parallel and stopped on the J1 
 From the A380 cockpit on a wet night, the turn into E3 used to appear as a thin yellow line. Green and yellow lights now mark the bend in both directions on E2 and E3 and at the runway ends on E1 and E4. Look down the parallel taxiway to see blue reflections stop at the edge of the pavement.
 
 In Chromium touch emulation, two guided flights in rain and a 10 kt northerly wind reached B3, one via E3 from 09L and one via E2 from 27R. Captures include the cockpit, wing seat, chase view and exits from 320 × 480 to 1366 × 768. A manual daylight 09L run with flare assist reached touchdown at 210 ft/min. The production build and 1,110 tests passed. A separate software WebGL check sampled 46,599 reflected pixels in 74 views. Every sampled pixel intersected pavement. All 600 approach-light colour checks passed.
+
+### 2026-12-30 · A380 views for landing and parking
+
+At the bend onto the parallel taxiway the cockpit loses the pavement below the nose. **Camera views → Tail cam** now looks forward over the fuselage and wings. **Taxi cam** looks along the keel at the moving nose wheels. Both keep the same manual controls. The pilot still chooses when to change views. On a short portrait phone the lower camera looks a little farther down to clear the touch outlines.
+
+In rainy night touch emulation with a 10 kt crosswind, the A380 guide took 09L, turned at E3 and parked with its nose tires either side of the line on the B3 crossbar. The 320 × 480 run returned to Cockpit on the mark. A separate manual run on 568 × 320 used idle thrust at 40 feet, Flare assist and automatic braking to E3. It reached 10 kt with taxi guidance available. The 738 completed a wet crossing from Port Alder, touched down at 176 ft/min, taxied via E2 and shut down at B2.
+
+The production build passed. There were 1,111 passing tests before the portrait framing adjustment and 157 passing Gannet and widebody tests after it. All three aircraft passed 38 layout checks apiece. The A380 held yoke and rudder through third-finger flap and trim changes at 320 × 480, 568 × 320 and 812 × 375. Physical-device handling and GPU timings remain open.
+
+The desktop run at 1366 × 768 retracted the bridges, pushed back from B3 and started all four engines. During a separate final, a Web Audio analyser measured nonzero output in both exterior views and the cockpit. This confirms signal continuity during the changes. It does not establish engine sound accuracy.

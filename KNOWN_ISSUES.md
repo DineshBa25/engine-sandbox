@@ -1006,3 +1006,7 @@ The 738 practice trim is tuned for the starting fuel load in calm air. Hand flyi
 ### Rain at Gannet Bay
 
 The reflected light represents a thin film of water on rough pavement. The model uses the airport plan and depth testing. It does not trace a ray to find intervening vehicles, calculate puddle depth or mirror the aircraft. The alternating green and yellow paths cover the six painted bends off the north runway. The south runway retains straight crossings. Lamp brightness and the extent of each glint are visual estimates.
+
+### A380 exterior cameras
+
+The views are full screen. The simulated angles, lens widths and low-light exposure are estimates. The fin camera shows the wing roots, runway and turns, with the tips outside the image on narrow screens. The taxi camera shows the nose wheels and the marking under them. The main bogies trace a different arc, so use the wider view for wing and corner clearance.

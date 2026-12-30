@@ -24,7 +24,7 @@ import {landingOffer} from "./circuitGuide";
 import {exitCode} from "./brakeToVacate";
 import "./widebody.css";
 
-const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Flyby","Front"];
+const primary:Camera[]=["Chase","Orbit","Cockpit","Main deck","Upper deck","Nose","Flyby","Front","Tail cam","Taxi cam"];
 const views=[...primary,...cameras.filter(key=>!primary.includes(key))];
 
 function Flight(){
@@ -160,7 +160,8 @@ function Flight(){
     <Tool label="Reset view" icon="reset" action={()=>look(view)}/>
   </SimulatorNav>;
   const cameraBar=<CameraBar items={views} view={view} select={look} labels={{Spoilers:"Spoiler panels"}}
-    symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera",Engines:"turbine",Wing:"side",Flyby:"side",
+    symbols={{Orbit:"orbit",Cockpit:"cockpit",Chase:"chase",Nose:"camera","Tail cam":"camera","Taxi cam":"camera",
+      Engines:"turbine",Wing:"side",Flyby:"side",
       "Flight deck":"cockpit","Main deck":"cabin","Upper deck":"cabin","Wing seat":"cabin",Tour:"fly"}}/>;
   const arm=manual && !flight.handle(s) && !flight.reverse && <ArmSpeedBrake armed={flight.armed}
     onClick={()=>{flight.select(s,"KeyZ",true);refresh();}}/>;

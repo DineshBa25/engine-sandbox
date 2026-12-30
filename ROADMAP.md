@@ -933,3 +933,7 @@ Check both airports on a physical phone in glare and at low brightness. Compare 
 ### Taxiing at Gannet Bay in rain
 
 Check exit turns on a physical phone with auto-brightness enabled. Record GPU time in the cockpit and chase view at the hold, at the apron entrance and through a weather change. Check whether the exit colours stay legible over the yellow stripe after night vision adapts.
+
+### A380 sight lines on tight turns
+
+Compare a turn in both directions from the captain's seat, high fin and nose wheel cameras. On a physical phone, check how early the pilot can pick up the far blue edge lights past E2 at night. Keep the pilot's chosen view through handover and use the truck path when judging clearance around a bend.

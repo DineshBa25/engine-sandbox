@@ -18,6 +18,7 @@ import {wheelWells} from "./bays";
 import {landingGear} from "./landingGear";
 import {fuselage} from "./livery";
 import {coveredDepth,inspection,scanLamps} from "./inspection";
+import {cameraPods} from "./externalCameras";
 import {bodySignals} from "./signals";
 
 type Batch=ReturnType<typeof model>;
@@ -50,6 +51,7 @@ export function widebody(parked=false){
   belly(body);
   const inlet=tailCone(body,root,metal,parked);
   scanLamps(body);
+  cameraPods(body);
   bodySignals(body);
   const lamps=parked ? undefined:inspection(root,metal);
   if(parked)metal.onBeforeCompile=coveredDepth;

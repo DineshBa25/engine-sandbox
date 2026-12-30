@@ -47,10 +47,11 @@ import {driveGeometry,rollerHeight,rollerRadius,rollerStations,wheelTurn} from "
 import {ailerons,hingeAxis} from "../src/aircraft/widebody/ailerons";
 import {flapHinge,flapSpans,flapTracks,fowler,lastRib,outboardSpoilerLimit,rearPin,section,skin as wingSkin,spoilerPanels,trackDrop,travelScale,WingBend} from "../src/aircraft/widebody/wingPlan";
 
-import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,Vector3} from "three";
+import {BufferAttribute,Group,Matrix4,Mesh,MeshBasicMaterial,PerspectiveCamera,Vector3} from "three";
 import {forebody,skin} from "../src/aircraft/widebody/nose";
 import {Windshield} from "../src/aircraft/widebody/windshield";
 import {tailCone} from "../src/aircraft/widebody/tailCone";
+import {cameraPods,exteriorViews} from "../src/aircraft/widebody/externalCameras";
 import {exteriorEye} from "../src/aircraft/widebody/clearance";
 import {exhaust,reverseAssembly} from "../src/aircraft/widebody/reverser";
 import {model} from "../src/city/harbor/model";
@@ -3949,4 +3950,35 @@ test("380 low gear orbit stays on the same side of the engine as the wing settle
       last=eye;f.step(.05);
     }
   }
+});
+
+test("380 fixed camera lenses clear their housings and show the tires above the short-screen controls",()=>{
+  const b=model();
+  cameraPods(b);
+  const pods=b.finish(),points=pods.getAttribute("position");
+  for(const [name,[x,y,z,a,h,c,fov]] of Object.entries(exteriorViews)){
+    const eye=new PerspectiveCamera(fov,568/320,.28,1000);
+    eye.position.set(x+pivot,y,z);
+    eye.lookAt(a+pivot,h,c);
+    eye.updateMatrixWorld();
+    let closest=Infinity;
+    for(let i=0;i<points.count;i++){
+      const p=new Vector3().fromBufferAttribute(points,i);
+      const distance=p.distanceTo(eye.position);
+      if(distance>2)continue;
+      closest=Math.min(closest,distance);
+      assert.ok(p.applyMatrix4(eye.matrixWorldInverse).z> -eye.near);
+    }
+    assert.ok(closest<.001);
+    if(name==="Taxi cam"){
+      for(const end of [-1,1]){
+        const tire=new Vector3(noseGear+end*.63,0,.53).project(eye);
+        assert.ok(Math.abs(tire.x)<.25 && tire.y>-.23 && tire.y<.1);
+      }
+    }else{
+      const centre=new Vector3(-100,0,0).project(eye);
+      assert.ok(centre.y>.2 && centre.y<.65);
+    }
+  }
+  pods.dispose();
 });
