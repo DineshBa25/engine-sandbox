@@ -13,6 +13,8 @@ export const roads=[
   (x:number)=>-356+(1-T.MathUtils.smoothstep(x,3250,3710))*(43*Math.cos(x/207)-42*Math.sin(x/505)),
   (x:number)=>434+46*Math.cos(x/260)+19*Math.cos(x/105)
 ];
+export const fork=995,approachRun=60;
+export const forkSlope=(roads[0](fork+.01)-roads[0](fork-.01))/.02;
 // Road, station, driveway length and farm type. A negative driveway
 // leads towards the sea. Keep the centre of the approach free of roofs.
 const lots:[number,number,number,"dairy"|"grower"|"house"][]=[
@@ -95,6 +97,18 @@ function headland(x:number,z:number) {
   return ridge*shoulder*(2.72+.56*Math.sin(u*.077+v*.051));
 }
 
+// The cut fields on the seaward side rise behind the first apple rows.
+// Leave the two cells next to the lane, the farm pads and the airfield
+// boundary on their original grade. The crest drains away on both sides.
+function hayRidge(x:number,z:number){
+  if(x<884 || x>1360 || z> -1130)return 0;
+  const d=orchardLane(x)-z;
+  const crest=86+12*Math.cos((x-972)/42);
+  const rise=smooth(d,26,crest)*(1-smooth(d,crest,216));
+  const ends=smooth(x,884,975)*(1-smooth(x,1208,1360));
+  return rise*ends*(4.51+1.38*Math.sin((x-1084)/39));
+}
+
 function height(x:number,z:number){
   let h=folds(x,z);
   for(const yard of yards){
@@ -103,7 +117,7 @@ function height(x:number,z:number){
     if(edge<115)h+=(yard.level-h)*(1-smooth(edge,0,115));
   }
   const border=Math.min(x-north,south-x,z-harbor,west-z);
-  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98)+headland(x,z);
+  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98)+headland(x,z)+hayRidge(x,z);
 }
 const grid=new Float32Array((cols+1)*(rows+1));
 for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
@@ -203,13 +217,24 @@ export function valleyFloor(){
 
 // Measured from the finished field grade. The base grass is recessed
 // 90 mm. A 4 percent crown drains both lanes into grass-lined swales.
-function bed(x:number,d:number){
+// The through road keeps its crown. At each turn the shoulder opens
+// into a level throat before the side road develops its own crossfall.
+const throats=[fork,yards[0].x];
+function bed(x:number,lateral:number){
+  const d=Math.abs(lateral);
   const outer=1-smooth(x,1177,1204);
   const paved=1-smooth(x,gravelStart,gravelStart+8);
   const grade=.138-.04*d;
   const gravel=grade*(1-smooth(d,3.25,4.65))-.09*smooth(d,3.25,4.65);
   const apron=.09*(1-smooth(d,3.7,4.65));
-  return outer*(apron*paved+(gravel+.09)*(1-paved));
+  const lift=outer*(apron*paved+(gravel+.09)*(1-paved));
+  if(lateral<=3.25 || lateral>=57)return lift;
+  const offset=Math.min(Math.abs(x-throats[0]),Math.abs(x-throats[1]));
+  if(offset>=10)return lift;
+  const width=3.25+Math.max(0,10-lateral)**2/13.5;
+  const throat=smooth(lateral,3.25,4.65)*(1-smooth(offset,width,width+1.37));
+  const crown=Math.max(0,.13-.04*offset)*smooth(lateral,4.65,34);
+  return T.MathUtils.lerp(lift,.09+crown,throat*(1-smooth(lateral,40,57)));
 }
 function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
   const offsets=[-8,-6.5,-4.65,-3.25,-1.65,0,1.65,3.25,4.65,6.5,8];
@@ -220,24 +245,32 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
   const begin=gate ? gravelStart:start;
   const edge=gate ? orchardApron.slice(1,-1):[];
   const stations=edge.concat(Array.from({length:steps+1},(_,i)=>({x:begin+(end-begin)*i/steps,r:0})));
+  if(!gate){
+    for(const x of throats)for(const d of offsets){
+      if(stations.every(p=>Math.abs(p.x-x-d)>.12))stations.push({x:x+d,r:0});
+    }
+    stations.sort((a,b)=>a.x-b.x);
+  }
   for(const [i,{x,r}] of stations.entries()){
     const center=orchardLane(x),lip=gate && x===gravelStart;
     // The two shoulders stop at the asphalt. At the transverse joint,
     // join both shoulders to the same section as the gravel centre.
     const section=r ? [-r-1,-r,r,r+1]:lip ? [...offsets,-3.7,3.7]:offsets;
     const zs=[lo,hi,...section.map(d=>center+d)];
-    const inYard=!gate && i>=startRow && i<=endRow;
+    const inYard=!gate && x>=north+startRow*pitch-.001 && x<=north+endRow*pitch+.001;
     if(inYard)zs.push(...sections);
+    if(!gate && throats.some(t=>Math.abs(t-x)<12)){
+      for(const d of [10,16,23,30,34,40,48,53,57])zs.push(center+d);
+    }
     // Keep the field samples beyond both ditches, including every
     // original vertex at the far end of the cut.
     for(let z=lo+dz;z<hi-.01;z+=dz){
       if(inYard && z>=bankStart && z<=sections[sections.length-1])continue;
-      if(i===stations.length-1 || Math.abs(z-center)>9)zs.push(z);
+      if(i===stations.length-1 || Math.abs(z-center)>9 && zs.every(v=>Math.abs(z-v)>.05))zs.push(z);
     }
     zs.sort((a,b)=>a-b);
     const current=zs.map(z=>{
-      const distance=Math.abs(z-center);
-      const lift=r ? (distance<r+.001 ? .09:0):bed(x,distance);
+      const lift=r ? (Math.abs(z-center)<r+.001 ? .09:0):bed(x,z-center);
       vertices.push(x-north-width/2,fieldRise(x,z)+lift,z-harbor-depth/2);
       uv.push((x-north)/width,1-(z-harbor)/depth);
       return vertices.length/3-1;
@@ -270,9 +303,10 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
   return lane;
 }
 
+// Ease the last stretch of Orchard Walk into the tangent of the
+// valley road. A short cross-fade produced a second bend at the fork.
 export function orchardLane(x:number){
-  const approach=footway(x);
-  return approach+(roads[0](x)-approach)*smooth(x,974,995);
+  return x<fork ? footway(x):roads[0](x);
 }
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
@@ -280,7 +314,8 @@ export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor 
 
 // A gravel path from the last Port Alder sidewalk joins the first lane.
 export function footway(x:number){
-  return -1150+(roads[0](995)+1150)*smooth(x,775,995);
+  const t=Math.max(0,Math.min(1,1+(x-fork)/approachRun));
+  return -1150+(roads[0](fork)+1150)*smooth(x,775,fork)+forkSlope*Math.min(x-fork,0)*t*t;
 }
 // Survey lines shared by the ground and the in-car map. Local +Z in
 // the turning loop points away from the public road on either bank.
@@ -293,7 +328,7 @@ export const canal=Array.from({length:161},(_,i):XZ=>{
   const z=harbor+(depth-70)*i/160;
   return [channelX(z),z];
 });
-export const crossLanes=[995,3400].map((x):XZ[]=>[[x,roads[0](x)],[x,roads[2](x)]]);
+export const crossLanes=[fork,3400].map((x):XZ[]=>[[x,roads[0](x)],[x,roads[2](x)]]);
 export const fieldLanes=roads.map((road,i)=>{
   const end=i===1 ? south:3400;
   return Array.from({length:111},(_,j):XZ=>{
@@ -336,7 +371,7 @@ export function farmRoad(x:number,z:number){
   if(x<749 || x>south-6 || z<harbor+6 || z>west-6)return;
   if(x<north && (z<orchardGate[2] || z>orchardGate[3]))return;
   if(x<1204){
-    return fieldRise(x,z)+Math.max(0,bed(x,Math.abs(z-orchardLane(x)))-.09);
+    return fieldRise(x,z)+Math.max(0,bed(x,z-orchardLane(x))-.09);
   }
   for(const d of crossings){
     const dx=x-d.x,dz=z-d.z;

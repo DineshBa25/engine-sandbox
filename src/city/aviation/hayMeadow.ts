@@ -1,7 +1,7 @@
 import * as T from "three";
 import {seeded,type obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
-import {fieldRise,meadowGate as opening,yards} from "./farmGround";
+import {fieldRise,meadowGate as opening,orchardLane,yards} from "./farmGround";
 
 // The tractor lane passes between two trees in the shelterbelt. Keep its
 // whole width available all the way from the workshop to the far swale.
@@ -32,8 +32,18 @@ export const rolls=[
   [-36,34.8,.03],[-22.6,35.1,.27],[-12.1,34.5,1.19],[6,35,-.76],[22,34.1,.18],[31,35.5,-.1],
   [-30,50,.14],[-16,50.9,.32],[10,49.2,.75],[26,48.3,-.21],
   [-39,68.5,-.33],[-23,67,.26],[4.3,68,-.5],[17,68.9,.22],[34,69.6,.33],
-].map(([u,v,angle])=>{
-  const x=yard.x+u,z=yard.z+v;
+].map(([u,v,angle])=>hayRoll(yard.x+u,yard.z+v,angle));
+
+// Leave the apple rows and the gap for a baler between the two lots.
+export const roadsideHay=[
+  [974,26,.14],[988,18,.38],[1003,17,-.28],[1010,29,.17],
+  [982,44,-.49],[994,42,.4],[1012,46,-.31],[1001,59,.58],
+  [1134,27,.31],[1143,17,.18],[1163,15,-.49],[1176,22,.37],
+  [1138,44,.23],[1152,33,-.44],[1167,36,.02],[1179,41,-.82],
+  [1158,51,.31],[1187,53,-.3]
+].map(([x,d,angle])=>hayRoll(x,orchardLane(x)-d,angle));
+
+function hayRoll(x:number,z:number,angle:number){
   const normal=new T.Vector3(fieldRise(x-.73,z)-fieldRise(x+.73,z),1.46,
     fieldRise(x,z-.73)-fieldRise(x,z+.73)).normalize();
   const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal);
@@ -41,7 +51,7 @@ export const rolls=[
   const transform=new T.Matrix4().makeRotationFromQuaternion(rotation)
     .multiply(new T.Matrix4().makeRotationY(angle)).setPosition(center);
   return {center,transform};
-});
+}
 
 export function hayMeadow(b:Batch,solids:ReturnType<typeof obstacles>){
   const z=opening.z;
@@ -69,5 +79,5 @@ export function hayMeadow(b:Batch,solids:ReturnType<typeof obstacles>){
     }
     solids.add(mid,z-.105,3,.056,Math.max(y,prev.y)+1.19);
   }
-  for(const {center:{x,y,z}} of rolls)solids.add(x,z,1.61,1.61,y+.78);
+  for(const crop of [rolls,roadsideHay])for(const {center:{x,y,z}} of crop)solids.add(x,z,1.61,1.61,y+.78);
 }

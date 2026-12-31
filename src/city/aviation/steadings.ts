@@ -217,21 +217,10 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     lamp(-z,x,5.3,"#ffd38c",1.3);
   }
   function path(root:T.Group){
-    const verge=5.48;
     for(let x=756;x<990;x+=8){
-      for(const side of [-1,1]){
-        const z=footway(x)+side*verge;
-        if(x!==756 || side<0){
-          b.box("#8d7048",[x,.55,z],.165,1.36,.165);
-          solids.add(x,z,.18,.18,1.23);
-        }
-        if(x>756)solids.add(x-4,z,8,3.4,1.02,0,
-          (u,v,r)=>Math.abs(v-footway(u)-side*verge)<r+.089);
-        if(x>756)for(const h of [.5,.98])b.span("#b39261",[x-8,h,footway(x-8)+side*verge],[x,h,z],.11);
-      }
       if(x>780 && x<979 && x%24===4)tree(x,footway(x)+10,7.5);
     }
-    orchardBoard(root,b,lamp,solids,756,footway(756)+verge);
+    orchardBoard(root,b,lamp,solids,756,footway(756)+5.48);
     // Keep shrubs and the first apple trees behind the sight triangles.
     // Short fence returns separate the seating pads from the two orchards.
     for(const side of [-1,1]){
@@ -330,6 +319,20 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     for(const side of [-1,1])for(let i=0;i<6;i++){
       const x=758.7+Math.sin(i*2.1+side),z=-1150+side*(15.5+i*5.98);
       tree(x,z,5.12+.53*Math.cos(i+side),true);
+    }
+    // Plant in loose groups along the ridge, with breaks for the views
+    // from both junctions and room to turn machinery above the cuts.
+    const edge=seeded(34919);
+    for(let i=0;i<48;i++){
+      if(i%11===6 || i%15===2)continue;
+      const x=923+i*6.27+edge()*2.8;
+      const z=orchardLane(x)-79-8*Math.cos(i*.4)-edge()*5.5;
+      tree(x,z,7.14+edge()*4.5);
+      if(i%3!==0)tree(x+3.28,z+5.1,3.6+edge()*3.5);
+    }
+    for(const side of [-1,1])for(let i=0;i<11;i++){
+      const x=995+side*(17+edge()*7.1);
+      tree(x,-1087+i*6.13,6.47+edge()*4.16);
     }
   }
   return {clear,tree,yards:build,bridge,pump,path};

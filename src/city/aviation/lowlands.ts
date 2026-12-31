@@ -23,6 +23,9 @@ import type {cityView} from "../visibility";
 import {partition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
+import {buildRails} from "./orchardRails";
+import {orchardJunction} from "./orchardJunction";
+import type {City} from "../scenery";
 import {hayBales} from "./hayBales";
 import {meadowTracks} from "./meadowTracks";
 import {rainGarden} from "./kitchenYard";
@@ -78,7 +81,7 @@ function field(c:Brush,a:P,b:P,d:P,e:P,rng:()=>number){
 }
 
 export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?:T.Texture,
-  view?:ReturnType<typeof cityView>,marks=meadowTracks()){
+  view?:ReturnType<typeof cityView>,marks=meadowTracks(),city?:City){
   const area=new CityLayer(),b=model(),rand=seeded(360538);
   area.name="South Inlet / tide farms";
   const {lamp,finish}=lenses(area,light,0);
@@ -235,6 +238,13 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     yield;
   }
   const detail=view && farmDetail(view,crop);
+  const verge=model();
+  buildRails(verge,solids);
+  area.add(orchardJunction(verge,solids,city));
+  const rails=surface(area,verge);
+  rails.name="Orchard Walk / post and rail";
+  farmFinishes(rails,light);
+  detail?.(rails,area);
   const garden=gardens(area,leaves,light,marks,detail),trim=farmTrim(area,light,detail);
   const water=rainGarden(area,light,solids);
   yield;

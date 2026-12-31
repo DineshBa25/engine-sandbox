@@ -5625,3 +5625,18 @@ The preceding timing runs used the initial harvest build. After narrowing the ap
 In the full game, the final daylight walk from the Integra used 55 draws and 286,124 triangles at the first tree. On a 320 × 568 viewport looking along the path, the frame went from 341,589 to 332,037 triangles. At night in rain the Sierra walk dropped from 276,425 to 270,561 at the first tree and from 324,823 to 315,271 along the path. All four draw counts stayed the same. The concurrent replays reached their saved starts after 86 s and 84 s. The daylight JS heap sample reached 790 MB after picking, then fell to 479 MB in the narrow view. The night samples at the same stops were 483 MB and 474 MB.
 
 Repeated the paired software WebGL measurement against the pre-harvest version after culling. The median of 12 paired wall-time changes was +2.5% at the lit sign and −28.4% on the driveway. Corresponding paired CPU time changes were −1.7% and −17.1%. Individual frames at the sign ranged from 219 to 664 ms before and 232 to 1,045 ms in the final version. The large swings make the geometry counts a more reliable measure of the change than the apparent speedup on the driveway.
+
+## Orchard Walk at the side road and farm gate
+
+Replayed two saved approaches from Android builds 1798731270 and 1798732721 in offline Chromium. These are software WebGL measurements at 844 × 390 with touch emulation. Counts include shadows and any mirror refresh in the captured frame.
+
+| Seat and scene | Draws before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Integra, chase in daylight | 756 → 759 | 1,940,487 → 1,953,263 |
+| Integra, driver in daylight | 861 → 867 | 2,371,149 → 2,407,225 |
+| Sierra, chase in rain at night | 743 → 746 | 610,812 → 617,620 |
+| Sierra, driver in rain at night | 764 → 771 | 1,458,592 → 1,503,134 |
+
+The new guides, rails and hay rolls cost three draws in each chase view. The largest full-game change was 3.05% in the Sierra cab. A single city batch of 3,583 instances accounted for 28,664 of the additional 44,542 triangles. The daylight driver frame used 526 geometries and 157 textures, up from 524 and 156. Reported JS heap went from 482.6 to 485.1 MB at that point. The night driver frame used 505 geometries, 51 textures and 480.4 MB, previously 503, 50 and 478.8 MB.
+
+The harness reached the first live road state in 117.3 s by day and 94.7 s at night, previously 96.4 and 85.1 s. These times include scene building and shader compilation on a shared CPU. With only the farm layer, eight alternating samples after warmup gave medians of 586 → 700 ms looking downhill, 222 → 460 ms on the cross lane, 307 → 469 ms at the wet exit and 698 → 501 ms beside the junction. Other browser work overlapped the measurement. Individual samples ranged from 177 to 1,350 ms. Handset frame pacing and sustained memory use still need direct measurement.

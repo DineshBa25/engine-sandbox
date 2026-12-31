@@ -3744,3 +3744,11 @@ The grass beside the driveway uses the same list of trees as the scenery. A 19 m
 The lamp, sign and crates share the wind pump’s existing geometry batch. Each stack supplies one footprint for collisions, the shadow map and close contact shading. Finish tags distinguish the lamp glass, posts and crate wood so the grain can fade at a distance without dimming the bulb.
 
 Apple trees use 8 m cells. Each cell includes the full rotated bounds of its trees, even where a branch crosses the grid line. The well tower supplies its frame to `farmDetail` so 96-triangle runs of the static batch can leave the camera view independently. The wheel, pump rod and lever keep their own transforms. Light position, picking and collisions run independently of the visible triangles.
+
+## Orchard Walk and the hay ridge
+
+The last 60 m of the approach meet the tangent of the valley road at the first cross lane. The road mesh, tire and foot samples, fence layout, map and navigation use `orchardLane`. The near gravel shader uses the same fork position, approach length and slope. It draws the through tracks separately from the fainter turn marks. Small stones and tire ridges fade as they approach a pixel in size.
+
+At both turns, the through road keeps its 4% crown. The two side roads meet the shoulder at grade, then develop their own crown between 4.65 and 34 m from the centerline. The extra stations and sections are part of the same triangulated ground. See [Figure 7 of the FHWA gravel roads guide](https://www.fhwa.dot.gov/construction/pubs/ots15002.pdf#page=42). The large double arrows face approaching drivers from across the through road, following [MUTCD guidance for T intersections](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/mutcd11thedition.pdf#page=220). The signs share a 512 px sheet and the street sign headlight response.
+
+Each fence run supplies timber, ground shadows and collision segments. The contact test projects onto the nearest point of a bay so the corner stays clear. Both cut fields use the same terrain grid as walking and suspension. Each hay roll uses two slope samples on each axis to tilt its local frame. The shared roll centers feed both the daylight shadows and the obstacle grid.

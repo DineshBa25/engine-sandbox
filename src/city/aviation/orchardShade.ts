@@ -3,12 +3,13 @@ import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
 import {appleBoughs} from "./appleCrown";
 import {fieldCrates,crateHeight} from "./fieldCrates";
-import {windmill,yards,waterButt,footway,overlook,pickingBoard,picnicTable,meadowGate as opening} from "./farmGround";
+import {windmill,yards,waterButt,overlook,pickingBoard,picnicTable,meadowGate as opening} from "./farmGround";
+import {bars,orchardRails} from "./orchardRails";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
-import {meadowHedge,runs,rolls} from "./hayMeadow";
+import {meadowHedge,runs,rolls,roadsideHay} from "./hayMeadow";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
@@ -16,7 +17,7 @@ import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 // attached on slopes and avoids a second sheet of geometry in the mirrors.
 // The old east edge stopped part way up the wheat field. Keep the
 // original texel size through the last windbreak and its cast shadow.
-const scale=3,baseX=736,baseZ=-1216,width=592*scale,depth=256*scale;
+const scale=3,baseX=736,baseZ=-1264,width=592*scale,depth=304*scale;
 export const shadeFrame=new T.Vector4(baseX,baseZ,scale/width,scale/depth);
 
 export function orchardShade(trees:Tree[]){
@@ -41,7 +42,7 @@ export function orchardShade(trees:Tree[]){
     stamp(x,z,r,r,.63,0);
     stamp(x+dayShadow.x*h*.66,z+dayShadow.y*h*.66,r,r,.74,1);
   });
-  for(const {center:{x,z}} of rolls){
+  for(const crop of [rolls,roadsideHay])for(const {center:{x,z}} of crop){
     stamp(x,z,1.1,.85,.92,0);
     for(const y of [.35,.8,1.2])
       stamp(x+dayShadow.x*y,z+dayShadow.y*y,1,.86,.81,1);
@@ -84,8 +85,15 @@ export function orchardShade(trees:Tree[]){
         z+d*dayShadow.y+Math.sin(angle)*r*.43,r*.53,r*.5,.85,1);
     }
   }
-  for(let x=756;x<990;x+=8){
-    for(const side of [-1,1])stamp(x,footway(x)+side*5.48,.61,.61,.82,0);
+  for(const run of orchardRails)for(const [i,{x,z}] of run.entries()){
+    stamp(x,z,.49,.49,.85,0);
+    for(let h=.19;h<1.29;h+=.32)stamp(x+h*dayShadow.x,z+h*dayShadow.y,.31,.31,.74,1);
+    if(!i)continue;
+    const p=run[i-1];
+    for(let j=1;j<14;j++){
+      const u=x+(p.x-x)*j/14,v=z+(p.z-z)*j/14;
+      for(const h of bars)stamp(u+h*dayShadow.x,v+h*dayShadow.y,.32,.32,.63,1);
+    }
   }
   for(const side of [-1,1]){
     stamp(755.38,-1150+20.85*side,1.18,10.64,.83,0,true);

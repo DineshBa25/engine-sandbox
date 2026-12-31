@@ -460,7 +460,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       const x=start+rng()*100,s=k%2===0 ? 1:-1;
       const road=orchardLane(x);
       const z=road+s*(4.12+rng()*3.45);
-      if(x<766 || Math.abs(x-995)<9 || Math.abs(x-1154)<10)continue;
+      if(x<766 || s>0 && (Math.abs(x-995)<9 || Math.abs(x-1154)<10))continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
       brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,rng()*3.14,"#f1ebc5",2);
     }
@@ -469,13 +469,26 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
     const hedge=seeded(2467+row*33);
     for(let i=0;i<118;i++){
       const x=start+hedge()*100,side=i%2===0 ? 1:-1;
-      if(x<758 || x>982 || Math.abs(x-840)<8 || Math.abs(x-931)<6)continue;
+      if(x<758 || side>0 && (Math.abs(x-995)<13 || Math.abs(x-1154)<15) ||
+        Math.abs(x-840)<8 || Math.abs(x-931)<6 || Math.abs(x-1056)<6)continue;
       const z=orchardLane(x)+side*(6.32+hedge()*1.38);
       const height=(.51+.37*Math.cos(.18*x)+hedge()*.71)*(side>0 ? .83:1);
       const tint=i%6===0 ? "#d8e69a":"#b3c47c";
-      brush.tuft(i%12===3 ? 3:2,x-mid,-.25,z+1150,1.75+.56*hedge(),height,hedge()*3.14,tint,2);
+      brush.tuft(i%12===3 ? 3:2,x-mid,fieldRise(x,z)-.23,z+1150,1.75+.56*hedge(),height,hedge()*3.14,tint,2);
     }
-    plot(brush.finish(),mid,0,-1150,1,178);
+    if(row===2){
+      // Low grasses along the two returns. The taller shrubs start
+      // beyond the corner so an approaching bonnet stays in sight.
+      for(let i=0;i<260;i++){
+        const side=i%2 ? 1:-1,x=995+side*(4.24+hedge()*3.4);
+        const z=-1101+hedge()*34;
+        const rose=z> -1094 && Math.abs(x-995)>6 && i%4<2;
+        brush.tuft(rose ? 3:i%5 ? 4:5,x-mid,fieldRise(x,z)-.19,z+1150,
+          rose ? 2.14:1.24,(rose ? .89:.34)+.43*hedge(),hedge()*Math.PI,"#e1daab",2);
+      }
+    }
+    const strip=plot(brush.finish(),mid,0,-1150,1,178);
+    detail?.(strip,strip,.11);
   }
   return (x:number,z:number)=>{
     for(const p of patches)p.mesh.visible=(x-p.x)**2+(z-p.z)**2<p.range**2;

@@ -3,6 +3,7 @@ import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,driveRows,gateRows,applePitch,pickingBoard} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
+import {approachRun,fork,forkSlope} from "./farmGround";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
@@ -288,10 +289,12 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           }
         }
         // Keep Orchard Walk and the driveway edges crisp at eye level.
-        float pathZ=-1150.+${(footway(995)+1150).toFixed(4)}*smoothstep(775.,995.,fieldMetres.x);
+        float beforeFork=min(fieldMetres.x-${fork}.,0.);
+        float ease=max(0.,1.+beforeFork/${approachRun}.);
+        float pathZ=-1150.+${(footway(fork)+1150).toFixed(6)}*smoothstep(775.,${fork}.,fieldMetres.x)
+          +(${forkSlope.toFixed(8)})*beforeFork*ease*ease;
         float laneZ=-1120.+54.*sin(fieldMetres.x/304.)-17.*cos(fieldMetres.x/102.);
-        float ramp=smoothstep(974.,995.,fieldMetres.x);
-        float lateral=fieldMetres.y-mix(pathZ,laneZ,ramp);
+        float lateral=fieldMetres.y-(beforeFork<0. ? pathZ:laneZ);
         // Match the outer grass at the orchard edge. The existing
         // airfield texture repeats every 1350 m with a reversed Z axis.
         float fromGate=min(fieldMetres.x-${orchardGate[0]}.,${orchardGate[3]+1150}.-abs(fieldMetres.y+1150.));
@@ -302,8 +305,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec3 sward=mix(vec3(.094,.145,.037),vec3(.222,.251,.062),.55+.61*coarse.z+.3*gravel.x);
         diffuseColor.rgb=mix(diffuseColor.rgb,sward,alley);
         float mainPath=abs(lateral);
-        float entry=min(abs(fieldMetres.x-1154.),abs(fieldMetres.x-995.));
-        float drive=max(entry,max(-lateral,fieldMetres.y+1083.));
+        float entry=min(abs(fieldMetres.x-${yards[0].x}.),abs(fieldMetres.x-${fork}.));
+        float drive=max(entry,-lateral);
         // Radiused returns at both farm gates. Two pairs of worn paths
         // converge into the sealed apron at Southport Road.
         float corner=max(0.,6.-abs(mainPath-drive))*step(0.,lateral)*step(entry,11.);
@@ -311,20 +314,50 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float apron=1.-smoothstep(${gravelStart}.,${gravelStart+3}.,fieldMetres.x+gravel.g);
         float radius=3.27+.43*apron;
         float edge=d-radius;
-        float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*(1.-weight);
-        float rut=abs(abs(d-1.64)-.81);
-        vec3 tone=mix(vec3(.373,.294,.208),vec3(.228,.162,.103),1.-smoothstep(.08,.52,rut));
-        tone*=1.-.24*apron;
-        vec3 verge=mix(tone,vec3(.144,.196,.054),smoothstep(-.13,.34,edge));
-        diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+        float endZ=fieldMetres.x<1074. ? -960.:-1098.;
+        float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*
+          (1.-smoothstep(endZ,endZ+19.,fieldMetres.y))*(1.-weight);
+        vec2 dx=dFdx(fieldMetres),dy=dFdy(fieldMetres);
+        vec2 footprint=abs(dx)+abs(dy);
+        // Raked hay below the shelterbelt. The baler turned uphill above
+        // the first orchard. Leave a grass margin outside the rake passes.
+        if(lateral< -6. && lateral> -73. && fieldMetres.x>960. && fieldMetres.x<1206.){
+          float margin=min(abs(fieldMetres.x-989.)-26.,abs(fieldMetres.x-1163.)-39.);
+          float bank=max(margin,abs(lateral+39.)-29.);
+          float edge=smoothstep(-2.,1.2,bank+.49*gravel.r+.19*chips.g);
+          float rake=lateral+.39*sin(fieldMetres.x*.17)+.38*gravel.r;
+          float pixel=footprint.y+.36*footprint.x;
+          float lay=cos(rake*1.29)*(1.-smoothstep(.49,2.1,pixel));
+          float straw=abs(fract(rake*.205+.5)-.5);
+          float row=(1.-smoothstep(.013,.081,straw))*(1.-smoothstep(.14,.63,pixel));
+          vec3 hay=mix(vec3(.23,.191,.064),vec3(.443,.334,.101),
+            clamp(.43+.16*lay+.43*chips.r+.67*gravel.g+.29*coarse.x,0.,1.));
+          hay*=1.+.37*row+.69*flecks.b;
+          diffuseColor.rgb=mix(hay,diffuseColor.rgb,edge);
+        }
+        if(route>0.){
+          // Through traffic packs two pairs of paths into the crown.
+          // Lighter tracks peel off into the side road and farm drive.
+          float jitter=.17*coarse.x+.11*gravel.z+.058*chips.r;
+          float through=abs(abs(mainPath-1.64+jitter)-.81);
+          float turning=abs(abs(d-1.64)-.81);
+          float rut=min(through,turning+.19*(1.-smoothstep(0.,5.,lateral)));
+          float wear=1.-smoothstep(.054,.53,rut);
+          float width=max(footprint.x,footprint.y);
+          float beads=(1.-smoothstep(.012,.058,abs(rut-.165)))*(1.-smoothstep(.024,.15,width));
+          float rock=roadChips(fieldMetres,footprint);
+          vec3 tone=mix(vec3(.38,.309,.219),vec3(.214,.159,.107),wear);
+          tone*=1.-.24*apron+.089*beads+.21*gravel.b+.18*chips.r;
+          tone*=mix(rock,1.,.62*wear);
+          vec3 verge=mix(tone,vec3(.128,.177,.047),smoothstep(-.15,.34,edge+.16*chips.b+.12*flecks.g));
+          diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+        }
         // Keep narrow tread marks in world metres instead of magnifying
         // the 125 mm survey texels at the visitor parking bay. Fade them
         // before the alternating lugs are too small to resolve.
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
         vec2 picnic=abs(fieldMetres-vec2(${picnicTable.x.toFixed(3)},${picnicTable.z.toFixed(3)}));
-        vec2 dx=dFdx(fieldMetres),dy=dFdy(fieldMetres);
-        vec2 footprint=abs(dx)+abs(dy);
         // Mown swaths follow the contour behind the machine shed. Keep
         // edge stubble, the grass through the gate and both tractor ruts
         // in world metres, independent of the aerial texture resolution.

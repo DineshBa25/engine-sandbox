@@ -4587,3 +4587,11 @@ TypeScript, Vite and 117 targeted tests passed. The signed APK retained the prio
 On a turn at the sign, the camera used to keep the whole well tower and groups of trees up to 32 m across. Apple trees now use 8 m cells, and individual parts of the fixed tower can leave the view while its lamps still light the path. The turning wheel, brake and rod keep moving independently. All 18 isolated farm images matched the first harvest build exactly. The renderer skipped a median of 5,632 triangles in those views.
 
 Replayed both walks using the game files in Android build 1798731270. The Integra driver and Sierra driver each picked an apple, reached the next tree and walked back to the car without resets, blocked travel or browser errors. Compared full-game shots at 844 × 390 and 320 × 568, plus 1024 × 768 and 1280 × 720 at night. These Chromium runs used emulated touch. TypeScript, Vite, both APK signature checks and the same 117 tests passed, including a tighter turn between two nearby apple trees. The 75 bundled files matched the build and the signing certificate was unchanged.
+
+## From Orchard Farm back to Port Alder · 2026-12-31
+
+The gravel now follows a continuous bend through the first fork. Open shoulders connect the drive and cross lane to the through road. Sloping timber fences, hedges, cut fields, 18 hay rolls and a new ridge replace the buried fence ends and flat horizon. Drivers see a warning from each direction, a stop sign on each side approach and arrows toward town.
+
+At both junctions a separate 564-point probe of tire paths hit a single ground surface throughout. The largest difference from the driving sample was 7.9 mm. The Integra drove down the hill in daylight and the Sierra approached the exit at night in rain. The browser runs had no blocked travel or errors. Matched views cover driver, chase and moving cameras at 320 × 568, 844 × 390, 1024 × 768 and 1280 × 720. A separate comparison covers the field layer from above.
+
+TypeScript, Vite and 145 targeted tests passed. Android build 1798732721 kept the original signing certificate and passed v2 and v3 verification. All 75 game files matched the web build. Tests ran offline in Chromium on the packaged files, with touch emulation and software rendering.

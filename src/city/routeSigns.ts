@@ -94,16 +94,20 @@ function routePanels() {
       c.restore();
     }
     c.translate(8,132);
-    c.fillStyle="#ffbf08";
-    c.beginPath();c.roundRect(0,0,240,120,8);c.fill();
-    c.strokeStyle=c.fillStyle=black;
-    c.lineWidth=4;
-    c.beginPath();c.roundRect(6,6,228,108,5);c.stroke();
-    c.beginPath();
-    c.moveTo(16,60);c.lineTo(70,16);c.lineTo(70,44);c.lineTo(170,44);c.lineTo(170,16);
-    c.lineTo(224,60);c.lineTo(170,104);c.lineTo(170,76);c.lineTo(70,76);c.lineTo(70,104);
-    c.closePath();c.fill();
+    doubleArrow(c);
   });
+}
+
+export function doubleArrow(c:CanvasRenderingContext2D){
+  c.fillStyle="#ffbf08";
+  c.beginPath();c.roundRect(0,0,240,120,8);c.fill();
+  c.strokeStyle=c.fillStyle="#101319";
+  c.lineWidth=4;
+  c.beginPath();c.roundRect(6,6,228,108,5);c.stroke();
+  c.beginPath();
+  c.moveTo(16,60);c.lineTo(70,16);c.lineTo(70,44);c.lineTo(170,44);c.lineTo(170,16);
+  c.lineTo(224,60);c.lineTo(170,104);c.lineTo(170,76);c.lineTo(70,76);c.lineTo(70,104);
+  c.closePath();c.fill();
 }
 
 export function routeSigns(city:City) {
@@ -179,7 +183,7 @@ export function routeSigns(city:City) {
   city.world.add(mesh);
 }
 
-export function reflectiveSigns(city:City,map:T.Texture,positions:number[],uv:number[],indices:number[]) {
+export function reflectiveSigns(city:City|undefined,map:T.Texture,positions:number[],uv:number[],indices:number[]) {
   const geo=new T.BufferGeometry();
   geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
@@ -188,10 +192,10 @@ export function reflectiveSigns(city:City,map:T.Texture,positions:number[],uv:nu
   return new T.Mesh(geo,reflectiveFace(city,map));
 }
 
-export function reflectiveFace(city:City,map:T.Texture) {
+export function reflectiveFace(city:City|undefined,map:T.Texture) {
   const metal=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.4});
   metal.onBeforeCompile=shader=>{
-    city.shade.blockers.apply(shader);
+    city?.shade.blockers.apply(shader);
     shader.fragmentShader="#define STREET_RETROREFLECTION\n"+shader.fragmentShader.replace(
       "#include <map_fragment>",`#include <map_fragment>
         vec3 roadReturn=gl_FrontFacing ? .32*diffuseColor.rgb*diffuseColor.rgb : vec3(0.);

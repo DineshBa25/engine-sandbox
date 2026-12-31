@@ -16,7 +16,8 @@ import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {windmill,farmLoop,farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
+import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
+import {orchardRails} from "../src/city/aviation/orchardRails";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
@@ -28,7 +29,7 @@ import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
 import {fieldCrates} from "../src/city/aviation/fieldCrates";
-import {rolls,runs} from "../src/city/aviation/hayMeadow";
+import {roadsideHay,rolls,runs} from "../src/city/aviation/hayMeadow";
 import {meadowTracks} from "../src/city/aviation/meadowTracks";
 import {rainGarden} from "../src/city/aviation/kitchenYard";
 import {waterButt} from "../src/city/aviation/farmGround";
@@ -532,6 +533,30 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   for(let x=771;x<995;x++)clear(x,footway(x));
   for(let x=995;x<=1154;x++)clear(x,roads[0](x));
+  // Check both tyre paths through the open shoulders. No second layer
+  // under a turn, sudden steering kink, or hidden fence across a driveway.
+  const incoming=orchardLane(fork)-orchardLane(fork-1);
+  const outgoing=orchardLane(fork+1)-orchardLane(fork);
+  assert.ok(Math.abs(incoming-outgoing)<.015);
+  for(const run of orchardRails)for(const {x,z,y} of run){
+    assert.ok(Math.abs(y+.09-fieldRise(x,z))<.001);
+    assert.ok(solids.blocked(x,z,y+.41,.16));
+  }
+  for(const junction of [fork,yards[0].x]){
+    for(const offset of [-2.47,-.81,.81,2.47]){
+      const x=junction+offset;
+      for(const v of [1.18,3.63,4.37,6.28,10.41,19.4,28.68,37.19]){
+        const z=orchardLane(x)+v,y=farmRoad(x,z)!;
+        const ray=new T.Raycaster(new T.Vector3(x,50,z),new T.Vector3(0,-1,0));
+        const hits=ray.intersectObject(inset);
+        assert.equal(hits.length,1);
+        assert.ok(Math.abs(hits[0].point.y-y)<.016,`turn height at ${x}, ${z}`);
+        assert.ok(!solids.blocked(x,z,y,.39));
+      }
+    }
+    const z=orchardLane(junction);
+    assert.ok(fieldRise(junction,z-88)>fieldRise(junction,z)+2.2);
+  }
   for(const side of [-1,1]){
     for(let x=750.3;x<1176;x+=3.39){
       const z=orchardLane(x)+side*1.64,y=farmRoad(x,z)!;
@@ -568,7 +593,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     assert.ok(i%4<2 ? gap<0 && gap>-.04:gap>.06 && gap<.36);
   }
   setView(2200,0);
-  for(const {transform,center} of rolls){
+  for(const {transform,center} of [...rolls,...roadsideHay]){
     assert.ok(solids.blocked(center.x,center.z,center.y,.1));
     for(const d of [-.71,.71]){
       const foot=new T.Vector3(d,-.766,0).applyMatrix4(transform);

@@ -143,7 +143,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const harbor=waterfront(city);
   const crossing=coast(outside,light,city.solids);
   const wheelMarks=meadowTracks();
-  const lowlands=yield* buildLowlands(outside,light,city.solids,meadow,city.view,wheelMarks);
+  const lowlands=yield* buildLowlands(outside,light,city.solids,meadow,city.view,wheelMarks,city);
   yield;
   const scan=airport(city);
   const flights=circuit();
