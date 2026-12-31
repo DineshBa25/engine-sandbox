@@ -324,6 +324,13 @@ export const hayIsland={x:hayTurn.x+hayTurn.shift,z:hayTurn.z-hayTurn.split-hayT
 export const oakBench={x:hayIsland.x-.54,z:hayIsland.z+2.64};
 export const nearHayTurn=(x:number,z:number)=>Math.abs(x-hayIsland.x)<22 &&
   z<hayTurn.z+4 && z>hayIsland.z-16;
+// The berry rows follow the grade and plan of Orchard Walk. Plant
+// every four feet along the bed and leave ten feet between the rows.
+export const berryPlot=(()=>{
+  const start=1228.5,spacing=1.2192,across=3.048,first=4.5*across,rows=18,plants=54;
+  const end=start+spacing*(plants-1),last=first+across*(rows-1);
+  return {start,end,first,last,rows,plants,spacing,across};
+})();
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
 export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
@@ -431,6 +438,10 @@ export function farmHint(x:number,z:number,height=0){
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
+  if(x>berryPlot.start-5 && x<berryPlot.end+3){
+    const distance=orchardLane(x)-z;
+    if(distance>berryPlot.first-2 && distance<berryPlot.last+2)return "Orchard Farm · Blueberries";
+  }
   if(nearHayTurn(x,z)){
     const distance=Math.round(Math.hypot(x-oakBench.x,z-oakBench.z));
     return distance<5 ? "Orchard Farm · Hay ridge":"Oak bench · "+distance+" m";

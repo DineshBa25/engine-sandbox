@@ -4691,3 +4691,17 @@ Walked uphill from the parked Sierra, used the oak seat, stood up and approached
 TypeScript, Vite and all 1,214 tests passed. The additional coverage checks the two visible ranges, including the overlap, the tree colours and the return of terrain on leaving the valley. Verified the Android v2 and v3 signatures and the same signing certificate as Harbor Walk. Build 1798746266 requests no permissions. Its 75 game files, including 20 GLBs, `index-DS_D691P.js` and `world-Dzllc7YU.js`, match the local production build.
 
 The offline Hay Ridge field guide passed at 320 and 1280 px with thirteen views and eleven interactive comparisons. The images compare the earlier field with the new windbreak. The measurements use the two builds with identical planting so that the counts isolate the renderer change.
+
+### Blueberries beyond the alders · 2026-12-31
+
+Follow Orchard Walk past the sunflowers. The eighteen rows on the left begin just beyond the alders. Their number plates face the trees. The ground climbs 2.45 m from the first marker to the last and 1.62 m on the crossing in the middle of the beds. The 900 plants leave at least 1.94 m clear on either side of the crossing's centre line.
+
+Oregon State University's [blueberry growing guide](https://extension.oregonstate.edu/catalog/em-9179-growing-blueberries) informed the spacing and mulch. Its [northern highbush description](https://landscapeplants.oregonstate.edu/plants/vaccinium-corymbosum) informed the spreading canes, alternate leaves and waxy blue fruit. These are procedural models. Each marker, plant and patch of shade uses the same terrain as the walking and suspension simulation.
+
+Verified both APK signatures, the signing certificate and the absence of Android permissions in build 1798747773. Compared all 75 game files, including 20 GLBs, `index-B7kIQL8Q.js` and `world-B02DAIfS.js`, byte for byte with the local production build.
+
+TypeScript, the Vite build and all 1,214 tests passed. Tests cover placement, paths, solid marker posts and the near and far views. Replayed the drive to the field with the Sierra on a clear day and the Integra at night in rain. Used offline Chromium with the signed game assets, a controlled clock, gamepad inputs and touch emulation. Checked the driver's seat, chase camera and walking views at 320 × 568, 844 × 390, 1024 × 768 and 1280 × 720 across the two runs.
+
+Both cars stopped at all three waypoints. No blocked travel events occurred. End positions at all six stops were within 3 mm of the previous build. Stopped both engines, walked uphill past the row markers, followed the aisle beside 08, returned and restarted each car. In daylight continued to the crossing and up the hill before returning. In the parked views the roadside hedge reaches the rear bumper. A separate gravel pull-off is under evaluation.
+
+The first Sierra run completed the gameplay checks and saved the restart frame before a subsequent profiling script lost access to its frame counter. Verified the 14 saved daylight captures and reran the shadow measurement separately at rest beside the field, including a fresh stop and restart. Tested the 14 comparisons in the offline field viewer at 320 and 1280 px, including both ends of the slider and the native resolution control. These were browser tests. Physical Android verification remains open.

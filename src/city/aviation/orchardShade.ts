@@ -1,3 +1,4 @@
+import {blueberryPlants,rowPosts} from "./blueberries";
 import * as T from "three";
 import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
@@ -73,6 +74,14 @@ export function orchardShade(trees:Tree[]){
     const r=h*(fern ? .71:.88);
     stamp(x,z,r,r,fern ? .46:.64,0);
     stamp(x+h*.62*dayShadow.x,z+h*.62*dayShadow.y,r,r,.57,1);
+  }
+  for(const {x,z} of rowPosts()){
+    stamp(x,z,.39,.39,.94,0);
+    for(const h of [.23,.56,.91])stamp(x+h*dayShadow.x,z+h*dayShadow.y,.27,.27,.65,1);
+  }
+  for(const {x,z,h,radius:r} of blueberryPlants()){
+    stamp(x,z,r,r,.63,0);
+    stamp(x+dayShadow.x*h*.66,z+dayShadow.y*h*.66,.91*r,.81*r,.75,1);
   }
   stamp(oakBench.x,oakBench.z,1.35,.62,.71,0,true);
   for(const {pos,size} of oakCrown){

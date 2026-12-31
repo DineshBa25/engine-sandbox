@@ -1,3 +1,4 @@
+import {berrySoil} from "./blueberries";
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
@@ -346,6 +347,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           diffuseColor.rgb=mix(diffuseColor.rgb,mix(seam,loam,bed),grass*nearCrop);
         }
         ${cutSurface}
+        ${berrySoil}
         if(route>0.){
           // Through traffic packs two pairs of paths into the crown.
           // Lighter tracks peel off into the side road and farm drive.

@@ -3820,3 +3820,11 @@ The two cameras share the tree detail decision but have separate lists of visibl
 For static terrain and understory, `cameraPartition` orders the index buffer by which camera can see each cell. Cells visible only ahead come first, followed by cells in both views and then cells visible only behind. Each lens draws one continuous range. The rear mesh inherits the parent transform and shares every vertex attribute and the index buffer. This keeps an overlapping triangle available to both views without a second copy or an upload between camera passes.
 
 `coastalView` tests the mountains in city coordinates after the camera has settled. Cells measure 432 m across the coast and 144 m below the South Inlet inset. While both eyes are inside that inset and 0.35–9 m above the field, cells wholly inside it and entirely below −4 m are hidden under the opaque soil. Edge cells stay eligible. The backing also stays available for high, underground and unknown viewpoints, including the transition to flight.
+
+### Blueberries along Orchard Walk
+
+The eighteen beds beyond the alders follow the curve of Orchard Walk. `berryPlot` sets the row spacing and length in metres. Each row has 54 planting positions, with four left open in the middle. The soil shader uses the same gap for a grassy path across the beds. The bed centres are 3.048 m apart, with plants every 1.2192 m along the field. The height of the plants, posts, tyres and walker all come from `fieldRise`.
+
+`blueberryPlants` supplies the same seeded positions to the canopy builder and the two channels of the orchard shade map. The two leaf patterns, numbered plates and timber share a 1024 × 640 canvas. The static mesh uses 8 × 7 m cells and separate camera ranges to 135 m. Farther away, planting strips remain on the soil. The numbered posts have collision boxes. The canes are soft scenery.
+
+Within 6 m of either eye, `berrySprays.ts` adds a pair of branched shoots with folded leaves and clusters of individual fruit to each visible plant. The shoots share a single geometry, material and instance list. Outside the field the builder skips the distance checks when neither camera can see the field bounds within that depth.

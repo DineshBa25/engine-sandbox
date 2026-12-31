@@ -5893,3 +5893,23 @@ Repeated the stationary bend test in one Chromium session at 844 × 390. Started
 | 1798746266 with per-camera visibility | 30 | 537,393 | 739 | 776.8 | 905.8 | 404.5–1,644.9 |
 
 The current build submitted exactly 20,866 fewer triangles than the first grove build in every measured frame. Median frame time still rose 5.0% and mean time rose 3.2%. The current build was faster in 12 of the 30 rounds. This run does not establish a frame-rate improvement. In the 1024 × 768 turn capture during the drive, the Sierra and its shadow accounted for 461,422 of the 525,289 triangles. The shadow alone accounted for 230,246. Profile that pass separately before changing vehicle detail. Physical phone timing remains open.
+
+## Orchard Farm blueberry field · 2026-12-31
+
+Compared Android game assets from 1798746266 and 1798747773 in offline Chromium with software WebGL, emulated touch and a controlled simulation clock. Instrumented draws in memory. Both runs started from the same save on Orchard Walk. Figures include the shadows and mirrors submitted for each captured frame.
+
+| View | Draw calls | Triangles | Geometries | Textures | JS heap in MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sierra driver, clear day, 844 × 390 | 1,141 → 1,142 | 1,579,310 → 1,584,962 | 724 → 725 | 154 → 155 | 463.1 → 477.6 |
+| Sierra chase, parked, 844 × 390 | 744 → 745 | 603,092 → 608,364 | 752 → 753 | 160 → 161 | 470.5 → 469.4 |
+| On foot by row 03, 1024 × 768 | 29 → 31 | 137,419 → 147,269 | 760 → 762 | 160 → 161 | 477.2 → 472.7 |
+| By marker 08, 320 × 568 | 25 → 27 | 97,924 → 106,738 | 760 → 762 | 160 → 161 | 469.0 → 475.1 |
+| Between rows 08 and 09, 844 × 390 | 37 → 39 | 179,685 → 198,382 | 760 → 762 | 160 → 161 | 467.0 → 470.7 |
+| Looking toward the barn, 1280 × 720 | 836 → 838 | 1,184,085 → 1,197,185 | 765 → 767 | 162 → 163 | 477.6 → 481.4 |
+| Integra driver, high beams in rain, 844 × 390 | 799 → 800 | 1,801,236 → 1,806,888 | 504 → 505 | 156 → 157 | 469.8 → 471.2 |
+
+The 900 bushes and 18 marker posts use 5,652 triangles in one draw on approach. That adds 0.36% to the Sierra driver frame and 0.31% to the Integra high beam frame. Both cameras skipped the close branches. The second draw between rows 08 and 09 covered 14 bushes, adding 13,580 triangles for folded leaves, individual berries and stems. The rest of the field added another 5,117 there. Together these cost 10.4% more triangles in this view. The 1024 × 640 RGBA texture uses about 3.33 MiB including mipmaps.
+
+Cold loads to the first driving step took 106.9 → 190.5 s for the Sierra and 158.3 → 190.5 s for the Integra. Concurrent builds, tests and browser runs varied across those samples. The heap readings include garbage awaiting collection. Repeat the timing and memory checks on a physical phone before drawing performance conclusions.
+
+After restarting the Sierra on the shoulder under brake, the separate shadow probe recorded 779.5, 690.2, 1,093.0 and 646.7 ms per frame including a one-pixel readback. Each frame used 744 draws and 593,266–593,270 triangles. The shadow pass included 350 objects totalling 230,246 triangles. All their world matrices changed slightly, by at most 1.08 × 10⁻⁹ per entry. No geometry, position attribute version or instance matrix version changed. Exact matrix comparisons would force a redraw at rest. A cache would also have to account for changes in the light and the vehicle. This release keeps shadows live.

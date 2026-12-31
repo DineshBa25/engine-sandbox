@@ -46,6 +46,8 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
+To find the **blueberry field**, follow Orchard Walk past the roadside sunflowers with the flowers on your right. Look left just beyond the alders. The wooden posts mark rows 01 through 18. Walk in beside marker 08 and follow the grass lane about 34 m to the broad path across the beds. Turn uphill for a view back toward the red barn and the city.
+
 To water the kitchen garden, start on the workshop side of the red farmhouse. Follow the flagstones around the pink climbing roses to the rain barrel between the kitchen windows. Four low lanterns mark the way after dark. Stand at the end of the path and choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
 For a view back toward the workshop, follow the white fence past the mailbox. The pale and violet flowers continue on the far side of the house along the pasture fence. The gap in the rails leads out to the mown rows.

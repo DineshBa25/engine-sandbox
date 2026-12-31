@@ -1,3 +1,4 @@
+import {berryField} from "./blueberries";
 import * as T from "three";
 import {buildCanvasMap,mesh,paint} from "../../aircraft/geometry";
 import {CityLayer} from "../cityLayer";
@@ -245,6 +246,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const ridgeHay=yield* hayBales(area,bales,light,view);
   const forest=windbreaks(area,leaves,trees,view,light);
   const crop:(()=>void)[]=[];
+  const shrubs=yield* berryField(area,solids,view);
+  if(shrubs)crop.push(shrubs);
+  yield;
   const edge=shelterbelt(area,leaves,trees,view);
   if(edge)crop.push(edge);
   yield;

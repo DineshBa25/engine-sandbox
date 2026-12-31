@@ -8,7 +8,8 @@ import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
 import {paintFields} from "../src/aircraft/fields";
-import {crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
+import {berryPlot,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
+import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 import {stand} from "../src/city/aviation/appleStand";
@@ -835,6 +836,41 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(roadFlowers>1500 && gardenFlowers>1400);
   for(let z=orchardLane(track);z<verge.z+2;z+=.2)
     for(const dx of [-1.4,0,1.4])clear(track+dx,z);
+  // The berry rows curve with the road. Check the path past all eighteen
+  // number boards, the gap across the field and the close detail in a turn.
+  const bushes=Array.from(blueberryPlants()),posts=Array.from(rowPosts());
+  assert.equal(posts.length,18);
+  assert.equal(bushes.length,18*50);
+  const {start:firstBush,spacing,first:firstRow,across:rowStep}=berryPlot;
+  const crossPath=firstBush+27.5*spacing;
+  for(const {x,z,radius} of bushes){
+    assert.ok(Math.abs(x-crossPath)>radius*1.15+1.8);
+    assert.ok(orchardLane(x)-z>12);
+  }
+  for(const {x,z,y,n} of posts){
+    assert.ok(solids.blocked(x,z,y+.3,.1));
+    assert.equal(farmHint(x,z),"Orchard Farm · Blueberries");
+    if(n===posts.length-1)break;
+    for(let i=0;i<=68;i+=1){
+      const u=x+i;
+      clear(u,orchardLane(u)-firstRow-(n+.5)*rowStep);
+    }
+  }
+  for(let d=8;d<69;d+=.5)clear(crossPath,orchardLane(crossPath)-d);
+  const sprays=farms.getObjectByName("Hay Ridge / fruiting shoots") as T.InstancedMesh;
+  const berries=farms.getObjectByName("Hay Ridge / northern highbush blueberries") as T.Mesh;
+  const fieldCamera=new T.PerspectiveCamera(54,2,.08,600);
+  for(const x of [1221,1231,1222]){
+    const z=orchardLane(x)-firstRow-rowStep*7.5,y=fieldRise(x,z)+1.58;
+    fieldCamera.position.set(x,y,z);
+    fieldCamera.lookAt(x+6,y-.75,z);
+    lens.prepare(fieldCamera);
+    setView(x,z);
+    assert.ok(berries.visible && berries.geometry.drawRange.count>0);
+    if(x===1231)assert.ok(sprays.visible && sprays.count>0 && sprays.count<55);
+    else assert.ok(!sprays.visible || !sprays.count);
+  }
+  lens.prepare();
   // Follow the headland across the road and around both arms of the
   // turning loop. Check the swept width against the rails, hay and trees.
   const turn=hayTurn;

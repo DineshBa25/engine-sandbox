@@ -1195,6 +1195,8 @@ The close sunflower beds put more leaves and stems on screen than the old bare f
 
 The two tracks on the slope are left by the baler. Only the separate meadow behind the workshop records fresh tyre marks. The seat and oak are solid. Individual cut stems and wildflowers bend in the breeze and have no collision bodies. Physical Android frame pacing, touch precision near the seat and wet tyre behaviour on a handset still need checking.
 
-The Hay Ridge loop appears on the dashboard as a farm track. Public turn guidance stays on Orchard Walk. The windbreak has solid tree trunks. Low shrubs and ferns are scenery and the fern fronds stay still in the wind. In clear weather the open fields beyond the trees still have long stretches of bare ground.
+The Hay Ridge loop appears on the dashboard as a farm track. Public turn guidance stays on Orchard Walk. The windbreak has solid tree trunks. Low shrubs and ferns are scenery and the fern fronds stay still in the wind.
 
-Android build 1798746266 includes the windbreak and reduces repeated work in the windshield and mirrors. Check frame pacing and the changes in foliage detail on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.
+The numbered markers in the blueberry field are solid. You can move through the bushes and the fruit stays on the plants. There is no blueberry harvest activity yet. The low hedge can overlap the back of a truck parked on the shoulder beside the rows. The fields farther up the valley still have stretches of bare ground.
+
+Android build 1798747773 includes the windbreak, per-camera visibility changes and the blueberry field. Check frame pacing, the changes in foliage detail and the number plates on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.
