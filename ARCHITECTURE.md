@@ -3504,3 +3504,9 @@ The bottom row of the orchard foliage sheet packs verge grass, daisies, wheat an
 `porchLights.ts` builds two wall lanterns and a larger pendant in the existing porch batch. Each has separate glass, caps, arms or a ceiling mount, and brass details. The facade owns the jambs and lintel in both distance models. The fourteen boards meet the 640 mm walking plane. Narrow gaps expose the recessed timber below.
 
 `farmFinishes` uses the porch's local coordinates for the falloff of the three outdoor lamps. The door supplies its live pivot matrix to the material. This puts the moving panels in the same coordinate frame as the fixed porch and lets the light fall away as they swing inward. The lamps follow the evening setting independently of the interior switch. Only exterior surfaces use the porch projection. No shadow maps, additional textures or scene lights are allocated for the lanterns.
+
+### Finding the farm
+
+`farmGround.ts` supplies the canal, farm roads and cross lanes to the ground painter and dashboard. The dashboard follows the tyre surface on Orchard Walk. It draws the same quadratic bends as the driveway texture around the garden. The dashboard stores these paths in metres on the first visit. A closer view fades in over the last 116 m to the visitor space. Directions and the reverse camera still take precedence.
+
+The cross aisle between sunflower rows 13 and 18 continues past the trees. The soil shader bends the path toward the third tractor track on the ridge, with two worn strips 1.3 m apart. That pattern uses the existing field texture samples and adds no overlapping pavement.

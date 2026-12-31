@@ -57,6 +57,9 @@ export const home: Record<"truck" | "plane", Pose> = {
 };
 
 export function district(x: number, z: number) {
+  // The Marina Way curb, Southport crossing and both Orchard Walk
+  // benches belong to the same stop as the farmland beyond the gate.
+  if(x>=orchardParking.x-halfRoad && x<southInlet.north && Math.abs(z+1150)<=18)return orchardParking.name;
   if(x>=southInlet.north && x<=southInlet.south && z>=harbor && z<=southInlet.west)return "South Inlet";
   if(z>1268) return z>=6110 ? "Eagle Lookout":z>=4520 ? "Cedar Pass":z>=2110 ? "Ridge Highway":"Alder Heights";
   if (Math.abs(x-soundPier.x)<pier.width/2 && z<harbor+19 && z>harbor-pier.length) return soundPier.name;

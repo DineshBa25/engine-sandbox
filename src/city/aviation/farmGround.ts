@@ -185,6 +185,23 @@ export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor 
 export function footway(x:number){
   return -1150+(roads[0](995)+1150)*smooth(x,775,995);
 }
+// Survey lines shared by the ground and the in-car map. Local +Z in
+// the turning loop points away from the public road on either bank.
+type XZ=[number,number];
+export const farmLoop:XZ[]=[[0,-58],[0,-16],[0,-5],[10,-5],[22,-5],[26,-5],
+  [31,-10],[31,-14],[31,-18],[26,-23],[22,-23],[10,-23],[0,-23],[0,-33],[0,-53]];
+export const canal=Array.from({length:161},(_,i):XZ=>{
+  const z=harbor+(depth-70)*i/160;
+  return [channelX(z),z];
+});
+export const crossLanes=[995,3400].map((x):XZ[]=>[[x,roads[0](x)],[x,roads[2](x)]]);
+export const fieldLanes=roads.map((road,i)=>{
+  const end=i===1 ? south:3400;
+  return Array.from({length:111},(_,j):XZ=>{
+    const x=995+(end-995)*j/110;
+    return [x,road(x)];
+  });
+});
 export const crossings=roads.map(road=>{
   let x=channelX(road(2200));
   for(let i=0;i<8;i++)x=channelX(road(x));

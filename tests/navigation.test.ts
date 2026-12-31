@@ -2,7 +2,8 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {directions} from "../src/city/navigation";
 import {visitorBay} from "../src/city/aviation/farmGround";
-import {destinations,home,inWater,localOffset,orchardParking} from "../src/city/plan";
+import {destinations,district,home,inWater,localOffset,orchardParking} from "../src/city/plan";
+import {farmReading} from "../src/city/aviation/farmDashboard";
 import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
 import {highwayEdges, normalScale, passTurn} from "../src/city/highlands/highway";
@@ -43,6 +44,12 @@ test("the guide follows the correct side of the Cedar Pass island on both journe
 });
 
 test("drivers can cross Southport, park at the farm and follow the loop back to town",()=>{
+  assert.equal(farmReading(768,-1148),"ORCHARD WALK");
+  assert.equal(farmReading(visitorBay.x,visitorBay.z),"ORCHARD FARM");
+  assert.equal(farmReading(home.truck.x,home.truck.z),undefined);
+  for(const x of [orchardParking.x,740,768,780]){
+    for(const side of [1,-1])assert.equal(district(x,-1150+side*localOffset),orchardParking.name);
+  }
   const guide=directions(visitorBay.name);
   for(const side of [-1,1]){
     guide.update({x:740,z:-1150+side*30,heading:side*Math.PI/2});

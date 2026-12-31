@@ -1025,3 +1025,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Redraw wheat, grasses and wildflowers at walking scale and let the weather move the tips of the plants.
 - [ ] Check the Southport stop line in rain on an Android phone. Compare detail in moving grain through the side window with a view on foot.
 - [x] Replace the solid yellow lamps at the farm entrance with framed glass lanterns. Fit the pendant to the veranda, light the steps and keep the trim and door in the same light as the siding.
+- [x] Leave a clear path from the sunflower aisle to the wheat ridge and put wheel marks on the sloping ground.
+- [x] Carry the farm lanes, canal crossings and parking loop onto the in-car map. Include the entrance and Marina Way stop in South Inlet.

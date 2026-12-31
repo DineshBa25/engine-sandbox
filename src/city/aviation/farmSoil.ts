@@ -1,12 +1,12 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {bottomland,footway,orchardGate,visitorBay,yards} from "./farmGround";
+import {bottomland,farmLoop as drive,footway,orchardGate,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
-import {gate,plot,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
+import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {gravelStart} from "../orchardEntry";
 
@@ -45,10 +45,6 @@ function* courtyard(c:CanvasRenderingContext2D){
     if(i%450===0)yield;
   }
   const turns:Point[]=[[0,-59],[0,-29],[-1.2,-19],[-4,-12],[-4,7],[-2,12],[4,14],[8,11],[10,3],[10,-12],[8,-18],[0,-29]];
-  // Pull through at the garden gate, then follow the return wheel marks
-  // around a nine metre radius. The hay bales sit outside the bend.
-  const drive:Point[]=[[0,-58],[0,-16],[0,-5],[10,-5],[22,-5],[26,-5],
-    [31,-10],[31,-14],[31,-18],[26,-23],[22,-23],[10,-23],[0,-23],[0,-33],[0,-53]];
   c.lineJoin="round";c.lineCap="round";
   const tracks:Point[][]=[turns,drive,[[-42,-9],[1,-9]],[[0,16],[-25,16]],[[4,-13],[25,-13],[41,-17]]];
   for(const course of tracks){
@@ -224,6 +220,21 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.336,.239,.129)-.045*wheel,dust);
         }
 
+        // A footpath leaves the sunflower aisle and joins the third
+        // tramline. Keep both wheel marks on the sloping soil itself.
+        vec2 hill=fieldMetres-vec2(${ridge.x}.,${ridge.z.toFixed(3)});
+        if(hill.x>-17. && hill.x<${ridge.length+3}. && hill.y>0. && hill.y<${ridge.width}.){
+          float trail=mix(${(rowZ(15.5)-ridge.z).toFixed(3)},29.,smoothstep(-15.,0.,hill.x));
+          float gap=abs(hill.y-trail+.13*chips.r+.19*gravel.g);
+          float steps=(1.-smoothstep(.24,.87,gap))*(1.-smoothstep(-1.,6.,hill.x));
+          float run=smoothstep(-1.,2.,hill.x)*(1.-smoothstep(${ridge.length-1}.,${ridge.length+3}.,hill.x));
+          float track=abs(mod(hill.y+1.,12.)-6.+.07*gravel.x);
+          float rut=1.-smoothstep(.055,.29,abs(track-.65)+.09*chips.b);
+          float wear=run*(1.-smoothstep(.91,1.34,track+.11*chips.g));
+          vec3 straw=mix(vec3(.39,.268,.098),vec3(.18,.105,.054),rut);
+          diffuseColor.rgb=mix(diffuseColor.rgb,straw,.83*wear);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.336,.239,.129),.82*steps);
+        }
         // Keep Orchard Walk and the driveway edges crisp at eye level.
         float pathZ=-1150.+${(footway(995)+1150).toFixed(4)}*smoothstep(775.,995.,fieldMetres.x);
         float laneZ=-1120.+54.*sin(fieldMetres.x/304.)-17.*cos(fieldMetres.x/102.);

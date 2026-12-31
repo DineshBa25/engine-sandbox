@@ -202,6 +202,13 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   const {x:gx,z:gz,height}=fieldGate;
   const crest=ridge.x+ridge.length-2;
+  // From the sunflower beds, a tree used to block the end of the path.
+  // Check the full walkable width through the bend and up the wheel track.
+  for(let x=plot.x;x<=crest;x+=.2){
+    const bend=T.MathUtils.smoothstep(x,ridge.x-15,ridge.x);
+    const z=T.MathUtils.lerp(rowZ(15.5),ridge.z+29,bend);
+    for(const side of [-.6,0,.6])clear(x,z+side);
+  }
   const rise=clear(crest,rowZ(15.5));
   assert.ok(rise>height+2,"hill beyond the level orchard");
   const wheat=farms.getObjectByName("Orchard Farm / ridge wheat") as T.Mesh;

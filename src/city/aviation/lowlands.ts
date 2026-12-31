@@ -22,7 +22,7 @@ import {paintPlot} from "./sunflowerPlot";
 import {sunflowerWalk} from "./sunflowers";
 import {fieldGate} from "./fieldGate";
 import type {RoadUser} from "../fleet/footprint";
-import {bottomland,roads,channelX,valleyFloor,crossings,footway} from "./farmGround";
+import {bottomland,roads,channelX,valleyFloor,crossings,footway,canal,crossLanes,fieldLanes} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
 
 type P=[number,number];
@@ -150,10 +150,6 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
       line(c,path,"#3b5c50",5);
     }
     // A service track connects the tide gate to an inland settling pond.
-    const canal=Array.from({length:161},(_,i):P=>{
-      const z=harbor+(depth-70)*i/160;
-      return [channelX(z),z];
-    });
     const [head,top]=canal[canal.length-1];
     const basin:P[]=[[head,top],[head+32,top-7],[head+97,top+13],[head+120,top+8]];
     line(c,basin,"#667d46",86);
@@ -182,13 +178,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
       if(main)line(c,path,"#d2be88",.45);
     }
     lane(Array.from({length:45},(_,i):P=>[775+i*5,footway(775+i*5)]),false);
-    for(const x of [995,3400])lane([[x,roads[0](x)],[x,roads[2](x)]],false);
-    for(const [i,road] of roads.entries()){
-      const end=i===1 ? south:3400;
-      const route=Array.from({length:111},(_,j):P=>{
-        const x=995+(end-995)*j/110;
-        return [x,road(x)];
-      });
+    for(const path of crossLanes)lane(path,false);
+    for(const [i,route] of fieldLanes.entries()){
       lane(route,i===1);
       // The two curves intersect at the bridge deck's centre.
       const {x,z,angle}=crossings[i];

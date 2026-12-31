@@ -4994,6 +4994,17 @@ Chromium rendered just the farm at 960 × 540 on the software GPU. Each set cycl
 | --- | ---: | ---: | ---: | ---: |
 | Packing House (`01a55ba`) | 18 | 182,508 | 8 | 223.0 ms |
 | First detailed wheat (`9da6a82`) | 18 | 187,584 | 8 | 259.8 ms |
-| Orchard Walk release | 18 | 186,576 | 8 | 232.1 ms |
+| Evenly spaced wheat (`93d8bc8`) | 18 | 186,576 | 8 | 232.1 ms |
 
 The final view still cost 4,068 triangles more than Packing House. Timing varied enough across runs for the first two builds to swap order. This sample gives no estimate of Android frame rates.
+
+### Daytime walk in the full simulator
+
+Chromium used the same 960 × 540 desktop viewport, Integra and daylight settings in both runs. The browser loaded the earlier game and then the extracted Android files at `93d8bc8`. The walk started in visitor parking. Measurements below are from the gravel lane between the wheat plots looking toward the road. They precede the dashboard and footpath change.
+
+| Build | Startup | Main view draws | Main view triangles | All passes | JS heap sample | Median of 7 readbacks |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Packing House | 62.1 s | 24 | 215,338 | 50 draws, 403,553 triangles | 487 MB | 470.3 ms |
+| Evenly spaced wheat | 59.5 s | 26 | 236,030 | 52 draws, 428,993 triangles | 474 MB | 470.7 ms |
+
+These are individual software WebGL sessions with local assets. Startup includes the first game frame. Heap samples come from the browser at capture time. Running multiple builds and browsers simultaneously pushed one intermediate startup to 212.5 seconds, so that sample is excluded from the comparison.

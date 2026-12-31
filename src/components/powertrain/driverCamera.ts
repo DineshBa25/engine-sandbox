@@ -2,6 +2,8 @@ import { lookGestures } from "../../controls/lookGestures";
 import * as T from "three";
 import { roads, river, harbor, bridges, district } from "../../city/plan";
 import { mapRange, ridgeMap, ridgeReading } from "../../city/highlands/dashboard";
+import { farmMap, farmReading } from "../../city/aviation/farmDashboard";
+import { visitorBay } from "../../city/aviation/farmGround";
 import { edge } from "../../city/highlands/route";
 import { metric, type Guidance } from "../../city/navigation";
 import { board } from "../../city/roadside/dispatch";
@@ -130,11 +132,13 @@ function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:G
   c.save();
   c.translate(width/2,height*.6);
   c.rotate(rig.rotation.y);
-  const zoom=1.63;
-  c.scale(zoom,zoom);
   const x=rig.position.x/scale,z=rig.position.z/scale;
+  // Open up the tight visitor loop as the car approaches the house.
+  const zoom=1.63+2.2*(1-T.MathUtils.smoothstep(Math.hypot(x-visitorBay.x,z-visitorBay.z),38,116));
+  c.scale(zoom,zoom);
   c.translate(z,-x);
   if(z<edge+mapRange)streetMap(c);
+  farmMap(c,x,z,mapRange);
   ridgeMap(c,x,z,rig.rotation.y,zoom,guide?.points[guide.points.length-1]);
   if(guide?.points.length) {
     c.beginPath();
@@ -162,7 +166,7 @@ function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:G
     district(x,z);
   c.fillText(title,16,34,331);
   c.fillStyle="#6ce7d9";c.font="bold 24px sans-serif";c.textAlign="right";
-  c.fillText(guide?.street??guide?.destination??ridgeReading(x,z,rig.rotation.y)??"PORT ALDER",620,34,260);
+  c.fillText(guide?.street??guide?.destination??farmReading(x,z)??ridgeReading(x,z,rig.rotation.y)??"PORT ALDER",620,34,260);
   c.textAlign="left";
 }
 

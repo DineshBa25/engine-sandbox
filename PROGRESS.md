@@ -4167,3 +4167,9 @@ A separate visit from the porch build's Android bundle started at the visitor ba
 Trial layouts with fewer cross stalks exposed bare soil from the path and broke the rows from above. Kept the crossed rows and spaced 48 smaller groups evenly along each row with slight offsets. Five samples across the base of each of 4,060 groups stayed below the soil, including on the steepest slope. All 12 focused field and visibility tests passed after this change. The wind check passed in all four views. With the clock paused, the rendered ridge matched pixel for pixel.
 
 TypeScript and Vite passed again. Android version code 1798676077 contains all 75 files from this build, including 20 vehicle models. The package checksum is `b0b82da4f4d47ab42f8986c7ab349c6009c467fab0f613a535f97898d29413fc`. The certificate matches the earlier Sunflowers release.
+
+### Walking beyond the gate and finding the visitor loop
+
+The browser walk on `93d8bc8` reached the end of the sunflowers and stopped against a tree at x = 1219.32 m. The tree now stands 5.5 m farther along the row. Its crown, collision, roots and shade all moved together. The path bends from the sunflower aisle to the third pair of wheel marks on the ridge. The field check now follows the middle and both sides of a 1.2 m walking strip every 20 cm from the flowers to the crest.
+
+The Integra used to show a blank dashboard map at visitor parking. The Sierra and Integra now use the same chart of the lane, cross streets, farm driveways, canal and barn. The district covers both sides of the Southport crossing. Chromium displayed South Inlet and Orchard Farm at the house in the Integra, and South Inlet and Orchard Walk in an 844 × 390 Sierra driver view at night in rain. These checks used the files in Android build 1798676569. All 78 focused tests passed, along with TypeScript, Vite and package verification. This build contains 75 files totalling 46,315,795 bytes. The previous signing certificate matches.

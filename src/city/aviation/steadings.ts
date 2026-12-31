@@ -179,7 +179,11 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       solids.add(x-7,z+6*s,.19,.19,y+4.55);
       if(kind!=="house")lamp(-z-s*23,x+24,y+(pad ? 8:5),"#ffd995",1.09);
       for(let i=0;i<14;i++)tree(x-62+4*rng(),z-47+i*7,8+7*rng());
-      for(let i=0;i<8;i++)tree(x+65+5*rng(),z-42+i*12,6+7*rng());
+      for(let i=0;i<8;i++){
+        // Leave the cross aisle between the sunflowers and wheat open.
+        const offset=visitor && i===1 ? 5.5:0;
+        tree(x+65+5*rng(),z-42+i*12+offset,6+7*rng());
+      }
       if(kind==="house")for(let i=0;i<7;i++)tree(x-47+i*8,z+s*43,6+4*rng());
       yield;
     }
