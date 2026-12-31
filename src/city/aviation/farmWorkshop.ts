@@ -32,6 +32,8 @@ function shutter(group:T.Group,light:Lighting){
   }
   const course=(b.drawCount-sill)/n;
   const mesh=surface(group,b);
+  // The slats are solid sections with separate inner and outer faces.
+  mesh.material.side=T.FrontSide;
   mesh.name="Workshop / rolling steel door";
   farmFinishes(mesh,light);
   mesh.position.x=track;
@@ -48,7 +50,7 @@ function shopInterior(group:T.Group,light:Lighting,solids:ReturnType<typeof obst
   rise:{value:number},power:{value:number}){
   const b=model();
   workshopTools(b,solids);
-  const material=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+  const material=new T.MeshBasicMaterial({vertexColors:true});
   material.customProgramCacheKey=()=>"orchard-workshop";
   material.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{rise,power,night:light.lamps,cloud:light.sky.cloud});
@@ -117,8 +119,11 @@ export function farmWorkshop(root:T.Group,light:Lighting,solids:ReturnType<typeo
   group.add(sign);
   const rise={value:0},power={value:1};
   const move=shutter(group,light);
-  const room=shopInterior(group,light,solids,rise,power);
+  // Submit the closed sections before the tools behind them. The windows
+  // remain open in the depth buffer for both driving and mirror views.
   const shell=surface(group,b);
+  shell.material.side=T.FrontSide;
+  const room=shopInterior(group,light,solids,rise,power);
   farmFinishes(shell,light);
   const material=shell.material,finish=material.onBeforeCompile;
   material.customProgramCacheKey=()=>"workshop-lamps";

@@ -4303,3 +4303,35 @@ Build 1798693816 repeated the walk from the parked Sierra. The guide now fits at
 A separate daytime run used the Sierra and an emulated gamepad in build 1798693091 with live traffic. An early attempt held an input during connection and left the pad waiting for neutral. A second attempt missed the connect button. The completed run verified active input before setting off. It followed Library Street for 426 m through Westview and up Ridge Highway, covered 138 m in the turn near Alder Heights, then followed directions for 1,347 m via Meadow Road and Union Square. It reached Pine Hills at zero speed and shut down with no blocked travel, reset, teleport or browser error. This covers the 1.91 km highway and return segment. The Pine Hills arrival cue appeared in the travel lane beside an occupied taxi bay.
 
 TypeScript, the production build and all 1,189 tests passed on the portrait correction. The test suite includes the bay clearance, on-foot access, lamp response, both road approaches and lens coverage at four aspect ratios.
+
+### Returning to Pine Hills
+
+A standalone Pine Hills trip now ends in a signed space upstream of a taxi stand. Both rows remain accessible from the right travel lane. Harbor drive keeps the through route. A gabled shelter, lamps, cedar seat and flower beds frame the waiting area. The sidewalk circuit check found that the first planter ends crowded a dog on its inside path. Shortening the beds kept the path clear at full lead extension.
+
+Restored the same starting positions in 74596a3 and Android build 1798695141. At the Sierra's first matched chase view the instruction changed from **Arrive 46 m** to **Park right 31 m**. An intentional stop beside the taxi ranks no longer completed the route in the through lane. The Integra repeated the approach in night rain. Matching driver and walking frames cover the lane, the new waiting area and the light under the canopy.
+
+A separate daytime run started the Sierra on Union Square at (−1108.15, 468). Using an emulated gamepad with active traffic, the truck waited on red, turned left and stopped at (−1163.22, 393.39). The body centre was within 9 cm of the middle of the stall. Shut down, stepped onto the adjacent sidewalk, used the bench, stood, returned to the cab and restarted Harbor drive toward Crown Center. The run had no blocked travel or browser errors. Captures included 320 × 568 at the bench, 390 × 844 on foot, 844 × 390 driving, 768 × 1024 seated and wider views up to 1280 × 720.
+
+### Orchard Farm workshop
+
+Compared the closed equipment shed on 74596a3 with the working bay on Android build 1798695982. The test started with the Sierra at (1156, −1029.189) in the yard, switched between chase and driver, walked to the shutter, opened it and walked to the tool wall. Both switch positions changed the light on the vise and wall. Looking back through the opening showed the farmhouse and truck.
+
+Started the engine and pulled forward to x = 1136.49, leaving the tail in the opening. Shut down, stepped out and tried to close the shutter. It stayed up and the prompt read **Move clear of the shutter first.** Restarted and drove in with no blocked travel or browser errors. The first run released the brake before changing cameras and missed the stationary threshold because the idling Sierra crept at 0.080 m/s. The driver image shows the farmyard in the mirrors and **FARM WORKSHOP** on the dash.
+
+### Pine Avenue in the dark
+
+The Integra repeated the Sierra's Union Square approach in night rain. It waited at the signal, turned left, pulled into the visitor row and stopped at (−1162.62, 393.41). After the walk and the bench stop, Harbor drive resumed at 2/5 toward Crown Center. The opposite approach used the final Android build in clear night weather. A second Integra run started at (−1203, 401.85), stopped in the southbound space at (−1178.65, 406.59), shut down, walked, returned to the car and restarted toward Crown Center. Neither run recorded blocked travel or browser errors. These are individual return legs. The full fuel, pier, highway and home trip in one session with each car remains open.
+
+The Android 1798696358 build passed TypeScript, the Vite production build and all 1,192 tests. The signed APK is 13,179,747 bytes. Its signing certificate matches Harbor Walk. Alignment, v2 and v3 signatures, the permission-free manifest and all 75 bundled files, including 20 GLBs, passed verification. Browser runs used the files extracted from the APK with the network disabled. These checks used Chromium software WebGL, touch emulation, a controlled clock and rendered checkpoints. Installation, frame rates and thermal behaviour on an Android phone remain unverified.
+
+At night in rain, repeated the workshop visit with the Sierra on this build, including both light settings and another rejected close over the tailgate. The truck stopped inside at (1128.263, −1029.189). Set the parking brake and changed to Driver. Speed stayed at zero and the position held through shutdown with no blocked travel or browser errors. The yard comparison shows the two graphics settings at the same position, in the same weather, using the same APK.
+
+### Deployment status · 2026-12-31 UTC
+
+Both branches received 4e9d500. The Vercel production status at 06:08:14 UTC on December 31 reported a deployment rate limit and requested a retry in 24 hours. The public city still served `index-Bwo4NNex.js` during verification. The tested 4e9d500 build uses `index-JdBJR1-i.js`. Keep subsequent work on the development branch during the hosting cooldown. Check the hosting status before the next production promotion, no earlier than January 1 at 06:08:14 UTC. Compare the live entry and world, navigation and rain files against that release.
+
+### Workshop rendering follow-up
+
+Enabled back-face culling on the workshop's closed parts, added the inner gable faces and moved the shell ahead of the workbench in the opaque pass. A matched comparison covered 14 views, including both windows, the tool wall and the underside of the roof. Build 1798697387 repeated the daylight approach from the yard, both switch actions, the blocked close over the Sierra's tailgate and the drive inside. It held at x = 1128.317 through the camera change and shutdown with zero speed, zero blocked travel events and no browser errors. The signed update has the same certificate, 75 verified game files and no Android permissions. Its APK SHA-256 is `0ac4cd8084be62c1350159ea29ac8cc0c97381ffd7782d2f843613c44cdb1679`.
+
+TypeScript, the production build and all 1,192 tests passed again on the culling update.

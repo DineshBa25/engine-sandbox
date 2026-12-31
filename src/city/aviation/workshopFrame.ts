@@ -57,7 +57,10 @@ export function workshopFrame(b:Batch,glass:Batch,solids:ReturnType<typeof obsta
     const end=9.96*s,lip=10.08*s;
     windows(s,false);
     windows(s,true);
-    b.faces(siding,[[end,5,-6.5],[end,5,6.5],[end,7.47,0]]);
+    // The gables are the only single sheets. Face both the loft and
+    // the yard so the solid jambs, roof and siding can cull back faces.
+    for(const dir of [-1,1])
+      b.faces(siding,[[end,5,-6.5*dir],[end,5,6.5*dir],[end,7.47,0]]);
     box(green,[lip,4.95,0],.22,.28,13.43);
     box(green,[0,.544,6.52*s],20.08,1.19,.084);
     box(cream,[0,1.143,6.56*s],20.23,.091,.091);

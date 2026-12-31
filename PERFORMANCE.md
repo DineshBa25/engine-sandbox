@@ -5213,3 +5213,37 @@ The same Sierra maneuver in offline Chromium used game files from Android builds
 | Parked 844 × 390 | 761 | 764 | 738,202 | 741,040 |
 
 The timber, sign and guide add three submissions here. The plants join the existing roadside batch. The frames inside the truck each included 118 instanced mirror draws and sampled about 463 MB of JS heap. The guide adds a 1024 × 512 texture and the parking sign adds a 192 × 248 texture.
+
+### Pine Avenue and Orchard Farm
+
+The following are complete WebGL submissions in touch-emulated Chromium, including the mirrors in the two cabs. The earlier release was 74596a3. The Pine comparison used 1798695141 before the planting clearance correction. The farm comparison used 1798695982. The last change for 1798696358 was to the Pine planters.
+
+| View | Earlier calls | Updated calls | Earlier triangles | Updated triangles |
+|---|---:|---:|---:|---:|
+| Sierra approaching Pine, day, 844 × 390 | 922 | 922 | 1,672,564 | 1,674,056 |
+| Integra driver on Pine, night rain, 844 × 390 | 1,212 | 1,212 | 4,071,169 | 4,074,153 |
+| Pine sidewalk, night rain, 1064 × 638 | 375 | 375 | 1,927,381 | 1,928,873 |
+| Sierra in the farmyard, day, 844 × 390 | 1,176 | 1,181 | 1,543,946 | 1,570,620 |
+| Sierra driver in the farmyard, day, 844 × 390 | 1,083 | 1,088 | 1,974,892 | 2,001,776 |
+| Walking up to the workshop, day, 1232 × 714 | 820 | 825 | 1,318,537 | 1,345,211 |
+| Facing the shutter, day, 844 × 390 | 551 | 555 | 1,148,808 | 1,165,414 |
+
+The new workshop adds five calls in the yard and 1.73% more triangles in chase view. The isolated farm at the front door went from eight textures and 16 geometries to nine textures and 21 geometries. The sign accounts for the extra texture. The JS heap sample in the yard increased from 466.1 to 467.5 MB. On Pine it increased from 467.9 to 471.8 MB in the daytime chase view. These are snapshots of the full city.
+
+Cold startup to the first controlled drive step took 87.2 and 97.3 s in the yard, 60.1 and 89.7 s on Pine. Medians of four blocking frame readbacks on foot at the workshop were 1,402 and 1,907 ms. The Pine chase readings were 1,042 and 5,544 ms. These software WebGL runs overlapped different loads from builds, tests and other browsers. They cannot isolate changes in startup time or frame cost. Time the route on hardware before making a mobile performance claim.
+
+The same Sierra in the same yard at (1156, −1029.189) in night rain on 1798696358 rendered an 844 × 390 drawing buffer in Performance and 1688 × 780 in High. Both used an 844 × 390 touch viewport with device scale 2. Switched quality using the Driving controls dialog. The two chase frames submitted 1,163 and 1,162 calls respectively, with 1,447,710 and 1,447,646 triangles. High shaded four times as many screen pixels. The closed shutter ribs, sign lettering and individual rain streaks are visibly sharper at native scale. Auto remains the default.
+
+### Back-face culling at the workshop
+
+The shutter, trusses, tires, tools and shell use closed sections. The gables need two windings. Build the opaque workshop shell ahead of the interior so visible doors and walls can occlude the contents. The shutter still retracts course by course, and both sides of every window remain open to the camera.
+
+The first isolated readbacks under concurrent browser load varied widely. A repeat in Chromium with only the farm running used 1,000 × 562 frames on software WebGL. Each cell is the median time in ms for a render and blocking pixel read after four warm-ups. The 12 measured rounds rotated through all six orders twice.
+
+| View | Old shed | Workshop as built | Culling hidden faces |
+|---|---:|---:|---:|
+| Yard approach | 171.0 | 234.0 | 210.1 |
+| At the shutter | 164.4 | 213.0 | 184.5 |
+| Night front | 138.8 | 199.6 | 151.3 |
+
+The changes retain all the modeled parts. The two extra triangles face the opposite sides of the gables. The night and close captures have 19 calls, 211,621 submitted triangles, nine textures and 21 geometries. The 14 camera comparisons include the side windows, both gables, the loft, the open shutter, the workbench, the tires and the view back through the doorway. Edge samples differ after the changes to winding and submission order. These timings apply to the isolated scene. The detailed building still costs more than the original closed shed. Check real Android frame intervals separately.
