@@ -274,6 +274,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [ ] Compare the cost of the denser forest on a phone from the driver's seat and from the shoulder.
 - [ ] Revisit the turn from Library Street onto Meadow Road. The return drive shows angular street trees beside the houses. Improve their leaves, branching and shade while keeping the sidewalk, window views and crossing approaches clear.
 - [x] Guide returning drivers to a legal parking space in Pine Hills and keep the taxi bay clear. Preserve the Harbor Drive through route and test both cars from the Union Square turn.
+- [x] Complete continuous return trips to the visitor spaces in the Sierra by day and the Integra at night in rain, including the fuel stop and walk to Salt & Fin.
 - [ ] Repeat the entire trip from Pine Hills to the highway and back to a visitor space in a single drive with each car in all three lighting and weather cases. Include the stops for fuel and a walk at Harbor Pier.
 - [x] Refine the Cedar Pass turnout and inspect the transition to gravel from the driver's seat.
 - [ ] Follow the gravel track from the new bay to Alder Creek and Pine Camp in night rain. Check the ruts from the Sierra and on foot.

@@ -4420,4 +4420,12 @@ Matched the views across the field, along the house, through the gate, at the ba
 
 Replayed the Sierra drive in the game packaged for Android 1798706107 using Chromium and keyboard input. The truck cleared the gate and the trees, covered 57.63 m and rose from 2.93 to 5.91 m with no blocked travel. Parked, turned off the engine and walked back. The pressure and fold maps retained 4,942 and 8,662 affected texels respectively through the walk and the following screen rotations. Checked the walk at 844 × 390, 390 × 844, 320 × 568, 1152 × 693 and 1024 × 768 in the browser. TypeScript and all 1,200 tests passed.
 
-In the separate rainy Integra run using the previous Android bundle, the change at Birch carried through to Crown Center, a 3.03 L refill at Alder Fuel and the pier approach at 3.70 km. Parked beside Maple Place, crossed the street and ordered chowder at Salt & Fin.
+### Continuous night circuit in the Integra in rain
+
+The run that cleared Birch in Android bundle 1798704841 continued all the way home. Chromium used the packaged game files, live traffic, emulated controls and sampled WebGL frames. The five driving legs totalled 9,531 m, excluding parking and the turnaround. After the initial position on Pine Avenue the driver used no fast travel or resets. The run reported no blocked moves, vehicle contacts or browser errors.
+
+- Drove 2,165 m to Crown Center and 302 m to the pump. Shut down at Alder Fuel and raised the fuel level from 37.37 L to 40.41 L. The metered difference was 3.03 L before rounding.
+- Drove 1,238 m to the pier approach. Parked beside Maple Place, crossed the street and ordered chowder at Salt & Fin. Walked back via Union Square and restarted in the same space.
+- Followed the route for 4,524 m to the incline at Alder Heights. Made a 136 m turnaround, selected Pine Hills and drove the last 1,302 m. Parked in the visitor bay near the taxi stand. The directions showed Arrived and the engine shut down.
+
+The daylight Sierra and rainy Integra comparison covers two combinations of vehicle and weather. Both used browser emulation. The subsequent farm tree revision was checked separately in build 1798706107.
