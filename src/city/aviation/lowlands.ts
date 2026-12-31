@@ -1,4 +1,6 @@
 import {berryField} from "./blueberries";
+import {vineyard} from "./vineyard";
+import {grapeHarvest} from "./grapeHarvest";
 import {pastureFence} from "./pastureFence";
 import {cattle} from "./cattle";
 import {highTunnels} from "./highTunnels";
@@ -252,8 +254,10 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     trees.push({...p,r:h*.48,h,turn:x*2.18,tint:"#bdd694",alder:true});
     solids.add(x,p.z,.43,.43,p.y+h*.48,p.y-.14);
   }
-  const forest=windbreaks(area,leaves,trees,view,light);
   const crop:(()=>void)[]=[];
+  yield* vineyard(area,trees,leaves,light,solids,lamp,crop,view);
+  const grapes=grapeHarvest(area,crop,view);
+  const forest=windbreaks(area,leaves,trees,view,light);
   const shrubs=yield* berryField(area,solids,light,view);
   if(shrubs)crop.push(shrubs);
   yield;
@@ -345,7 +349,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const room=rooms(x,z,seconds,walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return room??offer??field??mill??tap??drinking??packing??service??picked??tomato??
+    return room??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
       (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

@@ -1,4 +1,5 @@
 import {grassLight} from "./berryStop";
+import {ridgeLights} from "./vineyardLayout";
 import {laneSurvey,valleyFunctions,valleySoil,canalSurface} from "./valleyLanes";
 import {berrySoil} from "./blueberries";
 import {pastureSoil,dairyGlow,pastureSurface} from "./pastureLayout";
@@ -10,7 +11,7 @@ import {groundGrain} from "./airfieldGrass";
 import {berryBay,approachRun,fork,forkSlope,orchardEntry} from "./farmGround";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
-import {orchardShade,shadeFrame} from "./orchardShade";
+import {orchardShade,shadeFrame,shadeLookup} from "./orchardShade";
 import {fieldCrates,crateFoot} from "./fieldCrates";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch,verge,headlandTrack} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
@@ -434,7 +435,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           vec3 pressed=mix(diffuseColor.rgb*.47,vec3(.138,.078,.029),.38+.21*moisture);
           diffuseColor.rgb=mix(diffuseColor.rgb,pressed,press*(.9+.18*chips.r));
         }
-        vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
+        ${shadeLookup}
         // Grass at the headland turns to moss and fallen leaves in the
         // shelter of the trees. Use the actual root and shrub footprints.
         if(fieldMetres.x>909. && fieldMetres.x<1241. && abs(lateral)>6.){
@@ -625,6 +626,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
         ${grassLight}
+        ${ridgeLights}
         ${dairyGlow(pastureSurface,"fieldNight")}
         if(fieldNight>.001 && abs(yardPoint.y+${(yards[0].z-orchardEntry.z).toFixed(2)})<5.5 && abs(yardPoint.x)<10.){
           // The verge slopes across the drive. Reflect each lamp about

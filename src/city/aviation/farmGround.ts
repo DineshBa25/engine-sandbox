@@ -214,9 +214,38 @@ for(let j=0;j<=along;j++)for(let i=0;i<=across;i++){
   knoll[j*(across+1)+i]=sample(grid,cols,rows,a,b)+extent*(crest-dip+1.59*smooth(z,53,74));
 }
 
+// The valley grid used to carry the full height of the next farm pad
+// into the bend, giving the road a 27% ramp and 11% of side slope.
+// Fit the climb between the end of the apron and the house entrance.
+const hill={lo:89,hi:106,first:15,last:27,sx:4,sz:2};
+const runs=(hill.hi-hill.lo)*hill.sx,bands=(hill.last-hill.first)*hill.sz;
+const incline=new Float32Array((runs+1)*(bands+1));
+const summit=yards[3],toe=crossings[0].x+54,crest=summit.x-10;
+function climb(x:number){
+  // Parabolic transitions to a tangent with the same slope at both joins.
+  const curve=32,length=crest-toe;
+  const d=T.MathUtils.clamp(x-toe,0,length),near=Math.min(d,length-d);
+  const travel=near<curve ? near*near/(2*curve):near-curve/2;
+  const rise=summit.level*travel/(length-curve);
+  return d<length/2 ? rise:summit.level-rise;
+}
+for(let j=0;j<=bands;j++)for(let i=0;i<=runs;i++){
+  const u=hill.lo+i/hill.sx,v=hill.first+j/hill.sz;
+  const x=north+u*dx,z=harbor+v*dz,d=z-roads[0](x);
+  const original=sample(grid,cols,rows,u,v);
+  const ties=smooth(i,0,4)*(1-smooth(i,runs-10,runs));
+  const bank=d<0 ? 83-37*smooth(x,2474,2548):72;
+  const cut=ties*(1-smooth(Math.abs(d),13,bank));
+  // Drain across the lane. Ease back to level at the driveway.
+  const fall=.018*d*smooth(x,toe,toe+33)*(1-smooth(x,crest-32,crest));
+  incline[j*(runs+1)+i]=T.MathUtils.lerp(original,climb(x)-fall,cut);
+}
+
 export function fieldRise(x:number,z:number){
   if(x<=north || x>=south || z<=harbor || z>=west)return 0;
   const a=(x-north)/dx,b=(z-harbor)/dz;
+  if(a>=hill.lo && a<=hill.hi && b>=hill.first && b<=hill.last)
+    return sample(incline,runs,bands,(a-hill.lo)*hill.sx,(b-hill.first)*hill.sz);
   if(a>=left && a<=right && b>=front && b<=back)
     return sample(knoll,across,along,(a-left)*steps,(b-front)*steps);
   const rise=sample(grid,cols,rows,a,b);
@@ -283,6 +312,57 @@ function canalTrench(land:T.BufferGeometry,cells:number[]){
   };
 }
 
+// Stitch the new stations into the same indexed surface. Along each
+// boundary split the neighbouring triangle, keeping its original plane.
+function hillside(land:T.BufferGeometry,cells:number[]){
+  const position=Array.from(land.attributes.position.array),uv=Array.from(land.attributes.uv.array);
+  const {lo,hi,first,last,sx,sz}=hill;
+  const index:number[]=[];
+  for(let j=0;j<=bands;j++)for(let i=0;i<=runs;i++){
+    const u=lo+i/sx,v=first+j/sz,y=incline[index.length];
+    if(i%sx===0 && j%sz===0){
+      const n=v*(cols+1)+u;
+      position[3*n+1]=y;
+      index.push(n);
+    }else{
+      index.push(position.length/3);
+      position.push(u*dx-width/2,y,v*dz-depth/2);
+      uv.push(u/cols,1-v/rows);
+    }
+    if(i && j){
+      const a=index.length-1,b=a-runs-1;
+      cells.push(index[b-1],index[a-1],index[b],index[b],index[a-1],index[a]);
+    }
+  }
+  land.setAttribute("position",new T.Float32BufferAttribute(position,3));
+  land.setAttribute("normal",new T.Float32BufferAttribute(new Float32Array(position.length),3));
+  land.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  function fan(p:number,at:number,step:number,count:number){
+    for(let k=0;k<count;k++,at+=step)cells.push(p,index[at],index[at+step]);
+  }
+  return (i:number,j:number,a:number)=>{
+    const b=a+1,c=a+cols+1,d=c+1;
+    if(i>=lo && i<hi){
+      if(j>=first && j<last)return true;
+      if(j===first-1){
+        cells.push(a,c,b);fan(b,(i-lo)*sx,1,sx);return true;
+      }
+      if(j===last){
+        fan(c,bands*(runs+1)+(i+1-lo)*sx,-1,sx);cells.push(b,c,d);return true;
+      }
+    }
+    if(j>=first && j<last){
+      if(i===lo-1){
+        cells.push(a,c,b);fan(c,(j+1-first)*sz*(runs+1),-runs-1,sz);return true;
+      }
+      if(i===hi){
+        fan(b,(j-first)*sz*(runs+1)+runs,runs+1,sz);cells.push(b,c,d);return true;
+      }
+    }
+    return false;
+  };
+}
+
 export function valleyFloor(){
   const land=new T.PlaneGeometry(width,depth,cols,rows).rotateX(-Math.PI/2);
   const position=land.attributes.position;
@@ -293,6 +373,7 @@ export function valleyFloor(){
   const first=14,last=23,end=25;
   const cells:number[]=[];
   const channel=canalTrench(land,cells);
+  const slope=hillside(land,cells);
   for(let j=0;j<rows;j++){
     const cut=channel(j);
     for(let i=0;i<cols;i++){
@@ -300,6 +381,7 @@ export function valleyFloor(){
       if(i<end && j>=first && j<last)continue;
       if(i>=left && i<right && j>=front && j<back)continue;
       const n=j*(cols+1)+i;
+      if(i>=hill.lo-1 && i<=hill.hi && slope(i,j,n))continue;
       cells.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2);
     }
   }

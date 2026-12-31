@@ -14,6 +14,9 @@ import {berrySignPosts} from "../src/city/aviation/berryStop";
 import {fenceLine,herd,pasturePoint} from "../src/city/aviation/pastureLayout";
 import {pasture} from "../src/city/aviation/farmGround";
 import {highTunnels,houses} from "../src/city/aviation/highTunnels";
+import {grapeHarvest} from "../src/city/aviation/grapeHarvest";
+import {gate as ridgeGate,plot as vines,lastVine,stop as turnout,hillsidePoint} from "../src/city/aviation/vineyardLayout";
+import {farmReading} from "../src/city/aviation/farmDashboard";
 import {orchardBasket} from "../src/city/retail/orchardBasket";
 import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
@@ -112,6 +115,23 @@ test("grower aisles stay open in rain and picking leaves the right vine bare",()
   basket.fill([offer.fruit!,opposite.fruit!],true,1);
   assert.equal(basket.tomatoes.count,2);
   assert.equal(basket.apples.count,0);
+  const grapes=grapeHarvest(root,[]);
+  const {z:row}=hillsidePoint(lastVine,vines.front+vines.span/8);
+  const u=lastVine+1.25;
+  const guest={...p,x:u,z:row,height:fieldRise(u,row),heading:0};
+  assert.equal(grapes({...guest,heading:Math.PI}),undefined);
+  const bunch=grapes(guest)!;
+  assert.equal(bunch.action,"Pick grapes");
+  assert.ok(bunch.pick!());
+  assert.equal(bunch.pick!(),false);
+  grapes();
+  assert.equal(grapes(guest),undefined);
+  basket.fill([offer.fruit!,bunch.fruit!],true,1);
+  assert.equal(basket.tomatoes.count,1);
+  assert.equal(basket.bunches.count,1);
+  assert.equal(basket.apples.count,0);
+  basket.fill([],false,1);
+  assert.equal(basket.bunches.count,0);
   basket.dispose();
 });
 
@@ -675,6 +695,32 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     const y=farmFloor(x,z);
     assert.ok(y!==undefined && !solids.blocked(x,z,y,.29),`path at ${x}, ${z}`);
     return y;
+  }
+  // Test the visible mesh as well as the wheel heights up from Orchard Bridge.
+  for(let x=2359;x<=ridgeGate.x;x++){
+    const z=roads[0](x);
+    assert.ok(Math.abs(farmRoad(x,z-2.5)-farmRoad(x,z+2.5))<.1);
+    for(const s of [-1.64,1.64]){
+      const h=farmRoad(x,z+s);
+      assert.ok(!solids.blocked(x,z+s,h,1.2));
+      assert.ok(Math.abs(h-farmRoad(x-1,roads[0](x-1)+s))<.10);
+      if(x%37===0){
+        const ray=new T.Raycaster(new T.Vector3(x,70,z+s),new T.Vector3(0,-1,0));
+        assert.ok(Math.abs(ray.intersectObject(inset)[0].point.y+.09-h)<.002);
+      }
+    }
+  }
+  for(let x=turnout.x-9;x<=turnout.x+9;x++){
+    const z=roads[0](x)+turnout.offset;
+    assert.ok(!solids.blocked(x,z,clear(x,z),1.34));
+    assert.equal(farmReading(x,z),"VINEYARD");
+  }
+  assert.equal(farmReading(2490,roads[0](2490)),"ALDER RIDGE");
+  assert.ok(!solids.blocked(ridgeGate.x,ridgeGate.z,clear(ridgeGate.x,ridgeGate.z),2.4));
+  for(let d=0;d<vines.span*vines.sections;d++){
+    const {z,y}=hillsidePoint(lastVine,vines.front+d);
+    clear(lastVine-vines.spacing/2,z);
+    assert.ok(solids.blocked(lastVine,z,y+.09,.3));
   }
   const slab=new T.Mesh(approachSlab());
   for(const [i,{x,z,cs,sn}] of crossings.entries()){

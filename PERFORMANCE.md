@@ -6012,3 +6012,23 @@ The table compares the first canal build with the new build from the same saved 
 With the test suite and both drives running, loading through the first driving frame took 121.3 s in the daylight run and 139.2 s in the night run on software WebGL.
 
 The 1280 × 720 desktop run compared the original flat crossing (1798753575) with the detailed crossing after culling (1798757457). Chromium loaded the two packages in 68.5 and 59.1 s respectively while the galleries were being checked. With the Sierra parked at the same position on the span, we alternated render order, discarded four warm-up pairs and measured 18 pairs including one-pixel readback. Median frame time was 904.25 → 1067.0 ms (+18.0%). The middle half of frame times ranged from 764.5 to 1207.8 ms and from 881.1 to 1671.3 ms respectively. Median draws were 735 → 742 and triangles were 590,233 → 602,537 (+2.1%). This comparison includes all canal changes. The different baseline times and wide spread preclude attributing a time saving to culling from these runs. Profile the water, deck and field shading on a phone before raising default resolution.
+
+### Alder Ridge · December 31, 2026
+
+The Sierra climbed from the canal by day and the Integra descended in rain after dark. Each run used a saved road position, gamepad steering and touch camera changes in offline Chromium. For each direction the driver stopped eight times in builds 1798757457 and 1798759471. Counts include the vehicle, shadows and mirrors. The route was the same in both builds. Grade, stopping position and camera orientation varied with the surface.
+
+| View | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Sierra, first vines, 844 × 390 | 737 → 743 | 599,083 → 646,874 |
+| Sierra, mid-climb chase | 734 → 741 | 594,892 → 630,720 |
+| Sierra, mid-climb driver | 1,027 → 1,027 | 1,328,847 → 1,419,560 |
+| Sierra, 320 × 568 near crest | 728 → 733 | 550,339 → 563,615 |
+| Integra, farmhouse, 844 × 390 | 708 → 712 | 1,542,017 → 1,565,608 |
+| Integra, downhill driver | 681 → 685 | 1,568,948 → 1,613,486 |
+| Integra, downhill chase, 1024 × 768 | 699 → 702 | 1,490,738 → 1,509,533 |
+
+Across the 17 captures per drive, the highest sampled JS heap changed from 523.5 to 539.9 MB in the Sierra and from 528.2 to 542.7 MB in the Integra. The largest renderer counts changed from 661 to 671 geometries and 151 to 152 textures by day, and from 508 to 518 geometries and 153 to 154 textures at night. The extra foliage and sign texture is 2048 × 1024. The two-channel soil shadow map grows from 1776 to 2046 pixels wide at the same 912 pixel height.
+
+With other jobs using the same software renderer, the time from navigation through the initial simulated driving frame was 97.7 → 119.4 s by day and 116.8 → 154.2 s at night. The new sunset run loaded in 96.7 s. This test includes local file interception, browser startup work and simulation initialization. Different concurrent jobs limit the comparison.
+
+The first 1280 × 720 comparison held the Sierra at the mid-climb stop. It alternated render order for four warm-up pairs and 18 measured pairs. Median end-to-end frame time went from 1204 to 1538 ms (+27.7%). The median change within each pair was +18.5%. Draw calls increased from 733 to 739 and triangles from 587,235 to 619,270. The measurements varied considerably on this shared software WebGL renderer, including one frame over six seconds. Investigate the cost of the vine supports, layered alpha-tested vegetation and field shading before promotion. These numbers cannot predict mobile frame rate.

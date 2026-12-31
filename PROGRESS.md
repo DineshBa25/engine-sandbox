@@ -4779,3 +4779,17 @@ Using the packaged files in offline Chromium, the Sierra drove 206.0 m across Or
 With the Sierra parked at the same point on Orchard Bridge, the detailed crossing took 18% longer per median frame than the old flat crossing in a desktop software WebGL run. The number of triangles submitted for the entire frame rose 2.1%. See PERFORMANCE.md for the spread and test conditions.
 
 At 23:03 UTC on December 31 the public city still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main was at `d2b3197` and the preview on `e30ba5b` still showed the Vercel failure. The Android build uses `index-D59Fc8dm.js` and `world-Btt8VP7N.js`. The web release remains pending for the next available deployment window.
+
+### From Orchard Bridge to Alder Ridge · 2026-12-31
+
+The climb beyond the bridge had two bare fields and a sharp uphill break. The route now passes yellow mustard, an alder windbreak and two blocks of table grapes. A split rail fence follows the left shoulder. The right shoulder flares into a gravel pull-off beside a lit U-pick sign. Across the road, white rails, lanterns and a mailbox mark the farmhouse entrance.
+
+Sampling every 0.5 m on seven tracks across the lane between stations 2359 and 2610 gave a maximum grade of 9.83%, down from 26.76%. The maximum cross slope across the inner 5 m fell from 11.53% to 1.80%. Ray checks along the climb matched the visible ground to within 2 mm of the intended tyre clearance. All four corners of the house pad stayed level.
+
+Chromium drove the Sierra 416 m uphill in daylight and the Integra 490 m downhill in rain after dark in both the previous and new builds. Each car stopped eight times, changed between the driver and chase cameras and continued without blocked travel. Both runs included 844 × 390, 320 × 568, 390 × 844 and 1024 × 768 views. Each started at its own saved road position near the hill.
+
+On a separate 157 m drive, the Sierra pulled into the bay. The driver stopped the engine, walked to row 56, picked a bunch and took a second one from row 55. Both were visible together in the small phone view. The driver returned on foot, restarted the truck and rejoined the road. At sunset the Sierra drove another 200 m with Performance and High captures on an emulated double-density screen. In row 55 the camera tilted down to see one bunch on the cane before the tap and in the basket afterwards. The sunset run shows slight rollback on the grade when closing settings with the emulated brake released.
+
+All 1,215 tests passed. TypeScript, Vite, alignment, APK v2 and v3 signatures and comparison with the previous signing certificate passed. The signed package `Engine-Sandbox-Alder-Ridge-1798759471.apk` contains the 75 verified web files including all 20 GLBs. SHA-256 `325a9ae32ec6bb6afd5d2b195c51ddbee876af8f669ef2c3db4e5fbecaac2365`. The game checks used Chromium and software WebGL against the packaged files with controlled frame steps. Physical Android installation and frame rate remain unverified.
+
+The 21 comparisons in `Alder-Ridge.html` passed offline checks at widths of 320 and 1280 pixels, including the slider and actual-size view. At 23:43 UTC on December 31 the public site still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197` and the preview for `e30ba5b` still showed the Vercel failure. Build 1798759471 uses `index-hqyjrnag.js` and `world-iezj9Krx.js`. The next release check remains scheduled after the hosting cooldown.

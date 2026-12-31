@@ -56,6 +56,8 @@ To visit **Alder Valley**, continue about 380 m past the trough on Orchard Walk.
 
 To reach **Alder Canal**, keep going along Orchard Walk for about 670 m past the Vine Tomatoes turn. The green waterway sign and striped markers lead onto **Orchard Bridge**. Look through the rails for the reeds and sloping banks. The paved road across the middle of the valley crosses **Valley Bridge**. The other gravel road uses **Meadow Bridge**.
 
+For **Alder Ridge Vineyard**, stay on the gravel for about 290 m past the middle of Orchard Bridge. Climb between the yellow mustard field and the grape rows. Pull into the gravel bay on the right at the purple **U-pick** sign, opposite the farmhouse entrance. Stop the engine, choose **Walk**, then face a purple bunch near the bottom of the leaves and choose **Pick grapes**. The basket holds grapes alongside apples and tomatoes. To head back toward the city, follow the yellow downhill sign toward the bridge.
+
 To water the kitchen garden, start on the workshop side of the red farmhouse. Follow the flagstones around the pink climbing roses to the rain barrel between the kitchen windows. Four low lanterns mark the way after dark. Stand at the end of the path and choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
 For a view back toward the workshop, follow the white fence past the mailbox. The pale and violet flowers continue on the far side of the house along the pasture fence. The gap in the rails leads out to the mown rows.

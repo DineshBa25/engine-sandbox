@@ -1,5 +1,6 @@
 import {berrySignPosts} from "./berryStop";
 import {pastureShade} from "./pastureLayout";
+import {ridgeShade} from "./vineyardLayout";
 import {blueberryPlants,rowPosts} from "./blueberries";
 import * as T from "three";
 import {arbor,pathPlants} from "./orchardArbor";
@@ -23,17 +24,32 @@ import {aisle,plot,gate,rowZ,seedPitch,verge,vergeRows} from "./sunflowerPlot";
 // attached on slopes and avoids a second sheet of geometry in the mirrors.
 // The old east edge stopped part way up the wheat field. Keep the
 // original texel size through the last windbreak and its cast shadow.
-const scale=3,baseX=736,baseZ=-1264,width=592*scale,depth=304*scale;
+// Turn the vineyard strip a quarter turn alongside the orchard. Both
+// roads share a single filtered shadow lookup and the original 33 cm pitch.
+const scale=3,baseX=736,baseZ=-1264,orchardWidth=592,ridgeWidth=90;
+const width=(orchardWidth+ridgeWidth)*scale,depth=304*scale;
+const ridgeX=2370,ridgeZ=-1121;
 export const shadeFrame=new T.Vector4(baseX,baseZ,scale/width,scale/depth);
+export const shadeLookup=`
+  vec2 shadeUV=fieldMetres-groveFrame.xy;
+  if(fieldMetres.x>2000.){
+    shadeUV=fieldMetres.yx-vec2(${ridgeZ-orchardWidth}.,${ridgeX}.);
+    shadeUV.x=max(shadeUV.x,${orchardWidth+1}.);
+  }else shadeUV.x=min(shadeUV.x,${orchardWidth-1}.);
+  vec2 contact=texture2D(groveMap,shadeUV*groveFrame.zw).rg;
+`;
 
 export function orchardShade(trees:Tree[]){
   const data=new Uint8Array(width*depth*2);
   function stamp(x:number,z:number,a:number,b:number,opacity:number,channel:0|1,square=false){
-    const u=(x-baseX)*scale-.5,v=(z-baseZ)*scale-.5;
-    const m=a*scale,n=b*scale;
+    const ridge=x>2000;
+    const u=(ridge ? z-ridgeZ+orchardWidth:x-baseX)*scale-.5;
+    const v=(ridge ? x-ridgeX:z-baseZ)*scale-.5;
+    const m=(ridge ? b:a)*scale,n=(ridge ? a:b)*scale;
+    const left=ridge ? orchardWidth*scale+2:1,right=ridge ? width-2:orchardWidth*scale-2;
     for(let j=Math.max(1,Math.floor(v-n));j<=Math.min(v+n,depth-2);j++){
       const dy=Math.abs(j-v)/n;
-      for(let i=Math.max(1,Math.floor(u-m));i<=Math.min(u+m,width-2);i++){
+      for(let i=Math.max(left,Math.floor(u-m));i<=Math.min(u+m,right);i++){
         const dx=Math.abs(i-u)/m;
         const d=square ? Math.max(dx,dy):dx*dx+dy*dy;
         const index=2*(j*width+i)+channel;
@@ -78,6 +94,7 @@ export function orchardShade(trees:Tree[]){
     stamp(x+h*.62*dayShadow.x,z+h*.62*dayShadow.y,r,r,.57,1);
   }
   pastureShade(stamp);
+  ridgeShade(stamp);
   for(const p of berrySignPosts){
     stamp(p.x,p.z,.52,.52,.84,0);
     for(let j=0;j<7;j++)stamp(p.x+.32*j*dayShadow.x,p.z+.32*j*dayShadow.y,.29,.29,.64,1);
@@ -114,7 +131,8 @@ export function orchardShade(trees:Tree[]){
     for(const y of [.38,.74,1.11])stamp(mid+dayShadow.x*y,z+dayShadow.y*y,1.59,.29,.86,1,true);
   }
   for(const {x,z,r,h,apple,turn} of trees){
-    if(x<baseX || x>=baseX+width || z<baseZ || z>=baseZ+depth)continue;
+    if(x>2000 ? x<ridgeX || x>=ridgeX+depth/scale || z<ridgeZ || z>=ridgeZ+ridgeWidth:
+      x<baseX || x>=baseX+orchardWidth || z<baseZ || z>=baseZ+depth/scale)continue;
     const reach=h*.61;
     stamp(x,z,r*.98,r*.95,.32,0);
     stamp(x,z,1.13,1.13,.87,0);

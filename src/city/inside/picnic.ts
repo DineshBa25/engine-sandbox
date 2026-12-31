@@ -3,6 +3,7 @@ import {unitsPerMetre as scale} from "../../components/powertrain/layout";
 import type {Seat} from "../cafe/plan";
 import {model} from "../harbor/model";
 import {orchardBasket} from "../retail/orchardBasket";
+import {grapes} from "../retail/grapes";
 import {basketLight} from "../retail/basketLight";
 import {paperBag,type Purchase} from "./shopping";
 
@@ -45,7 +46,14 @@ function appleHalf(m:ReturnType<typeof model>,skin:string){
 // A cut face with rind and segments or pips. Build one piece for the
 // current snack and release it when the motion finishes or is interrupted.
 function slice({item,market,picked}:Purchase){
-  const crop=item[3],m=model(),pulp=flesh[crop];
+  const crop=item[3];
+  if(crop==="grapes"){
+    const piece=new T.Mesh(grapes(),new T.MeshLambertMaterial({vertexColors:true,color:picked?.tint??"#ffffff"}));
+    piece.scale.setScalar(scale*(picked?.size??1));
+    piece.name="Alder Ridge / table grapes";
+    return piece;
+  }
+  const m=model(),pulp=flesh[crop];
   const skin=picked ? "#"+new T.Color(item[2]).multiply(new T.Color(picked.tint)).getHexString():item[2];
   if(crop==="apple")appleHalf(m,skin);
   else{

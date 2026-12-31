@@ -1214,3 +1214,7 @@ Android build 1798751328 also includes the dairy pasture. Browser tests used emu
 The canal has sloping banks, reeds and a recessed water surface. Ripples reflect the sky colour and the bridge shadows are approximations. Trees, vehicles and people have no mirrored image in the water. The reeds and stones are scenery. The bank lip blocks entry into the water. The open rail leaves a narrow shoulder to walk along and there is no separate footway. The static map shows the three roads but turn guidance still ends at the visitor route.
 
 Build 1798757457 keeps both banks but changes which triangles each camera submits. Of 31 matching fixed camera captures, one differed at a single pixel beside the bridge. The sunset phone views and the long drive in the comparison use the first canal build, 1798755615. The Android wrapper and signing certificate are unchanged. Test native Android performance on a phone before using these frame measurements to choose a default resolution.
+
+### Alder Ridge Vineyard
+
+The grape rows use leaf panels at road distance. Within 7 m of either camera, individual bunches and folded leaves appear around the canes. This change can be visible when walking down an aisle. The small stems, flowers and canopy disappear at different ranges. The fields seen from high above use the underlying soil patterns. The vineyard harvest lasts for the current visit to the loaded world. Reloading restores the crop. The pick action accepts fruit only on the side of the trellis facing the walker.

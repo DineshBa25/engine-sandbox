@@ -3,6 +3,7 @@ import {model} from "../harbor/model";
 import type {Purchase} from "../inside/shopping";
 import {ripeApples} from "./ripeApple";
 import {tomato} from "./tomato";
+import {grapes} from "./grapes";
 import {unitsPerMetre,vehicleLayout} from "../../components/powertrain/layout";
 import type {Seat} from "../cafe/plan";
 
@@ -65,12 +66,11 @@ export function orchardBasket(){
   const tomatoes=new T.InstancedMesh(tomato(),new T.MeshStandardMaterial({
     vertexColors:true,side:T.DoubleSide,roughness:.39}),6);
   tomatoes.name="Alder Valley / picked tomatoes";
-  tomatoes.frustumCulled=false;
-  tomatoes.setColorAt(0,new T.Color());
-  tomatoes.count=0;
+  const bunches=new T.InstancedMesh(grapes(),tomatoes.material,6);
+  bunches.name="Alder Ridge / picked grapes";
   crate.name="Orchard Farm / picking basket";
   apples.name="Orchard Farm / picked apples";
-  crate.add(apples,tomatoes);
+  crate.add(apples,tomatoes,bunches);
   const ring=new T.CircleGeometry(.147,24).rotateX(-Math.PI/2);
   const rgba=new Float32Array(ring.attributes.position.count*4);
   rgba[3]=.87;
@@ -91,10 +91,14 @@ export function orchardBasket(){
     crate.rotateY(spot.x>camera.position.x/unitsPerMetre ? -Math.PI/2:Math.PI/2);
   }
   // A zero-count first frame still compiles the same instancing shader.
-  apples.setColorAt(0,new T.Color());
   // The basket lives on the camera. A wider eye angle can expose any
   // part of it, including when the first piece of fruit drops in.
-  apples.frustumCulled=false;
+  const crops=[apples,tomatoes,bunches];
+  for(const mesh of crops){
+    mesh.setColorAt(0,new T.Color());
+    mesh.frustumCulled=false;
+    mesh.count=0;
+  }
   const matrix=new T.Matrix4(),scale=new T.Vector3(),color=new T.Color(),rotation=new T.Euler();
   let first:Purchase|undefined,last:Purchase|undefined,bright:boolean|undefined,animating=false;
   function fill(items:Purchase[],lit:boolean,fall:number){
@@ -104,7 +108,8 @@ export function orchardBasket(){
     crate.material.color.setScalar(lit ? 1:.22);
     // Display the current six in eating order. Keep every additional
     // fruit in the same inventory as the rest of the market purchases.
-    let n=0,red=0;
+    let n=0;
+    for(const mesh of crops)mesh.count=0;
     for(const item of items){
       const fruit=item.picked;
       if(!fruit)break;
@@ -115,21 +120,20 @@ export function orchardBasket(){
         rotation.set(.12-.24*(n%2),turn+.43,.15*Math.cos(n*4),"YXZ");
         matrix.makeRotationFromEuler(rotation).scale(scale.setScalar(fruit.size));
         matrix.setPosition(radius*Math.sin(turn),height+.115*(1-t),radius*Math.cos(turn));
-        const vine=item.item[3]==="tomato",mesh=vine ? tomatoes:apples;
-        const index=vine ? red++ : n-red;
+        const kind=item.item[3];
+        const mesh=kind==="grapes" ? bunches:kind==="tomato" ? tomatoes:apples;
+        const index=mesh.count++;
         mesh.setMatrixAt(index,matrix);
         mesh.setColorAt(index,color.set(fruit.tint).multiplyScalar(lit ? 1:.22));
         n++;
       }
       if(n===6)break;
     }
-    apples.count=n-red;
-    tomatoes.count=red;
-    tomatoes.instanceMatrix.needsUpdate=true;
-    tomatoes.instanceColor!.needsUpdate=true;
     shade(n);
-    apples.instanceMatrix.needsUpdate=true;
-    if(apples.instanceColor)apples.instanceColor.needsUpdate=true;
+    for(const mesh of crops){
+      mesh.instanceMatrix.needsUpdate=true;
+      mesh.instanceColor!.needsUpdate=true;
+    }
   }
   function dispose(){
     crate.removeFromParent();
@@ -138,6 +142,7 @@ export function orchardBasket(){
     apples.geometry.dispose();apples.material.map!.dispose();apples.material.dispose();
     apples.dispose();
     tomatoes.geometry.dispose();tomatoes.material.dispose();tomatoes.dispose();
+    bunches.geometry.dispose();bunches.dispose();
   }
-  return {crate,apples,tomatoes,fill,place,dispose};
+  return {crate,apples,tomatoes,bunches,fill,place,dispose};
 }

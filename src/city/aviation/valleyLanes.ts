@@ -1,4 +1,5 @@
 import * as T from "three";
+import {turnout,vineyardSoil} from "./vineyardLayout";
 import {bottomland,crossings,crossLanes,roads,yards,bankLip,waterline,canalStation} from "./farmGround";
 
 const [north,south,sea,west]=bottomland;
@@ -47,6 +48,7 @@ export const valleyFunctions=`
 // Keep the original Orchard Walk surface at the visitor entrance.
 const axis=crossings.map(({x,z,cs,sn})=>"vec4("+[x,z,cs,sn].map(n=>n.toFixed(6)).join(",")+")");
 export const valleySoil=`
+  ${vineyardSoil}
   float district=max(smoothstep(1335.,1445.,fieldMetres.x),smoothstep(-1028.,-989.,fieldMetres.y));
   float station=fieldMetres.x;
   bool highway=abs(vLane.y)<25.;
@@ -118,6 +120,7 @@ export const valleySoil=`
       float apron=highway ? 1.:1.-smoothstep(53.,60.,abscissa+.63*gravel.r);
       ground=mix(ground,asphalt,seal*apron);
     }
+    ${turnout}
     diffuseColor.rgb=mix(diffuseColor.rgb,ground,verge*blend);
   }
   if(site && !house && max(abs(vGate.x),abs(vGate.y))<70.){

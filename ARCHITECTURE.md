@@ -3862,3 +3862,13 @@ The field grid now replaces the cells under the channel with continuous banks, a
 ### Visibility on the canal banks
 
 Within each 186 m stretch, `canalBanks.ts` sorts triangles by side and 9 m section. `cameraPartition` checks the complete bounds of each group against both lenses. It pads the bounds for leaves by 80 mm to cover up to 56 mm of wind movement. The rock groups use their measured bounds. The two cameras share positions and one dynamic index buffer. Only the triangles needed by both lenses are in both drawing ranges. The outer range test still evaluates the full stretch. No stems, flowers or stones were removed.
+
+### Alder Ridge on Orchard Walk
+
+The climb beyond Orchard Bridge rises 20.30 m to the existing house pad. `farmGround.ts` replaces 17 × 12 original cells with four longitudinal and two transverse subdivisions apiece. Each edge joins the old grid by splitting only the adjacent triangles. The tyres, walker, fence posts and vines sample the same triangles with the existing 90 mm clearance above the rendered ground. A 32 m vertical curve at each end eases into the sustained grade. The crossfall returns to zero before the house.
+
+The downhill warning rounds the measured grade to 10%. The reference is the [FHWA guidance for hill warning signs](https://mutcd.fhwa.dot.gov/pdfs/11th_Editionr1/Chapter2cr1.pdf#page=23), which includes a 9% descent longer than 500 ft. The in-game road is a fictional gravel lane. Its slopes and sign placement are game design choices.
+
+The 56 rows in `vineyardLayout.ts` use 10 ft spacing and four 6 ft planting intervals between trellis posts. [Oregon State University Extension, Growing table grapes](https://extension.oregonstate.edu/catalog/ec-1639-growing-table-grapes) describes typical single canopy spacing and the dependence of in-row distance on cultivar. The service aisle takes the space of four additional rows. The parking area, driver map, row collisions, plant geometry and soil use the same plot coordinates. The orchard shadow map reserves a rotated 90 × 304 m strip for the new road at three samples per metre.
+
+`grapeHarvest.ts` keeps each bunch attached to a particular side of a row. Selection checks the walker's elevation, reach, aim and side. Picking removes only that bunch, leaving its stem and leaves. The vineyard, mixed picking basket and picnic animation share the same grape geometry and fruit colour. The basket shares a material with the tomatoes.

@@ -20,7 +20,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Move the kitchen interior before culling the first view through its rear windows. Line the passage, tile the range wall and fit preserves shelves and a clock.
 - [x] Cut a recessed channel through the valley and plant the two banks. Connect the three bridge decks to their actual roads with graded ramps, sealed grip, open rails, lamps and signs.
 - [x] Split the reeds and stone banks into sections for the main and mirror cameras. Preserve the existing close geometry and wind motion.
-- [ ] Follow the gravel beyond Orchard Bridge to the next farmhouse. Check field-edge clarity, tyre contact and farm entry sight lines in both directions.
+- [x] Follow the gravel beyond Orchard Bridge to the next farmhouse. Grade the climb and check tyre heights, field edges and driveway sight lines in both directions.
+- [x] Pull off at Alder Ridge, walk between the grape rows, fill the basket and drive back onto Orchard Walk.
+- [ ] Follow the Sierra into the hilltop farmyard. Check the barn doors, porch, garden paths and turning loop at walking height. Look for repeating walls and bare ground from the kitchen and in the mirrors.
 - [ ] Profile the bridge deck, canal water and field shading at the Sierra stop. Keep the view through the rails and measure the cost on Android before changing the default resolution.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.
 - [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.
