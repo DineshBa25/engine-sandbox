@@ -298,6 +298,13 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.-.21*moisture;
         diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
         vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
+        // Reuse the trunks' contact footprints for the irregular mulch
+        // circles. The gate track and the mown strips between rows stay open.
+        if(abs(entryWay.x-1.65)<8. && abs(entryWay.y-20.92)<17.4){
+          float mulch=smoothstep(.48,.82,contact.r+.38*chips.a+.26*flecks.g);
+          vec3 bark=vec3(.133,.067,.029)*max(.28,1.+1.3*chips.r+1.12*flecks.a);
+          diffuseColor.rgb=mix(diffuseColor.rgb,bark,mulch);
+        }
         // Fade the directional part with cloud and the setting sun.
         // Contact at roots and foundations survives the transition.
         float sunlight=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));

@@ -4,7 +4,7 @@ import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
 import {farmhouse} from "./farmhouse";
-import {yards,fieldRise,footway,orchardLane,roads,visitorBay} from "./farmGround";
+import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
 import {ridge} from "./sunflowerPlot";
 import type {Batch} from "./bayPavement";
@@ -317,9 +317,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       const x=1018+i*6.28;
       for(let j=0;j<3;j++)tree(x,orchardLane(x)-13.6-j*6.2,4.48+.58*Math.cos(i+j*2),true);
     }
-    for(let i=0;i<3;i++)for(let j=0;j<6;j++){
-      tree(first.x+43+i*6.2,first.z-9+j*6.25,4.3+.46*Math.cos(i+2*j),true);
-    }
+    for(const {x,z,h} of gateOrchard)tree(first.x+x,first.z+z,h,true);
     // Two staggered rows along the high edge of the grain field. Leave
     // the turn strip open around the ends of the planted rows.
     const belt=seeded(4410);

@@ -1,23 +1,31 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {meadowGrass,wheat} from "./fieldPlants";
+import {orchardLeaves} from "./orchardLeaves";
 import {seeded} from "../plan";
 import type {cityView} from "../visibility";
 
-// Eight cutouts share one mipmapped sheet. The leaf clusters are layered
-// bottom to top, with cooler interior leaves and a broken, sunlit rim.
+// Two 512 px tree crowns share a mipmapped sheet with two rows of
+// 256 px shoots, shrubs, grass, wheat and bark.
+const frames=Array.from({length:10},(_,cell)=>{
+  if(cell<2)return {x:cell*512,y:0,size:512};
+  return {x:cell%4*256,y:cell>=4 && cell<=7 ? 768:512,size:256};
+});
+
 export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
   const random=seeded(113402);
-  const map=yield* buildCanvasMap(1024,512,function*(c){
+  const map=yield* buildCanvasMap(1024,1024,function*(c){
     function mark(x:number,y:number,w:number,h:number,tint:string,turn=0){
       c.fillStyle=tint;c.beginPath();c.ellipse(x,y,w,h,turn,0,Math.PI*2);c.fill();
     }
-    for(let cell=0;cell<8;cell++){
-      c.save();c.translate(cell%4*256,Math.floor(cell/4)*256);
-      c.beginPath();c.rect(3,3,250,250);c.clip();
-      if(cell<=3){
-        const leaves=cell<2 ? ["#3b4c34","#576739","#759045","#99ae5c","#b9bf71"]:
-          ["#253f22","#34602c","#698b33","#8fb33f","#b4cc6b"];
+    for(const [cell,{x,y,size}] of frames.entries()){
+      c.save();c.translate(x,y);
+      c.beginPath();c.rect(3,3,size-6,size-6);c.clip();
+      if(cell<2 || cell>=8){
+        c.scale(size/512,size/512);
+        yield* orchardLeaves(c,cell%2===1,cell>=8);
+      }else if(cell<=3){
+        const leaves=["#253f22","#34602c","#698b33","#8fb33f","#b4cc6b"];
         for(let i=0;i<48;i++){
           const phi=i*2.4,rad=Math.sqrt(random()),x=128+rad*84*Math.cos(phi),y=132+rad*82*Math.sin(phi);
           mark(x,y,21+random()*15,19+random()*15,leaves[1]);
@@ -35,10 +43,6 @@ export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
             const shade=["#a12b42","#d15268","#f6a89d","#fff0cf"];
             for(let j=0;j<15;j++)mark(x+random()*23,y-random()*15,4.7,4.9,shade[Math.floor(j/4)]);
           }
-        }
-        if(cell===1)for(let i=0;i<37;i++){
-          const a=i*2.4,r=Math.sqrt(random())*95,x=128+r*Math.sin(a),y=128+r*Math.cos(a);
-          mark(x,y,4.4,4.8,"#af482c");mark(x-1,y-2,2.9,2.6,"#e78442");
         }
       }else if(cell<6){
         meadowGrass(c,cell===5);
@@ -66,7 +70,7 @@ export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
     shader.vertexShader="uniform float fieldTime;uniform vec2 fieldWind;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>",`#include <begin_vertex>
       #ifndef USE_INSTANCING
-        if(uv.y<.5 && uv.y>.25 && uv.x<.75){
+        if(uv.y<.25 && uv.y>.125 && uv.x<.75){
           float gust=sin(dot(position.xz,vec2(.66,.44))-fieldTime*2.42);
           float ripple=sin(dot(position.xz,vec2(1.45,-.83))-fieldTime*4.03);
           vec2 wind=fieldWind/max(3.,length(fieldWind));
@@ -76,7 +80,7 @@ export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
     shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
       "#include <normal_fragment_begin>\nnormal*=faceDirection;");
   };
-  m.customProgramCacheKey=()=>"orchard-breeze";
+  m.customProgramCacheKey=()=>"orchard-breeze-2";
   return m;
 }
 
@@ -85,13 +89,13 @@ export function sprays(){
   function card(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,color:string,
     slant=0,topWidth=1){
     const sx=Math.cos(angle),sz=Math.sin(angle),c=new T.Color(color);
-    const edge=vertices.length/3;
+    const edge=vertices.length/3,frame=frames[tile];
     for(let j=0;j<4;j++){
       const top=j>1,k=j%2*2-1,d=k*w*.5*(top ? topWidth:1),lean=(top ? .5:-.5)*slant;
       vertices.push(x+d*sx-lean*sz,y+(top ? h:0),z+d*sz+lean*sx);
       const hot=tile===6 ? (top ? 1.08:.31):top ? 1.18:tile===7 ? .73:.53;
       tints.push(c.r*hot,c.g*hot,c.b*hot);
-      uv.push((tile%4+(k>0 ? .967:.033))/4,1-(Math.floor(tile/4)+(top ? .033:.967))/2);
+      uv.push((frame.x+frame.size*(k>0 ? .967:.033))/1024,1-(frame.y+frame.size*(top ? .033:.967))/1024);
       normals.push(k*sx*.43,.87,k*sz*.43);
     }
     indices.push(edge,edge+1,edge+2,edge+2,edge+1,edge+3);
@@ -101,17 +105,17 @@ export function sprays(){
   }
   // Tapered wood in the same local coordinates and texture as the leaves.
   // A solid fork stays visible when looking straight along either row.
-  function limb(x:number,z:number,start:number,end:number,r:number,tip:number,sides:number){
+  function limb(x:number,z:number,start:number,end:number,r:number,tip:number,sides:number,x0=0,z0=0){
     const offset=vertices.length/3;
     for(let i=0;i<=sides;i++){
       const angle=i*2*Math.PI/sides,c=Math.cos(angle),s=Math.sin(angle);
-      const slope=(r-tip-c*x-s*z)/(end-start);
+      const slope=(r-tip-c*(x-x0)-s*(z-z0))/(end-start);
       const bark=(i%sides)%2 ? 1:.83;
       for(const top of [false,true]){
         const radius=top ? tip:r,tone=bark*(top ? 1:.67);
-        vertices.push((top ? x:0)+radius*c,top ? end:start,(top ? z:0)+radius*s);
+        vertices.push((top ? x:x0)+radius*c,top ? end:start,(top ? z:z0)+radius*s);
         normals.push(c,slope,s);
-        uv.push(.76+.23*i/sides,top ? .48:.02);
+        uv.push(.76+.23*i/sides,top ? .24:.01);
         tints.push(.29*tone,.174*tone,.114*tone);
       }
       const a=offset+2*i,b=a+2;
@@ -143,12 +147,16 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],fruit:boolean,v
   const brush=sprays();
   if(fruit){
     // Low, spreading crowns on a short trunk with five scaffold branches.
-    brush.limb(0,0,-.03,.425,.084,.048,7);
+    brush.limb(0,0,-.03,.375,.084,.053,7);
+    brush.limb(.098,-.051,.37,.71,.053,.015,6);
     for(let i=0;i<5;i++){
       const a=i*2.4,k=Math.sin(a),j=-Math.cos(a),base=.17+.041*(i%3);
       brush.limb(.49*k,.49*j,base,base+.34,.055,.021,5);
+      brush.limb(.66*k,.66*j,base+.225,base+.266,.031,.009,4,.325*k,.325*j);
       brush.card(1,.53*k,base+.126,.53*j,1.18,.505,a,i%2 ? "#dfddbe":"#fff4d3",-.24);
       brush.card(1,.36*k,base+.197,.36*j,1.22,.421,a+.92,"#fff6d1",-.37);
+      brush.card(9,.67*k,base+.107,.67*j,.67,.253,a-.29,"#fff4e5",.22);
+      brush.card(8,.77*k,base+.238,.77*j,.55,.211,a+.67,"#e2ebca",-.12);
     }
     brush.tuft(0,0,.502,0,1.56,.489,.66,"#ffffda");
   }else{
@@ -157,8 +165,8 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],fruit:boolean,v
     // cards keep the crown intact from the window of a banking airliner.
     for(let i=0;i<6;i++){
       const angle=i*1.047;
-      brush.card(i%4===0 ? 1:0,.44*Math.sin(angle),.23+(i%3)*.061,.44*Math.cos(angle),
-        1.27,.53,angle+.33,i%2 ? "#c5cca3":"#eef4e0",.41);
+      brush.card(0,.44*Math.sin(angle),.23+(i%3)*.061,-.44*Math.cos(angle),
+        1.27,.53,angle+.22,i%2 ? "#c5cca3":"#eef4e0",.22);
     }
     brush.tuft(0,.04,.48,-.06,1.55,.54,.3,"#ffffdf");
     for(const s of [-1,1])brush.card(0,0,.48,s*.14,1.38,.32,0,"#fffee1",s*.94);

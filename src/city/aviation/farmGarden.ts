@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {fieldRise,homesteads,orchardLane,yards} from "./farmGround";
+import {fieldRise,gateOrchard,homesteads,orchardLane,yards} from "./farmGround";
 import {sprays} from "./foliage";
 
 function beds(){
@@ -115,6 +115,16 @@ function drivePlanting(){
         brush.card(i%9 ? 4:6,x,-.132,z,h*.53,h,a+sign*.785,"#d7c994",h*.22*sign,2.54);
       }
     }else clump(x,z,.29+rng()*.27,i%14===0);
+  }
+  // The mower can pass between rows. Leave a broken fringe around the
+  // mulch, with a few taller flowers in the lee of each trunk.
+  for(const {x,z} of gateOrchard){
+    const phase=rng()*Math.PI*2;
+    for(let i=0;i<24;i++){
+      const a=i*2.4+phase,d=.75+rng()*.56;
+      const h=.17+.23*rng()+.09*Math.sin(a+phase);
+      clump(x+d*Math.cos(a),z+d*Math.sin(a),h,i%7===0 && h>.26);
+    }
   }
   return brush.finish();
 }

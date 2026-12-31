@@ -46,6 +46,11 @@ export const yards=lots.map(([i,x,d,kind])=>{
 });
 
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
+// The short rows beside the sunflower gate, relative to the house yard.
+export const gateOrchard=Array.from({length:18},(_,n)=>{
+  const i=Math.floor(n/6),j=n%6;
+  return {x:43+i*6.2,z:-9+j*6.25,h:4.3+.46*Math.cos(i+2*j)};
+});
 export const ridge={x:yards[0].x+78,z:yards[0].z-65,length:64,width:68};
 export const overlook={x:ridge.x+ridge.length+3.08,z:ridge.z+29};
 export function inPackingHouse(x:number,z:number){
