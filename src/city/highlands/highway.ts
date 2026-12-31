@@ -1,4 +1,5 @@
-import { center, edge, trailHalfWidth, trailStart } from "./route";
+import { center, edge, groundAt, trailHalfWidth, trailStart } from "./route";
+import type {Pose} from "../plan";
 import { medianOffset, travelWidth } from "../plan";
 
 export const highwayLane=3.66;
@@ -11,6 +12,23 @@ export const groovePitch=.3048,grooveWidth=.305,grooveOffset=.41;
 export const passTurn={start:trailStart-92,z:trailStart-36,radius:6.4};
 // Parallel bay clear of both the turning circle and the taper to gravel.
 export const passBay={z:trailStart-9,offset:8.12,halfWidth:1.58,halfLength:4.4};
+const postX=center(passBay.z)-13.36,postZ=passBay.z+3;
+export const guidePanel={postX,x:postX+.083,z:postZ,height:groundAt(postX,postZ),width:2.518};
+
+// A narrow phone can crop both ends of the map. Ease the walk lens
+// open in front of the board, returning it as the reader looks away.
+export function guideLens(p:Pose,aspect:number){
+  const distance=p.x-guidePanel.x;
+  if(aspect>=1.39 || distance<=0 || distance>=3.75 || Math.abs(p.height-guidePanel.height)>.22)return 72;
+  const smooth=(v:number)=>{
+    const t=Math.max(0,Math.min(1,v));
+    return t*t*(3-2*t);
+  };
+  const facing=smooth((Math.cos(p.heading)-.7)/.278);
+  const near=smooth((3.75-distance)/1.05)*smooth((1.94-Math.abs(p.z-guidePanel.z))/1.68);
+  const fit=2*Math.atan(.58*guidePanel.width/(aspect*distance))*180/Math.PI;
+  return 72+(Math.min(132,Math.max(72,fit))-72)*near*facing;
+}
 export const passMedian=passTurn.radius-highwayLane/2;
 export const speedChange=1371;
 

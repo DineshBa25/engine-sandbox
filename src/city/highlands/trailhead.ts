@@ -6,18 +6,18 @@ import type {Encounter} from "../sidewalks";
 import type {City} from "../scenery";
 import {reflectiveFace} from "../routeSigns";
 import type {ForestFloor} from "./forestFloor";
-import {passBay} from "./highway";
-import {center,groundAt} from "./route";
+import {guidePanel,passBay} from "./highway";
+import {groundAt} from "./route";
 import {trailMap} from "./trailMap";
 
-const x=center(passBay.z)-13.36,z=passBay.z+3,y=groundAt(x,z);
+const {postX:x,z,height:y}=guidePanel;
 const seat={x:x+.32,z:passBay.z-4.36},tray={x:seat.x-.88,y:y+.673,z:seat.z+.12};
 const name="Cedar Pass";
 export function atTrailhead(p:Pose):Encounter|undefined{
   if(Math.abs(p.z-passBay.z)>6 || Math.abs(p.height-y)>.22)return;
   if(p.x>x && p.x<x+2.78 && Math.abs(p.z-z)<1.58)
     return {x,z,name,line:"Forest Road 8",action:"Read trail guide",
-      reply:"Cross Alder Creek one at a time. Rest at Pine Camp or climb to Eagle Lookout at 307 m."};
+      reply:"One vehicle on the bridge at a time."};
   if(Math.abs(p.x-seat.x)<1.39 && p.z>seat.z && p.z<seat.z+1.91)
     return {...seat,name,line:"Overlook",action:"Sit on bench",reply:"",
       place:{name,stool:seat,heading:-1.89,pitch:.024,picnic:true,cup:tray}};
@@ -58,9 +58,9 @@ export function trailhead(city:City,group:T.Group,wood:T.Material,floor?:ForestF
   const map=trailMap();
   map.anisotropy=4;
   const paper=new T.MeshLambertMaterial({map,emissiveMap:map,emissive:"#ffe2b6"});
-  const panel=new T.Mesh(new T.PlaneGeometry(2.518,1.259),paper);
+  const panel=new T.Mesh(new T.PlaneGeometry(guidePanel.width,guidePanel.width/2),paper);
   panel.name="Cedar Pass / Forest Road 8 guide";
-  panel.position.set(x+.083,y+1.492,z);
+  panel.position.set(guidePanel.x,y+1.492,z);
   panel.rotation.y=Math.PI/2;
   group.add(panel);
 

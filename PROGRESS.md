@@ -4289,3 +4289,11 @@ The overnight Integra run exposed two white patches beside the wheels on unlit p
 Rebuilt the shoulders, pavement, firs, undergrowth and granite between Port Alder and the pass. The forest keeps 5,250 trees in 48 stands. The terrain now receives contact shading at the base of trunks and rocks and soft, directional daylight shade across the road.
 
 Captured matching chase, driver and walking views in Chromium at the Westview end of the highway. The daytime Integra comparison starts from the same saved pose on b548192 and build 1798692099. Starting, changing cameras, exiting and walking used the game controls. Portrait and landscape phone sizes used touch emulation. Android package verification covered the signature, alignment, manifest and all 75 game files including 20 GLBs.
+
+The Sierra repeated the Westview camera and walking checks after dark. The Integra repeated them in night rain. Matched shots show the wipers mid-sweep, two red reflections behind the car and the boundary of the painted median in the headlights. The forest checkpoint passed all 1,188 tests. The public entry, world and rain files at 92e7afe matched the local production build byte for byte.
+
+### Stopping before Forest Road 8
+
+Added a pull-off past the Cedar Pass island with reflective parking signage, a framed trail map, a slatted bench, a split rail and wildflowers. The guide traces the gravel route to Eagle Lookout via Alder Creek and Pine Camp. It lights up at night. Loose gravel breaks up the straight transition from pavement to the ruts.
+
+In Chromium, the Sierra started on the apron at road station 4499, advanced under engine power and braked inside the new bay. The saved starting position was identical on builds 1798692099 and 1798693091. The driver shut down, walked around the tailgate, used the guide, sat down at 320 × 568, looked uphill at 768 × 1024, stood up, walked back to the truck and restarted. There were no blocked travel events. A 390 × 844 capture showed the sides of the map outside the portrait frame.

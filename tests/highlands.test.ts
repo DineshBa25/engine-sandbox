@@ -49,7 +49,7 @@ import {forestFloor} from "../src/city/highlands/forestFloor";
 import {buildTerrain} from "../src/city/highlands/terrain";
 import {wilderness} from "../src/city/highlands/trail";
 import {trailBoards,warnings} from "../src/city/highlands/warnings";
-import {highwayEdges,highwayOffset,passBay,passTurn} from "../src/city/highlands/highway";
+import {guideLens,guidePanel,highwayEdges,highwayOffset,passBay,passTurn} from "../src/city/highlands/highway";
 import {atTrailhead} from "../src/city/highlands/trailhead";
 import {scenery} from "../src/city/scenery";
 import {streetNetwork} from "../src/city/streets";
@@ -531,6 +531,13 @@ test("the Cedar Pass pull-off leaves the return loop, driving lanes and path to 
   }
   const p=approach(-1011.54,4514);
   assert.equal(atTrailhead(p)?.action,"Read trail guide");
+  for(const aspect of [320/568,390/844,768/1024,844/390]){
+    const front={...p,heading:0};
+    const lens=guideLens(front,aspect);
+    assert.ok(2*aspect*(p.x-guidePanel.x)*Math.tan(lens*Math.PI/360)>guidePanel.width);
+    assert.equal(guideLens({...front,heading:Math.PI/2},aspect),72);
+    assert.equal(guideLens({...front,x:front.x+3},aspect),72);
+  }
   assert.equal(atTrailhead({...p,height:0}),undefined);
   assert.equal(atTrailhead({...p,x:-1014}),undefined);
   assert.ok(blocked(-1013.36,4514,p.height,.32));

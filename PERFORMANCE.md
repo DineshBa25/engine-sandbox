@@ -5201,3 +5201,15 @@ Matched daylight Chromium captures at the foot of Ridge Highway compare b548192 
 Including ordinary meshes, the landscape chase captures used 462 calls each and went from 1,730,194 to 1,711,156 triangles. Driver captures used 1,040 calls each and went from 3,835,208 to 3,812,894 triangles. The sampled chase JS heap rose from 458.6 to 470.7 MB. Startup through the first drive step took 62 and 127 s respectively on software GL under different concurrent workloads. Use a single device under repeatable load for a startup comparison.
 
 Alternating the two isolated terrain and forest scenes at 800 × 450 on llvmpipe gave median synchronized read times of 161 to 213 ms at road level, 165 to 251 ms on the shoulder and 157 to 137 ms looking down from above. Eight samples followed two warm-ups per scene. At road level the renderer had five textures instead of two. The extra sampling and transparent foliage cost time on the CPU renderer despite fewer triangles. These measurements include a blocking pixel read. Phone frame times remain open.
+
+### Cedar Pass pull-off
+
+The same Sierra maneuver in offline Chromium used game files from Android builds 1798692099 and 1798693091. Both stopped at the same point within a millimetre. These are totals including ordinary geometry and mirrors during the captured frames.
+
+| View | Earlier calls | Updated calls | Earlier triangles | Updated triangles |
+|---|---:|---:|---:|---:|
+| Approach 844 × 390 | 760 | 763 | 739,230 | 742,068 |
+| Driver 1064 × 638 | 1,117 | 1,120 | 2,201,358 | 2,205,278 |
+| Parked 844 × 390 | 761 | 764 | 738,202 | 741,040 |
+
+The timber, sign and guide add three submissions here. The plants join the existing roadside batch. The frames inside the truck each included 118 instanced mirror draws and sampled about 463 MB of JS heap. The guide adds a 1024 × 512 texture and the parking sign adds a 192 × 248 texture.

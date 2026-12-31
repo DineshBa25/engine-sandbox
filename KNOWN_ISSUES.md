@@ -1100,3 +1100,7 @@ The mist responds to the sky, fixed streetlights and its own vehicle’s lamps. 
 ### Ridge Highway forest
 
 The forest shade uses a fixed daylight direction with adjustable intensity. It covers a 64 m strip either side of the road. The roadside foliage costs more texture memory and increased software rendering time from some ground-level views. Check fine branch shimmer, time to load, sustained frame time and texture pressure on Android hardware.
+
+### Cedar Pass turnout
+
+The guide shows distances along the road and exaggerates the lateral bends for legibility. Treat it as a route diagram. Its illuminated face helps with reading in the dark. It does not cast a pool of light over the ground. The marked space is a player pull-off. Highway traffic still loops at the painted island.

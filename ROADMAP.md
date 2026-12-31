@@ -270,7 +270,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Compare wet and dry stopping distances on the grade. Follow the sunset and rainy approaches across Westview, including the ground under the road and the reflections at the foot of the hill.
 - [x] Replace the stacked crowns and bare roadside above Westview with Douglas-firs, salal, wildflowers, rough granite and shaded ground. Keep the original tree locations, shoulder clearance and visibility around bends.
 - [ ] Compare the cost of the denser forest on a phone from the driver's seat and from the shoulder.
-- [ ] Refine the Cedar Pass turnout and inspect the transition to gravel from the driver's seat.
+- [x] Refine the Cedar Pass turnout and inspect the transition to gravel from the driver's seat.
+- [ ] Follow the gravel track from the new bay to Alder Creek and Pine Camp in night rain. Check the ruts from the Sierra and on foot.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.
 - [x] Compare the Integra in rain and the Sierra in clear weather. Switch high and low beams and bumper fog lamps. Check that dipping brings the fog pair back.
 - [x] Give cars and buses individual shadows in the left and right beams. Inspect a stationary taxi on Airport Road in clear weather and rain.
