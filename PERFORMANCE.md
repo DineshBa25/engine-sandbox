@@ -5672,3 +5672,24 @@ With the other browser runs finished, a separate 844 × 390 farm-only comparison
 The close fork view needs attention. It rose from 30,665 to 36,446 triangles and 8 to 11 draws. Individual times varied from 77 to 145 ms before and 93 to 402 ms after. These software timings cannot predict a handset frame rate.
 
 For the separate city visibility change, three static batches contain 6,019 buildings and parts. Their retained matrix and color arrays cost 447 KiB. A Node scene probe checked the visible transforms and colors against per-instance bounds in seven forward and mirror pairs, including the farm, downtown and two elevated views. All visible entries remained present. Clearing the lenses restored the original buffers. A 360° rotation at the fork in 1° steps took a median 0.027 ms and p95 0.103 ms per selection on this host, excluding GPU uploads.
+
+### Farm entrance · 2026-12-31
+
+Compared Android builds 1798733436 and 1798735071 using offline Chromium and software WebGL. Both started at the same coordinates, with fixed inputs, camera and weather per car. All ten full-game frames saved one draw each, including the two mirror views for each driver. The median reduction was 23,658.5 triangles.
+
+| Car and conditions | View | Earlier triangles | Updated triangles | Draws after |
+|---|---|---:|---:|---:|
+| Integra, clear | 844 × 390 chase | 1,257,135 | 1,233,831 | 324 |
+| Integra, clear | 844 × 390 driver | 2,273,819 | 2,239,891 | 758 |
+| Integra, clear | 320 × 568 driver | 2,064,003 | 2,030,679 | 725 |
+| Integra, clear | 1024 × 768 chase | 1,207,161 | 1,185,479 | 319 |
+| Integra, clear | 1280 × 720 moving | 1,227,974 | 1,203,841 | 320 |
+| Sierra, rain at night | 844 × 390 chase | 617,620 | 594,382 | 745 |
+| Sierra, rain at night | 844 × 390 driver | 1,411,810 | 1,390,650 | 768 |
+| Sierra, rain at night | 320 × 568 driver | 1,197,418 | 1,172,828 | 690 |
+| Sierra, rain at night | 1024 × 768 chase | 609,939 | 590,097 | 744 |
+| Sierra, rain at night | 1280 × 720 moving | 612,065 | 588,052 | 744 |
+
+The final moving views had 429 geometries and 149 textures in daylight, 506 and 51 at night. The initial rainy frame reported 764 MB of JS heap, then 477–487 MB in the remaining four captures. The corresponding previous range was 477–485 MB. First simulated input was ready after 106.3 s and 102.8 s in concurrent instrumented sessions. These are shared CPU timings.
+
+Isolated South Inlet at 844 × 390. The junction close-up went from 36,446 triangles in 11 draws to 23,847 in 9. The wet driveway exit went from 38,155 in 12 to 14,698 in 11. Before adding the new posts, an alternating 16-sample comparison put the close fork at 160.6 → 137.3 ms and the view down the cross lane at 163.2 → 179.7 ms. The same test had outliers over one second. Recheck frame pacing on a handset. The visibility change alone matched every pixel across 26 isolated views. Skipping inactive texture samples changed individual channels by at most 3/255 in the same set.

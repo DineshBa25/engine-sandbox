@@ -3,7 +3,7 @@ import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,driveRows,gateRows,applePitch,pickingBoard} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
-import {approachRun,fork,forkSlope} from "./farmGround";
+import {approachRun,fork,forkSlope,orchardEntry} from "./farmGround";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
@@ -235,11 +235,14 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 local=vYard.xy;
         vec2 tile=.5+local*vec2(1./128.,-1./112.);
         float weight=(1.-smoothstep(.39,.495,max(abs(tile.x-.5),abs(tile.y-.5))))*smoothstep(.998,1.,vYard.z);
-        vec3 paint=texture2D(alphaMap,tile+.0023*gravel.xy).rgb;
-        // Keep derivatives uniform for the close map. Beyond its footprint
-        // leave the aerial colour untouched. Mixing in a discarded yard
-        // sample at grazing angles left black flecks on the far ridgeline.
-        if(weight>0.)diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
+        // Keep the footprint uniform across the garden edge, including
+        // grazing views, without sampling its atlas out on the road.
+        vec2 patioUV=tile+.0023*gravel.xy;
+        vec2 patioDx=dFdx(patioUV),patioDy=dFdy(patioUV);
+        if(weight>0.){
+          vec3 paint=textureGrad(alphaMap,patioUV,patioDx,patioDy).rgb;
+          diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
+        }
         // Tractor tracks climb out of the turning loop. The narrow
         // path turns at the end of the beds and crosses the crop gap.
         vec2 entryWay=fieldMetres-vec2(${gate.x.toFixed(3)},${gate.z.toFixed(3)});
@@ -300,7 +303,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float fromGate=min(fieldMetres.x-${orchardGate[0]}.,${orchardGate[3]+1150}.-abs(fieldMetres.y+1150.));
         float inside=max(fromGate,fieldMetres.x-${north}.);
         float feather=smoothstep(0.,19.,inside*(1.+.4*coarse.b));
-        vec3 border=texture2D(borderGrass,fieldMetres*vec2(1.,-1.)/1350.).rgb;
+        vec2 borderUV=fieldMetres*vec2(1.,-1.)/1350.;
+        vec2 borderDx=dFdx(borderUV),borderDy=dFdy(borderUV);
         float alley=(1.-smoothstep(24.,42.,abs(lateral)))*(1.-smoothstep(927.,1005.,fieldMetres.x));
         vec3 sward=mix(vec3(.094,.145,.037),vec3(.222,.251,.062),.55+.61*coarse.z+.3*gravel.x);
         diffuseColor.rgb=mix(diffuseColor.rgb,sward,alley);
@@ -506,7 +510,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.+vec3(.25,.04,-.14)*pasture*(gravel.r+.61*blade);
         diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
         diffuseColor.rgb*=1.-.21*moisture;
-        diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
+        if(max(route,feather)<1.){
+          vec3 border=textureGrad(borderGrass,borderUV,borderDx,borderDy).rgb;
+          diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
+        }
         // Alternate the lay of the grass on the two passes between
         // rows. Leave the headlands, field gate and drive untouched.
         if(abs(yardPoint.x)<60. && abs(yardPoint.y+35.)<63.){
@@ -566,6 +573,20 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        if(fieldNight>.001 && abs(yardPoint.y+${(yards[0].z-orchardEntry.z).toFixed(2)})<5.5 && abs(yardPoint.x)<10.){
+          // The verge slopes across the drive. Reflect each lamp about
+          // its own foot so the wet highlight follows the driver.
+          vec3 p=vec3(abs(yardPoint.x)-${orchardEntry.half},0.,fieldMetres.y-(${orchardEntry.z.toFixed(4)}));
+          vec3 bulb=vec3(0.,${orchardEntry.bulb},0.);
+          float d=dot(p,p);
+          vec3 spill=diffuseColor.rgb*(1.-smoothstep(3.,26.,d))*4.2/(2.1+d);
+          if(moisture>.01){
+            vec3 eye=normalize(vEyeRay);
+            eye.x*=sign(yardPoint.x);
+            spill+=moisture*wetGlint(bulb,p,eye,rock)*max(.0,.61+.62*rock+.3*gravel.b);
+          }
+          totalEmissiveRadiance+=tungsten*fieldNight*spill;
+        }
         if(fieldNight>.001 && weight>.99 && local.x>8. && local.x<25. && local.y>13. && local.y<29.)
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*kitchenLight(local-vec2(23.,14.));
         if(fieldNight>.001 && abs(yardPoint.x-32.)<5. && abs(yardPoint.y+2.)<6.)

@@ -4605,3 +4605,11 @@ Drove on the packaged files from build 1798732721 using analog gamepad inputs in
 Buildings now leave the draw in smaller groups when the distant city clips one of the two driving views. Compared ten full-game frames from Android builds 1798732721 and 1798733436. The biggest change came in the rainy Sierra cab, where the combined windshield and mirror count fell by 91,324 triangles. The road, fencing and signs remained visible. Replayed the short moving approaches on the final package without blocked travel or browser errors.
 
 TypeScript, Vite and 155 targeted tests passed. Verified Android v2 and v3 signatures, the existing certificate and all 75 packaged web files. Browser tests covered 320 × 568, 844 × 390, 1024 × 768 and 1280 × 720. The longer two-turn drive and return trip used the previous package. Physical Android testing is still open.
+
+### A lantern at each post · 2026-12-31
+
+Rebuilt the visitor turn off Orchard Walk. The new two-sided boards show the farm on arrival and the way to town on departure. Cedar piers on coursed stone, rose beds and a rural mailbox frame the opening. Warm light falls on the foliage, timber and gravel after dark.
+
+Checked the mailbox opening height against the [USPS installation guide](https://www.usps.com/manage/mailboxes.htm). The 1.09 m shelf is beside a private drive. The hoods and localized warm light follow [DarkSky’s outdoor lighting principles](https://darksky.org/resources/guides-and-how-tos/lighting-principles/).
+
+TypeScript, Vite and all 155 focused tests passed. Verified 75 packaged files, the existing certificate and Android v2 and v3 signatures on build 1798735071. The two browser runs used the packaged web files with an emulated touchscreen. The Integra and Sierra started and accelerated in daylight and night rain respectively. The 320 px portrait, 844 px landscape, tablet and desktop-width views rendered without console or WebGL errors.

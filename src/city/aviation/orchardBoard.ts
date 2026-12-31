@@ -6,7 +6,7 @@ import type {Lamp} from "./bayLights";
 
 // Two enamel faces on one cedar frame. The road changes name at
 // Southport. A driver coming back sees the continuation into town.
-function paint(c:CanvasRenderingContext2D,city:boolean){
+export function paintBoard(c:CanvasRenderingContext2D,city:boolean,caption?:string,arrow?:"left"|"right"|"ahead"){
   const rng=seeded(81702);
   c.fillStyle=city ? "#173851":"#153f36";
   c.fillRect(0,0,1024,320);
@@ -49,14 +49,25 @@ function paint(c:CanvasRenderingContext2D,city:boolean){
   c.fillStyle="#fffae4";c.textAlign="center";c.font="bold 120px serif";
   c.fillText(city ? "Port Alder":"Orchard Farm",630,159,665);
   c.fillStyle="#f8cd79";c.fillRect(313,186,635,4);
-  c.font="bold 58px sans-serif";
-  c.fillText(city ? "↑   MARINA WAY":"SOUTH INLET    ·    0.5 km",630,264,628);
+  c.font=caption ? "bold 65px sans-serif":"bold 58px sans-serif";
+  const right=arrow==="right";
+  c.fillText(caption??(city ? "↑   MARINA WAY":"SOUTH INLET    ·    0.5 km"),
+    arrow ? (right ? 559:694):630,264,arrow ? 496:628);
+  if(arrow){
+    c.save();
+    c.translate(right ? 895:367,241);
+    c.rotate(right ? 0:arrow==="left" ? Math.PI:-Math.PI/2);
+    if(arrow==="ahead")c.scale(.77,1.15);
+    c.beginPath();c.moveTo(-52,-12);c.lineTo(2,-12);c.lineTo(-9,-38);
+    c.lineTo(52,0);c.lineTo(-9,38);c.lineTo(2,12);c.lineTo(-52,12);
+    c.closePath();c.fill();c.restore();
+  }
 }
 
 export function orchardBoard(root:T.Group,b:Batch,lamp:Lamp,solids:ReturnType<typeof obstacles>,x:number,start:number){
   const z=start+2.26,y=1.885;
   const ink=canvasMap(1024,640,c=>{
-    paint(c,false);c.translate(0,320);paint(c,true);
+    paintBoard(c,false);c.translate(0,320);paintBoard(c,true);
   });
   ink.anisotropy=4;
   const points:number[]=[],uv:number[]=[],triangles:number[]=[];

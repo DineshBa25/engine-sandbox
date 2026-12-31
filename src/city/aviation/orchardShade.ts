@@ -3,7 +3,7 @@ import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
 import {appleBoughs} from "./appleCrown";
 import {fieldCrates,crateHeight} from "./fieldCrates";
-import {windmill,yards,waterButt,overlook,pickingBoard,picnicTable,meadowGate as opening} from "./farmGround";
+import {windmill,yards,waterButt,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,mailboxPost} from "./farmGround";
 import {bars,orchardRails} from "./orchardRails";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
@@ -37,6 +37,29 @@ export function orchardShade(trees:Tree[]){
       }
     }
   }
+  for(const s of [-1,1]){
+    const {x,z,bay,half}=entry;
+    const post=x+s*half,mid=post+s*bay/2;
+    for(let i=0;i<=4;i++){
+      const u=post+s*i*bay,heavy=!i || (i===1 && s<0);
+      const r=heavy ? .51:.33;
+      stamp(u,z,r,r,.97,0,true);
+      for(let y=.22;y<(heavy ? 2.17:1.6);y+=.34)
+        stamp(u+y*dayShadow.x,z+y*dayShadow.y,r*.79,r*.84,.74,1,true);
+      if(i)stamp(u-s*bay/2,z,bay*.56,.62,.56,0,true);
+    }
+    stamp(mid,z,bay*.63,1.29,.77,0);
+    for(const y of s<0 ? [.87,1.12,1.37,1.62,1.87]:[.5,.92,1.31])
+      stamp(mid+y*dayShadow.x,z+y*dayShadow.y,bay*.51,.29,.69,1,true);
+    const u=visitorSign.x,v=visitorSign.z+s*visitorSign.post;
+    stamp(u,v,.52,.52,.96,0);
+    for(let y=.22;y<2.8;y+=.31)
+      stamp(u+y*dayShadow.x,v+y*dayShadow.y,.29,.29,.69,1,true);
+  }
+  for(let y=1.52;y<2.81;y+=.24)
+    stamp(visitorSign.x+y*dayShadow.x,visitorSign.z+y*dayShadow.y,.28,1.74,.79,1,true);
+  stamp(mailboxPost.x,mailboxPost.z,.34,.34,.95,0);
+  stamp(mailboxPost.x-.19+1.24*dayShadow.x,mailboxPost.z+1.24*dayShadow.y,.49,.31,.83,1,true);
   meadowHedge((x,z,h)=>{
     const r=.23+.48*h;
     stamp(x,z,r,r,.63,0);

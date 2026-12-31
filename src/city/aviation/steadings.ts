@@ -174,7 +174,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       }
       if(visitor)solids.add(truck,z-.155,2.51,8.17,y+2.68);
       else solids.add(truck,z,2.45,7.94,y+2.68);
-      for(const sign of [-1,1]){
+      if(!visitor)for(const sign of [-1,1]){
         const gx=x+sign*4.31,gz=z-d+14*s,level=fieldRise(gx,gz);
         b.box("#805b37",[gx,level+.73,gz],.28,1.72,.28);
         b.box("#dcdab9",[gx,level+1.59,gz],.32,.19,.32);
@@ -241,34 +241,6 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       b.box("#f8c776",[x-.048*side,y+.756,z],.02,.095,.085);
       lamp(-z,x-side*.064,y+.756,"#ffd887",.31);
     }
-    const turn=1127,tz=orchardLane(turn)+5.6,ty=fieldRise(turn,tz);
-    b.box("#765639",[turn,ty+.97,tz],.18,2.26,.18);
-    b.box("#224438",[turn,ty+2,tz],.15,1.08,3.22);
-    sign(root,[turn-.102,ty+2,tz],3.18,1.03,"Orchard Farm  →","Visitors     /     25 m",-Math.PI/2,"#224438");
-    solids.add(turn,tz,.18,.18,ty+2.55);
-    // Frame the turn off Orchard Walk with short fence returns. Step
-    // the rails with the slope and leave the gravel drive open.
-    const first=yards[0],gateZ=first.z-first.d+14;
-    for(const side of [-1,1]){
-      let gx=first.x+side*4.31,gy=fieldRise(gx,gateZ);
-      const stain="#805b37";
-      if(side===-1){
-        const mid=gx-1.68,base=fieldRise(mid,gateZ);
-        b.box("#f1dbaf",[mid,base+1.18,gateZ],3.26,1.05,.132);
-        b.box("#244339",[mid,base+1.18,gateZ],3.17,.95,.16);
-        sign(root,[mid,base+1.18,gateZ-.092],3.09,.89,"Orchard Farm","House and garden",Math.PI,"#244339");
-        b.box("#4b4839",[mid,base+1.756,gateZ],3.45,.1,.36);
-      }
-      for(let i=0;i<4;i++){
-        const nx=gx+side*3.36,ny=fieldRise(nx,gateZ);
-        b.box(stain,[nx,ny+.64,gateZ],.216,1.55,.216);
-        b.box("#dcdab9",[nx,ny+1.432,gateZ],.246,.104,.246);
-        for(const h of [.41,.83,1.19])b.span("#a37d52",[gx,gy+h,gateZ+.042],[nx,ny+h,gateZ+.042],.116);
-        if(i===0 && side===1)b.span("#805b37",[gx,gy+.37,gateZ-.02],[nx,ny+1.2,gateZ-.02],.118);
-        solids.add((gx+nx)/2,gateZ,3.44,.24,Math.max(gy,ny)+1.47);
-        gx=nx;gy=ny;
-      }
-    }
     // Only mark the arrival end. The other end crosses the garden walk.
     const px=visitorBay.x-3.56,pz=visitorBay.z+2.15,py=visitorBay.height;
     b.box("#785639",[px,py+.55,pz],.164,1.32,.164);
@@ -302,6 +274,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     }
     // Low orchard rows frame the approach. Keep the cross lane, the
     // sight lines at the turn and a tractor headland by the wheat clear.
+    const first=yards[0];
     for(const group of driveOrchard)for(const {x,z,h} of group)tree(first.x+x,first.z+z,h,true);
     for(let i=0;i<17;i++){
       const x=1018+i*6.28;

@@ -3,7 +3,7 @@ import type {Lighting} from "../lighting";
 import type {obstacles} from "../plan";
 import type {Lamp} from "./bayLights";
 import type {Batch} from "./bayPavement";
-import {fieldRise,pickingBoard,windmill,yards} from "./farmGround";
+import {fieldRise,orchardEntry as entry,pickingBoard,windmill,yards} from "./farmGround";
 import {arborLight} from "./orchardArbor";
 import {fieldCrates,crateHeight,crateFoot,harvestCrates} from "./fieldCrates";
 
@@ -21,6 +21,16 @@ export const yardPosts=[post(25.3,-9.25,0,.71),post(35.62,-10.19,-.72,0),post(34
 const brakeLamp=new T.Vector3(-span,2.023,span+.351);
 const fixtures=[brakeLamp,...yardPosts.map(p=>p.bulb)];
 const brass="#dbad69",green="#24574b",iron="#2c3836";
+
+// In yard metres. The two hoods cut the light above the glass and
+// leave a little bounce beneath the heavy post caps.
+export const entranceLight=`
+  float gatePool(vec3 yard){
+    vec3 p=vec3(abs(yard.x)-${entry.half},yard.y-${(entry.bulb-.09).toFixed(2)},yard.z+${(yards[0].z-entry.z).toFixed(2)});
+    float r=dot(p,p);
+    return (1.-smoothstep(-.14,.14,p.y))*(1.-smoothstep(3.,23.,r))*3.5/(1.46+r);
+  }
+`;
 
 // All the fittings share the tower draw. Reserve glass for the luminous
 // globe only, so its guard stays silhouetted against the light.
@@ -153,7 +163,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
     prepare.call(mat,shader,renderer);
     shader.uniforms.darkness=light.lamps;
     shader.uniforms.mill={value:mill};
-    shader.vertexShader=yardLights+arborLight+`
+    shader.vertexShader=yardLights+arborLight+entranceLight+`
       uniform float darkness;
       uniform vec3 mill;
       varying float vSpill;
@@ -169,6 +179,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
         vSpill=darkness*.63*yardLight(position-mill);
         vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
         if(darkness>.001 && abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
+        if(darkness>.001 && yard.z< -90.)vSpill+=darkness*gatePool(yard);
       #endif`);
     shader.fragmentShader="varying float vSpill;\n"+shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",`#include <emissivemap_fragment>

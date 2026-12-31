@@ -47,6 +47,10 @@ export const yards=lots.map(([i,x,d,kind])=>{
   return {x,z,d,kind,level:folds(x,z)*smooth(Math.abs(x-channelX(z)),180,265)};
 });
 
+export const orchardEntry={x:yards[0].x,z:yards[0].z-yards[0].d+14,half:4.31,bay:3.36,bulb:2.12};
+const turn=orchardEntry.x-26;
+export const visitorSign={x:turn,z:roads[0](turn)+7.97,post:1.77};
+export const mailboxPost={x:orchardEntry.x+orchardEntry.half+1.07,z:orchardEntry.z-1.06};
 export const windmill={x:yards[0].x+34,z:yards[0].z-29.5,span:1.35,hub:10.05,radius:1.83};
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
 export const workshop={x:yards[0].x-25,z:yards[0].z+17,level:yards[0].level};

@@ -25,6 +25,7 @@ import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {buildRails} from "./orchardRails";
 import {orchardJunction} from "./orchardJunction";
+import {entranceBoards} from "./orchardEntrance";
 import type {City} from "../scenery";
 import {hayBales} from "./hayBales";
 import {meadowTracks} from "./meadowTracks";
@@ -216,7 +217,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const grass=paint("#ffffff",0,1);
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
-  yield* hayBales(area,bales,light);
+  const ridgeHay=yield* hayBales(area,bales,light,view);
   const forest=windbreaks(area,leaves,trees,view,light);
   const walk=yield* sunflowerWalk(area,leaves,view);
   const bench=ridgeBench(area,light,solids,leaves,lamp);
@@ -227,20 +228,28 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // The soil is an inset in the world, visible even from a distant
   // aircraft. Keep the whole inset eligible, then clip parcels against
   // both lenses in city metres without splitting the terrain draw.
-  const frameSoil=view && partition(floor,v=>Math.floor(v.x/144)+64*Math.floor(v.z/144),floor.position);
+  // The orchard uses the densest grid. A large parcel there can cover
+  // both sides of a turn even when only one shoulder is in the lens.
+  const frameSoil=view && partition(floor,v=>{
+    if(v.x+floor.position.x<1310 && v.z+floor.position.z< -860)
+      return 100000+Math.floor(v.x/32)+128*Math.floor(v.z/32);
+    return Math.floor(v.x/144)+64*Math.floor(v.z/144);
+  },floor.position);
   yield;
   const crop:(()=>void)[]=[];
+  const detail=view && farmDetail(view,crop);
   for(const {batch,starts} of [{batch:b,starts:[]},...farms.values()]){
     const structures=surface(area,batch);
     structures.name=batch===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";
     farmFinishes(structures,light);
     if(view && starts.length)crop.push(farmFraming(structures,starts,view,light));
+    if(batch===b)detail?.(structures,area,0,48);
     yield;
   }
-  const detail=view && farmDetail(view,crop);
   const verge=model();
   buildRails(verge,solids);
   area.add(orchardJunction(verge,solids,city));
+  area.add(entranceBoards(verge,solids,lamp,light));
   const rails=surface(area,verge);
   rails.name="Orchard Walk / post and rail";
   farmFinishes(rails,light);
@@ -278,7 +287,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const mill=pump(x,z,seconds,walker);
     const tap=water(x,z,seconds,walker);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
-    if(area.visible)forest();
+    if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
     return rooms(x,z,seconds,walker)??offer??field??mill??tap??packing??service??picked??
       (walker && (tableSeat(walker)??ridgeSeat(walker)));

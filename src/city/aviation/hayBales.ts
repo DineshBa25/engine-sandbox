@@ -4,6 +4,7 @@ import {seeded} from "../plan";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {rolls,roadsideHay} from "./hayMeadow";
+import type {cityView} from "../visibility";
 
 // Unroll the circumference across the top of the sheet. The lower
 // squares hold two different spirals of cut straw.
@@ -95,11 +96,12 @@ function roll(){
 }
 
 // One shared roll and material. Each farm has its own camera bounds.
-export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting){
+export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting,view?:ReturnType<typeof cityView>){
   const map=yield* buildCanvasMap(768,640,straw);
   const material=new T.MeshLambertMaterial({map,vertexColors:true}),shape=roll();
   lightCrops(material,light,"straw");
   const shades=["#fff0cc","#fffde7","#f0dfa9","#ffe4bd"].map(s=>new T.Color(s));
+  let ridge;
   for(const crop of [rolls,roadsideHay]){
     const meadow=new T.InstancedMesh(shape,material,crop.length);
     meadow.name=crop===rolls ? "Orchard Farm / hay meadow":"Orchard Walk / hay ridge";
@@ -108,6 +110,11 @@ export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting){
       meadow.setColorAt(i,shades[i%4]);
     }
     meadow.computeBoundingSphere();
+    // These two stubble fields sit on different arms of a junction.
+    if(view && crop===roadsideHay){
+      ridge=view.batch(meadow,new Map(crop.map(({transform},i)=>[transform,shades[i%4]])));
+      for(const {transform} of crop)ridge.candidates.push(transform);
+    }
     area.add(meadow);
   }
   for(const row of rows){
@@ -120,4 +127,5 @@ export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting){
     mesh.computeBoundingSphere();
     area.add(mesh);
   }
+  return ridge;
 }

@@ -16,7 +16,7 @@ import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
+import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign} from "../src/city/aviation/farmGround";
 import {orchardRails} from "../src/city/aviation/orchardRails";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
@@ -572,6 +572,19 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
   }
   assert.ok(Math.abs(farmRoad(visitorBay.x,visitorBay.z)!-visitorBay.height)<.001);
+  const {x:drive,z:gateZ,half,bay}=orchardEntry;
+  const boards=farms.getObjectByName("Orchard Walk / farm entrance")!;
+  const centre=drive-half-bay/2;
+  for(const side of [-1,1]){
+    const eye=new T.Vector3(centre,fieldRise(centre,gateZ)+1.2,gateZ+side*4);
+    const ray=new T.Raycaster(eye,new T.Vector3(0,0,-side));
+    const [hit]=ray.intersectObject(boards);
+    assert.ok(hit && Math.abs(hit.point.z-gateZ-side*.098)<.001,"paint faces the incoming and outgoing cars");
+    assert.ok(solids.blocked(drive+half*side,gateZ,eye.y,.12));
+    assert.ok(solids.blocked(visitorSign.x,visitorSign.z+side*visitorSign.post,eye.y,.12));
+    assert.ok(!solids.blocked(drive+side*2.54,gateZ,eye.y,1.32),"full pickup width clears the piers");
+  }
+  assert.ok(solids.blocked(mailboxPost.x,mailboxPost.z,fieldRise(mailboxPost.x,mailboxPost.z),.12));
   // Check both halves of the small triangles at the crown and channels.
   // The 90 mm difference also applies on the original verge.
   const yard=yards[0];

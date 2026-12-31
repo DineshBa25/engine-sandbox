@@ -4,9 +4,11 @@ import {finishes} from "./farmhouse";
 import {pathGlow,slate} from "./kitchenWalk";
 import {arborLight,standSite} from "./orchardArbor";
 import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
+import {entranceLight} from "./yardLamps";
+import {yards,orchardEntry} from "./farmGround";
 import type {Batch} from "./bayPavement";
 
-const sandstone=["#baa586","#c2ae92","#b9a17e","#cdb797"];
+export const sandstone=["#baa586","#c2ae92","#b9a17e","#cdb797"];
 type V=[number,number,number];
 
 // Hand-set flags. Leave the underside open against the soil. The bevel
@@ -81,6 +83,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       uniform float farmNight,farmPhase,farmCover;
       ${pathGlow}
       ${arborLight}
+      ${entranceLight}
 
       // Fade a seam as its repeat approaches the pixel footprint.
       float joint(float u,float w){
@@ -132,14 +135,14 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           diffuseColor.rgb*=1.-.52*joint(up/.109,.17)+.24*joint(up/.109+.26,.091);
         }else if(style<8.5){
           // Cross bedding and mineral flecks fade before they shimmer.
-          vec2 p=vFinish.xz;
+          vec2 p=vWall;
           float scale=length(fwidth(p));
           float strata=sin(59.*p.y+27.*p.x+sin(15.*p.x+12.*p.y)*2.7);
           float grit=knot(floor(p*135.))-.5;
           diffuseColor.rgb*=1.+.038*strata*(1.-smoothstep(.02,.06,scale))
             +.41*grit*(1.-smoothstep(.003,.014,scale));
           // Flags in the stand's frame sit beneath its striped canopy.
-          float edge=max(abs(p.x-1.45)-1.97,abs(p.y+1.4)-1.17);
+          float edge=max(abs(vFinish.x-1.45)-1.97,abs(vFinish.z+1.4)-1.17);
           float sun=(1.-smoothstep(.0,.88,farmPhase))*(1.-.94*min(1.,farmCover));
           diffuseColor.rgb*=1.-vec3(.5,.47,.4)*sun*(1.-smoothstep(-.04,.07,edge));
         }else if(style<9.5){
@@ -194,6 +197,12 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       if(farmNight>.001 && abs(vFinish.z-(${orchardEntry.z.toFixed(4)}))<5.){
+         vec3 yard=vFinish.xyz-vec3(${yards[0].x}.,${yards[0].level.toFixed(3)},${yards[0].z.toFixed(4)});
+         vec2 foot=vec2(abs(yard.x)-${orchardEntry.half},vFinish.z-(${orchardEntry.z.toFixed(4)}));
+         float hood=.31+.45*smoothstep(.14,.48,length(foot));
+         totalEmissiveRadiance+=vec3(1.,.58,.24)*diffuseColor.rgb*farmNight*gatePool(yard)*hood;
+       }
        if(atStand && abs(vFinish.x)<2.01 && vFinish.y>.98 && vFinish.y<.99){
          vec2 p=vFinish.xz;
          vec2 crate=abs(vec2(abs(p.x)-.998,p.y+.453))-vec2(.44,.35);

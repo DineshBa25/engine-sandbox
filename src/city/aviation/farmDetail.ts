@@ -2,18 +2,20 @@ import * as T from "three";
 import {partition} from "../partition";
 import type {cityView} from "../visibility";
 
-export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number)=>void;
+export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number,cell?:number)=>void;
 
 // The garden, stand and occupied house use one index buffer per batch.
 // Keep every intersecting triangle in the same draw, including the view
 // behind the car. Only register meshes that own their geometry here.
 export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):FarmDetail{
   const box=new T.Box3();
-  return (mesh,frame=mesh,sway=0)=>{
+  return (mesh,frame=mesh,sway=0,cell=0)=>{
     // Builders emit neighboring boards, beds and furnishings in runs.
     // Preserve the original order where overlapping edges tie in depth.
     let triangle=0;
-    const trim=partition(mesh,()=>Math.floor(triangle++/96));
+    // Scattered hedges and bridge furniture have no spatial build order.
+    const trim=partition(mesh,cell ? v=>Math.floor(v.x/cell)+256*Math.floor(v.z/cell)
+      :()=>Math.floor(triangle++/96));
     const inside=(local:T.Box3)=>{
       box.copy(local);
       // The rooms move between eight sites. Some face the opposite road.

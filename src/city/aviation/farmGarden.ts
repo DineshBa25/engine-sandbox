@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homesteads,orchardLane,swales,yards,meadowGate as opening,rake,tractor,driveOrchard} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homesteads,orchardEntry,orchardLane,swales,yards,meadowGate as opening,rake,tractor,driveOrchard} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
@@ -181,8 +181,12 @@ function drivePlanting(){
       clump(s*(3.59+d),z,.18+growth*mown*(.13+.57*rng()),d>1.06&&i%14===0);
     }
     for(let i=0;i<128;i++){
-      const z=-98.56+rng()*1.05;
-      clump(s*(4.36+rng()*13.53),z,.35+rng()*.49,i%9===0);
+      const offset=rng()*1.05-.56,d=rng()*13.53;
+      // Keep the high seed heads and the existing random sequence on
+      // the fence returns. Shorter stems beneath the painted boards.
+      const z=orchardEntry.z-yard.z+offset;
+      const h=(.35+rng()*.49)*(d<3.61 ? .71:1);
+      clump(s*(4.36+d),z,h,i%9===0);
     }
     // Keep the flowers on the uncut strips, out of the wheel tracks.
     // Spread the existing plants over all five rows without changing
@@ -267,6 +271,18 @@ function drivePlanting(){
       const z=17+s*(4.68+1.89*rng());
       const h=.25+rng()*.48;
       clump(-14.63+rng()*.74,z,h,i%3===0);
+    }
+  }
+  // A double drift of low roses, with an opening for the mail carrier.
+  for(const s of [-1,1])for(const face of [-1,1]){
+    for(let i=0;i<16;i++){
+      const t=i/15,d=.32+t*2.75;
+      if(s>0 && face<0 && d<1.45)continue;
+      const x=s*(orchardEntry.half+d),z=orchardEntry.z-yard.z+face*(.51+.21*Math.sin(t*Math.PI)+rng()*.18);
+      const y=fieldRise(x+yard.x,z+yard.z)-yard.level;
+      const h=.33+.22*rng()+.128*Math.sin(t*6+s);
+      brush.tuft(i%4===1 ? 2:3,x,y-.089,z,.59,h,3*rng(),i%3 ? "#ffe6c8":"#d6e3c6",2);
+      clump(x,z+.331*face,.2+.21*rng(),i%3===0);
     }
   }
   return brush.finish();
@@ -488,7 +504,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       }
     }
     const strip=plot(brush.finish(),mid,0,-1150,1,178);
-    detail?.(strip,strip,.11);
+    detail?.(strip,strip,.11,10);
   }
   return (x:number,z:number)=>{
     for(const p of patches)p.mesh.visible=(x-p.x)**2+(z-p.z)**2<p.range**2;

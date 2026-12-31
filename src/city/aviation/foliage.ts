@@ -253,9 +253,11 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   // box around all its branches, so even the tops of the trees count.
   // An apple aisle is only 6.2 m wide. A turn at the sign can hide
   // almost every tree in a 32 m cell behind the camera.
-  const span=kind==="tall" ? 180:kind==="apple" ? 8:32,cells=new Map<string,Tree[]>();
+  const cells=new Map<string,Tree[]>();
   for(const tree of trees){
-    const key=Math.floor(tree.x/span)+","+Math.floor(tree.z/span);
+    // Split the shelterbelt along the two bends in Orchard Walk.
+    const span=kind==="apple" ? 8:kind==="alder" || (tree.x<1360 && tree.z< -835) ? 32:180;
+    const key=span+":"+Math.floor(tree.x/span)+","+Math.floor(tree.z/span);
     let cell=cells.get(key);
     if(!cell)cells.set(key,cell=[]);
     cell.push(tree);
@@ -275,7 +277,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
       if(kind==="alder")paint.multiplyScalar(.62).addScalar(.32);
       grove.setColorAt(cursor++,paint);
     }
-    return {start,bounds,count:cell.length,
+    return {start,bounds:bounds.expandByScalar(.11),count:cell.length,
       transforms:grove.instanceMatrix.array.slice(start*16,cursor*16),
       colors:grove.instanceColor!.array.slice(start*3,cursor*3)};
   });

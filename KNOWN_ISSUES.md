@@ -1166,3 +1166,7 @@ Recheck frame pacing on a handset near the picking lamp in rain and looking back
 The high-detail surface covers the city approach, first cross lane and visitor driveway. Farther into the valley the gravel fades back to the lower-resolution field map. The signs provide visual guidance. The farm does not simulate autonomous cross traffic or enforce a stop at these two private-road approaches. The new ridge and side road have been checked in software WebGL. Physical Android performance in the rain remains unverified.
 
 The city still shares one instance list per building shape between the main camera and the mirror. When both see different parts of town, a group visible in one can still draw in the other. The new bounds save the most work when the view cuts across the outskirts. Recheck the city edge, the distant skyline and the mirror on a handset.
+
+### Orchard Farm gate
+
+The hooded lights use local shading on the gravel, fence and plants. They do not cast moving shadows across a passing vehicle. The signpost and carrier flag are scenery. Confirm the wet highlights at oblique angles on Android. In one software-rendered night run, the first chase frame had a much larger JavaScript heap than the remaining four captures.
