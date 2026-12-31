@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {Lighting} from "../lighting";
 import {finishes} from "./farmhouse";
+import {dairyGlow} from "./pastureLayout";
 import {pathGlow,slate} from "./kitchenWalk";
 import {arborLight,standSite} from "./orchardArbor";
 import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
@@ -197,6 +198,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       ${dairyGlow("vFinish.xyz","farmNight")}
        if(farmNight>.001 && abs(vFinish.z-(${orchardEntry.z.toFixed(4)}))<5.){
          vec3 yard=vFinish.xyz-vec3(${yards[0].x}.,${yards[0].level.toFixed(3)},${yards[0].z.toFixed(4)});
          vec2 foot=vec2(abs(yard.x)-${orchardEntry.half},vFinish.z-(${orchardEntry.z.toFixed(4)}));

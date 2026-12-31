@@ -4721,3 +4721,21 @@ The first walking path cut across the angled front of each vehicle. Both collisi
 Compared Performance and High at the truck, the sign and the plants on a 320 × 568 emulated touch screen with device pixel ratio 2. The graphics choice persisted when switching between walking and driving. See PERFORMANCE.md for the measured drawing buffer sizes. Physical device testing remains open.
 
 Drove the Sierra the other way at night in rain. Started at x = 1275 m, stopped beside the sign at x = 1226 m and rejoined the lane toward the farm. Stopped again at x = 1198 m. All four stops were clear and there were no blocked travel events. Tested the eleven parking comparisons and three graphics comparisons offline at 320 and 1280 px. Checked navigation, original image sizes and the comparison sliders.
+
+### Dairy pasture across from the blueberries · 2026-12-31
+
+The approach from the farmhouse ended in a bare yellow field on the right. Added a pull-off, a 90 m fenced pasture, nine alders, clover, a lit entrance, eighteen Holsteins and a water trough. The first terrain pass missed the intended crest between samples. Widening it brought the surface at the centre to 2.10 m above the ground by the front fence. The first lamp render also showed daylight under the post. Extended the stem into the post and moved the water outlet so the pipe no longer hides the stream from the path.
+
+Sampled 497 cross sections at 25 cm intervals from x = 1217 to 1341 m. The surface from 8 m left of the centre line through 8.5 m on the right matched the previous build at every sample. The largest change in the field was 3.00 m. Across the full herd, the bottom vertices of the hooves on the visible terrain ranged from 1.9 cm below the grass to 0.9 cm above it.
+
+The production build and all 1,214 tests passed. The field checks cover both traffic lanes, walking beside the fence, post and span collisions, the two animal meshes in and out of range, stop and restart at the valve, and automatic shutoff at 1,080 L after walking away.
+
+Signed Android build 1798751328 with the existing local certificate. APK v2 and v3 verification passed. All 75 game files including 20 GLBs matched the production output, with entry `index-BHUzhsIf.js` and world `world-B9eulVBl.js`. The Android manifest requests no permissions.
+
+Drove the same 64 m stretch in the previous and new game files in offline Chromium. Used the Sierra in clear daylight with a driver view at the bend and the Integra in rain at night. In each new run, stopped the engine, walked around the rear bumper to the pasture, opened the trough valve, closed it, restarted the flow, walked to the gate, returned to the vehicle, restarted the engine and drove back into the lane. No blocked travel or page errors occurred. The eight vehicle stop positions were within 3.4 mm of their earlier positions. These are local drive checks in browser emulation.
+
+Captured the 320 × 568 phone walk in Performance and High at DPR 2, including the closest cow, water surface and gate sign. Also captured the road, fence and valve at 844 × 390, the herd at 1024 × 768 and the approach to the gate at 1280 × 720. The high setting resolves the lettering and leaves more clearly at a higher pixel cost. See PERFORMANCE.md for the counts.
+
+Checked the site again at 21:20 UTC on December 31. Production still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`, with GitHub main at `d2b3197` and the failed preview at `e30ba5b`. The signed package includes the dairy pasture ahead of the pending web rollout.
+
+The offline comparison viewer passed the slider, original-size and image checks for all 16 pairs at 320 and 1280 px. The desktop timing run also finished. In a fixed Sierra chase view on the bend, median submission increased by seven draw calls and 30,939 triangles.

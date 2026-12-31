@@ -4,6 +4,7 @@ import {berryBay,windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homest
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
+import {pasture} from "./farmGround";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
@@ -487,6 +488,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       if(s>0 && Math.abs(x-headlandTrack)<2.86)continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
       const a=rng()*3.14;
+      if(s>0 && x>1243)continue;
       if(s<0 && (Math.abs(x-headlandTrack)<2.73 || Math.abs(x-berryBay.x)<berryBay.taper))continue;
       brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,a,"#f1ebc5",2);
     }
@@ -502,6 +504,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       const height=(.51+.37*Math.cos(.18*x)+hedge()*.71)*(side>0 ? .83:1);
       const tint=i%6===0 ? "#d8e69a":"#b3c47c";
       const width=1.75+.56*hedge(),angle=hedge()*3.14;
+      if(side>0 && x>1243)continue;
       if(side<0 && Math.abs(x-berryBay.x)<berryBay.taper)continue;
       brush.tuft(i%12===3 ? 3:2,x-mid,fieldRise(x,z)-.23,z+1150,width,height,angle,tint,2);
     }
@@ -527,6 +530,20 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
     const strip=plot(brush.finish(),mid,0,-1150,1,178);
     detail?.(strip,strip,.11,10);
   }
+  const bank=sprays(),seed=seeded(92731);
+  for(let i=0;i<1360;i++){
+    const x=pasture.start+seed()*(pasture.end-pasture.start);
+    const border=i<630;
+    const d=pasture.front+(border ? seed()*2.74-1.57:seed()*(pasture.back-pasture.front));
+    if(d<15 && (Math.abs(x-pasture.tank)<2.2 || Math.abs(x-pasture.gate)<3.8))continue;
+    const z=orchardLane(x)+d;
+    const height=border ? .26+seed()*.48:.18+seed()*.21;
+    bank.tuft(i%7 ? 4:5,x-1280,fieldRise(x,z)-.166,z+1160,.74+.64*seed(),height,seed()*3.14,
+      i%4 ? "#bfdc98":"#fff3ce",2);
+  }
+  const clover=plot(bank.finish(),1280,0,-1160,1,146);
+  clover.name="Dairy pasture / clover";
+  detail?.(clover,clover,.12,8);
   return (x:number,z:number)=>{
     for(const p of patches)p.mesh.visible=(x-p.x)**2+(z-p.z)**2<p.range**2;
     const near=(x-opening.x)**2+(z-opening.z-21)**2<103**2;

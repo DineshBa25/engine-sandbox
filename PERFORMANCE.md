@@ -5930,3 +5930,26 @@ The board, two posts, cap, lower rail and light fittings use 132 triangles in th
 Used the City graphics buttons in an emulated 320 × 568 touch viewport with device pixel ratio 2. Captured the same three subjects twice using the Sierra. Performance rendered the parked city at 320 × 568 and the walking views at 320 × 524. High rendered at 640 × 1136 and 640 × 1048 respectively. The upper toolbar occupied 44 CSS pixels on foot. High used four times as many 3D pixels, improving the clarity of the lettering, wood grain and individual leaves. The camera positions on the two walks differed by about 6 cm at the sign and 11 cm near the rows. This test used the signed build in desktop Chromium and did not measure physical phone frame rate or battery use.
 
 In a separate experiment, rendered one fixed Sierra chase view twice at 844 × 390, first with its normal sun shadow and then reusing that same shadow. The two readbacks matched in every RGB channel. Reuse cut draws from 744 to 394 and triangles from 593,017 to 362,771. Alternated the order for ten further pairs after warm-up. Median render time including a one-pixel readback fell from 676.9 to 610.7 ms. Mean times were 809.6 and 810.2 ms. Reuse was faster in six pairs. Physics and camera motion were frozen for this comparison. The experiment used [Three.js LightShadow.autoUpdate](https://threejs.org/docs/pages/LightShadow.html) in the browser harness only. The APK continues to update shadows normally.
+
+## Orchard Farm dairy pasture · 2026-12-31
+
+Replayed the same approach, parking manoeuvre and walk in builds 1798749193 and 1798751328. Used offline Chromium with touch emulation, DPR 1 and Mesa software WebGL. The Sierra drive was in daylight and the Integra drive at night in rain. Counts include shadow work and active mirrors. Geometry and texture counts are resources known to the renderer at that point in the drive. The heap varies with garbage collection.
+
+| View | Draw calls | Triangles | Geometries | Textures | JS heap in MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sierra approach, 844 × 390 | 743 → 749 | 616,817 → 650,111 | 359 → 365 | 19 → 21 | 472.5 → 467.2 |
+| Sierra driver, 1280 × 720 | 1,015 → 1,024 | 1,387,593 → 1,428,535 | 729 → 736 | 155 → 157 | 484.2 → 468.4 |
+| Sierra parked, 844 × 390 | 744 → 752 | 631,344 → 661,336 | 729 → 736 | 155 → 157 | 472.7 → 471.1 |
+| Integra parked, 844 × 390 | 308 → 316 | 1,141,891 → 1,173,442 | 144 → 151 | 22 → 24 | 552.2 → 477.4 |
+| Day, nearest animal, 1024 × 768 | 429 → 434 | 586,088 → 621,624 | 753 → 760 | 160 → 162 | 474.9 → 480.9 |
+| Day, trough, 844 × 390 | 225 → 232 | 642,227 → 702,457 | 753 → 760 | 160 → 162 | 477.4 → 474.7 |
+| Day, looking along the fence, 1280 × 720 | 39 → 45 | 206,610 → 235,254 | 753 → 761 | 160 → 162 | 477.5 → 475.2 |
+| Rain, narrow phone, 320 × 568 | 173 → 177 | 635,722 → 657,029 | 522 → 529 | 159 → 162 | 473.5 → 477.2 |
+
+At the trough in daylight the herd used two draws, four close animals at 4,050 triangles each and nine distant animals at 1,084 each. The other five were outside the view. The gate notice is a 512 × 256 texture and the coat pattern a shared 512 × 256 single-channel mask. The two lamps use the same shading pass as the surfaces beneath them.
+
+In a separate 320 × 568 touch viewport at DPR 2, used the City graphics buttons and repeated the walk in Performance and High. The parked image went from 320 × 568 to 640 × 1136 with 740 draws and 571,925 triangles in both frames. On foot, at the nearest animal, valve and sign the buffer went from 320 × 524 to 640 × 1048. The top strip uses 44 CSS pixels. The extra resolution makes the sign lettering and small leaves clearer and quadruples the number of 3D pixels.
+
+Load to the first driving step took 157.1 s for the Sierra and 167.2 s for the Integra with three concurrent Chromium instances and the test suite on the same four CPU cores. The earlier pair took 85.2 and 87.9 s with only two instances. The differing contention prevents a comparison of startup performance. These host timings do not predict load time, frame rate or battery use on Android.
+
+For a desktop timing check, loaded both builds in Chromium at 1280 × 720, DPR 1. Parked the Sierra at the same point on the bend with the brake held and the engine running. Alternated render order, discarded two pairs and measured twelve pairs with one-pixel WebGL readback. Median workload rose from 744 to 751 calls and from 629,614 to 660,553 triangles. Median frame time rose from 1,689.1 to 1,718.5 ms (+1.7%). Mean frame time rose from 1,569.6 to 1,670.6 ms (+6.4%). The newer build was slower in seven pairs. Individual times spanned 910.7–2,345.2 ms on this software renderer. Physical mobile performance remains an open check.

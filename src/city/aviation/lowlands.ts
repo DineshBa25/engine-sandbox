@@ -1,4 +1,7 @@
 import {berryField} from "./blueberries";
+import {pastureFence} from "./pastureFence";
+import {cattle} from "./cattle";
+import {pasturePoint} from "./pastureLayout";
 import * as T from "three";
 import {buildCanvasMap,mesh,paint} from "../../aircraft/geometry";
 import {CityLayer} from "../cityLayer";
@@ -244,6 +247,12 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
   const ridgeHay=yield* hayBales(area,bales,light,view);
+  for(const [x,d,h] of [[1240,34,10.3],[1243,41,8.2],[1257,50,12],[1272,26,10.6],
+    [1281,49,9.7],[1296,37,11.8],[1303,38,8.6],[1319,19,12.1],[1318,44,13.1]]){
+    const p=pasturePoint(x,d);
+    trees.push({...p,r:h*.48,h,turn:x*2.18,tint:"#bdd694",alder:true});
+    solids.add(x,p.z,.43,.43,p.y+h*.48,p.y-.14);
+  }
   const forest=windbreaks(area,leaves,trees,view,light);
   const crop:(()=>void)[]=[];
   const shrubs=yield* berryField(area,solids,light,view);
@@ -253,6 +262,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   if(edge)crop.push(edge);
   yield;
   const detail=view && farmDetail(view,crop);
+  const trough=pastureFence(area,solids,light,crop,view);
+  const grazing=cattle(area,light,crop,view);
+  yield;
   const walk=yield* sunflowerWalk(area,leaves,view,detail);
   const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
@@ -320,13 +332,15 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
     const tap=water(x,z,seconds,walker);
+    const drinking=trough(x,z,seconds,walker);
+    grazing.value=seconds;
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     // Move the shared furnishings into the active shell before checking
     // either lens. Driving and flight can supply a camera immediately.
     const room=rooms(x,z,seconds,walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return room??offer??field??mill??tap??packing??service??picked??
+    return room??offer??field??mill??tap??drinking??packing??service??picked??
       (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

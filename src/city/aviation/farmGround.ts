@@ -113,6 +113,17 @@ function hayRidge(x:number,z:number){
   return rise*ends*(4.51+1.38*Math.sin((x-1084)/39));
 }
 
+// Keep the crest in the middle of the grass. The valley grid has
+// 17.65 m sections, so leave a full section beside the road and wheat.
+export const pasture={start:1234,end:1324,front:10.6,back:55.6,tank:1265.5,gate:1282};
+function grassBank(x:number,z:number){
+  if(x<pasture.start || x>pasture.end || z< -1190 || z> -1125)return 0;
+  const d=z-orchardLane(x);
+  const shoulder=smooth(x,1243,1281)*(1-smooth(x,1281,pasture.end));
+  // Give the crown enough width to catch both rows of vertices.
+  return 3.12*shoulder*smooth(d,19,30)*(1-smooth(d,45,pasture.back));
+}
+
 function height(x:number,z:number){
   let h=folds(x,z);
   for(const yard of yards){
@@ -121,7 +132,7 @@ function height(x:number,z:number){
     if(edge<115)h+=(yard.level-h)*(1-smooth(edge,0,115));
   }
   const border=Math.min(x-north,south-x,z-harbor,west-z);
-  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98)+headland(x,z)+hayRidge(x,z);
+  return h*smooth(border,24,56)*smooth(Math.abs(x-channelX(z)),55,98)+headland(x,z)+hayRidge(x,z)+grassBank(x,z);
 }
 const grid=new Float32Array((cols+1)*(rows+1));
 for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
@@ -444,6 +455,11 @@ export function farmHint(x:number,z:number,height=0){
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
+  if(x>=pasture.start && x<=pasture.end){
+    const d=z-orchardLane(x);
+    if(d>=5 && d<pasture.back+1)return Math.abs(x-pasture.tank)<3 && d<14 ?
+      "Dairy pasture · Water trough":"Orchard Farm · Dairy pasture";
+  }
   if(x>berryBay.x-berryBay.taper && x<berryPlot.end+3){
     const distance=orchardLane(x)-z;
     if(distance>3.6 && distance<berryBayEdge(x)+.4)return "Blueberries · Parking";

@@ -9,6 +9,8 @@ import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
 import {paintFields} from "../src/aircraft/fields";
 import {berrySignPosts} from "../src/city/aviation/berryStop";
+import {fenceLine,herd,pasturePoint} from "../src/city/aviation/pastureLayout";
+import {pasture} from "../src/city/aviation/farmGround";
 import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
 import {scenery} from "../src/city/scenery";
@@ -854,6 +856,54 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   for(const {x,z} of berrySignPosts){
     assert.ok(solids.blocked(x,z,fieldRise(x,z)+.15,.11));
     assert.ok(orchardLane(x)-z>berryBayEdge(x)+.7);
+  }
+  // The grass bank leaves the shoulder, approach to the valve and both
+  // traffic lanes clear. Check the rails between the posts as well.
+  for(let x=pasture.start;x<=pasture.end;x++){
+    const z=orchardLane(x);
+    for(const d of [-1.62,1.62])assert.ok(!solids.blocked(x,z+d,fieldRise(x,z+d),1.75));
+    clear(x,z+8.46);
+  }
+  for(const [i,a] of fenceLine.entries()){
+    const b=fenceLine[(i+1)%fenceLine.length],x=(a.x+b.x)*.5,z=(a.z+b.z)*.5;
+    assert.ok(solids.blocked(x,z,fieldRise(x,z),.22));
+  }
+  assert.ok(pasturePoint(1281,39).y-pasturePoint(1281,11).y>1.15);
+  for(const animal of herd){
+    const d=animal.z-orchardLane(animal.x);
+    assert.ok(d>pasture.front+2 && d<pasture.back-2);
+    assert.ok(animal.x>pasture.start+2 && animal.x<pasture.end-2);
+  }
+  {
+    const {x,z}=pasturePoint(pasture.tank+.64,8.9);
+    const walker={...home.truck,x,z,height:clear(x,z)};
+    assert.equal(farmHint(x,z),"Dairy pasture · Water trough");
+    assert.equal(setView(x,z,0),undefined);
+    const tap=(t:number)=>setView(x,z,t,walker)!;
+    assert.equal(tap(0).action,"Fill trough");
+    assert.match(tap(0).use!(),/Filling/);
+    for(let i=1;i<=8;i++)tap(i*.25);
+    assert.equal(tap(2).line,"Water trough · 1024 L");
+    assert.equal(tap(2).action,"Close valve");
+    assert.equal(tap(2).use!(),"Valve closed");
+    assert.equal(tap(2.25).line,"Water trough · 1024 L");
+    tap(2.25).use!();
+    for(let i=10;i<=150;i++)setView(1130,-1150,i*.25);
+    assert.equal(tap(38).action,"Check trough");
+    assert.equal(tap(38).line,"Water trough · 1080 L");
+    assert.match(tap(38).use!(),/Float valve closed/);
+    const detail=farms.getObjectByName("Dairy pasture / Holsteins") as T.InstancedMesh;
+    const distant=farms.getObjectByName("Dairy pasture / hillside herd") as T.InstancedMesh;
+    const cam=new T.PerspectiveCamera(58,2,.08,700);
+    cam.position.set(x,walker.height+1.61,z);
+    cam.lookAt(x,walker.height+1,z+10);
+    lens.prepare(cam);tap(38);
+    assert.ok(detail.count>0 && distant.count>0 && detail.count+distant.count<=herd.length);
+    cam.position.x-=360;
+    cam.lookAt(x,walker.height,z);
+    lens.prepare(cam);tap(38);
+    assert.equal(detail.count+distant.count,0);
+    lens.prepare();
   }
   // The berry rows curve with the road. Check the path past all eighteen
   // number boards, the gap across the field and the close detail in a turn.

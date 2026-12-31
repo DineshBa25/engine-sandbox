@@ -1201,4 +1201,8 @@ The sign and numbered markers in the blueberry field are solid. You can move thr
 
 The gravel pull-off has no painted bays. The walking hint changes to **Blueberries · Parking** on the extra gravel. The strip of grass between the sign and the first row can show the farmhouse distance instead. The two lamps light the sign face and ground. They do not cast dynamic shadows on visitors.
 
+The Dairy Pasture gate is fixed. The cattle graze in place. Their bodies and feet cast fixed ground shadows, so moving heads and tails have no matching moving shadow. The sign and trough lamps use local shading. Once full, the trough stays full for the rest of the visit. Reloading the city restores the initial water level.
+
 Android build 1798749193 includes the windbreak, per-camera visibility changes, blueberry rows and lit pull-off. Check frame pacing, foliage detail and the number plates on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.
+
+Android build 1798751328 also includes the dairy pasture. Browser tests used emulated touch. Android hardware, sustained mobile frame times and thermal behaviour remain unverified. Performance mode can still soften text and distant foliage on a high-density screen. High resolves more detail at a higher rendering cost.

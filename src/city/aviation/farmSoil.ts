@@ -1,5 +1,6 @@
 import {grassLight} from "./berryStop";
 import {berrySoil} from "./blueberries";
+import {pastureSoil,dairyGlow,pastureSurface} from "./pastureLayout";
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
@@ -434,6 +435,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           ground*=max(.37,1.+.89*chips.g+.85*flecks.b+.58*gravel.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,ground,hedge*.92);
         }
+        ${pastureSoil}
         // Widen the gravel shoulder for a pull-off just outside the
         // berry rows. Ruts ease out of the traffic lane at both ends.
         if(abs(fieldMetres.x-${berryBay.x.toFixed(2)})<${berryBay.taper.toFixed(2)} && lateral<0. && lateral>-11.){
@@ -611,6 +613,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
         ${grassLight}
+        ${dairyGlow(pastureSurface,"fieldNight")}
         if(fieldNight>.001 && abs(yardPoint.y+${(yards[0].z-orchardEntry.z).toFixed(2)})<5.5 && abs(yardPoint.x)<10.){
           // The verge slopes across the drive. Reflect each lamp about
           // its own foot so the wet highlight follows the driver.
