@@ -1,10 +1,11 @@
+import {grassLight} from "./berryStop";
 import {berrySoil} from "./blueberries";
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,driveRows,gateRows,applePitch,pickingBoard} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
-import {approachRun,fork,forkSlope,orchardEntry} from "./farmGround";
+import {berryBay,approachRun,fork,forkSlope,orchardEntry} from "./farmGround";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
@@ -433,6 +434,21 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           ground*=max(.37,1.+.89*chips.g+.85*flecks.b+.58*gravel.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,ground,hedge*.92);
         }
+        // Widen the gravel shoulder for a pull-off just outside the
+        // berry rows. Ruts ease out of the traffic lane at both ends.
+        if(abs(fieldMetres.x-${berryBay.x.toFixed(2)})<${berryBay.taper.toFixed(2)} && lateral<0. && lateral>-11.){
+          float station=abs(fieldMetres.x-${berryBay.x.toFixed(2)});
+          float reach=1.-smoothstep(${berryBay.flat.toFixed(2)},${berryBay.taper.toFixed(2)},station);
+          float depth=3.+${berryBay.extra}*reach;
+          float grit=.14*gravel.g+.21*chips.g+.12*flecks.r;
+          float blend=(1.-smoothstep(-.18,.42,-lateral-depth+grit))*smoothstep(2.33,3.69,-lateral);
+          float lane=1.64+5.06*(1.-smoothstep(3.,${berryBay.taper.toFixed(2)},station));
+          float tires=abs(abs(lateral+lane+.27*gravel.r)-.84);
+          float press=1.-smoothstep(.062,.51,tires+.06*chips.b);
+          float tint=1.-.24*press+.21*gravel.b+.29*chips.g+.068*flecks.b;
+          vec3 stone=vec3(.329,.258,.178)*tint*roadChips(fieldMetres,footprint);
+          diffuseColor.rgb=mix(diffuseColor.rgb,stone,blend*reach*1.18/(.18+reach));
+        }
         // Continue both tire paths from the slab into loose aggregate.
         // Distances and the contact patch stay in metres at the threshold.
         vec2 service=yardPoint-vec2(-15.,17.);
@@ -594,6 +610,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        ${grassLight}
         if(fieldNight>.001 && abs(yardPoint.y+${(yards[0].z-orchardEntry.z).toFixed(2)})<5.5 && abs(yardPoint.x)<10.){
           // The verge slopes across the drive. Reflect each lamp about
           // its own foot so the wet highlight follows the driver.

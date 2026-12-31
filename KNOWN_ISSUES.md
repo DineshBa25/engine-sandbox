@@ -1197,6 +1197,8 @@ The two tracks on the slope are left by the baler. Only the separate meadow behi
 
 The Hay Ridge loop appears on the dashboard as a farm track. Public turn guidance stays on Orchard Walk. The windbreak has solid tree trunks. Low shrubs and ferns are scenery and the fern fronds stay still in the wind.
 
-The numbered markers in the blueberry field are solid. You can move through the bushes and the fruit stays on the plants. There is no blueberry harvest activity yet. The low hedge can overlap the back of a truck parked on the shoulder beside the rows. The fields farther up the valley still have stretches of bare ground.
+The sign and numbered markers in the blueberry field are solid. You can move through the bushes and the fruit stays on the plants. There is no blueberry harvest activity yet. The fields farther up the valley still have stretches of bare ground.
 
-Android build 1798747773 includes the windbreak, per-camera visibility changes and the blueberry field. Check frame pacing, the changes in foliage detail and the number plates on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.
+The gravel pull-off has no painted bays. The walking hint changes to **Blueberries · Parking** on the extra gravel. The strip of grass between the sign and the first row can show the farmhouse distance instead. The two lamps light the sign face and ground. They do not cast dynamic shadows on visitors.
+
+Android build 1798749193 includes the windbreak, per-camera visibility changes, blueberry rows and lit pull-off. Check frame pacing, foliage detail and the number plates on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.

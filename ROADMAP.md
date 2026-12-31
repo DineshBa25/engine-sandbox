@@ -1075,7 +1075,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Round out the trunks and break up the bare ground beside the outside turn on Hay Ridge. Check the closest trees in chase view and from the bench while keeping the turning clearance.
 - [ ] Recheck the dash, seat controls and motion through the ridge loop on Android hardware in daylight and wet darkness. Watch the alders in the side mirror as the truck starts downhill.
 - [x] Break up the bare ground beyond the cedar row. Keep the sight line from the seat to the farm, the parking spot and the mountain pass.
-- [ ] Clear the hedge beside the blueberry rows for a gravel pull-off. Mark the entrance and check the Sierra's turning clearance from both directions in rain.
+- [x] Clear the hedge beside the blueberry rows for a gravel pull-off. Light the sign and check the Sierra from both directions, in daylight from the farm and in rain on the return. Check the Integra from the farm at night in rain.
+- [ ] Check the wet drive from the farm in the Sierra on an Android phone. Include turning out of the pull-off and following the headland track in one drive.
 - [ ] Give the new field a picking activity and connect it to the farm produce stall. Keep the path through the rows open.
 - [ ] Profile the Sierra's shadow map at rest and during a turn. Check the interior, steering, opening panels and moving shadows before reusing any depth data.
 - [x] Measure the cost of drawing the same trees in both cameras. Reduce work at the sunflower crossing while preserving the close view through each mirror.

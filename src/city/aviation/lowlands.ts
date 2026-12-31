@@ -246,7 +246,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const ridgeHay=yield* hayBales(area,bales,light,view);
   const forest=windbreaks(area,leaves,trees,view,light);
   const crop:(()=>void)[]=[];
-  const shrubs=yield* berryField(area,solids,view);
+  const shrubs=yield* berryField(area,solids,light,view);
   if(shrubs)crop.push(shrubs);
   yield;
   const edge=shelterbelt(area,leaves,trees,view);

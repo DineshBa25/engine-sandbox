@@ -1,3 +1,4 @@
+import {berrySignPosts} from "./berryStop";
 import {blueberryPlants,rowPosts} from "./blueberries";
 import * as T from "three";
 import {arbor,pathPlants} from "./orchardArbor";
@@ -74,6 +75,15 @@ export function orchardShade(trees:Tree[]){
     const r=h*(fern ? .71:.88);
     stamp(x,z,r,r,fern ? .46:.64,0);
     stamp(x+h*.62*dayShadow.x,z+h*.62*dayShadow.y,r,r,.57,1);
+  }
+  for(const p of berrySignPosts){
+    stamp(p.x,p.z,.52,.52,.84,0);
+    for(let j=0;j<7;j++)stamp(p.x+.32*j*dayShadow.x,p.z+.32*j*dayShadow.y,.29,.29,.64,1);
+  }
+  for(let k=0;k<=10;k++){
+    const a=berrySignPosts[0],b=berrySignPosts[1],t=k*.14-.2;
+    const x=a.x*(1-t)+t*b.x,z=a.z*(1-t)+t*b.z;
+    for(const h of [.85,1.2,1.62,2.06])stamp(x+dayShadow.x*h,z+dayShadow.y*h,.32,.31,.81,1);
   }
   for(const {x,z} of rowPosts()){
     stamp(x,z,.39,.39,.94,0);

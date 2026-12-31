@@ -4705,3 +4705,19 @@ TypeScript, the Vite build and all 1,214 tests passed. Tests cover placement, pa
 Both cars stopped at all three waypoints. No blocked travel events occurred. End positions at all six stops were within 3 mm of the previous build. Stopped both engines, walked uphill past the row markers, followed the aisle beside 08, returned and restarted each car. In daylight continued to the crossing and up the hill before returning. In the parked views the roadside hedge reaches the rear bumper. A separate gravel pull-off is under evaluation.
 
 The first Sierra run completed the gameplay checks and saved the restart frame before a subsequent profiling script lost access to its frame counter. Verified the 14 saved daylight captures and reran the shadow measurement separately at rest beside the field, including a fresh stop and restart. Tested the 14 comparisons in the offline field viewer at 320 and 1280 px, including both ends of the slider and the native resolution control. These were browser tests. Physical Android verification remains open.
+
+### A place to stop by the blueberry rows · 2026-12-31
+
+The Sierra and Integra were parking through a low hedge. The brake lamps made the overlap particularly clear in rain. Cleared a gap 36 m long in the vegetation. The gravel shoulder widens over 10 m at each end, with 16 m at full width and an extra 5.97 m across the bank. Worn tyre paths curve back into Orchard Walk. There is room to park parallel to the road, step out on the driver’s side and walk to the row markers.
+
+[Oregon State University Extension](https://extension.oregonstate.edu/catalog/pnw-204-farm-direct-marketing-location-facilities-farm-sales) recommends wide, smooth approaches and gives 22 by 10 ft as a reference for a parallel parking space. The farm has one continuous strip of gravel. The entrance sign is 2.44 m wide, with a painted sprig of berries and an arrow toward the rows. Two lamp hoods direct the light onto the board and ground in front of it, following [DarkSky’s guidance](https://darksky.org/what-we-do/advancing-responsible-outdoor-lighting/) on aiming and colour.
+
+Build 1798749193 passed the v2 and v3 signature checks and retained the Harbor Walk signing certificate. Its 75 bundled game files match the local production build, including 20 GLBs, `index-D1STVDDM.js` and `world-Ct6XMy9n.js`. The APK requests no Android permissions.
+
+The TypeScript build and all 1,214 tests passed. Checked parking clearance in both directions, along the bank and around the sign supports. In offline Chromium, the daytime Sierra and the Integra in night rain reached the same shoulder as in 1798747773. At the matched stops, the hedge cleared the rear bumper and brake light fell on gravel.
+
+The first walking path cut across the angled front of each vehicle. Both collision boundaries stopped the walker. Repeated both drives with a step out toward the field first. Walked past the front of each car, read the sign, visited the row markers, returned to the driver’s side, restarted and drove another 28 m along Orchard Walk. Both runs ended at rest without a reset or blocked travel event.
+
+Compared Performance and High at the truck, the sign and the plants on a 320 × 568 emulated touch screen with device pixel ratio 2. The graphics choice persisted when switching between walking and driving. See PERFORMANCE.md for the measured drawing buffer sizes. Physical device testing remains open.
+
+Drove the Sierra the other way at night in rain. Started at x = 1275 m, stopped beside the sign at x = 1226 m and rejoined the lane toward the farm. Stopped again at x = 1198 m. All four stops were clear and there were no blocked travel events. Tested the eleven parking comparisons and three graphics comparisons offline at 320 and 1280 px. Checked navigation, original image sizes and the comparison sliders.

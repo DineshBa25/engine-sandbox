@@ -1,3 +1,5 @@
+import type {Lighting} from "../lighting";
+import {berrySign,faceLight,paintBerrySign} from "./berryStop";
 import * as T from "three";
 import {fruitSprays} from "./berrySprays";
 import {buildCanvasMap} from "../../aircraft/geometry";
@@ -34,7 +36,7 @@ export function* rowPosts(){
 }
 
 // A strip below the foliage carries all eighteen numbers and the sawn timber.
-const sheetHeight=640;
+const sheetHeight=896;
 function rowLabels(c:CanvasRenderingContext2D){
   const rand=seeded(16697);
   c.fillStyle="#a07951";
@@ -118,15 +120,19 @@ function* blueberryCanes(c:CanvasRenderingContext2D){
     yield;
   }
   rowLabels(c);
+  paintBerrySign(c);
 }
 
-export function* berryField(parent:T.Group,solids:ReturnType<typeof obstacles>,view?:ReturnType<typeof cityView>){
+export function* berryField(parent:T.Group,solids:ReturnType<typeof obstacles>,light:Lighting,view?:ReturnType<typeof cityView>){
   const map=yield* buildCanvasMap(1024,sheetHeight,blueberryCanes);
   map.anisotropy=2;
   const mat=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.44,vertexColors:true});
   // The undersides of outward sprays still face the sky.
   mat.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
+    shader.uniforms.berryNight=light.lamps;
+    shader.fragmentShader="uniform float berryNight;\n"+shader.fragmentShader
+      .replace("#include <emissivemap_fragment>","#include <emissivemap_fragment>\n"+faceLight(sheetHeight))
+      .replace("#include <normal_fragment_begin>",
       "#include <normal_fragment_begin>\nnormal*=faceDirection;");
   };
   const positions:number[]=[],normals:number[]=[],uv:number[]=[],colors:number[]=[],indices:number[]=[];
@@ -183,6 +189,7 @@ export function* berryField(parent:T.Group,solids:ReturnType<typeof obstacles>,v
     }
     indices.push(corner,corner+2,corner+1,corner+1,corner+2,corner+3);
   }
+  berrySign({positions,normals,uv,colors,indices},solids,sheetHeight);
   const geometry=new T.BufferGeometry().setIndex(indices);
   for(const [name,data,n] of [["position",positions,3],["normal",normals,3],["color",colors,3],["uv",uv,2]] as const)
     geometry.setAttribute(name,new T.Float32BufferAttribute(data,n));

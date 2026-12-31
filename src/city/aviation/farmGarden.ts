@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homesteads,orchardEntry,orchardLane,swales,yards,meadowGate as opening,rake,tractor,driveOrchard} from "./farmGround";
+import {berryBay,windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homesteads,orchardEntry,orchardLane,swales,yards,meadowGate as opening,rake,tractor,driveOrchard} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
@@ -487,7 +487,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       if(s>0 && Math.abs(x-headlandTrack)<2.86)continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
       const a=rng()*3.14;
-      if(s<0 && Math.abs(x-headlandTrack)<2.73)continue;
+      if(s<0 && (Math.abs(x-headlandTrack)<2.73 || Math.abs(x-berryBay.x)<berryBay.taper))continue;
       brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,a,"#f1ebc5",2);
     }
     // An irregular strip of dog rose, grasses and young trees in the
@@ -501,7 +501,9 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       const z=orchardLane(x)+side*(6.32+hedge()*1.38);
       const height=(.51+.37*Math.cos(.18*x)+hedge()*.71)*(side>0 ? .83:1);
       const tint=i%6===0 ? "#d8e69a":"#b3c47c";
-      brush.tuft(i%12===3 ? 3:2,x-mid,fieldRise(x,z)-.23,z+1150,1.75+.56*hedge(),height,hedge()*3.14,tint,2);
+      const width=1.75+.56*hedge(),angle=hedge()*3.14;
+      if(side<0 && Math.abs(x-berryBay.x)<berryBay.taper)continue;
+      brush.tuft(i%12===3 ? 3:2,x-mid,fieldRise(x,z)-.23,z+1150,width,height,angle,tint,2);
     }
     // Keep the rail visible in front of the flowers. Short clumps
     // wrap the two ends, clear of the sight line past the stop sign.

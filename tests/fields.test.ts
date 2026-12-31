@@ -8,7 +8,8 @@ import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
 import {paintFields} from "../src/aircraft/fields";
-import {berryPlot,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
+import {berrySignPosts} from "../src/city/aviation/berryStop";
+import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
@@ -836,6 +837,24 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(roadFlowers>1500 && gardenFlowers>1400);
   for(let z=orchardLane(track);z<verge.z+2;z+=.2)
     for(const dx of [-1.4,0,1.4])clear(track+dx,z);
+  // From both directions into the gravel turnout and across the bank
+  // toward marker eight. Leave the truck clear of the standing sign.
+  for(let k=0;k<=40;k++){
+    const x=1206+k,lateral=1.64+5.06*(1-T.MathUtils.smoothstep(Math.abs(x-1226),3,18));
+    const z=orchardLane(x)-lateral;
+    assert.ok(!solids.blocked(x,z,fieldRise(x,z),1.72));
+  }
+  for(let d=6;d<=36;d+=.25)clear(1225,orchardLane(1225)-d);
+  for(let i=-14;i<=14;i++){
+    const x=berryBay.x+i,z=orchardLane(x);
+    assert.equal(farmHint(x,z-berryBayEdge(x)+.36),"Blueberries · Parking");
+    assert.notEqual(farmHint(x,z-2),"Blueberries · Parking");
+    assert.notEqual(farmHint(x,z-berryBayEdge(x)-1),"Blueberries · Parking");
+  }
+  for(const {x,z} of berrySignPosts){
+    assert.ok(solids.blocked(x,z,fieldRise(x,z)+.15,.11));
+    assert.ok(orchardLane(x)-z>berryBayEdge(x)+.7);
+  }
   // The berry rows curve with the road. Check the path past all eighteen
   // number boards, the gap across the field and the close detail in a turn.
   const bushes=Array.from(blueberryPlants()),posts=Array.from(rowPosts());

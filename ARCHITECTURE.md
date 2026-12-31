@@ -3825,6 +3825,10 @@ For static terrain and understory, `cameraPartition` orders the index buffer by 
 
 The eighteen beds beyond the alders follow the curve of Orchard Walk. `berryPlot` sets the row spacing and length in metres. Each row has 54 planting positions, with four left open in the middle. The soil shader uses the same gap for a grassy path across the beds. The bed centres are 3.048 m apart, with plants every 1.2192 m along the field. The height of the plants, posts, tyres and walker all come from `fieldRise`.
 
-`blueberryPlants` supplies the same seeded positions to the canopy builder and the two channels of the orchard shade map. The two leaf patterns, numbered plates and timber share a 1024 × 640 canvas. The static mesh uses 8 × 7 m cells and separate camera ranges to 135 m. Farther away, planting strips remain on the soil. The numbered posts have collision boxes. The canes are soft scenery.
+`blueberryPlants` supplies the same seeded positions to the canopy builder and the two channels of the orchard shade map. The two leaf patterns, numbered plates, timber and lit entrance sign share a 1024 × 896 canvas. The static mesh uses 8 × 7 m cells and separate camera ranges to 135 m. Farther away, planting strips remain on the soil. The numbered posts have collision boxes. The canes are soft scenery.
 
 Within 6 m of either eye, `berrySprays.ts` adds a pair of branched shoots with folded leaves and clusters of individual fruit to each visible plant. The shoots share a single geometry, material and instance list. Outside the field the builder skips the distance checks when neither camera can see the field bounds within that depth.
+
+`berryBay` sets the centre, shoulder width and taper used by the gravel shader, planting exclusions and parking hint. The shoulder uses the same sloping mesh and tyre height samples as Orchard Walk. Keeping the original random draw order in `farmGarden` leaves the rest of the hedge unchanged.
+
+`berryStop.ts` places the painted board at the outside edge of the gravel. Its timber and two shielded downlights use the existing field mesh. The sign face and ground use the city lamp level to shade the lettering and the grass in front of the posts. The housings and diffusers occupy a narrow strip beside the wood pattern. The spill follows the board orientation. Neither lamp requires a scene light or a new shadow map.

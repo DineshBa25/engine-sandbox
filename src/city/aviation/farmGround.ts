@@ -331,6 +331,12 @@ export const berryPlot=(()=>{
   const end=start+spacing*(plants-1),last=first+across*(rows-1);
   return {start,end,first,last,rows,plants,spacing,across};
 })();
+// The pull-off flares into Orchard Walk at either end.
+export const berryBay={x:berryPlot.start-2.5,flat:8,taper:18,extra:5.97};
+export function berryBayEdge(x:number){
+  const {x:center,flat,taper,extra}=berryBay;
+  return 3+extra*(1-smooth(Math.abs(x-center),flat,taper));
+}
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
 export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
@@ -438,9 +444,11 @@ export function farmHint(x:number,z:number,height=0){
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
-  if(x>berryPlot.start-5 && x<berryPlot.end+3){
+  if(x>berryBay.x-berryBay.taper && x<berryPlot.end+3){
     const distance=orchardLane(x)-z;
-    if(distance>berryPlot.first-2 && distance<berryPlot.last+2)return "Orchard Farm · Blueberries";
+    if(distance>3.6 && distance<berryBayEdge(x)+.4)return "Blueberries · Parking";
+    if(x>berryPlot.start-5 && distance>berryPlot.first-2 && distance<berryPlot.last+2)
+      return "Orchard Farm · Blueberries";
   }
   if(nearHayTurn(x,z)){
     const distance=Math.round(Math.hypot(x-oakBench.x,z-oakBench.z));

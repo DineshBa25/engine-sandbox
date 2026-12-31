@@ -5913,3 +5913,20 @@ The 900 bushes and 18 marker posts use 5,652 triangles in one draw on approach. 
 Cold loads to the first driving step took 106.9 → 190.5 s for the Sierra and 158.3 → 190.5 s for the Integra. Concurrent builds, tests and browser runs varied across those samples. The heap readings include garbage awaiting collection. Repeat the timing and memory checks on a physical phone before drawing performance conclusions.
 
 After restarting the Sierra on the shoulder under brake, the separate shadow probe recorded 779.5, 690.2, 1,093.0 and 646.7 ms per frame including a one-pixel readback. Each frame used 744 draws and 593,266–593,270 triangles. The shadow pass included 350 objects totalling 230,246 triangles. All their world matrices changed slightly, by at most 1.08 × 10⁻⁹ per entry. No geometry, position attribute version or instance matrix version changed. Exact matrix comparisons would force a redraw at rest. A cache would also have to account for changes in the light and the vehicle. This release keeps shadows live.
+
+## Blueberry pull-off · 2026-12-31
+
+Compared 1798747773 and 1798749193 with the same input sequence on Orchard Walk. Instrumented the signed game files in offline Chromium with emulated touch, DPR 1 and software WebGL. Both builds used the same departure point. The Sierra ended up 5.3 mm from the previous parking position and the Integra 0.4 mm away. There were no blocked travel reports while driving.
+
+| View | Draw calls | Triangles | Geometries | Textures | JS heap in MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sierra driver approaching the rows, 1280 × 720 | 1,085 → 1,084 | 1,551,145 → 1,550,473 | 753 → 753 | 161 → 161 | 466.3 → 475.0 |
+| Sierra chase, parked, 844 × 390 | 745 → 744 | 608,364 → 608,108 | 753 → 753 | 161 → 161 | 469.4 → 471.9 |
+| Integra driver at night in rain, 1280 × 720 | 740 → 737 | 1,780,449 → 1,776,869 | 535 → 535 | 163 → 163 | 471.4 → 479.3 |
+| Integra chase, parked, 844 × 390 | 310 → 310 | 1,143,754 → 1,143,562 | 535 → 535 | 163 → 163 | 476.8 → 475.4 |
+
+The board, two posts, cap, lower rail and light fittings use 132 triangles in the existing field draw. Adding 256 rows to the 1024 px texture costs about 1.33 MiB with mipmaps. The gravel and lighting use the existing ground mesh. Counts include mirrors where active and the current shadow pass. The comparisons only describe these frames. The JavaScript heap varies with garbage collection. Start to first driving step took 139.8 s and 140.6 s respectively with two instances and the test suite running on the same CPU.
+
+Used the City graphics buttons in an emulated 320 × 568 touch viewport with device pixel ratio 2. Captured the same three subjects twice using the Sierra. Performance rendered the parked city at 320 × 568 and the walking views at 320 × 524. High rendered at 640 × 1136 and 640 × 1048 respectively. The upper toolbar occupied 44 CSS pixels on foot. High used four times as many 3D pixels, improving the clarity of the lettering, wood grain and individual leaves. The camera positions on the two walks differed by about 6 cm at the sign and 11 cm near the rows. This test used the signed build in desktop Chromium and did not measure physical phone frame rate or battery use.
+
+In a separate experiment, rendered one fixed Sierra chase view twice at 844 × 390, first with its normal sun shadow and then reusing that same shadow. The two readbacks matched in every RGB channel. Reuse cut draws from 744 to 394 and triangles from 593,017 to 362,771. Alternated the order for ten further pairs after warm-up. Median render time including a one-pixel readback fell from 676.9 to 610.7 ms. Mean times were 809.6 and 810.2 ms. Reuse was faster in six pairs. Physics and camera motion were frozen for this comparison. The experiment used [Three.js LightShadow.autoUpdate](https://threejs.org/docs/pages/LightShadow.html) in the browser harness only. The APK continues to update shadows normally.
