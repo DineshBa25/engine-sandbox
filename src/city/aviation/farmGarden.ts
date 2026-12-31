@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swales,yards,meadowGate as opening} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swales,yards,meadowGate as opening,rake,tractor} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
@@ -247,6 +247,42 @@ function drivePlanting(){
   return brush.finish();
 }
 
+function windrows(brush:ReturnType<typeof sprays>){
+  const rng=seeded(19783);
+  // Broken ribbons of dry stems left by the baler. Vary the depth of
+  // each row, leaving the shelterbelt and the path between the trees.
+  for(let row=1;row<=11;row++){
+    if(row===4)continue;
+    const end=42+2*rng();
+    for(let x=-43+rng()*3;x<end;x+=.37+rng()*.29){
+      const z=row*rake.pitch-rake.bend*Math.sin(x*rake.frequency);
+      if(Math.abs(x)<2.35 && z<30)continue;
+      const amount=.48+.31*Math.sin(row*5+x*.42)+.19*Math.sin(x*1.41+row);
+      if(rng()>amount+.43)continue;
+      for(let i=0;i<3;i++){
+        const v=z+(rng()-.5)*(.2+.34*amount);
+        const h=.108+rng()*.067+amount*(i===0 ? .174:.083);
+        const angle=(rng()-.5)*.83+(i===2 ? 1.37:0);
+        // Lay the stems over in both directions. The outer layers form
+        // the sloping sides, with a few loose ends crossing the crown.
+        brush.card(6,x,-.112,v,.74+.36*rng(),h,angle,
+          i===2 ? "#dfcb82":i ? "#fff3bd":"#fff6db",(i===1 ? -1:1)*(.267+.34*rng()));
+      }
+    }
+  }
+  // Shorter tufts in the grassy centre and a soft lip on either side
+  // of the two wheel paths. Leave both tire contact strips uncovered.
+  for(let i=0;i<223;i++){
+    const z=-6.1+rng()*32.9;
+    const x=tractor.bend*Math.sin(z*tractor.frequency);
+    const side=i%2 ? -1:1;
+    const edge=i%3!==0;
+    const u=edge ? side*(tractor.halfTrack+.63+rng()*.58):rng()*.64-.32;
+    const height=.125+rng()*(edge ? .19:.068);
+    brush.tuft(4,x+u,-.119,z,height*2.42,height,rng()*Math.PI,"#e5da9d",3);
+  }
+}
+
 function meadowBorder(){
   const rng=seeded(89141),brush=sprays();
   function bloom(x:number,z:number,h:number,tile:number,color:string){
@@ -276,7 +312,17 @@ function meadowBorder(){
     const a=rng()*6.28,r=.77+rng()*.72;
     bloom(center.x+Math.cos(a)*r,center.z+Math.sin(a)*r,.22+.19*rng(),i%3 ? 4:6,"#ead18f");
   }
-  return brush.finish();
+  const baseCount=brush.indexCount;
+  windrows(brush);
+  const geometry=brush.finish(),points=geometry.attributes.position;
+  // Follow the actual terrain at both ends of each spray and at the
+  // tips of leaning stems. A single centre height floats on the downhill side.
+  for(let i=baseCount/6*4;i<points.count;i++){
+    const y=fieldRise(opening.x+points.getX(i),opening.z+points.getZ(i));
+    points.setY(i,y+points.getY(i));
+  }
+  geometry.computeBoundingSphere();
+  return {geometry,baseCount};
 }
 
 // The short hedgerows run behind the two landings. Keep everything
@@ -343,7 +389,8 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
   lightCrops(vergeLeaves,light,"verge");
   plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
-  plot(meadowBorder(),opening.x,0,opening.z,1,195,vergeLeaves);
+  const border=meadowBorder();
+  plot(border.geometry,opening.x,0,opening.z,1,195,vergeLeaves);
   const rng=seeded(412459);
   for(let row=0;row<4;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;
@@ -371,5 +418,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   }
   return (x:number,z:number)=>{
     for(const p of patches)p.mesh.visible=(x-p.x)**2+(z-p.z)**2<p.range**2;
+    const near=(x-opening.x)**2+(z-opening.z-21)**2<103**2;
+    border.geometry.setDrawRange(0,near ? Infinity:border.baseCount);
   };
 }

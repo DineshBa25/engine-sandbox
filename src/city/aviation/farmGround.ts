@@ -49,6 +49,10 @@ export const windmill={x:yards[0].x+34,z:yards[0].z-29.5,span:1.35,hub:10.05,rad
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
 export const workshop={x:yards[0].x-25,z:yards[0].z+17,level:yards[0].level};
 export const meadowGate={x:yards[0].x-3,z:yards[0].z+28.5,half:3.22};
+// Cross-field rake passes and the S bend in the wheel marks, measured
+// from the centre of the opening. Shared by the soil and the cut stems.
+export const rake={pitch:3.88,bend:.68,frequency:.14};
+export const tractor={halfTrack:.987,bend:.33,frequency:.19};
 export const inHayMeadow=(x:number,z:number)=>Math.abs(x-meadowGate.x)<50 &&
   z>=meadowGate.z-1.2 && z<meadowGate.z+53;
 export const inWorkshop=(x:number,z:number)=>Math.abs(x-workshop.x)<10 && Math.abs(z-workshop.z)<6.5;

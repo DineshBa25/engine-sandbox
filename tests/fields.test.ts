@@ -371,6 +371,22 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const yard=yards[0];
   const hay=farms.getObjectByName("Orchard Farm / hay meadow") as T.InstancedMesh;
   assert.equal(hay.count,rolls.length);
+  const border=farms.children.find(o=>o.name==="South Inlet / garden" &&
+    o.position.x===opening.x && o.position.z===opening.z) as T.Mesh;
+  setView(opening.x+140,opening.z);
+  const farCount=border.geometry.drawRange.count;
+  assert.ok(farCount>0 && farCount<border.geometry.index!.count);
+  setView(opening.x,opening.z);
+  assert.ok(border.geometry.drawRange.count>=border.geometry.index!.count);
+  // Every slanted spray has two roots and two tips. Both ends must
+  // straddle the actual meadow, even where the grade changes sign.
+  const stems=border.geometry.attributes.position;
+  for(let i=farCount/6*4;i<stems.count;i++){
+    const y=fieldRise(opening.x+stems.getX(i),opening.z+stems.getZ(i))-.09;
+    const gap=stems.getY(i)-y;
+    assert.ok(i%4<2 ? gap<0 && gap>-.04:gap>.06 && gap<.36);
+  }
+  setView(2200,0);
   for(const {transform,center} of rolls){
     assert.ok(solids.blocked(center.x,center.z,center.y,.1));
     for(const d of [-.71,.71]){

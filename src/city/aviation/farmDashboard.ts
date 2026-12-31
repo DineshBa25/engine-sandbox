@@ -1,7 +1,7 @@
 import {orchardJunction} from "../junctions";
 import {harbor,southInlet} from "../plan";
 import {canal,crossLanes,farmLoop,fieldLanes,homesteads,orchardLane,packingHouse,visitorBay,yards,workshop,inWorkshop,
-  meadowGate,inHayMeadow,serviceLoop,yardSpurs} from "./farmGround";
+  meadowGate,tractor,inHayMeadow,serviceLoop,yardSpurs} from "./farmGround";
 import {runs,rolls} from "./hayMeadow";
 
 // The dash rotates the chart under the car. Store east and south in
@@ -55,7 +55,7 @@ function survey(){
   // Begin on the service apron. Follow the same wandering centre as
   // the wheel marks and end in the field, before the last row of hay.
   rut.moveTo(-workshop.z,meadowGate.x);
-  for(let t=-10;t<=30;t+=2)rut.lineTo(-meadowGate.z-t,meadowGate.x+.33*Math.sin(t*.19));
+  for(let t=-10;t<=30;t+=2)rut.lineTo(-meadowGate.z-t,meadowGate.x+tractor.bend*Math.sin(t*tractor.frequency));
   return {tracks,drives,service,water,fence,hay,rut,banks};
 }
 
