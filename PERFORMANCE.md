@@ -5693,3 +5693,18 @@ Compared Android builds 1798733436 and 1798735071 using offline Chromium and sof
 The final moving views had 429 geometries and 149 textures in daylight, 506 and 51 at night. The initial rainy frame reported 764 MB of JS heap, then 477–487 MB in the remaining four captures. The corresponding previous range was 477–485 MB. First simulated input was ready after 106.3 s and 102.8 s in concurrent instrumented sessions. These are shared CPU timings.
 
 Isolated South Inlet at 844 × 390. The junction close-up went from 36,446 triangles in 11 draws to 23,847 in 9. The wet driveway exit went from 38,155 in 12 to 14,698 in 11. Before adding the new posts, an alternating 16-sample comparison put the close fork at 160.6 → 137.3 ms and the view down the cross lane at 163.2 → 179.7 ms. The same test had outliers over one second. Recheck frame pacing on a handset. The visibility change alone matched every pixel across 26 isolated views. Skipping inactive texture samples changed individual channels by at most 3/255 in the same set.
+
+### Orchard Farm kitchen · 2026-12-31
+
+Compared 844 × 390 Chromium WebGL frames in the South Inlet scenery layer before and after finishing the kitchen. From the garden the first draw had been missing the interior (39 calls, 239,226 triangles). A second frame used to show the room (40 calls, 264,090 triangles). Both frames now draw it in 40 calls and 269,178 triangles. The pantry view went from 260,174 to 263,887 triangles in 49 calls with 18 textures in daylight and at night. At the range the count went from 180,788 to 181,844 in 31 calls. These counts cover only the scenery layer.
+
+The 161 × 161 clock face changed 848 pixels after 15 simulated seconds and 660 after a minute relative to the starting frame. A repeat at the same time changed zero pixels within that region. All four close-ups used 48 calls and 242,964 triangles.
+
+In the full game from build 1798735702, the emulated walk in Chromium used selected frames on software WebGL. The first simulated input took 197.3 s while other browser checks ran on the same CPU. The table includes all passes per capture. The JS heap excludes GPU allocations. Physical handset load and frame times remain unmeasured.
+
+| View | CSS viewport | Draws | Triangles | JS heap |
+| --- | --- | ---: | ---: | ---: |
+| Kitchen from dining room | 844 × 390 | 105 | 378,419 | 499 MB |
+| Coffee machine and window | 844 × 390 | 104 | 367,154 | 501 MB |
+| Holding coffee and facing the pantry | 844 × 390 | 307 | 1,070,587 | 489 MB |
+| Shelves after a sip | 320 × 568 | 56 | 246,447 | 489 MB |

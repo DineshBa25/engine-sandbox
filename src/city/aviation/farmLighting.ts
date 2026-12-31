@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {Lighting} from "../lighting";
 import type {Batch} from "./bayPavement";
+import {dial} from "./farmKitchen";
 
 // All rooms share one local light calculation. Avoid changing the global
 // list of WebGL light sources when a walker reaches the door.
@@ -8,7 +9,8 @@ export function roomFinish(parts:Batch,light:Lighting){
   const geometry=parts.finish(),color=geometry.attributes.color;
   const materials=[
     ["#b37d50"],["#ae7040","#94552d","#5e3926"],["#86412e"],["#ffe2a6"],["#1c2426"],
-    ["#30535a","#487270","#66837a","#8ba295","#923c2e"]
+    ["#30535a","#487270","#66837a","#8ba295","#923c2e"],
+    ["#9cbbaa"],["#526a5b"],[dial.face]
   ].map(group=>group.map(tone=>new T.Color(tone)));
   const roles=new Uint8Array(color.count),c=new T.Color();
   for(let i=0;i<roles.length;i++){
@@ -35,6 +37,12 @@ export function roomFinish(parts:Batch,light:Lighting){
       }
       float mote(vec2 p){return fract(sin(dot(p,vec2(25.36,143.22)))*5327.1);}
       float falloff(vec2 p,vec2 scale){vec2 v=p*scale;return 1./(1.+dot(v,v));}
+      float hand(vec2 p,float turns,float reach,float width,float blur){
+        float a=turns*6.2831853;
+        vec2 axis=vec2(sin(a),cos(a));
+        float dist=length(p-clamp(dot(p,axis),-.026,reach)*axis);
+        return (1.-smoothstep(width,width+blur,dist))*width/(width+.31*blur);
+      }
       vec3 carpet(vec2 p,vec3 tint,vec3 edge){
         float d=max(abs(p.x),abs(p.y));
         float bar=abs(fract(d*24.)-.5);
@@ -58,6 +66,7 @@ export function roomFinish(parts:Batch,light:Lighting){
       vec2 xz=pos.xz;
       vec2 xy=vec2(abs(n.x)>.6?pos.z:pos.x,abs(n.y)>.6?pos.z:pos.y);
       float grainScale=1.-smoothstep(.007,.041,length(fwidth(xy)));
+      float faceWidth=max(.001,length(fwidth(xy)));
       float grain=(mote(floor(xy*vec2(98.,257.)))-.5)*grainScale;
       if(kind==1.){
         float row=pos.x/.174;
@@ -97,6 +106,27 @@ export function roomFinish(parts:Batch,light:Lighting){
         float lines=max(gap(r+.5,.039),gap(seam+.5,.018));
         paint=mix(paint*(.84+.31*mote(floor(vec2(r,seam)))),vec3(.42,.29,.207),lines);
       }else if(kind==6.)paint*=1.+.14*grainScale*sin(xy.x*362.)*sin(xy.y*322.);
+      else if(kind==7.){
+        // 3 by 6 inch running bond. Ease the bevel out before the grout
+        // goes subpixel through the window or across the dining room.
+        float row=(pos.y-1.583)/.0762;
+        float tile=(pos.z-6.596)/.1524+.5*mod(floor(row),2.);
+        float seam=max(gap(row+.5,.019),gap(tile+.5,.01));
+        float sheen=gap(row+.55,.031)-gap(row+.451,.031);
+        paint*=.91+.16*mote(floor(vec2(tile,row)))+.13*sheen-.49*seam;
+        paint+=power*vec3(.34,.284,.19)*falloff(vec2(pos.z-7.734,pos.y-2.52),vec2(1.6,4.7));
+      }else if(kind==8. && pos.z>4.8){
+        float board=pos.x/.11;
+        paint*=1.-.35*gap(board,.032)+.14*gap(board+.062,.036);
+      }else if(kind==9.){
+        // Advance the kitchen clock with the simulation, including pause.
+        vec2 d=pos.xy-vec2(${dial.x},${dial.y});
+        float minutes=610.+clock/60.;
+        float hh=hand(d,minutes/720.,.147,.014,faceWidth);
+        float mm=hand(d,minutes/60.,.205,.008,faceWidth);
+        paint=mix(paint,vec3(.022,.038,.04),max(hh,mm));
+        paint=mix(paint,vec3(.54,.049,.016),hand(d,clock/60.,.217,.003,faceWidth));
+      }
       float edge=min(7.084-abs(pos.x),4.63-abs(pos.z));
       if(pos.z>4.1 && pos.y<3.37 && pos.x<.27 && pos.x> -6.671)
         edge=min(3.52-abs(pos.x+3.2),9.64-pos.z);
@@ -114,6 +144,12 @@ export function roomFinish(parts:Batch,light:Lighting){
       float coal=fire*(.85+.09*sin(clock*8.)+.064*sin(clock*4.7));
       glow+=vec3(1.,.334,.081)*coal*falloff(xz-vec2(4.94,3.91),vec2(.94))*1.75*(1.-smoothstep(1.6,2.67,y))*step(pos.y,3.34);
       paint*=bounce*facing*(glow+daylight+vec3(.091,.102,.123));
+      if(pos.z>4.82 && pos.z<4.84 && pos.y<3.2){
+        vec2 p=pos.xy-vec2(${dial.x}-.023,${dial.y}-.028);
+        float shelf=min(abs(pos.y-1.85),abs(pos.y-2.418));
+        float shade=(1.-smoothstep(.78,1.,abs(pos.x+5.543)))*(1.-smoothstep(.01,.17,shelf));
+        paint*=1.-.39*shade-.43*(1.-smoothstep(.29,.371,length(p)));
+      }
       // Contact shading around skirtings, furniture feet and cabinet plinths.
       if(kind!=1. && kind!=4.)paint*=.7+.3*smoothstep(.0,.19,y);
       if(kind==4.)paint+=power*vec3(1.46,.96,.46);

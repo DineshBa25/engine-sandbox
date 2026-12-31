@@ -504,6 +504,20 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   lens.prepare(near,far);
   assert.equal(under(near),1);
   assert.equal(under(far),1);
+  // A camera jump between addresses must show the kitchen on the first
+  // frame. Neither an old transform nor a previously empty draw may stick.
+  const kitchen=farms.getObjectByName("Farmhouse / walls and furnishings") as T.Mesh;
+  const backWindow=new T.PerspectiveCamera(58,844/390,.09,200);
+  for(const h of [homesteads[1],homesteads[0]]){
+    backWindow.position.set(h.x+4,h.level+1.7,h.z+16*h.side);
+    backWindow.lookAt(h.x-3,h.level+2,h.z+7*h.side);
+    lens.prepare(backWindow);
+    setView(backWindow.position.x,backWindow.position.z);
+    const first=kitchen.geometry.drawRange.count;
+    assert.ok(kitchen.visible && first>0);
+    setView(backWindow.position.x,backWindow.position.z);
+    assert.equal(first,kitchen.geometry.drawRange.count);
+  }
   lens.prepare();
   setView(2200,0);
   assert.equal(surface.drawRange.count,surface.index!.count);

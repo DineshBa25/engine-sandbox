@@ -96,6 +96,30 @@ export function envelope(palette:string[],far:boolean,inside?:Batch,glass?:Batch
   }
   wall(true,9.8,-6.9,.5,downstairs,3.52,windows([-5.08,-1.28],2.27,1.48,1.28));
   for(const x of [-6.9,.5])wall(false,x,4.795,9.62,downstairs,3.52,[]);
+  // The kitchen is an addition. Line the old exterior face only where
+  // it is inside that room, including both cut ends of the passage.
+  if(inside){
+    const {at,width,top}=passage;
+    const trim="#fff2d9",cap=3.26;
+    for(const s of [-1,1]){
+      const jamb=at+s*width/2,mid=at+s*(width/2+3.5)/2;
+      const w=3.5-width/2;
+      inside.box("#f3e5c6",[mid,(downstairs+cap)/2,4.816],w,cap-downstairs,.036);
+      inside.box("#526a5b",[mid,1.09,4.851],w,.9,.04);
+      inside.box(trim,[mid,1.565,4.877],w,.067,.097);
+      inside.box(trim,[mid,.704,4.874],w,.147,.091);
+      inside.box(trim,[jamb,(downstairs+top)/2,4.717],.043,top-downstairs,.327);
+      for(const t of [-1,1])
+        inside.box(trim,[jamb+s*.068,1.831,4.731+t*.199],.137,2.403,.064);
+    }
+    inside.box("#f3e5c6",[at,(top+cap)/2,4.816],width,cap-top,.036);
+    inside.box(trim,[at,top,4.718],width,.039,.326);
+    for(const t of [-1,1]){
+      inside.box(trim,[at,3.076,4.731+t*.199],width+.316,.123,.081);
+      inside.box(trim,[at,3.151,4.731+t*.199],width+.381,.045,.114);
+    }
+    inside.box(trim,[at,3.219,4.91],7.006,.097,.168);
+  }
   if(far){
     b.box(door,[0,1.79,-4.835],1.425,2.345,.094);
     b.box("#48697c",[0,2.19,-4.892],.98,1.04,.065);

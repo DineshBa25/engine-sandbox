@@ -15,6 +15,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Look back at Port Alder from Orchard Walk. Keep the full skyline available on turns and skip blocks of buildings outside both driving cameras.
 - [x] Make the visitor entrance legible from both directions. Place a lamp above each pier, light the road and check the clearance with both vehicles.
 - [x] Cull the field edges, soil parcels and windbreaks outside both cameras. Compare the entrance during a clear day and a wet night.
+- [x] Move the kitchen interior before culling the first view through its rear windows. Line the passage, tile the range wall and fit preserves shelves and a clock.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.
 - [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.
 - [x] Give the porch trees spreading limbs and the distant hills distinct forest, rock and snow cover. Keep the ridge clear of the approach corridor.

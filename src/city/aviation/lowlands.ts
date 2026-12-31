@@ -287,9 +287,12 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const mill=pump(x,z,seconds,walker);
     const tap=water(x,z,seconds,walker);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
+    // Move the shared furnishings into the active shell before checking
+    // either lens. Driving and flight can supply a camera immediately.
+    const room=rooms(x,z,seconds,walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return rooms(x,z,seconds,walker)??offer??field??mill??tap??packing??service??picked??
+    return room??offer??field??mill??tap??packing??service??picked??
       (walker && (tableSeat(walker)??ridgeSeat(walker)));
   };
 }

@@ -3764,3 +3764,9 @@ Each frame tests the smaller boxes with the same frustums and fog distance. The 
 The two inner piers, rose beds, cast shadows, collision volumes and lights use the same opening on Orchard Walk. The gate and advance panels share one anisotropic texture with four painted faces. The camera sees the city emblem on the way out. The cedar frame, sandstone footings, mailbox and returns share the roadside timber mesh. The two lamp pools use the distance to the nearer post and the existing wet-gravel reflection model. Light on the flowers is evaluated at the vertices. No new shadow map or scene light is needed.
 
 The driveway sits inside a dense section of the South Inlet surface. Only this corner uses 32 m visibility cells. Bounds contain whole triangles, including boards and terrain edges that cross cells. Hedges use 10 m cells, bridge furniture uses 48 m cells and the nearby windbreak uses 32 m groups. The ridge bales share one instance buffer filtered against both lenses. The soil shader takes derivatives before branching so the driveway can skip the garden and airfield samplers without unstable mip levels at the transition.
+
+### The kitchen addition
+
+Move the shared room mesh into the active farmhouse before filtering the index buffer. Walking can defer this step until after camera motion. Driving and flight may filter immediately. Both paths now see the current address and its Z orientation, even on the first frame after a move.
+
+The addition shares a wall with the dining room. Only the part inside the extension receives plaster, green paneling and a lined opening. Shelves, jars, appliqué trim, tile and clock all belong to the existing room batch. The shader follows the 152.4 × 76.2 mm tile module in local wall coordinates. Its clock uses the simulation timer with a 10:10 start, independent of the wall light switch and the sky preset.

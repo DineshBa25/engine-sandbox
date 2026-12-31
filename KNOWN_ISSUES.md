@@ -1170,3 +1170,7 @@ The city still shares one instance list per building shape between the main came
 ### Orchard Farm gate
 
 The hooded lights use local shading on the gravel, fence and plants. They do not cast moving shadows across a passing vehicle. The signpost and carrier flag are scenery. Confirm the wet highlights at oblique angles on Android. In one software-rendered night run, the first chase frame had a much larger JavaScript heap than the remaining four captures.
+
+### Farmhouse kitchen
+
+The kitchen clock measures elapsed time in the current simulation. It does not tell the phone's local time. The stove, kettle and preserves are decorative. The coffee machine works at the rear window.
