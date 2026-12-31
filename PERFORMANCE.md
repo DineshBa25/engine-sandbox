@@ -5546,3 +5546,23 @@ The interactive walk in Chromium used the preceding porch build before the final
 ## Farmhouse roof · 2026-12-31
 
 Seven matching views in the isolated Chromium farm scene at 844 × 390 used the same draw counts, with 288 to 712 additional triangles per view. Looking up at the round vent used 15 draws and 58,183 triangles. From the path the house used 30 draws and 207,163 triangles. The overhead view used 24 draws and 155,673 triangles. Both runs ended with 13 textures and 44 geometries. The gables share the existing porch draw.
+
+## Ridge Highway and the rainy pier crossing · 2026-12-31
+
+Chromium, 844 × 390 touch emulation, Mesa software rendering. The daytime Integra trip used the build with the pedestrian sidestep before the warning lamps and farmhouse work. The night drive used the game files verified against Android build 1798727592. Counts include all passes at the pictured stop. Mirror draws are instanced draws within the total. Heap values are decimal MB.
+
+| View | Draws | Triangles | Mirror draws | JS heap |
+| --- | ---: | ---: | ---: | ---: |
+| Pine Hills departure | 499 | 2,286,963 | 0 | 480 |
+| Driver facing Crown Center | 799 | 3,500,806 | 184 | 493 |
+| Pump 3 at Alder Fuel | 543 | 1,965,572 | 0 | 497 |
+| Parked by Maple Place | 554 | 2,144,900 | 0 | 494 |
+| Salt & Fin on foot | 86 | 364,818 | 0 | 502 |
+| Facing uphill at Ridge Highway | 402 | 1,526,814 | 0 | 527 |
+| First bend | 330 | 1,122,048 | 0 | 505 |
+| Summit turn | 326 | 1,227,395 | 0 | 505 |
+| Facing downhill at Ridge Highway | 848 | 2,852,082 | 0 | 505 |
+| Library crossing clear in night rain | 514 | 1,853,569 | 0 | 487 |
+| Moving again in night rain | 521 | 1,867,647 | 0 | 490 |
+
+At the same elevation on opposite lanes, facing the city cost 446 more draws and 1,325,268 more triangles than facing uphill. Compare the visible city blocks in those views before changing distant detail. The route driver advanced the simulation between selected rendered frames, so elapsed trip time cannot measure FPS. No physical phone took part.

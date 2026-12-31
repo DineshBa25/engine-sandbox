@@ -1075,6 +1075,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Let the crossing open when a driver behind the player has stopped short of the line after reserving an unsignalized junction.
 - [x] Use the rail lamp positions for ripples of light on both passenger piers. Limit work on water traffic outside the camera and mirrors.
 - [x] Run complete Harbor Drive circuits with a daylight Sierra, a clear-night Sierra and an Integra in night rain. The three runs used different browser builds.
+- [x] Complete the daylight Integra return via the summit and park in Pine Hills. Repeat the rainy Library Street crossing with a car queued behind the player.
+- [ ] Measure the view downhill from Ridge Highway toward the city. Compare the visible blocks and mirror passes with the uphill approach before changing distant detail.
 - [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight, clear darkness and rain. Record a physical Android run with frame times at the trees and both crossings.
 - [ ] Check the seaward view from the ferry and the wheel after dark. Extend reflections to moving sources while preserving foreground occlusion and the open water between the piers.
 
