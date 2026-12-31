@@ -10,7 +10,9 @@ import { sidewalkRoutes, personAt, walkers } from "../src/city/footpaths";
 import { dogPosition, type Resident } from "../src/city/people";
 import { home } from "../src/city/plan";
 import { driverBody } from "../src/city/fleet/footprint";
-import { stationBlock } from "../src/city/fuel";
+import { pavilion,pavilionDepth,stationBlock } from "../src/city/fuel";
+import { greenTaps } from "../src/city/park/marketWalks";
+import { atPavilion } from "../src/city/park/pavilion";
 import { fillingStation } from "../src/city/fillingStation";
 
 test("sidewalk circuits and their dog leads clear the curb, street lamps and building footprints",()=>{
@@ -37,6 +39,32 @@ test("sidewalk circuits and their dog leads clear the curb, street lamps and bui
       }
     }
   }
+});
+
+test("a visitor leaves Airport Road, shelters by the compass and walks back to the sidewalk",()=>{
+  const path=sidewalkRoutes().find(p=>p.inner && p.block===stationBlock)!;
+  const i=path.people.findIndex(p=>!p.dog && p.id%4===0);
+  const origin=-path.people[i].distance/path.speed;
+  const at=(s:number)=>personAt(path,i,origin+s);
+  const curb=stationBlock.z+path.width/2;
+  let previous=at(0),entry=false,exit=false,rest=0;
+  for(let j=1;j<=Math.ceil(20*path.loop/path.speed);j++){
+    const p=at(j/20);
+    const dist=Math.hypot(p.x-previous.x,p.z-previous.z);
+    assert.ok(dist<path.speed/20+.00001);
+    assert.equal(p.coffee,true);
+    if(Math.abs(p.z-curb)<.1 && p.x>pavilion.x+30)entry=true;
+    if(!p.walking){
+      assert.ok(entry && p.sheltered && pavilionDepth(p.x,p.z)>1);
+      assert.equal(atPavilion(p),undefined);
+      if(!previous.walking)assert.ok(dist<1e-6 && Math.abs(p.stridePhase!-previous.stridePhase!)<1e-6);
+      rest+=.05;
+    }
+    for(const tap of greenTaps)assert.ok(Math.hypot(p.x-tap.x,p.z-tap.z)>2.6);
+    if(rest && Math.abs(p.z-curb)<.1 && p.x<pavilion.x-30 && !p.sheltered && p.walking)exit=true;
+    previous=p;
+  }
+  assert.ok(rest>4 && rest<6 && exit);
 });
 
 test("dog walkers ease around corners and wait for a greeting without jumping ahead",()=>{

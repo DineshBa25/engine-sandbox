@@ -1,5 +1,7 @@
 import { blocks, district, motors, paws, seeded, type Block, type Point } from "./plan";
 import { dogPosition, type Resident } from "./people";
+import { pavilionDepth,stationBlock } from "./fuel";
+import { marketCircuit } from "./park/marketCircuit";
 import type { RoadUser } from "./fleet/footprint";
 import type { City } from "./scenery";
 
@@ -37,14 +39,16 @@ export function sidewalkRoutes() {
       const speed=running ? 2.69:1.08+rand()*.46;
       const inset=inner ? 2.13:1.12;
       const length=block.length-2*inset,width=block.width-2*inset;
-      const loop=2*(length+width);
+      const radius=5.5-inset;
+      const visit=inner && block===stationBlock ? marketCircuit(length,width,radius,speed):undefined;
+      const loop=visit?.loop??2*(length+width);
       const people=Array.from({length:n},(_,i)=>({
         id:10000+index*32+2*i+Number(!inner),
         distance:(i+.56*rand())*loop/n,
         dog:inner && i%3===0,
         delay:0, side:0, target:0, turn:0, extra:0,
       }));
-      return {block,inner,length,width,radius:5.5-inset,loop,people,speed,running,last:-1};
+      return {block,inner,length,width,radius,loop,people,speed,running,last:-1,visit};
     });
   });
 }
@@ -55,17 +59,20 @@ export function personAt(path:Path,i:number,time:number,side=path.people[i].side
   const {block,inner,length,width,radius,loop,running,people,speed}=path;
   const {id,distance,dog,delay}=people[i];
   const offset=distance+(time-delay)*speed;
-  const p=pedestrianRoute(inner ? offset:-offset,length,width,radius);
+  const visit=path.visit?.sample(offset);
+  const p=visit?.pos??pedestrianRoute(visit?.distance??(inner ? offset:-offset),length,width,radius);
   const stride=running ? .424:.302;
-  const travelled=offset*(loop-(8-2*Math.PI)*radius)/loop+people[i].extra;
+  const travelled=(visit?.walked??offset*(loop-(8-2*Math.PI)*radius)/loop)+people[i].extra;
   const facing=p.facing+(inner ? 0:Math.PI);
   if(side) {
     p.x-=side*Math.sin(facing);
     p.z+=side*Math.cos(facing);
   }
-  return {x:p.x+block.x,z:p.z+block.z,id,dog,walking:true,running,
+  const x=p.x+block.x,z=p.z+block.z;
+  return {x,z,id,dog,walking:!visit?.stopped,running,
+    sheltered:!!visit?.pos && pavilionDepth(x,z)>.48,
     stridePhase:travelled*Math.PI/(2*stride),
-    facing,coffee:!dog && !running && id%5===0};
+    facing,coffee:!dog && !running && (visit ? id%4===0:id%5===0)};
 }
 
 type Passage={
@@ -91,7 +98,8 @@ function passTarget(path:Path,i:number,time:number,pos:Resident,eye:Point,passag
   if(p.target)return p.target;
   if(ahead<-.1 || Math.abs(side)>.87)return 0;
   // Both routes stay at least 32 cm inside a 2.5 m sidewalk.
-  const min=path.inner ? -1.81:-1.06,max=path.inner ? .05:.8;
+  const market=path.visit && path.visit.sample(p.distance+(time-p.delay)*path.speed).pos;
+  const min=market ? -1.28:path.inner ? -1.81:-1.06,max=market ? 1.28:path.inner ? .05:.8;
   const sign=side<=0 ? 1:-1;
   for(const direction of [sign,-sign]){
     const offset=Math.min(max,Math.max(min,side+direction*.97));
@@ -225,9 +233,13 @@ export function walkers(paths:Path[],time:number,eye:Point,driver:RoadUser,walki
         }
       }
       if (dt>0 && dt<=.4) {
-        const gap=q.distance-p.distance+(i===people.length-1 ? loop:0)+(p.delay-q.delay)*speed;
+        let gap=q.distance-p.distance+(i===people.length-1 ? loop:0)+(p.delay-q.delay)*speed;
+        if(path.visit && gap<10*speed){
+          const u=p.distance+(time-p.delay)*speed;
+          gap=path.visit.sample(u+gap).walked-path.visit.sample(u).walked;
+        }
         const yielding=gap<(p.dog ? 2.5:1.2) || p.id===pet;
-        if(passage && !p.dog && !yielding && (p.side || p.target ||
+        if(passage && person.walking && !p.dog && !yielding && (p.side || p.target ||
           (walking || passage.stop) && Math.abs(person.x-eye.x)<6 && Math.abs(person.z-eye.z)<6)){
           p.target=walking ? passTarget(path,i,time,person,eye,passage):aroundNose(path,i,time,person,driver,passage);
           if(p.side || p.target){

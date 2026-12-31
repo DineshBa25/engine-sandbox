@@ -3537,6 +3537,8 @@ The garden aisles continue across the block to Airport Road. The other paths mee
 
 The compass, joint lines, edge bands, sun shadow and wetness are calculated on one surface in city metres. Each custom pavement shader has a separate program key. The octagonal roof uses the nearer of its straight and angled faces for the drip line, the sound fade and tire exposure. The four diagonal benches check approach and contact along their actual axes. Both fountains use the Central Avenue model and stream with a site name and floor height per instance.
 
+The inner sidewalk circuit on Airport Road turns into the park at the Library Street garden path and returns at the Union Square path. Four tangent arcs connect the paths. The clock includes a short stop inside the roof. Strides and following distances use the distance walked, excluding time spent at rest. The same resident keeps their identity, cup or dog, and ability to yield on the whole walk. The roof depth controls umbrellas. The stopping point leaves space on the 3.625 m path for someone to pass, using the [US Access Board walking surface guidance](https://www.access-board.gov/ada/guides/chapter-4-accessible-routes/) as a reference.
+
 ### Orchard Farm well
 
 The steel tower is on a cutout in the wheat by the return bend. The garden instances share planting attributes, with a separate triangle list at the well. The two gravel wheel paths, tractor tread, chalk marks and worn approach to the lever share the soil mesh. The ground texture uses anisotropic filtering for oblique views. Only the local farm has a pump.
