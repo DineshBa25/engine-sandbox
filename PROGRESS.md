@@ -4273,3 +4273,13 @@ In the first promenade build, a daytime visit started from the library-side park
 The final code passed TypeScript, the production build and all 1,186 tests. Android build 1798689622 passed alignment and v2 and v3 signature verification with the same signing identity as Apple Harvest. All 75 bundled game files matched the web build, including 20 GLBs. The 13,159,267 byte APK requests no permissions. Phone sizes and touch used Chromium emulation. Installation on a physical device remains untested.
 
 In an offline Chromium run using the extracted APK, the Integra started at the same bay in night rain. The driver switched cameras, stopped the engine, walked to the Library Street crossing and took the first seat toward Harbor Pier. The 320 × 568 touch interaction, seated tablet view, return to the approach and lantern reflections in rain, clear darkness and fog all worked. The player walked to the pier, used **Back to car** and restarted the Integra. The separate route drive starts at Pine Hills on the prior release.
+
+## Harbor Drive return and rain
+
+An earlier Sierra drive in daylight on 607df75 and a night drive in rain with the Integra on a76a18c completed the route before the promenade changes. The Integra followed the game’s navigation from Pine Hills through Crown Center, took on 3.03 litres at Alder Fuel and parked by the library. The player crossed Library Street, ordered chowder, walked back across Union Square, restarted the same car, drove up Ridge Highway, turned in the lodge entrance and returned to Pine Hills. The five tracked driving legs totalled 9.57 km. The local parking and lodge manoeuvres fall outside that sum. There were no resets, changes of location or blocked movement events on the driving legs. Chromium used a virtual gamepad with live traffic and normal collision handling. Intermediate frames between captures ran without GPU presentation.
+
+The 1280 × 720 desktop pass on Android build 1798689622 used Chromium with touch disabled. One run captured both driving cameras in the Sierra. A separate run used F to get out, keyboard movement to cross Library Street and mouse clicks to sit down and stand up. The player returned to the truck with F and restarted it.
+
+### Ridge Highway in rain
+
+The overnight Integra run exposed two white patches beside the wheels on unlit pavement. The mist now takes its color from the sky, local streetlights and the car’s own lamps. A repeat run in Chromium covered rolling, braking, daytime rain and coming to rest. The type check and 49 focused tests passed. Signed Android build 1798690739 includes the promenade and this correction. All 75 bundled files matched the web build and the signing certificate matched Apple Harvest. Physical Android testing remains open.

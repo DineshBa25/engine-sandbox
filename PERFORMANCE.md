@@ -5182,3 +5182,7 @@ The isolated waterfront test alternated two builds over 12 measured pairs per vi
 | Near the pier | 118.7 / 202.6 | 135.0 / 225.0 | 37 / 43 | 75,028 / 79,760 | 19 / 23 | 52 / 59 |
 
 The view from the bay submits 82,510 fewer triangles. Trees, detailed seating and wet paving still cost time near the pier. The 12 updated CPU samples there ranged from 100 to 640 ms. Disabling anisotropic filtering on the leaves gave inconsistent results across the dry and wet views, so the sharper filtering remains. The waterfront cost still needs a GPU profile on an Android handset.
+
+### Ridge Highway tire spray
+
+At 844 × 390, the two 21 mph chase views of the Integra in night rain matched within 1 mm. The mean RGB channel values beside the left and right wheels fell from 85 to 27 and 60 to 19 on a 0–255 scale. The wet road behind the left lamp stayed at 45 while rolling and 75 under braking. Both builds submitted 465 draws while rolling, 466 while braking, 464 in daylight and 455 at rest. The new vertex shading adds a streetlight texture lookup inside the map and one float per trailing wheel. These counts do not establish GPU time.

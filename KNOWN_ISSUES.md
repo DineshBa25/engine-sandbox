@@ -1092,3 +1092,7 @@ The pavilion casts a fixed daytime shadow on the walk. Rain falls through the ad
 ### Waterfront
 
 The rippled reflections cover the rail lanterns at Harbor Pier and Sound Pier. They fade with distance and altitude. They approximate the light on the water and do not mirror the wheel, ferry or city skyline. From a bench the guardrail cuts across the lower field of view. Step up to the rail for a clearer view of the water. Planting and seat clearances have been checked with the game’s pedestrian radius. Physical accessibility remains unverified.
+
+### Road spray
+
+The mist responds to the sky, fixed streetlights and its own vehicle’s lamps. Headlights on passing vehicles do not yet illuminate another car’s spray.

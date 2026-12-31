@@ -453,6 +453,29 @@ test("tire spray trails the moving axle in either rolling gear and stops on dry 
   assert.ok(!spray.visible);
 });
 
+test("spray scatters the lamps on the trailing axle and tracks braking on each car",()=>{
+  const world=new T.Group(),lamps={value:0};
+  const show=tireSpray(world,weatherFront("Rain"),{sky:{value:new T.Color()},lamps,pools:new T.Texture()});
+  const spray=world.getObjectByName("Tire spray") as T.Mesh<T.InstancedBufferGeometry>;
+  const {roadSlope}=spray.geometry.attributes;
+  const player={...home.truck,x:0,z:0};
+  const other={...cityTraffic().cars[0],x:11,z:2,speed:9,braking:true};
+  function roll(velocity:number,brake=false){
+    show(player,[other],player,{kind:"integra",velocity,brake,beam:"auto"});
+    assert.equal(spray.geometry.instanceCount,4);
+    for(const i of [0,2])assert.equal(roadSlope.getZ(i),roadSlope.getZ(i+1));
+    return [roadSlope.getZ(0),roadSlope.getZ(2)];
+  }
+  const [day,stop]=roll(9);
+  assert.equal(day,0);
+  lamps.value=1;
+  other.braking=false;
+  const [rear,traffic]=roll(9);
+  assert.ok(rear>0 && rear<stop && rear===traffic);
+  assert.equal(roll(9,true)[0],stop);
+  assert.ok(roll(-5,true)[0]<0,"the front axle sees the headlights in reverse");
+});
+
 test("rain motors change speed at park, finish the return under shelter and pause in mist",()=>{
   for(const truck of [false,true]){
     const {motion:m,update}=wiperMotor(truck);

@@ -1046,3 +1046,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Use the rail lamp positions for ripples of light on both passenger piers. Limit work on water traffic outside the camera and mirrors.
 - [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight, clear darkness and rain. Record a physical Android run with frame times at the trees and both crossings.
 - [ ] Check the seaward view from the ferry and the wheel after dark. Extend reflections to moving sources while preserving foreground occlusion and the open water between the piers.
+
+### Wet highway
+
+- [x] Remove bright white spray on dark roads and check the separate wheel plumes and brake reflections in matching chase views.
+- [ ] Check spray at dusk, at garage exits and in oncoming headlights on a phone.
