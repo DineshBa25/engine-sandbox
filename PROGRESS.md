@@ -4243,3 +4243,9 @@ The farm checks used the offline Android game files in Chromium before the final
 Walkers from Airport Road now take a break beside the pavilion compass. They follow both paved approaches and put their umbrellas away under the roof. During the first walk from the Integra, Juno blocked the turn to the drinking fountain. Moving the turns toward the inside of each path leaves the centreline and the walk to each basin clear. A sweep of the full dog walking circuit checks both approaches.
 
 The full suite passed 1,181 tests before the last path adjustment. After adjusting it, TypeScript, the production build and 97 tests covering roads, farm terrain, weather, walking and traffic passed. Android build 1798684105 uses the same signing certificate, verified with v2 and v3 signatures. Its 75 game files, including 20 GLBs, match the web build byte for byte. The APK is 13,151,075 bytes with SHA-256 `03dba001311b4b5c1bd9830be610d8ffff8eaee4a5898588d8dc992a2346fac9`.
+
+### Driving and walking with the files from Android build 1798684105
+
+In offline Chromium, the Sierra started in the farm visitor bay and followed South Inlet directions using an emulated gamepad. It drove between the two lamp posts, climbed onto the return lane, switched from chase to the driver view and back, then followed Orchard Walk down to a full stop at Southport Road. The ride registered no blocked movement. The truck remained within 52 cm of the intended rear axle path. Captures covered 844 × 390, 1024 × 622 and 768 × 1024.
+
+In the separate 960 × 540 daylight walk from the parked Integra, a walker and dog passed the pavilion compass. The player sat on a bench, stood, used both drinking stations, returned through the garden to the same car and started the engine. Both runs finished without browser errors or resets. Each began at a saved parking position. Physical Android performance remains unverified.
