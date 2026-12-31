@@ -4595,3 +4595,13 @@ The gravel now follows a continuous bend through the first fork. Open shoulders 
 At both junctions a separate 564-point probe of tire paths hit a single ground surface throughout. The largest difference from the driving sample was 7.9 mm. The Integra drove down the hill in daylight and the Sierra approached the exit at night in rain. The browser runs had no blocked travel or errors. Matched views cover driver, chase and moving cameras at 320 × 568, 844 × 390, 1024 × 768 and 1280 × 720. A separate comparison covers the field layer from above.
 
 TypeScript, Vite and 145 targeted tests passed. Android build 1798732721 kept the original signing certificate and passed v2 and v3 verification. All 75 game files matched the web build. Tests ran offline in Chromium on the packaged files, with touch emulation and software rendering.
+
+### Two trips through the farm junctions
+
+Drove on the packaged files from build 1798732721 using analog gamepad inputs in Chromium. The Integra approached from the cross lane in daylight, stopped, turned right, followed the bend and turned right again to reach the yard. The Sierra started in the driveway in night rain, stopped, turned left and drove down to the Port Alder sign. The Integra covered about 280 m and the Sierra about 470 m. Both started from saved poses. Each driver came to a full stop, shut off the engine and got out to walk. The controller followed the route without pose changes, collisions flagged by the game or browser errors.
+
+### Looking toward town · 2026-12-31
+
+Buildings now leave the draw in smaller groups when the distant city clips one of the two driving views. Compared ten full-game frames from Android builds 1798732721 and 1798733436. The biggest change came in the rainy Sierra cab, where the combined windshield and mirror count fell by 91,324 triangles. The road, fencing and signs remained visible. Replayed the short moving approaches on the final package without blocked travel or browser errors.
+
+TypeScript, Vite and 155 targeted tests passed. Verified Android v2 and v3 signatures, the existing certificate and all 75 packaged web files. Browser tests covered 320 × 568, 844 × 390, 1024 × 768 and 1280 × 720. The longer two-turn drive and return trip used the previous package. Physical Android testing is still open.

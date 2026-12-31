@@ -5640,3 +5640,35 @@ Replayed two saved approaches from Android builds 1798731270 and 1798732721 in o
 The new guides, rails and hay rolls cost three draws in each chase view. The largest full-game change was 3.05% in the Sierra cab. A single city batch of 3,583 instances accounted for 28,664 of the additional 44,542 triangles. The daylight driver frame used 526 geometries and 157 textures, up from 524 and 156. Reported JS heap went from 482.6 to 485.1 MB at that point. The night driver frame used 505 geometries, 51 textures and 480.4 MB, previously 503, 50 and 478.8 MB.
 
 The harness reached the first live road state in 117.3 s by day and 94.7 s at night, previously 96.4 and 85.1 s. These times include scene building and shader compilation on a shared CPU. With only the farm layer, eight alternating samples after warmup gave medians of 586 → 700 ms looking downhill, 222 → 460 ms on the cross lane, 307 → 469 ms at the wet exit and 698 → 501 ms beside the junction. Other browser work overlapped the measurement. Individual samples ranged from 177 to 1,350 ms. Handset frame pacing and sustained memory use still need direct measurement.
+
+### Visibility from the farm
+
+Compared the first junction build to Android build 1798733436 in the full game. The building groups preserve draw order and add no draw calls. The median saving across ten shared camera positions was 10,068 submitted triangles.
+
+| View | Original farm | Graded junctions | With building culling |
+| --- | ---: | ---: | ---: |
+| Integra, chase | 1,940,487 | 1,953,263 | 1,944,895 |
+| Integra, driver | 2,371,149 | 2,407,225 | 2,405,873 |
+| Integra, 320 px driver | 2,117,824 | 2,155,568 | 2,137,440 |
+| Integra, tablet | 1,898,367 | 1,911,143 | 1,894,003 |
+| Integra, moving | 1,937,016 | 1,949,600 | 1,937,832 |
+| Sierra, chase | 610,812 | 617,620 | 617,620 |
+| Sierra, driver | 1,458,592 | 1,503,134 | 1,411,810 |
+| Sierra, 320 px driver | 1,238,676 | 1,250,586 | 1,197,418 |
+| Sierra, tablet | 605,031 | 609,939 | 609,939 |
+| Sierra, moving | 605,197 | 612,065 | 612,065 |
+
+Pixel differences between the last two builds were at most 3 levels out of 255 in eight frames. Two rainy cab views had 53 and 19 pixels with larger differences along the wipers. The Sierra driver frame used 769 draws, 505 geometries, 51 textures and 484.9 MB of reported JS heap. The Integra driver frame used 867 draws, 526 geometries, 157 textures and 485.5 MB. Both final startup measurements overlapped other long drives in the same CPU environment, reaching the first road state after 199 s for the Sierra and 230 s for the Integra.
+
+With the other browser runs finished, a separate 844 × 390 farm-only comparison of the original and graded junctions gave these median frame times. Eight samples per camera, alternating versions after warmup, included a one-pixel readback on the software GPU. The fixture omits the city batches. It measures the cost of the new field scenery separately.
+
+| Farm camera | Original | Graded |
+| --- | ---: | ---: |
+| Downhill from farm | 193.2 ms | 210.2 ms |
+| Along cross lane | 155.0 ms | 185.9 ms |
+| Driveway, wet night | 99.3 ms | 100.8 ms |
+| At the fork | 91.6 ms | 143.1 ms |
+
+The close fork view needs attention. It rose from 30,665 to 36,446 triangles and 8 to 11 draws. Individual times varied from 77 to 145 ms before and 93 to 402 ms after. These software timings cannot predict a handset frame rate.
+
+For the separate city visibility change, three static batches contain 6,019 buildings and parts. Their retained matrix and color arrays cost 447 KiB. A Node scene probe checked the visible transforms and colors against per-instance bounds in seven forward and mirror pairs, including the farm, downtown and two elevated views. All visible entries remained present. Clearing the lenses restored the original buffers. A 360° rotation at the fork in 1° steps took a median 0.027 ms and p95 0.103 ms per selection on this host, excluding GPU uploads.

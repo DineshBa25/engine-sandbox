@@ -3,6 +3,37 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {computeTileBox, InstanceBatch} from "../src/city/instanceBatch";
 
+test("the two lenses select whole blocks in order and restore the skyline without stale colors",()=>{
+  const batch=new InstanceBatch();
+  for(let district=0;district<4;district++)for(let door=0;door<8;door++){
+    const x=district*400+door*10;
+    batch.add(new T.Matrix4().makeScale(8,4,5).setPosition(x,2,0),new T.Color(x/1800,.6,.4));
+  }
+  const mesh=batch.finish(new T.BoxGeometry(),new T.MeshLambertMaterial());
+  const transforms=mesh.instanceMatrix.array.slice(),colors=mesh.instanceColor!.array.slice();
+  const bounds=mesh.boundingBox!.clone();
+  let main=400,mirror=1200;
+  const draw=batch.districts(mesh,b=>(b.containsPoint(new T.Vector3(main-3,2,0)) ? 1:0) |
+    (b.containsPoint(new T.Vector3(mirror,2,0)) ? 2:0))!;
+  assert.equal(draw(100),3);
+  assert.equal(mesh.count,16);
+  assert.deepEqual(mesh.instanceMatrix.array.slice(0,128),transforms.slice(128,256));
+  assert.deepEqual(mesh.instanceColor!.array.slice(24,48),colors.slice(72,96));
+  const version=mesh.instanceMatrix.version;
+  assert.equal(draw(100),3);
+  assert.equal(mesh.instanceMatrix.version,version);
+  main=-200;
+  assert.equal(draw(100),2);
+  assert.equal(mesh.count,8);
+  assert.deepEqual(mesh.instanceMatrix.array.slice(0,128),transforms.slice(384));
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:0,count:256}]);
+  main=0;mirror=400;
+  assert.equal(draw(100),3);
+  assert.deepEqual(mesh.instanceMatrix.array.slice(0,256),transforms.slice(0,256));
+  assert.deepEqual(mesh.instanceColor!.array.slice(0,48),colors.slice(0,48));
+  assert.deepEqual(mesh.boundingBox,bounds);
+});
+
 test("packed tiles copy transforms and linear colors across full and partial blocks",()=>{
   const matrix=new T.Matrix4(), color=new T.Color();
   for (const count of [1,256,519]) {

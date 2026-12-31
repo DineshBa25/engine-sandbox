@@ -5,6 +5,7 @@ import {orchardLeaves} from "./orchardLeaves";
 import {appleCrown} from "./appleCrown";
 import {gardenLeaves} from "./gardenLeaves";
 import {seeded} from "../plan";
+import {updateInstances} from "../instanceBatch";
 import type {cityView} from "../visibility";
 import type {Lighting} from "../lighting";
 
@@ -316,18 +317,6 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
     grove.count=count;
     grove.layers.mask=mask;
     if(distant!==Infinity)geometry.setDrawRange(0,full ? geometry.index!.count:distant);
-    if(end){
-      // A skipped render can leave the previous edits waiting for upload.
-      const pending=transforms.updateRanges[0];
-      if(pending){
-        first=Math.min(first,pending.start/16);
-        end=Math.max(end,(pending.start+pending.count)/16);
-      }
-      for(const attribute of [transforms,colors]){
-        attribute.clearUpdateRanges();
-        attribute.addUpdateRange(first*attribute.itemSize,(end-first)*attribute.itemSize);
-        attribute.needsUpdate=true;
-      }
-    }
+    if(end)updateInstances(grove,first,end);
   };
 }

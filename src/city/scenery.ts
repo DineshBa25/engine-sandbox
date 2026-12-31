@@ -113,7 +113,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const districtCell=720,edge=streets[streets.length-1];
   const lastCell=Math.floor(edge/districtCell);
   const palette = new Map<string,T.Color>();
-  const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean;ground:boolean;structural:number}[]=[];
+  const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean;ground:boolean;structural:number;
+    districts?:ReturnType<InstanceBatch["districts"]>}[]=[];
   const object = new T.Object3D();
   function part(shape: Shape|"wallReturn"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
@@ -238,7 +239,9 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       const streetDetail=shape==="box" || shape==="column" || shape==="fence" || shape==="trail" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
       const ground=streetDetail && shape!=="box" && shape!=="column";
-      tiles.push({mesh,range,streetDetail,ground,structural:instances.length});
+      const skyline=shape==="wall" || shape==="home" || shape==="roof" || shape==="hip";
+      const districts=skyline && instances.length>400 ? instances.districts(mesh,view.boxMask):undefined;
+      tiles.push({mesh,range,streetDetail,ground,structural:instances.length,districts});
       world.add(mesh);
       yield;
     }
@@ -253,7 +256,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     // Use the nearest edge of the district so an approach restores
     // fittings for the whole block before the first house comes close.
     const streetRange=view.streetRange();
-    for (const {mesh,range,streetDetail,ground,structural} of tiles) {
+    for (const {mesh,range,streetDetail,ground,structural,districts} of tiles) {
       const bounds=mesh.boundingBox!;
       // The closest city block is over 400 m from the first house.
       // Keep the skyline, trees and lights through its windows without
@@ -263,6 +266,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.count=distance<streetRange ? mesh.instanceMatrix.count:structural;
       mesh.layers.mask=mesh.count>0 && distance<limit && (!ground || distance<streetRange)
         ? view.boxMask(bounds,hazeDepth):0;
+      if(mesh.layers.mask && districts)mesh.layers.mask=districts(hazeDepth);
       mesh.visible=mesh.layers.mask!==0;
     }
   }

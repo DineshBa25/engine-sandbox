@@ -6,6 +6,21 @@ const capacity = 256;
 type Block = {matrices:Float32Array; colors:Float32Array};
 export type Binding = (set:(m:T.Matrix4)=>void)=>void;
 
+// Matrices and tints move as a pair. A view update can run without a
+// render in between, so keep any changes still waiting on the GPU.
+export function updateInstances(mesh:T.InstancedMesh,first:number,end:number){
+  const pending=mesh.instanceMatrix.updateRanges[0];
+  if(pending){
+    first=Math.min(first,pending.start/16);
+    end=Math.max(end,(pending.start+pending.count)/16);
+  }
+  for(const attribute of [mesh.instanceMatrix,mesh.instanceColor!]){
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(first*attribute.itemSize,(end-first)*attribute.itemSize);
+    attribute.needsUpdate=true;
+  }
+}
+
 // Scenery uses affine transforms. For each output axis the sign of each
 // coefficient selects the corner that attains its minimum (or maximum).
 // Keep Three's operation order and the packed float32 transform for exact bounds.
@@ -37,6 +52,53 @@ export class InstanceBatch {
   private count = 0;
   private moving?:Map<number,Binding>;
   get length(){return this.count;}
+
+  // A city-wide batch can graze one camera at an empty corner while
+  // the mirror sees a whole district. Keep the original order and full
+  // bounds, but submit only consecutive runs visible to either camera.
+  // Moving fixtures and the optional fittings tail have fixed indices.
+  districts(mesh:T.InstancedMesh,mask:(bounds:T.Box3,depth:number)=>number){
+    if(this.moving || mesh.instanceMatrix.count!==this.count)return;
+    const matrix=new T.Matrix4(),box=new T.Box3(),local=mesh.geometry.boundingBox!;
+    const transforms=mesh.instanceMatrix,colors=mesh.instanceColor!;
+    transforms.setUsage(T.DynamicDrawUsage);
+    colors.setUsage(T.DynamicDrawUsage);
+    const runs:{bounds:T.Box3;start:number;count:number;matrices:T.TypedArray;tints:T.TypedArray}[]=[];
+    for(let start=0;start<this.count;){
+      const bounds=new T.Box3();
+      let end=start;
+      while(end<this.count && end-start<48){
+        mesh.getMatrixAt(end,matrix);
+        box.copy(local).applyMatrix4(matrix);
+        if(end>start && (Math.max(bounds.max.x,box.max.x)-Math.min(bounds.min.x,box.min.x)>192 ||
+          Math.max(bounds.max.z,box.max.z)-Math.min(bounds.min.z,box.min.z)>192))break;
+        bounds.union(box);
+        end++;
+      }
+      runs.push({bounds,start,count:end-start,matrices:transforms.array.slice(16*start,16*end),
+        tints:colors.array.slice(3*start,3*end)});
+      start=end;
+    }
+    return (depth:number)=>{
+      let count=0,first=Infinity,end=0,passes=0;
+      for(const run of runs){
+        const visible=mask(run.bounds,depth);
+        if(!visible){run.start=-1;continue;}
+        passes|=visible;
+        if(run.start!==count){
+          transforms.array.set(run.matrices,16*count);
+          colors.array.set(run.tints,3*count);
+          run.start=count;
+          first=Math.min(first,count);
+          end=count+run.count;
+        }
+        count+=run.count;
+      }
+      mesh.count=count;
+      if(end)updateInstances(mesh,first,end);
+      return passes;
+    };
+  }
 
   add(matrix:T.Matrix4, color:T.Color, bind?:Binding) {
     const index = this.count++;
