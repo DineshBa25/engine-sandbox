@@ -1,6 +1,6 @@
 import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
-import {seeded} from "../plan";
+import {avenues,halfRoad,harbor,pierWalk,seeded} from "../plan";
 
 // The residential blocks on either side of Central, out to Library.
 export const pineHillsGarden=(x:number,z:number)=>x>=-1470 && x< -1000 && z>=96 && z<550;
@@ -8,6 +8,12 @@ export const pineHillsGarden=(x:number,z:number)=>x>=-1470 && x< -1000 && z>=96 
 // Both sides of Crown Avenue, including the walk from Union Square
 // to Library Street, Alder Fuel and the park behind the market.
 export const crownGardens=(x:number,z:number)=>x>-1220 && x< -780 && z>-708 && z< -216;
+
+// The two narrow rows on Harbor Drive. Keep planting out of the
+// warehouse yards, ferry terminal and the side streets behind the shops.
+export const streetGardens=(x:number,z:number)=>crownGardens(x,z) ||
+  x>=pierWalk.start && x<pierWalk.end && (z===harbor+3 ||
+    z>=avenues[0]+halfRoad && z<avenues[0]+halfRoad+5);
 
 // Three cutouts plus a strip of bark. The same sheet and material serve
 // the front gardens, the small parks and the side streets off Central.

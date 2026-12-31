@@ -302,7 +302,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     spray(p,flow.cars,driver,lights??road,events.axles);
     tyrePrints(events.tires);
     broadcast=setAt(seconds,cue);
-    const ferry=harbor(seconds,broadcast);
+    const ferry=harbor(seconds,broadcast,p);
     ferryPosition.x=ferry.x;
     ferryPosition.z=ferry.z;
     lift.update(seconds);

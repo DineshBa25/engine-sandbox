@@ -1,11 +1,14 @@
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
-import { bench } from "../commons";
+import { quayHeight, quayStone } from "./quayStone";
+import { pierBanners } from "./banners";
+import { model } from "./model";
 import { rampOffset, rampWidth, straightRamp } from "../curbRamps";
 import { pierJunctions } from "../junctions";
 import { curbHeight } from "../paving";
-import { harbor, halfRoad, pier, pierWalk } from "../plan";
+import { harbor, halfRoad, pier, pierWalk, type Point, type Pose } from "../plan";
 import type { City } from "../scenery";
+import type { Encounter } from "../sidewalks";
 
 const teal="#135663",navy="#173843",brass="#bb8950";
 const edge=harbor+.32;
@@ -17,9 +20,77 @@ const ramps=pierJunctions.flatMap(n=>[-1,1].map(side=>n.x+side*(halfRoad+rampOff
 export const nearLanding=(x:number,halfWidth:number)=>
   ramps.some(u=>Math.abs(u-x)<rampWidth/2+halfWidth);
 
+// The seat, collision box, picnic spot and feet are all referenced to
+// the same sloping pavement. Keep clear of both returns at the pier.
+const seatZ=harbor+1.83;
+const posts:number[]=[];
+export const pierSeats:Point[]=[];
+for(const [a,b] of sections){
+  for(let x=18*Math.ceil((a+3-9)/18)+9;x<b-3;x+=18){
+    posts.push(x);
+    // At Union Square use the other side of the lamp. Sliding further
+    // toward the pier would put the new planting bed across the approach.
+    const u=x+(nearLanding(x+4,1.23) ? -4:4);
+    if(u-2>a && u+2<b)pierSeats.push({x:u,z:seatZ});
+  }
+}
+
+const run=pierWalk.curb-pierWalk.depth-harbor;
+const floor=quayHeight(seatZ);
+const length=2.22,depth=.55;
+
+export function atPierSeat(p:Point):Encounter|undefined{
+  // Approach from behind, from either end, or from the water side.
+  // A walker following the continuous through path gets no seat prompt.
+  if(Math.abs(p.z-seatZ)>1.32)return;
+  const stool=pierSeats.find(s=>Math.abs(s.x-p.x)<length/2+.72);
+  if(!stool)return;
+  const name="Harbor Drive";
+  return {...stool,name,line:"Waterfront promenade",action:"Sit on bench",reply:"",
+    place:{name,stool,heading:Math.PI/2,pitch:.036,picnic:true,
+      cup:{x:stool.x+.8,z:seatZ-.04,y:floor+.46}}};
+}
+
+function seating(city:City){
+  const m=model();
+  for(const side of [-1,1]){
+    const x=side*.826;
+    m.box(navy,[x,.024,0],.164,.055,.58);
+    m.span(teal,[x,.044,-.192],[x,.385,-.078],.074);
+    m.span(teal,[x,.044,.201],[x,.385,.155],.074);
+    m.box(navy,[x,.376,.018],.092,.063,.593);
+    m.span(teal,[x,.375,.297],[x,.928,.377],.065);
+    for(const s of [-1,1])m.box(brass,[x,.052,s*.253],.043,.016,.041);
+  }
+  m.box(teal,[0,.34,0],1.646,.064,.064);
+  for(let i=0;i<6;i++){
+    const z=(i-2.5)*.094;
+    m.box(i%3 ? "#b16a37":"#9f522d",[0,.434,z],length,.052,.08);
+  }
+  for(let i=0;i<5;i++){
+    m.box(i%2 ? "#ac5e30":"#c17e43",[0,.535+i*.091,.266+i*.013],length,.081,.044);
+  }
+  m.box(brass,[0,.953,.319],length,.015,.059);
+  const paint=new T.MeshLambertMaterial({vertexColors:true});
+  city.shade.receive(paint);
+  const seats=new T.InstancedMesh(m.finish(),paint,pierSeats.length);
+  seats.name="Harbor Drive / cedar benches";
+  const visible=city.view.batch(seats);
+  for(const {x,z} of pierSeats){
+    visible.candidates.push(new T.Matrix4().makeTranslation(x,floor,z));
+    city.solids.add(x,z+.052,length,depth+.106,floor+.96);
+    city.shade.building(x,z,length,depth,.83);
+  }
+  city.world.add(seats);
+  return (eye?:Pick<Pose,"x"|"z"|"height">)=>{
+    seats.visible=!eye || Math.abs(eye.z-seatZ)<215 && eye.height<215 &&
+      eye.x>pierWalk.start-215 && eye.x<pierWalk.end+215;
+    if(seats.visible)visible.draw(false);
+  };
+}
+
 function paving(city:City) {
   const {start,end,curb,depth}=pierWalk;
-  const inside=curb-depth;
   // Keep a 1.37 m level route behind the flares. Split the actual top
   // of the seawall so no slab fills in the bottom of a curb ramp.
   let a=start;
@@ -33,21 +104,8 @@ function paving(city:City) {
   }
   level(end);
 
-  // Rise 190 mm over the remaining 3.88 m to the timber deck. The
-  // surface either side meets the bases of the original posts and seats.
-  const run=inside-harbor;
-  function apron(left:number,right:number,top:number){
-    const rise=top-curbHeight,angle=Math.atan2(rise,run);
-    const c=(left+right)/2,y=(top+curbHeight)/2,z=(inside+harbor)/2;
-    const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),angle);
-    city.part("box",top===pier.deck ? "#c7b69d":"#b4aa97",c,
-      y-.16*Math.cos(angle),z-.16*Math.sin(angle),right-left,.32,Math.hypot(run,rise),false,q);
-    city.pavingTops.add(c,z,right-left,run,y,0,-rise/run);
-  }
+  quayStone(city,posts,pierSeats);
   const left=pier.x-pier.width/2,right=pier.x+pier.width/2;
-  apron(start,left,.08);
-  apron(left,right,pier.deck);
-  apron(right,end,.08);
   // Return the stone coping beside the two exposed edges of the rise.
   // Leave the level promenade and the flared end of each ramp clear.
   const length=run-.42,z=harbor+length/2;
@@ -108,13 +166,9 @@ export function promenade(city:City) {
       box(teal,x,.286,edge,.17,.164,.175,true);
       if(j<spans[i])panels.setMatrixAt(index++,matrix.makeScale(step,1,1).setPosition(x+step/2,.698,edge));
     }
-    // Lamps sit between the existing trees, keeping the pavement beside
-    // Harbor Drive open. Benches leave gaps for the two pier approaches.
-    for(let x=18*Math.ceil((a+3-9)/18)+9;x<b-3;x+=18){
-      lantern(city,x);
-      const seat=x+(nearLanding(x+4,1.23) ? 7.8:4);
-      if(seat+2<b)bench(city,seat,harbor+1.83,1,.065);
-    }
   });
+  for(const x of posts)lantern(city,x);
+  pierBanners(city,posts);
   world.add(panels);
+  return seating(city);
 }

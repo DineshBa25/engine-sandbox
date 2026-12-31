@@ -3,7 +3,7 @@ import { model } from "../harbor/model";
 import { seeded, type obstacles } from "../plan";
 import type { cityView } from "../visibility";
 import { hedgeGeometry, hedgeMaterial, streetTree, type turfMaterial } from "./planting";
-import { crownGardens, gardenTree, shrub } from "./gardenTrees";
+import { streetGardens, gardenTree, shrub } from "./gardenTrees";
 import { houseNumbers, mailbox, wheelCart, type Letterbox } from "./mailbox";
 import { curbHeight, lawnHeight } from "../paving";
 import type { groundShade } from "../shade";
@@ -123,9 +123,8 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
   }
   const surrounds:T.Matrix4[]=[];
   const petals=["#ff925d","#ffd049","#eb8092","#edead0"].map(c=>new T.Color(c));
-  function surround(x:number,z:number,ground=curbHeight){
-    if(!crownGardens(x,z))return false;
-    const yaw=ground===curbHeight ? 0:Math.PI/2;
+  function surround(x:number,z:number,ground=curbHeight,yaw=0){
+    if(!streetGardens(x,z))return false;
     const pose=new T.Matrix4().makeRotationY(yaw).setPosition(x,ground,z);
     surrounds.push(pose);
     const {length,depth}=pit;

@@ -10,7 +10,7 @@ import {cornerGeometry,cornerMaterial,signalBases} from "./curbRamps";
 import {homeAccess} from "./architecture/homeAccess";
 import {marketDoor} from "./architecture/marketDoor";
 import {firCrown,turfMaterial} from "./architecture/planting";
-import {crownGardens,gardenLeaves,pineHillsGarden} from "./architecture/gardenTrees";
+import {gardenLeaves,pineHillsGarden,streetGardens} from "./architecture/gardenTrees";
 import {trailPavers} from "./architecture/trailPavers";
 import {fenceMaterial} from "./architecture/yards";
 import {addresses as directory} from "./inside/addresses";
@@ -182,7 +182,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     const trunk=Math.min(.61,h*.041);
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
-    const downtown=crownGardens(x,z);
+    const downtown=streetGardens(x,z);
     const marina=x>540 && x<740 && z> -1300 && z< -1020;
     if(pineHillsGarden(x,z) || downtown || marina){
       contact(x,z,trunk*.87,trunk*.87,.56);

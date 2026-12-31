@@ -4,7 +4,7 @@ import { aggregate } from "./pavement";
 
 // Use the same metre grid across slabs, curb cuts and garage approaches.
 // The brush lines and small stones disappear before they are subpixel.
-export function concreteFinish(material:T.MeshStandardMaterial,front:WeatherFront) {
+export function concreteFinish(material:T.MeshStandardMaterial,front:WeatherFront,top=.2) {
   const lit=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     lit.call(material,shader,renderer);
@@ -18,7 +18,7 @@ export function concreteFinish(material:T.MeshStandardMaterial,front:WeatherFron
       float footprint=max(size.x,size.y);
       float nearby=1.-smoothstep(.06,.29,footprint);
       float pavingWater=0.;
-      if(site.y<.2 && nearby>0.) {
+      if(site.y<${top} && nearby>0.) {
         float stone=seed(floor(walkSite*153.))-.5;
         float grain=patches(walkSite*9.5)-.5;
         float detail=1.-smoothstep(.004,.034,footprint);

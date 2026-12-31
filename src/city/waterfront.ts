@@ -1,6 +1,6 @@
 import {soundWater} from "./aviation/soundWater";
 import * as T from "three";
-import { harbor, pier, pierWalk, river, soundPier,wharves,hasWarehouse,warehouseBay } from "./plan";
+import { harbor, pier, pierWalk, river, soundPier,wharves,hasWarehouse,warehouseBay,type Pose } from "./plan";
 import {approach,level} from "./inside/addresses";
 import { concert } from "./festival/stage";
 import { setAt } from "./festival/show";
@@ -37,10 +37,14 @@ export function waterfront(city: City) {
   }
   for (const x of [river.north,river.south]) box("#7f8382",x,-1.2,-841,1.5,2.4,1226);
   box("#7f8382",-705,-1.2,river.end,126,2.4,1.5);
-  promenade(city);
+  const showPromenade=promenade(city);
   for(let x=-2700;x<710;x+=18) {
     if((x>river.north-10 && x<river.south+10) || Math.abs(x-pier.x)<pier.width/2) continue;
-    if(Math.abs(x-soundPier.x)>8) tree(nearLanding(x,.55) ? x+3.8:x,harbor+3,7.6);
+    if(Math.abs(x-soundPier.x)<=8)continue;
+    // Move the entire two metre surround clear of the flared landing.
+    const u=nearLanding(x,1.1) ? x+3.8:x,z=harbor+3;
+    const bed=city.planting.surround(u,z,city.pavingTops.height(u,z));
+    tree(u,z,bed ? 7.6+Math.sin(x*1.65)*.79:7.6);
   }
   for(const x of wharves) {
     box("#856f61",x,-.32,harbor-49,65,1.6,100);
@@ -72,7 +76,8 @@ export function waterfront(city: City) {
   const rotate=observationWheel(city);
   const sail=bay(world);
   const paddle=riverTraffic(world,city.view);
-  return (seconds:number,broadcast=setAt(seconds))=>{
+  return (seconds:number,broadcast=setAt(seconds),eye?:Pose)=>{
+    showPromenade(eye);
     play(broadcast);
     tide.value=seconds;
     rotate(seconds);

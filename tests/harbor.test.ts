@@ -11,6 +11,8 @@ import { curbside, streetSession, walkingCamera } from "../src/city/walk";
 import { waterfront } from "../src/city/waterfront";
 import { boarding, interval, nextCabin, rideStatus, suspension, wheel } from "../src/city/harbor/ride";
 import { stroller, visitors } from "../src/city/harbor/visitors";
+import { atPierSeat, nearLanding, pierSeats } from "../src/city/harbor/promenade";
+import { sit } from "../src/city/cafe/plan";
 import { carriesUmbrella } from "../src/city/weather/umbrellas";
 import { coffeeStand, fishStand, ticketStand } from "../src/city/harbor/boardwalk";
 import { chowderCounter } from "../src/city/harbor/chowder";
@@ -74,6 +76,29 @@ test("the guardrail follows the edge while the waterfront walk and pier stay ope
       assert.ok(city.solids.blocked(x,harbor+.32,0,.39));
   }
   assert.ok(!city.solids.blocked(pier.x,harbor+.32,0,.39));
+});
+
+test("the promenade has a clear path to a seat and back on each side of the pier",()=>{
+  const people=sidewalks(city);
+  for(const side of [-1,1])assert.ok(pierSeats.some(s=>(s.x-pier.x)*side>0));
+  for(const {x,z} of pierSeats){
+    assert.ok(!nearLanding(x,1.11));
+    assert.ok(city.solids.blocked(x,z,0,.29));
+    assert.equal(atPierSeat({x,z:harbor+4.36}),undefined);
+    // Approach at right angles from the through path. Check the bay next
+    // to the short end as well as the spot used to stand back up.
+    for(let v=harbor+4.36;v>z+.89;v-=.1)assert.ok(!city.solids.blocked(x,v,0,.39),String(x));
+    for(const v of [-.61,0,.61])assert.ok(!city.solids.blocked(x-1.55,z+v,0,.38),String(x));
+    const entry={...driver,x,z:z+1,height:city.pavingTops.height(x,z+1)!};
+    const prompt=people.update(entry,13,driver,true);
+    assert.equal(prompt?.action,"Sit on bench");
+    const p={...entry},seat=sit(p,prompt?.place)!;
+    assert.ok(seat.picnic);
+    assert.equal(p.heading,Math.PI/2);
+    assert.deepEqual([p.x,p.z],[x,z]);
+    assert.ok(Math.abs(seat.cup.y-city.pavingTops.height(x,z)!-.46)<1e-6);
+    assert.deepEqual(seat.returnTo,entry);
+  }
 });
 
 test("all pier walking circuits keep people and dogs off the counters, railings, seats and posts",()=>{
