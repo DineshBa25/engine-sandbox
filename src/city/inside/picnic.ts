@@ -2,6 +2,7 @@ import * as T from "three";
 import {unitsPerMetre as scale} from "../../components/powertrain/layout";
 import type {Seat} from "../cafe/plan";
 import {model} from "../harbor/model";
+import {orchardBasket} from "../retail/orchardBasket";
 import {paperBag,type Purchase} from "./shopping";
 
 const flesh:Record<string,string>={
@@ -41,6 +42,12 @@ function slice({item,market}:Purchase){
 
 export function picnic(camera:T.PerspectiveCamera,purchases:Purchase[]){
   let goods:ReturnType<typeof paperBag>|undefined;
+  let basket:ReturnType<typeof orchardBasket>|undefined;
+  let pickedAt=-Infinity;
+  function collect(item:Purchase,now:number){
+    purchases.push(item);
+    if(item.picked)pickedAt=now;
+  }
   let eating:{started:number;piece:ReturnType<typeof slice>}|undefined;
   function finish(){
     if(!eating)return;
@@ -52,6 +59,7 @@ export function picnic(camera:T.PerspectiveCamera,purchases:Purchase[]){
   }
   function hide(){
     if(goods)goods.bag.visible=false;
+    if(basket)basket.crate.visible=false;
     if(eating)eating.piece.visible=false;
   }
   function offer(seat:Seat,now:number){
@@ -84,12 +92,27 @@ export function picnic(camera:T.PerspectiveCamera,purchases:Purchase[]){
       finish();
     }
     if(!purchases.length)return;
+    const sway=seated ? 0:Math.sin(bob*.5);
+    const reach=seated ? .51:.6,half=reach*Math.tan(camera.fov*Math.PI/360);
+    if(purchases[0].picked){
+      if(!basket){
+        basket=orchardBasket();
+        camera.add(basket.crate);
+      }
+      const {crate}=basket;
+      crate.visible=true;
+      // Let the apple clear its branch before it settles into the basket.
+      basket.fill(purchases,lit,T.MathUtils.smoothstep(now-pickedAt,.47,.74));
+      crate.scale.setScalar(scale);
+      crate.position.set(Math.min(.31,.5*half*camera.aspect)+.011*sway,
+        -(seated ? .72:.88)*half-.023+.009*sway,-reach).multiplyScalar(scale);
+      crate.rotation.set(.08,-.21,.035+.026*sway);
+      return;
+    }
     goods??=paperBag(camera);
     const {bag}=goods;
     bag.visible=true;
     goods.display(purchases[0].item,lit);
-    const sway=seated ? 0:Math.sin(bob*.5);
-    const reach=seated ? .51:.6,half=reach*Math.tan(camera.fov*Math.PI/360);
     bag.scale.setScalar(scale);
     bag.position.set(Math.min(.33,.52*half*camera.aspect)+.011*sway,
       -(seated ? .72:.85)*half-.081+.009*sway,-reach).multiplyScalar(scale);
@@ -97,6 +120,8 @@ export function picnic(camera:T.PerspectiveCamera,purchases:Purchase[]){
   }
   function dispose(){
     finish();
+    basket?.dispose();
+    basket=undefined;
     if(!goods)return;
     goods.bag.removeFromParent();
     const materials=new Set<T.Material>();
@@ -109,5 +134,5 @@ export function picnic(camera:T.PerspectiveCamera,purchases:Purchase[]){
     materials.forEach(m=>m.dispose());
     goods=undefined;
   }
-  return {show,offer,hide,finish,dispose};
+  return {show,offer,collect,hide,finish,dispose};
 }

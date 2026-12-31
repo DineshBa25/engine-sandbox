@@ -36,6 +36,8 @@ import {fenceGrass,frontBeds,millBorder} from "../src/city/aviation/farmGarden";
 import {orchardShade,shadeFrame} from "../src/city/aviation/orchardShade";
 import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
+import {picnic} from "../src/city/inside/picnic";
+import type {Purchase} from "../src/city/inside/shopping";
 
 test("pick only a reachable apple and keep its branch bare after leaving the farm",()=>{
   const c=new Proxy({}, {get:()=>()=>c});
@@ -69,9 +71,30 @@ test("pick only a reachable apple and keep its branch bare after leaving the far
   assert.equal(height(),undefined);
   assert.equal(offer.pick!(),false);
   const v=yard.z+next.z;
-  assert.ok(update(x,v,7,{...p,z:v})?.pick?.());
+  const second=update(x,v,7,{...p,z:v})!;
+  assert.ok(second.pick?.());
   update(x,z,8,p);
   assert.equal(apples.count,34);
+  const camera=new T.PerspectiveCamera(72,320/568),items:Purchase[]=[];
+  const carry=picnic(camera,items);
+  carry.collect(offer.fruit!,4);
+  carry.show(4.3,0);
+  const basket=camera.getObjectByName("Orchard Farm / picked apples") as T.InstancedMesh;
+  assert.equal(basket.count,0);
+  carry.show(5,0);
+  assert.equal(basket.count,1);
+  carry.collect(second.fruit!,7);
+  carry.hide();carry.show(8,1);
+  assert.equal(basket.count,2);
+  const matrix=new T.Matrix4(),color=new T.Color();
+  for(const [i,{picked}] of items.entries()){
+    basket.getMatrixAt(i,matrix);
+    basket.getColorAt(i,color);
+    assert.equal(color.getHex(),new T.Color(picked!.tint).getHex());
+    assert.ok(Math.abs(new T.Vector3().setFromMatrixScale(matrix).x-picked!.size)<1e-6);
+  }
+  carry.dispose();
+  assert.equal(camera.children.length,0);
 });
 
 test("Orchard Farm grounds the picket and field borders and leaves both gates clear",()=>{

@@ -242,7 +242,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const shop=farmWorkshop(area,light,solids,lamp,view);
   yield;
   const stand=appleStand(area,light,solids,lamp,detail);
-  const picking=pickingRow(area,leaves,light);
+  const picking=pickingRow(area,leaves,light,view,detail);
   const gate=fieldGate(area,solids,lamp,light,slide);
   const pump=windpump(area,light,solids,lamp);
   finish();

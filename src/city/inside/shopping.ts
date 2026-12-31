@@ -4,6 +4,7 @@ import type {Point} from "../plan";
 import {kit,type Kit} from "./kit";
 import type {Bay,Layout} from "./layout";
 import {crop} from "./marketSigns";
+import type {Harvest} from "../retail/ripeApple";
 
 const station=(b:Bay)=>{
   const yaw=-b.turn*Math.PI/2;
@@ -13,7 +14,7 @@ const station=(b:Bay)=>{
 };
 const surface=.9,printerX=-.435,readerX=.432,steel="#aab4b6",black="#20262d";
 type Item=ReturnType<typeof crop>;
-export type Purchase={item:Item;market:string};
+export type Purchase={item:Item;market:string;picked?:Harvest};
 export const price=(item:Item)=>"$"+(item[4]/100).toFixed(2);
 
 export function checkout(k:Kit,b:Bay,{ink,wood,gold,stone}:Layout["palette"]){

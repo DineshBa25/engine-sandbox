@@ -167,6 +167,24 @@ export function sprays(wood?:T.Color){
       if(i<sides)indices.push(k,k+1,k+2,k+2,k+1,k+3);
     }
   }
+  // Four folded panels meet along a curved midrib. These close leaves
+  // share the bark tile for its fine grain and stay out of the wind mask.
+  function leaf(at:T.Vector3,yaw:number,tilt:number,length:number,c:T.Color){
+    const a=Math.cos(yaw),b=Math.sin(yaw),x=Math.cos(tilt),y=Math.sin(tilt);
+    const start=vertices.length/3;
+    function corner(t:number,w:number,lift:number,tone:number){
+      vertices.push(at.x+length*(t*a*x-w*b),at.y+length*(t*y+lift),at.z+length*(t*b*x+w*a));
+      const roll=w*1.8,pitch=y+.29-.66*t;
+      normals.push(-a*pitch-b*roll,x,-b*pitch+a*roll);
+      uv.push(.867+w*.27,.038+t*.18);
+      tints.push(c.r*tone,c.g*tone,c.b*tone);
+    }
+    corner(0,0,0,.39);
+    corner(.25,-.16,.09,.69);corner(.25,0,.055,1.12);corner(.25,.16,.087,.77);
+    corner(.6,-.207,.12,.83);corner(.6,0,.077,1.33);corner(.6,.207,.127,.89);
+    corner(1,0,-.061,.91);
+    for(const i of [0,1,2,0,2,3,1,4,2,4,5,2,2,5,3,5,6,3,4,7,5,5,7,6])indices.push(start+i);
+  }
   function finish(){
     const geometry=new T.BufferGeometry().setIndex(indices);
     for(const [key,a,n] of [["position",vertices,3],["normal",normals,3],["uv",uv,2],["color",tints,3]] as const){
@@ -175,7 +193,7 @@ export function sprays(wood?:T.Color){
     geometry.computeBoundingSphere();
     return geometry;
   }
-  return {card,tuft,limb,bough,finish,get indexCount(){return indices.length;}};
+  return {card,tuft,limb,bough,leaf,finish,get indexCount(){return indices.length;}};
 }
 
 // Open-grown red alder along the pasture. Heights are fractions of the

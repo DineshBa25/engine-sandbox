@@ -1,0 +1,70 @@
+import * as T from "three";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
+import {canvasMap} from "../../aircraft/geometry";
+import {seeded} from "../plan";
+
+// Keep the same size and blush after the fruit leaves its spur.
+export type Harvest={size:number;tint:string};
+export const stalkHeight=.079;
+
+function peel(){
+  const rand=seeded(65731);
+  const map=canvasMap(256,128,c=>{
+    const blush=c.createLinearGradient(0,0,0,128);
+    for(const [t,color] of [[0,"#61250e"],[.14,"#f7ad43"],[.26,"#fa6234"],
+        [.5,"#da2821"],[.79,"#bc2424"],[.92,"#fd8034"],[1,"#732718"]] as const)
+      blush.addColorStop(t,color);
+    c.fillStyle=blush;c.fillRect(0,0,256,128);
+    // Narrow, broken vertical stripes and small pale skin pores. Wrap
+    // marks through the seam so rotating an apple never reveals a join.
+    for(let i=0;i<890;i++){
+      const stripe=i<172,r=stripe ? .35+rand()*2:.23+rand()*.47;
+      const a=rand()*256,y=rand()*128,h=stripe ? 5+rand()*38:r,angle=stripe ? rand()*.09-.045:0;
+      c.fillStyle=stripe ? (i%5 ? "#a10f1e38":"#fff37a40"):"#fff2adac";
+      for(const x of [a,a<128 ? a+256:a-256]){
+        c.beginPath();c.ellipse(x,y,r,h,angle,0,Math.PI*2);c.fill();
+      }
+    }
+  });
+  map.wrapS=T.RepeatWrapping;
+  return map;
+}
+
+export function ripeApples(count:number){
+  // Revolve a dimpled crown, rounded shoulders and a recessed calyx.
+  const profile=[[0,-41],[16,-51],[33,-52],[47,-40],[59,-12],[62,9],
+    [59,29],[47,46],[30,54],[20,53],[9,45],[0,39]];
+  const body=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(.001*r,.001*h)),16);
+  const {position,uv}=body.attributes;
+  for(let i=0;i<position.count;i++){
+    const angle=uv.getX(i)*Math.PI*2,dy=position.getY(i);
+    const rib=Math.cos(angle*5+.3)*(.009+Math.abs(dy)*.37);
+    position.setXYZ(i,position.getX(i)*(1+rib),dy*(1+rib),position.getZ(i)*(1+rib));
+  }
+  // Average the duplicated seam normals and close both polar fans.
+  body.computeVertexNormals();
+  const n=body.attributes.normal,step=profile.length;
+  for(let i=0;i<step;i++){
+    const j=position.count-step+i;
+    const v=new T.Vector3().fromBufferAttribute(n,i).add(new T.Vector3().fromBufferAttribute(n,j)).normalize();
+    n.setXYZ(i,v.x,v.y,v.z);n.setXYZ(j,v.x,v.y,v.z);
+  }
+  for(let i=0;i<position.count;i+=step){
+    n.setXYZ(i,0,-1,0);n.setXYZ(i+step-1,0,1,0);
+  }
+  const stalk=new T.CylinderGeometry(.0034,.0027,stalkHeight-.036,6);
+  stalk.translate(0,(stalkHeight+.036)/2,0);
+  for(let i=0;i<stalk.attributes.position.count;i++){
+    const p=stalk.attributes.position;
+    p.setX(i,p.getX(i)+.005*Math.sin(Math.PI*(p.getY(i)-.036)/(stalkHeight-.036)));
+    stalk.attributes.uv.setXY(i,0,-1);
+  }
+  const shape=mergeGeometries([body,stalk])!;
+  const material=new T.MeshStandardMaterial({map:peel(),roughness:.39});
+  material.customProgramCacheKey=()=>"orchard-peel";
+  material.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
+        if(vMapUv.y<0.)diffuseColor.rgb=vec3(.11,.047,.009);`);
+  };
+  return new T.InstancedMesh(shape,material,count);
+}

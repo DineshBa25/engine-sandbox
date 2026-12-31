@@ -822,7 +822,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
         session.reply=menu[session.drink??"house"].taste;
       } else if(e?.fruit){
         if(!e.pick || e.pick()){
-          session.purchases.push(e.fruit);
+          food.collect(e.fruit,now);
           if(!e.pick)city.scanDrink();
           session.reply=e.reply;
         }
