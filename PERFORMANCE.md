@@ -5393,3 +5393,17 @@ High kept the original leaves, siding and path edges legible on the emulated dis
 In touch Chromium at 320 × 568 CSS pixels and device pixel ratio 2, the active canvas below the controls rose from 320 × 524 to 480 × 786 when the camera settled. That is 2.25 times the pixels. The moving view used 158 draws, 766,155 triangles and 480.5 MB of JS heap. The later frame used 159 draws, 766,219 triangles and 482.2 MB. The scene continued to run between captures. The first turn input restored 320 × 524. After a second stop the buffer reached 480 × 786 again and returned to 320 × 524 when the clock slowed from 50 to 70 ms steps.
 
 This measures the controller response to simulated intervals and the resulting WebGL pixels. A phone's actual frame pacing, power and GPU memory cost still need hardware testing.
+
+### Cider stand and rose arbor
+
+Matched 844 × 390 WebGL views of the farm layer on Chromium with antialiasing and logarithmic depth. Baseline is `e1d3394`. The new lever is drawn separately. The labels share the fascia texture. The larger atlas adds 112 rows of 1024 texels. The number of textures in use stayed the same.
+
+| View | Previous draws | New draws | Previous triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Approaching the stall | 44 | 45 | 322,002 | 325,716 |
+| Facing the first tree | 31 | 31 | 186,809 | 190,357 |
+| Rain lighting at the counter | 44 | 45 | 333,864 | 337,578 |
+
+Each scene ran five warm-up pairs and 16 timed pairs in alternating order with a synchronous pixel read. On shared software WebGL the median paired time ratios were 0.98, 1.14 and 1.13 respectively. All three interquartile ranges included 1.0. The first trial before removing the hidden barrel hoop caps was slower at all three poses. This variability leaves the frame cost unresolved. The counts above cover only the isolated landscape.
+
+In the complete game extracted from Android build 1798713564, the parked Integra at 844 × 390 recorded 338 draws, 1,376,982 triangles and 474 MB of JS heap across the frame. Mid-pour at 1280 × 720 recorded 147 draws, 889,231 triangles and 488 MB. Holding the cup at 320 × 568 recorded 99 draws, 666,272 triangles and 491 MB. The harness stepped game time to inspect interactions and skipped renders between captures. No device frame rate can be inferred from these runs.

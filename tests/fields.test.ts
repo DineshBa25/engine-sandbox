@@ -12,6 +12,7 @@ import {crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFar
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 import {stand} from "../src/city/aviation/appleStand";
+import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
@@ -542,6 +543,26 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   setView(customer.x,customer.z,1,customer,cup);
   const kiosk=root.getObjectByName("Orchard Farm / Cider stand")!;
   assert.ok(kiosk.visible);
+  const lever=kiosk.getObjectByName("Cider tap")!;
+  const stream=kiosk.getObjectByName("Pour")!;
+  const level=kiosk.getObjectByName("Cider level")!;
+  const halfFull=level.position.y;
+  assert.ok(stream.visible && lever.rotation.x<-.8 && halfFull>.053 && halfFull<.077);
+  assert.ok(Math.abs(stream.position.y-stream.scale.y/2-halfFull)<.001);
+  setView(customer.x,customer.z,1.95,customer,service(order,1.95));
+  assert.ok(level.position.y>halfFull+.05 && !stream.visible);
+  assert.equal(Math.abs(lever.rotation.x),0);
+  setView(customer.x,customer.z,2,customer);
+  assert.ok(!level.parent!.visible);
+  for(const side of [-1,1]){
+    const z=yard.z+arbor.z+side*arbor.half;
+    assert.ok(solids.blocked(yard.x+arbor.x,z,yard.level,.29));
+    for(let u=30.6;u<39.82;u+=.06)clear(yard.x+u,yard.z+pickingPath(u)+side*.52);
+  }
+  const firstTree=gateOrchard[0];
+  const picker={...customer,x:yard.x+39.82,z:yard.z+pickingPath(39.82),heading:Math.PI};
+  assert.equal(picker.z,yard.z+firstTree.z);
+  assert.equal(setView(picker.x,picker.z,3,picker)?.action,"Pick apple");
   setView(plot.x,rowZ(15.5));
   const crop=["sunflower rows","distant sunflowers"].map(s=>farms.getObjectByName("Orchard Farm / "+s) as T.InstancedMesh);
   assert.ok(crop.every(m=>m.count>0) && crop[0].count+crop[1].count>1400);

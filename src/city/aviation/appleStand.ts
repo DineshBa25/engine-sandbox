@@ -1,4 +1,5 @@
 import * as T from "three";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {canvasMap} from "../../aircraft/geometry";
 import {model} from "../harbor/model";
 import {orchardFruit} from "../retail/orchardFruit";
@@ -10,14 +11,17 @@ import {surface} from "./bayPavement";
 import type {Lamp} from "./bayLights";
 import {yards} from "./farmGround";
 import {farmFinishes,flagstone} from "./farmFinishes";
+import {ciderBarrel} from "./ciderBarrel";
+import {gardenArbor,standSite} from "./orchardArbor";
 
 const yard=yards[0];
-export const stand={x:yard.x+29,z:yard.z+.15,height:yard.level};
+export const stand={x:yard.x+standSite.x,z:yard.z+standSite.z,height:yard.level};
 const counter:Encounter={x:stand.x,z:stand.z-.86,name:"Orchard Farm",line:"Apple stand",
   action:"Pour cider",reply:"Fresh from the press.",cafe:"cider"};
 
+// Keep the varietal labels, cooper's plate and fascia in one texture.
 function fascia(){
-  const map=canvasMap(1024,160,c=>{
+  const map=canvasMap(1024,272,c=>{
     c.fillStyle="#1e4736";c.fillRect(0,0,1024,160);
     c.strokeStyle="#f9d585";c.lineWidth=4;c.strokeRect(10,10,1004,140);
     c.fillStyle="#fff2ca";c.textAlign="center";
@@ -33,15 +37,33 @@ function fascia(){
       c.fillStyle="#bad170";
       c.beginPath();c.ellipse(x+14,44,17,8,-.49,0,Math.PI*2);c.fill();
     }
+    c.fillStyle="#192e29";c.fillRect(0,160,1024,112);
+    for(const [x,name,tint] of [[192,"Orin","#e6f48c"],[832,"Honeycrisp","#ffb183"]] as const){
+      c.strokeStyle="#e5dfb3";c.strokeRect(x-178,174,356,84);
+      c.font="italic bold 63px Georgia, serif";
+      c.fillStyle=tint;c.fillText(name,x,236,324);
+    }
+    c.fillStyle="#822d1e";c.fillRect(384,160,256,112);
+    c.strokeStyle="#ffe5a2";c.strokeRect(398,174,228,84);
+    c.fillStyle="#ffebc2";c.font="bold 61px Georgia, serif";c.fillText("CIDER",512,237,207);
   });
   map.anisotropy=8;
-  const board=new T.Mesh(new T.PlaneGeometry(3.6,.5625),new T.MeshBasicMaterial({map,toneMapped:false}));
-  board.position.set(0,2.449,-1.205);board.rotation.y=Math.PI;
-  return board;
+  function label(x:number,y:number,z:number,w:number,h:number,l:number,t:number,r:number,d:number){
+    const g=new T.PlaneGeometry(w,h).rotateY(Math.PI).translate(x,y,z);
+    const uv=g.attributes.uv;
+    for(let i=0;i<4;i++)uv.setXY(i,(uv.getX(i) ? r:l)/1024,1-(uv.getY(i) ? t:d)/272);
+    return g;
+  }
+  return new T.Mesh(mergeGeometries([
+    label(0,2.449,-1.205,3.6,.5625,0,0,1024,160),
+    label(.998,1.112,-.846,.563,.155,5,165,379,267),
+    label(-.998,1.112,-.846,.563,.155,645,165,1019,267),
+    label(0,1.589,-.719,.342,.135,391,166,633,266)
+  ]),new T.MeshBasicMaterial({map,toneMapped:false}));
 }
 
-// All dimensions are relative to the pad. Only the cup and the stream
-// change during a pour. Keep the orchard crates and timberwork batched.
+// All dimensions are relative to the pad. Keep the orchard crates,
+// timberwork and fixed hardware in the same draw.
 export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
   const g=new T.Group(),b=model(),rng=seeded(1958);
   const apple=orchardFruit("apple");
@@ -68,8 +90,11 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
   box(pine,0,.929,-.18,3.65,.111,1.6);
   box(wood,0,2.45,-1.136,3.74,.64,.12);
   for(const s of [-1,1]){
+    box("#765138",s*1.626,.45,-.824,.131,.864,.095);
+    b.span("#a87143",[s*1.607,.771,-.82],[s*.877,.136,-.82],.079);
+    box("#945934",s*.872,.47,-.834,.09,.812,.085);
     for(const d of [-.68,.548]){
-      box(wood,1.61*s,1.39,d,.143,3.02,.143);
+      box("#765138",1.61*s,1.39,d,.143,3.02,.143);
       b.span(pine,[s*1.61,1.81,d],[s*1.09,2.367,d],.106);
     }
     box(wood,1.61*s,2.31,-.11,.125,.153,1.75);
@@ -84,6 +109,7 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
     const u=s*.998;
     // Two slatted crates of eating apples, including stalks and leaves.
     box(wood,u,1.033,-.453,.901,.108,.713);
+    box("#b39261",u,1.112,-.826,.592,.18,.034);
     for(const side of [-1,1]){
       for(const h of [1.12,1.214]){
         box(pine,u,h,-.453+.34*side,.908,.079,.035);
@@ -100,33 +126,23 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
     // Shielded task lights below the canopy.
     round(metal,u,2.202,-.46,.051,.343);
     round(metal,u,2.02,-.46,.071,.114,.166);
-    round("#ffda8b",u,1.931,-.46,.072,.083);
+    round("#ffd688",u,1.931,-.46,.072,.083);
     lamp(.46-stand.z,stand.x+u,stand.height+1.93,"#ffe2a8",.72);
   }
-  // Coopered cider dispenser, iron hoops and brass tap.
-  round(wood,0,1.123,-.37,.232,.281);
-  round("#b37b3f",0,1.545,-.37,.305,.637);
-  for(const y of [1.266,1.352,1.754,1.847])round(metal,0,y,-.37,.313,.053);
-  round(pine,0,1.901,-.37,.316,.066);
-  round(metal,0,1.967,-.37,.065,.075);
-  b.addOwned(new T.CylinderGeometry(.033,.033,.215,12).rotateX(Math.PI/2),"#d7a255",[0,1.31,-.778]);
-  round("#d7a255",0,1.291,-.859,.038,.157);
-  box(claret,0,1.382,-.859,.152,.028,.037);
+  box("#d5a765",0,1.589,-.68,.362,.158,.072);
+  const pour=ciderBarrel(g,b,light);
+  gardenArbor(b,solids,lamp);
   const structure=surface(g,b);
-  farmFinishes(structure,light);
-  g.add(fascia());
+  farmFinishes(structure,light,"stand");
+  const labels=fascia();
+  g.add(labels);
   solids.add(stand.x,stand.z-.175,3.57,1.574,stand.height+3.18);
-  const serving=model();
-  serving.addOwned(new T.CylinderGeometry(.054,.037,.145,18),"#fff3ce",[0,1.059,-.859]);
-  serving.addOwned(new T.CylinderGeometry(.051,.043,.071,18),"#982e1f",[0,1.056,-.859]);
-  const cup=surface(g,serving);
-  const stream=new T.Mesh(new T.CylinderGeometry(.009,.008,.098,6),new T.MeshStandardMaterial({color:"#df9229"}));
-  stream.position.set(0,1.172,-.859);g.add(stream);
   return (x:number,z:number,p?:Pose,order?:Service)=>{
     const dx=x-stand.x,dz=z-stand.z;
     g.visible=dx*dx+dz*dz<236**2;
-    cup.visible=order?.drink==="cider";
-    stream.visible=order?.drink==="cider" && order.progress>.06 && order.progress<.91;
+    if(!g.visible)return;
+    labels.material.color.setScalar(1-.32*light.lamps.value);
+    pour(order);
     if(p && Math.abs(dx)<1.92 && dz<-.82 && dz> -3.16 && Math.abs(p.height-stand.height)<.41)return counter;
   };
 }

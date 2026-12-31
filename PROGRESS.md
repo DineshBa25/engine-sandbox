@@ -4463,3 +4463,13 @@ The package from the final lamp change is Android build 1798711280. Signature ch
 On the phone-sized screen, opening **Driving controls**, choosing **High** and then walking back to the trellis doubled the width and height of the 3D buffer. The two settings drew identical triangle counts. See the matched measurements in [Performance](PERFORMANCE.md#phone-resolution-at-the-trellis).
 
 The final Sierra chase and cab views showed the complete octagon. The player walked across the first driveway, down a ramp, across Meadow Road in active traffic and up the other ramp. Recorded heights were 6 cm on both sidewalks, 3.0 cm partway down the first ramp and 3.6 cm partway up the other. The road feed gives a pedestrian standing on level asphalt a 2 cm display offset. The player returned to the Sierra, drove 6.7 m, parked, selected **Night** and **Rain** on the map and walked back to the lit crossing. No blocked travel or browser errors were recorded.
+
+## From the garden gate to the first apple · 2026-12-31
+
+A stationary phone walker in Auto can regain finer detail after the display has fallen to one pixel per CSS pixel. In the 320 × 568 touch test, the trellis gained 2.25 times the rendered pixels, relinquished them on the first turn and backed off under sustained slow frames. The test used a controlled clock. See [Performance](PERFORMANCE.md#auto-while-looking-at-the-trellis) for the limits.
+
+At Orchard Farm the visitor can now follow a flower border through a lantern-lit arbor from the stone apron to the first apple. The two counter lights illuminate labeled Orin and Honeycrisp crates. A lever on the oak barrel opens and closes as cider runs from the nozzle to the rising surface in the cup.
+
+Android build 1798713564 passed v2 and v3 signature checks with the same certificate as the earlier releases. All 75 web files matched, including 20 vehicle models. The manifest requests no permissions. Offline touch Chromium ran the extracted game starting with the Integra in the visitor space. The walker reached the counter, poured and drank cider, walked through the arbor and picked an apple. The run included landscape at 844 × 390, tablet at 1024 × 768, desktop at 1280 × 720 and portrait at 320 × 568. Physical Android installation, frame pacing and thermal behavior remain unverified.
+
+The full suite passed 1,205 tests. After removing the hidden hoop caps, the 30 field tests, type check and production build also passed.

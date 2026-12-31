@@ -2,6 +2,7 @@ import * as T from "three";
 import type {Lighting} from "../lighting";
 import {finishes} from "./farmhouse";
 import {pathGlow,slate} from "./kitchenWalk";
+import {arborLight,standSite} from "./orchardArbor";
 import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
 import type {Batch} from "./bayPavement";
 
@@ -38,7 +39,7 @@ for(const [n,group] of [
   ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b","#a87143","#99623b","#845631"],
   finishes.map(set=>set[2]),
   [...sandstone,...slate],
-  ["#945934","#89613d","#765138"], // vertical cedar posts
+  ["#945934","#89613d","#765138","#ac713d","#a06538","#b37941"], // posts and oak staves
   ["#ffd688"], // glass lanterns
   [sconceGlass],[pendantGlass]
 ].entries()){
@@ -50,7 +51,7 @@ for(const [n,group] of [
 // A hinged door receives light in the same frame as the fixed cladding.
 const fixedFrame=new T.Matrix4();
 export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,light:Lighting,
-  porch?:"fixed"|T.Matrix4){
+  porch?:"fixed"|"stand"|T.Matrix4){
   const {geometry:g,material:m}=mesh;
   const color=g.attributes.color;
   const roles=new Uint8Array(color.count);
@@ -60,7 +61,8 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
   m.customProgramCacheKey=()=>"farm-siding";
   m.onBeforeCompile=s=>{
     s.uniforms.farmNight=light.lamps;
-    s.uniforms.hasPorch={value:!!porch};
+    s.uniforms.hasPorch={value:!!porch && porch!=="stand"};
+    s.uniforms.atStand={value:porch==="stand"};
     s.uniforms.porchFrame={value:porch instanceof T.Matrix4 ? porch:fixedFrame};
     s.uniforms.farmPhase=light.sky.phase;
     s.uniforms.farmCover=light.sky.cloud;
@@ -74,9 +76,10 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
     s.fragmentShader=`
       varying vec4 vFinish;
       varying vec2 vWall;
-      uniform bool hasPorch;
+      uniform bool hasPorch,atStand;
       uniform float farmNight,farmPhase,farmCover;
       ${pathGlow}
+      ${arborLight}
 
       // Fade a seam as its repeat approaches the pixel footprint.
       float joint(float u,float w){
@@ -159,6 +162,28 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       if(atStand && abs(vFinish.x)<2.01 && vFinish.y>.98 && vFinish.y<.99){
+         vec2 p=vFinish.xz;
+         vec2 crate=abs(vec2(abs(p.x)-.998,p.y+.453))-vec2(.44,.35);
+         float base=length(p-vec2(0.,-.37))-.267;
+         diffuseColor.rgb*=.36+.64*smoothstep(-.02,.115,min(max(crate.x,crate.y),base));
+       }
+       if(atStand && farmNight>.001 && vFinish.x>-.5 && vFinish.y<2.6){
+         vec3 yard=vFinish.xyz+vec3(${standSite.x.toFixed(1)},0.,${standSite.z});
+         totalEmissiveRadiance+=farmNight*diffuseColor.rgb*vec3(.82,.47,.206)*trellisLight(yard);
+       }
+       if(atStand && farmNight>.001 && vFinish.y<2.11 && abs(vFinish.x)<2.01){
+         // The two copper shades face the fruit. Light falls across the
+         // worktop and continues over its front edge onto the paving.
+         vec3 d=vec3(abs(vFinish.x)-.998,1.93-vFinish.y,vFinish.z+.46);
+         float side=1.-smoothstep(.36,.94,length(d.xz)-.36*d.y);
+         vec3 dir=normalize(vec3(-sign(vFinish.x)*d.x,d.y,-d.z));
+         float cosine=max(0.,dot(inverseTransformDirection(normal,viewMatrix),dir));
+         float beam=smoothstep(-.15,.25,d.y)*(.65+.52*side)*(.42+.58*cosine)/(.58+dot(d,d));
+         float edge=smoothstep(-.95,-.67,d.z)*smoothstep(.54,.88,d.y);
+         if(vFinish.y<.88)beam*=1.-.79*edge;
+         totalEmissiveRadiance+=farmNight*diffuseColor.rgb*vec3(1.02,.665,.32)*beam;
+       }
        if(hasPorch && farmNight>.001 && vFinish.x<1.1 && vFinish.z>-.3 && vFinish.y<.72 && style<8.5){
          float shade=1.-smoothstep(.08,.72,vFinish.y);
          totalEmissiveRadiance+=farmNight*diffuseColor.rgb*kitchenLight(vFinish.xz)*shade;

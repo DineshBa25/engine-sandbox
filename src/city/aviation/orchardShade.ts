@@ -1,4 +1,5 @@
 import * as T from "three";
+import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
 import {windmill,yards,waterButt,footway,overlook,pickingBoard,meadowGate as opening} from "./farmGround";
 import {pathLights} from "./kitchenWalk";
@@ -110,6 +111,16 @@ export function orchardShade(trees:Tree[]){
   }
   millBorder(roots);
   swalePlants(roots);
+  pathPlants(roots);
+  for(const s of [-1,1]){
+    const v=z+arbor.z+s*arbor.half;
+    stamp(x+arbor.x,v,.97,.48,.93,0,true);
+    for(let i=0;i<8;i++){
+      const h=i*arbor.top/8;
+      stamp(x+arbor.x+dayShadow.x*h,v+dayShadow.y*h,.84,.39,.72,1,true);
+    }
+  }
+  stamp(x+arbor.x+dayShadow.x*arbor.top,z+arbor.z+dayShadow.y*arbor.top,1.14,1.74,.76,1,true);
   for(const i of [-1,1])for(const j of [-1,1]){
     stamp(mill.x+i*mill.span,mill.z+j*mill.span,.42,.43,.99,0,true);
     for(let k=0;k<=28;k++){

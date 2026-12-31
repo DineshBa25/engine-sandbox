@@ -7,6 +7,7 @@ import {sprays} from "./foliage";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
+import {trainRoses} from "./orchardArbor";
 
 // Draw the planting and its contact on the soil from the same roots.
 // Continue the original random sequence for the vegetable rows beyond.
@@ -163,6 +164,7 @@ function gardenTrees(brush:ReturnType<typeof sprays>){
 function drivePlanting(){
   const brush=sprays(),rng=seeded(39571),yard=yards[0];
   gardenTrees(brush);
+  trainRoses(brush);
   function clump(x:number,z:number,h:number,flower=false){
     const y=fieldRise(yard.x+x,yard.z+z)-yard.level;
     const warm=rng()>.72;

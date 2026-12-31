@@ -12,6 +12,7 @@ import {yardLights} from "./yardLamps";
 import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
 import {gravelStart} from "../orchardEntry";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
+import {arborLight,pathSection} from "./orchardArbor";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -193,6 +194,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       ${fieldLamps}
       ${yardLights}
       ${pathGlow}
+      ${arborLight}
       // Scattered small chips in the worn return road. Rotate the grid
       // away from the wheel tracks and stop before individual chips alias.
       float roadChips(vec2 at,vec2 px){
@@ -426,9 +428,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // A worn shortcut from the cider counter joins the cut aisle
         // just before the sign. Keep the grass over its broken edges.
         if(abs(yardPoint.x-36.)<7. && abs(yardPoint.y-7.)<19.){
-          float bend=smoothstep(31.,40.,yardPoint.x);
-          float line=abs(yardPoint.y+3.1+5.9*bend);
-          float shortcut=max(line-.57,abs(yardPoint.x-35.5)-4.6);
+          ${pathSection}
           float aisle=abs(yardPoint.x-39.82+.21*sin(.58*yardPoint.y));
           float ends=abs(yardPoint.y-6.32)-15.99;
           float grit=.21*chips.r+.16*flecks.g+.46*gravel.g;
@@ -438,6 +438,14 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           vec3 earth=vec3(.313,.214,.122)*(1.+.66*chips.a);
           float trodden=1.-smoothstep(-.56,.48,walk);
           diffuseColor.rgb=mix(diffuseColor.rgb,earth,trodden*(.68+.35*stones.b));
+          // Let the gravel fan out at the first picking tree, then
+          // thin to bare soil where the mower follows the trunks.
+          float fork=min(shortcut,max(aisle-.56,ends));
+          float fines=1.-smoothstep(-.27,.16,fork+.55*grit+.15*flecks.b);
+          fines*=1.-smoothstep(-8.9,-4.2,yardPoint.y)*smoothstep(37.,39.4,yardPoint.x);
+          float chipsLight=roadChips(yardPoint,footprint);
+          vec3 sand=vec3(.398,.294,.173)*(.42+.93*chipsLight+.55*coarse.x);
+          diffuseColor.rgb=mix(diffuseColor.rgb,sand,.91*fines);
         }
         // A 125 mm chalk line belongs only to the signed parking space.
         // Filter the edges in screen space so the two lines hold at an angle.
@@ -487,6 +495,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
         if(fieldNight>.001 && weight>.99 && local.x>8. && local.x<25. && local.y>13. && local.y<29.)
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*kitchenLight(local-vec2(23.,14.));
+        if(fieldNight>.001 && abs(yardPoint.x-32.)<5. && abs(yardPoint.y+2.)<6.)
+          totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*trellisLight(vec3(yardPoint.x,0.,yardPoint.y));
         if(fieldNight>.001 && abs(service.x-2.)<5. && abs(service.y)<8.){
           vec2 spot=vec2(service.x-.86,abs(service.y)-4.52);
           float falloff=1.-smoothstep(.2,4.,length(spot));

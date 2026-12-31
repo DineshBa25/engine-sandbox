@@ -4,6 +4,7 @@ import type {obstacles} from "../plan";
 import type {Lamp} from "./bayLights";
 import type {Batch} from "./bayPavement";
 import {fieldRise,pickingBoard,windmill,yards} from "./farmGround";
+import {arborLight} from "./orchardArbor";
 
 // Keep the light, the bracket and its contact shadow in the same survey
 // frame even when the renderer rebases the world around a moving camera.
@@ -129,7 +130,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
     prepare.call(mat,shader,renderer);
     shader.uniforms.darkness=light.lamps;
     shader.uniforms.mill={value:mill};
-    shader.vertexShader=yardLights+`
+    shader.vertexShader=yardLights+arborLight+`
       uniform float darkness;
       uniform vec3 mill;
       varying float vSpill;
@@ -143,6 +144,8 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
         vSpill=darkness*(litStraw(p-yardLight2,n)+litStraw(p-yardLight3,n));
       #else
         vSpill=darkness*.63*yardLight(position-mill);
+        vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
+        if(darkness>.001 && abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
       #endif`);
     shader.fragmentShader="varying float vSpill;\n"+shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",`#include <emissivemap_fragment>
