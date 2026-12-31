@@ -4175,3 +4175,27 @@ The browser walk on `93d8bc8` reached the end of the sunflowers and stopped agai
 The Integra used to show a blank dashboard map at visitor parking. The Sierra and Integra now use the same chart of the lane, cross streets, farm driveways, canal and barn. The district covers both sides of the Southport crossing. Chromium displayed South Inlet and Orchard Farm at the house in the Integra, and South Inlet and Orchard Walk in an 844 × 390 Sierra driver view at night in rain. These checks used the files in Android build 1798676569. All 78 focused tests passed, along with TypeScript, Vite and package verification. This build contains 75 files totalling 46,315,795 bytes. The previous signing certificate matches.
 
 In the repeat on the extracted APK the player left the Integra in visitor parking, opened the gate, closed it from inside, crossed between the flowers and walked past the former obstruction to the top of the wheat field. The last 59 m gained 3.80 m in elevation. The continuous walk used no reset or fast travel. In a separate Sierra visit in night rain, choosing Orchard Farm through Directions placed the turquoise route over the gravel approach. The in-car display and the turn prompt agreed on a right turn in 395 m. Both final runs finished without a browser error.
+
+### From the wheat field to the ridge bench
+
+The path at Orchard Farm now ends in a gravel clearing with wildflowers, cedar rails, a timber seat and two lamps. The shade of the trees extends to the end of the path. At the first checkpoint, Chromium walked from visitor parking, used both sides of the field gate, crossed the sunflower beds and climbed the final 59 m of the trail. The rise was 3.80 m. The player sat and stood up in daylight and again after switching to night and rain. A first staged check had approached the fence to the side of the seat. The continuous walk followed the track and reached the seat without any position changes outside normal walking.
+
+The mobile views at 320 × 480, 390 × 844 and 844 × 390 and the tablet at 1,024 × 768 used browser emulation with the files extracted from the signed Android package. These checks used touch for prompts and keyboard movement. The seated daytime view looked back along the track toward the farm and town.
+
+Fixed camera comparisons at the gate then showed large oval marks instead of distinct leaves and a trunk that stopped below the centre of the crown. The apple trees now have forked branches and finer shoots. The tall shelter trees have a different profile without fruit. The first revision showed dark spokes in each crown. Painting the main branches before the outer leaves cleared that repetition. All four wind checks passed after repacking the plant textures.
+
+### Taking a break at Alder Fuel
+
+The Integra drove into the pump lane, stopped at x = −1,048.73 m, turned the engine off and paused a fuel sale. The player then walked through the automatic market doors, took an orange soda, scanned it and paid $2.25. The first attempt to sit down with the drink missed the interaction from a normal walking approach. The repeat visit reached the same spot, sat, drank the soda, stood up and reached the 6 cm park sidewalk through the middle of the pergola.
+
+The full suite passed 1,174 tests before the seating reach adjustment and the foliage pass. The final sources passed 105 focused tests covering the city, fields, crossings, pump driveways, visibility, lighting, highway traffic and Harbor Drive. The test output directory was on temporary storage. The two new garden aisles and all eight sitting positions have collision and approach checks.
+
+The player returned through the garden to the same car and restarted the engine. Android version code 1798679149 passed signature and manifest verification. Its 75 files total 46,327,334 bytes and match the final web build, including all 20 GLB files. The signing certificate matches the earlier Sunflowers build. SHA-256 for the APK is `a7caa01f29b75052d067f3c55c918b047032c47e4a4e1f608c85ff211a4dc819`.
+
+With the gamepad connected, a Sierra on Crown Avenue used directions to Alder Fuel in night rain. It stopped for the junction, turned onto Library Street and then into the pump aisle. The 302.24 m run recorded no collisions and needed no reset. The truck reached x = −1,049.13 m, z = −297.80 m. The pump required engine shutdown. Fuel rose from 72.62 to 75.65 L and stayed there after pausing the sale. This drive used the previous signed package, before the final change to the orchard trees. The two station runs check the Crown Center and Alder Fuel section of Harbor Drive.
+
+After refuelling, the driver got out, operated the Sierra door, sat down in the garden, returned and restarted at the same pump. The emulated gamepad returned to centre and resumed driving input. The driver view refreshed the mirrors in the rain. The run ended with no browser or contact errors.
+
+### Final orchard check
+
+With the game files extracted from version 1798679149 and networking disabled, Chromium left the Integra in the farm visitor bay, walked beside the new tree rows, opened and closed the gate, took the path between the sunflowers and climbed to the ridge. The walk used the same four emulated phone and tablet sizes as the first check. The player sat on the bench, stood up, switched to night rain through the map, sat again and returned to the path. The same vehicle remained at the house. No browser errors were recorded. Physical Android graphics, installation and frame pacing still need a device check.

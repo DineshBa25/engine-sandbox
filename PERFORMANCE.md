@@ -5010,3 +5010,35 @@ Chromium used the same 960 × 540 desktop viewport, Integra and daylight setting
 These are individual software WebGL sessions with local assets. Startup includes the first game frame. Heap samples come from the browser at capture time. Running multiple builds and browsers simultaneously pushed one intermediate startup to 212.5 seconds, so that sample is excluded from the comparison.
 
 The full ridge walk on build 1798676569 used 14 primary draws and 51,596 triangles at the foot of the wheel track, or 34 draws and 266,358 triangles across all passes. The median of seven synchronized reads was 578.3 ms. Turning back toward Port Alder from the crest exposed 606 draws and 1,681,259 triangles across all passes. The heap samples were 462 and 467 MB. Both views used Chromium software WebGL at 960 × 540. The city-facing view warrants further visibility work.
+
+### From the wheat ridge to Alder Market
+
+Chromium with Mesa llvmpipe, local production bundles, 960 × 540, daylight and clear weather. The first column uses the city at `a41bb2a`. Both runs use the Integra with the same seat, steps and camera angles. Counts include every pass, including mirrors in the driver view. The ridge pair uses a draw counter in a copy of the game. These comparisons precede the separate leaf detail pass below.
+
+| View | Draws before → after | Triangles before → after | JS heap MB before → after |
+| --- | ---: | ---: | ---: |
+| On foot beside the Integra, looking down the wheat track | 629 → 630 | 1,930,021 → 1,708,841 | 455.0 → 455.4 |
+| Same place looking back at the new bench | 209 → 211 | 1,039,388 → 1,041,064 | 458.6 → 459.6 |
+| Alder Fuel driveway, chase camera | 518 → 520 | 1,986,933 → 1,888,395 | 455.7 → 457.1 |
+| Driveway, seated driver with mirror refresh | 1,387 → 1,388 | 3,851,323 → 3,630,641 | 461.1 → 460.2 |
+| Stopped at the pump | 534 → 536 | 2,018,795 → 1,919,399 | 462.5 → 465.4 |
+| Facing the garden from the shop | 671 → 672 | 1,386,372 → 1,239,140 | 479.0 → 478.8 |
+| Looking directly through the pergola | 172 → 165 | 1,075,454 → 875,476 | 484.6 → 480.5 |
+
+The city view from the crest lost 221,180 triangles across all passes. Instanced geometry fell from 737,370 to 514,506 triangles. Distant district fittings accounted for 156,192 of that reduction and signal lenses another 66,816. The physical lights continue to cycle. The reverse view gains two draws for the foreground bench and flowers.
+
+The median of six synchronized frame reads on the crest went from 2,725.5 to 2,729.2 ms. Browser start to the first interactive frame took 90.1 and 165.8 seconds at the crest and 107.1 and 151.2 seconds on the driveway. These software runs shared CPU time with builds, tests and other browsers. The runs measure work submitted to WebGL. Timing varies too much to infer a frame rate or a loading change on a phone.
+
+### Apple rows and windbreaks
+
+At 960 × 540 in the isolated farm layer, a fixed camera looking down the orchard used 25 draws before and after. Triangles rose from 216,471 to 219,495. A nearby branch view used 24 draws and rose from 186,419 to 189,443 triangles. The view over the two lanterns into the windbreak held at 18 draws and 166,704 triangles. The renderer reported the same number of textures in each pair.
+
+The shared foliage sheet grew from 1,024 × 512 to 1,024 × 1,024. The extra RGBA8 data with mip levels costs about 2.67 MiB. The two-channel 1,776 × 768 shadow map adds about 0.47 MiB over the earlier 1,536 × 768 map. Those are estimated texture sizes. JS heap samples do not measure graphics memory.
+
+With the new sheet installed, the four fixed cameras at the gate, among the stems, along the ridge and across the rows all showed movement under wind. In each camera, zero pixels changed when comparing two calm frames at different times or two windy frames at the same paused time.
+
+The Sierra night drive used the signed build just before the final leaf pass in an 844 × 390 touch viewport. Crown Avenue in the rain used 1,627 draws and 2,316,035 triangles across all passes. The approach on Library Street used 890 draws and 1,308,027 triangles. At the dispenser the same chase camera used 980 draws and 1,442,568 triangles. The controls used an emulated gamepad and touch. The simulation clock advanced between captured frames.
+
+On returning from the table, a driver frame in the Sierra with 170 mirror draws used 1,572 draws and 3,186,124 triangles in total. The final Android files loaded to an interactive Integra at the farmhouse in 101.8 seconds on the shared software renderer. The first view of the apple rows recorded a transient JS heap sample of 681.6 MB. The next photo beside the same row showed 459.0 MB. The 320 × 480 view at the gate used 41 draws and 247,809 triangles across all passes. The earlier build used 40 draws and 244,947 triangles at a slightly different walking position.
+
+On the final walk, the 390 × 844 portrait view up the track used 30 draws and 205,814 triangles. At the top, the 960 × 540 view back toward Port Alder on foot used 607 draws and 1,469,503 triangles with 468.9 MB in the sampled JS heap. The Integra remained parked at the farmhouse, outside the near field. The comparison at the top of this section includes a parked car near the camera.

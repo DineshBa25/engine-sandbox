@@ -3510,3 +3510,23 @@ The bottom row of the orchard foliage sheet packs verge grass, daisies, wheat an
 `farmGround.ts` supplies the canal, farm roads and cross lanes to the ground painter and dashboard. The dashboard follows the tyre surface on Orchard Walk. It draws the same quadratic bends as the driveway texture around the garden. The dashboard stores these paths in metres on the first visit. A closer view fades in over the last 116 m to the visitor space. Directions and the reverse camera still take precedence.
 
 The cross aisle between sunflower rows 13 and 18 continues past the trees. The soil shader bends the path toward the third tractor track on the ridge, with two worn strips 1.3 m apart. That pattern uses the existing field texture samples and adds no overlapping pavement.
+
+### A seat at each end of the trip
+
+The last wheel track above the sunflowers, the distance hint and the ridge bench use one point in `aviation/farmGround.ts`. Each fence span and seat foot follows the triangulated field, accounting for the 90 mm offset of the visible soil. The cedar bench uses the existing timber shader. Wildflowers share the moving field material. The two lights follow the same dusk switch as the farm buildings. The soil carries the gravel clearing and light pools. The orchard shadow texture reaches 80 m farther into the windbreak at the original three samples per metre.
+
+At Alder Fuel, `architecture/marketGarden.ts` places a pair of open pergolas. The four tables have a total of eight benches. A sitting position and its drink placement are calculated from the same table centre. The slats, lanterns and beds join the existing street geometry batches. `architecture/forecourt.ts` draws the paver joints and the slatted shadows in the existing wet apron surface. The last 1.2 m of the mesh and its wheel and walking samples rise 42 mm together.
+
+Seat and tabletop dimensions draw on the [US Access Board guide to benches and dining surfaces](https://www.access-board.gov/ada/chapter/ch09/). The clear approach to the view follows the [outdoor viewing area guidance](https://www.access-board.gov/aba/guides/chapter-10-outdoor/). These are design references. The simulator does not measure regulatory compliance.
+
+### The skyline from ground level
+
+A district mesh stores fittings after the structural parts. Live door transforms use the absolute offset in the combined buffer even when a shorter draw hides them. From ground level the nearest point of the whole district has to pass 460 m before the draw can shorten. Elevated cameras retain the longer range. Collision geometry stays active.
+
+The traffic light draw groups all three lenses of a head. It tests the current camera and mirror together, after the walking camera has settled, then writes visible heads in street order. A slot caches the head index and active colour separately. Looking back after a signal has changed uses the current traffic clock and held pedestrian crossings. Signal logic, waiting vehicles and wet reflection sources continue independently of the draw.
+
+### Orchard Farm at walking distance
+
+`aviation/orchardLeaves.ts` draws twigs first, then layers pointed leaves and small groups of fruit over them. The same sheet has two 512 px crown tiles and eight 256 px tiles for shoots, flowers, grass, wheat and bark. `foliage.ts` shares the tile rectangles between painting and mesh construction. Only the tips in the grass and grain tiles use the wind displacement. The tall trees above the ridge use a separate leaf pattern without apples.
+
+The apple mesh has a tapered trunk, upper leader and five forked limbs. Fruit and the small twigs are illustrations on the leaf clusters. The [University of Minnesota apple guide](https://extension.umn.edu/fruit/growing-apples) describes the short spurs that bear the fruit. The orchard by the gate uses the same eighteen tree positions for the stems, solid trunks, planted fringes and shadow footprints. The soil shader reads the contact channel to place mulch around those trunks without adding a layer of ground polygons.

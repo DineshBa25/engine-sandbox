@@ -50,7 +50,7 @@ In the barn, walk along the green conveyor to its red and green buttons. Choose 
 
 For the **Sunflower Walk**, use **Map → City → Fast travel → Orchard Farm**. Stop the engine, choose **Walk** and follow the gravel past the visitor sign. Look between the hay rolls and the apple trees for a green gate. Choose **Open field gate**, walk through and step away from the track before closing it. Turn left along the fence to find the path between the flowers. At night, follow the low lights on the posts.
 
-Turn right between the sunflowers. At the last row, follow the worn path as it curves left between the trees. Walk along the wheel tracks through the wheat. From the top of the rise, turn around to look back toward the barn. Head back toward the striped awning for cider.
+Turn right between the sunflowers. At the last row, follow the worn path as it curves left between the trees. Walk along the wheel tracks through the wheat. At the top, look for the two lanterns on the fence. Choose **Sit on bench** to look back over the barn toward Port Alder. If you brought cider, choose **Take a seat** and then **Sip cider**. Choose **Stand up** to return to the path.
 
 To drive to the front garden, open **Map → City → Directions** and select **Orchard Farm**. At Southport Road, stop and look for cross traffic. Follow the right-hand pair of tracks past the apple trees. Turn right at the farm sign. Follow the low apple trees up the slope, pass between the wheat plots and turn left before the parked flatbed. Park beside the visitor sign and choose **Walk**. To leave, drive forward around the gravel loop and turn left at the main track. The blue Port Alder sign points back to Marina Way. Stop at the white line by the octagon and look for people crossing. Check both directions for moving traffic and watch for vehicles turning left from Marina Way.
 
@@ -114,7 +114,9 @@ Slow down before turning right into the station. Stop short of the sidewalk and 
 
 Follow the arrows between the pump islands. Stop beside a dispenser, turn the engine off and choose **Refuel**. The light below your pump number changes from **Ready** to **Fueling**. Tap the amount to pause. **Resume** continues the same sale while the car stays parked at that nozzle.
 
-Choose **Walk** and look at the dispenser face nearest the car. The last total remains there in dollars, litres and US gallons. The sign quotes the price per US gallon. You can also open the driver's door here. Return, start up and continue toward the exit on Union Square.
+Choose **Walk** and look at the dispenser face nearest the car. The last total remains there in dollars, litres and US gallons. The sign quotes the price per US gallon. You can also open the driver's door here.
+
+For a break, walk into **Alder Market** and face a can in one of the two middle coolers. Choose **Take**, walk around to the front of the counter and face the scanner. Choose **Scan** and **Pay**. Outside, follow the brick paving on either side of the shop to the garden tables. Choose **Take a seat** and **Drink**. With empty hands, choose **Sit at table**. The open aisle under the beams leads to the park. Return to the car and continue toward the exit on Union Square.
 
 If you select **Harbor Pier** at a pump, follow the aisle you’re facing. Yield to people on the sidewalk, then turn right from the Union Square exit or left from the Library Street exit. The green signs across the road point toward the pier and Airport Road.
 

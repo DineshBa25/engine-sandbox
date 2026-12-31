@@ -6,6 +6,11 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 Work along Harbor drive in both directions, starting on Pine Avenue. Check each section from the driver’s seat and on foot in daylight, darkness and rain. Keep the shared flight world working while the city takes priority.
 
+- [x] Give the path through Orchard Farm's wheat a destination and extend the ground shadows to the trees at the top.
+- [x] Give the apple rows smaller fruiting shoots, forked branches, distinct leaf edges and grass along the mulch. Keep the track through the field gate clear.
+- [x] Connect Alder Market to the public garden with planted walks and seats for visitors carrying drinks.
+- [ ] Follow both garden aisles all the way to the next street. Check the transition between the park path and the public sidewalk with a stroller or wheelchair-sized clearance.
+
 - [x] Fit parking bays around actual garage entrances, lower the vehicle crossings and keep the Pine Hills taxi stand clear of driveways.
 - [x] Give the first Pine Hills blocks layered maples, firs, porch beds and shaded lawns. Match Pine Avenue mailbox numbers to house entrances and keep posts and carts clear of the paths.
 - [x] Protect sight lines near signalized Pine Avenue crossings with low planting, striped shoulders and open drainage channels.

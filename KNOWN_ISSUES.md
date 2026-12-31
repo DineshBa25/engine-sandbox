@@ -1076,3 +1076,11 @@ The porch lanterns use a fixed pattern on the siding, door and deck. A visitor p
 The daytime return test waited 108 simulated seconds at Southport. The repeat in night rain waited 23 seconds. Those figures include the automated driver's conservative gap selection. At busy times a stopped car on Southport can move as soon as a pedestrian or a turning vehicle clears its lane.
 
 The dashboard shows the main farm lanes and the turning loop. It omits footpaths and individual field entrances. Turn guidance covers the visitor route. The minor lanes across the canal are visible for orientation and have no automatic turn guidance.
+
+### Wheat ridge and market gardens
+
+The timber beams over the garden tables are open to the sky. Expect rain between the slats. The stripes on the pavers follow the daytime sun direction and fade as the lamps come on. The lamps have fixed pools of light. They do not project a moving visitor's shadow onto the ground.
+
+The bench above Orchard Farm looks back toward the city. The wheat is tall enough to obscure parts of the path from the seated viewpoint. The fence runs only along the edge of the rest area. Walk around either end to reach the pasture. The trees in the windbreak have individual trunk collisions.
+
+The leaves and apples are drawn in clusters on angled surfaces. At very close range a cluster can look thin when viewed edge on. Apples on those trees are scenery. For an apple you can carry, use the packing line in the red barn.
