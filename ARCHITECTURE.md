@@ -3776,3 +3776,9 @@ The addition shares a wall with the dining room. Only the part inside the extens
 The park occupies the corner between the two sidewalks and the north face of Seaport Terrace. The curb ramps, paths and planting strips share the junction coordinates. Separate slabs meet at their edges. The survey records each walkable top. The two entrances reach a single bench pad with space beside the seat. The paver material places contact shadows under the feet at the same coordinates as the bench.
 
 The world-space plinth, plaques in the parking sign atlas, collision rectangle and reading spots share the casting position. The marine sculpture uses the garden visibility groups. A trunk in a raised bed starts at the soil height. Its canopy width is independent of its height so the branches stay outside the parking decks. The foliage and flowers use the existing tree and garden instance batches.
+
+### Scenery shared between the road and rear cameras
+
+Large static paving, vegetation, column and light batches use the same selection as distant buildings. Each run contains up to 48 consecutive instances in a 192 m box. The two cameras share one packed list and every visible run contributes its camera mask. The selection preserves construction order, colors and pending upload ranges even when a frame is skipped. Short-range detail uses its own distance filters. Batches with moving parts keep stable indices.
+
+The cutoff is 180 instances. Below it the whole batch still uses a single box test. The garden, the car and the engineering view keep their original close geometry.

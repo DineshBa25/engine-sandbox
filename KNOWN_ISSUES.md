@@ -1178,3 +1178,7 @@ The kitchen clock measures elapsed time in the current simulation. It does not t
 ### Seaport Terrace
 
 Salmon Run is a fixed sculpture. The ribbons and ripples are cast metal. The garden gets its night lighting from the city's baked light pools. The shrubs are permeable ground cover. Only the trunks, hedge, plinth, bench, bollards and raised planters block travel. Recheck the lamp falloff and bronze highlights on physical phones.
+
+### Static scenery selection
+
+A run can include some instances just outside the visible region, especially along a long straight. The renderer keeps the whole run when it intersects either camera. Recheck frame pacing and memory use on a physical phone during turns with the rearview mirror visible.

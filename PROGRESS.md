@@ -4631,3 +4631,9 @@ The empty corner opposite Maple Place now has paths from both streets, a seat fa
 The three public parking terraces now use branching, height-adjusted trees and individual flowers in capped planters. Initial renders showed unrelated furniture shadows across the Seaport path. The updated paving places them under the actual bench.
 
 TypeScript, Vite and 83 focused tests passed. In offline Chromium using the game from signed build 1798737621, the Integra drove into the Maple Place visitor bay and stopped. The player crossed Library Street in live traffic, read the plaque, sat down, changed to 320 × 568 portrait and stood up. The return used the other path and the same crossing. After walking back to within 12 cm of the starting point, the player returned to the same parked car and restarted its engine. No browser errors or blocked travel events were recorded. This used emulated controls and timed simulation steps. Physical device testing remains open.
+
+### Street geometry in both cameras · 2026-12-31
+
+A single pavement batch submitted 4,174 sidewalk slabs. The city now checks consecutive runs of large static batches against both lenses. All 1,213 tests, TypeScript, the production build and the Android signing and asset checks passed. In ten camera comparisons on the two garden approaches, total triangles submitted across all passes fell by 4.3% to 10.5%. The detailed planting added one to three draw calls to the totals.
+
+Replayed the Integra in daylight and the Sierra in night rain with the offline game files in Chromium. Both engines started and both cars accelerated without blocked travel or browser errors. Captures include the driver and chase cameras, a 320 × 568 phone, 844 × 390 landscape, 1024 × 768 tablet and 1280 × 720 rolling shots. These use fixed starting positions for repeatable camera measurements. The Library Street pose straddles a painted median. The short comparisons do not count as a complete street drive.

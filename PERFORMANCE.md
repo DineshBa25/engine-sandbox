@@ -5722,3 +5722,24 @@ Isolated the Seaport Terrace entrance, parking structure, vegetation, curb ramps
 | Plinth at night | 21 | 24 | 30,866 | 35,753 |
 
 These are scenery comparisons. The city already binds the shared textures elsewhere. Verify the cost in the complete route and measure on a handset.
+
+### Both cameras at Seaport Garden · 2026-12-31
+
+Compared the city in Android builds 1798735702 and 1798738213 in offline Chromium with touch emulation and software WebGL. The Integra approached the corner on Harbor Drive in clear daylight. The Sierra faced down Library Street at night in rain. Each run started from the same saved pose as its comparison, used a fixed simulation clock and instrumented renderer calls, switched cameras and accelerated. The totals include the extra rendering passes. These runs include the garden and the new planters.
+
+| Vehicle and view | Calls | Triangles | All calls | All triangles | Reduction across passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Integra · 844 × 390 chase | 183 → 185 | 708,819 → 632,674 | 620 → 622 | 2,097,510 → 2,006,429 | 4.3% |
+| Integra · 844 × 390 driver | 369 → 372 | 1,602,416 → 1,476,279 | 839 → 842 | 2,983,159 → 2,827,146 | 5.2% |
+| Integra · 320 × 568 driver | 329 → 331 | 1,291,212 → 1,115,389 | 665 → 667 | 2,524,367 → 2,318,668 | 8.1% |
+| Integra · 1024 × 768 chase | 170 → 171 | 613,198 → 509,655 | 520 → 521 | 1,939,068 → 1,820,589 | 6.1% |
+| Integra · 1280 × 720 rolling | 183 → 185 | 657,251 → 573,974 | 538 → 540 | 1,993,233 → 1,895,020 | 4.9% |
+| Sierra · 844 × 390 chase | 127 → 129 | 371,903 → 291,110 | 881 → 883 | 999,377 → 903,648 | 9.6% |
+| Sierra · 844 × 390 driver | 352 → 352 | 1,359,794 → 1,199,817 | 1,188 → 1,189 | 2,178,904 → 1,974,145 | 9.4% |
+| Sierra · 320 × 568 driver | 294 → 293 | 1,187,462 → 1,017,621 | 1,049 → 1,050 | 1,896,082 → 1,696,429 | 10.5% |
+| Sierra · 1024 × 768 chase | 95 → 97 | 306,108 → 223,739 | 840 → 843 | 931,336 → 834,061 | 10.4% |
+| Sierra · 1280 × 720 rolling | 105 → 107 | 326,151 → 243,668 | 852 → 855 | 951,383 → 853,994 | 10.2% |
+
+Integra maxima across these captures were 471 → 474 geometries, 95 → 95 textures and 468.0 → 469.2 MiB of JS heap. Wall time to the first controlled frame was 90.971 → 173.627 s. Sierra maxima across these captures were 701 → 702 geometries, 129 → 129 textures and 466.9 → 464.2 MiB of JS heap. Wall time to the first controlled frame was 98.391 → 265.201 s. The captures shared CPU time with different build and test workloads. Neither these cold starts nor screenshot times estimate phone frame rates.
+
+An independent test compared every transformed box in the 45 participating batches against the union of two camera frusta in ten poses, including the farm entrance, mirror views and flight altitude. Every visible placement kept its transform and tint. A 360° pan at one degree per step gave 0.16 ms median and 2.14 ms p95 CPU time for the selection, excluding rendering. All reference transform and tint buffers together used 1.91 MiB, including the existing skyline selection. Those are additional CPU copies, separate from the GPU buffers.

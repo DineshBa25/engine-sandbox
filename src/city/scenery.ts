@@ -241,8 +241,14 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       const streetDetail=shape==="box" || shape==="column" || shape==="fence" || shape==="trail" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
       const ground=streetDetail && shape!=="box" && shape!=="column";
+      // One sidewalk draw can cover all of Port Alder. Clip the broad
+      // static batches in runs, using both the main and rear cameras.
+      // Leave short-range fittings and their moving indices alone.
       const skyline=shape==="wall" || shape==="home" || shape==="roof" || shape==="hip";
-      const districts=skyline && instances.length>400 ? instances.districts(mesh,view.boxMask):undefined;
+      const pavedSurface=ground && shape!=="fence";
+      const landscape=shape==="turf" || shape==="column" || shape==="leaf" || shape==="light";
+      const clip=!local && (skyline || pavedSurface || landscape) && instances.length>=180;
+      const districts=clip ? instances.districts(mesh,view.boxMask):undefined;
       tiles.push({mesh,range,streetDetail,ground,structural:instances.length,districts});
       world.add(mesh);
       yield;
