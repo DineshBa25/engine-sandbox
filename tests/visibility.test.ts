@@ -8,21 +8,24 @@ import { windbreaks } from "../src/city/aviation/foliage";
 test("apple rows keep their tint across skipped frames, walk turns and mirror views",()=>{
   const world=new T.Group(),view=cityView(world),material=new T.MeshBasicMaterial();
   const front=new T.PerspectiveCamera(65,1,.1,100),back=front.clone();
+  // Two picking trees in the same 32 m block, two planting intervals
+  // apart. Turning around on the aisle must exchange the visible crown.
+  front.position.z=back.position.z=10.25;
   back.rotation.y=Math.PI;
-  const draw=windbreaks(world,material,[-42,42].map(z=>({
-    x:0,y:0,z,r:2,h:4,turn:0,tint:z<0 ? "#ff0000":"#00ff00",apple:true
+  const draw=windbreaks(world,material,[4,16.5].map(z=>({
+    x:0,y:0,z,r:2,h:4,turn:0,tint:z<front.position.z ? "#ff0000":"#00ff00",apple:true
   })),view);
   const trees=world.children[0] as T.InstancedMesh;
   view.prepare(front);
   draw();
   assert.equal(trees.count,1);
-  assert.equal(trees.instanceMatrix.array[14],-42);
+  assert.equal(trees.instanceMatrix.array[14],4);
   view.defer();
   draw();
-  assert.equal(trees.instanceMatrix.array[14],-42);
+  assert.equal(trees.instanceMatrix.array[14],4);
   view.prepare(back);
   assert.equal(trees.count,1);
-  assert.equal(trees.instanceMatrix.array[14],42);
+  assert.equal(trees.instanceMatrix.array[14],16.5);
   assert.equal(trees.instanceColor!.array[1],1);
   view.prepare(front,back);
   draw();

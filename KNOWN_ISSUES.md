@@ -1158,3 +1158,5 @@ At the city overlook, distant street furniture can change at a tile boundary. Th
 ## Orchard harvest
 
 Harvest crates and the fruit inside them are scenery. The reachable low apples on the six trees remain the picking targets. Higher leaves use layered, cutout branches, which can appear flat when looking straight up from inside the canopy. The soft ground shadows follow a fixed daylight direction. Physical Android installation and thermal performance remain untested.
+
+Recheck frame pacing on a handset near the picking lamp in rain and looking back out of the driveway. Offscreen geometry now leaves the draw there, but software WebGL times varied widely, and the latter view still submits more triangles than before the tree changes.

@@ -248,7 +248,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const table=orchardTable(area,solids,light,lamp,detail);
   const drips=orchardDrips(area,light);
   const gate=fieldGate(area,solids,lamp,light,slide);
-  const pump=windpump(area,light,solids,lamp);
+  const pump=windpump(area,light,solids,lamp,detail);
   finish();
   root.add(area);
   const frameFarms=()=>{

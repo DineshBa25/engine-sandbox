@@ -5607,3 +5607,21 @@ Repeated the 844 × 390 comparison using two software WebGL contexts in Chromium
 The night results were especially noisy. The earlier version ranged from 224 to 940 ms and the update from 208 to 1,155 ms. Thirteen of 24 pairs took longer with the new geometry. These figures include scheduling delays on the shared host and do not represent Android frame rates.
 
 A separate pass summed process CPU time in the dedicated browser with Chromium’s SystemInfo.getProcessInfo. Across 12 pairs per angle, the median change within each pair was −8.5% on arrival, −1.6% at the sign by day, −0.7% along the aisle and +21% at the sign by night. This sample agreed with the wall time on the night penalty but gave different results by day. The clearest place to reduce work is the area around the lit sign.
+
+### Follow-up at the orchard gate
+
+The preceding timing runs used the initial harvest build. After narrowing the apple cells and culling offscreen sections of the well tower, all 18 isolated farm PNGs matched that build byte for byte. The renderer submitted 1,640 to 10,944 fewer triangles per view with a median saving of 5,632. Two views saved a draw and 16 kept the previous draw count. Texture counts were unchanged. The updated numbers below are for Android build 1798731270’s source.
+
+| Farm view | Before harvest | First harvest build | After culling |
+| --- | ---: | ---: | ---: |
+| Drive toward the house | 311,849 | 330,487 | 324,911 |
+| Drive toward the gate | 50,697 | 67,131 | 59,915 |
+| Picking row | 181,463 | 188,185 | 182,977 |
+| Sign with wet ground at night | 195,965 | 203,185 | 197,553 |
+| Crates up close | 50,791 | 58,011 | 51,483 |
+| Inside the canopy | 219,132 | 226,256 | 217,280 |
+| Above the trees | 280,939 | 288,063 | 284,223 |
+
+In the full game, the final daylight walk from the Integra used 55 draws and 286,124 triangles at the first tree. On a 320 × 568 viewport looking along the path, the frame went from 341,589 to 332,037 triangles. At night in rain the Sierra walk dropped from 276,425 to 270,561 at the first tree and from 324,823 to 315,271 along the path. All four draw counts stayed the same. The concurrent replays reached their saved starts after 86 s and 84 s. The daylight JS heap sample reached 790 MB after picking, then fell to 479 MB in the narrow view. The night samples at the same stops were 483 MB and 474 MB.
+
+Repeated the paired software WebGL measurement against the pre-harvest version after culling. The median of 12 paired wall-time changes was +2.5% at the lit sign and −28.4% on the driveway. Corresponding paired CPU time changes were −1.7% and −17.1%. Individual frames at the sign ranged from 219 to 664 ms before and 232 to 1,045 ms in the final version. The large swings make the geometry counts a more reliable measure of the change than the apparent speedup on the driveway.

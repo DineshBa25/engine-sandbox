@@ -7,6 +7,7 @@ import type {Lamp} from "./bayLights";
 import {surface} from "./bayPavement";
 import {windmill} from "./farmGround";
 import {fitLamps,lightMill,millBase} from "./yardLamps";
+import type {FarmDetail} from "./farmDetail";
 
 const {x,z,span,hub,radius}=windmill;
 const zinc="#a5b7b9",steel="#647879",iron="#344745",enamel="#a53924",cream="#fff3cd";
@@ -69,6 +70,7 @@ function tower(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,l
   const frame=surface(root,m);
   frame.name="Orchard Farm / well tower";
   lightMill(frame,light,finishes);
+  return frame;
 }
 
 function windwheel(parent:T.Group){
@@ -124,12 +126,15 @@ function millHead(group:T.Group){
 // The vane stays downwind as the wheel turns sideways to unload it.
 // Follow the gearbox through a full three wheel turns per pump stroke.
 // Speed governor and linkage lengths are illustrative, in SI units.
-export function windpump(area:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
+export function windpump(area:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp,detail?:FarmDetail){
   const y=millBase;
   const frame=new T.Group(),bearing=new T.Group();
   frame.position.set(x,y,z);
   area.add(frame);
-  tower(frame,light,solids,lamp);
+  // The crates, yard lights and tower share one static mesh. Only trim
+  // these parts. The moving wheel, rod and brake use separate transforms.
+  const fixed=tower(frame,light,solids,lamp);
+  detail?.(fixed,frame);
   frame.add(bearing);
   bearing.position.y=hub;
   const head=millHead(bearing),wheel=windwheel(head);

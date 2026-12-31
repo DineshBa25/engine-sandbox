@@ -3742,3 +3742,5 @@ The instanced apple geometry starts with the leader, primary forks and full leaf
 The grass beside the driveway uses the same list of trees as the scenery. A 19 m setback leaves the bend clear. The field shader uses the spacing of each row to place the mower tracks and the existing contact texture to break up the mulch edges. The root treatment draws on [University of Minnesota Extension’s apple-growing guide](https://extension.umn.edu/fruit/growing-apples).
 
 The lamp, sign and crates share the wind pump’s existing geometry batch. Each stack supplies one footprint for collisions, the shadow map and close contact shading. Finish tags distinguish the lamp glass, posts and crate wood so the grain can fade at a distance without dimming the bulb.
+
+Apple trees use 8 m cells. Each cell includes the full rotated bounds of its trees, even where a branch crosses the grid line. The well tower supplies its frame to `farmDetail` so 96-triangle runs of the static batch can leave the camera view independently. The wheel, pump rod and lever keep their own transforms. Light position, picking and collisions run independently of the visible triangles.

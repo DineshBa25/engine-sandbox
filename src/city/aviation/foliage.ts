@@ -250,7 +250,9 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   }
   // One draw per tree form. Each cell has a conservative
   // box around all its branches, so even the tops of the trees count.
-  const span=kind==="tall" ? 180:32,cells=new Map<string,Tree[]>();
+  // An apple aisle is only 6.2 m wide. A turn at the sign can hide
+  // almost every tree in a 32 m cell behind the camera.
+  const span=kind==="tall" ? 180:kind==="apple" ? 8:32,cells=new Map<string,Tree[]>();
   for(const tree of trees){
     const key=Math.floor(tree.x/span)+","+Math.floor(tree.z/span);
     let cell=cells.get(key);
