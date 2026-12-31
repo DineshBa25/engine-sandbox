@@ -1,7 +1,8 @@
 import * as T from "three";
 import type {Tree} from "./foliage";
-import {windmill,yards,footway,overlook,pickingBoard,meadowGate as opening} from "./farmGround";
-import {millBorder,swalePlants} from "./farmGarden";
+import {windmill,yards,waterButt,footway,overlook,pickingBoard,meadowGate as opening} from "./farmGround";
+import {pathLights} from "./kitchenWalk";
+import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
 import {meadowHedge,runs,rolls} from "./hayMeadow";
@@ -80,6 +81,17 @@ export function orchardShade(trees:Tree[]){
   stamp(756,-1150+7.74,.73,2.48,.83,0,true);
   stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];
+  // The root stays dark in cloud. Only the shorter, offset patch
+  // follows the same daylight control as the trees and buildings.
+  function stalk(u:number,v:number,h:number){
+    const r=.174+.42*h;
+    stamp(u,v,r,r,.76,0);
+    stamp(u+dayShadow.x*h*.55,v+dayShadow.y*h*.55,r,r,.59,1);
+  }
+  fenceGrass(stalk);
+  frontBeds((_tile,u,y,v,_w,h)=>{
+    if(y<.15)stalk(x+23+u,z+14+v,h);
+  });
   const mill=windmill;
   for(const {base,bulb} of yardPosts){
     const a=mill.x+base.x,b=mill.z+base.z;
@@ -137,6 +149,14 @@ export function orchardShade(trees:Tree[]){
   footprint(-4.55,0,2.52,8.24,2.58);
   footprint(23,14,15.5,10.6,6.28);
   footprint(23,8,14.1,3.51,3.12);
+  // The kitchen extends beyond the rectangle of the main roof.
+  // Include the trellises, the garden barrel and the mailbox post.
+  const kitchen=23+waterButt.x;
+  footprint(kitchen,21.29,7.56,4.9,3.48);
+  footprint(kitchen,14+waterButt.z,.76,.81,1.38);
+  footprint(21.03,1.37,.42,.61,1.39);
+  for(const side of [-1,1])footprint(kitchen+side*4,21.27,.48,3.25,2.95);
+  for(const [u,v] of pathLights)stalk(x+23+u,z+14+v,.68);
   footprint(29,.06,3.65,1.54,2.85);
   // The two ranks leave daylight between adjacent rolls. Keep the
   // dark contact narrow and let just the sun shadow extend past them.

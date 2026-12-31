@@ -1,5 +1,5 @@
 import { stationBlock, stationExits } from "./fuel";
-import { avenues, halfRoad, laneCenter, localOffset, medianOffset, roads, streets, type Point } from "./plan";
+import { avenues, halfRoad, laneCenter, localOffset, meadowRoad, medianOffset, roads, streets, type Point } from "./plan";
 
 export type Junction = Point & {
   index: number;
@@ -185,7 +185,17 @@ export const fuelJunctions=stationExits.map(({x})=>keys.get(x+":"+willow)!);
 // the waterfront. Only the former need new priority markings.
 const onUnion=({x,z}:Point)=>x===fuelJunctions[0].x && z<willow && z>pierJunctions[0].z;
 const unionWalks=junctions.filter(n=>onUnion(n) && !n.signal);
-export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,crownJunction,...pierJunctions,ridgeJunction,orchardJunction];
+// The four residential blocks returning from the highway have three
+// priority crossings. Meadow stops, Central, Union and Library continue.
+export const meadowJunctions=[-1220,-1110,-1000].map(x=>keys.get(x+":"+meadowRoad)!);
+// A single column carries the luminaire, street blades and octagon so
+// no light pole can obscure STOP. The first southbound driveway fills
+// the curb 11.77–16.57 m out. Keep the traffic stop point at the bar.
+export function meadowPost(node:Point,side:number){
+  return {x:node.x-side*(side>0 ? 17.35:stopBar),z:node.z+side*(halfRoad+.59)};
+}
+export const markedJunctions=[vistaJunction,birchJunction,depotBirch,depotAirport,...fuelJunctions,...unionWalks,
+  crownJunction,...pierJunctions,ridgeJunction,orchardJunction,...meadowJunctions];
 // Two bridgeheads have a narrow deck in place of the pair of landings.
 export const hasRamps=(n:Point)=>n.z===pineAvenue || (n.z===marketStreet && n.x!==-780 && n.x!==-630) || onUnion(n);
 // The waterfront and the airfield continue across the ends of the side

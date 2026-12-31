@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { depotAirport, orchardJunction, stopBar, stopLanes } from "./junctions";
+import { depotAirport, meadowJunctions, meadowPost, orchardJunction, stopBar, stopLanes } from "./junctions";
 import { walkDepth } from "./aviation/fieldWalks";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
@@ -54,17 +54,25 @@ export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
     // The Depot walk starts at the curb. Keep the entire paved width
     // clear by putting the eastbound assembly on the airfield verge.
     const post=halfRoad+(n===depotAirport && dz<0 ? walkDepth+.48:.59);
-    const px=x(stopBar,post),pz=z(stopBar,post);
-    city.box("#858e94",px,1.893,pz,.079,3.786,.079,true);
-    city.box("#646f78",px,.17,pz,.151,.34,.151,true);
-    city.solids.add(px,pz,.08,.08,3.79);
+    const shared=dx!==0 && meadowJunctions.includes(n);
+    const {x:px,z:pz}=shared ? meadowPost(n,dx):{x:x(stopBar,post),z:z(stopBar,post)};
+    if(shared){
+      // Clamp all three signs to the existing 139 mm lamp column.
+      for(const h of [2.45,3.05,3.405,3.743])
+        city.box("#858e94",px,h,pz,.19,.053,.19,true);
+    }else{
+      city.box("#858e94",px,1.893,pz,.079,3.786,.079,true);
+      city.box("#646f78",px,.17,pz,.151,.34,.151,true);
+      city.solids.add(px,pz,.08,.08,3.79);
+    }
+    const face=shared ? .102:.055,backing=shared ? .102:.048;
     transform.makeRotationY(Math.atan2(-dx,-dz));
-    signs.setMatrixAt(i,transform.setPosition(px-.055*dx,2.75,pz-.055*dz));
+    signs.setMatrixAt(i,transform.setPosition(px-face*dx,2.75,pz-face*dz));
     const cross=roadName(n.exits.find(exit=>!!exit.dx!==!!dx)!);
     for(const side of [-1,1]) {
       const slot=i*4+(side===1 ? 2:0);
-      label(slot,cross,side*dx,side*dz,px,3.405,pz,.048);
-      label(slot+1,roadName(lane),-side*dz,side*dx,px,3.743,pz,.048);
+      label(slot,cross,side*dx,side*dz,px,3.405,pz,backing);
+      label(slot+1,roadName(lane),-side*dz,side*dx,px,3.743,pz,backing);
     }
   });
   // The farm entrance has no AI lane. Give its outbound approach the

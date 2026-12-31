@@ -1135,4 +1135,10 @@ The Alder Heights sign marks a neighborhood. Its distance on foot is to the Juni
 
 The garden path is a walking route. Its individual joints do not move the wheels or feet. The lanterns use short pools of light drawn on the terrain and paving. A walker passing through one does not cast a moving shadow from the lantern.
 
+The grasses bend in the wind. Their shadows follow the roots and stay still as the blades move. Looking along a clump from very close up may still reveal a flat edge. The other farmhouses share the planting and paths, while the detailed ground shadows follow the layout at Orchard Farm.
+
 The gauge and prompt show the water available above the tap. The barrels start with 96 litres each when the city is loaded. The soil darkens after watering and dries over time. The plants have no growth or harvest cycle. Rainfall and the collection rate are estimates.
+
+### Meadow Road on foot
+
+The three new marked crossings are unsignalized. Approaching traffic checks for a player in the crossing. A car already too close to stop may still pass, so look both ways. The crowd simulation still schedules its crossing trips at signalized intersections.

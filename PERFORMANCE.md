@@ -5354,3 +5354,25 @@ The new path adds 3,746 triangles in the matched farm views. In the separate yar
 The package is 13,196,131 bytes. Signatures matched the previous Android key and the manifest requests no permissions. The software-rendered farm visit took 210.8 seconds to enter gameplay with other work running, versus 132.8 seconds under a different load. JavaScript heap at the first path capture was 492.5 MB versus 475.2 MB. Both are individual readings. These figures do not predict phone performance.
 
 In the Sierra cab at 1024 × 660, the full scene changed from 998 to 1,018 draws and 2,999,270 to 3,080,314 triangles. Mirror calls changed from 171 to 180. Trimming the small planting range saved 15,840 triangles over the first pass in this view.
+
+### Kitchen garden timing
+
+Each column gives the median of 16 software WebGL draws per camera and build after four warm-ups. The 844 × 390 farm scene alternated draw order on successive samples and waited for a pixel readback. The two builds used separate WebGL contexts on the same Chromium page. Other gameplay checks were active.
+
+| Farm view | Earlier → path, earlier context created first (ms) | Earlier → path, path context created first (ms) |
+| --- | ---: | ---: |
+| Side yard | 1,181 → 1,827 | 1,099 → 986 |
+| Kitchen | 1,485 → 2,035 | 1,891 → 970 |
+| Front lawn | 1,209 → 1,374 | 1,277 → 1,093 |
+
+The second context was slower in all six cases. Reversing context creation reversed the apparent cost of the new detail. Neither series establishes a speed change on phones.
+
+In a third run both versions used the same renderer and context. After six warm-ups, the median times across 24 pairs were 1,116 → 1,258 ms in the side yard, 1,418 → 1,588 ms by the kitchen and 536 → 454 ms on the front lawn. The new path took longer in 12, 12 and 9 of the 24 pairs respectively. The paired time ratios varied widely. In the side yard the middle half ranged from 0.78 to 1.61. These timings include a synchronous readback under shared CPU load. A frame rate comparison on a phone is still open.
+
+### Orchard Farm fence borders
+
+The grass and wildflowers reuse the existing 1024 × 1024 foliage atlas, index buffers and two channels of the ground shade map. Compared with the first flagstone build, the 844 × 390 view from the workshop side still used 199 draws and 897,576 triangles. The updated 1000 × 562 farm layer used 28 draws and 250,209 triangles on the front lawn and 34 draws and 263,564 triangles from the field side of the fence. Adding shade to the roots did not change any of those counts.
+
+### Meadow Road stop
+
+The Sierra chase camera at the curb facing Library Street used 997 draws and 1,859,083 triangles before the crossing and driveway work. The same 844 × 390 view used 999 draws and 1,880,755 triangles with the lamps, signs and new paving. The separate column initially obscured part of the stop sign. Sharing the pole added 144 visible triangles for the clamps without changing the draw count. Chromium reported 467.0 and 472.1 MB of JavaScript heap. Both runs used software WebGL from the packaged game files. Android build 1798711280 contains 75 game files totaling 46,465,158 bytes and is 13,196,131 bytes signed.

@@ -31,7 +31,8 @@ import {meadowTracks} from "../src/city/aviation/meadowTracks";
 import {rainGarden} from "../src/city/aviation/kitchenYard";
 import {waterButt} from "../src/city/aviation/farmGround";
 import {kitchenWalk,pathLights} from "../src/city/aviation/kitchenWalk";
-import {millBorder} from "../src/city/aviation/farmGarden";
+import {fenceGrass,frontBeds,millBorder} from "../src/city/aviation/farmGarden";
+import {orchardShade,shadeFrame} from "../src/city/aviation/orchardShade";
 import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
 
@@ -70,6 +71,26 @@ test("pick only a reachable apple and keep its branch bare after leaving the far
   assert.ok(update(x,v,7,{...p,z:v})?.pick?.());
   update(x,z,8,p);
   assert.equal(apples.count,34);
+});
+
+test("Orchard Farm grounds the picket and field borders and leaves both gates clear",()=>{
+  const map=orchardShade([]),{width,height,data}=map.image;
+  const root=(x:number,z:number)=>{
+    const i=Math.floor((x-shadeFrame.x)*shadeFrame.z*width);
+    const j=Math.floor((z-shadeFrame.y)*shadeFrame.w*height);
+    return data![2*(i+j*width)];
+  };
+  const house=homesteads[0];
+  frontBeds((_tile,x,y,z)=>{
+    if(y<.15)assert.ok(root(house.x+x,house.z+z)>0,"front border");
+  });
+  fenceGrass((x,z)=>assert.ok(root(x,z)>0,"meadow edge"));
+  for(const side of [-.5,0,.5]){
+    assert.equal(root(house.x+side,house.z-12.1),0);
+    assert.equal(root(opening.x+side,opening.z),0);
+  }
+  assert.ok(root(house.x+waterButt.x,house.z+waterButt.z)>0);
+  map.dispose();
 });
 
 test("the wheat verge leaves walking room from the visitor loop to the mill brake",()=>{

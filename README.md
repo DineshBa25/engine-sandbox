@@ -48,6 +48,8 @@ For a short visit, park, choose **Walk → Buildings** and search for **Orchard 
 
 To water the kitchen garden, start on the workshop side of the red farmhouse. Follow the flagstones around the trellis to the rain barrel between the kitchen windows. Four low lanterns mark the way after dark. Stand at the end of the path and choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
+For a view back toward the workshop, follow the white fence past the mailbox. The pale and violet flowers continue on the far side of the house along the pasture fence. The gap in the rails leads out to the mown rows.
+
 For the **hay meadow**, approach the green workshop door from the gravel yard. Turn left at the twin tracks before the yellow parking lines. Drive between the amber posts. Follow the grass lane up the first rise and through the gap between the red alders. The bales are solid, so leave room for the truck bed when turning back.
 
 Continue straight beyond the trees at walking speed. Look back from the far rise to see where the wheels crossed the rows of cut hay. You can also set the parking brake, stop the engine and choose **Walk** to follow your tracks back to the farm.
@@ -197,6 +199,8 @@ If you stop on the hill using a gamepad, you can keep holding the brake while yo
 Once you enter the downhill lane, the guide calls the first city turn. Stay on the right through the widening median. Watch the pedestrian warning signs and the two striped crossings by the benches. Continue past Westview Drive and turn left onto Meadow Road. Turn right at Union Square and left on Pine Avenue.
 
 On Meadow Road, look for the low stone iris beds and the blue front door just past Library Street. Park clear of the driveways and choose **Walk** to follow the garden path. The number on each mailbox matches the house.
+
+The sidewalk continues across the sloping garage entrances. At Library Street, Union Square and Central Avenue, follow the curb ramps to the white stripes. Check both ways before stepping out. Drivers on Meadow Road stop at the white line. Cross traffic has priority when the crossing is clear.
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
 

@@ -4439,3 +4439,19 @@ On the return from Ridge Highway, the fronts of 24 homes along Meadow Road now h
 Build 1798708778 contains the farm path and gardens. It predates the new road crossings and driveway ramps.
 
 All 1,200 tests passed for this checkpoint. The packaged walk from the parked Integra reached the herb bed at 3.008 m from the 2.926 m yard. Started a pour, closed the tap, then opened it again. Chromium rendered 320 × 568 portrait, 844 × 390 landscape, 1024 × 768 tablet and 1280 × 720 desktop-sized views. The Sierra comparison on Meadow includes the cab and rear camera. These were emulated viewports.
+
+## Meadow Road at Library Street
+
+In daylight the Sierra parked beside the blue door. At night in rain the Integra stopped at the same curb. Both visits included walking under the maple, reaching the front walk, returning to the car, starting the engine, driving another 12–13 m, parking and shutting down. Neither recorded blocked travel. The walk turned up two problems on the opposite side of the street. The curbs ran across the driveways and several stop signs stood in front of the garage doors.
+
+Build 1798709713 lowers the curb at 24 garages. The first 60 cm of the entrance climbs 6 cm, the next 1.23 m stays level for people walking along the block and the last 67 cm rises to meet the driveway. The three affected signs now stand upstream. The junctions at Central, Union and Library have paired curb ramps, zebra crossings on the priority streets, warning signs and lights on the approach side.
+
+All 1,201 tests passed, including comparisons of the rendered driveway triangles with the ground sampled by the tires. The obstruction check covered both sides of every entrance. The daylight walk started at the parked Sierra on the Library approach.
+
+The first chase view showed a lamp pole partly hiding the stop sign from the curb lane. The six Meadow stop signs and street blades now clamp to their approach lights. All 70 checks for crossings, neighborhood streets and road surfaces passed after this change, including the shared mounting and driveway clearances.
+
+## Flower borders at Orchard Farm
+
+The grass beside the white pickets used to form a straight green wall at walking height. The blades now fan out from a narrow root with individual seed heads and pale or violet flowers. The same roots determine where the soil darkens. The porch, fence, field and garden path were checked from the same cameras, with an additional wet night view at the lanterns.
+
+All 1,202 tests passed on the planting build before the lamp mounting change. In Chromium using the files from Android build 1798710603, the walker left the Integra, followed the path up to the kitchen, started watering, closed the tap early, then reopened it for a full pour. The action returned to **Water herbs** and the player returned to the same parked car. No blocked travel or browser errors were recorded.

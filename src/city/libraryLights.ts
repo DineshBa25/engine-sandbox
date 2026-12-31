@@ -1,6 +1,6 @@
 import { bench } from "./commons";
 import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
-import { crossingCenter, crownJunction, fuelJunctions, lanes, orchardJunction, pierJunctions, ridgeJunction } from "./junctions";
+import { crossingCenter, crownJunction, fuelJunctions, lanes, meadowJunctions, meadowPost, orchardJunction, pierJunctions, ridgeJunction } from "./junctions";
 import { orchardSeats } from "./orchardEntry";
 import { cedarBench } from "./architecture/greenway";
 import { curbHeight } from "./paving";
@@ -49,6 +49,12 @@ export function libraryLights(city:City) {
 
   // Light pedestrians from the approach side of each crossing, just
   // upstream of the warning signs. Leave the curb flares unobstructed.
+  for(const node of meadowJunctions)for(const side of [-1,1]){
+    const post=meadowPost(node,side);
+    lamp(city,post.x,post.z,side,false);
+    // The first loop already covers Library from the airfield.
+    if(node.x!==-1000 || side===1)lamp(city,node.x+side*verge,node.z+side*setback,side,true);
+  }
   for(const node of [...pierJunctions,crownJunction])for(const side of [-1,1]){
     lamp(city,node.x-side*setback,node.z+side*verge,side,false);
   }

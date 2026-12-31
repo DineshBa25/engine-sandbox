@@ -1,6 +1,7 @@
 import * as T from "three";
 import { model } from "./harbor/model";
 import { driveHalf, driveway, houseLots } from "./architecture/driveway";
+import { meadowGarden } from "./architecture/gardenTrees";
 import { crossings, hasRamps, markedJunctions, pineAvenue, straightEastCurb } from "./junctions";
 import { curbHeight as h, curbRamp, rampOffset, walkWidth } from "./paving";
 import { halfRoad, type Block, type Point as Location } from "./plan";
@@ -88,8 +89,9 @@ export function residentialWalk(city:City,block:Block,homes=false) {
     const a=cut(-1,s),b=cut(1,s),c=cut(s,-1),d=cut(s,1);
     const u=edgeX(s)-s*walkWidth/2,v=edgeZ(s)-s*walkWidth/2;
     let start=edgeX(-1)+(a ? extent:0);
-    const pine=edgeZ(s)+s*halfRoad===pineAvenue;
-    const drives=pine && homes ? houseLots(block).map(lot=>lot.garage):[];
+    const axis=edgeZ(s)+s*halfRoad;
+    const pine=axis===pineAvenue;
+    const drives=homes && (pine || meadowGarden(x,axis)) ? houseLots(block).map(lot=>lot.garage):[];
     if(pine){
       const {gardens}=city.pine.block(edgeX(-1),edgeX(1),-s,drives,a,b);
       for(const centre of gardens)city.planting.island(centre,-s);

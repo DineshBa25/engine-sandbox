@@ -6,7 +6,7 @@ import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {pierCrossings} from "../src/city/harbor/crossings";
-import {crownJunction,orchardJunction,pierJunctions,reverseLane} from "../src/city/junctions";
+import {crownJunction,meadowJunctions,orchardJunction,pierJunctions,reverseLane,stopLanes} from "../src/city/junctions";
 import {orchardSeats,atOrchardSeat} from "../src/city/orchardEntry";
 import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
@@ -14,7 +14,7 @@ import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,p
 import {market} from "../src/city/market";
 import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
 import {directions} from "../src/city/navigation";
-import {halfRoad,home,inWater} from "../src/city/plan";
+import {halfRoad,home,inWater,meadowRoad} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
 import {bodies,modelFor,parkedId} from "../src/city/fleet/specs";
 import {centralAvenue,centralBlocks,atTrailSeat,trailSeat,occupiedCrossing} from "../src/city/central";
@@ -271,10 +271,31 @@ test("Crown Green has step-free paths, working seats and a clear sidewalk on eve
   }
 });
 
-test("Pine garage aprons match the tire surface through both flares and across the level walk",()=>{
+test("Meadow stop signs face upstream on the same column as each approach light",()=>{
+  const signs=city.world.getObjectByName("Minor road stop signs") as T.InstancedMesh;
+  const transform=new T.Matrix4(),p=new T.Vector3();
+  let count=0;
+  for(const [i,lane] of stopLanes.entries()){
+    if(!meadowJunctions.includes(lane.to))continue;
+    signs.getMatrixAt(i,transform);
+    p.setFromMatrixPosition(transform);
+    assert.ok(transform.elements[8]*lane.dx<-.99);
+    const lamps=city.shade.posts.filter(l=>!l.alongZ && Math.abs(l.z+lane.dx*3.64-p.z)<.001 &&
+      Math.abs(l.x-p.x)<4);
+    assert.equal(lamps.length,1);
+    const gap=(lamps[0].x-p.x)*lane.dx;
+    assert.ok(gap>.095 && gap<.11,"face clears the clamp");
+    count++;
+  }
+  assert.equal(count,6);
+});
+
+for(const avenue of [pineAvenue,meadowRoad])test(`Garage aprons at ${avenue} match the tire surface through both flares and across the level walk`,()=>{
   const mesh=new T.Mesh(drivewayGeometry());
-  const garages=city.addresses.all.filter(a=>a.entrance?.garage && Math.abs(a.z-pineAvenue)<50);
-  assert.ok(garages.length>150);
+  const garages=city.addresses.all.filter(a=>a.entrance?.garage && Math.abs(a.z-avenue)<50 &&
+    (avenue===pineAvenue || a.x> -1330 && a.x< -890));
+  if(avenue===pineAvenue)assert.ok(garages.length>150);
+  else assert.equal(garages.length,24);
   const down=new T.Vector3(0,-1,0);
   for(const u of [-2.29,-2.01,-1.14,0,1.14,2.01,2.29]){
     for(const d of [.012,.21,.49,.71,1.28,1.78,1.97,2.37,2.499]){
@@ -284,13 +305,15 @@ test("Pine garage aprons match the tire surface through both flares and across t
       if(d>2.49)assert.ok(Math.abs(y-lawnHeight)<.001);
       for(const a of garages){
         const side=-a.entrance!.side;
-        const road=city.pavingTops.height(a.x+side*u,pineAvenue+side*(halfRoad+d))!;
+        const road=city.pavingTops.height(a.x+side*u,avenue+side*(halfRoad+d))!;
         assert.ok(Math.abs(road-y)<1e-6,[a.number,u,d,road,y].join());
       }
     }
   }
   for(const a of garages){
-    const z=pineAvenue-a.entrance!.side*halfRoad;
+    const z=avenue-a.entrance!.side*halfRoad;
+    if(avenue===meadowRoad)for(let offset=-2.3;offset<2.4;offset+=.1)
+      assert.ok(!city.solids.blocked(a.x+offset,z-a.entrance!.side*.55,0,.1),a.number);
     assert.ok(!city.solids.blocked(a.x,z,0,1.25),a.number);
     assert.ok(bays.every(b=>Math.abs(z-b.z)>2 || Math.abs(a.x-b.x)>driveHalf+3.54));
   }

@@ -3660,3 +3660,15 @@ Pine and Meadow use adjacent 512 × 64 m regions of the same R8 contact map. The
 The flag edges, the grass border and the bedding beneath them use 31 stations along a single curve in farmhouse coordinates. The [garden path guidance published by the American Rhododendron Society](https://scholar.lib.vt.edu/ejournals/JARS/v51n2/v51n2-parks.htm) informed the width and planted edges. Each stone ends across the local tangent on either side of a joint. At Orchard Farm only the positions of the paving and lanterns follow the rising meadow. They use the same terrain faces as the walker. Other farmhouses share the flat version.
 
 The [DarkSky and Illuminating Engineering Society principles](https://darksky.org/what-we-do/advancing-responsible-outdoor-lighting/) informed the lights' hoods, warm colour and short reach. The terrain shader transforms the four lamp locations into the same local frame as the paving. The lamps share one night control and add no shadow maps.
+
+### Grass and wildflowers
+
+[Oregon State’s grass guide](https://extension.oregonstate.edu/sites/default/files/documents/12281/grasses1nov8_0.pdf#page=54) informed the clusters of low fescue leaves and open seed heads. The pale and violet flowers draw on [showy fleabane at the Burke Herbarium](https://burkeherbarium.org/imagecollection/taxon.php?Taxon=Erigeron+speciosus). The grass tapers at the root and fans out at the tips. Only the two grass cells of the foliage atlas change shape. Wheat and tree branches keep their original proportions.
+
+`frontBeds` and `fenceGrass` generate the same positions when drawing the plants and building the orchard shade texture. The first channel darkens the ground around each root. The second casts a shadow away from the midday sun. It fades as clouds move in. The kitchen extension, trellises, rain barrel and mailbox also contribute to both channels.
+
+### Meadow Road crossings
+
+At Central, Union and Library, `meadowJunctions` feeds the same collection that places crossing paint, warning signs, ramp landings and the occupied areas checked by traffic. The minor approaches retain their stop bars and the through streets retain priority. The [FHWA guidance on crossing visibility](https://highways.dot.gov/safety/proven-safety-countermeasures/crosswalk-visibility-enhancements) informed the combination of markings, approach lighting and signs. The first Library light already covers one approach. Eleven new lamps cover the rest.
+
+The frontages use the garage centers from `houseLots` for both the drawn apron and the ground under the wheels. Each southbound entrance occupies the curb from 11.77 to 16.57 m before the center of the intersection. The sign and lamp share a column at 17.35 m. All six Meadow approaches use `meadowPost` for the pole, octagon and both street names. Traffic still stops at the painted line.

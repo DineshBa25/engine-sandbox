@@ -101,7 +101,12 @@ export function sprays(wood?:T.Color){
     indices.push(edge,edge+1,edge+2,edge+2,edge+1,edge+3);
   }
   function tuft(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,color="#fffafa",count=3){
-    for(let j=0;j<count;j++)card(tile,x,y,z,w,h,angle+j*Math.PI/count,color,w*(tile<4 ? .18:.045)*(j%2 ? -1:1));
+    // A tight base and a slight lean leave air between the seed heads.
+    // Preserve the width of wheat, shrubs and tree branches.
+    const grass=tile===4 || tile===5;
+    const base=grass ? .72*w:w;
+    for(let j=0;j<count;j++)card(tile,x,y,z,base,h,angle+j*Math.PI/count,color,
+      w*(tile<4 ? .18:grass ? .157:.045)*(j%2 ? -1:1),grass ? 1.55:1);
   }
   // Tapered wood in the same local coordinates and texture as the leaves.
   // A solid fork stays visible when looking straight along either row.

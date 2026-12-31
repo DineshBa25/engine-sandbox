@@ -41,32 +41,52 @@ export function wheat(c:Brush){
   }
 }
 
+// Fescue grows in fans from a narrow crown. Keep bare space between
+// the outer shoots and the edge of the frame so it survives mipmapping.
 export function meadowGrass(c:Brush,flowers:boolean){
   const rng=seeded(flowers ? 89279:47236);
-  const tones=["#414e23","#56692d","#789040","#97ad53","#b5b864"];
-  for(let i=0;i<32;i++){
-    const root=28+200*rng(),h=(71+rng()*123)*(1-.63*((root-128)*.01)**2);
-    for(let j=0;j<6;j++){
-      const tone=tones[Math.floor(rng()*tones.length)];
-      blade(c,root+rng()*14-7,258,(j-2.5)*rng()*21,h*(.71+.61*rng()),3.2+rng()*3.1,tone);
+  const tones=["#344931","#496239","#64833c","#8eac55","#afbe67"];
+  for(let i=0;i<19;i++){
+    const x=39+178*rng(),fall=1-((x-128)/100)**2;
+    const height=(94+rng()*106)*(.37+.63*fall);
+    const lean=(rng()-.5)*28;
+    for(let j=-5;j<=5;j++){
+      const stretch=j/5;
+      const y=Math.min(235,height*(.8+.43*rng())*(1-.45*stretch**2));
+      const dx=lean+stretch*(21+rng()*42);
+      const tip=Math.max(15,Math.min(241,x+dx));
+      const root=x+stretch*(3+rng()*8);
+      const k=Math.floor(rng()*4);
+      const w=2.7+3.1*rng();
+      blade(c,root,258,tip-root,y,w,tones[k]);
+      blade(c,root+w*.21,258,tip-root-w*.21,y,w*.41,tones[k+1]);
     }
   }
-  for(let i=0;i<20;i++){
-    const x=23+rng()*210,y=29+rng()*126+Math.max(0,Math.abs(x-128)-76)*1.72;
-    const dx=(rng()-.5)*33;
-    c.beginPath();c.moveTo(x-dx,255);c.quadraticCurveTo(x-dx,y+37,x,y);
-    c.strokeStyle=i%3 ? "#96a54a":"#728437";c.lineWidth=2.15;c.stroke();
+  // Tall open seed heads behind shorter basal leaves. Flowering clumps
+  // carry small pale and violet fleabane heads around a warm disc.
+  for(let i=0;i<14;i++){
+    const x=32+rng()*192,y=44+rng()*105+Math.max(0,Math.abs(x-128)-72)*1.82;
+    const dx=(x-128)*.29+15*rng()-5;
+    c.strokeStyle=i%3 ? "#839649":"#627d39";c.lineWidth=2.23;
+    c.beginPath();c.moveTo(x-dx,255);c.quadraticCurveTo(x-dx,y+37,x,y);c.stroke();
     if(!flowers){
-      blade(c,x,y+5,dx*.34,14+rng()*13,3.4,i%2 ? "#d9bd72":"#b4b859");
+      for(let j=0;j<6;j++){
+        const run=j%2 ? -1:1;
+        blade(c,x-dx*.26,y+24-3*j,run*(12-j*1.5)+dx*.24,13+rng()*11,
+          2.75,j%3 ? "#d8ca86":"#c3b268");
+      }
       continue;
     }
-    const size=3.35+rng()*2.6;
-    c.fillStyle=i%3 ? "#fff6e2":"#ffb52a";
-    for(let j=0;j<8;j++){
-      const a=j*Math.PI*.25;
-      c.beginPath();c.ellipse(x+Math.cos(a)*size,y+Math.sin(a)*size*.81,size*.76,size*.41,a,0,Math.PI*2);c.fill();
+    for(const side of [-1,1])blade(c,x-dx*.55,y+51+side*8,side*17,22,5.8,"#82a54d");
+    const size=5.8+rng()*4.6,a=rng()*.65-.325;
+    c.save();c.translate(x,y);c.rotate(a);c.scale(1,.58+.4*rng());
+    for(let j=0;j<19;j++){
+      const phi=2*Math.PI*j/19,r=size*(.54+.11*rng());
+      c.fillStyle=i%3 ? (j%2 ? "#efdcff":"#b797fa"):(j%2 ? "#fff4ce":"#fffef5");
+      c.beginPath();c.ellipse(Math.cos(phi)*r,Math.sin(phi)*r,size*.43,size*.14,phi,0,2*Math.PI);c.fill();
     }
-    c.fillStyle=i%3 ? "#e99c18":"#873f12";
-    c.beginPath();c.ellipse(x,y,size*.68,size*.51,0,0,Math.PI*2);c.fill();
+    c.fillStyle="#b76917";c.beginPath();c.arc(0,0,size*.411,0,2*Math.PI);c.fill();
+    c.fillStyle="#ffcb32";c.beginPath();c.arc(0,-.85,size*.363,0,2*Math.PI);c.fill();
+    c.restore();
   }
 }
