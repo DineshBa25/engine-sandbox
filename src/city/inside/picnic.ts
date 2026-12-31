@@ -7,6 +7,7 @@ import {basketLight} from "../retail/basketLight";
 import {paperBag,type Purchase} from "./shopping";
 
 const flesh:Record<string,string>={
+  tomato:"#ff6945",
   apple:"#ffe8ae",pear:"#efebba",peach:"#ffbd60",plum:"#db8343",melon:"#dfef93",apricot:"#ffad44",
   lemon:"#f4e25e",lime:"#c5e675",orange:"#ff9a24",grapefruit:"#fa7161",mandarin:"#ffaf33",pomelo:"#f5d994",
 };
@@ -58,7 +59,16 @@ function slice({item,market,picked}:Purchase){
     }
   }else if(crop!=="apple"){
     m.addOwned(new T.CircleGeometry(.052,28),pulp,[0,0,.00065]);
-    if(crop==="pear"){
+    if(crop==="tomato"){
+      for(let i=0;i<5;i++){
+        const a=i*Math.PI*2/5;
+        m.addOwned(new T.RingGeometry(.014,.044,9,1,a+.13,1),"#c83221",[0,0,.00094]);
+        for(let j=0;j<4;j++){
+          const u=a+.26+.24*j;
+          m.addOwned(new T.CircleGeometry(.0021,7),"#ffca74",[.031*Math.cos(u),.031*Math.sin(u),.00117]);
+        }
+      }
+    }else if(crop==="pear"){
       for(const d of [-1,1]){
         const seed=new T.SphereGeometry(.003,9,6).scale(1,1.84,.5).rotateZ(.39*d);
         m.addOwned(seed,"#63391a",[d*.007,-.003,.001]);
@@ -122,6 +132,7 @@ export function picnic(camera:T.PerspectiveCamera,purchases:Purchase[]){
       basket.crate.scale.setScalar(scale);
       lighting.illuminate(basket.crate.material);
       lighting.illuminate(basket.apples.material);
+      lighting.illuminate(basket.tomatoes.material);
       camera.add(basket.crate);
     }
     // Keep the basket on the boards even while the last slice is lifted.

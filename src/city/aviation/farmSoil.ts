@@ -1,4 +1,5 @@
 import {grassLight} from "./berryStop";
+import {laneSurvey,valleyFunctions,valleySoil} from "./valleyLanes";
 import {berrySoil} from "./blueberries";
 import {pastureSoil,dairyGlow,pastureSurface} from "./pastureLayout";
 import * as T from "three";
@@ -170,6 +171,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     if(site)frame.setXYZ(i,x-site.x,(z-site.z)*Math.sign(site.d),1);
   }
   land.setAttribute("yardFrame",frame);
+  laneSurvey(land);
   mat.roughnessMap=grit();
   const yard=yield* buildCanvasMap(1024,896,courtyard);
   yard.anisotropy=8;
@@ -188,11 +190,16 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.uniforms.fieldNight=light.lamps;
     shader.uniforms.moisture=light.front.wet;
     shader.uniforms.borderGrass={value:meadow??mat.map};
-    shader.vertexShader="attribute vec3 yardFrame; varying vec3 vYard,vEyeRay;\n"+shader.vertexShader.replace(
+    const survey="varying vec3 vLane; varying vec4 vGate;\n";
+    shader.vertexShader=survey+"attribute vec3 laneGap; attribute vec4 accessFrame; attribute vec3 yardFrame; varying vec3 vYard,vEyeRay;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>",`#include <begin_vertex>
+        vLane=laneGap;
+        vGate=accessFrame;
         vYard=yardFrame;
         vEyeRay=-(modelViewMatrix*vec4(position,1.)).xyz*mat3(modelViewMatrix);`);
     shader.fragmentShader=`
+      ${survey}
+      ${valleyFunctions}
       uniform sampler2D borderGrass, groveMap, wheelMarks;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform vec4 groveFrame;
@@ -367,6 +374,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           vec3 verge=mix(tone,vec3(.128,.177,.047),smoothstep(-.15,.34,edge+.16*chips.b+.12*flecks.g));
           diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
         }
+        ${valleySoil}
         // Keep narrow tread marks in world metres instead of magnifying
         // the 125 mm survey texels at the visitor parking bay. Fade them
         // before the alternating lugs are too small to resolve.

@@ -1,6 +1,8 @@
 import {berryField} from "./blueberries";
 import {pastureFence} from "./pastureFence";
 import {cattle} from "./cattle";
+import {highTunnels} from "./highTunnels";
+import {driveBorders} from "./growerLane";
 import {pasturePoint} from "./pastureLayout";
 import * as T from "three";
 import {buildCanvasMap,mesh,paint} from "../../aircraft/geometry";
@@ -262,6 +264,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   if(edge)crop.push(edge);
   yield;
   const detail=view && farmDetail(view,crop);
+  const harvest=yield* highTunnels(area,solids,light,crop,view);
+  driveBorders(area,leaves,crop,view);
   const trough=pastureFence(area,solids,light,crop,view);
   const grazing=cattle(area,light,crop,view);
   yield;
@@ -328,6 +332,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const packing=barn(x,z,seconds,walker,driver);
     const service=shop(x,z,seconds,walker,driver);
     const picked=picking(x,z,seconds,walker);
+    const tomato=harvest(walker);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
@@ -340,7 +345,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const room=rooms(x,z,seconds,walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return room??offer??field??mill??tap??drinking??packing??service??picked??
+    return room??offer??field??mill??tap??drinking??packing??service??picked??tomato??
       (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

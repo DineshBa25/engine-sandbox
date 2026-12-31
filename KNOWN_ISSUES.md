@@ -1203,6 +1203,8 @@ The gravel pull-off has no painted bays. The walking hint changes to **Blueberri
 
 The Dairy Pasture gate is fixed. The cattle graze in place. Their bodies and feet cast fixed ground shadows, so moving heads and tails have no matching moving shadow. The sign and trough lamps use local shading. Once full, the trough stays full for the rest of the visit. Reloading the city restores the initial water level.
 
+At Alder Valley, the open doors and roll-up sides stay fixed. The white film diffuses light using surface shading. You can see through the open sections. Only the individual ripe tomatoes beside the centre aisle can be picked. The small clusters and flowers are part of the leaves. Picked fruit stays off the vine for the current session. The gravel and asphalt detail stops at the existing concrete bridge decks.
+
 Android build 1798749193 includes the windbreak, per-camera visibility changes, blueberry rows and lit pull-off. Check frame pacing, foliage detail and the number plates on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.
 
 Android build 1798751328 also includes the dairy pasture. Browser tests used emulated touch. Android hardware, sustained mobile frame times and thermal behaviour remain unverified. Performance mode can still soften text and distant foliage on a high-density screen. High resolves more detail at a higher rendering cost.

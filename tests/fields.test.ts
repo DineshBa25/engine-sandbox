@@ -11,6 +11,8 @@ import {paintFields} from "../src/aircraft/fields";
 import {berrySignPosts} from "../src/city/aviation/berryStop";
 import {fenceLine,herd,pasturePoint} from "../src/city/aviation/pastureLayout";
 import {pasture} from "../src/city/aviation/farmGround";
+import {highTunnels,houses} from "../src/city/aviation/highTunnels";
+import {orchardBasket} from "../src/city/retail/orchardBasket";
 import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
 import {scenery} from "../src/city/scenery";
@@ -69,6 +71,46 @@ test("the farmhouse corners show siding outdoors and plaster indoors on both flo
       }
     }
   }
+});
+
+test("grower aisles stay open in rain and picking leaves the right vine bare",()=>{
+  const c=new Proxy({}, {get:()=>()=>c});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
+  const root=new T.Group(),solids=obstacles();
+  const update=buildNow(highTunnels)(root,solids,lighting(),[]);
+  assert.equal(houses.length,20);
+  for(const {x,y,z} of houses){
+    for(let i=-31;i<=31;i++){
+      assert.ok(!solids.blocked(x,z+i,y+.09,.36));
+      assert.ok(Math.abs(fieldRise(x,z+i)-y-.09)<.002);
+    }
+    for(const s of [-1,1]){
+      assert.ok(solids.blocked(x+s*1.44,z,y+.09,.25));
+      assert.ok(solids.blocked(x+s*2.04,z+s*30.5,y+.09,.25));
+    }
+    assert.ok(orchardRainGain({x,z,height:y+1.73})<.5);
+    assert.equal(orchardRainGain({x,z:z+31,height:y+1.73}),1);
+    assert.equal(orchardRainGain({x,z,height:y+6}),1);
+  }
+  const {x,y,z}=houses[0];
+  const p={...home.truck,x,z:z+25.125,height:y+.09,heading:Math.PI};
+  const crop=root.getObjectByName("Alder Valley / ripe tomatoes") as T.InstancedMesh;
+  const initial=crop.count;
+  const offer=update(p)!;
+  assert.equal(offer.action,"Pick tomato");
+  assert.ok(offer.x>x);
+  assert.ok(offer.pick!());
+  assert.equal(offer.pick!(),false);
+  assert.equal(crop.count,initial-1);
+  update();
+  assert.equal(update(p),undefined);
+  const opposite=update({...p,heading:0})!;
+  assert.ok(opposite.x<x && opposite.pick!());
+  const basket=orchardBasket();
+  basket.fill([offer.fruit!,opposite.fruit!],true,1);
+  assert.equal(basket.tomatoes.count,2);
+  assert.equal(basket.apples.count,0);
+  basket.dispose();
 });
 
 test("pick only a reachable apple and keep its branch bare after leaving the farm",()=>{

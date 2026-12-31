@@ -450,8 +450,20 @@ export function farmFloor(x:number,z:number,current=0){
   return road;
 }
 
+export const growers=yards.filter(lot=>lot.kind==="grower");
+export const tunnelRows=[-4.56,-3,-1.44,1.44,3,4.56];
+export const tunnelCentres=[10,23,36,49];
 export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
+  for(const g of growers){
+    const u=x-g.x,v=(z-g.z)*Math.sign(g.d);
+    if(u< -54 || u>66 || v< -Math.abs(g.d)-3 || v>49)continue;
+    if(Math.abs(v)<=30.5){
+      const i=tunnelCentres.findIndex(a=>Math.abs(a-u)<=5.6);
+      if(i>=0)return "Vine tomatoes · House 0"+(i+1);
+    }
+    if(v>=-50 || Math.abs(u)<7)return "Alder Valley · Greenhouses";
+  }
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";

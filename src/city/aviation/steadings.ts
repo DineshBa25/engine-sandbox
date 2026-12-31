@@ -3,6 +3,7 @@ import {sign} from "./concourse";
 import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
+import {growerLane} from "./growerLane";
 import {hayMeadow,shelterRow} from "./hayMeadow";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay,driveOrchard} from "./farmGround";
@@ -90,7 +91,8 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     solids.add(x,z,l,w,peak+(l>28 ? 2.22:.14));
   }
   function* build(group:(x:number,z:number)=>Batch){
-    for(const {x,z,d,kind,level:y} of yards){
+    for(const lot of yards){
+      const {x,z,d,kind,level:y}=lot;
       const b=group(x,z);
       const s=Math.sign(d);
       c.fillStyle="#a29477";c.fillRect(x-3,Math.min(z,z-d),6,Math.abs(d));
@@ -110,6 +112,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         c.fillStyle="#27301b85";c.fillRect(x-32,z+6.5,20,13);
       }else barn(b,x-25,z+17*s,20,13,5,"#515659","#cdc8b5",y);
       const pad=kind==="dairy";
+      if(kind==="grower")growerLane(b,lot,solids,trees,lamp);
       if(pad){
         barn(b,x+25,z+s*12,43,22,8,"#ac503b","#cbbaa2",y);
         for(const v of [17,31]){
@@ -117,16 +120,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
           b.addOwned(new T.ConeGeometry(5.3,3,12),"#818887",[x+v,y+16.4,z-s*16]);
           solids.add(x+v,z-s*16,10,10,y+18);
         }
-      }else if(kind==="grower"){
-        // Translucent-looking hoops with a long skylight at the ridge.
-        for(let i=0;i<4;i++){
-          const x1=x+10+i*13;
-          b.addOwned(new T.CylinderGeometry(5.6,5.6,61,8,1,false,-Math.PI/2,Math.PI)
-            .rotateX(-Math.PI/2),"#c5d4c7",[x1,y-.09,z]);
-          b.box("#e3e4d9",[x1,y+5.54,z],2,.18,60);
-          solids.add(x1,z,11.2,61,y+5.66);
-        }
-      }else{
+      }else if(kind==="house"){
         farmhouse(b,c,solids,lamp,x+23,y,z+14*s,s);
         for(const i of [-1,1]){
           const a=x+23+i*11.5,d=z+s*5.5;
@@ -185,7 +179,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       b.box("#39464a",[x-6.6,y+4.4,z+6*s],1.04,.14,.34);
       lamp(-z-s*6,x-6.24,y+4.25,"#ffc581",1.24);
       solids.add(x-7,z+6*s,.19,.19,y+4.55);
-      if(kind!=="house")lamp(-z-s*23,x+24,y+(pad ? 8:5),"#ffd995",1.09);
+      if(pad)lamp(-z-s*23,x+24,y+8,"#ffd995",1.09);
       for(let i=0;i<14;i++)tree(x-62+4*rng(),z-47+i*7,8+7*rng());
       for(let i=0;i<8;i++){
         // Leave the cross aisle between the sunflowers and wheat open.

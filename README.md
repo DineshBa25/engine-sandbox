@@ -52,6 +52,8 @@ Stop the engine and choose **Walk**. Follow the timber markers uphill to **08**.
 
 For the **Dairy Pasture**, continue about 30 m past the blueberry sign and pull onto the gravel on the right. Choose **Walk** and go to the red handle beside the metal trough. Tap **Fill trough** to start the water. Tap **Close valve** to stop it yourself or wait for the float to shut it off. Look uphill from the fence to see the herd grazing among the alders. The two lamps mark the trough and gate at night.
 
+To visit **Alder Valley**, continue about 380 m past the trough on Orchard Walk. Turn left at the **Vine Tomatoes** sign and follow the trees to four greenhouses on the right. Stop beside the red truck, turn off the engine and choose **Walk**. Enter either end of a greenhouse. Face a ripe red tomato at waist height beside the centre aisle and tap **Pick tomato**. You can carry it in the same basket as your apples and eat it at a picnic seat. The gravel drive loops around all four houses and leads back to the sign.
+
 To water the kitchen garden, start on the workshop side of the red farmhouse. Follow the flagstones around the pink climbing roses to the rain barrel between the kitchen windows. Four low lanterns mark the way after dark. Stand at the end of the path and choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
 For a view back toward the workshop, follow the white fence past the mailbox. The pale and violet flowers continue on the far side of the house along the pasture fence. The gap in the rails leads out to the mown rows.

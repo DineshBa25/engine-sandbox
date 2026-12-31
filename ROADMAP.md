@@ -1077,6 +1077,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Break up the bare ground beyond the cedar row. Keep the sight line from the seat to the farm, the parking spot and the mountain pass.
 - [x] Clear the hedge beside the blueberry rows for a gravel pull-off. Light the sign and check the Sierra from both directions, in daylight from the farm and in rain on the return. Check the Integra from the farm at night in rain.
 - [x] Shape the pasture opposite the berries. Add an animated herd, a solid fence, lighting and a working water trough with automatic shutoff.
+- [x] Extend the gravel and paved lane detail into the valley. Open both ends of the twenty grower houses, plant the beds and let visitors pick tomatoes for the picnic basket.
+- [ ] Check the greenhouse walk and both approaches on Android hardware in rain. Inspect the bridge decks from the road and carry the surface treatment across the canal.
 - [ ] Walk from the blueberry field to the trough on a physical phone. Check frame pacing when turning toward the herd and the legibility of the gate sign in rain.
 - [ ] Check the wet drive from the farm in the Sierra on an Android phone. Include turning out of the pull-off and following the headland track in one drive.
 - [ ] Give the new field a picking activity and connect it to the farm produce stall. Keep the path through the rows open.

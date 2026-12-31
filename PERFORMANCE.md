@@ -5953,3 +5953,25 @@ In a separate 320 × 568 touch viewport at DPR 2, used the City graphics buttons
 Load to the first driving step took 157.1 s for the Sierra and 167.2 s for the Integra with three concurrent Chromium instances and the test suite on the same four CPU cores. The earlier pair took 85.2 and 87.9 s with only two instances. The differing contention prevents a comparison of startup performance. These host timings do not predict load time, frame rate or battery use on Android.
 
 For a desktop timing check, loaded both builds in Chromium at 1280 × 720, DPR 1. Parked the Sierra at the same point on the bend with the brake held and the engine running. Alternated render order, discarded two pairs and measured twelve pairs with one-pixel WebGL readback. Median workload rose from 744 to 751 calls and from 629,614 to 660,553 triangles. Median frame time rose from 1,689.1 to 1,718.5 ms (+1.7%). Mean frame time rose from 1,569.6 to 1,670.6 ms (+6.4%). The newer build was slower in seven pairs. Individual times spanned 910.7–2,345.2 ms on this software renderer. Physical mobile performance remains an open check.
+
+## Alder Valley roads and greenhouses · Android build 1798753575
+
+Compared the game files in signed builds 1798751328 and 1798753575 in offline Chromium under software WebGL. The cars followed the same route with a virtual gamepad. These are full-frame counts, including active mirrors and shadow passes. The final three rows use a walking camera.
+
+| View | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Sierra, 844 × 390, looking towards the rise | 738 → 741 | 619,290 → 652,434 |
+| Sierra driver, 1280 × 720, before the turn | 1,024 → 1,028 | 1,417,408 → 1,452,118 |
+| Sierra, 1280 × 720, on the tree-lined drive | 734 → 739 | 535,972 → 567,816 |
+| Integra, 1280 × 720, same drive in night rain | 304 → 309 | 1,110,620 → 1,142,466 |
+| Daylight yard, 1024 × 768 | 29 → 34 | 100,051 → 133,313 |
+| Doorway, daylight, 320 × 568 | 285 → 290 | 262,511 → 294,583 |
+| Doorway, night rain, 320 × 568 | 149 → 154 | 594,045 → 626,117 |
+
+The daylight yard adds 33,262 triangles at close range. The renderer reported 732 → 738 resident geometries, 155 → 157 textures and 492.5 → 494.9 MiB used JS heap. The two textures are a shared 1536 × 960 tomato atlas and a 1024 × 224 sign. The field material computes the road and bed detail on the ground itself without a road draw. A single instance batch per detail layer covers every grower visible to either lens. At the parked Sierra the total triangle increase was 5.7%.
+
+The first interactive driving frame took 118.2 → 131.6 s for the daylight run and 115.7 → 132.6 s in the wet night run. These cold starts included software shader compilation, use separate browser processes and overlapped other CPU-heavy tasks. The new runs overlapped the test suite. The differences cannot isolate the cost of the new models. Test on hardware before drawing conclusions about Android load times, sustained FPS or thermals.
+
+At the 320 × 568 emulated phone viewport with device pixel ratio 2, the walking canvas occupies 320 × 524 CSS pixels. Performance submitted 320 × 524 pixels and High submitted 640 × 1048. Both used 141 calls and 230,177 triangles at the first plants. The higher setting makes lettering and leaf edges sharper at four times the pixel count. Auto remains the default.
+
+A separate 1280 × 720 desktop run parked the Sierra in chase view at the rise before the greenhouse turn. Two warm-up pairs preceded 12 measured pairs in alternating order. The median software WebGL frame time was 1,146.6 ms before and 913.9 ms after. The full ranges were 710.2–1,546.2 ms and 627.5–1,339.1 ms respectively. Eight pairs favoured the new build. The median rose from 737 to 740 calls and 607,584 to 617,142 triangles. Startup took 80.7 s then 60.6 s in the same browser. The overlapping timings, shared caches and CPU rendering make a hardware performance gain uncertain.

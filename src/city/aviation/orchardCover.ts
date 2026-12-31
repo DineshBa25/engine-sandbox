@@ -1,6 +1,6 @@
 import {MathUtils} from "three";
 import type {Pose} from "../plan";
-import {homesteads,picnicTable,yards} from "./farmGround";
+import {growers,homesteads,picnicTable,tunnelCentres,yards} from "./farmGround";
 import {standSite} from "./orchardArbor";
 
 const yard=yards[0],house=homesteads[0];
@@ -14,6 +14,15 @@ const corner=Math.SQRT2-1;
 // In this orientation the parasol has a rib on each coordinate axis.
 // Measure along the two adjacent panel edges, including the short facet.
 export function orchardRainGain(p:Pick<Pose,"x"|"z"|"height">){
+  for(const g of growers){
+    const end=30.5-Math.abs(p.z-g.z);
+    if(end<=0 || p.height>g.level+5.51)continue;
+    for(const u of tunnelCentres){
+      const dx=Math.abs(p.x-g.x-u);
+      if(dx<5.6 && p.height<g.level+1.36+4.15*Math.sqrt(1-(dx/5.6)**2))
+        return 1-.58*MathUtils.smoothstep(Math.min(end,5.6-dx),0,2.92);
+    }
+  }
   if(Math.abs(p.x-yard.x-29)>12 || Math.abs(p.z-yard.z-3)>7 || p.height>yard.level+3.96)return 1;
   const t=parasolRoof,u=Math.abs(p.x-t.x),v=Math.abs(p.z-t.z);
   const edge=Math.max(u,v)+corner*Math.min(u,v);
@@ -36,6 +45,14 @@ const t=parasolRoof;
 // Mask each drop in world space. Rain beyond the awning remains visible
 // from a sheltered bench, including when the player turns around.
 export const orchardCoverGLSL=`
+  if(p.x>1090. && p.x<3150. && p.y<17.){
+    ${growers.map(g=>`
+      if(abs(p.z-(${g.z.toFixed(4)}))<30.5){
+        float bed=p.x-${(g.x+tunnelCentres[0]).toFixed(1)};
+        float dx=abs(bed-13.*clamp(floor(bed/13.+.5),0.,3.))/5.6;
+        if(dx<1. && p.y<${(g.level+1.36).toFixed(4)}+4.15*sqrt(1.-dx*dx))exposure=0.;
+      }`).join("")}
+  }
   if(abs(p.x-${ciderRoof.x.toFixed(2)})<14. && abs(p.z-(${ciderRoof.z.toFixed(3)}))<11. && p.y<${(yard.level+4).toFixed(3)}){
     vec2 seat=abs(p.xz-vec2(${t.x},${t.z.toFixed(4)}));
     float edge=max(seat.x,seat.y)+${corner.toFixed(6)}*min(seat.x,seat.y);

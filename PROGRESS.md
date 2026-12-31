@@ -4739,3 +4739,19 @@ Captured the 320 × 568 phone walk in Performance and High at DPR 2, including t
 Checked the site again at 21:20 UTC on December 31. Production still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`, with GitHub main at `d2b3197` and the failed preview at `e30ba5b`. The signed package includes the dairy pasture ahead of the pending web rollout.
 
 The offline comparison viewer passed the slider, original-size and image checks for all 16 pairs at 320 and 1280 px. The desktop timing run also finished. In a fixed Sierra chase view on the bend, median submission increased by seven draw calls and 30,939 triangles.
+
+### Beyond the dairy, 2026-12-31
+
+In the Sierra's chase view the tyre paths faded into a blurred wash as the old Orchard Walk detail ended. The next grower had closed grey arches and a coarse painted driveway. Extended the surface detail along the three through roads, two cross lanes and the property approaches. Added a gravel loop around the houses, signs, timber rails, trees and wildflowers at the growers. The existing Orchard Farm entrance retains its own ground treatment.
+
+Replaced the twenty closed arches at the five grower yards with framed walk-through greenhouses. Each has six beds of trained tomato plants, rolled side curtains, lamps above both doors, a lit centre aisle and rain shelter. The sign and location hint identify the property. Individual ripe tomatoes can be picked from the two beds facing the main aisle. The basket handles mixed fruit and the picnic system serves a seeded tomato half.
+
+The production build and all 1,215 tests passed. The new test checks both ends, bed boundaries, floor and rain shelter in every house, then picking and the basket. Signed Android build 1798753575 passed APK v2 and v3 verification with the existing local certificate. Compared all 75 game files, including 20 GLB models, byte for byte with the web build. The package requests no permissions. SHA-256 is `810997a7b8821ab258375f85d936c9bac76e5a2a9438bbd72dc73fee5fd93f0b`.
+
+Offline Chromium replayed the previous and new APK game files on a 645 m route from the rise on Orchard Walk into the grower yard. The Sierra ran in daylight and the Integra in rain at night. Both stopped near the red truck, shut down, continued on foot, returned to the car, restarted, rounded the four houses and turned back towards the dairy. Nine driving legs per run completed with zero blocked-travel events. The new walk entered the first house. In both lighting conditions tapping **Pick tomato** reduced the visible ripe count from 18 to 17 and added one to the basket. The original house was closed, so only the new build has those interior views.
+
+The game captures include 320 × 568 and 390 × 844 portrait, 844 × 390 landscape, 1024 × 768 and 1280 × 720. These are emulated views. Physical Android frame pacing and sustained temperature still need measurement.
+
+Checked Performance and High in a 320 px DPR 2 viewport at the entrance, beside the first plants and at the ripe fruit. The offline comparison viewer loaded all 19 pairs, including controls and original-size views, at 320 and 1280 px. The parked 1280 × 720 Sierra comparison added three median draw calls. See PERFORMANCE.md for the paired timings and limitations.
+
+At 22:04 UTC on December 31, the public site still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197` and the development preview at `e30ba5b` still showed a deployment failure. The new APK includes `index-71b818YL.js` and `world-DY4Gzq9G.js`. The web release remains pending during the existing Vercel cooldown.
