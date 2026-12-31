@@ -15,6 +15,7 @@ import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
 import {gravelStart} from "../orchardEntry";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {arborLight,pathSection} from "./orchardArbor";
+import {cutSurface} from "./cutFields";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -344,22 +345,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           float nearCrop=1.-smoothstep(.11,.37,min(footprint.x,footprint.y));
           diffuseColor.rgb=mix(diffuseColor.rgb,mix(seam,loam,bed),grass*nearCrop);
         }
-        // Raked hay below the shelterbelt. The baler turned uphill above
-        // the first orchard. Leave a grass margin outside the rake passes.
-        if(lateral< -6. && lateral> -73. && fieldMetres.x>960. && fieldMetres.x<1206.){
-          float margin=min(abs(fieldMetres.x-989.)-26.,abs(fieldMetres.x-1163.)-39.);
-          float bank=max(margin,abs(lateral+39.)-29.);
-          float edge=smoothstep(-2.,1.2,bank+.49*gravel.r+.19*chips.g);
-          float rake=lateral+.39*sin(fieldMetres.x*.17)+.38*gravel.r;
-          float pixel=footprint.y+.36*footprint.x;
-          float lay=cos(rake*1.29)*(1.-smoothstep(.49,2.1,pixel));
-          float straw=abs(fract(rake*.205+.5)-.5);
-          float row=(1.-smoothstep(.013,.081,straw))*(1.-smoothstep(.14,.63,pixel));
-          vec3 hay=mix(vec3(.23,.191,.064),vec3(.443,.334,.101),
-            clamp(.43+.16*lay+.43*chips.r+.67*gravel.g+.29*coarse.x,0.,1.));
-          hay*=1.+.37*row+.69*flecks.b;
-          diffuseColor.rgb=mix(hay,diffuseColor.rgb,edge);
-        }
+        ${cutSurface}
         if(route>0.){
           // Through traffic packs two pairs of paths into the crown.
           // Lighter tracks peel off into the side road and farm drive.

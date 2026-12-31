@@ -33,6 +33,7 @@ import {rainGarden} from "./kitchenYard";
 import {paintPlot} from "./sunflowerPlot";
 import {sunflowerWalk} from "./sunflowers";
 import {ridgeBench,ridgeSeat} from "./ridgeBench";
+import {pastureOak,oakSeat} from "./pastureOak";
 import {fieldGate} from "./fieldGate";
 import {windpump} from "./windpump";
 import type {RoadUser} from "../fleet/footprint";
@@ -248,6 +249,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   }
   const verge=model();
   buildRails(verge,solids);
+  const oak=pastureOak(area,leaves,verge,solids);
   area.add(orchardJunction(verge,solids,city));
   area.add(entranceBoards(verge,solids,lamp,light));
   const rails=surface(area,verge);
@@ -278,7 +280,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
     wind.value.set(light.front.wind.x,light.front.wind.z);
-    garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);table(x,z);drips(x,z);
+    garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);oak(x,z);table(x,z);drips(x,z);
     const packing=barn(x,z,seconds,walker,driver);
     const service=shop(x,z,seconds,walker,driver);
     const picked=picking(x,z,seconds,walker);
@@ -293,7 +295,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
     return room??offer??field??mill??tap??packing??service??picked??
-      (walker && (tableSeat(walker)??ridgeSeat(walker)));
+      (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }
 

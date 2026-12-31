@@ -1070,6 +1070,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [ ] Check the Southport stop line in rain on an Android phone. Compare detail in moving grain through the side window with a view on foot.
 - [x] Replace the solid yellow lamps at the farm entrance with framed glass lanterns. Fit the pendant to the veranda, light the steps and keep the trim and door in the same light as the siding.
 - [x] Leave a clear path from the sunflower aisle to the wheat ridge and put wheel marks on the sloping ground.
+- [x] Continue across the road to the cut fields. Carry both wheel tracks up the slope and clear the Sierra through the turning loop beside the oak.
+- [ ] Map the hay turn in the car and check the route between the parked truck and the oak seat.
 - [x] Carry the farm lanes, canal crossings and parking loop onto the in-car map. Include the entrance and Marina Way stop in South Inlet.
 - [x] Restore finer detail when the camera settles on foot on a high-density phone. Give the next movement input priority over the extra pixels.
 - [x] Light the cider stand, animate the valve and cup and lead walkers under a rose arbor to the first picking tree.
@@ -1090,7 +1092,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Use the rail lamp positions for ripples of light on both passenger piers. Limit work on water traffic outside the camera and mirrors.
 - [x] Run complete Harbor Drive circuits with a daylight Sierra, a clear-night Sierra and an Integra in night rain. The three runs used different browser builds.
 - [x] Complete the daylight Integra return via the summit and park in Pine Hills. Repeat the rainy Library Street crossing with a car queued behind the player.
-- [ ] Measure the view downhill from Ridge Highway toward the city. Compare the visible blocks and mirror passes with the uphill approach before changing distant detail.
+- [x] Measure the view downhill from Ridge Highway toward the city. Compare the visible blocks and mirror passes with the uphill approach before changing distant detail.
 - [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight, clear darkness and rain. Record a physical Android run with frame times at the trees and both crossings.
 - [ ] Check the seaward view from the ferry and the wheel after dark. Extend reflections to moving sources while preserving foreground occlusion and the open water between the piers.
 

@@ -311,7 +311,10 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     // the road. Keep an open turning strip outside the last seed drill.
     for(const side of [-1,1])for(let i=0;i<(side<0 ? 11:8);i++){
       if(i===4)continue;
-      const x=(side<0 ? 1213:1224)+Math.sin(i*.7)*2.2+edge()*2.5;
+      // Ease the windbreak away from the outside of the hay turn.
+      // Leave room for a pickup's front overhang as it follows the ruts.
+      const setback=side<0 ? 3.72*(1-T.MathUtils.smoothstep(Math.abs(i-6.5),.5,2.5)):0;
+      const x=(side<0 ? 1213:1224)+Math.sin(i*.7)*2.2+edge()*2.5+setback;
       const z=orchardLane(x)+side*(11.8+5.4*i+2.2*edge());
       tree(x,z,7.2+edge()*5.4);
       if(i%3===1)tree(x+3.54,z+side*1.76,3.62+edge()*2.43);

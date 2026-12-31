@@ -5764,3 +5764,20 @@ In the original camera facing down Orchard Walk the wheat draw included 8,120 tr
 Ten alternating software WebGL samples after two warmups per view measured 210.5 → 190.7 ms at the bend and 418.8 → 357.0 ms by the flowers. The trial compares the two planted versions within a single run. It includes synchronous readback. The planting still has a cost relative to the bare field and the samples do not establish device FPS.
 
 The final packaged game (1798739943) submitted 1,186,608 triangles in 316 calls by the gate, 2,195,239 in 822 calls from the driver’s seat with mirrors, and 1,170,925 in 311 calls farther along the bend at 1280 × 720. That last comparison was 1,167,307 in 308 calls before planting. This run loaded the saved start in 67.2 seconds on software WebGL. The first chase capture measured 460 MiB of JS heap and the driver view 464 MiB.
+
+### Ridge Highway sight lines · 2026-12-31
+
+Captured both directions at the same station (z 1,576 m) in the daytime Integra, using Chromium and software WebGL with game assets from build 1798739943. Each run started in its own lane with a saved pose, started the engine, selected each camera and drove away. The figures include shadows, vehicle detail and mirrors. Mirror counts come from the separate 512 × 224 target.
+
+| 844 × 390 view | Calls | Triangles | Mirror triangles |
+| --- | ---: | ---: | ---: |
+| Downhill chase | 888 | 2,366,913 | 0 |
+| Uphill chase | 406 | 1,527,418 | 0 |
+| Downhill driver | 1,008 | 2,951,108 | 576,000 |
+| Uphill driver | 990 | 2,874,414 | 1,346,823 |
+
+The downhill chase view submitted 55% more geometry. From the driver's seat the gap was just 2.7%. Turning uphill kept most of the city in the mirror. Both city-facing passes included 234 distant apple trees, the full rowing fleet and at least 177 Pine Hills maples. Preserve the rear view when filtering this geometry.
+
+### First hay ridge build · 1798741211
+
+At the sunflower gap the Sierra chase capture went from 552,715 triangles in 742 draws to 561,342 in 744. Driver view on the far side of Orchard Walk went from 1,204,194 triangles in 763 draws to 1,217,256 in 766. It retained 49 textures with 507 geometries and a measured 467 MiB JS heap. The 320 × 568 portrait view added three calls and 9,092 triangles. These counts include the vehicle, mirrors and shadow passes in software WebGL. The isolated oak view was more expensive than the old empty lot. Check overlapping leaf surfaces and close views from the seat.

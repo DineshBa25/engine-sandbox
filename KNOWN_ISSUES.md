@@ -1190,3 +1190,7 @@ The roadside crop sways in the wind. It has no individual collision bodies or pe
 ### Orchard Walk performance
 
 The close sunflower beds put more leaves and stems on screen than the old bare field. The reduction in submitted geometry was verified with software WebGL. Check frame pacing, plant edges and the change between close and distant heads on a physical handset.
+
+### Orchard Walk across from the sunflowers
+
+The two tracks on the slope are left by the baler. Only the separate meadow behind the workshop records fresh tyre marks. The seat and oak are solid. Individual cut stems and wildflowers bend in the breeze and have no collision bodies. Physical Android frame pacing, touch precision near the seat and wet tyre behaviour on a handset still need checking.

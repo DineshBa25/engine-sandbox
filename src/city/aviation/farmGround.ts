@@ -312,6 +312,16 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
 export function orchardLane(x:number){
   return x<fork ? footway(x):roads[0](x);
 }
+// The same tractor lane crosses Orchard Walk between the 30 inch
+// sunflower beds and the mown slope. Keep the turnout and seat in metres.
+export const rowPitch=.762;
+export const verge={x:yards[0].x+15,z:orchardEntry.z-2.58,setback:8.35,rows:26,skip:6};
+export const headlandTrack=verge.x+(verge.rows+(verge.skip-1)/2)*rowPitch;
+const turnRadius=9.15;
+export const hayTurn={x:headlandTrack,z:orchardLane(headlandTrack),
+  radius:turnRadius,split:36,shift:9.4,top:turnRadius*Math.sqrt(3)};
+export const hayIsland={x:hayTurn.x+hayTurn.shift,z:hayTurn.z-hayTurn.split-hayTurn.top};
+export const oakBench={x:hayIsland.x-.54,z:hayIsland.z+2.64};
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
 export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
@@ -419,6 +429,10 @@ export function farmHint(x:number,z:number,height=0){
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
+  if(Math.abs(x-hayIsland.x)<22 && z<hayTurn.z+4 && z>hayIsland.z-16){
+    const distance=Math.round(Math.hypot(x-oakBench.x,z-oakBench.z));
+    return distance<5 ? "Orchard Farm · Hay ridge":"Oak bench · "+distance+" m";
+  }
   if(Math.hypot(x-workshop.x-10,z-workshop.z)<12)return "Workshop · Roll-up door";
   const well=Math.hypot(x-windmill.x+windmill.span,z-windmill.z-windmill.span);
   if(well<14)return well<2.14 ? "Orchard Farm · Wind pump":"Mill brake · "+Math.round(well)+" m";

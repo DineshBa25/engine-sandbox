@@ -98,6 +98,7 @@ function roll(){
 // One shared roll and material. Each farm has its own camera bounds.
 export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting,view?:ReturnType<typeof cityView>){
   const map=yield* buildCanvasMap(768,640,straw);
+  map.anisotropy=4;
   const material=new T.MeshLambertMaterial({map,vertexColors:true}),shape=roll();
   lightCrops(material,light,"straw");
   const shades=["#fff0cc","#fffde7","#f0dfa9","#ffe4bd"].map(s=>new T.Color(s));

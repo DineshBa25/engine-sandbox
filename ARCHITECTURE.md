@@ -3794,3 +3794,9 @@ The additional 100 m of verge uses the existing planted strips. A gap aligns wit
 The ridge wheat shares the deferred farm camera selection. Each 8 m cell includes the full extents of its indexed triangles and 12 cm of motion allowance. Each frame restores the distance eligibility before culling, including turns that only show the field in the mirror. The windmill, foliage and vehicle simulation remain independent of this selection.
 
 Within 9 m the sunflower uses a twelve-sided cup and two leaf sprays. Farther away it keeps its rim, seed and petal texture coordinates, wind motion, color, stem and lighting normals. A single diagonal joins the four outer corners. Alpha testing now rejects transparent texels before shading the backs of the flowers.
+
+### Hay ridge and the oak
+
+`farmGround.ts` places the sunflower aisle, tractor lane, island and oak seat in one coordinate system. The approach moves sideways 9.4 m as it climbs. Two 60° bends of radius 9.15 m join a 300° arc at tangency. `cutFields.ts` uses distances to those arcs for the tyre paths and to keep standing stems out of them. The field material draws the wheel marks, grass and cut rows directly on the existing hillside. Each end of a spray samples the grade independently. The meadow behind the workshop still has its own live wheel marks.
+
+`pastureOak.ts` uses the branch ends for the leaf clusters and the shadow on the grass. The bark covers one tile per section. The four bench feet follow the slope separately under a level seat. The bench uses the farm fence draw, the oak and hay share the existing foliage atlas, and the picnic interaction uses the usual sit and stand transitions.

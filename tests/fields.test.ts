@@ -30,6 +30,8 @@ import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
 import {fieldCrates} from "../src/city/aviation/fieldCrates";
 import {roadsideHay,rolls,runs} from "../src/city/aviation/hayMeadow";
+import {swathClearance} from "../src/city/aviation/cutFields";
+import {hayTurn,hayIsland as island,oakBench} from "../src/city/aviation/farmGround";
 import {meadowTracks} from "../src/city/aviation/meadowTracks";
 import {rainGarden} from "../src/city/aviation/kitchenYard";
 import {waterButt} from "../src/city/aviation/farmGround";
@@ -764,6 +766,38 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(roadFlowers>1500 && gardenFlowers>1400);
   for(let z=orchardLane(track);z<verge.z+2;z+=.2)
     for(const dx of [-1.4,0,1.4])clear(track+dx,z);
+  // Follow the headland across the road and around both arms of the
+  // turning loop. Check the swept width against the rails, hay and trees.
+  const turn=hayTurn;
+  assert.ok(Math.abs(turn.x-track)<.001);
+  function lane(x:number,z:number){
+    assert.ok(swathClearance(x,z)<.001);
+    assert.ok(!solids.blocked(x,z,farmRoad(x,z),1.65),`turning clearance at ${x}, ${z}`);
+  }
+  for(let d=0;d<=turn.split;d+=.5)lane(track+turn.shift*T.MathUtils.smoothstep(d,4,34),turn.z-d);
+  for(const side of [-1,1])for(let i=0;i<=20;i++){
+    const a=i*Math.PI/60;
+    lane(island.x+side*turn.radius*(1-Math.cos(a)),turn.z-turn.split-turn.radius*Math.sin(a));
+  }
+  for(let i=-20;i<=80;i++){
+    const a=i*Math.PI/60;
+    lane(island.x+turn.radius*Math.cos(a),island.z-turn.radius*Math.sin(a));
+  }
+  assert.ok(solids.blocked(island.x,island.z,fieldRise(island.x,island.z),.29));
+  const oakVisitor={...picker,x:oakBench.x,z:oakBench.z+.84};
+  oakVisitor.height=clear(oakVisitor.x,oakVisitor.z);
+  assert.equal(farmHint(oakVisitor.x,oakVisitor.z),"Orchard Farm · Hay ridge");
+  const oak=setView(oakVisitor.x,oakVisitor.z,5,oakVisitor);
+  assert.equal(oak?.action,"Sit under oak");
+  assert.ok(oak?.place?.picnic && Math.sin(oak.place.heading)<-.9);
+  for(const mesh of farms.children.filter(o=>o.name==="Orchard Walk / cut hay") as T.Mesh[]){
+    const p=mesh.geometry.attributes.position;
+    for(let i=0;i<p.count;i+=4){
+      const x=p.getX(i)+mesh.position.x,z=p.getZ(i)+mesh.position.z;
+      assert.ok(p.getY(i)<fieldRise(x,z)-.09 && orchardLane(x)-z>5);
+      assert.ok(swathClearance(x,z)>1.23);
+    }
+  }
   const {x:gx,z:gz,height}=fieldGate;
   const crest=ridge.x+ridge.length-2;
   // From the sunflower beds, a tree used to block the end of the path.

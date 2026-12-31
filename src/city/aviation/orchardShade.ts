@@ -10,6 +10,8 @@ import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
 import {meadowHedge,runs,rolls,roadsideHay} from "./hayMeadow";
+import {hayIsland as island,oakBench} from "./farmGround";
+import {oakCrown} from "./pastureOak";
 import {aisle,plot,gate,rowZ,seedPitch,verge,vergeRows} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
@@ -65,6 +67,12 @@ export function orchardShade(trees:Tree[]){
     stamp(x,z,r,r,.63,0);
     stamp(x+dayShadow.x*h*.66,z+dayShadow.y*h*.66,r,r,.74,1);
   });
+  stamp(island.x,island.z,1.8,1.74,.9,0);
+  stamp(oakBench.x,oakBench.z,1.35,.62,.71,0,true);
+  for(const {pos,size} of oakCrown){
+    const x=island.x+pos.x+pos.y*dayShadow.x,z=island.z+pos.z+pos.y*dayShadow.y;
+    stamp(x,z,size*.61,size*.56,.83,1);
+  }
   for(const crop of [rolls,roadsideHay])for(const {center:{x,z}} of crop){
     stamp(x,z,1.1,.85,.92,0);
     for(const y of [.35,.8,1.2])

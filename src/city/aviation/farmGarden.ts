@@ -9,6 +9,7 @@ import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 import {trainRoses} from "./orchardArbor";
 import {headlandTrack} from "./sunflowerPlot";
+import {cuts,cutStems} from "./cutFields";
 import type {FarmDetail} from "./farmDetail";
 
 // Draw the planting and its contact on the soil from the same roots.
@@ -469,6 +470,11 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
         #include <project_vertex>`);
   };
   plot(border.geometry,opening.x,0,opening.z,1,195,cutHay);
+  for(const cut of cuts){
+    const crop=plot(cutStems(cut),cut.x,0,orchardLane(cut.x),1,143);
+    crop.name="Orchard Walk / cut hay";
+    detail?.(crop,crop,.11,10);
+  }
   const rng=seeded(412459);
   for(let row=0;row<5;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;
@@ -480,7 +486,9 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       if(x<766 || s>0 && (Math.abs(x-995)<9 || Math.abs(x-1154)<10))continue;
       if(s>0 && Math.abs(x-headlandTrack)<2.86)continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
-      brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,rng()*3.14,"#f1ebc5",2);
+      const a=rng()*3.14;
+      if(s<0 && Math.abs(x-headlandTrack)<2.73)continue;
+      brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,a,"#f1ebc5",2);
     }
     // An irregular strip of dog rose, grasses and young trees in the
     // lee of the fence. Keep the sight triangles and tractor gaps open.
