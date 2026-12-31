@@ -12,6 +12,7 @@ import {envelope,hinge,panelDoor,type Barrier} from "./farmWalls";
 import {deskX,furnish} from "./farmRooms";
 import {roomFinish} from "./farmLighting";
 import {brewer} from "./farmKitchen";
+import type {FarmDetail} from "./farmDetail";
 
 type Walker=Pick<Pose,"x"|"z"|"height">;
 type Cottage={h:Homestead;angle:number;open:boolean;lit:boolean;fire:boolean};
@@ -69,7 +70,7 @@ function activity(state:Cottage,p:Walker):Encounter|undefined{
 // The eight plots are hundreds of metres apart. One room set, one door
 // pivot and one glazing mesh serve the nearest plot. State belongs to
 // each address, independent of which way the house faces.
-export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>){
+export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,detail?:FarmDetail){
   const room=new CityLayer(),pivot=new T.Group();
   room.name="South Inlet / occupied rooms";
   root.add(room);room.add(pivot);
@@ -104,7 +105,9 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
   room.add(new T.Mesh(glass.finish(),pane));
   furnish(walls,stop);
   const finish=roomFinish(walls,light);
+  finish.mesh.name="Farmhouse / walls and furnishings";
   room.add(finish.mesh);
+  detail?.(finish.mesh,room);
   for(const state of plots){
     const {h}=state;
     for(const [x,z,l,w,bottom,top] of blocks){

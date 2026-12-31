@@ -4,6 +4,7 @@ import {CityLayer} from "../cityLayer";
 import type {Lighting} from "../lighting";
 import {harbor,seeded,type obstacles,type Pose} from "../plan";
 import {farmInterior} from "./farmInterior";
+import {farmDetail} from "./farmDetail";
 import type {Service} from "../coffee";
 import {appleStand} from "./appleStand";
 import {pickingRow} from "./pickingRow";
@@ -231,15 +232,16 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     if(view && starts.length)crop.push(farmFraming(structures,starts,view));
     yield;
   }
-  const garden=gardens(area,leaves,light,marks),trim=farmTrim(area,light);
+  const detail=view && farmDetail(view,crop);
+  const garden=gardens(area,leaves,light,marks,detail),trim=farmTrim(area,light,detail);
   const water=rainGarden(area,light,solids);
   yield;
-  const rooms=farmInterior(area,light,solids);
+  const rooms=farmInterior(area,light,solids,detail);
   const barn=orchardBarn(area,light,solids,lamp,view);
   yield;
   const shop=farmWorkshop(area,light,solids,lamp,view);
   yield;
-  const stand=appleStand(area,light,solids,lamp);
+  const stand=appleStand(area,light,solids,lamp,detail);
   const picking=pickingRow(area,leaves,light);
   const gate=fieldGate(area,solids,lamp,light,slide);
   const pump=windpump(area,light,solids,lamp);

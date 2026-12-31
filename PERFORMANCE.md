@@ -5407,3 +5407,18 @@ Matched 844 × 390 WebGL views of the farm layer on Chromium with antialiasing a
 Each scene ran five warm-up pairs and 16 timed pairs in alternating order with a synchronous pixel read. On shared software WebGL the median paired time ratios were 0.98, 1.14 and 1.13 respectively. All three interquartile ranges included 1.0. The first trial before removing the hidden barrel hoop caps was slower at all three poses. This variability leaves the frame cost unresolved. The counts above cover only the isolated landscape.
 
 In the complete game extracted from Android build 1798713564, the parked Integra at 844 × 390 recorded 338 draws, 1,376,982 triangles and 474 MB of JS heap across the frame. Mid-pour at 1280 × 720 recorded 147 draws, 889,231 triangles and 488 MB. Holding the cup at 320 × 568 recorded 99 draws, 666,272 triangles and 491 MB. The harness stepped game time to inspect interactions and skipped renders between captures. No device frame rate can be inferred from these runs.
+
+### Orchard Farm camera visibility
+
+Compared the `c754f13` landscape to the version with ordered triangle runs, using the same renderer and cameras at 844 × 390. Read back both WebGL color buffers for 24 views, including both floors, the stove, the porch, the orchard, a pouring cup, the visitor drive, the wet counter at night and a flyover. All 7,899,840 pixel pairs matched in RGB. A first attempt that grouped triangles by world position changed some pixels where depths tied. Ordered runs removed that discrepancy.
+
+| Farm layer | Before | After | Draws before → after |
+| --- | ---: | ---: | ---: |
+| Approach to stand | 325,716 | 258,661 | 45 → 44 |
+| Facing the orchard | 190,357 | 141,366 | 31 → 31 |
+| Wet stand at night | 337,578 | 275,819 | 45 → 45 |
+| Beside the stove | 308,304 | 240,097 | 35 → 35 |
+| Upstairs | 286,900 | 233,583 | 34 → 33 |
+| All 24 views combined | 6,378,326 | 5,349,110 | 3 fewer in total |
+
+These figures measure submitted triangles. The 16.1% reduction across the sampled views excludes other city layers, traffic and vehicles. It does not predict the change in phone frame time. The field test includes a room behind the driver, both house orientations, a deferred mirror camera and restoration of the full geometry when camera filtering ends.

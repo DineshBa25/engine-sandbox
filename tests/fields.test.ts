@@ -563,6 +563,30 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const picker={...customer,x:yard.x+39.82,z:yard.z+pickingPath(39.82),heading:Math.PI};
   assert.equal(picker.z,yard.z+firstTree.z);
   assert.equal(setView(picker.x,picker.z,3,picker)?.action,"Pick apple");
+  // Face away from the occupied house. The driving mirror should still
+  // see inside, even on the sites that reverse the house's local Z axis.
+  const furniture=farms.getObjectByName("Farmhouse / walls and furnishings") as T.Mesh;
+  const indices=furniture.geometry;
+  for(const sign of [-1,1]){
+    const h=homesteads.find(h=>h.side===sign)!;
+    const look=(side:number)=>{
+      const cam=new T.PerspectiveCamera(43,1,.08,80);
+      cam.position.set(h.x,h.level+2,h.z-h.side*15);
+      cam.lookAt(h.x,h.level+2,cam.position.z+side*h.side);
+      return cam;
+    };
+    const forward=look(-1),mirror=look(1);
+    lens.prepare(forward);
+    setView(h.x,h.z-h.side*15);
+    assert.equal(indices.drawRange.count,0);
+    lens.defer();
+    setView(h.x,h.z-h.side*15);
+    lens.prepare(forward,mirror);
+    assert.ok(furniture.visible && indices.drawRange.count>0);
+    lens.prepare();
+    setView(h.x,h.z-h.side*15);
+    assert.equal(indices.drawRange.count,indices.index!.count);
+  }
   setView(plot.x,rowZ(15.5));
   const crop=["sunflower rows","distant sunflowers"].map(s=>farms.getObjectByName("Orchard Farm / "+s) as T.InstancedMesh);
   assert.ok(crop.every(m=>m.count>0) && crop[0].count+crop[1].count>1400);

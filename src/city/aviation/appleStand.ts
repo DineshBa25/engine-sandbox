@@ -13,6 +13,7 @@ import {yards} from "./farmGround";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {ciderBarrel} from "./ciderBarrel";
 import {gardenArbor,standSite} from "./orchardArbor";
+import type {FarmDetail} from "./farmDetail";
 
 const yard=yards[0];
 export const stand={x:yard.x+standSite.x,z:yard.z+standSite.z,height:yard.level};
@@ -64,7 +65,7 @@ function fascia(){
 
 // All dimensions are relative to the pad. Keep the orchard crates,
 // timberwork and fixed hardware in the same draw.
-export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
+export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp,detail?:FarmDetail){
   const g=new T.Group(),b=model(),rng=seeded(1958);
   const apple=orchardFruit("apple");
   g.name="Orchard Farm / Cider stand";
@@ -134,6 +135,7 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
   gardenArbor(b,solids,lamp);
   const structure=surface(g,b);
   farmFinishes(structure,light,"stand");
+  detail?.(structure,g);
   const labels=fascia();
   g.add(labels);
   solids.add(stand.x,stand.z-.175,3.57,1.574,stand.height+3.18);

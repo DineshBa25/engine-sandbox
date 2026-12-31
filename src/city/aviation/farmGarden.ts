@@ -8,6 +8,7 @@ import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 import {trainRoses} from "./orchardArbor";
+import type {FarmDetail} from "./farmDetail";
 
 // Draw the planting and its contact on the soil from the same roots.
 // Continue the original random sequence for the vegetable rows beyond.
@@ -397,7 +398,7 @@ function clearWell(garden:T.BufferGeometry,vergeStart:number){
 
 // All eight homes share the same plants. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
-export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting,marks:MeadowTracks){
+export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting,marks:MeadowTracks,detail?:FarmDetail){
   const {geometry,vergeStart}=beds();
   const patches:{mesh:T.Mesh;x:number;z:number;range:number}[]=[];
   function plot(land:T.BufferGeometry,x:number,y:number,z:number,side:number,range:number,material=leaves){
@@ -408,13 +409,20 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
     mesh.receiveShadow=true;
     area.add(mesh);
     patches.push({mesh,x,z,range});
+    return mesh;
   }
-  for(const h of homesteads)plot(h===homesteads[0] ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260);
+  // The moving tips in ruralLeaves can travel 103 mm past the card.
+  for(const h of homesteads){
+    const local=h===homesteads[0];
+    const bed=plot(local ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260);
+    if(local)detail?.(bed,bed,.11);
+  }
   const entrance=yards[0];
   const vergeLeaves=leaves.clone();
   vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
   lightCrops(vergeLeaves,light,"verge");
-  plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
+  const path=plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
+  detail?.(path,path,.11);
   const border=meadowBorder();
   const cutHay=leaves.clone();
   cutHay.onBeforeCompile=leaves.onBeforeCompile;

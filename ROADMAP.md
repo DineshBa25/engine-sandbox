@@ -1061,6 +1061,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Carry the farm lanes, canal crossings and parking loop onto the in-car map. Include the entrance and Marina Way stop in South Inlet.
 - [x] Restore finer detail when the camera settles on foot on a high-density phone. Give the next movement input priority over the extra pixels.
 - [x] Light the cider stand, animate the valve and cup and lead walkers under a rose arbor to the first picking tree.
+- [x] Omit unseen furniture, porch trim, planting and stall details from the draw while keeping both camera views intact.
 - [ ] Measure frame pacing and temperature on a high-density Android phone during a walk from the porch to the orchard.
 
 ### Harbor Drive follow-up

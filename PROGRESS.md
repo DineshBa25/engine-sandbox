@@ -4472,4 +4472,10 @@ At Orchard Farm the visitor can now follow a flower border through a lantern-lit
 
 Android build 1798713564 passed v2 and v3 signature checks with the same certificate as the earlier releases. All 75 web files matched, including 20 vehicle models. The manifest requests no permissions. Offline touch Chromium ran the extracted game starting with the Integra in the visitor space. The walker reached the counter, poured and drank cider, walked through the arbor and picked an apple. The run included landscape at 844 × 390, tablet at 1024 × 768, desktop at 1280 × 720 and portrait at 320 × 568. Physical Android installation, frame pacing and thermal behavior remain unverified.
 
-The full suite passed 1,205 tests. After removing the hidden hoop caps, the 30 field tests, type check and production build also passed.
+The full suite passed 1,205 tests. After removing the hidden hoop caps, 30 tests covering the fields, navigation and display resolution passed along with the type check and production build.
+
+## Camera visibility at the orchard · 2026-12-31
+
+In build 1798713564 the Sierra visit began at night in the rain. The driver watched the wipers and mirrors, got out at the visitor space, ordered and drank cider, picked the first apple and returned to the truck. The offline Chromium run ended with no blocked moves or browser errors.
+
+In build 1798714876 the farm skips unseen parts of the stand, walls and furnishings, planting and trim. Pixel comparisons of 24 fixed views against `c754f13` showed identical RGB output on the test renderer. See [the camera measurements](PERFORMANCE.md#orchard-farm-camera-visibility). With the complete game in the same parked Integra view, triangles went from 1,376,982 to 1,329,431 at 338 draws. Type checking, the web build, 21 field and resolution tests and the package checks passed. The original and updated captures ran with touch emulation on Linux. The new package uses the same signing certificate and includes all 75 files offline.

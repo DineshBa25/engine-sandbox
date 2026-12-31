@@ -7,13 +7,14 @@ import {porchLights} from "./porchLights";
 import {fieldRise,homesteads} from "./farmGround";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
+import type {FarmDetail} from "./farmDetail";
 
 type V=[number,number,number];
 const trim="#fff0d6",shade="#b3a890",ridge="#374348",iron="#293636",glass="#426787";
 
 // A single near model is shared by the eight homesteads. All offsets are
 // measured from the main block, with negative local Z toward the road.
-export function farmTrim(root:T.Group,light:Lighting){
+export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
   const b=model();
   const block=(tone:string,x:number,y:number,z:number,l:number,h:number,w:number)=>
     b.box(tone,[x,y,z],l,h,w);
@@ -176,6 +177,7 @@ export function farmTrim(root:T.Group,light:Lighting){
     item.position.set(x,level,z);
     item.scale.z=side;
     item.receiveShadow=true;
+    if(h===homesteads[0])detail?.(item);
     items.push(item);root.add(item);
   }
   return (x:number,z:number)=>{
