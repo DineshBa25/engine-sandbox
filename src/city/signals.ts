@@ -19,7 +19,7 @@ export function trafficLights(city: City) {
   const street=streetSigns(blades);
   stopSigns(city,blades);
   routeSigns(city);
-  markedWalks(city);
+  const beacons=markedWalks(city);
   const faces: { node:Junction; alongX:boolean; centre:T.Vector3; lenses:T.Matrix4[] }[]=[];
   const o = new T.Object3D();
   const palette = ["#ff3022","#ffbb19","#26ff8a","#4c2527","#473417","#193f36"].map(s=>new T.Color(s));
@@ -116,6 +116,7 @@ export function trafficLights(city: City) {
   }
   function update(seconds:number,people?:Crosswalks,held=people?.held) {
     walk.update(seconds,people);
+    beacons(people);
     time=seconds;
     stops=held;
     if(queued)return;

@@ -1070,6 +1070,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Guide both approaches to visitor parking at Harbor Pier. Keep through travel available and give Maple Place a walking map and a seat facing the water.
 - [x] Link the Library Street and Union Square crossings to a landscaped promenade, waterside seating and directional signs. Keep the grade continuous through the pier entrance.
+- [x] Give both approaches to the pier crossings pedestrian-activated amber lights. Let people already crossing use the available width of the stripes to pass a stopped bumper.
 - [x] Use the rail lamp positions for ripples of light on both passenger piers. Limit work on water traffic outside the camera and mirrors.
 - [x] Run complete Harbor Drive circuits with a daylight Sierra, a clear-night Sierra and an Integra in night rain. The three runs used different browser builds.
 - [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight, clear darkness and rain. Record a physical Android run with frame times at the trees and both crossings.

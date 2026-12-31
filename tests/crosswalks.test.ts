@@ -6,6 +6,7 @@ import {depotRoad,depotWalk,walkCenter} from "../src/city/aviation/fieldWalks";
 import {fieldEdges} from "../src/city/aviation/fieldEdges";
 import {crosswalks} from "../src/city/crosswalks";
 import {pierCrossings} from "../src/city/harbor/crossings";
+import {driverBody} from "../src/city/fleet/footprint";
 import {crownJunction,meadowJunctions,orchardJunction,pierJunctions,reverseLane,stopLanes} from "../src/city/junctions";
 import {orchardSeats,atOrchardSeat} from "../src/city/orchardEntry";
 import {rampOffset} from "../src/city/paving";
@@ -76,6 +77,83 @@ test("pier walkers wait for approaching drivers and use the same crossing after 
     });
   }
   assert.ok(passing && !copy.occupied.has(arm));
+});
+
+test("both approaches flash together on demand at each pier crossing, including after a handoff",()=>{
+  const people=crosswalks(),{pier}=people;
+  const lightsMesh=city.world.getObjectByName("Harbor Drive crossing beacons") as T.InstancedMesh;
+  const node=pierJunctions[1],x=node.x+halfRoad+rampOffset;
+  const step=(z?:number)=>{
+    pier.step(.05,undefined,z===undefined ? undefined:{x,z:node.z+z},()=>false,0,0);
+    lights(0,people);
+  };
+  step(halfRoad+1.24);
+  assert.ok(!lightsMesh.visible);
+  const pattern=[1,0,2,0,1,0,2,0,3,0,3,0,0,0,0,0];
+  for(const bit of pattern){
+    step(halfRoad+.42);
+    assert.equal(pier.lamps(0),0);
+    assert.equal(pier.lamps(1),bit);
+    assert.equal(lightsMesh.count,bit===3 ? 8:bit ? 4:0);
+    const positions=new Set<string>();
+    for(let j=0;j<lightsMesh.count;j++){
+      const m=new T.Matrix4();
+      lightsMesh.getMatrixAt(j,m);
+      const [u,,v]=new T.Vector3().setFromMatrixPosition(m).toArray();
+      const dx=Math.sign(u-node.x),side=Math.sign(v-node.z);
+      assert.ok(Math.abs(u-node.x)<13 && m.elements[8]*dx>.99);
+      positions.add(dx+","+side);
+    }
+    assert.equal(positions.size,bit ? 4:0);
+    const next=pierCrossings();
+    next.restore(pier.snapshot());
+    assert.equal(next.lamps(1),bit);
+  }
+  // A held visitor on Union's landing keeps the lamps going while the
+  // Library pedestrian leaves. Warning lights alone never hold traffic.
+  for(let i=0;i<400;i++)pier.step(.05,undefined,undefined,()=>true,0,0);
+  assert.equal(pier.occupied.size,0);
+  // Keep just the waiting Union visitor in a legacy walker-only frame.
+  const previous=pier.snapshot().slice(0,12);
+  previous[4]=24;
+  pier.restore(previous);
+  assert.equal(pier.lamps(0),1);
+  assert.equal(pier.lamps(1),0);
+  for(let i=0;i<600;i++)step();
+  assert.equal(pier.lamps(0),0);
+});
+
+test("Library walkers can pass a stopped nose within the paint, never squeeze past a moving or blocking car",()=>{
+  const node=pierJunctions[1],arm=node.exits.find(e=>e.dx===-1)!;
+  const x=node.x-halfRoad-rampOffset;
+  // Recorded on the drive from the pier to Ridge Highway. The front
+  // bumper leaves room to pass, but only off the path centreline.
+  const pose={x:-1013.20327,z:-1438.24555,heading:9.43544};
+  for(const dir of [-1,1]){
+    const people=pierCrossings(),data=people.snapshot();
+    data[4]=-dir*7;data[5]=2*dir;
+    people.restore(data);
+    const car=driverBody(pose,"integra");
+    for(let i=0;i<180;i++)people.step(.05,car,undefined,()=>false,.35,0);
+    assert.ok(people.occupied.has(arm));
+    const waiting=people.snapshot()[4];
+    assert.equal(people.snapshot()[6],0);
+    const blocking=driverBody({...pose,x:x-1.9},"integra");
+    for(let i=0;i<30;i++)people.step(.05,blocking,undefined,()=>false,0,0);
+    assert.equal(people.snapshot()[4],waiting);
+    assert.equal(people.snapshot()[6],0);
+    let offset=0,peak=0;
+    for(let i=0;i<220;i++) {
+      people.step(.05,car,undefined,()=>false,0,0);
+      const state=people.snapshot(),side=state[6];
+      assert.ok(Math.abs(side-offset)<.05001 && side>=0 && side<=.92);
+      if(state[4]*dir<halfRoad)assert.ok(people.occupied.has(arm));
+      const f=car.footprint!;
+      assert.ok(Math.hypot(x+side-car.x-f.c*f.front,node.z-state[4]-car.z-f.s*f.front)>=f.radius+.659);
+      peak=Math.max(peak,side);offset=side;
+    }
+    assert.ok(peak>.2 && offset===0 && !people.occupied.has(arm));
+  }
 });
 
 test("a visitor waiting at Union Square leaves room to walk off the street onto the landing",()=>{

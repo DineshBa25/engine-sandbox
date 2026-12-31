@@ -1144,3 +1144,7 @@ The gauge and prompt show the water available above the tap. The barrels start w
 ### Meadow Road on foot
 
 The three new marked crossings are unsignalized. Approaching traffic checks for a player in the crossing. A car already too close to stop may still pass, so look both ways. The crowd simulation still schedules its crossing trips at signalized intersections.
+
+### Crossing Harbor Drive
+
+The amber beacons warn of a crossing in use or a person approaching it. They do not grant a protected walk interval. A vehicle already committed may continue through. If you stop across the stripes and leave too little space, the visitor will wait. Check behind you before making room. At low frame rates individual 50 ms flashes may be missed. The timing has been checked in simulation and needs an on-device check in traffic.

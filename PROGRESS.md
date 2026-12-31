@@ -4531,3 +4531,11 @@ Build 1798723246 includes the planting and wall changes. TypeScript, Vite and th
 The daylight walk with the packaged game in 1798723246 started at the parked Integra near the kitchen path. In the 320 × 568 touch viewport the walker followed the stones past the gable to the trellis and retraced the route to within 0.07 m of the starting point. The visitor got back into the Integra without a blocked move or a browser error. This was an offline Chromium test with touch actions and keyboard movement. The Android WebView and physical phone remain unverified.
 
 All 1,206 tests passed. An offline comparison gallery combined the farm captures with a six-second rain sample. Chromium decoded all 39 views and checked the 26 matching pairs, zoom, navigation and audio metadata at 320 × 480 and 1280 × 720.
+
+## Harbor Drive crossing clearances · 2026-12-31
+
+A daylight trip in the Integra left Pine Hills, reached Crown Center, added 3.0 L at Alder Fuel and parked by Harbor Pier. The driver walked to Salt & Fin and back. On the way to Ridge Highway, the car and a pedestrian stopped each other at Library Street. The walker checked only the path straight ahead, with room left on the stripes. A regression test at the recorded position now passes in both directions. The walker waits if the car moves or covers the remaining space.
+
+The warning signs on both sides of Harbor Drive at Union Square and Library Street now share pedestrian detectors. In an offline Chromium replay at Library Street the detector first recorded an approaching pedestrian around 10.56 s. The pedestrian waited behind the curb until about 21.6 s. The amber lamps stayed active through that delay. On this pass the car crossed before the pedestrian reached its lane. This run covers the warning and clearance timing. The stationary encounter is a separate check.
+
+TypeScript and Vite passed along with 38 crossing and harbor tests. Build 1798724878 kept the previous signing certificate and matched all 75 packaged game files. No Android hardware was connected.
