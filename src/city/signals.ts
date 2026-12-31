@@ -20,7 +20,7 @@ export function trafficLights(city: City) {
   stopSigns(city,blades);
   routeSigns(city);
   markedWalks(city);
-  const faces: { node:Junction; alongX:boolean }[]=[];
+  const faces: { node:Junction; alongX:boolean; centre:T.Vector3; lenses:T.Matrix4[] }[]=[];
   const o = new T.Object3D();
   const palette = ["#ff3022","#ffbb19","#26ff8a","#4c2527","#473417","#193f36"].map(s=>new T.Color(s));
 
@@ -68,28 +68,59 @@ export function trafficLights(city: City) {
     o.rotation.set(dx ? 0 : Math.PI/2,0,dx ? Math.PI/2:0);
     // Both circular heads share the phase. Left turns still yield on green.
     for(const {v,x,z} of heads) {
-      const index=faces.push({node,alongX:!!dx})-1;
+      const lenses:T.Matrix4[]=[];
+      faces.push({node,alongX:!!dx,centre:new T.Vector3(x,lensHeights[1],z),lenses});
       block("#ddac52",mast+.17,v,6.13,.07,.91,2.04);
       block("#182129",mast+.04,v,6.13,.43,.79,1.9);
       for (let i=0;i<3;i++) {
         o.position.set(x,lensHeights[i],z);
         o.updateMatrix();
-        lamps.setMatrixAt(index*3+i,o.matrix);
+        lenses.push(o.matrix.clone());
         block("#17202a",mast+.36,v,lensHeights[i]+.24,.32,.5,.065);
       }
     }
   }
+  lamps.name="Port Alder traffic lights";
+  lamps.frustumCulled=false;
+  lamps.instanceMatrix.setUsage(T.DynamicDrawUsage);
   world.add(lamps);
+  // Pack the three lenses together. A hidden head has no draw slot,
+  // so recompute its phase immediately when it comes back into view.
+  const selected=new Int16Array(faces.length).fill(-1);
   const last=new Int8Array(faces.length).fill(-1);
+  let time=0,stops:Set<number>|undefined,queued=false;
+  function draw(){
+    queued=false;
+    let count=0,changed=false,tinted=false;
+    for(let index=0;index<faces.length;index++){
+      const {node,alongX,centre,lenses}=faces[index];
+      if(!city.view.sees(centre.x,centre.y,centre.z,.81) ||
+         !city.view.fromCamera(eye=>eye.y>12 || eye.distanceToSquared(centre)<460**2))continue;
+      const slot=count++,base=slot*3;
+      if(selected[slot]!==index){
+        selected[slot]=index;
+        for(let i=0;i<3;i++)lamps.setMatrixAt(base+i,lenses[i]);
+        changed=true;
+      }
+      const active=activeLens(node,alongX,time,stops);
+      if(active!==last[slot]){
+        last[slot]=active;
+        for(let i=0;i<3;i++)lamps.setColorAt(base+i,palette[i===active ? i : i+3]);
+        tinted=true;
+      }
+    }
+    lamps.count=count*3;
+    lamps.visible=count>0;
+    if(changed)lamps.instanceMatrix.needsUpdate=true;
+    if(tinted)lamps.instanceColor!.needsUpdate=true;
+  }
   function update(seconds:number,people?:Crosswalks,held=people?.held) {
     walk.update(seconds,people);
-    faces.forEach(({node,alongX},index)=>{
-      const active=activeLens(node,alongX,seconds,held);
-      if(active===last[index]) return;
-      last[index]=active;
-      for (let i=0;i<3;i++) lamps.setColorAt(index*3+i,palette[i===active ? i : i+3]);
-      lamps.instanceColor!.needsUpdate=true;
-    });
+    time=seconds;
+    stops=held;
+    if(queued)return;
+    queued=city.view.waitForCamera(draw);
+    if(!queued)draw();
   }
   update(0);
   return update;

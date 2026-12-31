@@ -160,12 +160,13 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       batch = {shape,local,instances:new InstanceBatch()};
       batches.set(key,batch);
     }
-    // Keep roofs, long beams, foundations and moving parts in the
-    // permanent part of the tile. Set back the small ground-floor trim
-    // without creating another mesh or changing any collision geometry.
-    if(shape==="box" && !local && !bind && y>=0 && y+height/2<12 &&
-       Math.max(length,width)<9 && (Math.min(length,width)<.8 || Math.max(length,width,height)<4.5)){
-      (batch.fittings??=new InstanceBatch()).add(object.matrix,tint);
+    // Behind the house silhouettes the garage panels, patio doors and
+    // yard paving contribute thousands of tiny faces to the farm view.
+    // Keep roofs, street spans and foundations in the permanent range.
+    if(shape==="box" && !local && y>=0 && y+height/2<12 &&
+       ((Math.max(length,width)<9 && (Math.min(length,width)<.8 || Math.max(length,width,height)<4.5)) ||
+        (y+height/2<.58 && height<.4 && Math.max(length,width)<19))){
+      (batch.fittings??=new InstanceBatch()).add(object.matrix,tint,bind);
     }else batch.instances.add(object.matrix,tint,bind);
   }
   function box(color: string, x: number, y: number, z: number, l: number, h: number, w: number, local = false) {

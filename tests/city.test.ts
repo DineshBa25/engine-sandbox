@@ -14,6 +14,7 @@ import { drinkingWater, runTime } from "../src/city/architecture/drinkingWater";
 import { stationSite, outlets } from "../src/city/architecture/waterStation";
 import { curbHeight, walkWidth } from "../src/city/paving";
 import { streetNetwork } from "../src/city/streets";
+import { signalLayout,signalCount,activeLens } from "../src/city/signalLayout";
 import { waterfront } from "../src/city/waterfront";
 import { taxiStands } from "../src/city/taxi/stands";
 import { bays } from "../src/city/taxi/routes";
@@ -274,6 +275,52 @@ test("road fittings yield to the skyline at range and return on a high view or a
   assert.deepEqual(draw(2,80),[2,true]);
   blocks.getColorAt(1,color);
   assert.equal(color.getHex(),0xcc0000);
+});
+
+test("turning back to an intersection restores the live light, including in the mirror",()=>{
+  const world=new T.Group(),street=scenery(world),update=streetNetwork(street);
+  const lamps=world.getObjectByName("Port Alder traffic lights") as T.InstancedMesh;
+  assert.equal(lamps.count,signalCount*3);
+  const {node,arms}=signalLayout[0];
+  const {x,z}=arms[0].heads[0],camera=new T.PerspectiveCamera(60,1,.1,5000);
+  camera.position.set(x,2,z+27);
+  camera.lookAt(x,6,z);
+  const rear=camera.clone();
+  rear.rotateY(Math.PI);
+  const target=()=>{
+    const m=new T.Matrix4(),color=new T.Color();
+    for(let i=0;i<lamps.count;i+=3){
+      lamps.getMatrixAt(i,m);
+      if(Math.hypot(m.elements[12]-x,m.elements[14]-z)>.01)continue;
+      for(let j=0;j<3;j++){
+        lamps.getColorAt(i+j,color);
+        if(color.getHex()===[0xff3022,0xffbb19,0x26ff8a][j])return j;
+      }
+    }
+  };
+  street.view.prepare(rear);
+  update(1);
+  assert.equal(target(),undefined);
+  street.view.defer();
+  update(6,undefined,new Set([node.index]));
+  street.view.prepare(camera);
+  assert.equal(target(),0);
+  assert.ok(lamps.count<signalCount*3);
+  street.view.prepare(rear,camera);
+  let time=7;
+  const along=!!arms[0].exit.dx;
+  while(time<130 && activeLens(node,along,time)!==2)time++;
+  update(time);
+  assert.equal(target(),2);
+  camera.position.z=z+600;
+  street.view.prepare(camera);
+  update(time);
+  assert.equal(target(),undefined);
+  camera.position.y=90;
+  camera.lookAt(x,6,z);
+  street.view.prepare(camera);
+  update(time);
+  assert.equal(target(),2);
 });
 
 test("each destination starts clear of structures and water, in its own district", () => {

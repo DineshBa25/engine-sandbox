@@ -67,3 +67,22 @@ test("moving city fixtures keep their instance index, bounds margin and partial 
   assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:257*16,count:16}]);
   assert.equal(mesh.instanceMatrix.version,1);
 });
+
+test("a garage door can move while its tile only draws the house",()=>{
+  const shells=new InstanceBatch(),trim=new InstanceBatch();
+  let move!:(m:T.Matrix4)=>void;
+  shells.add(new T.Matrix4(),new T.Color());
+  trim.add(new T.Matrix4().makeTranslation(4,1,0),new T.Color(),set=>move=set);
+  const mesh=shells.finish(new T.BoxGeometry(),new T.MeshBasicMaterial(),trim);
+  mesh.count=shells.length;
+  const raised=new T.Matrix4().makeTranslation(4,3,1);
+  move(raised);
+  assert.ok(mesh.boundingBox!.containsPoint(new T.Vector3(4,3,1)));
+  mesh.count=mesh.instanceMatrix.count;
+  const actual=new T.Matrix4();
+  mesh.getMatrixAt(0,actual);
+  assert.deepEqual(actual,new T.Matrix4());
+  mesh.getMatrixAt(1,actual);
+  assert.deepEqual(actual,raised);
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:16,count:16}]);
+});

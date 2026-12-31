@@ -63,10 +63,21 @@ export class InstanceBatch {
     }
   }
 
-  // Static fittings occupy the tail of the same draw as the larger
-  // structures. Changing the draw count never moves a bound instance.
+  private connect(mesh:T.InstancedMesh,base:number){
+    if(!this.moving)return;
+    for(const [i,bind] of this.moving){
+      const index=base+i;
+      bind(m=>{
+        mesh.setMatrixAt(index,m);
+        mesh.instanceMatrix.addUpdateRange(index*16,16);
+        mesh.instanceMatrix.needsUpdate=true;
+      });
+    }
+  }
+
+  // Fittings occupy the tail of the same draw as the larger structures.
+  // Hidden doors still receive updates in their original buffer slots.
   finish(geometry:T.BufferGeometry, material:T.Material, fittings?:InstanceBatch) {
-    if(fittings?.moving)throw new Error("Moving scenery needs a permanent instance index");
     const count=this.count+(fittings?.count??0);
     const mesh = new T.InstancedMesh(geometry,material,count);
     const colors = new Float32Array(count*3);
@@ -77,14 +88,11 @@ export class InstanceBatch {
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     computeTileBox(mesh);
-    if (this.moving) {
+    if (this.moving || fittings?.moving) {
       mesh.boundingBox!.expandByScalar(3);
       mesh.boundingSphere!.radius += 3;
-      for (const [i,bind] of this.moving) bind(m => {
-        mesh.setMatrixAt(i,m);
-        mesh.instanceMatrix.addUpdateRange(i*16,16);
-        mesh.instanceMatrix.needsUpdate = true;
-      });
+      this.connect(mesh,0);
+      fittings?.connect(mesh,this.count);
     }
     return mesh;
   }
