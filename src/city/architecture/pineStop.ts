@@ -43,12 +43,14 @@ export function pineStop(city:City){
     box(trim,x+side*2.35,2.779,z,.116,.157,2.94,true);
     // Stone retainers flank the open ends. Leave a wheelchair space
     // between the short end of the seat and the southern posts.
-    const bed=x+side*2.652;
-    box(stone,bed,.304,z,.99,.354,3.37,true);
-    box("#664234",bed,.484,z,.835,.046,3.207,true);
-    solids.add(bed,z,.99,3.37,.74);
+    // The dog on the inside walk can reach 2.65 m from the curb.
+    // Keep its full width clear of the planting and the stone returns.
+    const bed=x+side*2.652,centre=z-.19;
+    box(stone,bed,.304,centre,.99,.354,2.81,true);
+    box("#664234",bed,.484,centre,.835,.046,2.647,true);
+    solids.add(bed,centre,.99,2.81,.74);
     for(let j=-2;j<=2;j++){
-      const v=z+.631*j;
+      const v=centre+.511*j;
       const y=.79+.09*Math.cos(j+side);
       part("shrub",j%2 ? "#c5e0a4":"#aed9c4",bed,y-.14,v,.96,.67,.932,true);
       for(const s of [-1,1])part("blossom",s*side>0 ? "#ea9557":"#fff4d0",

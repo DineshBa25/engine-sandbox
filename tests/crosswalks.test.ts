@@ -336,6 +336,8 @@ test("the visitor parking stays on the same sidewalk with a clear entrance to th
     for(let x=-1182;x<-1158;x+=.2)assert.ok(!city.solids.blocked(x,pineAvenue+side*9.28,0,.42));
   }
   const {x,z}=landing;
+  for(let u=x-3.5;u<=x+3.5;u+=.1)
+    assert.ok(!city.solids.blocked(u,pineAvenue-halfRoad-2.65,0,.29));
   for(let v=z+.52;v<pineAvenue-halfRoad-1;v+=.1)assert.ok(!city.solids.blocked(x,v,0,.32));
   const stop=atPineStop({x,z:z+.61})!;
   assert.equal(stop.action,"Sit on bench");
