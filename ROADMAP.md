@@ -12,6 +12,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Fit the lantern, stacked fruit boxes and wildflowers beside the picking sign. Keep the basket path open between the trees and the house.
 - [x] Trim the tower and apple rows around the path without changing the view from the gate, the branches or the overhead camera.
 - [x] Keep gravel and wheel tracks sharp around the bend at Orchard Farm. Carry the field planting to the approach and leave the tractor aisle and driveway sight line open.
+- [x] Keep every flower head visible at distance and limit the adjacent wheat to regions seen through either driving camera.
 - [x] Grade both entrances on Orchard Walk. Follow the slope with the rails and planting, mark the junctions and give the two cut fields a rising backdrop.
 - [x] Look back at Port Alder from Orchard Walk. Keep the full skyline available on turns and skip blocks of buildings outside both driving cameras.
 - [x] Make the visitor entrance legible from both directions. Place a lamp above each pier, light the road and check the clearance with both vehicles.

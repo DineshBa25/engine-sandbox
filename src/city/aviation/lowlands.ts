@@ -219,7 +219,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   grass.map.anisotropy=4;
   const ridgeHay=yield* hayBales(area,bales,light,view);
   const forest=windbreaks(area,leaves,trees,view,light);
-  const walk=yield* sunflowerWalk(area,leaves,view);
+  const crop:(()=>void)[]=[];
+  const detail=view && farmDetail(view,crop);
+  const walk=yield* sunflowerWalk(area,leaves,view,detail);
   const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
   yield* fieldMaterial(grass,land,light,trees,slide,marks,meadow);
@@ -236,8 +238,6 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     return Math.floor(v.x/144)+64*Math.floor(v.z/144);
   },floor.position);
   yield;
-  const crop:(()=>void)[]=[];
-  const detail=view && farmDetail(view,crop);
   for(const {batch,starts} of [{batch:b,starts:[]},...farms.values()]){
     const structures=surface(area,batch);
     structures.name=batch===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";

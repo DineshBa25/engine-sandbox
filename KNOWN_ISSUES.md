@@ -1186,3 +1186,7 @@ A run can include some instances just outside the visible region, especially alo
 ### The bend past Orchard Farm
 
 The roadside crop sways in the wind. It has no individual collision bodies or persistent crop damage. The pair of tractor tracks is a soil detail. The interactive wheel marks remain in the hay meadow. The newly extended gravel shading uses the original terrain and tire samples through the bend.
+
+### Orchard Walk performance
+
+The close sunflower beds put more leaves and stems on screen than the old bare field. The reduction in submitted geometry was verified with software WebGL. Check frame pacing, plant edges and the change between close and distant heads on a physical handset.

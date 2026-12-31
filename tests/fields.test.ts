@@ -778,6 +778,24 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const wheat=farms.getObjectByName("Orchard Farm / ridge wheat") as T.Mesh;
   const stalks=wheat.geometry.getAttribute("position");
   assert.ok(stalks.count>0);
+  // From the end of the cross aisle the mirror catches only a sliver of
+  // wheat. A turn back towards the road must not empty that mirror.
+  const away=new T.PerspectiveCamera(35,1,.08,85);
+  away.position.set(ridge.x-4,rise+1.7,ridge.z+29);
+  away.lookAt(ridge.x-25,rise+1,ridge.z+29);
+  const back=away.clone();
+  back.lookAt(ridge.x+24,rise,ridge.z+29);
+  lens.prepare(away);
+  setView(away.position.x,away.position.z);
+  assert.equal(wheat.geometry.drawRange.count,0);
+  lens.defer();
+  setView(away.position.x,away.position.z);
+  lens.prepare(away,back);
+  assert.ok(wheat.visible && wheat.geometry.drawRange.count>0 &&
+    wheat.geometry.drawRange.count<wheat.geometry.index!.count);
+  lens.prepare();
+  setView(away.position.x,away.position.z);
+  assert.equal(wheat.geometry.drawRange.count,wheat.geometry.index!.count);
   // Both bottom corners of each group have to reach the soil, even
   // when one end extends downhill from its planting point.
   for(let i=0;i<stalks.count;i+=4)for(const v of [i,i+1]){

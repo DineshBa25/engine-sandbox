@@ -3788,3 +3788,9 @@ The cutoff is 180 instances. Below it the whole batch still uses a single box te
 The entrance and Orchard Walk set the endpoints of the two roadside sunflower beds. Both beds share the existing flower sheet, near and far geometry and per-camera selection with the original sunflower rows. A separate random stream places the roadside flowers so the original garden and wheat retain their plant positions. The same seed rows mark the aerial map and shade mask. The soil shader follows the road curve, keeps a pair of tire tracks clear of the seed drills and blends back into the valley texture before the next driveway.
 
 The additional 100 m of verge uses the existing planted strips. A gap aligns with the tractor aisle. Both windbreaks use the field height sampler and the existing tree collision and visibility rules.
+
+### Row visibility at the orchard bend
+
+The ridge wheat shares the deferred farm camera selection. Each 8 m cell includes the full extents of its indexed triangles and 12 cm of motion allowance. Each frame restores the distance eligibility before culling, including turns that only show the field in the mirror. The windmill, foliage and vehicle simulation remain independent of this selection.
+
+Within 9 m the sunflower uses a twelve-sided cup and two leaf sprays. Farther away it keeps its rim, seed and petal texture coordinates, wind motion, color, stem and lighting normals. A single diagonal joins the four outer corners. Alpha testing now rejects transparent texels before shading the backs of the flowers.

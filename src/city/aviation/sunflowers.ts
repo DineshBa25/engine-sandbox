@@ -4,6 +4,7 @@ import {seeded} from "../plan";
 import {cityView} from "../visibility";
 import {fieldRise} from "./farmGround";
 import {sprays} from "./foliage";
+import type {FarmDetail} from "./farmDetail";
 import {aisle,gate,plot,ridge,rowZ,seedPitch,verge,vergeRows,headlandTrack} from "./sunflowerPlot";
 
 // The head and foliage share one sheet. The disk spirals are laid out
@@ -78,15 +79,20 @@ function sunflower(near:boolean){
   // A shallow curved disk on the end of the stalk. Vary its normals
   // across the face so the petals pick up side light as the sun moves.
   const hub=position.length/3,sides=near ? 12:4;
-  position.push(-.012,1.7,0);uv.push(.25,.5);normal.push(-.57,.82,0);color.push(1,1,1);
+  if(near){
+    position.push(-.012,1.7,0);uv.push(.25,.5);normal.push(-.57,.82,0);color.push(1,1,1);
+  }
   for(let i=0;i<sides;i++){
     const angle=(i+(near ? 0:.5))*Math.PI*2/sides;
     const u=Math.cos(angle)*(near ? 1:Math.SQRT2),v=Math.sin(angle)*(near ? 1:Math.SQRT2);
     position.push(-.042+v*.032,1.7+.192*v,.192*u);
     normal.push(-.56,.82+.22*v,.33*u);color.push(.99,.97,1);
     uv.push(.25+.249*u,.5+.498*v);
-    indices.push(hub,hub+1+i,hub+1+(i+1)%sides);
+    if(near)indices.push(hub,hub+1+i,hub+1+(i+1)%sides);
   }
+  // At range keep the same rim, atlas and lighting normals. A diagonal
+  // replaces the centre vertex of the shallow cup beyond the close rows.
+  if(!near)indices.push(hub,hub+1,hub+2,hub+2,hub+3,hub);
   const g=new T.BufferGeometry().setIndex(indices);
   for(const [name,a,n] of [["position",position,3],["normal",normal,3],["color",color,3],["uv",uv,2]] as const)
     g.setAttribute(name,new T.Float32BufferAttribute(a,n));
@@ -95,7 +101,7 @@ function sunflower(near:boolean){
   return g;
 }
 
-export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(parent)){
+export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(parent),detail?:FarmDetail){
   const random=seeded(36508),time={value:0};
   const mat=new T.MeshLambertMaterial({map:flowerSheet(),side:T.DoubleSide,alphaTest:.34,vertexColors:true});
   mat.onBeforeCompile=shader=>{
@@ -108,8 +114,8 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
     `);
     // The back carries a green receptacle and pointed sepals. Use
     // the existing alpha silhouette so the rays line up exactly both ways.
-    shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
-      #include <color_fragment>
+    shader.fragmentShader=shader.fragmentShader.replace("#include <alphatest_fragment>",`
+      #include <alphatest_fragment>
       if(!gl_FrontFacing && vMapUv.x<.5){
         vec2 disk=vMapUv*vec2(2.,1.)-.5;
         float r=length(disk);
@@ -201,6 +207,9 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
   const wheat=new T.Mesh(straw.finish(),leaves);
   wheat.name="Orchard Farm / ridge wheat";
   parent.add(wheat);
+  // A long corner of this field can just graze the road camera. Keep
+  // 12 cm around every packet for the full sway of the leaf shader.
+  detail?.(wheat,wheat,.12,8);
   return (x:number,z:number,seconds:number)=>{
     time.value=seconds;
     hedge.visible=(x-plot.x)**2+(z-rowZ(25))**2<195**2;
