@@ -5150,3 +5150,22 @@ For a second look at the farm, we alternated the older and updated lowlands at 6
 The first set of eight pairs varied considerably under load. For example, a single updated frame facing the sign ranged from 364 to 1,402 ms. The drop in triangles is consistent at the first tree. Frame times need a phone check, particularly in night rain.
 
 The final shader skips the reflection power calculation once a light’s existing falloff reaches zero. We alternated the previous release, the first harvest build and this change over 18 measured frames per view. At the first tree in wet darkness, CPU medians were 590, 685 and 575 ms. Wall medians were 330.9, 368.8 and 289.6 ms. Looking toward the pump, CPU medians were 545, 410 and 475 ms and wall medians were 285.0, 192.6 and 247.0 ms. Both final views measured below the old release in this run. The second view was slower than the first harvest build. In six fixed lowland views, including both wet views, the PNG files from before and after the shader change matched byte for byte. The final source also produced the same test bundle as the optimized prototype.
+
+### Harbor Drive promenade
+
+Compared with a76a18c, the web files grew by 11,055 bytes to 46,378,362. The apron and the wayfinding signs share no new external image downloads. Their canvas textures are generated at startup along with a 4096 × 32 one-channel contact mask. Both lantern groups use the same shader. Each visible pier uses one draw of 24 triangles for the reflections. Daylight with all lanterns off submits neither group.
+
+In isolated Chromium WebGL captures at 640 × 360, the camera, lighting and time were fixed. Eleven images compared byte for byte before and after filtering rowing crews. Six more comparisons matched after filtering the sailboats, gulls and water rectangles. These include views across the ferry lane and from the pier. This checks visibility separately from the new surface details.
+
+The same rainy night visit in Chromium started the Integra at the library-side bay. The first column of each pair uses a76a18c. The second uses the game files extracted from Android build 1798689622. Counts include other render passes such as the driver mirror refresh. Traffic and pedestrian positions can vary slightly.
+
+| View | Draws | Triangles | JS heap in MB |
+| --- | ---: | ---: | ---: |
+| Chase | 603 / 609 | 2,160,583 / 2,101,234 | 462.4 / 460.3 |
+| Driver | 835 / 849 | 3,064,505 / 3,110,211 | 461.1 / 466.6 |
+| Crossing | 104 / 111 | 440,423 / 434,406 | 473.6 / 471.7 |
+| At the water | 88 / 92 | 372,864 / 364,432 | 483.2 / 480.6 |
+| Toward the pier | 337 / 345 | 1,235,310 / 1,241,450 | 479.7 / 478.4 |
+| Bench | 87 / 92 | 375,144 / 366,983 | 479.8 / 478.4 |
+
+Wall time from navigation to the first simulated drive step was 156.4 s before and 177.7 s after, including software shader compilation under concurrent load. In the updated build, five full frame readbacks after a warm-up at 1064 × 572 on the wet promenade took a median 1,434.5 ms. The driver view added 14 draws and 45,706 triangles while the chase view saved 59,349 triangles. This host used software rendering with competing workloads. Neither the load times nor these readbacks establish phone performance.

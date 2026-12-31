@@ -1039,3 +1039,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Replace the solid yellow lamps at the farm entrance with framed glass lanterns. Fit the pendant to the veranda, light the steps and keep the trim and door in the same light as the siding.
 - [x] Leave a clear path from the sunflower aisle to the wheat ridge and put wheel marks on the sloping ground.
 - [x] Carry the farm lanes, canal crossings and parking loop onto the in-car map. Include the entrance and Marina Way stop in South Inlet.
+
+### Harbor Drive follow-up
+
+- [x] Link the Library Street and Union Square crossings to a landscaped promenade, waterside seating and directional signs. Keep the grade continuous through the pier entrance.
+- [x] Use the rail lamp positions for ripples of light on both passenger piers. Limit work on water traffic outside the camera and mirrors.
+- [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight, clear darkness and rain. Record a physical Android run with frame times at the trees and both crossings.
+- [ ] Check the seaward view from the ferry and the wheel after dark. Extend reflections to moving sources while preserving foreground occlusion and the open water between the piers.

@@ -1088,3 +1088,7 @@ The six trees by the picking sign each carry six individual apples on the side f
 The wind pump models visible motion. The gearing, governor response and stroke are illustrative. There is no groundwater reservoir or irrigation simulation. The lever resets when the world reloads. The tower and delivery pipe block movement. The maintenance ladder is scenery. The five local lights affect the mill, posts, straw, picking row, verge and gravel. They do not light passing cars or cast moving shadows. The channels have a real grade and darken in rain. Water depth and flow are not simulated.
 
 The pavilion casts a fixed daytime shadow on the walk. Rain falls through the adjacent open pergolas. The corner benches and lanterns are fixed, and the public garden has no reserved parking.
+
+### Waterfront
+
+The rippled reflections cover the rail lanterns at Harbor Pier and Sound Pier. They fade with distance and altitude. They approximate the light on the water and do not mirror the wheel, ferry or city skyline. From a bench the guardrail cuts across the lower field of view. Step up to the rail for a clearer view of the water. Planting and seat clearances have been checked with the game’s pedestrian radius. Physical accessibility remains unverified.

@@ -138,6 +138,8 @@ An amber **Ahead** beside the gear gives you time to yield if someone might hesi
 
 On the shop side of Harbor Drive, the green canopy marks **Maple Place** at 1699. Choose **Open front door** or press **O** and walk into the reading room. Use **L** to switch the lights. Walk back out through the open door. At **Larch Court**, 1653 Harbor Drive, follow the brass marquee into the lounge. The lift is beside the street entrance. Choose **Open lift doors**, then **Choose floor** to visit the guest suites. The building name still opens the floor list directly.
 
+At the Library Street crossing, follow the blue wave tiles toward the illustrated signs with a sailboat. Step off the through path toward a cedar bench and choose **Sit on bench** to watch the ferry and the wheel. **Stand up** returns you to the spot you approached from. For a view of the pier lights on the water, visit at night and look along the rail from either side of the pier.
+
 At **Salt & Fin** on the right, face the striped awning and choose **Try the chowder**. The cook slides a tray across the counter. Choose **Take a spoonful**, **Finish chowder** and **Return bowl**. You can also leave at any time. The cook clears your place when you walk away.
 
 Cross the deck to **Alder Coffee** for a Bay Blend. Wait for the barista to finish pouring and choose **Sip coffee**. At the wheel, the ticket window on the left gives the ride duration and the time between cabins. Choose **Ask about boarding**, then follow the red rails on your right to reach the boarding gate.
