@@ -31,7 +31,7 @@ export function flagstone(b:Batch,x:number,z:number,width:number,depth:number,ti
 const colorKey=(r:number,g:number,b:number)=>Math.round(r*1023)*1048576+Math.round(g*1023)*1024+Math.round(b*1023);
 const paint=new Map<number,number>();
 for(const [n,group] of [
-  finishes.map(set=>set[0]),
+  [...finishes.map(set=>set[0]),"#eadbbc"],
   ["#a64433","#934537","#d4cdaf","#cdc8b5","#cbbaa2","#363935","#875042","#7c3429"],
   [...finishes.map(set=>set[1]),"#813e2b","#555957","#aa5036","#768688","#9d8872","#515659","#ac503b","#495553"],
   ["#48697c","#384444","#426787","#2f414a"],
@@ -41,7 +41,8 @@ for(const [n,group] of [
   [...sandstone,...slate],
   ["#945934","#89613d","#765138","#ac713d","#a06538","#b37941"], // posts and oak staves
   ["#ffd688"], // glass lanterns
-  [sconceGlass],[pendantGlass]
+  [sconceGlass],[pendantGlass],
+  ["#374348"] // cross gables, seams run across the house
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
@@ -146,6 +147,9 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           diffuseColor.rgb*=1.-.26*joint(grainLine,.12);
         }else if(style<10.5){
           lighted=farmNight;
+        }else if(style>12.5){
+          float u=vFinish.z/.524;
+          diffuseColor.rgb*=1.-.46*joint(u,.056)+.36*joint(u-.069,.062)-.15*joint(vFinish.x/.411,.055);
         }else{
           // Reeded glass. The darker cap and foot still read against
           // the cased bulb when the house lights come on at dusk.

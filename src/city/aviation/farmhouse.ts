@@ -58,7 +58,9 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
   for(const s of [-1,1]){
     box(trim,0,3.4,s*4.81,14.7,.16,.16);
     box(trim,s*7.27,3.4,0,.16,.16,9.46);
-    box(trim,0,6.12,s*4.82,14.8,.32,.22);
+    // Leave the lower edge at 5.96. The sloping roof drops to 6.27
+    // at the outside of this board, below the previous 6.28 top.
+    box(trim,0,6.085,s*4.82,14.8,.25,.22);
     box(trim,s*7.29,6.12,0,.22,.32,9.43);
   }
   gable(0,6.24,0,14.5,9.6,3.02);

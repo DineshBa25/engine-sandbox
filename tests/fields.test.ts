@@ -795,6 +795,14 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(solids.blocked(door,barn.z,barn.level,.29));
   // Both sides of the approach are paved all the way to the porch walk.
   const gate=homesteads[0],walk=root.getObjectByName("South Inlet / porch and dormers")!;
+  // The fascia used to break through both slopes just inside its edge.
+  const farmyards=root.getObjectsByProperty("name","South Inlet / farmyards");
+  for(const sign of [-1,1]){
+    const eye=new T.Vector3(gate.x+1,gate.level+10,gate.z+sign*4.927);
+    const ray=new T.Raycaster(eye,new T.Vector3(0,-1,0));
+    const hit=ray.intersectObjects(farmyards)[0];
+    assert.ok(hit?.face && Math.abs(hit.face.normal.z)>.5,"roof sheet must cover the trim");
+  }
   // Sample the rendered tops near both nosings and on the centreline.
   // Include the deck so a short final rise cannot hide in the total.
   for(const offset of [-.89,0,.89]){

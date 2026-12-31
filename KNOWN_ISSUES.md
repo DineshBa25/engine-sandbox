@@ -1075,7 +1075,7 @@ The Southport crossings are unsignalized. Check both directions, particularly wh
 
 The porch lanterns use a fixed pattern on the siding, door and deck. A visitor passing underneath does not cast a moving shadow across that light. The glass is shaded to look ribbed and does not refract the scene behind it.
 
-The brass ring, kick plate and lock follow the front door. The ring is decorative. Use **Open door** or **Close door** from the landing. The top of the doormat and the small ridges on the threshold share the deck’s walking height.
+The brass ring, kick plate and lock follow the front door. The ring is decorative. Use **Open door** or **Close door** from the landing. The top of the doormat and the small ridges on the threshold share the deck’s walking height. The round louvres above the entrance are fixed.
 
 The daytime return test waited 108 simulated seconds at Southport. The repeat in night rain waited 23 seconds. Those figures include the automated driver's conservative gap selection. At busy times a stopped car on Southport can move as soon as a pedestrian or a turning vehicle clears its lane.
 

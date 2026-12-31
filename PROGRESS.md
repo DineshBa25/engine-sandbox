@@ -4549,3 +4549,9 @@ The front door has a ring pull, kick plate and keyhole. The stiles now meet the 
 TypeScript, Vite and all 12 field tests passed. The 13,212,515 byte APK, build 1798726316, passed v2 and v3 signature checks using the previous signing certificate. Its 75 game files, including 20 GLBs, matched the Vite output. It requests no Android permissions.
 
 In the playable city I left the Integra at the farm, walked in from the gate, went up the steps, opened the front door, entered the hall and came back onto the porch to close the door. The browser walk switched between 844 × 390 and 320 × 568 touch emulation. It used the preceding porch build before the final planter adjustments. Seventeen matched views of the finished entrance kept the previous draw counts.
+
+## Farmhouse roof and round vent · 2026-12-31
+
+Looking up from the porch steps on a 320 px wide touchscreen layout exposed two corners of the roof sticking through the trim. A higher viewpoint revealed a strip of fascia above the main roof on both sides of the house. The new porch gable and two dormer caps have fitted valleys and joined peaks. The front gable has a turned casing and five recessed slats. The first version had visible slat ends on the casing, so I reduced their depth. The main trim still starts at 5.96 m and now ends at 6.21 m, safely below the roof at its outer edge.
+
+Seven camera pairs covered the entrance from near and far, underneath both eaves and looking down over the roof. TypeScript and 12 field tests passed, including new checks that the roof covers the fascia on both sides of the house. Android build 1798727442 passed signature and asset checks.

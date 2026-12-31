@@ -5542,3 +5542,7 @@ Chromium with Mesa software rendering, 844 × 390, farm scene only. All 17 match
 The first view can include an additional 15,280 triangles of interior furnishings. A separate check with the same camera order gave a 3,552 triangle increase at the planter both cold and warm. World rendering, vehicles and shadows add separate costs.
 
 The interactive walk in Chromium used the preceding porch build before the final planter adjustments. Including all passes, the gate at 844 × 390 used 345 draws and 1,318,022 triangles. Looking up the steps at 320 × 568 used 119 draws and 737,497 triangles. At the door in portrait it used 61 draws and 361,952 triangles. Inside the hall at 844 × 390 it used 108 draws and 438,207 triangles. The measured JavaScript heap ranged from 480 to 490 MB across those stops. These are emulated touch viewports on a shared software renderer. Hardware frame rates and Android memory use remain unmeasured.
+
+## Farmhouse roof · 2026-12-31
+
+Seven matching views in the isolated Chromium farm scene at 844 × 390 used the same draw counts, with 288 to 712 additional triangles per view. Looking up at the round vent used 15 draws and 58,183 triangles. From the path the house used 30 draws and 207,163 triangles. The overhead view used 24 draws and 155,673 triangles. Both runs ended with 13 textures and 44 geometries. The gables share the existing porch draw.

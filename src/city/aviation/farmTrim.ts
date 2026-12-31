@@ -5,13 +5,14 @@ import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
 import {basket,porchPot,potWall,stairPot} from "./porchPots";
+import {frontGables} from "./farmGables";
 import {downstairs,fieldRise,homesteads,porchSteps} from "./farmGround";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
 import type {FarmDetail} from "./farmDetail";
 
 type V=[number,number,number];
-const trim="#fff0d6",shade="#b3a890",ridge="#374348",iron="#293636",glass="#426787";
+const trim="#fff0d6",shade="#b3a890",iron="#293636",glass="#426787";
 
 // A single near model is shared by the eight homesteads. All offsets are
 // measured from the main block, with negative local Z toward the road.
@@ -19,36 +20,17 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
   const b=model();
   const block=(tone:string,x:number,y:number,z:number,l:number,h:number,w:number)=>
     b.box(tone,[x,y,z],l,h,w);
-  function crown(x:number,z:number,y:number,w:number,rise:number,reach:number){
-    const apex:V=[x,y+rise,z];
-    b.faces(trim,[[x-w,y,z],[x+w,y,z],apex]);
-    for(const side of [-1,1]){
-      const r=x+side*w;
-      const run=w+.12;
-      const peak=y+rise+.043;
-      b.addOwned(new T.BoxGeometry(run*Math.hypot(1,rise/w),.105,reach+.2)
-        .rotateZ(-side*Math.atan(rise/w)),ridge,[x+side*run/2,peak-run*.5*rise/w,z+reach*.5]);
-      b.span(trim,[x,peak,z-.117],[x+run*side,y-rise*.12/w,z-.117],.105);
-      b.span(shade,[x,peak-.146,z-.025],[r,y-.13,z-.025],.055);
-    }
-    block(trim,x,y,z,w*2+.24,.117,.22);
-    block(ridge,x,y+rise+.09,z+reach/2,.115,.081,reach+.16);
-  }
-  // Sheltered entrance and louvred vent.
-  crown(0,-8.03,2.97,1.71,.79,2.74);
-  b.addOwned(new T.CylinderGeometry(.214,.214,.072,18).rotateX(Math.PI/2),iron,[0,3.28,-8.05]);
-  for(const y of [3.194,3.27,3.343])block(shade,0,y,-8.099,.29,.025,.035);
+  frontGables(b);
   for(const i of [-1,1]){
     const x=3.61*i;
     porchPot(b,i*1.83,-8.14,stairPot);
     // Two projecting dormers with a small double sash and sill.
-    block(trim,x,7.31,-3.115,2.04,1.64,2.51);
+    block(trim,x,7.36,-3.115,2.04,1.74,2.51);
     block(iron,x,7.46,-4.392,1.29,1.37,.103);
     block(glass,x,7.46,-4.453,1.12,1.18,.056);
     block(trim,x,7.46,-4.487,.066,1.29,.051);
     block(trim,x,7.46,-4.487,1.21,.064,.051);
     block(trim,x,6.766,-4.483,1.53,.12,.32);
-    crown(x,-4.51,8.11,1.125,.62,3.92);
     for(const offset of [-.91,.91])block(shade,x+offset,7.36,-4.39,.061,1.44,.091);
     for(const z of [-4.93,4.93]){
       block(iron,i*7.25,3.09,z,.1,6.23,.11);
