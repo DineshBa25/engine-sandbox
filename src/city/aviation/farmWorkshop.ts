@@ -11,6 +11,7 @@ import {farmFinishes} from "./farmFinishes";
 import {workshop as site} from "./farmGround";
 import {opening,sweep,track,workshopFrame,workshopSign} from "./workshopFrame";
 import {workshopTools} from "./workshopTools";
+import {throughGlass} from "./farmDetail";
 
 // A fixed-pitch steel curtain retracts into the head box behind the
 // lintel. Trim whole courses inside the hood. Never scale the ribs or seal.
@@ -162,6 +163,9 @@ export function farmWorkshop(root:T.Group,light:Lighting,solids:ReturnType<typeo
   const shell=surface(group,b);
   shell.material.side=T.FrontSide;
   const room=shopInterior(group,light,solids,rise,power);
+  const frameTools=view && throughGlass(room,view,site,
+    {wall:6.39,centres:[-5.45,0,5.45],half:1.71,sill:1.78,head:3.72},
+    {wall:9.89,centres:[-4.98,4.98],half:.81,sill:1.50,head:2.92});
   farmFinishes(shell,light);
   const material=shell.material,finish=material.onBeforeCompile;
   material.customProgramCacheKey=()=>"workshop-lamps";
@@ -197,7 +201,10 @@ export function farmWorkshop(root:T.Group,light:Lighting,solids:ReturnType<typeo
     const dx=eye.x-site.x,dz=Math.abs(eye.z-site.z);
     return dx>=-10 || dz>6.5;
   };
-  function visibility(){room.visible=!view || view.fromCamera(seesInside);}
+  function visibility(){
+    room.visible=!view || view.fromCamera(seesInside);
+    if(room.visible)frameTools?.(rise.value>0);
+  }
   let open=false,previous=0;
   return (x:number,z:number,seconds:number,person?:Pose,driver?:RoadUser):Encounter|undefined=>{
     const dt=T.MathUtils.clamp(seconds-previous,0,.1);

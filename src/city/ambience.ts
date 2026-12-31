@@ -5,6 +5,8 @@ import { atStreetLevel } from "./paving";
 import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
 import { insideMarket, stationRainGain } from "./fuel";
+import { orchardRainGain } from "./aviation/orchardCover";
+import {inFarmhouse,inPackingHouse,inWorkshop,onGravel} from "./aviation/farmGround";
 import { marketSound } from "./architecture/marketSound";
 import type { marketDoor } from "./architecture/marketDoor";
 import { audioOutput } from "../audioOutput";
@@ -341,9 +343,15 @@ function soundscape(context:AudioContext) {
       (eye.height===line.deck && Math.abs(eye.z-line.z)<1.58));
     const opening=market(eye,sounds.market,walking && gain>0);
     terrace(eye,sounds.heading??eye.heading,walking,now,sounds.drinking);
-    const exposed=walking && ashore && !indoors && !underRoof(eye) ? 1:opening;
+    // The orchard paths are several metres above the pavement datum.
+    // Preserve the open-air rain spectrum there, fading it under canvas.
+    const farm=walking && onGravel(eye.x,eye.z) && !inFarmhouse(eye.x,eye.z) &&
+      !inPackingHouse(eye.x,eye.z) && !inWorkshop(eye.x,eye.z);
+    const orchard=orchardRainGain(eye);
+    const exposed=farm ? orchard:walking && ashore && !indoors && !underRoof(eye) ? 1:opening;
     patter.frequency.setTargetAtTime(815+1395*exposed,now,.15);
-    shower.gain.setTargetAtTime(rain*stationRainGain(eye)*(.088+.076*exposed)*(.92+.08*Math.sin(now*1.53)),now,.12);
+    const rainGain=stationRainGain(eye)*orchard;
+    shower.gain.setTargetAtTime(rain*rainGain*(.088+.076*exposed)*(.92+.08*Math.sin(now*1.53)),now,.12);
     const wave=.5+.34*Math.sin(now*1.13)+.16*Math.sin(now*2.54);
     const poolside=walking ? Math.max(0,1-Math.hypot(eye.x-lodge.x-pool.x,
       Math.max(0,Math.abs(eye.z-lodge.z-pool.z)-pool.width/2))/15):0;

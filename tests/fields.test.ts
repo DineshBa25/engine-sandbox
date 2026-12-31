@@ -34,8 +34,9 @@ import {waterButt} from "../src/city/aviation/farmGround";
 import {kitchenWalk,pathLights} from "../src/city/aviation/kitchenWalk";
 import {fenceGrass,frontBeds,millBorder} from "../src/city/aviation/farmGarden";
 import {orchardShade,shadeFrame} from "../src/city/aviation/orchardShade";
-import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
+import {gateOrchard,meadowGate as opening,picnicTable} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
+import {ciderRoof,orchardRainGain,parasolRoof} from "../src/city/aviation/orchardCover";
 import {picnic} from "../src/city/inside/picnic";
 import type {Purchase} from "../src/city/inside/shopping";
 
@@ -348,7 +349,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   ground.position.y=-.09;
   root.add(ground);
   const lens=cityView(root);
-  const setView=buildNow(buildLowlands)(root,lighting(),solids,undefined,lens);
+  const sun=lighting(),setView=buildNow(buildLowlands)(root,sun,solids,undefined,lens);
   root.updateMatrixWorld();
   const inset=root.children.find(child=>child!==ground && child instanceof T.Mesh)!;
   const [north,south,sea,hill]=bottomland;
@@ -586,6 +587,32 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const picker={...customer,x:yard.x+39.82,z:yard.z+pickingPath(39.82),heading:Math.PI};
   assert.equal(picker.z,yard.z+firstTree.z);
   assert.equal(setView(picker.x,picker.z,3,picker)?.action,"Pick apple");
+  const {x:tx,z:tz}=picnicTable;
+  assert.ok(solids.blocked(tx,tz,yard.level,.29));
+  const runoff=root.getObjectByName("Orchard Farm / eave runoff") as T.Mesh<T.InstancedBufferGeometry>;
+  assert.ok(!runoff.visible);
+  sun.front.rain.value=1;
+  setView(tx,tz,4);
+  assert.ok(runoff.visible && runoff.geometry.instanceCount===58);
+  sun.front.rain.value=0;
+  const exposure=(x:number,z:number,height=yard.level)=>orchardRainGain({x,z,height});
+  assert.ok(exposure(tx+.75,tz+.46)<.75);
+  assert.equal(exposure(tx,tz,parasolRoof.base+parasolRoof.peak+.1),1);
+  assert.equal(exposure(tx+1.55,tz+.79),1);
+  assert.ok(exposure(ciderRoof.x,ciderRoof.z)<.7);
+  assert.equal(exposure(ciderRoof.x,ciderRoof.z-1.5),1);
+  assert.ok(exposure(homesteads[0].x,homesteads[0].z-5.7)<.6);
+  for(const side of [-1,1]){
+    const x=tx+1.55*side;
+    for(let j=-15;j<=15;j++)clear(x,tz+j*.12);
+    for(let i=-13;i<=13;i++)clear(tx+i*.12,tz+1.85*side);
+    for(const end of [-.5,.5]){
+      const p={...picker,x,z:tz+end};
+      const place=setView(x,p.z,5,p)?.place;
+      assert.ok(place?.picnic && Math.abs(place.stool.z-p.z)<.1);
+      assert.ok((place.stool.x-tx)*side>.7 && Math.cos(place.heading)*side>.99);
+    }
+  }
   // Face away from the occupied house. The driving mirror should still
   // see inside, even on the sites that reverse the house's local Z axis.
   const furniture=farms.getObjectByName("Farmhouse / walls and furnishings") as T.Mesh;

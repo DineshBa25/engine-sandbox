@@ -13,6 +13,7 @@ import {yards} from "./farmGround";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {ciderBarrel} from "./ciderBarrel";
 import {gardenArbor,standSite} from "./orchardArbor";
+import {ciderRoof} from "./orchardCover";
 import type {FarmDetail} from "./farmDetail";
 
 const yard=yards[0];
@@ -103,9 +104,9 @@ export function appleStand(root:T.Group,light:Lighting,solids:ReturnType<typeof 
     for(let i=0;i<17;i++){
       const tone=i%2 ? cream:"#b94430",x=(i-8)*.235;
       b.addOwned(new T.BoxGeometry(.235,.062,1.201).rotateX(s*.306),tone,[x,2.982,-.11+.57*s]);
-      box(tone,x,2.758,-.11+1.135*s,.235,.153,.055);
+      box(tone,x,2.758,-.11+ciderRoof.half*s,.235,.153,.055);
       b.addOwned(new T.CylinderGeometry(.117,.117,.056,10).rotateX(Math.PI/2),tone,
-        [x,2.736,-.11+1.135*s]);
+        [x,2.736,-.11+ciderRoof.half*s]);
     }
     const u=s*.998;
     // Two slatted crates of eating apples, including stalks and leaves.

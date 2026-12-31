@@ -5455,3 +5455,21 @@ Sampled the bundled game at 844 × 390 in Chromium with software WebGL, traffic,
 | Ridge Highway merge | 894 | 1,182,401 | 518 MB |
 | Facing downhill after the turnaround | 1,329 | 2,324,883 | 491 MB |
 | Visitor space at Pine Hills | 941 | 1,707,074 | 506 MB |
+
+### Windows at Orchard Farm
+
+Compared 18 cameras with and without the window check, using the same updated farm in both renders. Chromium software WebGL, 844 × 390, multisampling and logarithmic depth enabled. These are farm scene submissions. They exclude vehicles, UI and much of the rest of the city.
+
+| Camera | Triangles before | Triangles after | Draws before → after |
+|---|---:|---:|---:|
+| Bench facing the barn in daylight | 283,352 | 226,744 | 38 → 38 |
+| Same bench after dark | 273,256 | 216,648 | 38 → 38 |
+| Lawn by the path | 229,669 | 212,901 | 34 → 34 |
+| Workshop window | 161,754 | 102,782 | 20 → 20 |
+| Inside the packing house | 222,851 | 179,591 | 46 → 46 |
+| Porch | 207,218 | 158,486 | 38 → 37 |
+| Farm gate | 280,819 | 280,819 | 47 → 47 |
+
+The two renders produced identical PNGs at 15 positions. Three views changed by 6, 45 and 3 pixels. At all 54 screen positions the updated RGB matched a third render with the entire packing equipment group hidden. This checks the visible siding behind the workshop glass as well as the direct view across the yard. The control render was used only for this comparison. The game keeps the interior and tests both camera positions.
+
+A separate Chromium offline audio test used a fixed noise seed, 48 kHz, one stationary listener on foot and no passing traffic. The left channel RMS from sample 24,000 to 93,999 was 0.01248 on the open path. It fell by 5.89 dB at the bench, 6.31 dB under the centre of the stall roof and 9.31 dB on the porch. These are simulated mix levels. Device volume and speakers were outside the test.

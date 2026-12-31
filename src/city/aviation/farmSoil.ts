@@ -1,7 +1,7 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
@@ -321,6 +321,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // before the alternating lugs are too small to resolve.
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
+        vec2 picnic=abs(fieldMetres-vec2(${picnicTable.x.toFixed(3)},${picnicTable.z.toFixed(3)}));
         vec2 dx=dFdx(fieldMetres),dy=dFdy(fieldMetres);
         vec2 footprint=abs(dx)+abs(dy);
         // Mown swaths follow the contour behind the machine shed. Keep
@@ -432,7 +433,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           float aisle=abs(yardPoint.x-39.82+.21*sin(.58*yardPoint.y));
           float ends=abs(yardPoint.y-6.32)-15.99;
           float grit=.21*chips.r+.16*flecks.g+.46*gravel.g;
-          float walk=min(shortcut,max(aisle-.39,ends))+.92*grit;
+          // Two worn approaches join the orchard aisle. Let the grass
+          // grow back in the strip under the planks between the seats.
+          float feet=max(abs(picnic.x-1.22)-.38,picnic.y-1.12);
+          float walk=min(feet,min(shortcut,max(aisle-.39,ends)))+.92*grit;
           float cut=1.-smoothstep(-.25,.37,max(aisle-1.21,ends-.36)+grit*.6);
           diffuseColor.rgb*=1.+vec3(.14,.18,.01)*cut;
           vec3 earth=vec3(.313,.214,.122)*(1.+.66*chips.a);
@@ -497,6 +501,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*kitchenLight(local-vec2(23.,14.));
         if(fieldNight>.001 && abs(yardPoint.x-32.)<5. && abs(yardPoint.y+2.)<6.)
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*trellisLight(vec3(yardPoint.x,0.,yardPoint.y));
+        if(fieldNight>.001 && max(picnic.x,picnic.y)<4.35){
+          vec2 bulb=picnic-vec2(1.04);
+          float glow=1.-smoothstep(.08,10.75,dot(bulb,bulb));
+          totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*(1.18*glow);
+        }
         if(fieldNight>.001 && abs(service.x-2.)<5. && abs(service.y)<8.){
           vec2 spot=vec2(service.x-.86,abs(service.y)-4.52);
           float falloff=1.-smoothstep(.2,4.,length(spot));

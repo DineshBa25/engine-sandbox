@@ -4495,3 +4495,11 @@ Chromium ran build 1798714876 offline in one session from a saved start in Pine 
 - Traveled 4,526 m to the stop uphill from the merge. Made the 138 m turnaround and chose Pine Hills on the map. After another 1,303 m the parking cue appeared. The Sierra stopped in the visitor space at (−1163.22, 393.39) with **Arrived** showing, then the engine was switched off.
 
 No reset, fast travel, blocked movement or reported collision occurred after starting the successful drive. No browser errors were reported. Earlier daylight Sierra and rainy Integra drives used different builds. Each vehicle still needs the remaining combinations of light and weather, plus checks on physical Android hardware.
+
+## Orchard picnic · 2026-12-31
+
+The picking row now has leafy fruiting spurs. The individual low apples keep their colour and size as the walker gathers them into a wooden basket. A new picnic spot between the path and pickets faces the packing house on one side and the trees on the other. Both benches use the usual seat and picnic controls.
+
+In Chromium, a walk in daylight from the parked Integra in the intermediate build 1798719314 reached the cider tap, the picking row and both benches. The walker picked two apples, ate one, stood at both original approach points and walked back to the car. No blocked movement or browser error was reported. The run covered 844 × 390, 1024 × 768 and 1280 × 720 CSS pixels using touch emulation and keyboard movement.
+
+Build 1798720288 adds shelter under the parasol, striped awning and farmhouse porch, falling drops and splashes from the fabric edges, and a quieter rain mix under cover. A comparison of the static barn and workshop equipment is recorded in [Windows at Orchard Farm](PERFORMANCE.md#windows-at-orchard-farm). The Vite build and type check passed. Android signature schemes v2 and v3 verified against the existing signing certificate, and all 75 bundled files including 20 GLBs matched the web build. The manifest requests no permissions.

@@ -4,6 +4,7 @@ import {meadowGrass,wheat} from "./fieldPlants";
 import {orchardLeaves} from "./orchardLeaves";
 import {seeded} from "../plan";
 import type {cityView} from "../visibility";
+import type {Lighting} from "../lighting";
 
 // Two 512 px tree crowns share a mipmapped sheet with two rows of
 // 256 px shoots, shrubs, grass, wheat and bark.
@@ -235,11 +236,14 @@ function pastureAlder(brush:ReturnType<typeof sprays>){
 
 export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean;alder?:boolean};
 type View=ReturnType<typeof cityView>;
-export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View){
+export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View,light?:Lighting){
   const tall=instancedTrees(root,mat,trees.filter(t=>!t.apple && !t.alder),"tall",view);
   const rows=instancedTrees(root,mat,trees.filter(t=>t.apple),"apple",view);
   const alders=instancedTrees(root,mat,trees.filter(t=>t.alder),"alder",view);
-  function draw(){tall?.();rows?.();alders?.();}
+  function draw(){
+    const depth=light?.hazeDepth;
+    tall?.(depth);rows?.(depth);alders?.(depth);
+  }
   return ()=>{if(view && !view.waitForCamera(draw))draw();};
 }
 
@@ -311,10 +315,10 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   const transforms=grove.instanceMatrix,colors=grove.instanceColor!;
   transforms.setUsage(T.DynamicDrawUsage);
   colors.setUsage(T.DynamicDrawUsage);
-  return ()=>{
+  return (depth?:number)=>{
     let count=0,first=Infinity,end=0;
     for(const packet of packets){
-      if(!view.intersects(packet.bounds)){
+      if(!view.intersects(packet.bounds,depth)){
         packet.start=-1;
         continue;
       }

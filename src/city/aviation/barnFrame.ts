@@ -23,13 +23,16 @@ export function barnFrame(b:Batch,inside:Batch,solids:ReturnType<typeof obstacle
   for(const s of [-1,1]){
     wall(15.9,s*5.4,.2,4.8);
     const z=s*7.9;
-    wall(0,z,32,.2,1.94);
-    wall(0,z,32,.2,6,3.84);
+    // Carry the boards between windows from the slab to the eaves.
+    // The shorter runs meet behind the casing, keeping the joints
+    // off the exposed siding above and below the packing line.
     for(const i of [-1,1]){
-      wall(13.22*i,z,5.56,.2,3.84,1.94);
-      wall(4.5*i,z,6.12,.2,3.84,1.94);
+      wall(13.22*i,z,5.56,.2);
+      wall(4.5*i,z,6.12,.2);
     }
     for(const x of [-9,0,9]){
+      wall(x,z,2.88,.2,1.94);
+      wall(x,z,2.88,.2,6,3.84);
       for(const d of [-1,1]){
         box(cream,[x+1.44*d,2.89,z],.152,2.12,.317);
         box(cream,[x,2.89+.96*d,z],2.94,.145,.327);

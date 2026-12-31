@@ -8,6 +8,8 @@ import {farmDetail} from "./farmDetail";
 import type {Service} from "../coffee";
 import {appleStand} from "./appleStand";
 import {pickingRow} from "./pickingRow";
+import {orchardTable,tableSeat} from "./orchardTable";
+import {orchardDrips} from "./orchardDrips";
 import {orchardBarn} from "./orchardBarn";
 import {farmWorkshop} from "./farmWorkshop";
 import {model} from "../harbor/model";
@@ -212,7 +214,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
   yield* hayBales(area,bales,light);
-  const forest=windbreaks(area,leaves,trees,view);
+  const forest=windbreaks(area,leaves,trees,view,light);
   const walk=yield* sunflowerWalk(area,leaves,view);
   const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
@@ -229,7 +231,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const structures=surface(area,batch);
     structures.name=batch===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";
     farmFinishes(structures,light);
-    if(view && starts.length)crop.push(farmFraming(structures,starts,view));
+    if(view && starts.length)crop.push(farmFraming(structures,starts,view,light));
     yield;
   }
   const detail=view && farmDetail(view,crop);
@@ -243,6 +245,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   yield;
   const stand=appleStand(area,light,solids,lamp,detail);
   const picking=pickingRow(area,leaves,light,view,detail);
+  const table=orchardTable(area,solids,light,lamp,detail);
+  const drips=orchardDrips(area,light);
   const gate=fieldGate(area,solids,lamp,light,slide);
   const pump=windpump(area,light,solids,lamp);
   finish();
@@ -255,7 +259,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
     wind.value.set(light.front.wind.x,light.front.wind.z);
-    garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);
+    garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);table(x,z);drips(x,z);
     const packing=barn(x,z,seconds,walker,driver);
     const service=shop(x,z,seconds,walker,driver);
     const picked=picking(x,z,seconds,walker);
@@ -266,14 +270,15 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     if(area.visible)forest();
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return rooms(x,z,seconds,walker)??offer??field??mill??tap??packing??service??picked??(walker && ridgeSeat(walker));
+    return rooms(x,z,seconds,walker)??offer??field??mill??tap??packing??service??picked??
+      (walker && (tableSeat(walker)??ridgeSeat(walker)));
   };
 }
 
 // Each bank is one draw, sometimes spanning over a kilometre. Bound the
 // contiguous parts of the original index buffer by parcel. Trim both ends
 // against both cameras without duplicating any geometry or splitting draws.
-function farmFraming(mesh:T.Mesh,starts:number[],view:ReturnType<typeof cityView>){
+function farmFraming(mesh:T.Mesh,starts:number[],view:ReturnType<typeof cityView>,light:Lighting){
   const geometry=mesh.geometry,index=geometry.index!,p=geometry.attributes.position;
   const pt=new T.Vector3();
   const parcels=starts.map((first,i)=>{
@@ -284,7 +289,7 @@ function farmFraming(mesh:T.Mesh,starts:number[],view:ReturnType<typeof cityView
   return ()=>{
     let first=index.count,last=0;
     for(const parcel of parcels){
-      if(!view.intersects(parcel.bounds))continue;
+      if(!view.intersects(parcel.bounds,light.hazeDepth))continue;
       first=Math.min(first,parcel.first);
       last=parcel.end;
     }

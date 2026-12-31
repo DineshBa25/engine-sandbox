@@ -1,7 +1,7 @@
 import * as T from "three";
 import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
-import {windmill,yards,waterButt,footway,overlook,pickingBoard,meadowGate as opening} from "./farmGround";
+import {windmill,yards,waterButt,footway,overlook,pickingBoard,picnicTable,meadowGate as opening} from "./farmGround";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
@@ -102,6 +102,14 @@ export function orchardShade(trees:Tree[]){
   }
   for(const h of [1.2,1.6,2]){
     stamp(x+pickingBoard.x-.12+h*dayShadow.x,z+pickingBoard.z+h*dayShadow.y,.34,1.1,.83,1,true);
+  }
+  // The striped parasol casts one continuous patch across the lawn.
+  const {x:tx,z:tz}=picnicTable;
+  stamp(tx,tz,1.38,1.43,.49,0,true);
+  stamp(tx+dayShadow.x*2.3,tz+dayShadow.y*2.3,1.86,1.86,.86,1);
+  for(const s of [-1,1]){
+    stamp(tx+s*.75,tz,.49,1.32,.54,0,true);
+    for(const d of [-1,1])stamp(tx+s*.56,tz+d*.697,.38,.38,.97,0);
   }
   function roots(u:number,v:number,h:number){
     // Resolve narrow roots on the existing three-texels-per-metre map.

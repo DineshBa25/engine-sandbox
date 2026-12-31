@@ -12,6 +12,7 @@ import type {Lamp} from "./bayLights";
 import {farmFinishes} from "./farmFinishes";
 import {barnFrame,barnDoor,doorX,run} from "./barnFrame";
 import {packingLine} from "./packingLine";
+import {throughGlass} from "./farmDetail";
 
 // Each leaf moves past the fixed wall lights. Use the live object offset
 // so the pools remain anchored to the building while the doors travel.
@@ -147,7 +148,10 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
   const line=packingLine(contents,solids,light);
   const sign=board();
   room.name="Orchard Farm / packing equipment";
-  room.add(interior(contents,light,travel,line),line.load,line.pilot);
+  const equipment=interior(contents,light,travel,line);
+  room.add(equipment,line.load,line.pilot);
+  const frameTools=view && throughGlass(equipment,view,site,
+    {wall:7.9,centres:[-9,0,9],half:1.46,sill:1.92,head:3.86});
   barn.add(room,sign);
   const doors=[-1,1].map(s=>{
     const b=model();
@@ -172,6 +176,7 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
   }
   function visibility(){
     room.visible=sign.visible && (!view || view.fromCamera(canSeeRoom));
+    if(room.visible)frameTools?.(travel.value>0);
   }
   let open=false,previous=0;
   return (x:number,z:number,seconds:number,p?:Pose,driver?:RoadUser):Encounter|undefined=>{
