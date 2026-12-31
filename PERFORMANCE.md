@@ -5309,3 +5309,7 @@ Once the first wheel enters the parcel, its 1200 × 720 RGBA8 map occupies 3,456
 Fixed camera looking from the meadow at the end of the kitchen, 1000 × 562, farm layer only. The new wall fittings and vines took 41 draws and 221,560 triangles to 43 and 225,036. Both used 12 textures. Opening the tap in the close view added two draws and 24 triangles for water and soil. The moving pieces are shared across the district and stop drawing beyond 32 m.
 
 In Chromium using the Android bundle of build 1798704317, the 844 × 390 view of the tap running used 202 draws, 1,027,287 triangles and 485.8 MB of JS heap. After automatic shutoff at 390 × 844 the scene used 168 draws, 733,479 triangles and 472.2 MB. Software WebGL took 214.9 s to reach the first drivable frame with two other city runs on the same host.
+
+The integrated recheck traced WebGL uploads while driving through the gate and over the far hill. After getting out, 4,946 texels contained a pressure mark and 8,666 contained some fold. Both counts stayed fixed on the walk. There was one full upload followed by 2,720 row updates over the entire 57.66 m run. Check upload cost on mobile. At 844 × 390 the walk used 442 draws and 818,642 triangles including the new garden. The prior run at nearly the same spot used 443 draws and 815,254 triangles.
+
+With the slope and verge cuts active at Alder Heights the Sierra submitted 838 draws and 991,127 triangles at 844 × 390, 802 and 882,096 in portrait at 320 × 568 and 1,374 and 3,138,373 in the 1280 × 720 cab. The cab used 477.0 MB of JS heap.

@@ -237,7 +237,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const now=performance.now()/1000;
     // Bound catch-up after a slow frame. Five back-to-back city steps could
     // otherwise keep the next frame late long after a loading stall.
-    let dt=previous ? Math.min(.1,now-previous) : 0;
+    const dt=previous ? Math.min(.1,now-previous) : 0;
     const road=traffic.road;
     const frame=traffic.takeFrame();
     if (frame && flow.restore(frame.data)) {
@@ -269,11 +269,13 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       onFoot.z>=edge && Math.abs(onFoot.height-groundAt(onFoot.x,onFoot.z))<.2) ? onFoot:undefined;
     city.shopDoor.step(dt,walker??road?.walker);
     city.market.display?.(p,events.basket);
-    while (dt>0) {
-      const tick=Math.min(dt,.05);
+    // Leave the frame interval intact for wheel sweeps after traffic.
+    let remaining=dt;
+    while (remaining>0) {
+      const tick=Math.min(remaining,.05);
       seconds+=tick;
       flow.step(tick,seconds,roadUser,pedestrian,light.front);
-      dt-=tick;
+      remaining-=tick;
     }
     nearby.length=0;
     let alarm=0;

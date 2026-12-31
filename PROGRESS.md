@@ -4397,3 +4397,9 @@ The first build passed 1,196 tests and a Sierra drive to the far slope. The seco
 The blank extension at the back of the house now has two climbing gardens, framed ends, vents, shutters, window boxes, drain hardware and a rain barrel. The corner board covers the full joint at the end of the siding. A second close view caught a gap where the base of a raised bed met the grass. The timber now meets the ground along its full length.
 
 In offline Chromium an Integra driver walked around the end of the house, turned toward the barrel and opened the tap. Closing it manually stopped the stream. After the next full cycle the display read 86 L, down from 96 L across both uses. The portrait and landscape prompts stayed reachable. The farm checks passed for all eight houses, including both orientations, a dry pour and replenishment by rain.
+
+### Drive and walk beyond the tractor lane
+
+The first integrated pass showed a difference between the test camera and a real drive. Traffic consumed the frame interval in 50 ms steps, leaving zero for the grass. Keeping its own time budget for traffic lets the wheels update once over the full frame. Replayed in the signed 1798704549 bundle from the workshop gate, using the Sierra with keyboard input. The truck travelled 57.66 m from the gravel apron, stopped at 5.91 m on the far slope and parked without a blocked move. After shutdown the player walked back over both tracks. The rows remained folded where the tires had passed.
+
+The control test at Alder Heights also passed on a second drive. Walked to the sign, returned to the truck, centred the controller before restarting, then drove 139.12 m through the turnaround and stopped facing downhill. The drive reported no blocked movement. The result covers this section of Highway 8.
