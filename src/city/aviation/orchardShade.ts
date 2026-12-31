@@ -4,7 +4,7 @@ import {windmill,yards,footway,overlook,pickingBoard,meadowGate as opening} from
 import {millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
-import {runs,rolls} from "./hayMeadow";
+import {meadowHedge,runs,rolls} from "./hayMeadow";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
@@ -32,6 +32,11 @@ export function orchardShade(trees:Tree[]){
       }
     }
   }
+  meadowHedge((x,z,h)=>{
+    const r=.23+.48*h;
+    stamp(x,z,r,r,.63,0);
+    stamp(x+dayShadow.x*h*.66,z+dayShadow.y*h*.66,r,r,.74,1);
+  });
   for(const {center:{x,z}} of rolls){
     stamp(x,z,1.1,.85,.92,0);
     for(const y of [.35,.8,1.2])

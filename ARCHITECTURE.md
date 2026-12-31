@@ -3461,7 +3461,9 @@ Navigation and traffic share the Southport junction. Its three public arms still
 
 ### Visibility along South Inlet
 
-Each of the two tree meshes covers the whole valley. The orchard uses 32 m cells and the taller windbreaks use 180 m cells. The box for each cell includes the transformed geometry of every tree in it. The city's existing view checks these boxes against the main and rear cameras together. On foot the check runs after the walking camera has moved.
+The apple rows and the red alders around Orchard Farm use separate instanced meshes with 32 m cells. The more distant windbreaks use 180 m cells. The box for each cell includes the transformed geometry of every tree in it. The city's existing view checks these boxes against the main and rear cameras together. On foot the check runs after the walking camera has moved.
+
+The pasture trees follow [Oregon State's red alder description](https://landscapeplants.oregonstate.edu/plants/alnus-rubra) for the pale bark and spreading branches of an open-grown tree. The trunk rings share their bark coordinates and normals. Nine branches split into side shoots, with space for light underneath. The leaf clusters and wood share the orchard texture. The meadow hedge uses one seeded planting plan for its shoots, understory, ground contact and sun shadows. The two tire paths stay clear through its centre.
 
 Visible cells share one instance buffer per species. Positions and foliage tints move together. A stationary view reuses its selection. A skipped render carries pending upload ranges forward to the next draw. The bounds for the complete valley remain valid when the camera turns. Collisions and the shade map always use the complete tree list.
 

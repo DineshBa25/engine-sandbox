@@ -48,7 +48,7 @@ For a short visit, park, choose **Walk → Buildings** and search for **Orchard 
 
 To water the kitchen garden, follow the side of the farmhouse past the wooden trellis. Stand beside the raised bed between the back windows. Choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
-For the **hay meadow**, approach the green workshop door from the gravel yard. Turn left at the twin tracks before the yellow parking lines. Drive between the amber posts. Follow the grass lane up the first rise and through the gap between the trees. The bales are solid, so leave room for the truck bed when turning back.
+For the **hay meadow**, approach the green workshop door from the gravel yard. Turn left at the twin tracks before the yellow parking lines. Drive between the amber posts. Follow the grass lane up the first rise and through the gap between the red alders. The bales are solid, so leave room for the truck bed when turning back.
 
 Continue straight beyond the trees at walking speed. Look back from the far rise to see where the wheels crossed the rows of cut hay. You can also set the parking brake, stop the engine and choose **Walk** to follow your tracks back to the farm.
 

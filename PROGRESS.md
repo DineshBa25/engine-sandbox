@@ -4411,3 +4411,13 @@ A rainy Integra drive stopped 328 m into the trip. A driver turning left from Bi
 Started a new continuous drive in Chromium using the packaged game from build 1798704841. In rain at night the Integra stopped on Central, turned left and passed Runway Overlook under its own power. The game reported 4.1 m/s after the turn and continued giving directions toward Crown Center.
 
 The full suite found an old assumption in the steering check. Seven metres before the junction the first car was now correctly going straight. The old test failed before it examined the wheels. It now places the car at 45 degrees of its turn, using the actual lead and radius. The same curvature, front steering, rear tracking and distant silhouette assertions passed at that position.
+
+### Red alders beside the tractor lane
+
+At walking height the several metres of trunk under the nearest tree resolved into three flat strips. The new tree has a solid trunk, a root flare, forks and separate shoots. The first set of roots looked oversized. Reduced the flare, carried the bark continuously up the trunk and brought the unmown fringe up around the roots. Gave the uneven hedge its own clumps of grass and added a matching ground shadow for each shrub.
+
+Matched the views across the field, along the house, through the gate, at the base of the tree and from above. The tractor path still runs between the same two trunks. The collision centres, driveable ground and approach to the workshop are unchanged.
+
+Replayed the Sierra drive in the game packaged for Android 1798706107 using Chromium and keyboard input. The truck cleared the gate and the trees, covered 57.63 m and rose from 2.93 to 5.91 m with no blocked travel. Parked, turned off the engine and walked back. The pressure and fold maps retained 4,942 and 8,662 affected texels respectively through the walk and the following screen rotations. Checked the walk at 844 × 390, 390 × 844, 320 × 568, 1152 × 693 and 1024 × 768 in the browser. TypeScript and all 1,200 tests passed.
+
+In the separate rainy Integra run using the previous Android bundle, the change at Birch carried through to Crown Center, a 3.03 L refill at Alder Fuel and the pier approach at 3.70 km. Parked beside Maple Place, crossed the street and ordered chowder at Salt & Fin.

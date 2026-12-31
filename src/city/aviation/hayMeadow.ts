@@ -1,11 +1,26 @@
 import * as T from "three";
-import type {obstacles} from "../plan";
+import {seeded,type obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
 import {fieldRise,meadowGate as opening,yards} from "./farmGround";
 
 // The tractor lane passes between two trees in the shelterbelt. Keep its
 // whole width available all the way from the workshop to the far swale.
 const yard=yards[0];
+export const shelterRow=(x:number,z:number,side:number)=>Array.from({length:7},(_,i)=>({x:x-47+i*8,z:z+side*43}));
+
+// The unmown strip crosses the low point halfway down the field.
+// Share its individual plants with the soil's contact and daylight maps.
+export function meadowHedge(plant:(x:number,z:number,h:number,angle:number,i:number)=>void){
+  const rng=seeded(38091);
+  for(let i=0;i<148;i++){
+    const x=opening.x-52+100*rng();
+    if(Math.abs(x-opening.x)<3.7)continue;
+    const z=opening.z+14.5+(rng()-.5)*4.3;
+    const h=.36+rng()*.73+.49*(.5+.5*Math.cos(x*.47));
+    plant(x,z,h,rng()*Math.PI,i);
+  }
+}
+
 export const runs=[-1,1].map(side=>Array.from({length:15},(_,i)=>{
   const x=opening.x+side*(opening.half+3*i);
   return {x,y:fieldRise(x,opening.z)-.09};

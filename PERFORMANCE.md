@@ -5319,3 +5319,21 @@ With the slope and verge cuts active at Alder Heights the Sierra submitted 838 d
 Android build 1798704841 is 13,192,035 bytes. Verified v2 and v3 signing, the previous Harbor Walk certificate, zero requested permissions and all 75 bundled files against the web build, including 20 GLBs. SHA-256 `ab5db43b9d3c75fd65ea739a9ce310cb03eed7852c3d1678f77c08b619da3a8a`.
 
 After turning left from Central onto Birch in the rain, the 844 × 390 chase view used 142 draws and 830,543 triangles in the main view. The frame including other passes used 508 draws and 2,004,251 triangles. Chromium reported 480.2 MB of JS heap. The route test runs WebGL in software and skips intermediate paints between captures. It measures simulation progress and individual frames. A physical Android frame rate remains unmeasured.
+
+### Red alders and understory
+
+Matched Orchard Farm views in Chromium at 1000 × 562, software WebGL, farm layer alone. Both versions bound 16 textures. The same lowlands camera was used for each pair. The changes add one instanced draw for the group of alders in view. The hedge shares the field border draw, and the contact shadows use the existing ground map.
+
+| Camera | Previous draws | Current draws | Previous triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Across the meadow | 49 | 50 | 291,965 | 308,069 |
+| At the bend in the tractor lane | 22 | 23 | 176,477 | 181,889 |
+| Looking through the gate | 18 | 19 | 147,983 | 152,323 |
+| Orchard kitchen | 43 | 44 | 225,036 | 230,956 |
+| Above the farm | 45 | 46 | 257,892 | 274,532 |
+
+Android build 1798706107 is 13,192,035 bytes. It passed the signing and manifest checks with the same certificate as the previous build. Compared all 75 files in the bundle against the build output. Their uncompressed total is 46,456,792 bytes. APK SHA-256 `b14256e6ae00917ad6b1e1710eceea6d8436d92d38f572849d14be004564c0e5`.
+
+In the packaged game, the Sierra cab at 844 × 390 used 808 draws and 1,696,602 triangles including mirrors and other passes. JS heap was 465.8 MB. From the same starting position the earlier drive recorded 808 and 1,690,924. The far walk at 844 × 390 went from 442 and 818,642 to 443 and 835,818. The second walk used 347 draws at 320 × 568 and 367 at 1024 × 768. The new session took 174.1 s to start in Chromium on a shared software renderer while a rainy city drive and the full suite ran. This is a host load measurement.
+
+Interleaved renders at 844 × 390, with a synchronous one-pixel readback and the separate rainy drive still running on the host. Median times from 24 samples in separate WebGL contexts were 404.9 → 396.1 ms through the gate, 497.7 → 686.3 ms across the field and 405.1 → 401.2 ms at night with wet ground. Repeated the field view with a single renderer, rotating the order of the previous version, the new version and a diagnostic run with alders hidden. Medians were 433.7, 391.7 and 465.5 ms respectively. The field comparison changed direction and individual captures sometimes exceeded a second. There is no reliable speed estimate from these software runs. Profile the view toward the house on a phone before drawing conclusions about frame rate.

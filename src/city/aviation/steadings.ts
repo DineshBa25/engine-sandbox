@@ -3,7 +3,7 @@ import {sign} from "./concourse";
 import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
-import {hayMeadow} from "./hayMeadow";
+import {hayMeadow,shelterRow} from "./hayMeadow";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
@@ -30,7 +30,8 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     const y=fieldRise(x,z);
     const turn=rng()*Math.PI*2;
     if(x<998 && Math.abs(z-footway(x))<9 || roads.some(road=>Math.abs(z-road(x))<7))return;
-    trees.push({x,z,y,r,h,tint,turn,apple});
+    const alder=!apple && Math.abs(x-yards[0].x)<72 && Math.abs(z-yards[0].z)<55;
+    trees.push({x,z,y,r,h,tint,turn,apple,alder});
     solids.add(x,z,.22*r,.22*r,y+h);
     solids.add(x,z,1.45*r,1.45*r,y+h,y+h*.36);
   }
@@ -188,7 +189,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         const offset=visitor && i===1 ? 5.5:0;
         tree(x+65+5*rng(),z-42+i*12+offset,6+7*rng());
       }
-      if(kind==="house")for(let i=0;i<7;i++)tree(x-47+i*8,z+s*43,6+4*rng());
+      if(kind==="house")for(const p of shelterRow(x,z,s))tree(p.x,p.z,6+4*rng());
       yield;
     }
   }

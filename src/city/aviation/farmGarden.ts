@@ -4,7 +4,7 @@ import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swale
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
-import {runs,rolls} from "./hayMeadow";
+import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 
@@ -302,18 +302,25 @@ function meadowBorder(){
       if(i%4===1)bloom(x,z-.66,.21+rng()*.31,i%3 ? 5:3,"#ffebc2");
     }
   }
-  // Separate tussocks, not a continuous wall. Let the low pass between
-  // the two tree rows show through behind the cut hay.
-  for(let i=0;i<156;i++){
-    const x=opening.x-52+100*rng();
-    if(Math.abs(x-opening.x)<3.7)continue;
-    const z=opening.z+14.5+(rng()-.5)*4.3;
-    const h=.53+rng()*.9+.51*Math.cos(x*.47);
-    bloom(x,z,h,i%6 ? 2:3,i%4 ? "#b8cb8a":"#e3e8b6");
-  }
+  meadowHedge((x,z,h,a,i)=>{
+    const u=x-opening.x,v=z-opening.z,y=fieldRise(x,z)-.09;
+    // Low branches meet in the shadow beneath the leaf tips.
+    brush.tuft(8,u,y-h*.14,v,1.14*h,h,a,"#bccd93",3);
+    brush.card(i%7 ? 8:3,u,y+h*.22,v,.77*h,h*.81,a+.78,"#efeac9",.21*h);
+    for(const side of [-1,1]){
+      const dx=.43*h*side*Math.sin(a),dz=.43*h*side*Math.cos(a);
+      const ground=fieldRise(x+dx,z+dz)-.16;
+      brush.tuft(i%8 ? 4:5,u+dx,ground,v+dz,.72,.25+.12*h,a,"#e5daae",2);
+    }
+  });
   for(const {center} of rolls)for(let i=0;i<22;i++){
     const a=rng()*6.28,r=.77+rng()*.72;
     bloom(center.x+Math.cos(a)*r,center.z+Math.sin(a)*r,.22+.19*rng(),i%3 ? 4:6,"#ead18f");
+  }
+  // The mower leaves a strip of longer grass around the root flares.
+  for(const p of shelterRow(yards[0].x,yards[0].z,1))for(let i=0;i<26;i++){
+    const a=i*2.4,r=.39+rng()*.43;
+    bloom(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r,.19+.26*rng(),i%9 ? 4:5,"#cbd998");
   }
   const baseCount=brush.indexCount;
   windrows(brush);
