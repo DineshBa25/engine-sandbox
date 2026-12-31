@@ -34,10 +34,10 @@ for(const [n,group] of [
   [...finishes.map(set=>set[1]),"#813e2b","#555957","#aa5036","#768688","#9d8872","#515659","#ac503b","#495553"],
   ["#48697c","#384444","#426787","#2f414a"],
   ["#904933","#827969","#a59a82"],
-  ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b"],
+  ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b","#a87143","#99623b","#845631"],
   finishes.map(set=>set[2]),
   sandstone,
-  ["#945934"], // vertical cedar posts
+  ["#945934","#89613d","#765138"], // vertical cedar posts
   ["#ffd688"], // glass lanterns
   [sconceGlass],[pendantGlass]
 ].entries()){

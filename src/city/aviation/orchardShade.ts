@@ -4,6 +4,7 @@ import {windmill,yards,footway,overlook,pickingBoard} from "./farmGround";
 import {millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
+import {runs,opening,rolls} from "./hayMeadow";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
@@ -30,6 +31,19 @@ export function orchardShade(trees:Tree[]){
         data[index]=Math.max(data[index],255*opacity*t);
       }
     }
+  }
+  for(const {center:{x,z}} of rolls){
+    stamp(x,z,1.1,.85,.92,0);
+    for(const y of [.35,.8,1.2])
+      stamp(x+dayShadow.x*y,z+dayShadow.y*y,1,.86,.81,1);
+  }
+  for(const run of runs)for(const [i,{x}] of run.entries()){
+    const z=opening.z;
+    stamp(x,z,.39,.41,.96,0);
+    if(!i)continue;
+    const mid=(x+run[i-1].x)*.5;
+    stamp(mid,z,1.63,.56,.48,0,true);
+    for(const y of [.38,.74,1.11])stamp(mid+dayShadow.x*y,z+dayShadow.y*y,1.59,.29,.86,1,true);
   }
   for(const {x,z,r,h} of trees){
     if(x<baseX || x>=baseX+width || z<baseZ || z>=baseZ+depth)continue;

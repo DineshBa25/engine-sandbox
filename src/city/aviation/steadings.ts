@@ -3,6 +3,7 @@ import {sign} from "./concourse";
 import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
+import {hayMeadow} from "./hayMeadow";
 import {farmhouse} from "./farmhouse";
 import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
@@ -97,6 +98,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       const color=roof[Math.floor(rng()*roof.length)];
       // The visitor farm has a hollow timber building with sliding doors.
       const visitor=x===yards[0].x && z===yards[0].z;
+      if(visitor)hayMeadow(b,solids);
       if(visitor){
         c.fillStyle="#27301b85";c.fillRect(x-36,z-21,32,16);
       }else barn(b,x-23,z-9*s,32,16,6,kind==="house" ? "#495553":color,kind==="house" ? "#a64433":"#d4cdaf",y);

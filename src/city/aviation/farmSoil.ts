@@ -6,6 +6,7 @@ import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
+import {opening} from "./hayMeadow";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
@@ -304,6 +305,30 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
         vec2 footprint=fwidth(fieldMetres);
+        // Mown swaths follow the contour behind the machine shed. Keep
+        // edge stubble, the grass through the gate and both tractor ruts
+        // in world metres, independent of the aerial texture resolution.
+        vec2 meadow=fieldMetres-vec2(${opening.x.toFixed(3)},${opening.z.toFixed(3)});
+        if(abs(meadow.x)<55. && abs(meadow.y-24.)<35.){
+          float fuzz=.27*chips.r+.39*gravel.g+.11*flecks.b;
+          float d=meadow.y+.68*sin(meadow.x*.14)+.21*coarse.x;
+          float swath=.5+.5*cos(1.62*d+.29*gravel.r);
+          float edge=1.-smoothstep(44.,53.,abs(meadow.x));
+          float cut=edge*smoothstep(.61,1.45,meadow.y+fuzz)*(1.-smoothstep(41.,56.,meadow.y));
+          float strip=1.-smoothstep(.79,2.56,abs(meadow.y-14.5)+2.4*fuzz);
+          float dry=.34+.36*swath+.32*gravel.g+.47*chips.a+.18*coarse.b;
+          vec3 hay=mix(vec3(.173,.195,.043),vec3(.49,.355,.126),clamp(dry,0.,1.));
+          vec3 hedge=vec3(.079,.136,.027)*(1.+.68*gravel.g+.51*chips.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mix(hay,hedge,strip),cut);
+          float fence=smoothstep(2.79,3.39,abs(meadow.x))*(1.-smoothstep(.48,1.61,abs(meadow.y)+fuzz));
+          diffuseColor.rgb=mix(diffuseColor.rgb,hedge,fence*edge);
+          float axle=abs(meadow.x-.33*sin(meadow.y*.19));
+          float gate=smoothstep(-10.,-5.,meadow.y)*(1.-smoothstep(17.,32.,meadow.y));
+          float tread=1.-smoothstep(.095,.304,abs(axle-.987)+.31*fuzz);
+          float verge=1.-smoothstep(1.58,2.26,axle+fuzz);
+          vec3 rut=mix(vec3(.16,.185,.044),vec3(.302,.187,.089),tread);
+          diffuseColor.rgb=mix(diffuseColor.rgb,rut*(1.+.68*chips.a+.39*gravel.g),.89*gate*verge);
+        }
         vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
         // Continue both tire paths from the slab into loose aggregate.
         // Distances and the contact patch stay in metres at the threshold.

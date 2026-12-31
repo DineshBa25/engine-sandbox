@@ -4341,3 +4341,11 @@ TypeScript, the production build and all 1,192 tests passed again on the culling
 After the last taxi box on Harbor Drive the Sierra requested a 646 m loop, even with open curb space ahead. From the same position, the first Android candidate showed **Park right 20 m** and the dash traced the short approach. At x = −1036.36, z = −1433.42 the old route still showed 624 m. The new route showed **Arrived**.
 
 The player stepped out on the shop sidewalk, read the guide beside Maple Place, used the bench, stood and walked to the library door. At 320 × 568, standing a little over a metre from the chart cropped the edges. Extended the reading distance to 3.35 m for people facing the panel while keeping the sidewalk free of prompts for passersby.
+
+### Over the rise at Orchard Farm
+
+Compared the bare ground beyond the workshop on df62c30 with the new hay meadow. A cedar fence now frames the opening to a pair of worn tractor tracks. The driver can see the ground fall away behind the hay rolls, cross through the shelterbelt and climb out of the hollow. The folded shutter keeps its individual ribs close up. Twelve moving-camera samples of the work bay showed no bright horizontal steps above 16 in the measured patch.
+
+The first offline Sierra drive used the game files bundled in Android build 1798699256. Started at (1151, −1032.19) with the engine off. Switched to the driver's seat, returned to chase, started the engine and followed the tracks. The truck crossed the first crest at 3.76 m above datum, up from 2.93 m at the apron. It passed between the trees and reached z = −988.55 with zero blocked movement events or browser errors. It crept at 0.09 m/s on the far slope after releasing the pedal. The first attempt ended before walking.
+
+All 1,195 tests passed before terrain culling. With culling enabled, TypeScript, the production build and the 76 field, highland and geometry checks passed. The eleven isolated farm views matched pixel for pixel before and after culling. Android build 1798700055 passed signature, signing identity, alignment, manifest and offline payload checks, including all 20 GLB models. No physical Android results yet.

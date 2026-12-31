@@ -17,6 +17,7 @@ import {farmTrim} from "./farmTrim";
 import {gardens} from "./farmGarden";
 import {ruralLeaves,windbreaks,type Tree} from "./foliage";
 import type {cityView} from "../visibility";
+import {partition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {hayBales} from "./hayBales";
@@ -212,7 +213,13 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
   yield* fieldMaterial(grass,land,light,trees,slide,meadow);
-  mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
+  const floor=mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]);
+  floor.receiveShadow=true;
+  // The soil is an inset in the world, visible even from a distant
+  // aircraft. Keep the whole inset eligible, then clip parcels against
+  // both lenses in city metres without splitting the terrain draw.
+  const frameSoil=view && partition(floor,v=>Math.floor(v.x/144)+64*Math.floor(v.z/144),floor.position);
+  yield;
   const crop:(()=>void)[]=[];
   for(const {batch,starts} of [{batch:b,starts:[]},...farms.values()]){
     const structures=surface(area,batch);
@@ -234,7 +241,10 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const pump=windpump(area,light,solids,lamp);
   finish();
   root.add(area);
-  const frameFarms=()=>{for(const setRange of crop)setRange();};
+  const frameFarms=()=>{
+    if(view)frameSoil?.(view.intersects);
+    if(area.visible)for(const setRange of crop)setRange();
+  };
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
@@ -247,10 +257,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
-    if(area.visible){
-      forest();
-      if(view && !view.waitForCamera(frameFarms))frameFarms();
-    }
+    if(area.visible)forest();
+    if(view && !view.waitForCamera(frameFarms))frameFarms();
     return rooms(x,z,seconds,walker)??offer??field??mill??packing??service??picked??(walker && ridgeSeat(walker));
   };
 }

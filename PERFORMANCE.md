@@ -5260,3 +5260,24 @@ Replayed the same Sierra approach in two offline APK bundles. Captures used Chro
 | Walking | 651 | 653 | 1,350,478 | 1,351,148 |
 
 The approach adds one 960 × 800 chart, approximately 3.91 MiB in RGBA8 with mipmaps. Both signs use the existing sign atlas. Heap reported at the parked frame went from 478.2 to 477.8 MB. Time to the driving controls went from 94.8 to 108.6 seconds with concurrent software rendering and build jobs. Those times include the automation harness and are unsuitable for estimating Android startup or frame rate.
+
+### Orchard Farm hay meadow
+
+The scene study uses Chromium and Mesa software WebGL at 1000 × 562. Measurements include the terrain, vegetation, farm buildings and equipment. The old and new cameras match. The test omits the car, city and controls.
+
+| View | Draw calls before | Draw calls after | Triangles before | Triangles after |
+|---|---:|---:|---:|---:|
+| Meadow | 15 | 17 | 153,741 | 127,055 |
+| Workshop approach | 17 | 19 | 196,537 | 168,990 |
+| Above the yard | 41 | 43 | 277,825 | 244,834 |
+
+The replacement ground adds 2,940 triangles before culling. The straw and planting share the existing textures. Folding each course from a continuous steel profile removed 1,170 triangles from the closed workshop shutter.
+
+For a moving approach, advanced the camera in 115 mm steps for twelve frames. Measured absolute differences of the green channel between horizontal neighbours in a 104 × 76 pixel patch entirely on the shutter. The largest step fell from 21 to 5 on an 8-bit scale. Across the twelve captures, differences greater than 16 fell from 146 to zero. This check measures bright flecks on that panel at one approach angle.
+
+
+Grouping field triangles into 144 m parcels kept a single ground draw. Before culling, the same three updated views submitted 167,533, 209,159 and 290,447 triangles. Eleven matched PNGs from the new farm were byte-identical with and without parcel culling, including both night views, an overhead image and a close view of the roll-up door.
+
+At the fixed workshop approach, 18 readbacks per version in rotating order gave 626 ms for the original, 744 ms with the new field and 779 ms with the new field and parcel culling. The middle halves of the original and final samples spanned 398–1,104 and 448–949 ms respectively. These are wall times with concurrent city drives, a build and tests on a shared software renderer. The reduction in submitted triangles is repeatable. This run did not demonstrate a frame-time improvement.
+
+In a separate 844 × 390 offline drive from the first meadow APK before parcel culling, the capture at the gate approach in chase view reported 891 draws and 1,153,640 triangles across all passes. Switching to the driver camera used 808 draws and 1,690,924 triangles including mirrors. The heap reading was 464.5–479.9 MB over the drive and time to controls was 181 s on this host.

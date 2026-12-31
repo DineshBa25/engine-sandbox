@@ -119,15 +119,35 @@ function yardRelief(x:number,z:number){
     (1-v)*left[j]+(v-u)*left[j+1]+u*right[j+1];
 }
 
-// Sample the same two triangles per parcel as PlaneGeometry. Evaluating
-// the analytic field under a trunk can otherwise leave roots in mid-air.
+// Interpolate the actual PlaneGeometry faces under tyres, roots and feet.
+function sample(data:Float32Array,w:number,h:number,a:number,b:number){
+  const i=Math.min(w-1,Math.floor(a)),j=Math.min(h-1,Math.floor(b)),n=j*(w+1)+i;
+  const u=a-i,v=b-j,R=data[n+1],B=data[n+w+1];
+  return u+v<=1 ? data[n]*(1-u-v)+R*u+B*v:
+    data[n+w+2]*(u+v-1)+R*(1-v)+B*(1-u);
+}
+
+// Replace just the parcels behind the workshop. A low knoll rises in
+// front of the tree line, then falls to a saddle. Return to the parent
+// grid along all four boundaries and leave the building pads level.
+const left=17,right=24,front=24,back=30,steps=6;
+const across=(right-left)*steps,along=(back-front)*steps;
+const knoll=new Float32Array((across+1)*(along+1));
+for(let j=0;j<=along;j++)for(let i=0;i<=across;i++){
+  const a=left+i/steps,b=front+j/steps;
+  const x=north+a*dx-yard.x,z=harbor+b*dz-yard.z;
+  const extent=smooth(x,-50,-28)*(1-smooth(x,21,46))*smooth(z,24,39)*(1-smooth(z,70,109));
+  const crest=1.55+.65*Math.cos((x+21)/9)+.42*Math.sin(z/8+x/16);
+  const dip=1.23*smooth(z,39,52)*(1-smooth(z,52,64));
+  knoll[j*(across+1)+i]=sample(grid,cols,rows,a,b)+extent*(crest-dip+1.59*smooth(z,53,74));
+}
+
 export function fieldRise(x:number,z:number){
   if(x<=north || x>=south || z<=harbor || z>=west)return 0;
   const a=(x-north)/dx,b=(z-harbor)/dz;
-  const i=Math.min(cols-1,Math.floor(a)),j=Math.min(rows-1,Math.floor(b)),n=j*(cols+1)+i;
-  const u=a-i,v=b-j,R=grid[n+1],B=grid[n+cols+1];
-  const rise=u+v<=1 ? grid[n]*(1-u-v)+R*u+B*v:
-    grid[n+cols+2]*(u+v-1)+R*(1-v)+B*(1-u);
+  if(a>=left && a<=right && b>=front && b<=back)
+    return sample(knoll,across,along,(a-left)*steps,(b-front)*steps);
+  const rise=sample(grid,cols,rows,a,b);
   return x>yard.x+2 && x<yard.x+33 ? rise+yardRelief(x,z):rise;
 }
 
@@ -142,13 +162,21 @@ export function valleyFloor(){
   const cells:number[]=[];
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
     if(i<end && j>=first && j<last)continue;
+    if(i>=left && i<right && j>=front && j<back)continue;
     const n=j*(cols+1)+i;
     cells.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2);
   }
   land.setIndex(cells);
   land.computeVertexNormals();
   const lane=roadbed(north,north+end*dx,harbor+first*dz,harbor+last*dz,end*8);
-  return mergeGeometries([land,lane,roadbed(...orchardGate,10)]);
+  const field=new T.PlaneGeometry(1,1,across,along).rotateX(-Math.PI/2);
+  for(let j=0;j<=along;j++)for(let i=0;i<=across;i++){
+    const p=j*(across+1)+i,u=(left+i/steps)/cols,v=(front+j/steps)/rows;
+    field.attributes.position.setXYZ(p,(u-.5)*width,knoll[p],(v-.5)*depth);
+    field.attributes.uv.setXY(p,u,1-v);
+  }
+  field.computeVertexNormals();
+  return mergeGeometries([land,lane,field,roadbed(...orchardGate,10)]);
 }
 
 // Measured from the finished field grade. The base grass is recessed

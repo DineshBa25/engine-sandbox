@@ -46,6 +46,8 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
+For the **hay meadow**, approach the green workshop door from the gravel yard. Turn left at the twin tracks before the yellow parking lines. Drive between the amber posts. Follow the grass lane up the first rise and through the gap between the trees. The bales are solid, so leave room for the truck bed when turning back.
+
 The **workshop** is the cream building with a green shutter beside the red packing house at Orchard Farm. Walk past the parked flatbed and tap **Open workshop** near the shutter. The yellow lines lead into the vehicle bay. The light switch is by the tools on the back wall. To close the shutter, move yourself and both bumpers clear of the opening.
 
 To visit the **packing house**, choose **Map → City → Fast travel → Orchard Farm**, stop the engine and choose **Walk**. Follow the gravel toward the red barn by the loaded flatbed. Choose **Open barn doors**. Step clear of the track before closing them from either side.

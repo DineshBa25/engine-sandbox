@@ -26,6 +26,7 @@ import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
+import {opening,rolls,runs} from "../src/city/aviation/hayMeadow";
 import {millBorder} from "../src/city/aviation/farmGarden";
 import {gateOrchard} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
@@ -222,7 +223,8 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const ground=new T.Mesh(fieldSurface(bottomland,orchardGate));
   ground.position.y=-.09;
   root.add(ground);
-  const setView=buildNow(buildLowlands)(root,lighting(),solids);
+  const lens=cityView(root);
+  const setView=buildNow(buildLowlands)(root,lighting(),solids,undefined,lens);
   root.updateMatrixWorld();
   const inset=root.children.find(child=>child!==ground && child instanceof T.Mesh)!;
   const [north,south,sea,hill]=bottomland;
@@ -299,7 +301,30 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(byDrive>=12);
   setView(2200,-26000);
   assert.ok(!farms.visible && inset.visible);
+  // A distant flyover can still see the soil. Include the opposite bank
+  // when it enters the rear lens, even after culling the farm buildings.
+  const surface=(inset as T.Mesh).geometry;
+  const overhead=(x:number,z:number)=>{
+    const camera=new T.PerspectiveCamera(40,1,.3,240);
+    camera.position.set(x,97,z);
+    camera.rotation.x=-Math.PI/2;
+    return camera;
+  };
+  const near=overhead(1153.7,-1000.2),far=overhead(3273.1,390.6);
+  const under=(camera:T.Camera)=>new T.Raycaster(camera.position,new T.Vector3(0,-1,0)).intersectObject(inset).length;
+  lens.prepare(near);
+  setView(2200,-26000);
+  assert.ok(surface.drawRange.count<surface.index!.count/3);
+  assert.equal(under(near),1);
+  assert.equal(under(far),0);
+  lens.defer();
+  setView(2200,-26000);
+  lens.prepare(near,far);
+  assert.equal(under(near),1);
+  assert.equal(under(far),1);
+  lens.prepare();
   setView(2200,0);
+  assert.equal(surface.drawRange.count,surface.index!.count);
   assert.ok(farms.visible);
 
   let peak=0;
@@ -344,6 +369,35 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   // Check both halves of the small triangles at the crown and channels.
   // The 90 mm difference also applies on the original verge.
   const yard=yards[0];
+  const hay=farms.getObjectByName("Orchard Farm / hay meadow") as T.InstancedMesh;
+  assert.equal(hay.count,rolls.length);
+  for(const {transform,center} of rolls){
+    assert.ok(solids.blocked(center.x,center.z,center.y,.1));
+    for(const d of [-.71,.71]){
+      const foot=new T.Vector3(d,-.766,0).applyMatrix4(transform);
+      assert.ok(Math.abs(foot.y-fieldRise(foot.x,foot.z)+.09)<.06);
+    }
+  }
+  for(const posts of runs)for(const {x} of posts)
+    assert.ok(solids.blocked(x,opening.z,fieldRise(x,opening.z),.18));
+  // Two wheels on the tractor track and a line over the higher crest.
+  // Verify both the cut edges and the grade against the actual mesh.
+  for(const offset of [-19.55,-.96,.96]){
+    let last=yard.level,high=last;
+    for(let i=-5;i<=91;i++){
+      const x=opening.x+offset,z=opening.z+i+.23,y=farmRoad(x,z)!;
+      const ray=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObject(inset);
+      assert.equal(hits.length,1);
+      assert.ok(Math.abs(hits[0].point.y+.09-y)<.001);
+      assert.ok(Math.abs(y-last)<.32);
+      assert.equal(farmFloor(x,z),y);
+      if(Math.abs(offset)<1 && i<40)assert.ok(!solids.blocked(x,z,y,.72));
+      high=Math.max(high,y);
+      last=y;
+    }
+    assert.ok(high-yard.level>1.66);
+  }
   for(const u of [5.28,13.49,18.12,24.71,27.3,29.41]){
     for(const v of [-26.8,-23.16,-22.4,-19.04,-18.39,-9.28,-7.57]){
       const x=yard.x+u,z=yard.z+v,road=farmRoad(x,z)!;

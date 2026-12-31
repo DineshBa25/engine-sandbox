@@ -1116,3 +1116,7 @@ The shutter and shop lights respond to visitors on foot. The equipment is scener
 ### Harbor Pier parking
 
 The green P marks public spaces on the approach side. The chart at Maple Place gives walking directions to the pier. Parking is manual. The driver must check for passing vehicles, pedestrians and other obstructions. The map does not track live occupancy. Selecting **Harbor Pier** under Directions keeps asking you to park if you pass the spaces. The five-stop **Harbor drive** continues automatically.
+
+### Hay meadow
+
+The timber openings remain fixed. The hay rolls are solid scenery. There is no baler, lifting equipment or simulated harvest. The twin tracks lead to the back field. They do not form a public through road. Mobile frame rate, glare and thermal performance still need a physical phone check.

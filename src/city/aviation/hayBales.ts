@@ -3,6 +3,7 @@ import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
+import {rolls} from "./hayMeadow";
 
 // Unroll the circumference across the top of the sheet. The lower
 // squares hold two different spirals of cut straw.
@@ -99,6 +100,14 @@ export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting){
   const material=new T.MeshLambertMaterial({map,vertexColors:true}),shape=roll();
   lightCrops(material,light,"straw");
   const shades=["#fff0cc","#fffde7","#f0dfa9","#ffe4bd"].map(s=>new T.Color(s));
+  const meadow=new T.InstancedMesh(shape,material,rolls.length);
+  meadow.name="Orchard Farm / hay meadow";
+  for(const [i,{transform}] of rolls.entries()){
+    meadow.setMatrixAt(i,transform);
+    meadow.setColorAt(i,shades[i%4]);
+  }
+  meadow.computeBoundingSphere();
+  area.add(meadow);
   for(const row of rows){
     const mesh=new T.InstancedMesh(shape,material,row.length);
     mesh.name="South Inlet / round bales";

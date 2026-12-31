@@ -4,6 +4,7 @@ import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swale
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
+import {opening,runs,rolls} from "./hayMeadow";
 
 function beds(){
   const rng=seeded(183618),brush=sprays();
@@ -246,6 +247,38 @@ function drivePlanting(){
   return brush.finish();
 }
 
+function meadowBorder(){
+  const rng=seeded(89141),brush=sprays();
+  function bloom(x:number,z:number,h:number,tile:number,color:string){
+    const y=fieldRise(x,z)-.143;
+    brush.tuft(tile,x-opening.x,y,z-opening.z,h*1.44,h,rng()*Math.PI,color,2);
+  }
+  for(const posts of runs){
+    const a=posts[0].x,b=posts[posts.length-1].x;
+    for(let i=0;i<318;i++){
+      const x=a+(b-a)*rng(),d=.5+.5*Math.cos(x*.86);
+      const z=opening.z+(rng()-.54)*(1.04+d);
+      const h=.257+rng()*.536+.13*d;
+      bloom(x,z,h,i%9 ? 4:5,i%3 ? "#dce592":"#f6e6be");
+      if(i%4===1)bloom(x,z-.66,.21+rng()*.31,i%3 ? 5:3,"#ffebc2");
+    }
+  }
+  // Separate tussocks, not a continuous wall. Let the low pass between
+  // the two tree rows show through behind the cut hay.
+  for(let i=0;i<156;i++){
+    const x=opening.x-52+100*rng();
+    if(Math.abs(x-opening.x)<3.7)continue;
+    const z=opening.z+14.5+(rng()-.5)*4.3;
+    const h=.53+rng()*.9+.51*Math.cos(x*.47);
+    bloom(x,z,h,i%6 ? 2:3,i%4 ? "#b8cb8a":"#e3e8b6");
+  }
+  for(const {center} of rolls)for(let i=0;i<22;i++){
+    const a=rng()*6.28,r=.77+rng()*.72;
+    bloom(center.x+Math.cos(a)*r,center.z+Math.sin(a)*r,.22+.19*rng(),i%3 ? 4:6,"#ead18f");
+  }
+  return brush.finish();
+}
+
 // The short hedgerows run behind the two landings. Keep everything
 // below the sign face and away from the open side of the benches.
 function verge(brush:ReturnType<typeof sprays>,mid:number){
@@ -310,6 +343,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
   lightCrops(vergeLeaves,light,"verge");
   plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
+  plot(meadowBorder(),opening.x,0,opening.z,1,195,vergeLeaves);
   const rng=seeded(412459);
   for(let row=0;row<4;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;

@@ -23,19 +23,57 @@ function shutter(group:T.Group,light:Lighting){
     b.box("#23302e",[.046,.174,s*1.145],.147,.062,.34);
     b.box("#23302e",[.046,.174,s*2.91],.139,.062,.158);
   }
-  const sill=b.drawCount,n=Math.ceil((sweep+.11)/pitch);
+  const sill=b.drawCount,firstSlat=b.vertices,n=Math.ceil((sweep+.11)/pitch);
+  // Fold a single continuous face. Separate overlapping boxes used
+  // to expose tiny horizontal ledges that flashed in the sun.
+  const profile=[[.0325,-pitch/2],[.043,-.034],[.043,-.027],[.0325,-.014],[.0325,pitch/2]];
   for(let i=0;i<n;i++){
     const y=.147+pitch*(i+.5);
-    b.box(i%4===0 ? "#376860":"#366259",[0,y,0],.065,pitch,6.204);
-    b.box("#194840",[.025,y-.038,0],.042,.016,6.186);
-    b.box("#487a6f",[.033,y-.022,0],.024,.016,6.185);
+    const colors=["#194840","#366259","#487a6f",i%4===0 ? "#376860":"#366259"];
+    for(let j=0;j<4;j++){
+      const [x0,h0]=profile[j],[x1,h1]=profile[j+1];
+      b.faces(colors[j],[[x0,y+h0,-3.102],[x1,y+h1,-3.102],[x1,y+h1,3.102],
+        [x1,y+h1,3.102],[x0,y+h0,3.102],[x0,y+h0,-3.102]]);
+    }
+    b.faces("#366259",[[-.0325,y-pitch/2,-3.102],[-.0325,y-pitch/2,3.102],[-.0325,y+pitch/2,3.102],
+      [-.0325,y+pitch/2,3.102],[-.0325,y+pitch/2,-3.102],[-.0325,y-pitch/2,-3.102]]);
   }
   const course=(b.drawCount-sill)/n;
   const mesh=surface(group,b);
-  // The slats are solid sections with separate inner and outer faces.
+  // The tracks and sill cover the ends of both skins.
   mesh.material.side=T.FrontSide;
   mesh.name="Workshop / rolling steel door";
   farmFinishes(mesh,light);
+  const material=mesh.material,finish=material.onBeforeCompile;
+  const pixels={value:1},viewport=new T.Vector4();
+  mesh.onBeforeRender=renderer=>{pixels.value=renderer.getCurrentViewport(viewport).w;};
+  material.customProgramCacheKey=()=>"workshop-curtain";
+  material.onBeforeCompile=(s,r)=>{
+    finish.call(material,s,r);
+    s.uniforms.viewportHeight=pixels;
+    // Blend the folded steel to its average normal and colour before
+    // the rib is narrower than a pixel. Retain the seal and handles.
+    s.vertexShader="uniform float viewportHeight;\n"+s.vertexShader.replace(
+      "#include <beginnormal_vertex>",`#include <beginnormal_vertex>
+        if(gl_VertexID>=${firstSlat} && normal.x>0.){
+          float depth=-(modelViewMatrix*vec4(position,1.)).z;
+          float rib=.5*viewportHeight*projectionMatrix[1][1]*.013/max(.001,depth);
+          float detail=smoothstep(.32,1.42,rib);
+          objectNormal=mix(vec3(1.,0.,0.),objectNormal,detail);
+          vColor.rgb=mix(vec3(.037,.122,.101),vColor.rgb,detail);
+        }`);
+    // The whole 91 mm course remains visible farther out than its
+    // narrow folded lip. Filter that lower frequency independently.
+    s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`
+      #include <roughnessmap_fragment>
+      float course=(vFinish.y-.147)/${pitch};
+      float pixel=fwidth(course);
+      if(vFinish.y>.15 && vFinish.x>-.04 && vFinish.x<.045){
+        float ridges=cos(6.2831853*(course-.116));
+        float contrast=smoothstep(.063,.19,pixel)*(1.-smoothstep(.31,.59,pixel));
+        diffuseColor.rgb*=1.-.232*contrast*ridges;
+      }`);
+  };
   mesh.position.x=track;
   let height=-1;
   return (y:number)=>{
