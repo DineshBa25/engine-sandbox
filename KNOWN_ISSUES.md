@@ -1119,4 +1119,4 @@ The green P marks public spaces on the approach side. The chart at Maple Place g
 
 ### Hay meadow
 
-The timber openings remain fixed. The hay rolls are solid scenery. There is no baler, lifting equipment or simulated harvest. The twin tracks lead to the back field. They do not form a public through road. Mobile frame rate, glare and thermal performance still need a physical phone check.
+The timber openings remain fixed. The hay rolls are solid scenery. There is no baler, lifting equipment or simulated harvest. The twin tracks on the dashboard end in the back field. City directions still end at visitor parking. Active route guidance or the reversing camera can cover the local map. Mobile frame rate, glare and thermal performance still need a physical phone check.

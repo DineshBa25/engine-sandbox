@@ -4349,3 +4349,33 @@ Compared the bare ground beyond the workshop on df62c30 with the new hay meadow.
 The first offline Sierra drive used the game files bundled in Android build 1798699256. Started at (1151, −1032.19) with the engine off. Switched to the driver's seat, returned to chase, started the engine and followed the tracks. The truck crossed the first crest at 3.76 m above datum, up from 2.93 m at the apron. It passed between the trees and reached z = −988.55 with zero blocked movement events or browser errors. It crept at 0.09 m/s on the far slope after releasing the pedal. The first attempt ended before walking.
 
 All 1,195 tests passed before terrain culling. With culling enabled, TypeScript, the production build and the 76 field, highland and geometry checks passed. The eleven isolated farm views matched pixel for pixel before and after culling. Android build 1798700055 passed signature, signing identity, alignment, manifest and offline payload checks, including all 20 GLB models. No physical Android results yet.
+
+### Service tracks and lights on Harbor Drive
+
+The Sierra's in-cab map showed a gap between the workshop and packing house, even with the pickup pointing down the tractor lane. Captured the navigation canvas at the apron, visitor parking, workshop door and both sides of the shelterbelt in the Sierra and Integra. A narrower service road now separates it from the visitor loop. The field side shows the break in each fence and hedge, the last row of hay and the way back to both doors.
+
+The night rain drive at Harbor Pier used an Integra in offline Chromium. With the same start as the earlier build, the suggested 646 m loop was replaced with **Park right 19 m**. The Integra reached **Arrived** at (−1036.35, −1433.46), stopped beside Maple Place and stepped out onto the shop sidewalk.
+
+The parked Integra driver walked to the lit guide, read it on an emulated 320 × 568 phone, used the bench at 768 × 1024, reached the library entrance and returned to restart the car. The chart's landmarks fit the narrow view. The interaction panel still overlaps part of its lower caption. The run ended with zero blocked movements and no reported browser errors.
+
+A second daylight Sierra run used the files from build 1798700055. The pickup started at the workshop, crossed both openings and stopped on the far bank at (1151, −988.54). Held the service brake, set the parking brake, released the pedal and shut down. The pickup held at zero speed on a 13.8° incline. Walked back through the windbreak in landscape and portrait. The complete run logged no blocked travel or browser errors. All 1,195 tests passed at 715b8a9.
+
+At the fence, a shallow sightline over the crest produced dark pixels on a distant ridge. Testing one texture at a time isolated the contribution of the close yard material outside its coverage. Repeating with the surrounding airfield grass gave the same result. The fix leaves the aerial colour untouched outside the yard.
+
+### Android build 1798701294
+
+The package includes the updated cab chart and walking location, plus the distant terrain fix. Verified the archive alignment and v2 and v3 signatures. The signing identity matches the earlier Harbor Walk APK. The manifest requests no permissions. All 75 packaged game files match the production build, including the 20 GLBs. The 13,183,843-byte APK has SHA-256 `bfccb8b4dba01cbc20bb8d40d75927fc24b7e1688bbdc2cde9d9e1d299a9937e`.
+
+Loaded the bundled game offline at the workshop apron. The rendered Sierra dash shows the tractor track in line with the gate. On foot, walked up the track through the fence and saw **Orchard Farm · Hay meadow**. Turned back toward the service buildings in the desktop view, then returned to the same parked truck. The cab and walking checks logged no page errors.
+
+### Continuous daylight circuit in the Sierra
+
+A separate Chromium run used the earlier df62c30 game files throughout with traffic enabled. Started from one saved position on Pine Avenue, selected Harbor drive and used an emulated gamepad, a controlled clock and sampled WebGL frames. The five measured legs totalled 9,538 m, excluding the individual parking maneuvers and the turn at the lodge. No fast travel, resets, blocked-travel events or reported collisions occurred after the start.
+
+- Reached Crown Center and continued to Alder Fuel. The pump required engine shutdown. Fuel rose from 72.35 to 75.38 L before stopping delivery. Stepped out, opened and closed the vehicle door, got back in and restarted.
+- Parked by Harbor Pier, crossed Library Street, tried the chowder at Salt & Fin and returned across Union Square. Walked back to the vehicle to resume the route.
+- Joined Ridge Highway, stopped at z = 1576.08 and turned around by the lodge. Selected Pine Hills for the return trip. The route changed to **Park right 48 m** after the final turn and **Arrived** at (−1163.22, 393.39). Stopped the engine.
+
+The full return is evidence for the daylight Sierra run. The Integra rain arrival and the two newer APK field checks above cover separate portions of the route.
+
+TypeScript, Vite and all 1,195 simulator tests passed on the source for build 1798701294. Verified the 50-view comparison gallery, including its 19 paired views, on 320 px and 1280 px emulated screens.

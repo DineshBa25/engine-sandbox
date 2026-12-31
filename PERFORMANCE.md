@@ -5275,9 +5275,19 @@ The replacement ground adds 2,940 triangles before culling. The straw and planti
 
 For a moving approach, advanced the camera in 115 mm steps for twelve frames. Measured absolute differences of the green channel between horizontal neighbours in a 104 × 76 pixel patch entirely on the shutter. The largest step fell from 21 to 5 on an 8-bit scale. Across the twelve captures, differences greater than 16 fell from 146 to zero. This check measures bright flecks on that panel at one approach angle.
 
-
 Grouping field triangles into 144 m parcels kept a single ground draw. Before culling, the same three updated views submitted 167,533, 209,159 and 290,447 triangles. Eleven matched PNGs from the new farm were byte-identical with and without parcel culling, including both night views, an overhead image and a close view of the roll-up door.
 
 At the fixed workshop approach, 18 readbacks per version in rotating order gave 626 ms for the original, 744 ms with the new field and 779 ms with the new field and parcel culling. The middle halves of the original and final samples spanned 398–1,104 and 448–949 ms respectively. These are wall times with concurrent city drives, a build and tests on a shared software renderer. The reduction in submitted triangles is repeatable. This run did not demonstrate a frame-time improvement.
 
 In a separate 844 × 390 offline drive from the first meadow APK before parcel culling, the capture at the gate approach in chase view reported 891 draws and 1,153,640 triangles across all passes. Switching to the driver camera used 808 draws and 1,690,924 triangles including mirrors. The heap reading was 464.5–479.9 MB over the drive and time to controls was 181 s on this host.
+
+
+### Orchard Farm cab and service loop
+
+The packaged scene in build 1798700055 repeated the 844 × 390 run from the same apron. At rest, the chase frame used 1,117,942 triangles across 891 draws. Driver view with mirrors used 1,649,174 triangles across 808 draws. This removed 35,698 and 41,750 triangles respectively, with no change in draw count. Heap readings were 459.0 and 463.7 MB. Loading took 257.0 s with concurrent tests and software renderers.
+
+A second alternating comparison used 10 readbacks per view and build after three warm-ups. It also tracked the CPU time consumed by Chromium's software graphics process. The workshop medians were 455 ms before the meadow, 475 ms with the updated field and culling, and 535 ms with an experimental texture lookup change. The corresponding field readings were 465, 535 and 540 ms. Median wall times for the first two versions in this repeat were 988 and 932 ms at the workshop and 1,114 and 936 ms in the meadow. These noisy software measurements disagree on the direction of the timing change. The multi-texture experiment was dropped.
+
+The final change only skips the colour mix when the yard weight is zero. At the low fence-line camera, the test counted pixels with all three colour channels at or below 15 in a 370 × 5 region near the horizon. Counts changed from 98 to 0, then returned to 98 when the original shader was restored. The test covered both the isolated field and the same camera with the surrounding airfield grass texture. Both versions used 40 draws and submitted 304,786 triangles.
+
+The latest cab readback with the updated route canvas in Android build 1798701294 used 806 draws, 1,649,046 triangles and 470.2 MB of JavaScript heap. The on-foot view inside the gate used 206 draws, 729,932 triangles and 464.8 MB of heap. Both were recorded at 844 × 390 in the full city. The test used the files extracted from the APK offline. Time to controls was 241.9 s on the software host.

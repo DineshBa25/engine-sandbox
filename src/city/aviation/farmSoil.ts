@@ -1,12 +1,11 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {windmill,bottomland,farmLoop as drive,footway,orchardGate,overlook,swales,visitorBay,yards} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
-import {opening} from "./hayMeadow";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
@@ -46,9 +45,8 @@ function* courtyard(c:CanvasRenderingContext2D){
     oval(random()*130-65,random()*114-57,.3+random()*5,.16+random()*1.5,random()<.6 ? "#38491e13":"#b4b85b23",random()*.36);
     if(i%450===0)yield;
   }
-  const turns:Point[]=[[0,-59],[0,-29],[-1.2,-19],[-4,-12],[-4,7],[-2,12],[4,14],[8,11],[10,3],[10,-12],[8,-18],[0,-29]];
   c.lineJoin="round";c.lineCap="round";
-  const tracks:Point[][]=[turns,drive,[[-42,-9],[1,-9]],[[0,16],[-25,16]],[[4,-13],[25,-13],[41,-17]]];
+  const tracks:Point[][]=[turns,drive,...yardSpurs];
   for(const course of tracks){
     const w=course===drive ? 6.5:course===turns ? 5.1:7.1;
     line(course,w+1.2,"#716e40");line(course,w+.35,"#90815d");line(course,w,"#ae9770");
@@ -220,7 +218,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 tile=.5+local*vec2(1./128.,-1./112.);
         float weight=(1.-smoothstep(.39,.495,max(abs(tile.x-.5),abs(tile.y-.5))))*smoothstep(.998,1.,vYard.z);
         vec3 paint=texture2D(alphaMap,tile+.0023*gravel.xy).rgb;
-        diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
+        // Keep derivatives uniform for the close map. Beyond its footprint
+        // leave the aerial colour untouched. Mixing in a discarded yard
+        // sample at grazing angles left black flecks on the far ridgeline.
+        if(weight>0.)diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
         // Tractor tracks climb out of the turning loop. The narrow
         // path turns at the end of the beds and crosses the crop gap.
         vec2 entryWay=fieldMetres-vec2(${gate.x.toFixed(3)},${gate.z.toFixed(3)});

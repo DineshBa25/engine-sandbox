@@ -26,9 +26,9 @@ import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
-import {opening,rolls,runs} from "../src/city/aviation/hayMeadow";
+import {rolls,runs} from "../src/city/aviation/hayMeadow";
 import {millBorder} from "../src/city/aviation/farmGarden";
-import {gateOrchard} from "../src/city/aviation/farmGround";
+import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
 
 test("pick only a reachable apple and keep its branch bare after leaving the farm",()=>{

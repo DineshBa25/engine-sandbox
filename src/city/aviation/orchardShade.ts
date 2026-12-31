@@ -1,10 +1,10 @@
 import * as T from "three";
 import type {Tree} from "./foliage";
-import {windmill,yards,footway,overlook,pickingBoard} from "./farmGround";
+import {windmill,yards,footway,overlook,pickingBoard,meadowGate as opening} from "./farmGround";
 import {millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
-import {runs,opening,rolls} from "./hayMeadow";
+import {runs,rolls} from "./hayMeadow";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local

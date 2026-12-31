@@ -3618,3 +3618,7 @@ Both ruts, the cut grass and the dark grass near the fence use metre coordinates
 Each moving course in the workshop shutter has a continuous folded face and an interior skin. As the 13 mm fold falls below a pixel, its normal and paint approach the average for the panel. The larger 91 mm pattern fades separately using screen derivatives. The bottom bar, handles, moving collision and safety beam retain their original dimensions.
 
 The valley terrain uses the same static triangle partitioner as the hillside interiors. Group by the first vertex, then bound all three vertices in city metres. A visible parcel is retained if the main camera or the rear lens sees it. Only a change in the visible set uploads a new index range. The valley floor remains a separate world inset beyond the distance at which small farm buildings disappear. No camera filter runs on the driving or walking height samplers.
+
+### Mapping Orchard Farm
+
+The soil painter and the navigation display share the vertices of the visitor loop, service loop and three gravel spurs. The work bay ends at the workshop. The chart clips the packing house spur at the barn so it cannot appear as a road through the building. Both door markings face the apron. The dashboard builds the fence and bale symbols once from the same post positions and roll centres as the yard. The twin line ends inside the field. It has no public traffic edges. The walking hint and local dashboard reading use a shared footprint at the gate.

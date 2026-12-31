@@ -48,6 +48,9 @@ export const yards=lots.map(([i,x,d,kind])=>{
 export const windmill={x:yards[0].x+34,z:yards[0].z-29.5,span:1.35,hub:10.05,radius:1.83};
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
 export const workshop={x:yards[0].x-25,z:yards[0].z+17,level:yards[0].level};
+export const meadowGate={x:yards[0].x-3,z:yards[0].z+28.5,half:3.22};
+export const inHayMeadow=(x:number,z:number)=>Math.abs(x-meadowGate.x)<50 &&
+  z>=meadowGate.z-1.2 && z<meadowGate.z+53;
 export const inWorkshop=(x:number,z:number)=>Math.abs(x-workshop.x)<10 && Math.abs(z-workshop.z)<6.5;
 // The short rows beside the sunflower gate, relative to the house yard.
 export const gateOrchard=Array.from({length:18},(_,n)=>{
@@ -265,6 +268,8 @@ export function footway(x:number){
 type XZ=[number,number];
 export const farmLoop:XZ[]=[[0,-58],[0,-16],[0,-5],[10,-5],[22,-5],[26,-5],
   [31,-10],[31,-14],[31,-18],[26,-23],[22,-23],[10,-23],[0,-23],[0,-33],[0,-53]];
+export const serviceLoop:XZ[]=[[0,-59],[0,-29],[-1.2,-19],[-4,-12],[-4,7],[-2,12],[4,14],[8,11],[10,3],[10,-12],[8,-18],[0,-29]];
+export const yardSpurs:XZ[][]=[[[-42,-9],[1,-9]],[[0,16],[-25,16]],[[4,-13],[25,-13],[41,-17]]];
 export const canal=Array.from({length:161},(_,i):XZ=>{
   const z=harbor+(depth-70)*i/160;
   return [channelX(z),z];
@@ -349,6 +354,7 @@ export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
+  if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
   if(Math.hypot(x-workshop.x-10,z-workshop.z)<12)return "Workshop · Roll-up door";
   const well=Math.hypot(x-windmill.x+windmill.span,z-windmill.z-windmill.span);
   if(well<14)return well<2.14 ? "Orchard Farm · Wind pump":"Mill brake · "+Math.round(well)+" m";

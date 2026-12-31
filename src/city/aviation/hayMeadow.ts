@@ -1,12 +1,11 @@
 import * as T from "three";
 import type {obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
-import {fieldRise,yards} from "./farmGround";
+import {fieldRise,meadowGate as opening,yards} from "./farmGround";
 
 // The tractor lane passes between two trees in the shelterbelt. Keep its
 // whole width available all the way from the workshop to the far swale.
 const yard=yards[0];
-export const opening={x:yard.x-3,z:yard.z+28.5,half:3.22};
 export const runs=[-1,1].map(side=>Array.from({length:15},(_,i)=>{
   const x=opening.x+side*(opening.half+3*i);
   return {x,y:fieldRise(x,opening.z)-.09};

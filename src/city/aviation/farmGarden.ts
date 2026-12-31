@@ -1,10 +1,10 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swales,yards} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swales,yards,meadowGate as opening} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
-import {opening,runs,rolls} from "./hayMeadow";
+import {runs,rolls} from "./hayMeadow";
 
 function beds(){
   const rng=seeded(183618),brush=sprays();
