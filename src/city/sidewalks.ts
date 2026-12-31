@@ -21,6 +21,7 @@ import { buildMarket, type Meeting } from "./market";
 import type { City } from "./scenery";
 import { visitors } from "./harbor/visitors";
 import { atPierSeat } from "./harbor/promenade";
+import { atDirectory } from "./harbor/directory";
 import { chowderCounter } from "./harbor/chowder";
 import { commuters as ferryRiders } from "./ferry/passengers";
 import { atPort, type Port } from "./ferry/line";
@@ -268,7 +269,7 @@ export function* buildSidewalks(city:City,pedestrians?:Crosswalks,service?:Roads
       const priority=e.book && walking ? d*.105 : e.aid!==undefined ? d*.18 : e.cafe && walking && d<3.65 ? d*.24 : d;
       if (priority<best) { best=priority; encounter=e; }
     }
-    if(onFoot)encounter=shops.offer(eye)??atPierSeat(eye)??atMarketTable(eye)??atPavilion(eye)??atTrailSeat(eye)??atPineStop(eye)??atOrchardSeat(eye)??atRunwayBench(eye)??atGreen(eye)??atTerrace(eye)??encounter;
+    if(onFoot)encounter=shops.offer(eye)??atDirectory(eye)??atPierSeat(eye)??atMarketTable(eye)??atPavilion(eye)??atTrailSeat(eye)??atPineStop(eye)??atOrchardSeat(eye)??atRunwayBench(eye)??atGreen(eye)??atTerrace(eye)??encounter;
     // Farm porches sit above the sidewalk height range, even on a level pad.
     if(walking)encounter=porchSeat(eye)??encounter;
     const station=onFoot && entry(eye);

@@ -5247,3 +5247,16 @@ The first isolated readbacks under concurrent browser load varied widely. A repe
 | Night front | 138.8 | 199.6 | 151.3 |
 
 The changes retain all the modeled parts. The two extra triangles face the opposite sides of the gables. The night and close captures have 19 calls, 211,621 submitted triangles, nine textures and 21 geometries. The 14 camera comparisons include the side windows, both gables, the loft, the open shutter, the workbench, the tires and the view back through the doorway. Edge samples differ after the changes to winding and submission order. These timings apply to the isolated scene. The detailed building still costs more than the original closed shed. Check real Android frame intervals separately.
+
+### Maple Place and Harbor Pier
+
+Replayed the same Sierra approach in two offline APK bundles. Captures used Chromium software WebGL and a controlled clock at 844 × 390. The walking view used 1064 × 638. Counts include all passes, including both mirrors in Driver.
+
+| View | Draws before | Draws after | Triangles before | Triangles after |
+|---|---:|---:|---:|---:|
+| Passing the taxi | 1,068 | 1,069 | 1,624,826 | 1,625,972 |
+| Driver | 1,261 | 1,262 | 2,562,717 | 2,565,007 |
+| Parked | 981 | 982 | 1,532,961 | 1,534,107 |
+| Walking | 651 | 653 | 1,350,478 | 1,351,148 |
+
+The approach adds one 960 × 800 chart, approximately 3.91 MiB in RGBA8 with mipmaps. Both signs use the existing sign atlas. Heap reported at the parked frame went from 478.2 to 477.8 MB. Time to the driving controls went from 94.8 to 108.6 seconds with concurrent software rendering and build jobs. Those times include the automation harness and are unsuitable for estimating Android startup or frame rate.

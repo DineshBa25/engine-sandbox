@@ -25,7 +25,7 @@ import {inlet} from "../src/city/drainage";
 import {bays} from "../src/city/taxi/routes";
 import {curbHeight,lawnHeight} from "../src/city/paving";
 import {curbside,streetSession,walkingCamera} from "../src/city/walk";
-import {pineVisitors} from "../src/city/architecture/pineLayout";
+import {pineVisitors,pierVisitors} from "../src/city/architecture/pineLayout";
 import {atPineStop,landing} from "../src/city/architecture/pineStop";
 import {sidewalkRoutes,walkers} from "../src/city/footpaths";
 import type {Resident} from "../src/city/people";
@@ -320,6 +320,25 @@ test("Central Avenue keeps Pine parking clear of the crossing, inlet, taxi stand
     }
   }
   curb.texture.dispose();
+});
+
+test("the signed pier bays leave a clear step to the right and room for cabs to pull away",()=>{
+  for(const {stalls,side,lane,signX} of pierVisitors){
+    const z=lane.from.z;
+    assert.ok(city.solids.blocked(signX,z+side*(halfRoad+.45),0,.12));
+    const taxi=bays.find(r=>r.lane===lane)!;
+    for(const space of stalls){
+      assert.ok(space.left>pierJunctions[0].x+19 && space.right<pierJunctions[1].x-19);
+      assert.ok(space.left>taxi.x+16 || space.right<taxi.x-16);
+      assert.ok(!city.solids.blocked(space.x,space.z,0,1.2));
+      for(const offset of [-.25,0,.25]){
+        const driver={...home.truck,x:space.x,z:space.z+offset,heading:side>0 ? Math.PI:0};
+        const step=curbside(driver,city.solids.blocked)!;
+        assert.ok((step.z-z)*side>halfRoad+1 && (step.z-z)*side<halfRoad+2);
+        assert.ok(Math.abs(step.z-driver.z)>2.5);
+      }
+    }
+  }
 });
 
 test("the visitor parking stays on the same sidewalk with a clear entrance to the Pine shelter",()=>{

@@ -25,7 +25,7 @@ import {parkingGuide} from "./parking/access";
 import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
 import { halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
-import { pineVisitors } from "./architecture/pineLayout";
+import { visitorRows } from "./architecture/pineLayout";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
 import { coffeeStand } from "./harbor/boardwalk";
@@ -150,7 +150,7 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
   // Beside a white visitor stall the sidewalk centre can be less than
   // 2.5 m away. Step a little farther onto the same sidewalk instead
   // of discarding it in favour of the opposite side of the avenue.
-  for(const {lane,stalls,side} of pineVisitors){
+  for(const {lane,stalls,side} of visitorRows){
     if(!stalls.some(s=>x>=s.left && x<=s.right && Math.abs(z-s.z)<1))continue;
     const foot=lane.from.z+side*Math.max(halfRoad+1.28,side*(z-lane.from.z)+2.54);
     for(const dx of [0,-.9,.9,-1.8,1.8]){

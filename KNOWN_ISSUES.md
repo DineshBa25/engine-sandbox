@@ -1112,3 +1112,7 @@ Standalone directions finish in the signed bays. The arrival check uses the vehi
 ### Orchard Farm workshop
 
 The shutter and shop lights respond to visitors on foot. The equipment is scenery. The workshop does not yet offer vehicle repairs. A safety beam watches the opening and the vehicle footprint. The clearance threshold is shared by all cars. The lights and door state last for this visit. The other farmsteads retain their closed sheds. The side and end glazing transmits the outside view, with tinted panes at a distance.
+
+### Harbor Pier parking
+
+The green P marks public spaces on the approach side. The chart at Maple Place gives walking directions to the pier. Parking is manual. The driver must check for passing vehicles, pedestrians and other obstructions. The map does not track live occupancy. Selecting **Harbor Pier** under Directions keeps asking you to park if you pass the spaces. The five-stop **Harbor drive** continues automatically.

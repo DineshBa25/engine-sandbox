@@ -4335,3 +4335,9 @@ Both branches received 4e9d500. The Vercel production status at 06:08:14 UTC on 
 Enabled back-face culling on the workshop's closed parts, added the inner gable faces and moved the shell ahead of the workbench in the opaque pass. A matched comparison covered 14 views, including both windows, the tool wall and the underside of the roof. Build 1798697387 repeated the daylight approach from the yard, both switch actions, the blocked close over the Sierra's tailgate and the drive inside. It held at x = 1128.317 through the camera change and shutdown with zero speed, zero blocked travel events and no browser errors. The signed update has the same certificate, 75 verified game files and no Android permissions. Its APK SHA-256 is `0ac4cd8084be62c1350159ea29ac8cc0c97381ffd7782d2f843613c44cdb1679`.
 
 TypeScript, the production build and all 1,192 tests passed again on the culling update.
+
+### Parking at Harbor Pier
+
+After the last taxi box on Harbor Drive the Sierra requested a 646 m loop, even with open curb space ahead. From the same position, the first Android candidate showed **Park right 20 m** and the dash traced the short approach. At x = −1036.36, z = −1433.42 the old route still showed 624 m. The new route showed **Arrived**.
+
+The player stepped out on the shop sidewalk, read the guide beside Maple Place, used the bench, stood and walked to the library door. At 320 × 568, standing a little over a metre from the chart cropped the edges. Extended the reading distance to 3.35 m for people facing the panel while keeping the sidewalk free of prompts for passersby.

@@ -1,8 +1,7 @@
-import {pineVisitors} from "./architecture/pineLayout";
+import type {VisitorRow} from "./architecture/pineLayout";
 import type {Lane} from "./junctions";
 import type {Driver,Guidance} from "./navigation";
 
-export const pineSide=(lane:Lane)=>pineVisitors.find(v=>v.lane===lane);
 export const pullIn=20;
 
 // Keep the turn onto Pine distinct from the short S-curve to the curb.
@@ -18,10 +17,8 @@ export function curbPath(lane:Lane,bay:{x:number;z:number},remaining=Infinity) {
   return points;
 }
 
-export function atPineCurb(driver:Driver,lane:Lane,state:Guidance){
-  const run=pineSide(lane);
-  if(!run)return false;
-  const {side,stalls}=run;
+export function atVisitorCurb(driver:Driver,run:VisitorRow,state:Guidance,through:boolean){
+  const {side,stalls,lane}=run;
   const {length,width,offset}=driver.body??{length:4.8,width:1.9,offset:0};
   const c=Math.cos(driver.heading),s=Math.sin(driver.heading);
   // The pickup's rig origin is forward of the body centre. Test the
@@ -30,7 +27,15 @@ export function atPineCurb(driver:Driver,lane:Lane,state:Guidance){
   const halfX=(Math.abs(c)*length+Math.abs(s)*width)/2;
   const halfZ=(Math.abs(s)*length+Math.abs(c)*width)/2;
   const bay=stalls.find(b=>(b.x-x)*side>=-(b.right-b.left)/2);
-  if(!bay)return false;
+  // On the five-stop drive, passing the last space continues the trip.
+  // A driver who picked parking on the map gets a legal return route.
+  if(!bay){
+    if(!through)return false;
+    state.instruction="Arrived";
+    state.points=[];
+    state.next=state.metres=0;
+    return true;
+  }
   const ahead=(bay.x-x)*side,across=(bay.z-z)*side;
   const inset=1.32-halfZ;
   const parallel=-c*side>0 && Math.abs(across)<=inset;
@@ -43,7 +48,7 @@ export function atPineCurb(driver:Driver,lane:Lane,state:Guidance){
     return true;
   }
   const point={x,z};
-  const path=curbPath(lane,bay,ahead);
+  const path=parallel ? []:curbPath(lane,bay,ahead);
   if(!path.length)path.push({x:bay.x,z:bay.z});
   state.points=[point,...path];
   state.metres=Math.round(Math.hypot(ahead,across));

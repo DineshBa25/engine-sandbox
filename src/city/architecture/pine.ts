@@ -1,8 +1,8 @@
 import * as T from "three";
 import { birchFront, birchLane, centralAvenue, centralBlocks, viewingPoint, vistaRoad } from "../central";
-import { pineAvenue } from "../junctions";
+import { pierJunctions, pineAvenue } from "../junctions";
 import { halfRoad, streets } from "../plan";
-import { parking, drive, bed, garden, parkingSpaces, pineBlock, type Interval } from "./pineLayout";
+import { parking, drive, bed, garden, parkingSpaces, pierVisitors, pineBlock, type Interval } from "./pineLayout";
 export { garden } from "./pineLayout";
 
 // Positive and negative curb faces have different entrances even when the
@@ -15,7 +15,10 @@ const rows=Math.ceil(length*density/columns);
 const centralRows=Math.ceil((pineAvenue-birchLane)*density/columns);
 const birchRow=2*(rows+centralRows);
 const birchRows=Math.ceil((birchFront.south-birchFront.north)*density/columns);
-const totalRows=birchRow+birchRows;
+const pierRow=birchRow+birchRows;
+const [union,library]=pierJunctions;
+const pierRows=Math.ceil((library.x-union.x)*density/columns);
+const totalRows=pierRow+2*pierRows;
 export function pineCurb() {
   const band=new Uint8Array(totalRows*columns);
   const texture=new T.DataTexture(band,columns,totalRows,T.RedFormat);
@@ -56,6 +59,9 @@ export function pineCurb() {
   const gardens=[-1,1].map(s=>viewingPoint.x+s*(3.5*8.2+reach));
   const beds=gardens.map(x=>({left:x-reach,right:x+reach,type:bed}));
   const spaces=layout(birchFront.north+halfRoad,birchFront.south-halfRoad,birchRow,birchFront.north,beds);
+  for(const {side,stalls} of pierVisitors){
+    paint(union.x,library.x,pierRow+(side>0 ? pierRows:0),union.x,{spaces:stalls,reserved:[]});
+  }
   return {texture,block,central,birch:{gardens,spaces}};
 }
 
@@ -73,13 +79,16 @@ export function pineFinish(material:T.MeshStandardMaterial,texture:T.DataTexture
         && abs(pavement.y-${vistaRoad}.)>${halfRoad}.;
       bool birch=pavement.x>${birchFront.north+halfRoad}. && pavement.x<${birchFront.south-halfRoad}.
         && pavement.y<${birchLane}.;
-      float verge=central ? pavement.x-(${centralAvenue}.) : pavement.y-(birch ? ${birchLane}. : ${pineAvenue}.);
+      bool pier=pavement.x>${union.x+halfRoad}. && pavement.x<${library.x-halfRoad}.
+        && abs(pavement.y-(${union.z}.))<${halfRoad}.;
+      float verge=central ? pavement.x-(${centralAvenue}.) : pavement.y-(pier ? ${union.z}. : birch ? ${birchLane}. : ${pineAvenue}.);
       float lateralPine=abs(verge);
       if(curbRun.z>0. && lateralPine<8. && lateralPine>3.78 && abs(curbRun.y-(central ? -verge:verge))<.01) {
         float x=central ? pavement.y:pavement.x;
-        float origin=birch ? ${birchFront.north}. : central ? ${birchLane}. : ${start.toFixed(1)};
+        float origin=pier ? ${union.x}. : birch ? ${birchFront.north}. : central ? ${birchLane}. : ${start.toFixed(1)};
         int n=int((x-origin)*${density}.);
-        int row=birch ? ${birchRow} : central ? ${rows*2}+(verge>0. ? ${centralRows}:0) : (verge>0. ? ${rows}:0);
+        int row=pier ? ${pierRow}+(verge>0. ? ${pierRows}:0) :
+          birch ? ${birchRow} : central ? ${rows*2}+(verge>0. ? ${centralRows}:0) : (verge>0. ? ${rows}:0);
         ivec2 uv=ivec2(n%${columns},n/${columns}+row);
         float code=floor(texelFetch(pineCurb,uv,0).r*255.+.5);
         // The patched strip replaces the generic repeating parking marks.

@@ -12,6 +12,7 @@ import { waterfront } from "../src/city/waterfront";
 import { boarding, interval, nextCabin, rideStatus, suspension, wheel } from "../src/city/harbor/ride";
 import { stroller, visitors } from "../src/city/harbor/visitors";
 import { atPierSeat, nearLanding, pierSeats } from "../src/city/harbor/promenade";
+import { atDirectory,directory,librarySeat } from "../src/city/harbor/directory";
 import { sit } from "../src/city/cafe/plan";
 import { carriesUmbrella } from "../src/city/weather/umbrellas";
 import { coffeeStand, fishStand, ticketStand } from "../src/city/harbor/boardwalk";
@@ -76,6 +77,30 @@ test("the guardrail follows the edge while the waterfront walk and pier stay ope
       assert.ok(city.solids.blocked(x,harbor+.32,0,.39));
   }
   assert.ok(!city.solids.blocked(pier.x,harbor+.32,0,.39));
+});
+
+test("Maple Place keeps the library entrance and through path clear between the guide and bench",()=>{
+  for(const spot of [directory,librarySeat]){
+    assert.ok(city.solids.blocked(spot.x,spot.z,0,.27));
+    assert.ok(!city.solids.blocked(spot.x,spot.z-1.1,0,.4));
+  }
+  for(let z=-1431;z<-1424;z+=.1)assert.ok(!city.solids.blocked(-1031.5,z,0,1.48));
+  for(let x=-1041;x<-1022;x+=.18){
+    const p={x,z:-1429.37};
+    assert.ok(!city.solids.blocked(x,p.z,0,.42));
+    assert.equal(atPierSeat(p),undefined);
+    assert.equal(atDirectory(p),undefined);
+  }
+  const desk=atDirectory({...directory,z:directory.z-1.25})!;
+  assert.equal(desk.action,"Read pier map");
+  assert.match(desk.reply,/Library St/);
+  assert.equal(atDirectory({...directory,z:directory.z+1}),undefined);
+  const reading={x:directory.x,z:-1430.71};
+  assert.equal(atDirectory({...reading,heading:-Math.PI/2})?.action,"Read pier map");
+  for(const heading of [0,Math.PI,Math.PI/2])assert.equal(atDirectory({...reading,heading}),undefined);
+  const seat=atPierSeat({...librarySeat,z:librarySeat.z-.98})!;
+  assert.equal(seat.place?.heading,Math.PI/2);
+  assert.equal(seat.place?.cup?.y,curbHeight+.46);
 });
 
 test("the promenade has a clear path to a seat and back on each side of the pier",()=>{

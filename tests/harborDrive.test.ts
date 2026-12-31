@@ -61,6 +61,25 @@ test("the drive uses the open pump lane to leave by Union Square or Library Stre
   assert.equal(guide.state.instruction,"Turn left");
 });
 
+test("Harbor drive offers parking past the taxi, then continues when stopped inside or driving through",()=>{
+  for(const park of [true,false]){
+    const trip=harborDrive();
+    for(const name of ["Pine Hills","Crown Center"])trip.update(destinations.find(d=>d.name===name)!);
+    trip.update(forecourt);
+    const approach={x:-1063.4,z:-1438.15,heading:Math.PI,speed:3};
+    trip.update(approach);
+    assert.equal(trip.state.stage,4);
+    assert.equal(trip.state.instruction,"Park right");
+    assert.equal(trip.state.next,19);
+    trip.update({...approach,x:-1036.4,z:park ? -1433.38:approach.z});
+    assert.equal(trip.state.stage,4);
+    assert.equal(trip.state.instruction,park ? "Stop here":"Park right");
+    trip.update(park ? {...approach,x:-1036.4,z:-1433.38,speed:0}:{...approach,x:-1023});
+    assert.equal(trip.state.stage,5);
+    assert.equal(trip.state.destination,gateway.name);
+  }
+});
+
 test("a destination picked at the pump follows the aisle and holds the turn across the driveway",()=>{
   const guide=directions("Harbor Pier");
   for(const [side,street,turn,lane] of [[-1,"Union Sq","Turn right",-1108.15],[1,"Library St","Turn left",-996.45]] as const) {

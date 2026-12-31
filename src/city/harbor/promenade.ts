@@ -2,6 +2,7 @@ import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { quayHeight, quayStone } from "./quayStone";
 import { pierBanners } from "./banners";
+import { librarySeat, visitorGuide } from "./directory";
 import { model } from "./model";
 import { rampOffset, rampWidth, straightRamp } from "../curbRamps";
 import { pierJunctions } from "../junctions";
@@ -36,19 +37,20 @@ for(const [a,b] of sections){
 }
 
 const run=pierWalk.curb-pierWalk.depth-harbor;
-const floor=quayHeight(seatZ);
+const benches=[...pierSeats,librarySeat];
+const seatFloor=(stool:Point)=>stool===librarySeat ? curbHeight:quayHeight(seatZ);
 const length=2.22,depth=.55;
 
 export function atPierSeat(p:Point):Encounter|undefined{
   // Approach from behind, from either end, or from the water side.
   // A walker following the continuous through path gets no seat prompt.
-  if(Math.abs(p.z-seatZ)>1.32)return;
-  const stool=pierSeats.find(s=>Math.abs(s.x-p.x)<length/2+.72);
+  if(Math.abs(p.z-seatZ)>1.32 && Math.abs(p.z-librarySeat.z)>1.32)return;
+  const stool=benches.find(s=>Math.abs(p.z-s.z)<=1.32 && Math.abs(s.x-p.x)<length/2+.72);
   if(!stool)return;
   const name="Harbor Drive";
-  return {...stool,name,line:"Waterfront promenade",action:"Sit on bench",reply:"",
+  return {...stool,name,line:stool===librarySeat ? "Maple Place · Library":"Waterfront promenade",action:"Sit on bench",reply:"",
     place:{name,stool,heading:Math.PI/2,pitch:.036,picnic:true,
-      cup:{x:stool.x+.8,z:seatZ-.04,y:floor+.46}}};
+      cup:{x:stool.x+.8,z:stool.z-.04,y:seatFloor(stool)+.46}}};
 }
 
 function seating(city:City){
@@ -73,10 +75,11 @@ function seating(city:City){
   m.box(brass,[0,.953,.319],length,.015,.059);
   const paint=new T.MeshLambertMaterial({vertexColors:true});
   city.shade.receive(paint);
-  const seats=new T.InstancedMesh(m.finish(),paint,pierSeats.length);
+  const seats=new T.InstancedMesh(m.finish(),paint,benches.length);
   seats.name="Harbor Drive / cedar benches";
   const visible=city.view.batch(seats);
-  for(const {x,z} of pierSeats){
+  for(const stool of benches){
+    const {x,z}=stool,floor=seatFloor(stool);
     visible.candidates.push(new T.Matrix4().makeTranslation(x,floor,z));
     city.solids.add(x,z+.052,length,depth+.106,floor+.96);
     city.shade.building(x,z,length,depth,.83);
@@ -169,6 +172,7 @@ export function promenade(city:City) {
   });
   for(const x of posts)lantern(city,x);
   pierBanners(city,posts);
+  visitorGuide(city);
   world.add(panels);
   return seating(city);
 }

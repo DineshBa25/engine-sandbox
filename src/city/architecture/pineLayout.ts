@@ -65,5 +65,20 @@ export const pineVisitors=bays.filter(r=>r.name==="Pine Hills").map(rank=>{
     const before=(rank.x-middle(r))*side;
     return before>0 && before<18;
   }).sort((a,b)=>side*(a.left-b.left)).map(r=>({...r,x:middle(r),z}));
-  return {side,lane:rank.lane,stalls,signX:(stalls[0].x+stalls[stalls.length-1].x)/2};
+  return {name:rank.name,side,lane:rank.lane,stalls,signX:(stalls[0].x+stalls[stalls.length-1].x)/2};
 });
+
+// The shop side is downstream of the taxi stand. Across the street,
+// leave the boardwalk entrance and the northbound cab approach clear.
+export const pierVisitors=bays.filter(r=>r.name==="Harbor Pier").map(({name,lane})=>{
+  const side=lane.dx,pitch=8.2;
+  const center=side>0 ? -1036.4:-1045.5;
+  const z=lane.from.z+side*6.63;
+  const stalls=[-1,0,1].map(i=>{
+    const x=center+i*side*pitch;
+    return {x,z,left:x-pitch/2,right:x+pitch/2,type:parking};
+  });
+  return {name,side,lane,stalls,signX:stalls[0].x-side*3.35};
+});
+export const visitorRows=[...pineVisitors,...pierVisitors];
+export type VisitorRow=typeof visitorRows[number];

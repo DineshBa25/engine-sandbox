@@ -8,7 +8,8 @@ import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
 import {highwayEdges, normalScale, passTurn} from "../src/city/highlands/highway";
 import {center, trailStart} from "../src/city/highlands/route";
-import {pineVisitors} from "../src/city/architecture/pineLayout";
+import {pineVisitors,pierVisitors,visitorRows} from "../src/city/architecture/pineLayout";
+import {curbPath} from "../src/city/visitorGuide";
 import {roadBodies} from "../src/city/fleet/specs";
 import {bodyOffset} from "../src/city/parked";
 import {bays} from "../src/city/taxi/routes";
@@ -98,20 +99,21 @@ test("South Inlet directions finish at the Marina Way curb on either approach",(
   }
 });
 
-test("Pine Hills uses the signed white stalls on the right, clear of each taxi stand",()=>{
+test("Pine Hills and Harbor Pier use the signed white stalls on the right, clear of each taxi stand",()=>{
   assert.deepEqual(pineVisitors.map(r=>r.stalls.length),[2,1]);
-  for(const {side,lane,stalls} of pineVisitors){
+  assert.deepEqual(pierVisitors.map(r=>r.stalls.length),[3,3]);
+  for(const {name,side,lane,stalls} of visitorRows){
     const heading=side<0 ? 0:Math.PI;
     const taxi=bays.find(b=>b.lane===lane)!;
     for(const model of ["sierra","integra"] as const){
       const body={...roadBodies[model],offset:bodyOffset(model)};
-      const guide=directions("Pine Hills");
+      const guide=directions(name);
       const p={x:lane.from.x+side*13,z:lane.from.z+side*lane.offset,heading,body};
       guide.update(p);
       assert.equal(guide.state.instruction,"Park right");
       assert.equal(guide.state.points.at(-1)?.x,stalls[0].x);
       for(const b of stalls){
-        assert.ok((taxi.x-b.x)*side>4+body.length/2);
+        assert.ok(Math.abs(taxi.x-b.x)>4+body.length/2);
         const x=b.x+side*body.offset,z=b.z;
         guide.update({...p,x});
         assert.notEqual(guide.state.instruction,"Arrived");
@@ -131,8 +133,14 @@ test("Pine Hills uses the signed white stalls on the right, clear of each taxi s
       }
       guide.update({...p,x:taxi.x,z:taxi.z});
       assert.notEqual(guide.state.instruction,"Arrived");
+      if((stalls[0].x-taxi.x)*side>0){
+        assert.equal(guide.state.instruction,"Pull forward");
+        assert.equal(guide.state.points.length,2);
+        assert.equal(guide.state.points.at(-1)?.x,stalls[0].x);
+      }
+      guide.update({...p,x:stalls.at(-1)!.x+side*6});
       assert.ok(guide.state.metres>100);
-      assert.equal(guide.state.points.at(-1)?.z,pineVisitors.find(r=>r.side!==side)!.stalls[0].z);
+      assert.equal(guide.state.points.at(-1)?.z,visitorRows.find(r=>r.name===name && r.side!==side)!.stalls[0].z);
     }
   }
 });
@@ -142,14 +150,19 @@ test("directions from Market Street reach every destination on land, including t
     const guide=directions(target.name);
     guide.update(home.truck);
     const {points,metres,destination}=guide.state;
-    const parking=destination==="Pine Hills" ? pineVisitors.find(r=>r.stalls[0].z===points.at(-1)?.z):undefined;
+    const parking=visitorRows.find(r=>r.name===destination && r.stalls[0].z===points.at(-1)?.z);
     const end=parking?.stalls[0]??ranks.find(r=>r.name===destination)!;
     if(target.name==="Airfield") assert.equal(destination,"Airfield gate");
     if(!metres) {assert.equal(target.name,"Market Street");continue;}
     assert.ok(Math.hypot(end.x-points.at(-1)!.x,end.z-points.at(-1)!.z)<11);
+    const tail=parking ? curbPath(parking.lane,end):[];
+    if(parking){
+      assert.equal(points[points.length-tail.length-1],parking.lane.from);
+      assert.deepEqual(points.slice(-tail.length),tail);
+    }
     for(let i=1;i<points.length;i++) {
       const a=points[i-1],b=points[i];
-      if(i>1 && i<points.length-1 && !(parking && a.x<=-1110 && a.x>=-1220 && Math.abs(a.z-400)<8))
+      if(i>1 && i<points.length-(tail.length||1))
         assert.ok(lanes.some(l=>l.from===a && l.to===b));
       for(let step=0;step<=50;step++) {
         const t=step/50;

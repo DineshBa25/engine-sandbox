@@ -6,7 +6,7 @@ import { streetAt } from "./streetNames";
 import { halfRoad } from "./plan";
 import type { City } from "./scenery";
 import { postedMph, signDistance, speedSigns } from "./speedZones";
-import { pineVisitors } from "./architecture/pineLayout";
+import { visitorRows } from "./architecture/pineLayout";
 import { landing } from "./architecture/pineStop";
 
 // Each guide faces one driveway. From the northbound pump lane
@@ -141,7 +141,7 @@ export function routeSigns(city:City) {
     }
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
-  for(const {signX:x,side,lane} of pineVisitors){
+  for(const {signX:x,side,lane} of visitorRows){
     const z=lane.from.z+side*(halfRoad+.45);
     city.box("#869291",x,1.57,z,.075,3.14,.075,true);
     city.box("#455854",x,.258,z,.155,.396,.155,true);

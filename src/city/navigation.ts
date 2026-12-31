@@ -12,7 +12,8 @@ import { highwayOffset, passTurn } from "./highlands/highway";
 import {garageStops,terraceStops} from "./parking/sites";
 import {arrivals} from "./parking/hotels";
 import {southport,viaOrchard} from "./orchardRoute";
-import {atPineCurb,curbPath,pineSide} from "./pineGuide";
+import {atVisitorCurb,curbPath} from "./visitorGuide";
+import {visitorRows} from "./architecture/pineLayout";
 
 export type Driver=Pick<Pose,"x"|"z"|"heading"> & {
   speed?:number; body?:{length:number;width:number;offset:number};
@@ -114,8 +115,7 @@ export function directions(name:string,stop?:Driver & {name:string}) {
 function networkDirections(name:string,stop?:Driver & {name:string},through=false) {
   const garage=garageStops.find(d=>d.name===name)??terraceStops.find(d=>d.name===name)??arrivals.find(d=>d.name===name);
   const target=garage && garage.z>=edge ? garage:stops.find(d=>d.name===name);
-  const park=name==="Pine Hills" && !through && !stop;
-  const city=streetDirections(target ? gateway.name:name,target ? gateway:garage??stop,park);
+  const city=streetDirections(target ? gateway.name:name,target ? gateway:garage??stop,through);
   const {state}=city;
   if(target) state.destination=name;
   let last:Driver|undefined;
@@ -123,7 +123,7 @@ function networkDirections(name:string,stop?:Driver & {name:string},through=fals
   let passLeg:Guidance|undefined;
   function update(p:Driver) {
     if(last && distance(p,last)<.65 && Math.abs(last.heading-p.heading)<.13 &&
-      !(park && city.atCurb)) return;
+      !city.atCurb) return;
     last={...p};
     if(!target){
       const approach=p.z>westview.z && Math.abs(p.x-ridgeJunction.x)<halfRoad && Math.sin(p.heading)>.6;
@@ -202,14 +202,16 @@ function stationRoute(side:number,goal:Lane,target:Endpoint) {
   return options.sort((a,b)=>a.cost-b.cost)[0];
 }
 
-function streetDirections(name:string,stop:Driver & {name:string}|undefined,park:boolean) {
+function streetDirections(name:string,stop:Driver & {name:string}|undefined,through:boolean) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
   const fuel=name===fuelStation.name;
   const station=stop??[...railStops,club,{...forecourt,x:stationExits[1].x,heading:-Math.PI/2},soundPier,orchardParking,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
-  const target:Endpoint=lane=>park ? pineSide(lane)!.stalls[0]:goal;
+  const rows=stop || (through && name==="Pine Hills") ? []:visitorRows.filter(v=>v.name===name);
+  const park=rows.length>0;
+  const target:Endpoint=lane=>park ? rows.find(v=>v.lane===lane)!.stalls[0]:goal;
   // South Inlet is the walking stop. Accept either travel lane alongside
   // the parking bay so drivers can arrive from both ends of Marina Way.
   const arrivalRadius=station===orchardParking ? halfRoad+1:station ? 3:18;
@@ -242,7 +244,8 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,park
       exit=undefined;
     }
     const road=exit ? route[0]:match(p,route);
-    atCurb=park && atPineCurb(p,road,state);
+    const row=park && rows.find(v=>v.lane===road);
+    atCurb=!!row && atVisitorCurb(p,row,state,through);
     if(atCurb)return;
     // Across the curb let the cue follow the car into the lane, even
     // as the driver starts to turn before reaching the lane centre.
@@ -342,14 +345,16 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,park
 export const scenicStops=["Pine Hills","Crown Center",fuelStation.name,"Harbor Pier",gateway.name];
 export function harborDrive() {
   let index=0;
-  let leg=viaOrchard(networkDirections(scenicStops[index],undefined,true),false);
+  const nextLeg=()=>viaOrchard(networkDirections(scenicStops[index],undefined,true),false);
+  let leg=nextLeg();
   const state:Guidance={...leg.state,stage:1};
 
   function update(p:Driver) {
     if(state.instruction==="Arrived")return;
     leg.update(p);
     if(leg.state.instruction==="Arrived" && index<scenicStops.length-1) {
-      leg=directions(scenicStops[++index]);
+      index++;
+      leg=nextLeg();
       state.destination=leg.state.destination;
       state.stage=index+1;
       leg.update(p);
