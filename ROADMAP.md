@@ -9,7 +9,11 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Give the path through Orchard Farm's wheat a destination and extend the ground shadows to the trees at the top.
 - [x] Give the apple rows smaller fruiting shoots, forked branches, distinct leaf edges and grass along the mulch. Keep the track through the field gate clear.
 - [x] Connect Alder Market to the public garden with planted walks and seats for visitors carrying drinks.
-- [ ] Follow both garden aisles all the way to the next street. Check the transition between the park path and the public sidewalk with a stroller or wheelchair-sized clearance.
+- [x] Follow both garden aisles through Market Green. Check the eight sidewalk connections for grade and clearance with the trees and fixtures in place.
+- [x] Add covered seating, working drinking water, lighting and a paved route between Airport Road and Alder Market.
+- [x] Reach the wind pump from the visitor loop, turn the wheel out of the wind and restart the rod before walking to the sunflower gate.
+- [ ] Match the brake lamp lens to the light on the gravel and check visibility of the handle at arm's length in night rain.
+- [ ] Let passing pedestrians stop in Market Green and continue to the street, keeping the fountains and the bench approaches clear.
 
 - [x] Fit parking bays around actual garage entrances, lower the vehicle crossings and keep the Pine Hills taxi stand clear of driveways.
 - [x] Give the first Pine Hills blocks layered maples, firs, porch beds and shaded lawns. Match Pine Avenue mailbox numbers to house entrances and keep posts and carts clear of the paths.

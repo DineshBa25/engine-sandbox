@@ -3530,3 +3530,17 @@ The traffic light draw groups all three lenses of a head. It tests the current c
 `aviation/orchardLeaves.ts` draws twigs first, then layers pointed leaves and small groups of fruit over them. The same sheet has two 512 px crown tiles and eight 256 px tiles for shoots, flowers, grass, wheat and bark. `foliage.ts` shares the tile rectangles between painting and mesh construction. Only the tips in the grass and grain tiles use the wind displacement. The tall trees above the ridge use a separate leaf pattern without apples.
 
 The apple mesh has a tapered trunk, upper leader and five forked limbs. Fruit and the small twigs are illustrations on the leaf clusters. The [University of Minnesota apple guide](https://extension.umn.edu/fruit/growing-apples) describes the short spurs that bear the fruit. The orchard by the gate uses the same eighteen tree positions for the stems, solid trunks, planted fringes and shadow footprints. The soil shader reads the contact channel to place mulch around those trunks without adding a layer of ground polygons.
+
+### Market Green behind Alder Market
+
+The garden aisles continue across the block to Airport Road. The other paths meet Library Street, Union Square and the back of the shop. Each entrance rises 67 mm over 2.25 m. The four corners keep their existing sidewalk and curb geometry. The mesh, tire samples and walking heights all use the same rectangles. The 3.6 m paths and two level drinking areas draw on the US Access Board guidance for [walking surfaces](https://www.access-board.gov/ada/chapter/ch04/) and [drinking fountains](https://www.access-board.gov/ada/chapter/ch06/).
+
+The compass, joint lines, edge bands, sun shadow and wetness are calculated on one surface in city metres. Each custom pavement shader has a separate program key. The octagonal roof uses the nearer of its straight and angled faces for the drip line, the sound fade and tire exposure. The four diagonal benches check approach and contact along their actual axes. Both fountains use the Central Avenue model and stream with a site name and floor height per instance.
+
+### Orchard Farm well
+
+The steel tower is on a cutout in the wheat by the return bend. The garden instances share planting attributes, with a separate triangle list at the well. The two gravel wheel paths, tractor tread, chalk marks and worn approach to the lever share the soil mesh. The ground texture uses anisotropic filtering for oblique views. Only the local farm has a pump.
+
+The planting pass and orchard shadow pass both call `millBorder` with the same seed. The renderer draws pairs of shoots flaring from the roots. The orchard map records their positions and heights in the existing contact and daylight channels. The soil shader uses those footprints to blend the verge into the gravel. The well pad and path take precedence over the plants.
+
+The vane follows the shared weather vector. The head pivots independently to unload the sails. The control at the tower base furls the wheel and applies the brake. The arrangement follows the [Aermotor description of overspeed protection](https://aermotorwindmill.com/pages/frequently-asked-questions). A geared crank approximation converts three wheel revolutions into one 210 mm rod cycle. The frame and deck stay fixed while the wheel, head, rod and brake move.

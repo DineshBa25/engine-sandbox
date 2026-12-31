@@ -4199,3 +4199,35 @@ After refuelling, the driver got out, operated the Sierra door, sat down in the 
 ### Final orchard check
 
 With the game files extracted from version 1798679149 and networking disabled, Chromium left the Integra in the farm visitor bay, walked beside the new tree rows, opened and closed the gate, took the path between the sunflowers and climbed to the ridge. The walk used the same four emulated phone and tablet sizes as the first check. The player sat on the bench, stood up, switched to night rain through the map, sat again and returned to the path. The same vehicle remained at the house. No browser errors were recorded. Physical Android graphics, installation and frame pacing still need a device check.
+
+### From Alder Market to Airport Road
+
+The walk from the Integra at the pump used to end on bare turf beyond the pergola. Both paths now meet the opposite sidewalk, with branches to Library Street, Union Square and a covered seating area. The walking test found the bench from the centre of the pavilion, sat down and stood up at the original position. At the Union Square drinking fountain the player turned on the lower outlet and stopped the stream. The first browser run caught an invalid GLSL overload in the filter for the masonry joints. The corrected shader rendered the same approach in daylight.
+
+After the first fountain stop the player followed the sidewalk beside Airport Road, crossed the park under the pavilion, used the other fountain, went back through the pergola and restarted the same Integra. The browser reported no errors. The walk also exposed a narrow seam in the grass beyond the fountain and a label for a distant café. The grass cuts now land on the same float coordinates as the path. Local walking directions identify the pavilion or the mill brake.
+
+### Testing the windmill from the visitor bay
+
+In touch-emulated Chromium the visitor left the Integra, walked along the gravel and operated the brake. The first walk showed wheat where the new footings would sit. The new field has a clearing beneath the tower and a gap to reach the lever. The remaining farms keep their crop rows.
+
+With the wheel turned aside for braking, the red collar on the rod stayed at pixel row 284.21 between two captures 1.65 simulated seconds apart. After releasing the brake, the same measurement moved from 291.63 to 294.01 over 0.55 simulated seconds. These values measure the vertical centre of the red pixels in the rod area at 844 × 390. The simulation test also follows the wheel and rod angles through braking, restart and strong wind.
+
+The visitor then walked back around the hay rolls, opened the field gate, walked through and closed it. The camera at the sunflower fence can see the tower against the sky, the gap through the wheat, the barn and the house. The Integra was still in the visitor bay.
+
+### Android build 1798681401
+
+The full test run passed 1,178 cases. After the grass and location changes, all 87 focused tests passed. The signed APK is 13,146,979 bytes. Its SHA-256 is `254edb6d29b1d36952d1ae403238e5d5e750143f39d4890635199adeae3b34e1`. The v2 and v3 signatures verified with the same certificate as the Sunflowers release. All 75 game files matched the production build byte for byte, including all 20 GLBs. The Android manifest requests no permissions. Device installation, graphics and frame pacing still need a physical phone.
+
+Chromium loaded the files from this APK offline. In night rain the player left the Sierra at Alder Fuel and followed a garden path to the pavilion. The test tapped the bench, stood up, started and stopped a fountain, then walked to Airport Road at 844 × 390. It returned through the pavilion at 390 × 844, operated the second fountain at 320 × 568, walked back through the garden at 768 × 1024 and restarted the Sierra in landscape. All four sizes used touch emulation. No browser errors were reported.
+
+The separate daylight gamepad run started at the same pump. The Sierra stopped before the sidewalk, turned onto Union Square, followed traffic and stopped again before the right turn onto Harbor Drive. It reached the Harbor Pier route marker after 1,238.66 m without a collision, reset or teleport. The preceding build took 1,238.60 m on the same leg. The test finished in the travel lane. Parking and the subsequent walk were outside this check.
+
+### Checking the gravel loop at desktop size
+
+The first 1280 × 720 walk showed rectangular ends to some of the grass on bare gravel. The blades now fan out from narrower roots. A shorter, irregular band of plants borders the worn tracks. The same positions mark out their contact shadows and patches of soil. After the adjustment, 88 focused tests passed, including a walker's clearance from the turning circle to the brake.
+
+The camera beside the packing house also revealed an older strip of plants over the new border. The mill yard now omits the indices for that strip while the other seven houses retain it. TypeScript, the production build and the same 88 tests passed with the overlapping strip removed.
+
+The resulting Android version is 1798682392. The APK is 13,146,979 bytes with SHA-256 `c494e3555ba594ef8183aa296046261365ac7b7e097e75841b27b81c4f924a1b`. Its v2 and v3 signatures verified, and it uses the existing certificate. The 75 game files total 46,345,965 bytes. All matched the web build. The earlier drive and Market Green walk used version 1798681401.
+
+Offline Chromium loaded the final Android files, walked from the Integra in the visitor bay to the gravel loop and repeated all four daylight camera positions. The new verge leaves a clear gap between the gravel and the lever. The player used the map to change to night rain, approached the tower, stopped the mill and released the brake. No browser errors were recorded. The same brake actions worked with touch emulation on the preceding grass pass.

@@ -48,6 +48,8 @@ To visit the **packing house**, choose **Map → City → Fast travel → Orchar
 
 In the barn, walk along the green conveyor to its red and green buttons. Choose **Start rollers**, then follow the apples to the collection bin near the door. Choose **Take apple**. Take the path beside the cider stand to the farmhouse porch, sit down and eat the apple. You can also carry the bag back to your car.
 
+For the **wind pump**, walk around the bend at the end of the visitor parking bay. Look past the hay bales toward the steel tower in the wheat. Stand by the lit post, choose **Stop windmill** and look up. The wheel turns sideways and slows to a stop. **Release brake** turns it back into the breeze and starts the pump rod moving again.
+
 For the **Sunflower Walk**, use **Map → City → Fast travel → Orchard Farm**. Stop the engine, choose **Walk** and follow the gravel past the visitor sign. Look between the hay rolls and the apple trees for a green gate. Choose **Open field gate**, walk through and step away from the track before closing it. Turn left along the fence to find the path between the flowers. At night, follow the low lights on the posts.
 
 Turn right between the sunflowers. At the last row, follow the worn path as it curves left between the trees. Walk along the wheel tracks through the wheat. At the top, look for the two lanterns on the fence. Choose **Sit on bench** to look back over the barn toward Port Alder. If you brought cider, choose **Take a seat** and then **Sip cider**. Choose **Stand up** to return to the path.
@@ -116,7 +118,9 @@ Follow the arrows between the pump islands. Stop beside a dispenser, turn the en
 
 Choose **Walk** and look at the dispenser face nearest the car. The last total remains there in dollars, litres and US gallons. The sign quotes the price per US gallon. You can also open the driver's door here.
 
-For a break, walk into **Alder Market** and face a can in one of the two middle coolers. Choose **Take**, walk around to the front of the counter and face the scanner. Choose **Scan** and **Pay**. Outside, follow the brick paving on either side of the shop to the garden tables. Choose **Take a seat** and **Drink**. With empty hands, choose **Sit at table**. The open aisle under the beams leads to the park. Return to the car and continue toward the exit on Union Square.
+For a break, walk into **Alder Market** and face a can in one of the two middle coolers. Choose **Take**, walk around to the front of the counter and face the scanner. Choose **Scan** and **Pay**. Outside, follow the brick paving on either side of the shop to the garden tables. Choose **Take a seat** and **Drink**. With empty hands, choose **Sit at table**. The open aisle under the beams leads to **Market Green**.
+
+Follow either garden path to Airport Road. To find the drinking fountain on the Library Street side, look left on the way out of the garden. Stand in front of a bowl and choose **Drink water**. The other fountain is near Airport Road on the Union Square side. At the middle crossing, turn toward the green roof. Walk up to a bench under the lanterns and choose **Sit on bench**. To head for the pier, retrace your steps to the car and leave by Union Square.
 
 If you select **Harbor Pier** at a pump, follow the aisle you’re facing. Yield to people on the sidewalk, then turn right from the Union Square exit or left from the Library Street exit. The green signs across the road point toward the pier and Airport Road.
 

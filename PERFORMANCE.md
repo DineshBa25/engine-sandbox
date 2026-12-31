@@ -5042,3 +5042,49 @@ The Sierra night drive used the signed build just before the final leaf pass in 
 On returning from the table, a driver frame in the Sierra with 170 mirror draws used 1,572 draws and 3,186,124 triangles in total. The final Android files loaded to an interactive Integra at the farmhouse in 101.8 seconds on the shared software renderer. The first view of the apple rows recorded a transient JS heap sample of 681.6 MB. The next photo beside the same row showed 459.0 MB. The 320 × 480 view at the gate used 41 draws and 247,809 triangles across all passes. The earlier build used 40 draws and 244,947 triangles at a slightly different walking position.
 
 On the final walk, the 390 × 844 portrait view up the track used 30 draws and 205,814 triangles. At the top, the 960 × 540 view back toward Port Alder on foot used 607 draws and 1,469,503 triangles with 468.9 MB in the sampled JS heap. The Integra remained parked at the farmhouse, outside the near field. The comparison at the top of this section includes a parked car near the camera.
+
+### Walking through Market Green
+
+These 960 × 540 Chromium captures used the same pump position, walk and viewing directions before and after building the park. Counts include secondary passes. The first walk used the park build before the location hint and final adjustment to the grass edges.
+
+| Day view | Earlier draws | Current draws | Earlier triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Pergola aisle | 170 | 173 | 880,980 | 916,308 |
+| Park entrance | 170 | 175 | 908,764 | 938,061 |
+| Turn toward the pavilion | 315 | 318 | 956,276 | 972,207 |
+| Centre of the park | 324 | 327 | 1,003,158 | 1,016,035 |
+
+The centre capture used about 465 MB of JavaScript heap in both walks. The park uses the existing sign sheet and fountain instances. The building has one static mesh for the woodwork and roof. Lanterns use the city light batches and ground spill map.
+
+At the gravel bend by the hay bales, the fixed 844 × 390 farm view went from 45 draws and 256,051 triangles to 51 draws and 262,193 triangles. The figures include the earlier stage of world loading. In the closer view at the brake the two counts were 46 and 47, with 258,983 and 263,097 triangles. These captures used the same route from the visitor parking space.
+
+A four-frame readback on the shared software renderer had a median of 2,776 ms at the mill bend and 3,060.8 ms facing the pavilion from Airport Road. The timed load through the first controlled game frames took 174.3 seconds on the farm and 115.7 seconds at the pumps. These Chromium runs used llvmpipe alongside another browser and compilation or tests. They include GPU synchronization and heavy CPU contention. They do not establish a phone frame rate or isolated loading time.
+
+### Mobile views from the Android game files
+
+At 844 × 390 the Sierra was in the same position at the pump for both walks. The walk was in night rain. The separate drive toward the pier was in daylight. All figures include secondary passes. The new run used the files extracted from APK 1798681401 in offline Chromium.
+
+| View | Earlier draws | Current draws | Earlier triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| From the pergola | 191 | 194 | 984,462 | 1,020,812 |
+| Park entrance | 180 | 185 | 992,724 | 1,022,635 |
+| Turn toward the pavilion | 239 | 242 | 911,811 | 927,742 |
+| Centre of the park | 336 | 331 | 1,035,696 | 1,030,503 |
+| Leaving the pump | 968 | 969 | 1,415,833 | 1,420,767 |
+| Driver at the exit | 1,665 | 1,668 | 3,223,781 | 3,240,717 |
+| Turning into Union Square | 1,072 | 1,072 | 1,721,688 | 1,723,756 |
+
+The centre sample used 461.4 MB of JavaScript heap in the first walk and 490.7 MB in the second. On the same walk the sample fell to 461.9 MB after sitting down. The four readbacks at Airport Road had a median of 2,994.7 ms. The earlier and current loads took 67.5 and 154.4 seconds respectively under different levels of CPU contention. The driver view remains the most expensive, with 185 mirror draws in the current capture.
+
+### From the visitor bay to the windmill
+
+The Integra remained in the bay while the player walked along the bend. The baseline is the build before Market Green and the windmill. The current walk uses the game files from Android version 1798682392 with the duplicate verge removed. Chromium ran offline at 1280 × 720 in daylight. All passes are included.
+
+| View | Earlier draws | Current draws | Earlier triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Gravel at the wheat edge | 541 | 543 | 1,127,670 | 1,133,774 |
+| Visitor loop facing the house | 679 | 681 | 1,712,204 | 1,718,308 |
+| Field from the loop | 42 | 48 | 267,283 | 273,613 |
+| Looking along the wheat | 40 | 46 | 245,087 | 251,417 |
+
+At the gravel the sampled JS heap went from 458.1 to 459.7 MB. Removing the overlapping border saved 912 triangles in the field view. The shoots share the existing leaf texture and shadow map. The two first-frame loads measured 88.0 and 122.7 seconds respectively on the shared software renderer. Switching to night rain on the same walk at 960 × 540 used 51 draws and 310,685 triangles facing the mill.
