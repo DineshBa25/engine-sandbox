@@ -270,6 +270,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Compare wet and dry stopping distances on the grade. Follow the sunset and rainy approaches across Westview, including the ground under the road and the reflections at the foot of the hill.
 - [x] Replace the stacked crowns and bare roadside above Westview with Douglas-firs, salal, wildflowers, rough granite and shaded ground. Keep the original tree locations, shoulder clearance and visibility around bends.
 - [ ] Compare the cost of the denser forest on a phone from the driver's seat and from the shoulder.
+- [ ] Revisit the turn from Library Street onto Meadow Road. The return drive shows angular street trees beside the houses. Improve their leaves, branching and shade while keeping the sidewalk, window views and crossing approaches clear.
+- [ ] Guide returning drivers to a legal parking space in Pine Hills and keep the taxi bay clear. Preserve the Harbor Drive through route and test both cars from the Union Square turn.
 - [x] Refine the Cedar Pass turnout and inspect the transition to gravel from the driver's seat.
 - [ ] Follow the gravel track from the new bay to Alder Creek and Pine Camp in night rain. Check the ruts from the Sierra and on foot.
 - [x] Verify paired low beams through the clear driver view and tail and brake illumination from outside. Compare the Integra in dry weather and the Sierra in rain.

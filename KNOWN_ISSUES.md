@@ -1104,3 +1104,7 @@ The forest shade uses a fixed daylight direction with adjustable intensity. It c
 ### Cedar Pass turnout
 
 The guide shows distances along the road and exaggerates the lateral bends for legibility. Treat it as a route diagram. Its illuminated face helps with reading in the dark. It does not cast a pool of light over the ground. The marked space is a player pull-off. Highway traffic still loops at the painted island.
+
+### Pine Hills arrival
+
+Pine Hills directions currently use an avenue waypoint in the traffic lane. The arrival cue indicates that the district has been reached. The taxi bay on Pine Avenue is reserved. The route needs a separate legal parking destination.
