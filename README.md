@@ -164,6 +164,8 @@ At Harbor Drive, stop and yield before turning right. Watch for pedestrians cros
 
 Look for a green **P** on your right. **Directions → Harbor Pier** guides you into the three white visitor spaces on your side of the street. Straighten up and stop between the white ends. On **Harbor drive** you can also pass the last space to continue toward Ridge Highway. At **Maple Place** you can sit on the cedar bench or choose **Read pier map** beside the library. The chart shows both crossings, the wheel, Salt & Fin and the ferry.
 
+From the visitor spaces at **Maple Place**, choose **Walk** and follow the shop sidewalk to Library Street. Check for traffic and cross Library toward the teal parking structure. Look for a bronze salmon on the corner. Step onto the garden path to **Read plaque**, then follow the lamps to **Sit on bench** facing the harbor. **Stand up** and take either path back to the sidewalk.
+
 An amber **Ahead** beside the gear gives you time to yield if someone might hesitate in your lane. You still control both pedals. A red **Brake** means the car is applying the brakes. Wait until the crossing is clear. Release the accelerator before pressing it again.
 
 On the shop side of Harbor Drive, the green canopy marks **Maple Place** at 1699. Choose **Open front door** or press **O** and walk into the reading room. Use **L** to switch the lights. Walk back out through the open door. At **Larch Court**, 1653 Harbor Drive, follow the brass marquee into the lounge. The lift is beside the street entrance. Choose **Open lift doors**, then **Choose floor** to visit the guest suites. The building name still opens the floor list directly.

@@ -1174,3 +1174,7 @@ The hooded lights use local shading on the gravel, fence and plants. They do not
 ### Farmhouse kitchen
 
 The kitchen clock measures elapsed time in the current simulation. It does not tell the phone's local time. The stove, kettle and preserves are decorative. The coffee machine works at the rear window.
+
+### Seaport Terrace
+
+Salmon Run is a fixed sculpture. The ribbons and ripples are cast metal. The garden gets its night lighting from the city's baked light pools. The shrubs are permeable ground cover. Only the trunks, hedge, plinth, bench, bollards and raised planters block travel. Recheck the lamp falloff and bronze highlights on physical phones.

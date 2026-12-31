@@ -8,18 +8,23 @@ import {fieldHouse,scarf} from "./founders";
 import {roofLookout,landscape} from "./viewpoint";
 import {hairpin,header} from "./guides";
 import {cedar,charcoal,ivory,sand,gold,type Kit} from "./kit";
+import {gardenPlaques,seaportGarden} from "../park/seaport";
+import {walkWidth} from "../paving";
 
 // Keep the planted part of each park, but not the old paths through the ramp.
 export function parkApron(city:City,block:Block,g:Garage) {
-  const x0=block.x-block.length/2+2.5,x1=block.x+block.length/2-2.5;
-  const z0=block.z-block.width/2+2.5,z1=block.z+block.width/2-2.5;
+  const x0=block.x-block.length/2+walkWidth,x1=block.x+block.length/2-walkWidth;
+  const z0=block.z-block.width/2+walkWidth,z1=block.z+block.width/2-walkWidth;
   function lawn(a:number,b:number,c:number,d:number){
-    city.box("#7e994e",(a+b)/2,-.037,(c+d)/2,b-a,.164,d-c);
+    city.part("turf","#7e994e",(a+b)/2,-.037,(c+d)/2,b-a,.164,d-c);
+    city.pavingTops.add((a+b)/2,(c+d)/2,b-a,d-c,.045);
   }
-  lawn(x0,g.x-far,z0,z1);
+  if(g===terraces[0])seaportGarden(city,g.x-far,z1);
+  else lawn(x0,g.x-far,z0,z1);
   lawn(g.x-near,x1,z0,z1);
   lawn(g.x-far,g.x-near,g.z+run+apron,z1);
   city.box("#bcb4a4",g.x-turn/2,-.044,(z0+g.z-apron)/2,far-near,.18,g.z-apron-z0);
+  city.pavingTops.add(g.x-turn/2,(z0+g.z-apron)/2,far-near,g.z-apron-z0,.046);
 }
 
 export function streetLevel(k:Kit,city:City) {
@@ -40,6 +45,7 @@ export function streetLevel(k:Kit,city:City) {
   plinth(-apron,run+apron,17,far);
   plinth(run+.1,run+apron,-lane,lane);
   landscape(b,city,g);
+  if(g===terraces[0])gardenPlaques(k);
   b.box("#495054",[-16,.027,0],12,.053,8);
   for(const s of [-1,1]) {
     b.box(ivory,[-16,.064,s*3.65],12,.016,.1);

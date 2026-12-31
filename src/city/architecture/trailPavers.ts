@@ -1,6 +1,7 @@
 import * as T from "three";
 import { centralAvenue,centralBlocks } from "../central";
 import { dayShadow } from "../lighting";
+import { gardenSeat } from "../park/seaport";
 import type { groundShade } from "../shade";
 import { concreteFinish } from "../weather/concrete";
 import type { WeatherFront } from "../weather/conditions";
@@ -59,7 +60,14 @@ export function trailPavers(shade:ReturnType<typeof groundShade>,front:WeatherFr
         float nearShade=0.;
         float sun=0.;
         vec2 along=site.z-gates;
-        if(halfSize.x>3.){
+        vec2 seat=site.xz-vec2(${gardenSeat.x.toFixed(2)},${gardenSeat.z.toFixed(2)});
+        if(abs(seat.y)<8. && abs(seat.x)<3.){
+          // The Harbor path and the seating pad meet edge to edge.
+          // Only the two feet and slats cast shadows onto these pavers.
+          nearShade=.71*shadeRect(vec2(abs(seat.x)-.866,seat.y),vec2(.081,.267),.147)
+            +.17*shadeRect(seat,vec2(1.06,.25),.296);
+          sun=shadeRect(seat-sunOffset*.456,vec2(1.09,.27),.111);
+        }else if(halfSize.x>3.){
           // The wider apron on Pine has a transverse bench and a roof.
           vec2 p=paverLocal+vec2(.4,.51);
           nearShade=.67*shadeRect(vec2(abs(p.x)-.931,p.y),vec2(.077,.27),.18);

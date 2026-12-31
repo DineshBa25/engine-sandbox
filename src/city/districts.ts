@@ -223,7 +223,8 @@ export function* buildDistricts(city: City) {
           }
           // Compress the airport-facing half of the grove to clear
           // the new seats. Keep every original tree and its seed.
-          else tree(p.x,alongGreen && dz>0 ? z+dz*.81:p.z,h,fir);
+          else tree(p.x,alongGreen && dz>0 ? z+dz*.81:p.z,h,fir,undefined,
+            terrace ? {ground:.045,spread:Math.min(10,h)}:undefined);
         }
       }
     } else if (houses) residential(city,b,driveways,gates);

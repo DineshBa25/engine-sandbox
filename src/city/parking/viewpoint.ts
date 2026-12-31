@@ -3,6 +3,7 @@ import type {City} from "../scenery";
 import {leaf,ring,turn,type Builder} from "../highlands/interiors/decor";
 import {lookout,terraces,founders,worldPoint,near,far,type Garage} from "./sites";
 import {cedar,charcoal,ivory,gold,sand,type Kit} from "./kit";
+import {curbHeight} from "../paving";
 
 function border(b:Builder,x:number,z:number,length:number,y:number,axis:"u"|"v") {
   const du=axis==="u" ? 1:0,dv=1-du;
@@ -22,27 +23,39 @@ function border(b:Builder,x:number,z:number,length:number,y:number,axis:"u"|"v")
 }
 
 export function landscape(b:Builder,city:City,g:Garage) {
+  // The street planters share the neighbourhood foliage batches. Let the
+  // leaves fall out of view independently of the whole parking structure.
+  function planter(u:number,v:number,length:number,along:boolean){
+    const w=along ? 1:length,d=along ? length:1;
+    const p=worldPoint(g,u,v),height=along ? .54:.38;
+    city.solids.add(p.x,p.z,w,d,curbHeight+height);
+    b.box("#726456",[u,height/2,v],d-.06,height,w-.06);
+    b.box("#c4bfb1",[u,height/2+.052,v],d-.021,height-.036,w-.021);
+    b.box("#38352b",[u,height+.067,v],d-.087,.026,w-.087);
+    for(const s of [-1,1]){
+      b.box("#e0c8a1",[u,height+.09,v+s*(w-.069)/2],d,.072,.069);
+      b.box("#e0c8a1",[u+s*(d-.069)/2,height+.09,v],.069,.072,w-.138);
+    }
+    const count=Math.round(length/.53);
+    for(let i=0;i<count;i++){
+      const t=(i+.5)*length/count-length/2,angle=t*4.3+v+u;
+      const cross=.16*Math.cos(angle),x=p.x-(along ? cross:t),z=p.z+(along ? t:cross);
+      city.part("shrub",i%2 ? "#a6c18b":"#74ad98",x,height+.18,z,.78,.5,.76);
+      if(i%3!==1)city.part("blossom",i%3 ? "#ffad5b":"#ffd98b",x,height+.39+.035*Math.sin(angle),z,.32,.34,.33);
+    }
+  }
   for(const s of [-1,1]) {
     const v=s<0 ? near-2.5:far+2.5;
     for(const u of [-12,2,16,30]) {
-      border(b,u,v,10.47,.045,"u");
+      planter(u,v,10.47,true);
       const p=worldPoint(g,u,v);
-      city.solids.add(p.x,p.z,1,10.47,1.14);
-      b.box("#6c5644",[u,2.694,v],.279,5.388,.26);
-      for(let i=0;i<6;i++){
-        const a=i*2.4,x=u+Math.sin(a)*1.33,z=v+Math.cos(a)*1.32;
-        const y=4.28+.56*i;
-        b.span("#584f3b",[u,2.139+i*.32,v],[x,y,z],.135);
-        b.add(new T.DodecahedronGeometry(1.5).scale(1.146,1.16,.822),
-          ["#557e55","#71954e","#396954","#94a552"][i%4],[x,y,z]);
-      }
+      const height=8.15+.64*Math.cos(u+v);
+      city.tree(p.x,p.z,height,false,Math.sin(v-u)>.3 ? "#91ab54":"#498066",{ground:.608,spread:5.1});
     }
   }
   for(const [v,length] of [[-13.6,8.9],[9.25,2.71],[25.96,16.822]]){
     const u=g===founders && length>8 ? -19.37:-18.155;
-    border(b,u,v,length,.051,"v");
-    const p=worldPoint(g,u,v);
-    city.solids.add(p.x,p.z,length,1,1.1);
+    planter(u,v,length,false);
   }
 }
 

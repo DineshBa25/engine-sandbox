@@ -6,6 +6,8 @@ import {groundAt} from "../src/city/highlands/route";
 import {terrain} from "../src/city/highlands/terrain";
 import {garages,garageStops,floorY,worldPoint,parkingY,rampY,run,turn,rise} from "../src/city/parking/sites";
 import {parking} from "../src/city/parking";
+import {atSeaport,casting,gardenSeat} from "../src/city/park/seaport";
+import {curbHeight} from "../src/city/paving";
 import {matchday} from "../src/city/ballpark/matchday";
 import {terraceLens} from "../src/city/highlands/telescope";
 import {pitch} from "../src/city/ballpark/shootout";
@@ -90,6 +92,28 @@ const adjust=terrain(city);
 const fc=matchday(world);
 const parkingLot=parking(city,world,fc.scoreboard);
 city.finish();
+
+test("the Seaport bench and both sides of Salmon Run are reachable from the public walk",()=>{
+  function clear(x:number,z:number){
+    assert.equal(city.pavingTops.height(x,z),curbHeight);
+    assert(!city.solids.blocked(x,z,curbHeight,.39));
+  }
+  for(let i=0;i<=40;i++){
+    clear(gardenSeat.x,-1430+i*.166);
+    clear(-990+i*.20,-1424.24);
+  }
+  for(const s of [-1,1]){
+    const p={x:casting.x,z:casting.z+s*1.85};
+    assert(!city.solids.blocked(p.x,p.z,curbHeight,.39));
+    assert.equal(atSeaport(p)?.action,"Read plaque");
+    for(const dz of [-.74,.46])clear(gardenSeat.x+s*1.69,gardenSeat.z+dz);
+  }
+  const seat=atSeaport({x:gardenSeat.x,z:gardenSeat.z-1.12})!;
+  assert.equal(seat.action,"Sit on bench");
+  assert.deepEqual(seat.place?.stool,gardenSeat);
+  assert(!atSeaport({x:gardenSeat.x,z:gardenSeat.z+1}));
+  for(const p of [casting,gardenSeat])assert(city.solids.blocked(p.x,p.z,curbHeight,.26));
+});
 function blocked(x:number,z:number,y:number,r:number) {
   return parkingLot.blocked(x,z,y,r)??city.solids.blocked(x,z,y,r);
 }

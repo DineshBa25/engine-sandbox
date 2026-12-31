@@ -117,6 +117,10 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
   const laurel=["#94bb9c","#b9ceab","#abc48f"].map(c=>new T.Color(c));
   const row=()=>new Map<T.Matrix4,T.Color>();
   const plants={shrub:row(),blossom:row(),maple:row(),douglas:row()};
+  const sculptures:{name:string;geometry:T.BufferGeometry;location:T.Matrix4}[]=[];
+  function sculpture(name:string,geometry:T.BufferGeometry,x:number,z:number){
+    sculptures.push({name,geometry,location:new T.Matrix4().makeTranslation(x,0,z)});
+  }
   function plant(shape:keyof typeof plants,matrix:T.Matrix4,tint:T.Color){
     plants[shape].set(matrix.clone(),tint);
     const a=matrix.elements;
@@ -226,6 +230,11 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
       group("Pine Avenue / planted islands",islandGeometry(warm),material,list));
     if(surrounds.length)groups.push(group("Crown Center / tree beds",treeBed(),material,surrounds));
+    if(sculptures.length){
+      const bronze=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.18});
+      shade.receive(bronze,.58);
+      for(const {name,geometry,location} of sculptures)groups.push(group(name,geometry,bronze,[location]));
+    }
     const plates=addresses.length ? houseNumbers(addresses):undefined;
     if(plates || borders.some(list=>list.length)){
       const paint=new T.MeshLambertMaterial({vertexColors:true});
@@ -275,5 +284,5 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       }
     };
   }
-  return {island,treeIsland,canopy,hedge,irisBed,plant,surround,delivery,finish};
+  return {island,treeIsland,canopy,hedge,irisBed,plant,surround,delivery,sculpture,finish};
 }

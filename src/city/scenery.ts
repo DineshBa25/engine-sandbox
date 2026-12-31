@@ -179,21 +179,23 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     part("box",color,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,diameter,size,diameter,false,
       new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()));
   }
-  function tree(x: number, z: number, h: number, fir = false, tint?:string) {
+  function tree(x: number, z: number, h: number, fir = false, tint?:string,
+                bed?:{ground:number;spread:number}) {
     const trunk=Math.min(.61,h*.041);
     const diameter = (fir ? .46 : .67)*h;
     const green = tint??choose(fir ? ["#2f6350","#214e44","#396857"] : ["#71954c","#487e52","#618c49","#97a750","#b07836"]);
     const downtown=streetGardens(x,z);
     const marina=x>540 && x<740 && z> -1300 && z< -1020;
-    if(pineHillsGarden(x,z) || downtown || marina){
+    if(bed || pineHillsGarden(x,z) || downtown || marina){
       contact(x,z,trunk*.87,trunk*.87,.56);
       contact(x,z,.5,.5,1.85,.37);
       const yaw=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),x*6.21+z*1.43);
       const color=new T.Color(green).multiplyScalar(fir ? 4:2.8).lerp(new T.Color(1,1,1),.57);
       // Keep the spreading branches off the shop windows and the row
       // of awnings. Each trunk retains its surveyed position and height.
-      const spread=downtown || marina ? Math.min(h,8.35):h;
-      part(fir ? "douglas":"maple","#"+color.getHexString(),x,0,z,spread,h,spread,false,yaw);
+      const spread=bed?.spread??(downtown || marina ? Math.min(h,8.35):h);
+      const base=bed?.ground??0;
+      part(fir ? "douglas":"maple","#"+color.getHexString(),x,base,z,spread,h-base,spread,false,yaw);
       solids.add(x,z,.5,.5,h);
       shade.foliage(x,z,h);
       return;

@@ -1079,6 +1079,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 ### Harbor Drive follow-up
 
+- [x] Connect Seaport Garden to Harbor Drive and Library Street. Add a sculpture with a readable plaque, a seat facing the water and a planted approach to Seaport Terrace.
 - [x] Guide both approaches to visitor parking at Harbor Pier. Keep through travel available and give Maple Place a walking map and a seat facing the water.
 - [x] Link the Library Street and Union Square crossings to a landscaped promenade, waterside seating and directional signs. Keep the grade continuous through the pier entrance.
 - [x] Give both approaches to the pier crossings pedestrian-activated amber lights. Let people already crossing use the available width of the stripes to pass a stopped bumper.

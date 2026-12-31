@@ -3770,3 +3770,9 @@ The driveway sits inside a dense section of the South Inlet surface. Only this c
 Move the shared room mesh into the active farmhouse before filtering the index buffer. Walking can defer this step until after camera motion. Driving and flight may filter immediately. Both paths now see the current address and its Z orientation, even on the first frame after a move.
 
 The addition shares a wall with the dining room. Only the part inside the extension receives plaster, green paneling and a lined opening. Shelves, jars, appliqué trim, tile and clock all belong to the existing room batch. The shader follows the 152.4 × 76.2 mm tile module in local wall coordinates. Its clock uses the simulation timer with a 10:10 start, independent of the wall light switch and the sky preset.
+
+### Seaport Garden and the garage approaches
+
+The park occupies the corner between the two sidewalks and the north face of Seaport Terrace. The curb ramps, paths and planting strips share the junction coordinates. Separate slabs meet at their edges. The survey records each walkable top. The two entrances reach a single bench pad with space beside the seat. The paver material places contact shadows under the feet at the same coordinates as the bench.
+
+The world-space plinth, plaques in the parking sign atlas, collision rectangle and reading spots share the casting position. The marine sculpture uses the garden visibility groups. A trunk in a raised bed starts at the soil height. Its canopy width is independent of its height so the branches stay outside the parking decks. The foliage and flowers use the existing tree and garden instance batches.

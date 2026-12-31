@@ -5708,3 +5708,17 @@ In the full game from build 1798735702, the emulated walk in Chromium used selec
 | Coffee machine and window | 844 × 390 | 104 | 367,154 | 501 MB |
 | Holding coffee and facing the pantry | 844 × 390 | 307 | 1,070,587 | 489 MB |
 | Shelves after a sip | 320 × 568 | 56 | 246,447 | 489 MB |
+
+### Library Street and Seaport Terrace · 2026-12-31
+
+Isolated the Seaport Terrace entrance, parking structure, vegetation, curb ramps and sidewalks in Chromium WebGL at 844 × 390. Both versions used the same camera poses. The new street planters share the city leaf atlas. The raised beds and side lawns use existing materials. The isolated view now binds six textures instead of three because it includes paving, turf and garden plants.
+
+| View | Previous calls | Current calls | Previous triangles | Current triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Garden path | 15 | 17 | 27,794 | 28,087 |
+| Bench from the clearing | 11 | 14 | 26,984 | 19,880 |
+| Corner across the intersection | 22 | 25 | 30,938 | 35,803 |
+| Garage side | 18 | 16 | 27,974 | 24,542 |
+| Plinth at night | 21 | 24 | 30,866 | 35,753 |
+
+These are scenery comparisons. The city already binds the shared textures elsewhere. Verify the cost in the complete route and measure on a handset.
