@@ -12,6 +12,7 @@ import {dayShadow} from "../lighting";
 import {meadowHedge,runs,rolls,roadsideHay} from "./hayMeadow";
 import {hayIsland as island,oakBench} from "./farmGround";
 import {oakCrown} from "./pastureOak";
+import {shelterPlants} from "./shelterbelt";
 import {aisle,plot,gate,rowZ,seedPitch,verge,vergeRows} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
@@ -68,6 +69,11 @@ export function orchardShade(trees:Tree[]){
     stamp(x+dayShadow.x*h*.66,z+dayShadow.y*h*.66,r,r,.74,1);
   });
   stamp(island.x,island.z,1.8,1.74,.9,0);
+  for(const {x,z,h,fern} of shelterPlants(trees)){
+    const r=h*(fern ? .71:.88);
+    stamp(x,z,r,r,fern ? .46:.64,0);
+    stamp(x+h*.62*dayShadow.x,z+h*.62*dayShadow.y,r,r,.57,1);
+  }
   stamp(oakBench.x,oakBench.z,1.35,.62,.71,0,true);
   for(const {pos,size} of oakCrown){
     const x=island.x+pos.x+pos.y*dayShadow.x,z=island.z+pos.z+pos.y*dayShadow.y;

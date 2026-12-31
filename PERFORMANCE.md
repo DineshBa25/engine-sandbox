@@ -5808,3 +5808,48 @@ Repeated the two Ridge Highway starts with the Integra using the extracted build
 The farm changes together saved 14,568 triangles wherever the orchard appeared. The chase view looking away from the farm stayed unchanged in triangle count. Each view retained its previous counts of geometries and textures.
 
 Compared the first oak and the final crown in South Inlet alone at 844 × 390. Alternated render order, discarded two warm-ups and took the median of ten renders per build including one pixel readback. Under concurrent load the walk to the seat went from 334.8 to 411.9 ms. After the other jobs finished, it went from 241.5 to 186.3 ms and 42,676 to 42,433 triangles in 13 calls. The oak alone went from 188.5 to 153.3 ms in seven calls and the track from 95.2 to 96.2 ms in eight calls. The opposite timing trends warrant an Android check. Only the reduction in geometry was consistent.
+
+### Hay Ridge windbreak · 1798744003
+
+Repeated the same 143.4 m loop in locally extracted APKs 1798741779 and 1798744003. The analog controls, selected stops and initial position were the same. The counts cover all passes in the sampled frames, including shadows and mirrors. The emulated browser used software WebGL and advanced simulation time separately from rendering.
+
+| Car and view | Earlier draws | New draws | Earlier triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Sierra driver, 844 × 390 | 766 | 772 | 1,217,022 | 1,292,772 |
+| Sierra driver, 320 × 568 | 699 | 704 | 1,163,118 | 1,197,846 |
+| Sierra at the bend, 1024 × 768 | 731 | 735 | 534,847 | 547,794 |
+| Sierra looking downhill, 1280 × 720 | 715 | 724 | 1,223,568 | 1,286,814 |
+| Sierra parked by the road, 844 × 390 | 959 | 960 | 1,309,255 | 1,305,864 |
+| Integra on high beams, 1280 × 720 | 441 | 447 | 1,596,922 | 1,669,650 |
+| Integra at the bend in rain, 844 × 390 | 309 | 313 | 1,117,728 | 1,135,188 |
+| Integra back at the road, 320 × 568 | 358 | 358 | 1,313,448 | 1,309,136 |
+| Walking 24 m from the oak, 844 × 390 | 35 | 38 | 108,713 | 131,322 |
+
+At the bend the Sierra used 512 geometries and 50 textures, up from 509 and 49. Its sampled JS heap rose from 463.1 to 466.8 MiB. The Integra used 378 geometries and 100 textures, up from 375 and 99, and 474.2 MiB of JS heap, up from 469.9. At the first chase frame the Sierra heap reached 664.8 MiB and fell to 470.2 in the cab. These are individual samples subject to garbage collection. Time to the initial saved pose changed from 114.6 to 109.8 seconds for the Sierra and 113.7 to 113.8 for the Integra with concurrent test jobs.
+
+The largest increase among the listed driver views is 6.2% in the Sierra. A tree visible through either lens can keep the whole visible batch at the nearest detail level. The 6 m cells and separate cutoffs for internal branches brought the first version of the new windbreak down from 43,664 to 36,956 triangles in 12 calls when looking up the track in isolation. The outside of the bend went from 23,628 to 21,848 triangles in nine calls.
+
+The walk up to the oak had the largest relative increase, 20.8%. In that frame the alders accounted for 11,792 triangles, shrubs and ground cover 8,821, cedars 2,200 and ferns 1,008. At the grove itself the full scene took 37 calls and 143,219 triangles at 844 × 390 and 26 calls and 92,486 triangles at 320 × 568.
+
+Isolated the South Inlet scenery at 844 × 390 for a second comparison between the original field and the final windbreak. Alternated builds, discarded two warm-up pairs and measured the median of ten frames with a one-pixel readback. These figures include the software GPU. They do not predict a phone's frame rate.
+
+| Camera | Earlier ms | New ms |
+| --- | ---: | ---: |
+| Looking up the track | 99.1 | 115.1 |
+| At the outside of the turn | 81.9 | 147.5 |
+| Beside the roots | 114.3 | 166.6 |
+| Looking downhill from the seat | 382.2 | 320.3 |
+| Approaching the bench on foot | 80.0 | 113.2 |
+| Looking across the trees from the bench | 175.4 | 175.7 |
+
+Repeating the outside turn after the gallery check gave 85.3 and 120.7 ms. Individual samples varied widely. Both runs showed extra cost when trees and ground cover fill the view.
+
+For the full game, loaded each signed build at the recorded outside turn with the Sierra engine running and foot brake held. The 844 × 390 chase camera looked across the tree line. Alternated which build rendered first for each pair of frames, advanced the simulation in 16 ms steps and waited for a one-pixel readback. Repeated from a cold start, beginning with the opposite render order. Each of the 36 measured pairs in the repeat added exactly 14,645 triangles. Both vehicles finished in the same position at zero speed.
+
+| Full game, software WebGL | Earlier median ms | New median ms | Earlier mean ms | New mean ms |
+| --- | ---: | ---: | ---: | ---: |
+| 14 pairs after two warm-ups | 790.1 | 1,003.7 | 894.5 | 966.7 |
+| 36 pairs after four warm-ups | 819.5 | 906.2 | 894.6 | 970.5 |
+| All 50 measured pairs | 809.5 | 931.7 | 894.6 | 969.5 |
+
+This is a measurable cost at the bend. Mean frame time rose 8.4% and median frame time rose 15.1% across the two runs. The new scene took longer in 30 of 50 pairs. Individual frames ranged from 380 to 1,902 ms across both builds on this host. Profile the foliage fill cost separately from the number of vertices and recheck on a device before drawing conclusions about mobile frame pacing.

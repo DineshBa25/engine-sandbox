@@ -40,6 +40,22 @@ export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
           c.fillStyle=i%3 ? "#80553242":"#fffdf379";
           c.beginPath();c.ellipse(x,y,.7+random()*2.3,4+random()*31,random()*.2-.1,0,Math.PI*2);c.fill();
         }
+        // Short scars and mottled lichen across the grain. The atlas
+        // stretches much further along a trunk than around its girth.
+        for(let i=0;i<69;i++){
+          const x=random()*256,y=random()*256;
+          c.fillStyle=i%4 ? "#6365465d":"#fffbe2a4";
+          for(let j=0;j<12;j++){
+            c.beginPath();
+            c.ellipse(x+random()*15,y+random()*6,1+random()*4,.5+random()*2,.21,0,Math.PI*2);
+            c.fill();
+          }
+        }
+        for(let i=0;i<254;i++){
+          const x=random()*256,y=random()*256;
+          c.fillStyle=i%3 ? "#4e403a81":"#524031ad";
+          c.beginPath();c.ellipse(x,y,1+random()*7,.36+random()*.64,.16*random()-.08,0,Math.PI*2);c.fill();
+        }
       }
       c.restore();yield;
     }
@@ -108,7 +124,10 @@ export function sprays(wood?:T.Color){
           // Share the bark grain, shade and slope of adjoining rings.
           const tone=bark*(.39+.61*T.MathUtils.smoothstep(y,-.023,.163));
           normals.push(c,y<0 ? .7:.13,s);
-          uv.push(.76+.23*i/sides,.016+.235*y);
+          // Use the full bark tile on the lower, exposed bole. Mirror
+          // the grain above the first fork so the two rims agree.
+          const v=y>.372 ? (1-y)/.628:(y+.023)/.395;
+          uv.push(.76+.23*i/sides,.01+.23*Math.max(0,v));
           tints.push(wood.r*tone,wood.g*tone,wood.b*tone);
         }else{
           const tone=bark*(top ? 1:.67);
@@ -188,54 +207,99 @@ export function sprays(wood?:T.Color){
 function pastureAlder(brush:ReturnType<typeof sprays>){
   const point=(angle:number,r:number,y:number)=>new T.Vector3(Math.cos(angle)*r,y,Math.sin(angle)*r);
   brush.limb(0,0,-.023,.053,.142,.088,10);
-  brush.limb(0,0,.053,.163,.088,.077,10);
-  brush.limb(0,0,.163,.372,.077,.064,10);
-  brush.limb(.038,-.04,.372,.658,.064,.04,10);
-  brush.limb(-.06,.028,.658,.935,.04,.007,10,.038,-.04);
-  for(let i=0;i<6;i++){
-    const a=i*2.4;
-    brush.bough(point(a,.076,.026),point(a+.21,.235+.059*Math.sin(i*7),-.019),.029,.009,5);
-  }
-  for(let i=0;i<9;i++){
+  brush.limb(.022,-.01,.053,.163,.088,.077,10);
+  brush.limb(0,0,.163,.372,.077,.064,10,.022,-.01);
+  const limbs=Array.from({length:9},(_,i)=>{
     const a=i*2.4+.23*Math.sin(i),y=.293+.041*i;
     const reach=1-.042*i;
     const root=point(-.82,Math.max(0,y-.372)*.19,y);
     const elbow=point(a,.34*reach,y+.096);
     const end=point(a+.14,.729*reach,y+.187);
-    brush.bough(root,elbow,.031-.0016*i,.017);
-    brush.bough(elbow,end,.021,.007,5);
-    brush.bough(elbow,point(a-.43,.62*reach,y+.149),.016,.006,5);
     const w=1.03*reach;
     const tint=i%2 ? "#c0cdad":"#f3f0cd";
     brush.card(0,end.x,y+.074,end.z,w,.256,a+.48,tint,.15);
     brush.card(0,end.x,y+.103,end.z,w,.226,a+1.94,"#fffada",-.21);
-    const spray=point(a-.43,.62*reach,y+.069);
-    brush.card(8,spray.x,spray.y,spray.z,.78*reach,.172,a+.87,"#ebedda",.171);
-    brush.card(8,end.x*1.19,y+.056,end.z*1.19,.68*reach,.147,a+1.3,"#dfe8bc",-.115);
     // Shallow sprays fill the small gaps between the ends from above.
     if(i%2===0)brush.card(0,elbow.x,y+.12,elbow.z,.97,.118,a+.6,tint,.69);
-  }
+    return {a,y,reach,root,elbow,end,fork:point(a-.43,.62*reach,y+.149)};
+  });
   brush.tuft(0,-.03,.625,.01,1.22,.376,.27,"#fff9d4");
+  const skyline=brush.indexCount;
+  for(const {a,reach,y,end,fork} of limbs){
+    brush.card(8,fork.x,y+.069,fork.z,.78*reach,.172,a+.87,"#ebedda",.171);
+    brush.card(8,end.x*1.19,y+.056,end.z*1.19,.68*reach,.147,a+1.3,"#dfe8bc",-.115);
+  }
+  brush.limb(.038,-.04,.372,.658,.064,.04,10);
+  brush.limb(-.06,.028,.658,.935,.04,.007,10,.038,-.04);
+  for(const [i,{root,elbow}] of limbs.entries())brush.bough(root,elbow,.031-.0016*i,.017);
+  for(let i=0;i<6;i++){
+    const a=i*2.4;
+    brush.bough(point(a,.066,.036),point(a+.21,.235+.059*Math.sin(i*7),-.022),.039,.006,5);
+  }
+  const orchard=brush.indexCount;
+  for(const {elbow,end,fork} of limbs){
+    brush.bough(elbow,end,.021,.007,5);
+    brush.bough(elbow,fork,.016,.006,5);
+  }
+  return {skyline,orchard};
 }
 
-export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean;alder?:boolean};
+// Young western red cedars keep low, spreading tiers under the alders.
+// Branch tips turn upward after dipping below the base of each spray.
+function youngCedar(brush:ReturnType<typeof sprays>){
+  brush.limb(0,0,-.03,.087,.141,.072,8);
+  brush.limb(0,0,.087,.65,.072,.024,8);
+  const layers=Array.from({length:24},(_,i)=>{
+    const a=i*2.4,h=.278+i*.026,r=(1.09-i*.035)*(.91+.085*Math.sin(i*7));
+    const c=Math.cos(a),s=Math.sin(a);
+    const w=.86*r+.19;
+    brush.card(0,r*.52*c,h-.098,r*.52*s,w,.15+r*.063,a+1.57,
+      i%2 ? "#79b6a2":"#69a192",.83*r,.26);
+    return {a,h,r,c,s,w};
+  });
+  // Keep the centre dark, including edge-on views across the lower tiers.
+  for(let i=0;i<3;i++)brush.card(0,0,.214,0,1.16,.791,i*1.047,"#57867c",0,.126);
+  brush.tuft(8,0,.766,0,.37,.247,.86,"#99caa2");
+  const skyline=brush.indexCount;
+  for(const {a,h,r,c,s,w} of layers){
+    for(const side of [-1,1]){
+      const u=r*.83*c-side*s*w*.164,v=r*.83*s+side*c*w*.164;
+      brush.card(8,u,h-.097,v,.57*w,.172,a+1.57+side*.34,side<0 ? "#8bbca5":"#a2d1ac",-.32*r,.62);
+    }
+  }
+  brush.limb(0,0,.65,.978,.024,.003,6);
+  const orchard=brush.indexCount;
+  for(const {r,c,h,s} of layers){
+    const joint=new T.Vector3(r*.63*c,h-.025,r*.63*s);
+    brush.bough(new T.Vector3(0,h,0),joint,.013*r,.006,4);
+    brush.bough(joint,new T.Vector3(r*c,h+.046,r*s),.007,.002,4);
+  }
+  return {skyline,orchard};
+}
+
+export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean;alder?:boolean;shelter?:boolean};
 type View=ReturnType<typeof cityView>;
+type Form="tall"|"apple"|"alder"|"cedar";
 export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View,light?:Lighting){
-  const tall=instancedTrees(root,mat,trees.filter(t=>!t.apple && !t.alder),"tall",view);
-  const rows=instancedTrees(root,mat,trees.filter(t=>t.apple),"apple",view);
-  const alders=instancedTrees(root,mat,trees.filter(t=>t.alder),"alder",view);
+  const groups:Record<Form,Tree[]>={tall:[],apple:[],alder:[],cedar:[]};
+  for(const tree of trees){
+    if(tree.shelter)groups[tree.h<7 ? "cedar":"alder"].push(tree);
+    else groups[tree.apple ? "apple":tree.alder ? "alder":"tall"].push(tree);
+  }
+  const groves=(Object.keys(groups) as Form[]).map(kind=>instancedTrees(root,mat,groups[kind],kind,view));
   function draw(){
     const depth=light?.hazeDepth;
-    tall?.(depth);rows?.(depth);alders?.(depth);
+    for(const grove of groves)grove?.(depth);
   }
   return ()=>{if(view && !view.waitForCamera(draw))draw();};
 }
 
-function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"apple"|"alder",view?:View){
+function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?:View){
   if(!trees.length)return;
-  const brush=sprays(kind==="alder" ? new T.Color("#bfb8a9"):kind==="apple" ? new T.Color("#a78265"):undefined);
+  const brush=sprays(kind==="alder" ? new T.Color("#bebfbb"):kind==="tall" ? undefined:new T.Color("#a78265"));
   let ranges:ReturnType<typeof appleCrown>|undefined;
-  if(kind==="alder")pastureAlder(brush);
+  if(kind==="alder")ranges=pastureAlder(brush);
+  else if(kind==="cedar")ranges=youngCedar(brush);
   else if(kind==="apple")ranges=appleCrown(brush);
   else{
     for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
@@ -256,7 +320,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   const cells=new Map<string,Tree[]>();
   for(const tree of trees){
     // Split the shelterbelt along the two bends in Orchard Walk.
-    const span=kind==="apple" ? 8:kind==="alder" || (tree.x<1360 && tree.z< -835) ? 32:180;
+    const span=kind==="apple" ? 8:kind!=="tall" ? 6:tree.x<1360 && tree.z< -835 ? 32:180;
     const key=span+":"+Math.floor(tree.x/span)+","+Math.floor(tree.z/span);
     let cell=cells.get(key);
     if(!cell)cells.set(key,cell=[]);
@@ -274,7 +338,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
       bounds.union(box.copy(geometry.boundingBox!).applyMatrix4(matrix));
       grove.setMatrixAt(cursor,matrix);
       paint.set(tint);
-      if(kind==="alder")paint.multiplyScalar(.62).addScalar(.32);
+      if(kind==="alder")paint.multiplyScalar(.68).addScalar(.29);
       grove.setColorAt(cursor++,paint);
     }
     return {start,bounds:bounds.expandByScalar(.11),count:cell.length,
@@ -283,7 +347,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   });
   // Three must retain the full bounds after the first camera narrows the batch.
   grove.computeBoundingSphere();
-  grove.name=kind==="apple" ? "South Inlet / apple rows":
+  grove.name=kind==="cedar" ? "Hay Ridge / young cedars":kind==="apple" ? "South Inlet / apple rows":
     kind==="alder" ? "Orchard Farm / red alders":"Canal trees and windbreaks";
   grove.receiveShadow=true;
   root.add(grove);
@@ -291,10 +355,14 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   const transforms=grove.instanceMatrix,colors=grove.instanceColor!;
   transforms.setUsage(T.DynamicDrawUsage);
   colors.setUsage(T.DynamicDrawUsage);
+  // Omit only the fine forks within the sprays once they are subpixel.
+  // The alder roots and each branch supporting a tier remain to 380 m.
+  const close=kind==="apple" ? 204:kind==="cedar" ? 13:22;
+  const far=kind==="apple" ? 700:380;
   let bounds:T.Box3,nearest=Infinity;
   function nearTree(eye:T.Vector3){
     nearest=Math.min(nearest,bounds.distanceToPoint(eye));
-    return nearest<204;
+    return nearest<close;
   }
   return (depth?:number)=>{
     let count=0,first=Infinity,end=0,mask=0;
@@ -322,7 +390,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
     }
     grove.count=count;
     grove.layers.mask=mask;
-    if(ranges)geometry.setDrawRange(0,full ? geometry.index!.count:nearest<700 ? ranges.orchard:ranges.skyline);
+    if(ranges)geometry.setDrawRange(0,full ? geometry.index!.count:nearest<far ? ranges.orchard:ranges.skyline);
     if(end)updateInstances(grove,first,end);
   };
 }

@@ -19,6 +19,7 @@ import {farmFinishes} from "./farmFinishes";
 import {farmTrim} from "./farmTrim";
 import {gardens} from "./farmGarden";
 import {ruralLeaves,windbreaks,type Tree} from "./foliage";
+import {shelterbelt} from "./shelterbelt";
 import type {cityView} from "../visibility";
 import {partition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
@@ -221,6 +222,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const ridgeHay=yield* hayBales(area,bales,light,view);
   const forest=windbreaks(area,leaves,trees,view,light);
   const crop:(()=>void)[]=[];
+  const edge=shelterbelt(area,leaves,trees,view);
+  if(edge)crop.push(edge);
+  yield;
   const detail=view && farmDetail(view,crop);
   const walk=yield* sunflowerWalk(area,leaves,view,detail);
   const bench=ridgeBench(area,light,solids,leaves,lamp);

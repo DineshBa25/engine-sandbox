@@ -419,6 +419,18 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           diffuseColor.rgb=mix(diffuseColor.rgb,pressed,press*(.9+.18*chips.r));
         }
         vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
+        // Grass at the headland turns to moss and fallen leaves in the
+        // shelter of the trees. Use the actual root and shrub footprints.
+        if(fieldMetres.x>909. && fieldMetres.x<1241. && abs(lateral)>6.){
+          float endRow=max(abs(fieldMetres.x-1219.)-6.,abs(lateral)-66.);
+          float hill=max(abs(lateral+82.)-9.,abs(fieldMetres.x-1075.)-153.);
+          float border=min(endRow,hill)+1.7*coarse.z+.74*gravel.r;
+          float hedge=(1.-smoothstep(-.72,5.,border))*smoothstep(6.,10.,abs(lateral));
+          float wood=smoothstep(.31,.88,contact.r+.39*chips.b+.21*flecks.r);
+          vec3 ground=mix(vec3(.089,.134,.026),vec3(.185,.099,.038),wood);
+          ground*=max(.37,1.+.89*chips.g+.85*flecks.b+.58*gravel.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,ground,hedge*.92);
+        }
         // Continue both tire paths from the slab into loose aggregate.
         // Distances and the contact patch stay in metres at the threshold.
         vec2 service=yardPoint-vec2(-15.,17.);

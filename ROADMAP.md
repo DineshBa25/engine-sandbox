@@ -1072,8 +1072,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Leave a clear path from the sunflower aisle to the wheat ridge and put wheel marks on the sloping ground.
 - [x] Continue across the road to the cut fields. Carry both wheel tracks up the slope and clear the Sierra through the turning loop beside the oak.
 - [x] Map the hay turn in the car and check the route between the parked truck and the oak seat.
-- [ ] Round out the trunks and break up the bare ground beside the outside turn on Hay Ridge. Check the closest trees in chase view and from the bench while keeping the turning clearance.
-- [ ] Recheck the dash, seat controls and motion through the ridge loop on Android hardware in daylight and wet darkness.
+- [x] Round out the trunks and break up the bare ground beside the outside turn on Hay Ridge. Check the closest trees in chase view and from the bench while keeping the turning clearance.
+- [ ] Recheck the dash, seat controls and motion through the ridge loop on Android hardware in daylight and wet darkness. Watch the alders in the side mirror as the truck starts downhill.
+- [ ] Break up the bare ground beyond the cedar row. Keep the sight line from the seat to the farm, the parking spot and the mountain pass.
+- [ ] Measure the cost of drawing the same trees in both cameras. Reduce work at the sunflower crossing while preserving the close view through each mirror.
 - [x] Carry the farm lanes, canal crossings and parking loop onto the in-car map. Include the entrance and Marina Way stop in South Inlet.
 - [x] Restore finer detail when the camera settles on foot on a high-density phone. Give the next movement input priority over the extra pixels.
 - [x] Light the cider stand, animate the valve and cup and lead walkers under a rose arbor to the first picking tree.

@@ -3804,3 +3804,11 @@ Within 9 m the sunflower uses a twelve-sided cup and two leaf sprays. Farther aw
 `farmDashboard.ts` reuses the split, radius, oak centre and baler approach from the field. The map projects world coordinates as (−z, x). A cubic with horizontal tangents and controls at one and two thirds of the approach gives the same lateral motion as the smoothstep in the terrain. The driver map zooms toward the closer of the visitor loop and oak.
 
 The oak is clipped in 2 m cells against the union of the main and rear views. The apple trees share an indexed mesh with three draw ranges. At 700 m or more, all leaves and the exposed part of the trunk remain. Inside 700 m the upper leader and four main limbs return. Inside 204 m all the forks return. The nearest visible group in either lens sets the range for the whole batch.
+
+### Woodland around the hay turn
+
+`steadings.ts` marks the windbreak along the crest and across the field ends. `foliage.ts` uses an alder for trees at least 7 m tall and a young cedar for the shorter trees. Both keep the existing tree centres, height, spread and collision volumes. The renderer groups each species into 6 m cells. Cedar twigs return within 13 m of a visible cell and alder forks within 22 m. Alder roots and main limbs remain to 380 m. At greater distances the renderer keeps the exposed trunk and the outline of the crown. The main and rear cameras share this decision.
+
+`shelterPlants` generates the same planting points for the ground shading and the visible undergrowth. It excludes the cut rows, the turning circle, a strip 3.48 m either side of the tractor path and 9.2 m either side of the road centre. Grass, shrubs and individual fallen leaves follow `fieldRise` per vertex. The soil shader uses the existing contact texture to vary the ground beneath them. These plants have no collision volumes.
+
+Shrubs and leaf litter use 4 m cells out to 96 m. Each sword fern shares a 14-frond mesh and one procedural 128 × 512 texture. Within 36 m of either camera the city instance batch tests each fern against both views. This also covers the first frame after switching to the driver camera.

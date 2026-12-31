@@ -495,6 +495,28 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     return camera;
   };
   const near=overhead(1153.7,-1000.2),far=overhead(3273.1,390.6);
+  const ferns=farms.getObjectByName("Hay Ridge / western sword ferns") as T.InstancedMesh;
+  const margin=farms.getObjectByName("Hay Ridge / woodland margin") as T.Mesh;
+  const edge=overhead(island.x+15,island.z);
+  edge.position.y=32;
+  lens.prepare(edge);
+  setView(island.x,island.z);
+  const count=ferns.count;
+  assert.ok(count>0 && ferns.visible && margin.visible);
+  for(let i=0;i<count;i++){
+    ferns.getMatrixAt(i,placement);
+    const {x,y,z}=new T.Vector3().setFromMatrixPosition(placement);
+    assert.ok(swathClearance(x,z)>3.47 && Math.abs(z-orchardLane(x))>9);
+    assert.ok(Math.abs(fieldRise(x,z)-.113-y)<.001,"fern crown sits in the slope");
+  }
+  lens.prepare(far);
+  setView(far.position.x,far.position.z);
+  assert.ok(!ferns.visible && !margin.visible);
+  lens.defer();
+  setView(island.x,island.z);
+  lens.prepare(far,edge);
+  assert.ok(ferns.visible && margin.visible && ferns.count===count);
+  assert.ok(edge.layers.test(ferns.layers) && !far.layers.test(ferns.layers));
   const under=(camera:T.Camera)=>new T.Raycaster(camera.position,new T.Vector3(0,-1,0)).intersectObject(inset).length;
   lens.prepare(near);
   setView(2200,-26000);

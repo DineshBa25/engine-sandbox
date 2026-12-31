@@ -23,7 +23,8 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     return yards.every(y=>Math.abs(x-y.x)>86 || Math.abs(z-y.z)>70 &&
       (Math.abs(x-y.x)>14 || (z-y.z)*(z-y.z+y.d)>0));
   }
-  function tree(x:number,z:number,h:number,apple=false){
+  function tree(x:number,z:number,h:number,row?:"apple"|"shelter"){
+    const apple=row==="apple";
     const r=h*(apple ? .43+rng()*.093:.224+rng()*.238);
     c.fillStyle="#1a2b2386";
     c.beginPath();c.ellipse(x+h*.27,z-h*.19,r*1.62,r*1.16,-.62,0,Math.PI*2);c.fill();
@@ -32,8 +33,8 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     const y=fieldRise(x,z);
     const turn=rng()*Math.PI*2;
     if(x<998 && Math.abs(z-footway(x))<9 || roads.some(road=>Math.abs(z-road(x))<7))return;
-    const alder=!apple && Math.abs(x-yards[0].x)<72 && Math.abs(z-yards[0].z)<55;
-    trees.push({x,z,y,r,h,tint,turn,apple,alder});
+    const alder=!row && Math.abs(x-yards[0].x)<72 && Math.abs(z-yards[0].z)<55;
+    trees.push({x,z,y,r,h,tint,turn,apple,alder,shelter:row==="shelter"});
     solids.add(x,z,.22*r,.22*r,y+h);
     solids.add(x,z,1.45*r,1.45*r,y+h,y+h*.36);
   }
@@ -265,7 +266,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       if(i===8 || i===9 || i===18)continue;
       for(let row=0;row<4;row++){
         const x=762+9.35*i+.42*Math.sin(i+row);
-        tree(x,footway(x)-10.3-row*8,5.95+Math.sin(i*2.35+row)*.9,true);
+        tree(x,footway(x)-10.3-row*8,5.95+Math.sin(i*2.35+row)*.9,"apple");
       }
     }
     for(let i=0;i<4;i++){
@@ -275,12 +276,12 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     // Low orchard rows frame the approach. Keep the cross lane, the
     // sight lines at the turn and a tractor headland by the wheat clear.
     const first=yards[0];
-    for(const group of driveOrchard)for(const {x,z,h} of group)tree(first.x+x,first.z+z,h,true);
+    for(const group of driveOrchard)for(const {x,z,h} of group)tree(first.x+x,first.z+z,h,"apple");
     for(let i=0;i<17;i++){
       const x=1018+i*6.28;
-      for(let j=0;j<3;j++)tree(x,orchardLane(x)-13.6-j*6.2,4.48+.58*Math.cos(i+j*2),true);
+      for(let j=0;j<3;j++)tree(x,orchardLane(x)-13.6-j*6.2,4.48+.58*Math.cos(i+j*2),"apple");
     }
-    for(const {x,z,h} of gateOrchard)tree(first.x+x,first.z+z,h,true);
+    for(const {x,z,h} of gateOrchard)tree(first.x+x,first.z+z,h,"apple");
     // Two staggered rows along the high edge of the grain field. Leave
     // the turn strip open around the ends of the planted rows.
     const belt=seeded(4410);
@@ -291,17 +292,18 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     }
     for(const side of [-1,1])for(let i=0;i<6;i++){
       const x=758.7+Math.sin(i*2.1+side),z=-1150+side*(15.5+i*5.98);
-      tree(x,z,5.12+.53*Math.cos(i+side),true);
+      tree(x,z,5.12+.53*Math.cos(i+side),"apple");
     }
     // Plant in loose groups along the ridge, with breaks for the views
     // from both junctions and room to turn machinery above the cuts.
+    const windbreak=(x:number,z:number,h:number)=>tree(x,z,h,"shelter");
     const edge=seeded(34919);
     for(let i=0;i<48;i++){
       if(i%11===6 || i%15===2)continue;
       const x=923+i*6.27+edge()*2.8;
       const z=orchardLane(x)-79-8*Math.cos(i*.4)-edge()*5.5;
-      tree(x,z,7.14+edge()*4.5);
-      if(i%3!==0)tree(x+3.28,z+5.1,3.6+edge()*3.5);
+      windbreak(x,z,7.14+edge()*4.5);
+      if(i%3!==0)windbreak(x+3.28,z+5.1,3.6+edge()*3.5);
     }
     for(const side of [-1,1])for(let i=0;i<11;i++){
       const x=995+side*(17+edge()*7.1);
@@ -316,8 +318,8 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       const setback=side<0 ? 3.72*(1-T.MathUtils.smoothstep(Math.abs(i-6.5),.5,2.5)):0;
       const x=(side<0 ? 1213:1224)+Math.sin(i*.7)*2.2+edge()*2.5+setback;
       const z=orchardLane(x)+side*(11.8+5.4*i+2.2*edge());
-      tree(x,z,7.2+edge()*5.4);
-      if(i%3===1)tree(x+3.54,z+side*1.76,3.62+edge()*2.43);
+      windbreak(x,z,7.2+edge()*5.4);
+      if(i%3===1)windbreak(x+3.54,z+side*1.76,3.62+edge()*2.43);
     }
   }
   return {clear,tree,yards:build,bridge,pump,path};
