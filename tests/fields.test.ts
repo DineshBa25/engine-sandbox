@@ -22,6 +22,22 @@ import {roadSurface} from "../src/city/roadSurface";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
+import {millBorder} from "../src/city/aviation/farmGarden";
+
+test("the wheat verge leaves walking room from the visitor loop to the mill brake",()=>{
+  const x=windmill.x-yards[0].x,z=windmill.z-yards[0].z;
+  let low=0,flowers=0;
+  millBorder((u,v,h,flower)=>{
+    // Sample the centre of the worn path from the lever out to the gravel.
+    for(let d=0;d<=5.25;d+=.25){
+      const clearance=Math.hypot(u-(x-1.17-1.275*d),v-(z+1+d));
+      assert.ok(clearance>.72+.74*h);
+    }
+    if(h<.32)low++;
+    if(flower)flowers++;
+  });
+  assert.ok(low>80 && flowers>20);
+});
 
 test("the well brake furls the mill and stops the geared pump, then catches the wind again",()=>{
   const root=new T.Group(),light=lighting(),solids=obstacles();

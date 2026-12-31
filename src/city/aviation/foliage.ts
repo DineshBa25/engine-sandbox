@@ -130,7 +130,7 @@ export function sprays(){
     geometry.computeBoundingSphere();
     return geometry;
   }
-  return {card,tuft,limb,finish};
+  return {card,tuft,limb,finish,get indexCount(){return indices.length;}};
 }
 
 export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean};

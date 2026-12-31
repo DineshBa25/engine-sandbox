@@ -282,6 +282,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
         vec2 footprint=fwidth(fieldMetres);
+        vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
         if(abs(yardPoint.x-23.)<23. && abs(yardPoint.y+16.)<19.){
           vec2 path=abs(yardPoint-vec2(9.,-14.))-vec2(17.,4.);
           float offset=length(max(path,vec2(0.)))-5.;
@@ -297,8 +298,15 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           float spur=abs(dot(millWay-vec2(-1.17,1.),vec2(.617,.787)));
           float pathEnd=max(spur-.74,max(millWay.y-7.1,-millWay.y));
           float well=1.-smoothstep(-.16,.43,min(pad,pathEnd)+grit*1.36);
-          vec3 shale=vec3(.407,.298,.184)*(1.-.23*groove-.24*tread+.21*gravel.r);
+          vec3 shale=vec3(.407,.298,.184)*(1.-.34*groove-.31*tread+.21*gravel.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,shale,.73*loop);
+          // Let the same roots that darken the ground break up the verge.
+          // Leave the tower's concrete pad and worn approach clear.
+          float edgeGrowth=1.-smoothstep(1.74,2.35,abs(millWay.y-2.36));
+          edgeGrowth*=1.-smoothstep(18.74,19.5,abs(yardPoint.x-25.));
+          edgeGrowth*=smoothstep(.04,.39,contact.r+.24*chips.a+.16*flecks.g);
+          vec3 moss=mix(vec3(.169,.13,.055),vec3(.137,.179,.035),smoothstep(.01,.33,contact.r));
+          diffuseColor.rgb=mix(diffuseColor.rgb,moss,.89*edgeGrowth);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.268,.206,.142),well*.93);
         }
         // A 125 mm chalk line belongs only to the signed parking space.
@@ -323,7 +331,6 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
         diffuseColor.rgb*=1.-.21*moisture;
         diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
-        vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
         // Reuse the trunks' contact footprints for the irregular mulch
         // circles. The gate track and the mown strips between rows stay open.
         if(abs(entryWay.x-1.65)<8. && abs(entryWay.y-20.92)<17.4){

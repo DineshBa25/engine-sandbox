@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {Tree} from "./foliage";
 import {windmill,yards,footway,overlook} from "./farmGround";
+import {millBorder} from "./farmGarden";
 import {dayShadow} from "../lighting";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
@@ -60,6 +61,12 @@ export function orchardShade(trees:Tree[]){
   stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];
   const mill=windmill;
+  millBorder((u,v,h)=>{
+    // Resolve narrow roots on the existing three-texels-per-metre map.
+    const width=.25+.58*h;
+    stamp(x+u,z+v,width,width,.26+.33*h,0);
+    stamp(x+u+dayShadow.x*h*.6,z+v+dayShadow.y*h*.6,width,width,.45*h,1);
+  });
   for(const i of [-1,1])for(const j of [-1,1]){
     stamp(mill.x+i*mill.span,mill.z+j*mill.span,.42,.43,.99,0,true);
     for(let k=0;k<=28;k++){

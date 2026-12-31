@@ -60,13 +60,43 @@ function beds(){
       brush.tuft(i%7===1 ? 5:4,x,-.086,-44-i*.786,1.51,.43+rng()*.41,rng()*3,"#e5edae",2);
     }
   }
+  // The other farms use a straight strip of grass at the field edge.
+  // Keep its indices together so the mill can use its own planted verge.
+  const vergeStart=brush.indexCount;
   for(let i=0;i<320;i++){
     const x=rng()*55-31;
     const z=-38.08-rng()*3.4;
-    if(Math.abs(x+23)<8 || x>9 && x<20 && z> -36)continue;
+    if(Math.abs(x+23)<8)continue;
     brush.tuft(i%7===0 ? 5:4,x,-.11,z,1.06,rng()*.36+.48,i*1.64,"#fff1c2",2);
   }
-  return brush.finish();
+  return {geometry:brush.finish(),vergeStart};
+}
+
+// Local metres from the farmhouse yard. The soil and the visible shoots
+// use the same roots, including the gap that leads to the brake lever.
+export function millBorder(grow:(x:number,z:number,h:number,flower:boolean)=>void){
+  const rng=seeded(35315),mx=windmill.x-yards[0].x,mz=windmill.z-yards[0].z;
+  function plant(x:number,z:number,h:number,flower:boolean){
+    const u=x-mx,v=z-mz;
+    if(Math.max(Math.abs(u),Math.abs(v))<2.18+.49*h)return;
+    if(v>0 && Math.abs(.617*(u+1.17)+.787*(v-1))<1.01+.58*h)return;
+    grow(x,z,h,flower);
+  }
+  // Tall seed heads at the crop, short shoots in the wheel spray.
+  // Stagger the mown edge and leave a few gaps among the tufts.
+  for(let i=0;i<642;i++){
+    const x=6+rng()*38,t=rng();
+    const edge=3.32+.24*Math.sin(1.84*x)+.37*Math.sin(.78*x);
+    const z=mz+.98+t*(edge-.98);
+    const height=(.46+.52*rng())*(1-.74*t*t);
+    plant(x,z,height,i%9===0 && t<.77);
+    if(i%4===0)plant(x,mz+edge+.68*rng(),.127+.184*rng(),false);
+  }
+  for(let i=0;i<120;i++){
+    const a=i*2.41,r=2.62+.66*rng();
+    if(Math.sin(a)>.38)continue;
+    plant(mx+r*Math.cos(a),mz+r*Math.sin(a),.41+rng()*.51,i%6===0);
+  }
 }
 
 // Mow a narrow shoulder and the walking route. Taller grass follows
@@ -126,20 +156,14 @@ function drivePlanting(){
       clump(x+d*Math.cos(a),z+d*Math.sin(a),h,i%7===0 && h>.26);
     }
   }
-  // Broken field edges along the mill strip. Leave the front of the
-  // brake and a worn access path from the turning circle clear.
-  const mx=windmill.x-yard.x,mz=windmill.z-yard.z;
-  for(let i=0;i<454;i++){
-    const x=6+rng()*38,z=mz+.98+rng()*1.76;
-    if(x>mx-4.4 && x<mx+1.1)continue;
-    const h=.29+rng()*.53+.14*Math.sin(x*1.5);
-    clump(x,z,h,i%10===0);
-  }
-  for(let i=0;i<120;i++){
-    const a=i*2.41,r=2.62+.66*rng();
-    if(Math.sin(a)>.38)continue;
-    clump(mx+r*Math.cos(a),mz+r*Math.sin(a),.41+rng()*.51,i%6===0);
-  }
+  // Narrow the base to a bunch of stems, fanning out at the top.
+  millBorder((x,z,h,flower)=>{
+    const y=fieldRise(yard.x+x,yard.z+z)-yard.level-.118;
+    const angle=rng()*Math.PI,tint=rng()>.69 ? "#ffe4ad":"#dae9bb";
+    for(const side of [-1,1]){
+      brush.card(flower ? 5:4,x,y,z,h*.69,h,angle+side*.785,tint,side*h*.09,2.84);
+    }
+  });
   for(let i=0;i<92;i++){
     const t=i*.19,x=11.2+t,z=-8.99-.35*Math.sin(.62*x)-rng()*.81;
     if(x>24.1)continue;
@@ -177,10 +201,10 @@ function verge(brush:ReturnType<typeof sprays>,mid:number){
 // Cut the pump pad out of the one field that has a tower. Keep the same
 // planted rows and buffers everywhere else. The two bottom corners of
 // each four-vertex card give its root position even on tilted stalks.
-function clearWell(garden:T.BufferGeometry){
+function clearWell(garden:T.BufferGeometry,vergeStart:number){
   const index=garden.index!,p=garden.attributes.position;
   const entrance=homesteads[0],indices:number[]=[];
-  for(let i=0;i<index.count;i+=6){
+  for(let i=0;i<vergeStart;i+=6){
     const a=index.getX(i),b=index.getX(i+1);
     const u=entrance.x+(p.getX(a)+p.getX(b))*.5-windmill.x;
     const v=entrance.z+(p.getZ(a)+p.getZ(b))*.5-windmill.z;
@@ -195,7 +219,7 @@ function clearWell(garden:T.BufferGeometry){
 // All eight homes share the same plants. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
 export function gardens(area:T.Group,leaves:T.Material){
-  const geometry=beds();
+  const {geometry,vergeStart}=beds();
   const patches:{mesh:T.Mesh;x:number;z:number;range:number}[]=[];
   function plot(land:T.BufferGeometry,x:number,y:number,z:number,side:number,range:number){
     const mesh=new T.Mesh(land,leaves);
@@ -206,7 +230,7 @@ export function gardens(area:T.Group,leaves:T.Material){
     area.add(mesh);
     patches.push({mesh,x,z,range});
   }
-  for(const h of homesteads)plot(h===homesteads[0] ? clearWell(geometry):geometry,h.x,h.level,h.z,h.side,260);
+  for(const h of homesteads)plot(h===homesteads[0] ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260);
   const entrance=yards[0];
   plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243);
   const rng=seeded(412459);
