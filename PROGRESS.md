@@ -4503,3 +4503,17 @@ The picking row now has leafy fruiting spurs. The individual low apples keep the
 In Chromium, a walk in daylight from the parked Integra in the intermediate build 1798719314 reached the cider tap, the picking row and both benches. The walker picked two apples, ate one, stood at both original approach points and walked back to the car. No blocked movement or browser error was reported. The run covered 844 × 390, 1024 × 768 and 1280 × 720 CSS pixels using touch emulation and keyboard movement.
 
 Build 1798720288 adds shelter under the parasol, striped awning and farmhouse porch, falling drops and splashes from the fabric edges, and a quieter rain mix under cover. A comparison of the static barn and workshop equipment is recorded in [Windows at Orchard Farm](PERFORMANCE.md#windows-at-orchard-farm). The Vite build and type check passed. Android signature schemes v2 and v3 verified against the existing signing certificate, and all 75 bundled files including 20 GLBs matched the web build. The manifest requests no permissions.
+
+### Sitting under the parasol
+
+All 1,205 tests passed for the first picnic build. Two offline walks then completed with the packaged game in 1798720288. The Integra visitor picked three apples, sat on both sides of the table, ate an apple and walked back to the driver’s door. A Sierra visitor at 320 × 568 in night rain picked an apple, ate it under the parasol and returned within 0.16 m of the starting point. Both returned to the vehicle without blocked moves or browser errors. The portrait test selected High and measured a 640 × 1,048 drawing buffer.
+
+The portrait screenshot exposed two problems. The action covered much of the fruit, and the under-canopy light missed the basket. Build 1798721428 sets the basket on the boards, changes the initial viewing angle, lights the basket and food with the canopy bulbs, and leaves the empty basket in view during the last bite. A small render of the table checked both sides, night, daylight and looking away. The new cut face follows the shoulders of the apple and has a stem, core and two seed chambers.
+
+Both walks passed again in 1798721428. In portrait the whole basket now clears **Eat apple**. The night walk ended 0.15 m from where it began. See [A walk from the visitor bay](PERFORMANCE.md#a-walk-from-the-visitor-bay) for measurements.
+
+Build 1798722372 also handles camera updates when city lighting is absent. All 1,205 tests, TypeScript and the Vite build passed. The Android archive passed v2 and v3 signature checks with the existing signing certificate and requests no permissions. All 75 game files matched the build byte for byte, including the 20 vehicle and aircraft models. Phone tests use Chromium emulation. Physical installation and frame pacing still need a device.
+
+### Harbor Drive in daylight
+
+The separate daylight Integra circuit in build 1798714876 visited Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway. After 8.23 km the scripted driver turned across an oncoming sedan near the lodge. This run counts as an outbound drive only. A replacement run follows the highway to the marked return loop at the pass.

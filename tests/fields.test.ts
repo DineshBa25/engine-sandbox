@@ -38,6 +38,8 @@ import {gateOrchard,meadowGate as opening,picnicTable} from "../src/city/aviatio
 import {pickingRow} from "../src/city/aviation/pickingRow";
 import {ciderRoof,orchardRainGain,parasolRoof} from "../src/city/aviation/orchardCover";
 import {picnic} from "../src/city/inside/picnic";
+import {tableSeat} from "../src/city/aviation/orchardTable";
+import {unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
 import type {Purchase} from "../src/city/inside/shopping";
 
 test("pick only a reachable apple and keep its branch bare after leaving the farm",()=>{
@@ -94,6 +96,33 @@ test("pick only a reachable apple and keep its branch bare after leaving the far
     assert.equal(color.getHex(),new T.Color(picked!.tint).getHex());
     assert.ok(Math.abs(new T.Vector3().setFromMatrixScale(matrix).x-picked!.size)<1e-6);
   }
+  const place=tableSeat({...p,x:picnicTable.x+1.49,z:picnicTable.z-.44})!.place!;
+  const seat={...place,returnTo:p};
+  const spot=place.basket!;
+  const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
+  const point=new T.Vector3(spot.x,spot.y,spot.z).multiplyScalar(unitsPerMetre);
+  point.y+=ground;
+  camera.position.set(seat.stool.x,p.height+1.424,seat.stool.z).multiplyScalar(unitsPerMetre);
+  camera.position.y+=ground;
+  camera.rotation.set(place.pitch,Math.PI/2-place.heading,0,"YXZ");
+  carry.hide();carry.show(9,0,seat,1);
+  const crate=basket.parent!,position=new T.Vector3();
+  assert.ok(crate.getWorldPosition(position).distanceTo(point)<1e-6);
+  camera.updateMatrixWorld();
+  assert.ok(point.clone().project(camera).y>-.46,"keep the base clear of the portrait action");
+  camera.rotation.y+=.86;
+  carry.hide();carry.show(10,0,seat,1);
+  assert.ok(crate.getWorldPosition(position).distanceTo(point)<1e-6);
+  for(const time of [11,14]){
+    carry.offer(seat,time)!.use();
+    carry.hide();carry.show(time+.7,0,seat,1);
+    assert.ok(crate.visible && camera.getObjectByName("Market slice")?.visible);
+    assert.equal(basket.count,items.length);
+    carry.hide();carry.show(time+2,0,seat,1);
+  }
+  assert.equal(basket.count,0);
+  carry.hide();carry.show(17,0);
+  assert.ok(!crate.visible);
   carry.dispose();
   assert.equal(camera.children.length,0);
 });

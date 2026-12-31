@@ -23,7 +23,8 @@ export function tableSeat(p:Pose):Encounter|undefined{
   const side=Math.sign(u),along=v<0 ? -.46:.46;
   const name="Orchard Farm";
   return {x,z,name,line:"Orchard picnic",action:"Sit at table",reply:"",
-    place:{name,stool:{x:x+side*seat,z:z+along},heading:side>0 ? 0:Math.PI,pitch:-.28,picnic:true,
+    place:{name,stool:{x:x+side*seat,z:z+along},heading:side>0 ? 0:Math.PI,pitch:-.404,picnic:true,
+      basket:{x:x-side*.263,y:y+board,z:z+along},
       cup:{x:x+side*.24,y:y+board,z:z+along}}};
 }
 
@@ -73,11 +74,11 @@ function parasol(b:Batch,lamp:Lamp){
       b.faces(shade,[p,q,d,p,d,a]);
     }
     if(j%2){
-      const [u,,v]=point(j,1.47,0);
+      const [u,,v]=point(j,parasolRoof.lampRadius,0);
       b.box(dark,[u,2.167,v],.017,.169,.017);
       b.addOwned(new T.CylinderGeometry(.029,.053,.043,8),brass,[u,2.102,v]);
       b.addOwned(new T.SphereGeometry(.051,10,7),"#ffcd88",[u,2.048,v]);
-      lamp(-z-v,x+u,y+2.044,"#ffcf85",.45);
+      lamp(-z-v,x+u,y+parasolRoof.lampHeight,"#ffcf85",.45);
     }
   }
   b.addOwned(new T.SphereGeometry(.065,12,7),brass,[0,2.736,0]);

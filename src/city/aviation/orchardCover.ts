@@ -4,7 +4,8 @@ import {homesteads,picnicTable,yards} from "./farmGround";
 import {standSite} from "./orchardArbor";
 
 const yard=yards[0],house=homesteads[0];
-export const parasolRoof={...picnicTable,radius:1.77,rim:2.207,peak:2.69,base:yard.level-.09};
+export const parasolRoof={...picnicTable,radius:1.77,rim:2.207,peak:2.69,base:yard.level-.09,
+  lampRadius:1.47,lampHeight:2.044};
 export const ciderRoof={x:yard.x+standSite.x,z:yard.z+standSite.z-.11,
   width:17*.235,half:1.135,peak:3.192,slope:Math.tan(.306)};
 const porch={x:house.x,z:house.z-4.71,half:7.26,run:2.93,drop:.81,high:3.95};

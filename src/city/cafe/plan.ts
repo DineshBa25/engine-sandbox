@@ -20,6 +20,7 @@ export function insideCafe(p:Point) {
 
 export type Place={
   picnic?:boolean;
+  basket?:Point & {y:number};
   minHorizontalFov?:number;
   race?:boolean;
   desk?:import("../highlands/desk").EstateDesk;

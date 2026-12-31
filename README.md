@@ -64,7 +64,7 @@ In the barn, walk along the green conveyor to its red and green buttons. Choose 
 
 To **pick your own apples**, follow the gravel under the rose arbor beside the cider stand. Look for the green **Pick your own APPLES** sign under a lantern. Face a low red apple in the first row of six trees and step within arm’s reach. Tap **Pick apple** and watch it drop into the wooden basket. You can carry several apples and see up to six at once.
 
-Look for the green and cream parasol beside the white fence. Walk up to either bench and choose **Sit at table**, then **Eat apple**. One side looks back toward the barn and the other faces the orchard. Choose **Stand up** to return to the spot where you sat down. You can also take the apples through the gate, climb the steps and choose **Sit on porch**.
+Look for the green and cream parasol beside the white fence. Walk up to either bench and choose **Sit at table**. The basket rests on the table as you look around. Choose **Eat apple** to take one, then **Stand up** to carry the rest back to the path. One side looks toward the barn and the other faces the orchard. You can also take the apples through the gate, climb the steps and choose **Sit on porch**.
 
 For the **wind pump**, walk around the bend at the end of the visitor parking bay. At night, follow the shaded lanterns past the hay bales. The path to the left leads to the steel tower in the wheat. Stand a step back from the red handle and choose **Stop windmill**. The handle swings down, the wheel turns sideways and the pump stops. **Release brake** turns it back into the breeze and starts the rod moving again. On the way back, follow the bales to the field gate for the sunflower walk.
 

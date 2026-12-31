@@ -2,6 +2,8 @@ import * as T from "three";
 import {model} from "../harbor/model";
 import type {Purchase} from "../inside/shopping";
 import {ripeApples} from "./ripeApple";
+import {unitsPerMetre,vehicleLayout} from "../../components/powertrain/layout";
+import type {Seat} from "../cafe/plan";
 
 // A small ventilated picking basket. The wire handle pivots at the two
 // studs and rests outside the rim so it never cuts through the crop.
@@ -62,6 +64,25 @@ export function orchardBasket(){
   crate.name="Orchard Farm / picking basket";
   apples.name="Orchard Farm / picked apples";
   crate.add(apples);
+  const ring=new T.CircleGeometry(.147,24).rotateX(-Math.PI/2);
+  const rgba=new Float32Array(ring.attributes.position.count*4);
+  rgba[3]=.87;
+  ring.setAttribute("color",new T.BufferAttribute(rgba,4));
+  const shadow=new T.Mesh(ring,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}));
+  shadow.visible=false;
+  shadow.position.y=.0015;
+  crate.add(shadow);
+  // In hand, the basket follows the camera. On the boards it shares
+  // the table's frame, including when the seated player looks away.
+  function place(camera:T.PerspectiveCamera,spot?:Seat["basket"]){
+    shadow.visible=!!spot;
+    if(!spot)return;
+    crate.quaternion.copy(camera.quaternion).invert();
+    const ground=vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
+    crate.position.set(spot.x*unitsPerMetre,ground+spot.y*unitsPerMetre,spot.z*unitsPerMetre)
+      .sub(camera.position).applyQuaternion(crate.quaternion);
+    crate.rotateY(spot.x>camera.position.x/unitsPerMetre ? -Math.PI/2:Math.PI/2);
+  }
   // A zero-count first frame still compiles the same instancing shader.
   apples.setColorAt(0,new T.Color());
   // The basket lives on the camera. A wider eye angle can expose any
@@ -100,9 +121,10 @@ export function orchardBasket(){
   }
   function dispose(){
     crate.removeFromParent();
+    shadow.geometry.dispose();shadow.material.dispose();
     crate.geometry.dispose();crate.material.dispose();
     apples.geometry.dispose();apples.material.map!.dispose();apples.material.dispose();
     apples.dispose();
   }
-  return {crate,fill,dispose};
+  return {crate,apples,fill,place,dispose};
 }

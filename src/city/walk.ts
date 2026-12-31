@@ -417,7 +417,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       cup.hide();
       const room=session.explore.room;
       if(room?.plan.market && !session.explore.menu && !city.rooms.shop?.busy)
-        food.show(performance.now()/1000,bob,false,room.plan.controls?.lit);
+        food.show(performance.now()/1000,bob,undefined,0,room.plan.controls?.lit);
       return;
     }
     if(followBike(session,camera,city)) {
@@ -867,7 +867,8 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       const held=session.market.held;
       cup.update(session.carrying || !!held,held??session.drink??"house",now,bob,session.seat,session.market.basket);
       if(!session.carrying && !held && !session.brewing && !session.chat && !session.inspection.reach &&
-        (session.seat ? session.seat.picnic:atStreetLevel(p.height) || farmFloor(p.x,p.z,p.height)!==undefined))food.show(now,bob,!!session.seat);
+        (session.seat ? session.seat.picnic:atStreetLevel(p.height) || farmFloor(p.x,p.z,p.height)!==undefined))
+        food.show(now,bob,session.seat,city.light?.lamps.value);
     }
   }
   function dispose() {

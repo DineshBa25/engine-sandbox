@@ -5473,3 +5473,32 @@ Compared 18 cameras with and without the window check, using the same updated fa
 The two renders produced identical PNGs at 15 positions. Three views changed by 6, 45 and 3 pixels. At all 54 screen positions the updated RGB matched a third render with the entire packing equipment group hidden. This checks the visible siding behind the workshop glass as well as the direct view across the yard. The control render was used only for this comparison. The game keeps the interior and tests both camera positions.
 
 A separate Chromium offline audio test used a fixed noise seed, 48 kHz, one stationary listener on foot and no passing traffic. The left channel RMS from sample 24,000 to 93,999 was 0.01248 on the open path. It fell by 5.89 dB at the bench, 6.31 dB under the centre of the stall roof and 9.31 dB on the porch. These are simulated mix levels. Device volume and speakers were outside the test.
+
+### Orchard visits in rain
+
+A separate comparison used the rain shader, 844 × 390 and 16 timed frames per view after five warm-up pairs. Each frame included GPU readback. The captures alternated which version rendered first. The earlier scene came from `69cef04`. The later one included the fruit, table, roof runoff and visibility changes in `2c98c8a`. Both use stationary farm cameras without a walker. Counts include the rain and other rural scenery visible in that direction.
+
+| Camera | Draws before → after | Triangles before → after | Median ms before → after |
+|---|---:|---:|---:|
+| Lawn | 34 → 36 | 253,485 → 235,577 | 1,441 → 1,456 |
+| Looking back from a bench | 40 → 40 | 314,840 → 254,112 | 1,194 → 1,058 |
+| Beside the table after dark | 35 → 36 | 243,525 → 227,905 | 984 → 1,163 |
+| Along the picking row | 35 → 35 | 258,567 → 227,655 | 1,407 → 1,451 |
+
+Chromium used ANGLE and Mesa llvmpipe while other browsers and tests were running. The night medians increased, with overlapping ranges of 545–1,936 and 708–1,595 ms. The drawing work decreased in triangle count at each camera. Frame time varied in both directions, with no evidence of a consistent speedup. The two versions reported identical texture counts at each timed view. Run this comparison on target hardware before making a frame rate claim.
+
+With only the picnic table and three apples in a basket, anchoring the basket added a single 24-triangle contact shadow to the bench view (3 draws and 7,112 triangles to 4 draws and 7,136 triangles). The four bulbs affect the existing materials. A 0.48 radian head turn moved the old basket by 0.244 m in world space. The new basket stayed at the same point on both the narrow and wide cameras.
+
+### A walk from the visitor bay
+
+These captures used the complete game from Android build 1798721428 in offline Chromium. Each visit started at the same parking bay. The counter in `scripts/check-city-shading.py` includes all triangle submissions during the capture, including ordinary meshes and instances. The last column is Chromium’s estimated JavaScript heap after the screenshot. It excludes GPU memory.
+
+| View | CSS pixels | Draws | Triangles | JS heap (MiB) |
+|---|---:|---:|---:|---:|
+| Day, carrying three apples toward the table | 844 × 390 | 530 | 1,406,007 | 480 |
+| Day, seated facing the arbor | 1280 × 720 | 635 | 1,523,472 | 460 |
+| Day, opposite bench facing the trees | 844 × 390 | 60 | 289,341 | 464 |
+| Night rain, basket on the table | 320 × 568 | 763 | 955,904 | 460 |
+| Night rain, eating the apple | 320 × 568 | 763 | 959,692 | 459 |
+
+From navigation to the first drive input, the two runs took 189.7 and 195.0 seconds respectively. Both shared the software renderer and CPU with other browser and test jobs. These times include the test harness starting the drive. The portrait run used High at a device pixel ratio of two, with a 640 × 1,048 game buffer below the toolbar.

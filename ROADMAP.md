@@ -1063,6 +1063,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Light the cider stand, animate the valve and cup and lead walkers under a rose arbor to the first picking tree.
 - [x] Omit unseen furniture, porch trim, planting and stall details from the draw while keeping both camera views intact.
 - [x] Keep each picked apple’s colour and size in a basket. Leave room beside the orchard path to sit on either side of a picnic table, eat an apple and walk back to the car.
+- [x] Set the basket under the parasol lights at all four seats. Keep the fruit above the action on a 320 px phone and leave the empty basket on the boards until the walker stands up.
 - [ ] Measure frame pacing and temperature on a high-density Android phone during a walk from the porch to the orchard.
 
 ### Harbor Drive follow-up

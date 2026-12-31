@@ -1087,7 +1087,7 @@ The bench above Orchard Farm looks back toward the city. The wheat is tall enoug
 
 The six trees by the picking sign each carry six individual apples on the side facing the yard. Picking is local to the current world session. Reloading the simulator restores the crop. The higher canopy and the more distant rows use clusters of leaves and fruit on angled surfaces. A cluster can look thin seen edge on. The packing line in the red barn also offers fruit.
 
-The picking basket shows up to six apples at a time. Eat one to make room for the next. The fruit shares the same queue as market purchases, so an earlier purchase is served first. The seated view holds the basket with the walker. Placing it on the table is unavailable. The parasol and awning shed drops in rain. The splashes do not accumulate into puddles.
+The picking basket shows up to six apples at a time. Eat one to make room for the next. The fruit shares the same queue as market purchases, so an earlier purchase is served first. Only the picnic table has fixed spots for the basket. On the porch the walker keeps it in hand. The parasol and awning shed drops in rain. The splashes do not accumulate into puddles.
 
 The wind pump models visible motion. The gearing, governor response and stroke are illustrative. There is no groundwater reservoir or irrigation simulation. The tower and delivery pipe block movement. The maintenance ladder is scenery. The five local lights affect the mill, posts, straw, picking row, verge and gravel. They do not light passing cars or cast moving shadows. The channels have a real grade and darken in rain. Water depth and flow are not simulated.
 
