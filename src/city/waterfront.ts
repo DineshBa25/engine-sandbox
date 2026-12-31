@@ -7,6 +7,7 @@ import { setAt } from "./festival/show";
 import type { City } from "./scenery";
 import { observationWheel } from "./harbor/wheel";
 import { boardwalk } from "./harbor/boardwalk";
+import { pierReflections } from "./harbor/glints";
 import { nearLanding, promenade } from "./harbor/promenade";
 import { bay } from "./harbor/bay";
 import { riverTraffic } from "./harbor/river";
@@ -14,7 +15,7 @@ import { clubhouse } from "./harbor/club";
 
 export function waterfront(city: City) {
   const { world, part, box, tree, beam } = city;
-  const {tide,sea}=soundWater(world);
+  const {tide,sea,offshore}=soundWater(world);
   // Long triangles spanning the entire ocean lose depth precision when
   // clipped near the camera. Keep a fine grid through the boating lanes.
   const x=[-100000,-16000,-8192,...Array.from({length:129},(_,i)=>-5120+i*64),6144,16000,100000];
@@ -22,13 +23,25 @@ export function waterfront(city: City) {
   const water=new T.PlaneGeometry(1,1,x.length-1,y.length-1);
   const p=water.attributes.position;
   for(let i=0;i<p.count;i++) p.setXY(i,x[i%x.length],y[y.length-1-Math.floor(i/x.length)]);
+  const seas=[offshore];
   for(const geometry of [water,new T.PlaneGeometry(river.south-river.north,river.end-harbor,2,20)
     .translate((river.south+river.north)/2,-(river.end+harbor)/2,0)]) {
     const mesh=new T.Mesh(geometry,sea);
     mesh.name="Port Alder water";
     mesh.rotation.x=-Math.PI/2;
     mesh.position.y=-2;
+    seas.push(mesh);
     world.add(mesh);
+  }
+  // A bounding sphere for the offshore plane reaches well inland. Check
+  // each actual horizontal rectangle in city coordinates before drawing it.
+  const limits=seas.map(mesh=>{
+    mesh.updateMatrix();
+    mesh.geometry.computeBoundingBox();
+    return mesh.geometry.boundingBox!.clone().applyMatrix4(mesh.matrix).expandByScalar(.01);
+  });
+  function showWater(){
+    for(let i=0;i<seas.length;i++)seas[i].visible=city.view.intersects(limits[i]);
   }
   for(const [a,b] of [[-50000,river.north],[river.south,50000]]) {
     box("#667687",(a+b)/2,-1.3,harbor+1,b-a,2.4,2);
@@ -71,13 +84,16 @@ export function waterfront(city: City) {
     }
   }
   boardwalk(city);
+  const reflect=pierReflections(city);
   const play=concert(city);
   clubhouse(city);
   const rotate=observationWheel(city);
-  const sail=bay(world);
+  const sail=bay(world,city.view);
   const paddle=riverTraffic(world,city.view);
   return (seconds:number,broadcast=setAt(seconds),eye?:Pose)=>{
+    if(!city.view.waitForCamera(showWater))showWater();
     showPromenade(eye);
+    reflect();
     play(broadcast);
     tide.value=seconds;
     rotate(seconds);

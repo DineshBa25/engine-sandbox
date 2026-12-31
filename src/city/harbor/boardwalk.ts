@@ -8,6 +8,7 @@ import { coffeeStand, fishStand, ticketStand, stallRoof } from "./booths";
 export { coffeeStand, fishStand, ticketStand } from "./booths";
 import { entrance, ports } from "../ferry/line";
 import {approach,level} from "../inside/addresses";
+import { pierLamps, railOffset, railZ } from "./glints";
 
 const teal="#135663",cream="#fff1cd",wood="#af6336",navy="#173843",red="#c3452c";
 
@@ -104,7 +105,7 @@ export function platform(city:City,x:number) {
   // Harbor Pier has a continuous sloping approach in the promenade.
   if(x!==pier.x)box("#bcb3a3",x,.032,harbor+3,width,.176,6);
   // Leave exactly the sliding gate opening clear at the ferry landing.
-  const rail=width/2-.42;
+  const rail=railOffset;
   const end=harbor-length+.42;
   const opening=ports[x===pier.x ? 0:1].x;
   for(const side of [-1,1]) {
@@ -115,20 +116,20 @@ export function platform(city:City,x:number) {
       box(offset===3 ? wood:teal,(edge+gate)/2,level,end,Math.abs(edge-gate),r,r,offset!==3);
     }
     for(let i=0;i<=33;i++) {
-      const z=harbor-i*(length-.42)/33;
+      const z=railZ(i);
       const u=x+side*rail;
       if(i%3===0) {
         part("column","#594136",u,-1,z,.67,3.65,.67);
         part("column",cream,u,.843,z,.68,.09,.68,true);
       }
       box(navy,u,y+.61,z,.14,1.22,.14,true);
-      if (i%6===2) {
-        part("column",navy,u,2.32,z,.16,4.2,.16,true);
-        part("light","#fff2bf",u,4.52,z,.58,.54,.58,true);
-        city.shade.pool(u,z,10);
-        part("pine",teal,u,5,z,.82,.48,.82,true);
-      }
     }
+  }
+  for(const {x:u,y:height,z} of pierLamps(x)){
+    part("column",navy,u,2.32,z,.16,4.2,.16,true);
+    part("light","#fff2bf",u,height,z,.58,.54,.58,true);
+    city.shade.pool(u,z,10);
+    part("pine",teal,u,5,z,.82,.48,.82,true);
   }
   // The side rails already have a post at each end of the landing.
   for(let i=-10;i<=10;i++) {

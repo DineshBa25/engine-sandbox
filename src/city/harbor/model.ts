@@ -241,3 +241,15 @@ export function instances(parent:T.Object3D,geometry:T.BufferGeometry,n:number,m
   parent.add(mesh);
   return mesh;
 }
+
+// Moving fleets pack just the objects needed by the current camera and
+// mirrors into a prefix of the original buffer. Never resize it on a pan.
+export function submit(mesh:T.InstancedMesh,count:number) {
+  mesh.visible=count>0;
+  mesh.count=count;
+  if(!count)return;
+  const attr=mesh.instanceMatrix;
+  attr.clearUpdateRanges();
+  attr.addUpdateRange(0,count*16);
+  attr.needsUpdate=true;
+}

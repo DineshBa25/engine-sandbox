@@ -19,7 +19,9 @@ export function soundWater(world:T.Object3D){
       float swell=sin(p.y*.002+sin(p.x*.004)+tide*.033)+.62*cos(p.x*.006+p.y*.003);
       diffuseColor.rgb *= mix(vec3(.93+sin(p.y*.09+sin(p.x*.17))*.13),
         vec3(.48,.62,.75)*(.9+.072*swell),offshore);
-      diffuseColor.rgb += .12*pow(1.-abs(normalize(vViewPosition).y),4.);`);
+      // Measure grazing incidence against the water, independent of camera pitch.
+      float facing=clamp(abs(dot(normalize(vViewPosition),normalize(vNormal))),0.,1.);
+      diffuseColor.rgb += .12*pow(1.-facing,4.);`);
   };
   // Bound the offshore triangles as well. Very long clipped triangles can
   // cut through the runway and shoreline from the pilot's near plane.
@@ -32,5 +34,5 @@ export function soundWater(world:T.Object3D){
   offshore.rotation.x=-Math.PI/2;
   offshore.position.y=-2;
   world.add(offshore);
-  return {tide,sea};
+  return {tide,sea,offshore};
 }

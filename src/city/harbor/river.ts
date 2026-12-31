@@ -1,6 +1,6 @@
 import * as T from "three";
 import { harbor, river, seeded } from "../plan";
-import { instances, model } from "./model";
+import { instances, model, submit } from "./model";
 import { cap, face, grip, hip, lock, oar, rower, shell, shoe, shoulder, spacing } from "./scull";
 import { crews, row, stroke } from "./course";
 import type { cityView } from "../visibility";
@@ -157,12 +157,7 @@ export function riverTraffic(world:T.Group,view?:ReturnType<typeof cityView>) {
     trails.count=foamIndex;
     for(const m of root.children){
       const mesh=m as T.InstancedMesh;
-      mesh.visible=mesh.count>0;
-      if(!mesh.visible)continue;
-      const attr=mesh.instanceMatrix;
-      attr.clearUpdateRanges();
-      attr.addUpdateRange(0,mesh.count*16);
-      attr.needsUpdate=true;
+      submit(mesh,mesh.count);
       if(changed && mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
     }
   }

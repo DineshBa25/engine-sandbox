@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { destinations, harbor, home, inWater, onBoardwalk, pier, pierWalk, walkableShore } from "../src/city/plan";
+import { destinations, harbor, home, inWater, onBoardwalk, pier, pierWalk, soundPier, walkableShore } from "../src/city/plan";
 import { crossingCenter, pierJunctions } from "../src/city/junctions";
 import { curbHeight } from "../src/city/paving";
 import { scenery } from "../src/city/scenery";
@@ -132,6 +132,41 @@ test("the boarding camera follows the actual upright cabin through an entire lap
       assert.ok(Math.hypot(x-current.x,y-current.height-wheel.floorDrop,z-current.z)<.0002);
       assert.equal(matrix.elements[5],1);
     }
+  }
+});
+
+test("the two pier light trails follow the active shore, mirrors and lighting",()=>{
+  const patches=city.world.children.filter(m=>m.name==="Pier lanterns on the water");
+  assert.equal(patches.length,2);
+  const lamp=(i:number)=>patches[i] as T.Mesh<T.InstancedBufferGeometry,T.ShaderMaterial>;
+  const main=new T.PerspectiveCamera(65,1,.1,440);
+  main.position.set(pier.x+48,1.7,harbor+4);
+  const mirror=main.clone();
+  mirror.position.x=soundPier.x+47;
+  const was=city.lamps.value;
+  try{
+    city.view.prepare(main);
+    city.lamps.value=0;animate(0);
+    assert.ok(patches.every(m=>!m.visible));
+    city.lamps.value=1;animate(1);
+    assert.deepEqual(patches.map(m=>m.visible),[true,false]);
+    city.view.defer();animate(2);city.view.prepare(main,mirror);
+    assert.ok(patches.every(m=>m.visible));
+    city.view.prepare(mirror);animate(3);
+    assert.deepEqual(patches.map(m=>m.visible),[false,true]);
+    for(const [i,x] of [pier.x,soundPier.x].entries()){
+      const {geometry,material}=lamp(i);
+      assert.equal(material.uniforms.lamps,city.lamps);
+      assert.equal(material.uniforms.rain,city.front.rain);
+      const lights=geometry.attributes.lamp;
+      assert.equal(lights.count,12);
+      for(let j=0;j<lights.count;j++){
+        assert.ok(Math.abs((lights.getX(j)-x)*lights.getW(j)-pier.width/2+.42)<.001);
+        assert.ok(lights.getZ(j)<harbor && lights.getZ(j)>harbor-pier.length);
+      }
+    }
+  }finally{
+    city.view.prepare();city.lamps.value=was;animate(0);
   }
 });
 
