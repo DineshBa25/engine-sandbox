@@ -3628,3 +3628,9 @@ The soil painter and the navigation display share the vertices of the visitor lo
 The highway survey raises two wooded banks outside the gravel. The near bank returns to the level of Juniper Lodge before its boundary wall. The other ends before the Glasshouse motor gallery. The surveyed triangles feed terrain, tyres, walking and the base of every new trunk. The sign shares the road furniture mesh except for its reflective illustrated face. The posts and suspended panel have separate collision bounds.
 
 The extra firs and stones join the existing stand and use independent random sequences. Clearance checks include the outside edge of the new sign. The sight test traces a low eye position to the lettering at four approach distances. The design follows the advice on grouping plants and keeping signs visible in the [WSDOT Design Manual](https://wsdot.wa.gov/publications/manuals/fulltext/M22-01/M22-012001MayComplete.pdf#page=729).
+
+### Cut hay and wheel marks
+
+The farm survey supplies the rake pitch, bend and offset to the ground shader, grass strips and instruments. The raised rows share the existing flower and fence verge draw. Each card rests on the same terrain sampled by the wheels. The clear strip ends beyond the shelterbelt. The low stubble and wheel spacing follow the field practices in [Penn State Extension's hay guidance](https://extension.psu.edu/mud-forages-and-livestock-health).
+
+The moving car supplies four independent hub positions. A swept segment from each previous position gives continuous coverage between simulation frames. Stopping, getting out, changing vehicles or jumping farther than the wheel could travel breaks the stroke. The ground reads pressure from red. The stem tips read a wider band from green. The small map has one allocation on first use. Dirty row ranges normally update just the new path. The renderer uploads the whole image on first draw or after a long backlog out of sight.

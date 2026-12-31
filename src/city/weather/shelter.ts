@@ -28,7 +28,7 @@ export function garageCover(garage:Garage|undefined,height:number) {
 
 // Metres from the rig origin. On the Sierra the front axle is much
 // closer to that origin than the rear axle, particularly when reversing.
-export type WheelStations={front:number;rear:number;half:number};
+export type WheelStations={front:number;rear:number;half:number;rearHalf?:number};
 export function tireExposure(x:number,z:number,heading:number,wheels:WheelStations,height=0,pitch=0) {
   if(height || pitch) {
     const site=siteAt(x,z);

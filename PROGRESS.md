@@ -4385,3 +4385,9 @@ TypeScript, Vite and all 1,195 simulator tests passed on the source for build 17
 The last wooded stretch of Ridge Highway now runs up to the residential entrances. Two uneven banks carry firs, rock and flowering ground cover. A stone and timber sign marks the neighborhood. The entrance and the driveway signs remain visible from the uphill lane. A walker can read the distance to Juniper Lodge at the sign. See the WSDOT reference in ARCHITECTURE.md.
 
 Checked the approach from the cab, in chase view and at 320 px in Chromium, then walked to the sign. The first return test kept the brake axis engaged after getting back into the truck. The game required a neutral controller before resuming. That run verifies the walk only. All 63 farm and highland tests passed together, including sight lines, collision clearance, mirrored visibility and camera reversal. Six matched renders confirmed that skipping hidden terrain retained the image.
+
+## Orchard Farm hay cut · 2026-12-31
+
+Ten windrows follow the bend in the cut. The gate, grass centre, alternating tread, raised hay and in-car map share dimensions. A second pass adds pressure and folded stems where the player actually drives. The rear axle leaves a different track on cars with a narrower rear track.
+
+The first build passed 1,196 tests and a Sierra drive to the far slope. The second passed TypeScript, 63 focused tests and Android verification. With the second bundle opened in offline Chromium, the Sierra drove from the yard through the fence and shelterbelt to the far rise. It covered 57.50 m, rose from 2.93 to 5.91 m and stopped with the parking brake set. The travel monitor recorded zero blocked moves. The field and controls were emulated at 844 × 390.

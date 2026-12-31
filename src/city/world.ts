@@ -10,6 +10,7 @@ import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
 import {fieldRise,inFarmhouse,inPackingHouse,inWorkshop,workshop,packingHouse,orchardGate} from "./aviation/farmGround";
 import {bottomland,buildLowlands} from "./aviation/lowlands";
+import {meadowTracks} from "./aviation/meadowTracks";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
 import { edge, groundAt } from "./highlands/route";
@@ -141,7 +142,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   yield "Harbor";
   const harbor=waterfront(city);
   const crossing=coast(outside,light,city.solids);
-  const lowlands=yield* buildLowlands(outside,light,city.solids,meadow,city.view);
+  const wheelMarks=meadowTracks();
+  const lowlands=yield* buildLowlands(outside,light,city.solids,meadow,city.view,wheelMarks);
   yield;
   const scan=airport(city);
   const flights=circuit();
@@ -305,6 +307,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);
     tyrePrints(events.tires);
+    wheelMarks.step(driver,events.axles,events.tires,light.front.wet.value,dt);
     broadcast=setAt(seconds,cue);
     const ferry=harbor(seconds,broadcast,p);
     ferryPosition.x=ferry.x;

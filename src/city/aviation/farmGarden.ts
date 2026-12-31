@@ -5,6 +5,7 @@ import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
 import {runs,rolls} from "./hayMeadow";
+import {meadowUV,type MeadowTracks} from "./meadowTracks";
 
 function beds(){
   const rng=seeded(183618),brush=sprays();
@@ -317,10 +318,13 @@ function meadowBorder(){
   const geometry=brush.finish(),points=geometry.attributes.position;
   // Follow the actual terrain at both ends of each spray and at the
   // tips of leaning stems. A single centre height floats on the downhill side.
+  const stems=new Uint8Array(points.count);
   for(let i=baseCount/6*4;i<points.count;i++){
     const y=fieldRise(opening.x+points.getX(i),opening.z+points.getZ(i));
+    stems[i]=Math.max(0,Math.round((points.getY(i)+.09)*255));
     points.setY(i,y+points.getY(i));
   }
+  geometry.setAttribute("stemHeight",new T.Uint8BufferAttribute(stems,1,true));
   geometry.computeBoundingSphere();
   return {geometry,baseCount};
 }
@@ -371,7 +375,7 @@ function clearWell(garden:T.BufferGeometry,vergeStart:number){
 
 // All eight homes share the same plants. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
-export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting){
+export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting,marks:MeadowTracks){
   const {geometry,vergeStart}=beds();
   const patches:{mesh:T.Mesh;x:number;z:number;range:number}[]=[];
   function plot(land:T.BufferGeometry,x:number,y:number,z:number,side:number,range:number,material=leaves){
@@ -390,7 +394,21 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   lightCrops(vergeLeaves,light,"verge");
   plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
   const border=meadowBorder();
-  plot(border.geometry,opening.x,0,opening.z,1,195,vergeLeaves);
+  const cutHay=leaves.clone();
+  cutHay.onBeforeCompile=leaves.onBeforeCompile;
+  lightCrops(cutHay,light,"verge",new T.Vector3(opening.x-entrance.x,-entrance.level,opening.z-entrance.z));
+  const prepare=cutHay.onBeforeCompile;
+  cutHay.customProgramCacheKey=()=>"orchard-windrows";
+  cutHay.onBeforeCompile=(shader,renderer)=>{
+    prepare.call(cutHay,shader,renderer);
+    shader.uniforms.wheelMarks=marks.mask;
+    shader.vertexShader="attribute float stemHeight; uniform sampler2D wheelMarks;\n"+
+      shader.vertexShader.replace("#include <project_vertex>",`
+        vec2 meadow=position.xz;
+        transformed.y-=.89*stemHeight*texture2D(wheelMarks,${meadowUV}).g;
+        #include <project_vertex>`);
+  };
+  plot(border.geometry,opening.x,0,opening.z,1,195,cutHay);
   const rng=seeded(412459);
   for(let row=0;row<4;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;

@@ -10,6 +10,7 @@ import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
 import {gravelStart} from "../orchardEntry";
+import {meadowUV,type MeadowTracks} from "./meadowTracks";
 
 const [north,south,sea,west]=bottomland;
 type Point=[number,number];
@@ -139,7 +140,8 @@ function grit(){
   return texture;
 }
 
-export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,trees:Tree[],slide:{value:number},meadow?:T.Texture){
+export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,trees:Tree[],
+  slide:{value:number},marks:MeadowTracks,meadow?:T.Texture){
   const p=land.attributes.position;
   const frame=new T.BufferAttribute(new Float32Array(p.count*3),3);
   const sites=yards.filter(site=>site.kind==="house");
@@ -157,10 +159,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   // Track the second map on the material so the normal city teardown owns it.
   mat.alphaMap=yard;
   const shade=orchardShade(trees);
-  mat.addEventListener("dispose",()=>shade.dispose());
+  mat.addEventListener("dispose",()=>{shade.dispose();marks.dispose();});
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
     shader.uniforms.groveMap={value:shade};
+    shader.uniforms.wheelMarks=marks.mask;
     shader.uniforms.groveFrame={value:shadeFrame};
     shader.uniforms.groveTime=light.sky.phase;
     shader.uniforms.groveCloud=light.sky.cloud;
@@ -173,7 +176,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vYard=yardFrame;
         vEyeRay=-(modelViewMatrix*vec4(position,1.)).xyz*mat3(modelViewMatrix);`);
     shader.fragmentShader=`
-      uniform sampler2D borderGrass, groveMap;
+      uniform sampler2D borderGrass, groveMap, wheelMarks;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform vec4 groveFrame;
       varying vec3 vYard,vEyeRay;
@@ -350,6 +353,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           vec3 rut=mix(vec3(.112,.163,.033),vec3(.284,.171,.077),tread);
           rut*=1.+.59*chips.a+.43*gravel.g+(.37*rim-.63*line)*lug+.29*flecks.g;
           diffuseColor.rgb=mix(diffuseColor.rgb,rut,.95*gate*verge);
+          // Embedded in the sloping soil, including the view in the
+          // mirrors. The mark can darken grass and uncover dry earth.
+          float press=textureLod(wheelMarks,${meadowUV},0.).r*(1.-smoothstep(.12,.52,pixel));
+          vec3 pressed=mix(diffuseColor.rgb*.47,vec3(.138,.078,.029),.38+.21*moisture);
+          diffuseColor.rgb=mix(diffuseColor.rgb,pressed,press*(.9+.18*chips.r));
         }
         vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
         // Continue both tire paths from the slab into loose aggregate.

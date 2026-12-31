@@ -21,6 +21,7 @@ import {partition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {hayBales} from "./hayBales";
+import {meadowTracks} from "./meadowTracks";
 import {paintPlot} from "./sunflowerPlot";
 import {sunflowerWalk} from "./sunflowers";
 import {ridgeBench,ridgeSeat} from "./ridgeBench";
@@ -72,7 +73,8 @@ function field(c:Brush,a:P,b:P,d:P,e:P,rng:()=>number){
   line(c,[a,b,d,e,a],rng()<.65 ? "#586536bd":"#ad9a6aa9",3);
 }
 
-export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?:T.Texture,view?:ReturnType<typeof cityView>){
+export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?:T.Texture,
+  view?:ReturnType<typeof cityView>,marks=meadowTracks()){
   const area=new CityLayer(),b=model(),rand=seeded(360538);
   area.name="South Inlet / tide farms";
   const {lamp,finish}=lenses(area,light,0);
@@ -212,7 +214,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const walk=yield* sunflowerWalk(area,leaves,view);
   const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
-  yield* fieldMaterial(grass,land,light,trees,slide,meadow);
+  yield* fieldMaterial(grass,land,light,trees,slide,marks,meadow);
   const floor=mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]);
   floor.receiveShadow=true;
   // The soil is an inset in the world, visible even from a distant
@@ -228,7 +230,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     if(view && starts.length)crop.push(farmFraming(structures,starts,view));
     yield;
   }
-  const garden=gardens(area,leaves,light),trim=farmTrim(area,light);
+  const garden=gardens(area,leaves,light,marks),trim=farmTrim(area,light);
   yield;
   const rooms=farmInterior(area,light,solids);
   const barn=orchardBarn(area,light,solids,lamp,view);

@@ -1119,6 +1119,8 @@ The green P marks public spaces on the approach side. The chart at Maple Place g
 
 ### Hay meadow
 
+The four wheel marks last for the current visit to the shared world. Reloading clears them. Only the player's car bends the cut hay. The effect changes the vegetation and the colour of the ground. It leaves the road height and the suspension surface intact.
+
 The timber openings remain fixed. The hay rolls are solid scenery. There is no baler, lifting equipment or simulated harvest. The twin tracks on the dashboard end in the back field. City directions still end at visitor parking. Active route guidance or the reversing camera can cover the local map. Mobile frame rate, glare and thermal performance still need a physical phone check.
 
 ### Ridge Highway crest

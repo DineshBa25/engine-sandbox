@@ -48,6 +48,8 @@ For a short visit, park, choose **Walk → Buildings** and search for **Orchard 
 
 For the **hay meadow**, approach the green workshop door from the gravel yard. Turn left at the twin tracks before the yellow parking lines. Drive between the amber posts. Follow the grass lane up the first rise and through the gap between the trees. The bales are solid, so leave room for the truck bed when turning back.
 
+Continue straight beyond the trees at walking speed. Look back from the far rise to see where the wheels crossed the rows of cut hay. You can also set the parking brake, stop the engine and choose **Walk** to follow your tracks back to the farm.
+
 In **Driver** view, the light tan loop on the dashboard returns to Orchard Walk. The darker track leads to the service buildings. The two yellow bars mark the doors. Follow the double line through the gaps in the fence and hedge. Gold dots mark the hay bales. The label changes to **Hay Meadow** as you cross the fence line.
 
 The **workshop** is the cream building with a green shutter beside the red packing house at Orchard Farm. Walk past the parked flatbed and tap **Open workshop** near the shutter. The yellow lines lead into the vehicle bay. The light switch is by the tools on the back wall. To close the shutter, move yourself and both bumpers clear of the opening.

@@ -27,6 +27,7 @@ import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
 import {rolls,runs} from "../src/city/aviation/hayMeadow";
+import {meadowTracks} from "../src/city/aviation/meadowTracks";
 import {millBorder} from "../src/city/aviation/farmGarden";
 import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
@@ -214,6 +215,42 @@ test("the workshop shutter keeps the pickup tailgate and a late walker clear",()
   assert.equal(panel.geometry.drawRange.count,closed);
   update(x+200,z,seconds+1);
   assert.ok(!tools.visible);
+});
+
+test("meadow tracks follow both axle widths, survive a walk and never join a fast travel jump",()=>{
+  const marks=meadowTracks(),axles={front:-1.3,rear:2.5,half:.91,rearHalf:.81};
+  const tires={radius:.44,speed:7,slip:0,lateral:0,brakeSlip:0,bump:0,gravel:true,cabin:false};
+  const at=(x:number,z:number)=>({...home.truck,heading:-Math.PI/2,x:x+opening.x,z:z+opening.z});
+  const steer=(x:number,z:number)=>marks.step(at(x,z),axles,tires,0,.1);
+  steer(0,0);
+  assert.equal(marks.mask.value,null);
+  for(let i=1;i<=20;i++)steer(0,i*.7);
+  const map=marks.mask.value!;
+  const {width,height,data}=map.image;
+  const read=(x:number,z:number,c=0)=>data![4*(Math.floor((z+7)/60*height)*width+Math.floor((.5+x/100)*width))+c];
+  for(let j=1;j<140;j++){
+    const z=j*.1;
+    for(const s of [-1,1])assert.ok(read(.91*s,z)>100);
+    assert.equal(read(0,z),0);
+  }
+  // Only the narrower rear axle runs over the inner edge at 0.71 m.
+  assert.ok(read(.71,3)>100);
+  assert.equal(read(.71,14),0);
+  assert.ok(read(.71,3,1)>read(.71,14,1));
+  assert.ok(read(1.02,14,1)>read(1.02,14));
+  map.onUpdate?.(map);
+  steer(0,14.67);
+  assert.ok(map.updateRanges.length>0);
+  assert.ok(map.updateRanges.every(r=>r.count<160));
+  const version=map.version;
+  marks.step(at(0,14.67),axles,undefined,0,.1);
+  steer(9,13);
+  steer(-9,13);
+  assert.equal(map.version,version);
+  assert.equal(read(4,13),0);
+  assert.ok(read(.91,3)>0);
+  marks.dispose();
+  assert.equal(marks.mask.value,null);
 });
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{

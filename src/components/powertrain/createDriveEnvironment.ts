@@ -30,7 +30,8 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   scene.add(camera);
   const walk=walkingCamera(session,camera,canvas,model);
   const tank=fuelSystem(model,(pump,side,litres,flow)=>city?.meter?.(pump,side,litres,flow));
-  const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale};
+  const axles={front:layout.frontAxleX/scale,rear:layout.rearAxleX/scale,half:layout.wheelCenterZ/scale,
+    rearHalf:(layout.rearTrackHalf??layout.wheelCenterZ)/scale};
   const apron=forecourtRide(axles);
   const grates=grateRide(axles);
   window.addEventListener("pagehide",tank.save);
