@@ -141,6 +141,30 @@ test("driver and mirror share one selection even with opposing scaled cameras",(
   assert.equal(mesh.count,3);
 });
 
+test("a batch needed by only one lens leaves the other render pass without an upload",()=>{
+  const view=cityView(new T.Group()),front=new T.PerspectiveCamera(60,1,.1,100),back=front.clone();
+  back.rotation.y=Math.PI;
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),1);
+  const props=view.batch(mesh);
+  props.candidates.push(new T.Matrix4().makeTranslation(0,0,-20));
+  const box=new T.Box3(new T.Vector3(-1,-1,-21),new T.Vector3(1,1,-19));
+  const draw=(driver:T.Camera,rear?:T.Camera)=>{
+    view.prepare(driver,rear);
+    props.draw(false);
+    assert.equal(mesh.count,1);
+    assert.equal(mesh.layers.mask,view.boxMask(box));
+    return [driver.layers.test(mesh.layers),rear?.layers.test(mesh.layers)];
+  };
+  assert.deepEqual(draw(front,back),[true,false]);
+  const version=mesh.instanceMatrix.version;
+  assert.deepEqual(draw(back,front),[false,true]);
+  back.rotation.y=0;
+  assert.deepEqual(draw(front,back),[true,true]);
+  assert.deepEqual(draw(front),[true,undefined]);
+  assert.equal(mesh.layers.mask,1);
+  assert.equal(mesh.instanceMatrix.version,version);
+});
+
 test("walking defers prop selection until the camera settles and preserves distance refreshes",()=>{
   const view=cityView(new T.Group());
   const camera=new T.PerspectiveCamera(60,1,.1,100);

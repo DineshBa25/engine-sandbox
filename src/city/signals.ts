@@ -92,10 +92,13 @@ export function trafficLights(city: City) {
   function draw(){
     queued=false;
     let count=0,changed=false,tinted=false;
+    const rangeSq=city.view.streetRange()**2;
+    const nearby=(eye:T.Vector3)=>eye.distanceToSquared(centre)<rangeSq;
+    let centre:T.Vector3;
     for(let index=0;index<faces.length;index++){
-      const {node,alongX,centre,lenses}=faces[index];
-      if(!city.view.sees(centre.x,centre.y,centre.z,.81) ||
-         !city.view.fromCamera(eye=>eye.y>12 || eye.distanceToSquared(centre)<460**2))continue;
+      const {node,alongX,lenses}=faces[index];
+      centre=faces[index].centre;
+      if(!city.view.fromCamera(nearby) || !city.view.sees(centre.x,centre.y,centre.z,.81))continue;
       const slot=count++,base=slot*3;
       if(selected[slot]!==index){
         selected[slot]=index;

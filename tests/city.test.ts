@@ -349,6 +349,7 @@ test("road fittings yield to the skyline at range and return on a high view or a
   const transform=new T.Matrix4(),color=new T.Color();
   blocks.getMatrixAt(0,transform);
   assert.equal(transform.elements[13],25);
+  assert.deepEqual(draw(27,720),[1,false]);
   assert.deepEqual(draw(50,720),[2,true]);
   assert.deepEqual(draw(2,720),[1,false]);
   assert.deepEqual(draw(2,80),[2,true]);
@@ -392,6 +393,11 @@ test("turning back to an intersection restores the live light, including in the 
   update(time);
   assert.equal(target(),2);
   camera.position.z=z+600;
+  street.view.prepare(camera);
+  update(time);
+  assert.equal(target(),undefined);
+  camera.position.y=27;
+  camera.lookAt(x,6,z);
   street.view.prepare(camera);
   update(time);
   assert.equal(target(),undefined);

@@ -1,5 +1,10 @@
 import * as T from "three";
 
+// Retain layer zero for the shared city. Only batches entirely outside
+// one lens need a private layer. The suite reflector uses layer 12.
+const forwardLayer=10, mirrorLayer=11;
+const forwardBit=1<<forwardLayer, mirrorBit=1<<mirrorLayer;
+
 // Keep visibility in city metres: the car scales the world and the aircraft
 // moves it under a stationary camera. This never filters the simulation.
 export function cityView(world:T.Group) {
@@ -46,6 +51,12 @@ export function cityView(world:T.Group) {
       return;
     }
     world.updateWorldMatrix(true,false);
+    if(mirror) {
+      camera.layers.enable(forwardLayer);
+      camera.layers.disable(mirrorLayer);
+      mirror.layers.enable(mirrorLayer);
+      mirror.layers.disable(forwardLayer);
+    }
     const changed=project(camera,clip,frustum,active);
     const rearChanged=mirror ? project(mirror,rearClip,rear,mirrored) : mirrored;
     if(changed || rearChanged){
@@ -65,17 +76,27 @@ export function cityView(world:T.Group) {
     return deferred || !active || test(eye) || (mirrored && test(rearEye));
   }
 
-  // Share one set of instances across both passes. The display crops and
-  // both side mirrors all use the same wide rear camera.
-  function inView(bounds:T.Sphere) {
-    return frustum.intersectsSphere(bounds) || (mirrored && rear.intersectsSphere(bounds));
+  // Grow the street detail radius with elevation instead of submitting
+  // every fitting in town as soon as the camera climbs a hillside. Keep
+  // the street grid under high viewpoints (about a 1:16 sight line).
+  function streetRange() {
+    if(deferred || !active)return Infinity;
+    return Math.max(460,16*eye.y,mirrored ? 16*rearEye.y:0);
+  }
+
+  // Share one instance buffer across the windscreen and rear feed.
+  // Do not repack between passes, even if only one lens needs a batch.
+  function sphereMask(bounds:T.Sphere) {
+    const front=frustum.intersectsSphere(bounds);
+    if(!mirrored)return front ? 1:0;
+    return (front ? forwardBit:0) | (rear.intersectsSphere(bounds) ? mirrorBit:0);
   }
 
   function sees(x:number,y:number,z:number,radius:number) {
     if(deferred || !active) return true;
     sphere.center.set(x,y,z);
     sphere.radius=radius;
-    return inView(sphere);
+    return !!sphereMask(sphere);
   }
 
   // Cache the distance pass for static props, but recheck the small nearby
@@ -100,9 +121,11 @@ export function cityView(world:T.Group) {
       queued=false;
       if(last===revision) return;
       last=revision;
-      let count=0, changed=false;
+      let count=0, mask=0, changed=false;
       for(const m of candidates) {
-        if(active && !inView(bounds.copy(geometry.boundingSphere!).applyMatrix4(m))) continue;
+        const passes=active ? sphereMask(bounds.copy(geometry.boundingSphere!).applyMatrix4(m)):1;
+        if(!passes)continue;
+        mask|=passes;
         if(selected[count]!==m) {
           mesh.setMatrixAt(count,m);
           if(colors)mesh.setColorAt(count,colors.get(m)!);
@@ -112,6 +135,7 @@ export function cityView(world:T.Group) {
         count++;
       }
       mesh.count=count;
+      mesh.layers.mask=mask;
       selected.length=count;
       if(changed) {
         mesh.instanceMatrix.clearUpdateRanges();
@@ -137,8 +161,12 @@ export function cityView(world:T.Group) {
     const {min,max}=box;
     return m[15]+x*(x<0 ? max.x:min.x)+y*(y<0 ? max.y:min.y)+z*(z<0 ? max.z:min.z)<=depth*scale;
   }
-  const intersects=(box:T.Box3,depth=Infinity)=>deferred || !active ||
-    (frustum.intersectsBox(box) && within(box,clip,depth)) ||
-    (mirrored && rear.intersectsBox(box) && within(box,rearClip,depth));
-  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera};
+  function boxMask(box:T.Box3,depth=Infinity) {
+    if(deferred || !active)return 1;
+    const front=frustum.intersectsBox(box) && within(box,clip,depth);
+    if(!mirrored)return front ? 1:0;
+    return (front ? forwardBit:0) | (rear.intersectsBox(box) && within(box,rearClip,depth) ? mirrorBit:0);
+  }
+  const intersects=(box:T.Box3,depth=Infinity)=>!!boxMask(box,depth);
+  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask};
 }

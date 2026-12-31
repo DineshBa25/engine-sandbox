@@ -246,15 +246,13 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     palette.clear();
   }
   const eye = new T.Vector3();
-  const elevated=(camera:T.Vector3)=>camera.y>12;
   function detail(x: number, z: number, height: number, hazeDepth=Infinity, farmInterior=false) {
     eye.set(x,height,z);
     anchors.update(x,z,height);
     drawPlants?.(eye);
-    // From the deck, hilltops and aircraft keep the complete street grid.
-    // At street level the nearest edge of a district must clear the
-    // threshold before any of its fittings can drop out.
-    const overhead=view.fromCamera(elevated);
+    // Use the nearest edge of the district so an approach restores
+    // fittings for the whole block before the first house comes close.
+    const streetRange=view.streetRange();
     for (const {mesh,range,streetDetail,ground,structural} of tiles) {
       const bounds=mesh.boundingBox!;
       // The closest city block is over 400 m from the first house.
@@ -262,8 +260,10 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       // drawing every street fitting and pavement tile across Port Alder.
       const limit=farmInterior && streetDetail ? Math.min(range,360):range;
       const distance=bounds.distanceToPoint(eye);
-      mesh.count=overhead || distance<460 ? mesh.instanceMatrix.count:structural;
-      mesh.visible=mesh.count>0 && distance<limit && (overhead || !ground || distance<460) && view.intersects(bounds,hazeDepth);
+      mesh.count=distance<streetRange ? mesh.instanceMatrix.count:structural;
+      mesh.layers.mask=mesh.count>0 && distance<limit && (!ground || distance<streetRange)
+        ? view.boxMask(bounds,hazeDepth):0;
+      mesh.visible=mesh.layers.mask!==0;
     }
   }
   return { addresses, pine:pineCurb(), planting, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };

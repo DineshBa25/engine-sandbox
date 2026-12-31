@@ -55,6 +55,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Check the sight line to a simulated runner emerging from behind the parked pickup near Pine. Use the actual city collision geometry and both cars’ braking logic.
 - [ ] Repeat the occluded crossing with a live pedestrian in the rendered city.
 - [x] Open the ground floors at Maple Place and Larch Court. Walk through both sets of sliding doors, use the lights and hotel lift, and check the taxi curbs and signs from both sides.
+- [x] Keep distant fittings off the Ridge Highway skyline and omit batches visible in only the opposite driving camera. Compare both directions with mirrors active.
 - [x] Keep the downhill route in the return lane through the Ridge Highway taper. Give the first city turn before Westview Drive and count the whole distance to the selected destination.
 - [x] Lower the four Westview corners, lead the striped crossing onto the highway terrain and light the bench landings. Check the downhill approach at the wheel.
 - [x] Give pedestrians a clear paved detour around a stationary nose at the Alder Fuel driveway. Keep the brake engaged until the route is clear.

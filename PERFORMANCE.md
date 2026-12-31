@@ -5566,3 +5566,16 @@ Chromium, 844 × 390 touch emulation, Mesa software rendering. The daytime Integ
 | Moving again in night rain | 521 | 1,867,647 | 0 | 490 |
 
 At the same elevation on opposite lanes, facing the city cost 446 more draws and 1,325,268 more triangles than facing uphill. Compare the visible city blocks in those views before changing distant detail. The route driver advanced the simulation between selected rendered frames, so elapsed trip time cannot measure FPS. No physical phone took part.
+
+## Ridge Highway at the city overlook
+
+Offline Chromium, software WebGL, production bundles either side of the change to tile and lens selection. The cars began on opposite sides of the road at z = 1576 m. Counts include the main camera, mirrors and shadows. These short drives started from saved positions and ran separately from the complete route above.
+
+| 844 × 390 view | Draws before → after | Triangles before → after | Geometries before → after | Textures before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Integra downhill, chase | 901 → 886 | 2,876,647 → 2,464,243 | 562 → 525 | 154 → 154 |
+| Integra downhill, driver | 1,036 → 1,006 | 3,719,450 → 3,008,858 | 644 → 607 | 163 → 163 |
+| Sierra uphill, chase in rain | 842 → 842 | 1,028,193 → 1,028,193 | 481 → 445 | 30 → 28 |
+| Sierra uphill, driver in rain | 1,306 → 1,287 | 2,903,528 → 2,354,914 | 853 → 817 | 173 → 173 |
+
+Driver heap samples were 487 → 485 MB for the Integra and 476 → 485 MB for the Sierra. The Integra rear view alone dropped from 850,932 to 576,000 triangles. In the ten matched captures across phone, tablet and desktop sizes, at most 0.131% of pixels changed by more than six levels in any RGB channel. Some distant fittings do change. The two concurrent runs reached the road in 93 → 117 s and 81 → 118 s with varying CPU competition and shader warmup. No claim of faster loading or device FPS follows from those timings.
