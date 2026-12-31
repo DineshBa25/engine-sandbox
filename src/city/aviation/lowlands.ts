@@ -85,12 +85,13 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const bales:T.Vector3[][]=[];
   // The camera on the ground rarely sees all three roads on both banks.
   // Keep each bank of a road together for frustum culling.
-  const farms=new Map<number,ReturnType<typeof model>>();
+  const farms=new Map<number,{batch:ReturnType<typeof model>;starts:number[]}>();
   function group(x:number,z:number){
     const key=(x<channelX(z) ? -1:1)*(z< -800 ? 1:z<0 ? 2:3);
     let parts=farms.get(key);
-    if(!parts)farms.set(key,parts=model());
-    return parts;
+    if(!parts)farms.set(key,parts={batch:model(),starts:[]});
+    parts.starts.push(parts.batch.drawCount);
+    return parts.batch;
   }
   function* paintValley(c:Brush){
     c.scale(scale,1152/depth);c.translate(-north,-harbor);
@@ -210,10 +211,12 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const land=valleyFloor(),slide={value:0};
   yield* fieldMaterial(grass,land,light,trees,slide,meadow);
   mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
-  for(const parts of [b,...farms.values()]){
-    const structures=surface(area,parts);
-    structures.name=parts===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";
+  const crop:(()=>void)[]=[];
+  for(const {batch,starts} of [{batch:b,starts:[]},...farms.values()]){
+    const structures=surface(area,batch);
+    structures.name=batch===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";
     farmFinishes(structures,light);
+    if(view && starts.length)crop.push(farmFraming(structures,starts,view));
     yield;
   }
   const garden=gardens(area,leaves,light),trim=farmTrim(area,light);
@@ -226,6 +229,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const pump=windpump(area,light,solids,lamp);
   finish();
   root.add(area);
+  const frameFarms=()=>{for(const setRange of crop)setRange();};
   // Keep the inset in the terrain at every distance. Only the small
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
@@ -236,7 +240,33 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
-    if(area.visible)forest();
+    if(area.visible){
+      forest();
+      if(view && !view.waitForCamera(frameFarms))frameFarms();
+    }
     return rooms(x,z,seconds,walker)??offer??field??mill??packing??(walker && ridgeSeat(walker));
+  };
+}
+
+// Each bank is one draw, sometimes spanning over a kilometre. Bound the
+// contiguous parts of the original index buffer by parcel. Trim both ends
+// against both cameras without duplicating any geometry or splitting draws.
+function farmFraming(mesh:T.Mesh,starts:number[],view:ReturnType<typeof cityView>){
+  const geometry=mesh.geometry,index=geometry.index!,p=geometry.attributes.position;
+  const pt=new T.Vector3();
+  const parcels=starts.map((first,i)=>{
+    const bounds=new T.Box3(),end=starts[i+1]??index.count;
+    for(let j=first;j<end;j++)bounds.expandByPoint(pt.fromBufferAttribute(p,index.getX(j)));
+    return {bounds,first,end};
+  });
+  return ()=>{
+    let first=index.count,last=0;
+    for(const parcel of parcels){
+      if(!view.intersects(parcel.bounds))continue;
+      first=Math.min(first,parcel.first);
+      last=parcel.end;
+    }
+    mesh.visible=last>0;
+    geometry.setDrawRange(mesh.visible ? first:0,mesh.visible ? last-first:0);
   };
 }
