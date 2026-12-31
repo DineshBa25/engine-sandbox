@@ -29,6 +29,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Connect both sidewalks across Central at Vista with sloping corners, marked crossings and pedestrian warnings. Walk across in both directions and check vehicle yielding on all four approaches.
 - [x] Stop at Birch, yield to cross traffic, turn left and park at the Runway Overlook. Walk to the shelter and restart with the route still active.
 - [x] Connect the Pine Hills corners at the end of Central to the airfield sidewalk. Check sight lines from the seats of both vehicles, curb ramps, walks across Birch and yielding by turning drivers.
+- [x] Keep cars turning left into Central clear of the Integra and Sierra waiting at the end of the street. Check the turn in live traffic in the rain.
 - [x] Drive the Sierra from Pine Hills around the end of the field to Airport Road. Check both right turns and the queue before Airport Road.
 - [x] Paint crossings and stop bars directly into the asphalt. Carry the same grain through the intersection and verify stripe positions in both directions.
 - [x] Carry the airfield sidewalk around Depot Road and check the right curb from the driver’s seat.

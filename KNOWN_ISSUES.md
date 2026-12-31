@@ -1057,6 +1057,8 @@ The views are full screen. The simulated angles, lens widths and low-light expos
 
 ### Checking Pine Avenue traffic
 
+At the T where Central meets Birch, wait behind the stop line and check both crossings. Cars now take a tighter left into Central. Buses need the wider turn. Pulling past the crosswalk can still obstruct them.
+
 The right-turn clearance check uses the player’s current position, vehicle shape and lateral velocity. A sudden change of direction still requires a fresh traffic step. Check the pickup and longer buses on tight corners on a hardware GPU. At very low frame rates the city limits simulation catch-up per frame.
 
 ### Orchard performance

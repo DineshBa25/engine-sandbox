@@ -5313,3 +5313,9 @@ In Chromium using the Android bundle of build 1798704317, the 844 × 390 view of
 The integrated recheck traced WebGL uploads while driving through the gate and over the far hill. After getting out, 4,946 texels contained a pressure mark and 8,666 contained some fold. Both counts stayed fixed on the walk. There was one full upload followed by 2,720 row updates over the entire 57.66 m run. Check upload cost on mobile. At 844 × 390 the walk used 442 draws and 818,642 triangles including the new garden. The prior run at nearly the same spot used 443 draws and 815,254 triangles.
 
 With the slope and verge cuts active at Alder Heights the Sierra submitted 838 draws and 991,127 triangles at 844 × 390, 802 and 882,096 in portrait at 320 × 568 and 1,374 and 3,138,373 in the 1280 × 720 cab. The cab used 477.0 MB of JS heap.
+
+### Orchard Farm and Birch Lane
+
+Android build 1798704841 is 13,192,035 bytes. Verified v2 and v3 signing, the previous Harbor Walk certificate, zero requested permissions and all 75 bundled files against the web build, including 20 GLBs. SHA-256 `ab5db43b9d3c75fd65ea739a9ce310cb03eed7852c3d1678f77c08b619da3a8a`.
+
+After turning left from Central onto Birch in the rain, the 844 × 390 chase view used 142 draws and 830,543 triangles in the main view. The frame including other passes used 508 draws and 2,004,251 triangles. Chromium reported 480.2 MB of JS heap. The route test runs WebGL in software and skips intermediate paints between captures. It measures simulation progress and individual frames. A physical Android frame rate remains unmeasured.

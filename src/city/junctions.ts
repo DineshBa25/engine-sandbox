@@ -1,5 +1,5 @@
 import { stationBlock, stationExits } from "./fuel";
-import { avenues, halfRoad, laneCenter, medianOffset, roads, streets, type Point } from "./plan";
+import { avenues, halfRoad, laneCenter, localOffset, medianOffset, roads, streets, type Point } from "./plan";
 
 export type Junction = Point & {
   index: number;
@@ -106,12 +106,20 @@ const leftHold=(bus:boolean)=>bus ? 4.2:carHold;
 export const turnShift=.55, shiftLength=stopBar-carHold-.85;
 export const shiftProgress=(remaining:number)=>Math.min(1,Math.max(0,(stopBar-remaining)/shiftLength));
 export const shiftSlope=(t:number)=>-6*turnShift*t*(1-t)/shiftLength;
+// A wide early arc into a two-lane side street cuts through the nose
+// of a car waiting to pull out. Stay on the through road until 5.15 m
+// short of the centre and complete the turn in the receiving lane.
+// Keep the full turning circle for buses and the wider divided roads.
+function squareLeft(a:Lane,b:Lane,bus:boolean){
+  return a.to.signal || (!bus && a.to.exits.length===3 && a.offset===localOffset &&
+    b.offset===localOffset && !mustStop(a));
+}
 export function turnRadius(a:Lane,b:Lane,sign:number,bus=false) {
-  if(sign<0 && a.to.signal)return leftHold(bus)+b.offset;
+  if(sign<0 && squareLeft(a,b,bus))return leftHold(bus)+b.offset;
   return tangent-Math.max(sign*approachOffset(a,sign),sign*b.offset);
 }
 export function turnLead(a:Lane,b:Lane,sign:number,bus=false) {
-  if(sign<0 && a.to.signal)return tangent-leftHold(bus);
+  if(sign<0 && squareLeft(a,b,bus))return tangent-leftHold(bus);
   return Math.max(0,sign*(approachOffset(a,sign)-b.offset));
 }
 export function turnLength(a: Lane, b: Lane, bus=false) {

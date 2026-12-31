@@ -616,9 +616,13 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
             car.blockedByPlayer=true;
           }
         }
-        // Limit the bus to about 1.85 m/s² of lateral acceleration on
-        // the arc. Standing passengers feel the tightest corners most.
-        const curveSpeed2=sign && car.bus ? 1.85*turnRadius(lane,next,sign,true):26;
+        // A tighter entrance to a two-way side street calls for less
+        // speed. Hold lateral acceleration near 3 m/s² on these turns
+        // and use a lower ceiling for standing passengers on the bus.
+        let curveSpeed2=26;
+        if(sign && car.bus)curveSpeed2=1.85*turnRadius(lane,next,sign,true);
+        else if(sign<0 && !lane.to.signal && lane.to.exits.length===3)
+          curveSpeed2=Math.min(curveSpeed2,3*turnRadius(lane,next,sign));
         let corner = sign ? Math.sqrt(grip*(curveSpeed2+7*Math.max(0,remaining-tangent))) : Infinity;
         if(bay && (bay===compactBay || car.bus) && remaining>stopBar+bay.storage) {
           // Peak curvature of the cubic occurs at either end. Brake

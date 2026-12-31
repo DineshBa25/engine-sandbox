@@ -3640,3 +3640,9 @@ The moving car supplies four independent hub positions. A swept segment from eac
 The kitchen wall and its new trim use the same window centres. The climbing plants use the existing garden atlas. The trellises, box brackets, hopper, drain, screen, stand and overflow join the shared near-house geometry. Each house has its own water balance and contact shapes. One set of moving parts follows the nearest barrel. Its handle, sight glass, stream and damp soil are all local to that house, including mirrored lots.
 
 A 55 US gallon barrel has about 40 usable gallons after allowing for space under the outlet and above the overflow, following the [University of Maryland rainwater harvesting guide](https://extension.umd.edu/sites/extension.umd.edu/files/2021-03/FC-MGPub%20Rainwater%20Harvesting%20Rainscaping.pdf#page=8). The simulation assumes 14 mm/h in full rain, 85% collection and a 7.4 × 3.05 m plan area. The outlet flow falls with the square root of the available water depth. A watering session ends on manual shutoff, depletion or an 8 litre dose.
+
+### Left turns at two-lane T junctions
+
+[NYC DOT's turn calming guidance](https://www.nyc.gov/html/dot/downloads/pdf/pedestrian-safety-older-new-yorkers.pdf#page=31) informed the later, slower entry into a side street. The dimensions come from Port Alder. At a local T, through traffic turning left now travels another 5.65 m along the original lane before beginning a 7 m radius arc. This keeps the turning car out of the opposing queue at the mouth of the side street. The entry, radius and length use the same calculation for position, prediction and yielding.
+
+The dry corner speed for this arc is about 4.58 m/s from a lateral acceleration target of 3 m/s². Surface grip scales the limit. Buses retain their larger sweep. Signalled intersections, median approaches and turns out of the side street keep their previous paths.

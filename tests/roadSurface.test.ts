@@ -384,6 +384,28 @@ test("a right turn still stops for a pickup tail across its exit and resumes whe
   assert.equal(car.lane,next);
 });
 
+test("a left turn from Birch into Central clears either car waiting for a gap",()=>{
+  const lane=lanes.find(l=>l.to.x===-1220 && l.to.z===108 && l.dx===-1)!;
+  const next=lane.to.exits.find(l=>l.dz===1)!;
+  for(const model of ["integra","sierra"] as const){
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const left=flow.cars[0];
+    Object.assign(left,{lane,next,speed:4,distance:lane.length-21});
+    locate(left);
+    // Captured after stopping on the minor arm, then edging forward
+    // to see westbound traffic. Keep the player there through the arc.
+    const driver=driverBody({x:-1218.64,z:115.119,heading:1.4119},model);
+    const {c,s}=driver.footprint!;
+    for(let i=0;i<240 && left.lane===lane;i++){
+      flow.step(.05,12+i*.05,driver);
+      for(const u of contactShape(model).samples)
+        assert.ok(!touchesCar(left,driver.x+c*u,driver.z+s*u,driver.footprint!.radius));
+    }
+    assert.equal(left.lane.index,next.index,model+" waiting at the T");
+  }
+});
+
 test("a left turn at Pine gives the driver time to start on green without waiting on a parked car",()=>{
   const lane=lanes.find(l=>l.to.x===-1000 && l.to.z===400 && l.dz===1)!;
   const next=lane.to.exits.find(l=>l.dx===1)!;

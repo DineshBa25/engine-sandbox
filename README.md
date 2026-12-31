@@ -94,7 +94,7 @@ Each gate has two level landings. Walk up to the front of the wooden bench to **
 
 At Vista Road, look for the yellow pedestrian signs on Central. Cross at the striped ramps after checking both directions. Traffic on Vista must stop at the solid white bar. The two thin lines beyond it mark the walking route across the side street. Central Avenue has no signal at this corner.
 
-Stop at the end of Central. The yellow two-way arrow and the blue **Runway Overlook** sign are across Birch Lane. Check both crossings and wait for traffic from either direction before turning left. Park on the right between the two planted islands. The middle space faces the entrance to the shelter.
+Stop at the white line at the end of Central. Look across Birch Lane for the yellow two-way arrow and blue **Runway Overlook** sign. Keep the crosswalk clear for pedestrians and leave turning traffic room to enter Central. When there's a gap in both directions, turn left. Park on the right between the two planted islands. The middle space faces the entrance to the shelter.
 
 If you arrive on foot, use the striped crossing on either side of Central. Check for traffic before leaving the ramp. Follow the sidewalk along the fence to the shelter.
 

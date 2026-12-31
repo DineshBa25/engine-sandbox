@@ -4403,3 +4403,9 @@ In offline Chromium an Integra driver walked around the end of the house, turned
 The first integrated pass showed a difference between the test camera and a real drive. Traffic consumed the frame interval in 50 ms steps, leaving zero for the grass. Keeping its own time budget for traffic lets the wheels update once over the full frame. Replayed in the signed 1798704549 bundle from the workshop gate, using the Sierra with keyboard input. The truck travelled 57.66 m from the gravel apron, stopped at 5.91 m on the far slope and parked without a blocked move. After shutdown the player walked back over both tracks. The rows remained folded where the tires had passed.
 
 The control test at Alder Heights also passed on a second drive. Walked to the sign, returned to the truck, centred the controller before restarting, then drove 139.12 m through the turnaround and stopped facing downhill. The drive reported no blocked movement. The result covers this section of Highway 8.
+
+### The left turn at Runway Overlook
+
+A rainy Integra drive stopped 328 m into the trip. A driver turning left from Birch Lane risked cutting across the nose of the waiting Integra, and both drivers waited indefinitely. Replaying the recorded position with the previous arc kept the turning car on lane 563. With the later, tighter arc it reached lane 1278 without touching either the Integra or the Sierra in the same position. All 28 road surface checks passed.
+
+Started a new continuous drive in Chromium using the packaged game from build 1798704841. In rain at night the Integra stopped on Central, turned left and passed Runway Overlook under its own power. The game reported 4.1 m/s after the turn and continued giving directions toward Crown Center.
