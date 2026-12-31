@@ -24,6 +24,20 @@ export const pumpRoof={x:station.x,z:station.z,length:24.23,width:22.23,top:6.28
 export const fuelPad={jointX:4,jointZ:3.7,halfX:12,halfZ:11.1,grate:.161,end:10.94};
 export const canopyLights={y:5.01,spacing:4,rows:[2.4,8.66],length:.84,width:.6};
 export const marketRoof={x:station.x,z:marketFront+3.161,length:25.78,width:9.13,top:4.1945};
+export const marketGreen={...stationBlock,z:stationBlock.z+stationBlock.width/4,width:stationBlock.width/2};
+// The eaves form a regular octagon. Measure the distance to the nearest
+// edge, including the four angled faces, for the rain, sound and paving.
+export const pavilion={x:marketGreen.x,z:marketGreen.z,edge:5.36,eave:3.48,peak:5.28};
+export function pavilionDepth(x:number,z:number) {
+  const a=Math.abs(x-pavilion.x),b=Math.abs(z-pavilion.z);
+  return pavilion.edge-Math.max(a,b,(a+b)*Math.SQRT1_2);
+}
+export function greenHint(p:Pick<Pose,"x"|"z"|"height">){
+  if(Math.abs(p.x-marketGreen.x)>marketGreen.length/2 ||
+    Math.abs(p.z-marketGreen.z)>marketGreen.width/2 || Math.abs(p.height)>.4)return;
+  const distance=Math.round(Math.hypot(p.x-pavilion.x,p.z-pavilion.z));
+  return distance<7 ? "Market Green":"Pavilion · "+distance+" m";
+}
 
 export function insideMarket(p:Pick<Pose,"x"|"z"|"height">) {
   return Math.abs(p.x-station.x)<12.24 && p.z>marketFront && p.z<marketFront+7.37 &&
@@ -34,6 +48,10 @@ export function insideMarket(p:Pick<Pose,"x"|"z"|"height">) {
 // metre of each overhang, leaving the actual city weather unchanged.
 export function stationRainGain(p:Pick<Pose,"x"|"z"|"height">) {
   if(p.height<0 || p.height>=pumpRoof.top || Math.abs(p.x-station.x)>=marketRoof.length/2)return 1;
+  if(p.z>stationBlock.z){
+    const depth=pavilionDepth(p.x,p.z);
+    return 1-.47*Math.max(0,Math.min(1,depth,pavilion.eave+depth*(pavilion.peak-pavilion.eave)/pavilion.edge-p.height));
+  }
   const roof=p.z<marketFront-2 ? pumpRoof:marketRoof;
   const depth=Math.min(roof.length/2-Math.abs(p.x-roof.x),roof.width/2-Math.abs(p.z-roof.z),roof.top-p.height);
   return 1-(roof===pumpRoof ? .34:.6)*Math.min(1,Math.max(0,depth));

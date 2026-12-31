@@ -1,5 +1,6 @@
 import { buildNow } from "./entry";
 import { stationBlock } from "./fuel";
+import { greenTree } from "./park/marketWalks";
 import { storefronts } from "./retail/identity";
 import { crownMarket } from "./retail/library";
 import {blockName,registerBlock} from "./inside/listings";
@@ -216,7 +217,10 @@ export function* buildDistricts(city: City) {
           const h=7+random()*10,fir=random()<.4;
           // Consume the tree's palette roll even when the parkade replaces it.
           if(terrace && Math.abs(p.x-x)<35 && p.z<terrace.z+51)random();
-          else if(fuel) tree(p.x,z+(w/4)+dz*.44,h,fir);
+          else if(fuel) {
+            const site=greenTree(planted++);
+            tree(site.x,site.z,h,fir);
+          }
           // Compress the airport-facing half of the grove to clear
           // the new seats. Keep every original tree and its seed.
           else tree(p.x,alongGreen && dz>0 ? z+dz*.81:p.z,h,fir);

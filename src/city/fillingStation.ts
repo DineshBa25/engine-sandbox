@@ -4,7 +4,9 @@ import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
 import { drivewayHalf, station, price, pumps, pumpRoof, canopyLights, marketFront, marketRoof, coolerFace, coolerOffsets } from "./fuel";
 import { drivewayLight, paintYield, yieldTile } from "./architecture/drivewayLights";
 import { curbHeight } from "./paving";
-import { greenBlock } from "./neighborhood";
+import { greenWalks } from "./park/marketWalks";
+import { buildPavilion } from "./park/pavilion";
+import { parkBorders } from "./park/marketBorders";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
 import { marketGlazing } from "./architecture/marketGlazing";
 import { marketGarden } from "./architecture/marketGarden";
@@ -18,19 +20,20 @@ import type { City } from "./scenery";
 
 const ink="#132e39", green="#08695e", gold="#ffb62d", panel="#e8ebe6", steel="#768589", warm="#ffdf92";
 const {x,z}=station;
+const greenSign=9+flavours.length;
 
 // All signs, pump faces and canopy lettering share a single atlas and draw.
 function lettering(city:City) {
   const regular="REGULAR   $"+price.toFixed(2)+" / GAL";
   const labels=["ALDER   /   FUEL",regular,"ALDER   MARKET",regular,
     "1","2","3","4","COLD  DRINKS",
-    ...flavours.map(k=>cans[k].name.toUpperCase()+"   "+cost(k))];
+    ...flavours.map(k=>cans[k].name.toUpperCase()+"   "+cost(k)),"MARKET   GREEN"];
   const rows=labels.length+shelfRows+meterRows;
   const map=canvasMap(512,64*rows,c=>{
     c.textAlign="center";
     c.textBaseline="middle";
     labels.forEach((text,i)=>{
-      c.fillStyle=i>=9 ? cans[flavours[i-9]].sleeve:i===1 || i===3 ? ink:i>=4 ? gold:green;
+      c.fillStyle=i===greenSign ? "#164741":i>=9 ? cans[flavours[i-9]].sleeve:i===1 || i===3 ? ink:i>=4 ? gold:green;
       c.fillRect(0,i*64,512,64);
       c.fillStyle=i>=9 ? "#fffdeb":i>=4 ? ink:i===1 ? warm:"#fffdeb";
       c.font="900 "+(i>=4 ? 51:43)+"px sans-serif";
@@ -299,8 +302,9 @@ export function fillingStation(city:City,b:Block) {
   const {box,part,solids}=city;
   const {sign,stock,finish}=lettering(city);
   const half=b.width/2,outer=b.z-half,edge=b.length/2;
-  // Keep the public garden and both footpaths on the other half of the lot.
-  greenBlock(city,{...b,z:b.z+half/2,width:half},true);
+  greenWalks(city);
+  buildPavilion(city);
+  parkBorders(city,(a,v,side)=>sign(greenSign,a,1.356,v,0,side,3.14,.407));
   forecourtSurface(city);
   for(const s of [-1,1]) {
     const side=x+s*(edge-walkWidth/2);

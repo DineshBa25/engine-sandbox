@@ -9,7 +9,7 @@ import { FetchControls } from "./park/FetchControls";
 import { atPark, gate } from "./park/fetch";
 import { menu } from "./coffee";
 import { isCan } from "./architecture/marketGoods";
-import { insideMarket } from "./fuel";
+import { greenHint, insideMarket } from "./fuel";
 import { door, insideCafe, seatAt } from "./cafe/plan";
 import { ask, leaveChat } from "./conversation";
 import { latchLabels } from "../components/powertrain/integra/latches";
@@ -337,7 +337,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         <span className={"walk-cue "+crossing.phase}>
           {crossing.street}<strong>{crossing.phase==="walk" ? "Walk":crossing.phase==="wait" ? "Wait":"Finish crossing"}</strong>
           {crossing.phase==="finish" && crossing.remaining>0 && crossing.remaining+" s"}
-        </span> : street.gondola || street.launch ? "Lake Alder" : encounter?.lift ? "Select floor" : street.seat?.name || hotel || farmHint(pose.x,pose.z,pose.height) || (parking ? parking.text : pose.z>=edge ? walkingHint(pose) : trail ? <>Exchange St</> : tower ?
+        </span> : street.gondola || street.launch ? "Lake Alder" : encounter?.lift ? "Select floor" : street.seat?.name || hotel || greenHint(pose) || farmHint(pose.x,pose.z,pose.height) || (parking ? parking.text : pose.z>=edge ? walkingHint(pose) : trail ? <>Exchange St</> : tower ?
         <>Sky Bar &middot; {street.cafeDistance} m</> : books ? books : street.towerDistance!==undefined ?
         <>Sky lift &middot; {street.towerDistance} m</> : street.stadiumDistance!==undefined ?
         <>Gate 04 &middot; {street.stadiumDistance} m</> : street.gateDistance!==undefined ? <>Alder Eye &middot; {street.gateDistance} m</>:

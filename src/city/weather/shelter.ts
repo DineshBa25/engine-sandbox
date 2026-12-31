@@ -1,5 +1,5 @@
 import { MathUtils } from "three";
-import { marketRoof, pumpRoof } from "../fuel";
+import { marketRoof, pumpRoof, pavilion, pavilionDepth, stationBlock } from "../fuel";
 import { siteAt, type Garage } from "../parking/sites";
 
 // Water reaches a short way in from the drip line. The open canopy
@@ -10,6 +10,7 @@ const shelters=[
 ];
 
 export function exposure(x:number,z:number) {
+  if(z>stationBlock.z)return 1-MathUtils.smoothstep(pavilionDepth(x,z),0,1.3);
   if(Math.abs(x-pumpRoof.x)>13 || Math.abs(z-pumpRoof.z)>24)return 1;
   for(const roof of shelters) {
     const edge=Math.min(roof.length/2-Math.abs(x-roof.x),roof.width/2-Math.abs(z-roof.z));
@@ -39,7 +40,7 @@ export function tireExposure(x:number,z:number,heading:number,wheels:WheelStatio
         +garageCover(site,height+grade*wheels.rear));
     }
   }
-  if(Math.abs(x-pumpRoof.x)>17 || Math.abs(z-pumpRoof.z)>28)return 1;
+  if(Math.abs(x-pumpRoof.x)>17 || z<pumpRoof.z-28 || z>pavilion.z+11)return 1;
   const c=Math.cos(heading),s=Math.sin(heading);
   const dx=-s*wheels.half,dz=c*wheels.half;
   const fx=x+c*wheels.front,fz=z+s*wheels.front;
@@ -50,13 +51,19 @@ export function tireExposure(x:number,z:number,heading:number,wheels:WheelStatio
 
 // Sample at the reflected point, not at the light source. A lamp in
 // the dry bay can still produce a streak on the wet approach.
-export const shelterGLSL=`
+export const pavilionGLSL=`
+  float pavilionDepth(vec2 p) {
+    vec2 q=abs(p-vec2(${pavilion.x},${pavilion.z}));
+    return ${pavilion.edge}-max(max(q.x,q.y),(q.x+q.y)*.70710678);
+  }
+`;
+export const shelterGLSL=pavilionGLSL+`
   float roofDepth(vec2 p,vec2 center,vec2 halfSpan) {
     vec2 d=halfSpan-abs(p-center);
     return min(d.x,d.y);
   }
   float rainExposure(vec2 p) {
-    return 1.${shelters.map(r=>`-smoothstep(0.,${r.fade},
+    return 1.-smoothstep(0.,1.3,pavilionDepth(p))${shelters.map(r=>`-smoothstep(0.,${r.fade},
       roofDepth(p,vec2(${r.x},${r.z}),vec2(${r.length/2},${r.width/2})))`).join("")};
   }
 `;

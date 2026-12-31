@@ -17,11 +17,11 @@ export const aggregate=`
 
 // Streets are generated on XZ, but the runway is a rotated XY plane. Sample in
 // metres, before either simulator applies its floating origin or vehicle scale.
-type Forecourt={declarations:string;paint:string};
-export function wetPavement(material:T.MeshStandardMaterial,front:WeatherFront,surface:"street"|"runway"|Forecourt="street") {
+type PavingFinish={key:string;declarations:string;paint:string};
+export function wetPavement(material:T.MeshStandardMaterial,front:WeatherFront,surface:"street"|"runway"|PavingFinish="street") {
   const pad=typeof surface==="object" ? surface:undefined;
   const base=material.onBeforeCompile;
-  material.customProgramCacheKey=()=>pad ? "wet-forecourt":surface==="runway" ? "wet-runway":"wet-streets";
+  material.customProgramCacheKey=()=>pad ? "wet-"+pad.key:surface==="runway" ? "wet-runway":"wet-streets";
   material.onBeforeCompile=(shader,renderer)=>{
     base.call(material,shader,renderer);
     shader.uniforms.wet=front.wet;

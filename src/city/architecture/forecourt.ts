@@ -91,7 +91,7 @@ export function forecourtSurface(city:City) {
   geometry.translate(x,-.088,z);
   const material=new T.MeshStandardMaterial({roughness:.91});
   city.shade.receive(material,.52,true);
-  wetPavement(material,city.front,{declarations,paint});
+  wetPavement(material,city.front,{key:"forecourt",declarations,paint});
   const slab=new T.Mesh(geometry,material);
   slab.name="Alder Fuel apron and concrete pad";
   slab.receiveShadow=true;

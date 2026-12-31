@@ -2,6 +2,7 @@ import * as T from "three";
 import { model } from "../harbor/model";
 import { trailPocket } from "../central";
 import { curbHeight } from "../paving";
+import { greenTaps } from "../park/marketWalks";
 import type { Point } from "../plan";
 import type { TrailGate } from "./greenway";
 import type { City } from "../scenery";
@@ -72,23 +73,23 @@ function station(){
 }
 
 export function waterStations(city:City,gates:TrailGate[]){
-  const sites=gates.map(stationSite);
+  const sites=[...gates.map(g=>({...stationSite(g),floor:curbHeight,name:"Pine Hills"})),...greenTaps];
   const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.14});
   city.shade.receive(material);
   const units=new T.InstancedMesh(station(),material,sites.length);
-  units.name="Central Avenue / drinking fountains";
+  units.name="Port Alder / drinking fountains";
   units.instanceMatrix.setUsage(T.DynamicDrawUsage);
   const visible=city.view.batch(units);
-  const channels:Source[]=[];
-  for(const {x,z,side} of sites){
-    const pose=new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,curbHeight,z);
+  const channels:(Source & {name:string})[]=[];
+  for(const {x,z,side,floor,name} of sites){
+    const pose=new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,floor,z);
     visible.candidates.push(pose);
     for(const basin of outlets){
       const v=z+side*basin.z;
-      city.solids.add(x-.22*side,v,.83,.54,curbHeight+basin.height+.046);
-      channels.push({x:x+side*nozzle.x,z:v+side*nozzle.z,height:curbHeight+basin.height,side});
+      city.solids.add(x-.22*side,v,.83,.54,floor+basin.height+.046);
+      channels.push({x:x+side*nozzle.x,z:v+side*nozzle.z,height:floor+basin.height,side,name});
     }
-    city.solids.add(x,z,.19,.19,curbHeight+1.71);
+    city.solids.add(x,z,.19,.19,floor+1.71);
   }
   city.world.add(units);
   return {channels,show(near:boolean){

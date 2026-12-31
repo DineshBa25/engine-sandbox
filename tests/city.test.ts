@@ -12,7 +12,13 @@ import { centralGate, libraryGate } from "../src/city/architecture/greenway";
 import { atTrailSeat, centralAvenue, centralBlocks, trailPocket, trailSeat } from "../src/city/central";
 import { drinkingWater, runTime } from "../src/city/architecture/drinkingWater";
 import { stationSite, outlets } from "../src/city/architecture/waterStation";
-import { curbHeight, walkWidth } from "../src/city/paving";
+import { curbHeight, walkWidth, lawnHeight } from "../src/city/paving";
+import { garden } from "../src/city/architecture/marketGarden";
+import { greenHint, marketGreen, pavilion, stationRainGain } from "../src/city/fuel";
+import { greenTaps } from "../src/city/park/marketWalks";
+import { atPavilion } from "../src/city/park/pavilion";
+import { sit } from "../src/city/cafe/plan";
+import { exposure } from "../src/city/weather/shelter";
 import { streetNetwork } from "../src/city/streets";
 import { signalLayout,signalCount,activeLens } from "../src/city/signalLayout";
 import { waterfront } from "../src/city/waterfront";
@@ -43,6 +49,73 @@ function generate(steps?:number[]) {
 }
 const lobbySteps:number[]=[];
 const city = generate(lobbySteps);
+
+test("all eight Market Green approaches fit two walkers and meet the sidewalk without a step",()=>{
+  const {x,z,length,width}=marketGreen;
+  assert.equal(greenHint({x:x+garden.offset,z,height:lawnHeight}),"Pavilion · 27 m");
+  assert.equal(greenHint({x,z,height:lawnHeight}),"Market Green");
+  assert.equal(greenHint({x,z:z+width/2+1,height:0}),undefined);
+  for(const cross of [true,false])for(const offset of cross ? [0]:[-garden.offset,0,garden.offset]){
+    const extent=(cross ? length:width)/2-1;
+    for(const lane of [-.77,.77]){
+      let prev=curbHeight;
+      for(let i=0;i<=extent*20;i++){
+        const d=i*.1-extent;
+        const u=x+(cross ? d:offset+lane),v=z+(cross ? lane:d);
+        const y=city.pavingTops.height(u,v)!;
+        assert.ok(Math.abs(y-prev)<=.005001,`path step at ${u}, ${v}`);
+        assert.ok(!city.solids.blocked(u,v,y,.38),`path obstructed at ${u}, ${v}`);
+        if(Math.abs(d)<extent-4)assert.equal(y,lawnHeight);
+        prev=y;
+      }
+      assert.ok(Math.abs(prev-curbHeight)<1e-6);
+    }
+  }
+});
+
+test("Market Green seats face the open centre under the roof, with dry paving and quieter rain",()=>{
+  const {x,z,edge}=pavilion;
+  assert.equal(atPavilion({x,z}),undefined);
+  for(const a of [-1,1])for(const b of [-1,1]){
+    const p={x:x+a*1.87,z:z+b*1.87,heading:0,pitch:0,bank:0,height:lawnHeight};
+    const bench=atPavilion(p);
+    assert.ok(bench?.place && !city.solids.blocked(p.x,p.z,p.height,.38));
+    const seated=sit(p,bench.place)!;
+    assert.equal(seated.name,"Market Green");
+    assert.ok(city.solids.blocked(p.x,p.z,p.height,.1));
+    assert.ok(Math.hypot(p.x-x-3.93*Math.cos(p.heading),p.z-z-3.93*Math.sin(p.heading))<.001);
+    const cup=seated.cup;
+    assert.ok(city.solids.blocked(cup.x,cup.z,cup.y-.01,.01));
+    assert.ok(!city.solids.blocked(cup.x,cup.z,cup.y+.01,.01));
+    assert.equal(exposure(p.x,p.z),0);
+    assert.ok(stationRainGain(p)<.6);
+    const corner={...p,x:x+a*(edge-.25),z:z+b*(edge-.25)};
+    assert.equal(exposure(corner.x,corner.z),1);
+    assert.equal(stationRainGain(corner),1);
+  }
+});
+
+test("the fountain pullouts connect to the pergola walks at both basin heights",()=>{
+  const water=drinkingWater(scenery(new T.Group()),[]);
+  for(const {x,z,side} of greenTaps)for(const basin of outlets){
+    const eye={x:x-side*1.35,z:z+side*basin.z,height:lawnHeight,heading:side===1 ? Math.PI:0,pitch:0,bank:0};
+    for(let i=0;i<29;i++){
+      const u=eye.x-side*i*.1;
+      assert.equal(city.pavingTops.height(u,eye.z),eye.height);
+      assert.ok(!city.solids.blocked(u,eye.z,eye.height,.35));
+    }
+    const tap=water.update(eye,0,true)!;
+    assert.equal(tap.name,"Market Green");
+    assert.equal(tap.action,"Drink water");
+    tap.use!();
+    const off=water.update(eye,.63,true)!;
+    assert.equal(off.action,"Stop water");
+    assert.equal(water.sound!.height,lawnHeight+basin.height);
+    off.use!();
+    water.update(eye,2,true);
+    assert.equal(water.sound,undefined);
+  }
+});
 
 for(const [name,street,count,build,from,west,east] of [
   ["Pine Hills",-1000,12,libraryGate,"Library St","Plaza Way","Union Sq"],

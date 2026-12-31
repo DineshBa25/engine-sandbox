@@ -1,5 +1,6 @@
 import * as T from "three";
 import {centralAvenue,centralBlocks} from "../central";
+import {marketGreen} from "../fuel";
 import { waterStations, type Source } from "./waterStation";
 import type { City } from "../scenery";
 import type { TrailGate } from "./greenway";
@@ -36,7 +37,7 @@ function jet(city:City){
   droplets.instanceMatrix.setUsage(T.DynamicDrawUsage);
   droplets.frustumCulled=false;
   stream.add(droplets);
-  stream.name="Central Avenue / drinking water";
+  stream.name="Port Alder / drinking water";
   stream.visible=false;
   city.world.add(stream);
   const hit=streamPoint(landing),transform=new T.Object3D();
@@ -77,7 +78,9 @@ export function drinkingWater(city:City,gates:TrailGate[]){
   const draw=jet(city);
   let active:Source|undefined,sound:TapSound|undefined,started=0,duration=runTime;
   function update(eye:Pose,time:number,walking:boolean):Encounter|undefined {
-    const near=Math.abs(eye.x-centralAvenue)<215 && eye.z>centralBlocks[0].mid-215 && eye.z<centralBlocks[1].mid+215 && eye.height<215;
+    const near=eye.height<215 && (
+      (Math.abs(eye.x-centralAvenue)<215 && eye.z>centralBlocks[0].mid-215 && eye.z<centralBlocks[1].mid+215) ||
+      (Math.abs(eye.x-marketGreen.x)<250 && Math.abs(eye.z-marketGreen.z)<225));
     show(near);
     const elapsed=time-started;
     if(active && elapsed>=duration+landing){
@@ -89,7 +92,7 @@ export function drinkingWater(city:City,gates:TrailGate[]){
       sound.impact=elapsed>=landing;
     }
     draw(active,elapsed,duration);
-    if(!walking || !near || Math.abs(eye.x-centralAvenue)>14)return;
+    if(!walking || !near)return;
     const outlet=channels.find(tap=>{
       const front=(tap.x-eye.x)*tap.side;
       return front>.15 && front<1.43 && Math.abs(tap.z-eye.z)<.53 &&
@@ -97,7 +100,7 @@ export function drinkingWater(city:City,gates:TrailGate[]){
     });
     if(!outlet)return;
     const running=active===outlet && elapsed<duration;
-    return {...outlet,name:"Pine Hills",line:"Drinking fountain",reply:"",
+    return {...outlet,line:"Drinking fountain",reply:"",
       action:running ? "Stop water":"Drink water",
       tray:running ? {...outlet,z:outlet.z+.114*outlet.side,height:outlet.height+.058}:undefined,
       use(){

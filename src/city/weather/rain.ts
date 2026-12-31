@@ -8,7 +8,8 @@ import {canopy,crown} from "../crown/visit";
 import { harbor, seeded } from "../plan";
 import { coffeeStand, fishStand, ticketStand, stallRoof } from "../harbor/booths";
 import { stands as festivalStands } from "../festival/show";
-import { marketRoof, pumpRoof } from "../fuel";
+import { marketRoof, pumpRoof, pavilion } from "../fuel";
+import { pavilionGLSL } from "./shelter";
 import { depth, entrance } from "../motors/lot";
 import { flagship, room } from "../cafe/plan";
 import { books, store, cart } from "../books/plan";
@@ -95,6 +96,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
       uniform float rain, seconds, trainX, visibility;
       varying float alpha;
       varying vec2 edge;
+      ${pavilionGLSL}
       void main() {
         float scale=length(modelMatrix[0].xyz);
         vec3 eye=(cameraPosition-modelMatrix[3].xyz)/scale;
@@ -121,6 +123,10 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
           abs(p.xz-vec2(${crown.x.toFixed(1)},${(crown.z+crown.lift).toFixed(1)})),vec2(1.6,1.48)))) exposure=0.;
         if(p.y<stationTops.x && all(lessThan(abs(p.xz-market.xy),market.zw))) exposure=0.;
         if(p.y<stationTops.y && all(lessThan(abs(p.xz-pumps.xy),pumps.zw))) exposure=0.;
+        if(p.y<${pavilion.peak}){
+          float depth=pavilionDepth(p.xz);
+          if(depth>0. && p.y<${pavilion.eave}+depth*${(pavilion.peak-pavilion.eave)/pavilion.edge})exposure=0.;
+        }
         if(p.y<${stallRoof.top.toFixed(2)} && p.z<${harbor.toFixed(1)} && exposure>0.){
           vec2 halfRoof=vec2(${(stallRoof.pitch*stallRoof.stripes/2).toFixed(3)},${stallRoof.depth/2});
           if(${booths})exposure=0.;
