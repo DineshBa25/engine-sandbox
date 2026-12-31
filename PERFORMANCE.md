@@ -5169,3 +5169,16 @@ The same rainy night visit in Chromium started the Integra at the library-side b
 | Bench | 87 / 92 | 375,144 / 366,983 | 479.8 / 478.4 |
 
 Wall time from navigation to the first simulated drive step was 156.4 s before and 177.7 s after, including software shader compilation under concurrent load. In the updated build, five full frame readbacks after a warm-up at 1064 × 572 on the wet promenade took a median 1,434.5 ms. The driver view added 14 draws and 45,706 triangles while the chase view saved 59,349 triangles. This host used software rendering with competing workloads. Neither the load times nor these readbacks establish phone performance.
+
+The isolated waterfront test alternated two builds over 12 measured pairs per view after two warm-up pairs. Wall time includes synchronous readback. CPU time sums the browser processes. The last two columns show resident WebGL resource counts after rendering each view in order.
+
+| 640 × 360 view | Median wall ms | Median CPU ms | Draws | Triangles | Textures | Geometries |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Day walk | 161.5 / 203.6 | 125.0 / 150.0 | 42 / 48 | 97,930 / 101,830 | 10 / 14 | 27 / 34 |
+| Rain at night | 166.9 / 198.2 | 150.0 / 185.0 | 42 / 49 | 97,930 / 101,854 | 10 / 14 | 27 / 35 |
+| Landing | 195.1 / 161.4 | 115.0 / 120.0 | 42 / 44 | 91,492 / 82,613 | 11 / 15 | 32 / 40 |
+| From the bay | 88.8 / 129.7 | 85.0 / 95.0 | 56 / 58 | 142,606 / 60,096 | 19 / 23 | 52 / 59 |
+| Tree bed | 123.1 / 146.3 | 110.0 / 125.0 | 38 / 44 | 79,480 / 82,791 | 19 / 23 | 52 / 59 |
+| Near the pier | 118.7 / 202.6 | 135.0 / 225.0 | 37 / 43 | 75,028 / 79,760 | 19 / 23 | 52 / 59 |
+
+The view from the bay submits 82,510 fewer triangles. Trees, detailed seating and wet paving still cost time near the pier. The 12 updated CPU samples there ranged from 100 to 640 ms. Disabling anisotropic filtering on the leaves gave inconsistent results across the dry and wet views, so the sharper filtering remains. The waterfront cost still needs a GPU profile on an Android handset.
