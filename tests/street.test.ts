@@ -1,7 +1,8 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { junctions, crossings, signalColor, signalCycle, walkTime, lanes, usesBay } from "../src/city/junctions";
+import { junctions, crossings, signalColor, signalCycle, walkTime, lanes, usesBay,
+  tangent, turnLead, turnRadius, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
 import { home, inWater } from "../src/city/plan";
 import { fleet } from "../src/city/fleet";
@@ -296,7 +297,11 @@ test("the final walking view selects traffic, parked cabs and raised cars withou
 test("distant cars keep their wheels and silhouette, near cars steer only the front hubs",()=>{
   const world=new T.Group(),draw=fleet(world,[]);
   const car=cityTraffic().cars.find(c=>!c.responder && c.lane.dx!==c.next.dx && c.lane.dz!==c.next.dz)!;
-  car.distance=car.lane.length-7;
+  // Check the hubs halfway around the curve. A fixed distance from the
+  // junction can land on the straight approach to a delayed left turn.
+  const {lane,next}=car,sign=turnSign(lane,next);
+  const start=lane.length-tangent+turnLead(lane,next,sign,!!car.bus);
+  car.distance=start+turnRadius(lane,next,sign,!!car.bus)*Math.PI/4;
   locate(car);
   const at={...home.truck,x:car.x,z:car.z};
   const curvature=turnCurvature(car);
