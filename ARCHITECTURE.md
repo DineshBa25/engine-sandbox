@@ -3541,6 +3541,10 @@ The inner sidewalk circuit on Airport Road turns into the park at the Library St
 
 ### Orchard Farm well
 
+The yard survey uses the existing longitudinal stations of the valley roadbed and a local half-metre cross section. A slight crown on the return lane falls toward grass channels between the tracks. The height sampler follows the same triangle diagonal as the rendered strip. This part of the strip has the opposite diagonal from the surrounding field grid. The two channels follow the [EPA description of grassed swales](https://www.epa.gov/green-infrastructure/types-green-infrastructure). Each planted clump shares its root position with the ground shade map. Screen derivatives filter the small stones before they disappear into the distance.
+
+Three timber posts and the brake lamp share the tower mesh. Each lens has a vertex mask, leaving the rolled edge, socket and wire cage separate from the glow. The local transforms of the handle and moving rod put those parts in the same frame as the downlights. The gravel uses the same four light positions for diffuse colour and wet highlights. Nearby straw and grass sample the light at their vertices. The [DarkSky and IES lighting principles](https://darksky.org/resources/guides-and-how-tos/lighting-principles/) informed the downward shields, warm tint and limited reach.
+
 The steel tower is on a cutout in the wheat by the return bend. The garden instances share planting attributes, with a separate triangle list at the well. The two gravel wheel paths, tractor tread, chalk marks and worn approach to the lever share the soil mesh. The ground texture uses anisotropic filtering for oblique views. Only the local farm has a pump.
 
 The planting pass and orchard shadow pass both call `millBorder` with the same seed. The renderer draws pairs of shoots flaring from the roots. The orchard map records their positions and heights in the existing contact and daylight channels. The soil shader uses those footprints to blend the verge into the gravel. The well pad and path take precedence over the plants.

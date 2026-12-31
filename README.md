@@ -48,7 +48,7 @@ To visit the **packing house**, choose **Map → City → Fast travel → Orchar
 
 In the barn, walk along the green conveyor to its red and green buttons. Choose **Start rollers**, then follow the apples to the collection bin near the door. Choose **Take apple**. Take the path beside the cider stand to the farmhouse porch, sit down and eat the apple. You can also carry the bag back to your car.
 
-For the **wind pump**, walk around the bend at the end of the visitor parking bay. Look past the hay bales toward the steel tower in the wheat. Stand by the lit post, choose **Stop windmill** and look up. The wheel turns sideways and slows to a stop. **Release brake** turns it back into the breeze and starts the pump rod moving again.
+For the **wind pump**, walk around the bend at the end of the visitor parking bay. At night, follow the shaded lanterns past the hay bales. The path to the left leads to the steel tower in the wheat. Stand a step back from the red handle and choose **Stop windmill**. The handle swings down, the wheel turns sideways and the pump stops. **Release brake** turns it back into the breeze and starts the rod moving again. On the way back, follow the bales to the field gate for the sunflower walk.
 
 For the **Sunflower Walk**, use **Map → City → Fast travel → Orchard Farm**. Stop the engine, choose **Walk** and follow the gravel past the visitor sign. Look between the hay rolls and the apple trees for a green gate. Choose **Open field gate**, walk through and step away from the track before closing it. Turn left along the fence to find the path between the flowers. At night, follow the low lights on the posts.
 

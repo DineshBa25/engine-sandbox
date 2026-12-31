@@ -203,7 +203,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const grass=paint("#ffffff",0,1);
   grass.map=yield* buildCanvasMap(1536,1152,paintValley);
   grass.map.anisotropy=4;
-  yield* hayBales(area,bales);
+  yield* hayBales(area,bales,light);
   const forest=windbreaks(area,leaves,trees,view);
   const walk=yield* sunflowerWalk(area,leaves,view);
   const bench=ridgeBench(area,light,solids,leaves,lamp);
@@ -216,7 +216,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     farmFinishes(structures,light);
     yield;
   }
-  const garden=gardens(area,leaves),trim=farmTrim(area,light);
+  const garden=gardens(area,leaves,light),trim=farmTrim(area,light);
   yield;
   const rooms=farmInterior(area,light,solids);
   const barn=orchardBarn(area,light,solids,lamp,view);

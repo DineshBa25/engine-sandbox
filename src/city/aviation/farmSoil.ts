@@ -1,13 +1,14 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {windmill,bottomland,farmLoop as drive,footway,orchardGate,overlook,visitorBay,yards} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,footway,orchardGate,overlook,swales,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
+import {yardLights} from "./yardLamps";
 import {gravelStart} from "../orchardEntry";
 
 const [north,south,sea,west]=bottomland;
@@ -178,6 +179,26 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       uniform vec4 groveFrame;
       varying vec3 vYard,vEyeRay;
       ${fieldLamps}
+      ${yardLights}
+      // Scattered small chips in the worn return road. Rotate the grid
+      // away from the wheel tracks and stop before individual chips alias.
+      float roadChips(vec2 at,vec2 px){
+        float width=max(px.x,px.y);
+        if(width>.068)return 1.;
+        vec2 tile=mat2(6.7,3.4,-3.4,6.7)*at;
+        vec3 r=fract(floor(tile).xyx*vec3(.1031,.103,.0973));
+        r+=dot(r,r.yzx+33.33);
+        r=fract((r.xxy+r.yzz)*r.zyx);
+        vec2 d=fract(tile)-.5-.54*(r.xy-.5);
+        float radius=.054+.132*r.z;
+        d.y+=d.x*(r.x-.5);
+        d.x*=1.45;
+        float aa=.016+4.*width;
+        float body=1.-smoothstep(radius-aa,radius+aa,length(d));
+        float lip=1.-smoothstep(radius-aa,radius+aa,length(d-vec2(.047,-.039)));
+        float tone=.15+.42*r.x-.25*r.y;
+        return 1.+(body*tone-.39*(lip-body))*(1.-smoothstep(.016,.068,width));
+      }
       float wetGlint(vec3 lamp,vec3 p,vec3 eye,float grit){
         vec3 ray=lamp-p;
         float r=dot(ray,ray);
@@ -300,6 +321,13 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           float well=1.-smoothstep(-.16,.43,min(pad,pathEnd)+grit*1.36);
           vec3 shale=vec3(.407,.298,.184)*(1.-.34*groove-.31*tread+.21*gravel.r);
           diffuseColor.rgb=mix(diffuseColor.rgb,shale,.73*loop);
+          float channel=min(abs(yardPoint.y-(${swales[0]})),abs(yardPoint.y-(${swales[1]})));
+          float reach=smoothstep(8.,12.,yardPoint.x)*(1.-smoothstep(25.,28.,yardPoint.x));
+          float bank=reach*(1.-smoothstep(.72,1.29,channel+1.8*grit));
+          vec3 grass=mix(vec3(.094,.139,.029),vec3(.204,.218,.05),.47+chips.g);
+          diffuseColor.rgb=mix(diffuseColor.rgb,grass*(1.-.29*moisture),bank);
+          float gritLight=roadChips(yardPoint,footprint);
+          diffuseColor.rgb*=mix(1.,gritLight,max(loop,well)*(1.-bank));
           // Let the same roots that darken the ground break up the verge.
           // Leave the tower's concrete pad and worn approach clear.
           float edgeGrowth=1.-smoothstep(1.74,2.35,abs(millWay.y-2.36));
@@ -355,10 +383,16 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
-        if(fieldNight>.001 && max(abs(millWay.x),abs(millWay.y))<6.){
-          vec2 diff=millWay-vec2(-${windmill.span},${windmill.span});
-          float pool=1.-smoothstep(.0,19.,dot(diff,diff));
-          totalEmissiveRadiance+=tungsten*diffuseColor.rgb*(pool*pool*fieldNight);
+        if(fieldNight>.001 && abs(millWay.x+3.5)<13. && abs(millWay.y-11.5)<18.){
+          vec3 p=vec3(millWay.x,0.,millWay.y);
+          vec3 spill=diffuseColor.rgb*yardLight(p);
+          if(moisture>.01){
+            vec3 eye=normalize(vEyeRay);
+            float spec=wetGlint(yardLight0,p,eye,rock)+wetGlint(yardLight1,p,eye,rock)
+                      +wetGlint(yardLight2,p,eye,rock)+wetGlint(yardLight3,p,eye,rock);
+            spill+=moisture*spec*max(0.,.37+.61*rock+.27*gravel.b);
+          }
+          totalEmissiveRadiance+=tungsten*fieldNight*spill;
         }
         if(fieldNight>.001 && abs(entryWay.x)<6. && abs(entryWay.y+23.)<32.){
           vec3 p=vec3(entryWay.x,0.,entryWay.y);

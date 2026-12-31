@@ -1,6 +1,8 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
+import type {Lighting} from "../lighting";
+import {lightCrops} from "./yardLamps";
 
 // Unroll the circumference across the top of the sheet. The lower
 // squares hold two different spirals of cut straw.
@@ -92,9 +94,10 @@ function roll(){
 }
 
 // One shared roll and material. Each farm has its own camera bounds.
-export function* hayBales(area:T.Group,rows:T.Vector3[][]){
+export function* hayBales(area:T.Group,rows:T.Vector3[][],light:Lighting){
   const map=yield* buildCanvasMap(768,640,straw);
   const material=new T.MeshLambertMaterial({map,vertexColors:true}),shape=roll();
+  lightCrops(material,light,"straw");
   const shades=["#fff0cc","#fffde7","#f0dfa9","#ffe4bd"].map(s=>new T.Color(s));
   for(const row of rows){
     const mesh=new T.InstancedMesh(shape,material,row.length);

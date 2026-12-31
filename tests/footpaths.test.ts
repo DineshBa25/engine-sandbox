@@ -12,6 +12,7 @@ import { home } from "../src/city/plan";
 import { driverBody } from "../src/city/fleet/footprint";
 import { pavilion,pavilionDepth,stationBlock } from "../src/city/fuel";
 import { greenTaps } from "../src/city/park/marketWalks";
+import { garden } from "../src/city/architecture/marketGarden";
 import { atPavilion } from "../src/city/park/pavilion";
 import { fillingStation } from "../src/city/fillingStation";
 
@@ -65,6 +66,29 @@ test("a visitor leaves Airport Road, shelters by the compass and walks back to t
     previous=p;
   }
   assert.ok(rest>4 && rest<6 && exit);
+});
+
+test("dog walkers leave both drinking bays open from the path centreline",()=>{
+  const path=sidewalkRoutes().find(p=>p.visit)!;
+  let passes=0;
+  for(let i=0;i<path.people.length;i++){
+    if(!path.people[i].dog)continue;
+    for(let t=0;t<path.loop/path.speed;t+=.1){
+      const lead=personAt(path,i,t);
+      for(const tap of greenTaps){
+        // One bay is on the street leg, the other beyond the turn.
+        // Sweep the whole approach from the path centre to each basin.
+        for(const p of [lead,dogPosition(lead,t)]){
+          const along=(p.x-pavilion.x)*tap.side;
+          const dx=Math.max(0,garden.offset-along,along-Math.abs(tap.x-pavilion.x));
+          const dz=Math.max(0,Math.abs(p.z-tap.z)-1.06);
+          assert.ok(Math.hypot(dx,dz)>.81);
+          if(dx<1.5 && dz===0)passes++;
+        }
+      }
+    }
+  }
+  assert.ok(passes>0);
 });
 
 test("dog walkers ease around corners and wait for a greeting without jumping ahead",()=>{

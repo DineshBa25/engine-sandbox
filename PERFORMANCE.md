@@ -5088,3 +5088,27 @@ The Integra remained in the bay while the player walked along the bend. The base
 | Looking along the wheat | 40 | 46 | 245,087 | 251,417 |
 
 At the gravel the sampled JS heap went from 458.1 to 459.7 MB. Removing the overlapping border saved 912 triangles in the field view. The shoots share the existing leaf texture and shadow map. The two first-frame loads measured 88.0 and 122.7 seconds respectively on the shared software renderer. Switching to night rain on the same walk at 960 × 540 used 51 draws and 310,685 triangles facing the mill.
+
+### Orchard Farm return lane and lanterns
+
+Compared with `f46c46c`, the following full game views repeat the walk from the same parked Integra. The first two use daylight at 1280 × 720. The last two use rain at night at 844 × 390. Counts include every pass submitted for the frame.
+
+| View | Earlier draws | New draws | Earlier triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Along the return lane | 543 | 544 | 1,133,774 | 1,141,562 |
+| Across the yard | 681 | 682 | 1,718,308 | 1,726,096 |
+| At the bales | 65 | 65 | 546,063 | 551,727 |
+| Facing the wind pump | 51 | 51 | 300,155 | 306,095 |
+
+The JS heap at the lane sampled 459.7 and 458.9 MB. The first playable frame took 122.7 and 225.5 seconds on desktop and 62.6 and 161.4 seconds in phone emulation. The four frames at the pump ranged from 453 to 1,165 ms before and 2,161 to 3,405 ms after. Multiple browser runs and tests shared the software renderer during the new runs. These times require a separate check on a phone.
+
+For a closer comparison, Chromium drew both versions of the lowlands at 640 × 360 with the same four cameras, alternating which version went first. Each median includes a one-pixel readback and eight measured frames per version after two warm-ups. The night camera uses the wet surface. The mill view kept the same number of draws. Each daylight view added one draw. Texture counts were unchanged at 9, 9, 10 and 12. Geometry counts went from 21 to 22 in the first pose and stayed at 25, 34 and 38 in the others.
+
+| Lowlands only | Earlier median ms | New median ms |
+| --- | ---: | ---: |
+| Gravel close up | 667.0 | 489.3 |
+| Wet yard at night | 494.7 | 408.9 |
+| Farmhouse | 605.4 | 606.8 |
+| Farm entrance | 1,081.2 | 799.1 |
+
+These timings vary with contention and shader warm-up. The repeated geometry and submission counts are the most useful cost comparison here.

@@ -6,7 +6,10 @@ import {pavilion,stationBlock} from "../fuel";
 // and the stop separately so neither changes the walker’s stride length.
 export function marketCircuit(length:number,width:number,radius:number,speed:number){
   const approach=width/2,across=pavilion.z-stationBlock.z+.89;
-  const branch=garden.offset+.83,turn=1.56,arc=turn*Math.PI/2;
+  // Use the inside edge of the 3.625 m aisle beside each drinking bay.
+  // The dog leads on the right, up to 52 cm toward the fountain. Keep
+  // its paws beyond the player's 81 cm yielding radius at the centreline.
+  const branch=garden.offset-1.375,turn=1.1,arc=turn*Math.PI/2;
   const straight=approach-across-2*turn;
   const half=2*arc+straight+branch-turn;
   const rectangle=2*(length+width),perimeter=rectangle-(8-2*Math.PI)*radius;

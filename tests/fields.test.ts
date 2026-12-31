@@ -15,13 +15,14 @@ import {stand} from "../src/city/aviation/appleStand";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {windmill,farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
+import {windmill,farmLoop,farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {roadSurface} from "../src/city/roadSurface";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
+import {yardPosts} from "../src/city/aviation/yardLamps";
 import {millBorder} from "../src/city/aviation/farmGarden";
 
 test("the wheat verge leaves walking room from the visitor loop to the mill brake",()=>{
@@ -37,6 +38,22 @@ test("the wheat verge leaves walking room from the visitor loop to the mill brak
     if(flower)flowers++;
   });
   assert.ok(low>80 && flowers>20);
+});
+
+test("the yard lights stand off the gravel loop and the track to the sliding gate",()=>{
+  const root=new T.Group(),solids=obstacles(),yard=yards[0];
+  const lamps:T.Vector3[]=[];
+  windpump(root,lighting(),solids,(u,v,y)=>lamps.push(new T.Vector3(v,y,-u)));
+  assert.equal(lamps.length,4);
+  for(const {base,bulb} of yardPosts){
+    const x=windmill.x+base.x,z=windmill.z+base.z;
+    assert.ok(solids.blocked(x,z,fieldRise(x,z),.14));
+    assert.ok(lamps.some(p=>Math.hypot(p.x-windmill.x-bulb.x,p.z-windmill.z-bulb.z)<.01));
+  }
+  for(const [u,v] of farmLoop)
+    assert.ok(!solids.blocked(yard.x+u,yard.z+v,yard.level,2.98));
+  for(let x=yard.x+31;x<fieldGate.x;x+=.25)
+    assert.ok(!solids.blocked(x,fieldGate.z,yard.level,2.6));
 });
 
 test("the well brake furls the mill and stops the geared pump, then catches the wind again",()=>{
@@ -62,8 +79,12 @@ test("the well brake furls the mill and stops the geared pump, then catches the 
   const stop=run(80);
   assert.ok(wheel.rotation.z>1 && Math.abs(head.rotation.y)<.001);
   assert.equal(stop.action,"Stop windmill");
+  const handle=part("mill brake"),released=handle.rotation.x;
   stop.use!();
+  run(1);
+  const travelling=handle.rotation.x;
   const start=run(72);
+  assert.ok(released<travelling && travelling<handle.rotation.x);
   const angle=wheel.rotation.z;
   run(20);
   assert.equal(angle,wheel.rotation.z);
@@ -71,6 +92,7 @@ test("the well brake furls the mill and stops the geared pump, then catches the 
   assert.equal(start.action,"Release brake");
   start.use!();
   run(52);
+  assert.ok(Math.abs(handle.rotation.x-released)<.001);
   assert.notEqual(angle,wheel.rotation.z);
   assert.equal(Math.abs(head.rotation.y),0);
   light.front.wind.x=17;
@@ -230,6 +252,20 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
   }
   assert.ok(Math.abs(farmRoad(visitorBay.x,visitorBay.z)!-visitorBay.height)<.001);
+  // Check both halves of the small triangles at the crown and channels.
+  // The 90 mm difference also applies on the original verge.
+  const yard=yards[0];
+  for(const u of [5.28,13.49,18.12,24.71,27.3,29.41]){
+    for(const v of [-26.8,-23.16,-22.4,-19.04,-18.39,-9.28,-7.57]){
+      const x=yard.x+u,z=yard.z+v,road=farmRoad(x,z)!;
+      const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObject(inset);
+      assert.equal(hits.length,1);
+      assert.ok(Math.abs(hits[0].point.y+.09-road)<.001);
+      assert.equal(farmFloor(x,z),road);
+    }
+  }
+  assert.ok(fieldRise(yard.x+16,yard.z-23)-fieldRise(yard.x+16,yard.z-18.5)>.27);
   assert.equal(farmRoad(channelX(-616),-616),undefined);
   const customer={...home.truck,...stand,z:stand.z-2};
   for(let x=stand.x;x>=homesteads[0].x;x-=.08){

@@ -84,6 +84,37 @@ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
   grid[j*(cols+1)+i]=height(north+i*dx,harbor+j*dz);
 }
 
+// Keep the house, barn, hay and visitor parking on their level pads.
+// The return track sheds water toward two grass channels in the loop.
+// Use the existing roadbed stations with closer transverse samples here.
+const yard=yards[0],pitch=dx/8;
+const startRow=Math.floor((yard.x+5-north)/pitch),endRow=Math.ceil((yard.x+30-north)/pitch);
+const bankStart=yard.z-27,bankPitch=.5;
+const sections=Array.from({length:41},(_,i)=>bankStart+i*bankPitch);
+export const swales=[-18.46,-9.21];
+const levels=Array.from({length:endRow-startRow+1},(_,i)=>{
+  const u=north+(i+startRow)*pitch-yard.x;
+  const extent=smooth(u,5,12)*(1-smooth(u,24,30));
+  const crown=.143+.022*Math.cos(u*.45);
+  return sections.map(z=>{
+    const v=z-yard.z;
+    const road=crown*(1-smooth(Math.abs(v+23),.14,3.71));
+    const hollow=(centre:number,width:number)=>1-smooth(Math.abs(v-centre),.075,width);
+    return extent*(road-.172*hollow(swales[0],1.43)-.112*hollow(swales[1],1.18));
+  });
+});
+
+function yardRelief(x:number,z:number){
+  const a=(x-north)/pitch-startRow,b=(z-bankStart)/bankPitch;
+  if(a<=0 || a>=levels.length-1 || b<=0 || b>=sections.length-1)return 0;
+  const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j;
+  const left=levels[i],right=levels[i+1];
+  // Equal section lengths in roadbed.connect split on the low-left
+  // to high-right diagonal. Interpolate the same face for feet and tyres.
+  return u>=v ? (1-u)*left[j]+(u-v)*right[j]+v*right[j+1]:
+    (1-v)*left[j]+(v-u)*left[j+1]+u*right[j+1];
+}
+
 // Sample the same two triangles per parcel as PlaneGeometry. Evaluating
 // the analytic field under a trunk can otherwise leave roots in mid-air.
 export function fieldRise(x:number,z:number){
@@ -91,8 +122,9 @@ export function fieldRise(x:number,z:number){
   const a=(x-north)/dx,b=(z-harbor)/dz;
   const i=Math.min(cols-1,Math.floor(a)),j=Math.min(rows-1,Math.floor(b)),n=j*(cols+1)+i;
   const u=a-i,v=b-j,R=grid[n+1],B=grid[n+cols+1];
-  return u+v<=1 ? grid[n]*(1-u-v)+R*u+B*v:
+  const rise=u+v<=1 ? grid[n]*(1-u-v)+R*u+B*v:
     grid[n+cols+2]*(u+v-1)+R*(1-v)+B*(1-u);
+  return x>yard.x+2 && x<yard.x+33 ? rise+yardRelief(x,z):rise;
 }
 
 export function valleyFloor(){
@@ -140,9 +172,12 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
     // join both shoulders to the same section as the gravel centre.
     const section=r ? [-r-1,-r,r,r+1]:lip ? [...offsets,-3.7,3.7]:offsets;
     const zs=[lo,hi,...section.map(d=>center+d)];
+    const inYard=!gate && i>=startRow && i<=endRow;
+    if(inYard)zs.push(...sections);
     // Keep the field samples beyond both ditches, including every
     // original vertex at the far end of the cut.
     for(let z=lo+dz;z<hi-.01;z+=dz){
+      if(inYard && z>=bankStart && z<=sections[sections.length-1])continue;
       if(i===stations.length-1 || Math.abs(z-center)>9)zs.push(z);
     }
     zs.sort((a,b)=>a-b);

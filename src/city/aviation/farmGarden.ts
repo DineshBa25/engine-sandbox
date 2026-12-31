@@ -1,6 +1,8 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,homesteads,orchardLane,yards} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,homesteads,orchardLane,swales,yards} from "./farmGround";
+import type {Lighting} from "../lighting";
+import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
 
 function beds(){
@@ -99,6 +101,26 @@ export function millBorder(grow:(x:number,z:number,h:number,flower:boolean)=>voi
   }
 }
 
+// Stagger rushes and drifts of daisies along the hollows. Each strip
+// breaks before the turn. The drive, the middle track and the parking
+// space stay clear, including the side the player steps out on.
+export function swalePlants(grow:(x:number,z:number,h:number,angle:number,tint:string,flower:boolean)=>void){
+  const rng=seeded(28462);
+  for(const [i,line] of swales.entries()){
+    for(let j=0;j<315;j++){
+      const x=10.1+rng()*16.84,t=rng()*2-1;
+      const edge=.73+.18*Math.sin(x*1.4)+.14*Math.sin(x*.83);
+      const z=line+edge*t+.12*Math.cos(x*.88);
+      const patch=Math.sin(x*1.12+2.1*i)+.41*Math.cos(x*3.41-t);
+      const low=1-t*t;
+      const h=.184+(.23+.21*rng())*low+.116*patch;
+      const flower=patch>.33 && j%3===0;
+      const tint=flower ? i ? "#f4d6ff":"#ffe9ba":j%4 ? "#c2d898":"#f8db9e";
+      grow(x,z,Math.max(.153,h),rng()*Math.PI,tint,flower);
+    }
+  }
+}
+
 // Mow a narrow shoulder and the walking route. Taller grass follows
 // the hollows, with dense clumps under the rails and between the trees.
 function drivePlanting(){
@@ -164,11 +186,11 @@ function drivePlanting(){
       brush.card(flower ? 5:4,x,y,z,h*.69,h,angle+side*.785,tint,side*h*.09,2.84);
     }
   });
-  for(let i=0;i<92;i++){
-    const t=i*.19,x=11.2+t,z=-8.99-.35*Math.sin(.62*x)-rng()*.81;
-    if(x>24.1)continue;
-    clump(x,z,.179+rng()*.34,i%9===0);
-  }
+  swalePlants((x,z,h,angle,tint,flower)=>{
+    const y=fieldRise(yard.x+x,yard.z+z)-yard.level-.136;
+    for(const sign of [-1,1])
+      brush.card(flower ? 5:4,x,y,z,.78*h,h,angle+.785*sign,tint,.11*h*sign,2.21);
+  });
   return brush.finish();
 }
 
@@ -218,11 +240,11 @@ function clearWell(garden:T.BufferGeometry,vergeStart:number){
 
 // All eight homes share the same plants. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
-export function gardens(area:T.Group,leaves:T.Material){
+export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting){
   const {geometry,vergeStart}=beds();
   const patches:{mesh:T.Mesh;x:number;z:number;range:number}[]=[];
-  function plot(land:T.BufferGeometry,x:number,y:number,z:number,side:number,range:number){
-    const mesh=new T.Mesh(land,leaves);
+  function plot(land:T.BufferGeometry,x:number,y:number,z:number,side:number,range:number,material=leaves){
+    const mesh=new T.Mesh(land,material);
     mesh.name="South Inlet / garden";
     mesh.position.set(x,y,z);
     mesh.scale.z=side;
@@ -232,7 +254,10 @@ export function gardens(area:T.Group,leaves:T.Material){
   }
   for(const h of homesteads)plot(h===homesteads[0] ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260);
   const entrance=yards[0];
-  plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243);
+  const vergeLeaves=leaves.clone();
+  vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
+  lightCrops(vergeLeaves,light,"verge");
+  plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
   const rng=seeded(412459);
   for(let row=0;row<4;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;

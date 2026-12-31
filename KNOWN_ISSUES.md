@@ -1085,6 +1085,6 @@ The bench above Orchard Farm looks back toward the city. The wheat is tall enoug
 
 The leaves and apples are drawn in clusters on angled surfaces. At very close range a cluster can look thin when viewed edge on. Apples on those trees are scenery. For an apple you can carry, use the packing line in the red barn.
 
-The wind pump models visible motion. The gearing, governor response and stroke are illustrative. There is no groundwater reservoir or irrigation simulation. The lever resets when the world reloads. The tower and delivery pipe block movement. The maintenance ladder is scenery. In the rainy night view the brake lamp lights the ground but its lens looks dim at arm's length.
+The wind pump models visible motion. The gearing, governor response and stroke are illustrative. There is no groundwater reservoir or irrigation simulation. The lever resets when the world reloads. The tower and delivery pipe block movement. The maintenance ladder is scenery. The four local lights affect the mill, posts, straw, verge and gravel. They do not light passing cars or cast moving shadows. The channels have a real grade and darken in rain. Water depth and flow are not simulated.
 
 The pavilion casts a fixed daytime shadow on the walk. Rain falls through the adjacent open pergolas. The corner benches and lanterns are fixed, and the public garden has no reserved parking.

@@ -5,13 +5,14 @@ import type {obstacles,Pose} from "../plan";
 import type {Encounter} from "../sidewalks";
 import type {Lamp} from "./bayLights";
 import {surface} from "./bayPavement";
-import {fieldRise,windmill} from "./farmGround";
+import {windmill} from "./farmGround";
+import {fitLamps,lightMill,millBase} from "./yardLamps";
 
 const {x,z,span,hub,radius}=windmill;
 const zinc="#a5b7b9",steel="#647879",iron="#344745",enamel="#a53924",cream="#fff3cd";
 type V=[number,number,number];
 
-function tower(root:T.Group){
+function tower(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
   const m=model();
   const point=(i:number,j:number,y:number):V=>{
     const r=span-(span-.246)*y/9.45;
@@ -21,6 +22,9 @@ function tower(root:T.Group){
     const a=i*span,b=j*span;
     m.box("#8c897e",[a,.071,b],.397,.364,.397);
     m.box(iron,[a,.272,b],.33,.047,.33);
+    for(const dx of [-.116,.116])for(const dz of [-.116,.116]){
+      m.addOwned(new T.CylinderGeometry(.025,.025,.033,6),zinc,[a+dx,.309,b+dz]);
+    }
     m.span(steel,point(i,j,.21),point(i,j,9.58),.09);
     for(let k=0;k<5;k++){
       const y=.33+k*1.782,next=y+1.782;
@@ -51,12 +55,20 @@ function tower(root:T.Group){
   for(const j of [-1,1])m.span(steel,[0,4.04,0],point(j,j,3.894),.054);
   m.box(iron,[-span,.972,span],.245,.483,.151);
   m.box("#d6a154",[-span,.946,span+.081],.206,.38,.028);
-  m.box(steel,[-span,1.597,span],.132,1.083,.119);
-  m.box(iron,[-span,2.094,span],.257,.052,.227);
-  m.box("#ffdd9a",[-span,1.983,span],.166,.178,.147);
+  for(let i=0;i<5;i++)m.box(iron,[-span,1.02+i*.019,span+.098],i===4 ? .109:.073,.007,.009);
+  m.box(steel,[-span,1.686,span],.132,1.222,.119);
+  for(const i of [-1,1]){
+    m.box(iron,[-span+i*.068,.878,span+.148],.038,.121,.144);
+    for(const h of [.787,1.109])
+      m.addOwned(new T.CylinderGeometry(.014,.014,.014,6).rotateX(Math.PI/2),zinc,[-span+i*.082,h,span+.1]);
+  }
+  m.addOwned(new T.CylinderGeometry(.033,.033,.221,10).rotateZ(Math.PI/2),zinc,[-span,.878,span+.18]);
   m.span(iron,[-span,2.053,span],point(-1,1,2.121),.055);
   m.span(steel,[-span,.98,span],[0,9.533,0],.018);
-  surface(root,m).name="Orchard Farm / well tower";
+  const glass=fitLamps(m,solids,lamp);
+  const frame=surface(root,m);
+  frame.name="Orchard Farm / well tower";
+  lightMill(frame,light,glass);
 }
 
 function windwheel(parent:T.Group){
@@ -113,11 +125,11 @@ function millHead(group:T.Group){
 // Follow the gearbox through a full three wheel turns per pump stroke.
 // Speed governor and linkage lengths are illustrative, in SI units.
 export function windpump(area:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,lamp:Lamp){
-  const y=fieldRise(x,z)-.09;
+  const y=millBase;
   const frame=new T.Group(),bearing=new T.Group();
   frame.position.set(x,y,z);
   area.add(frame);
-  tower(frame);
+  tower(frame,light,solids,lamp);
   frame.add(bearing);
   bearing.position.y=hub;
   const head=millHead(bearing),wheel=windwheel(head);
@@ -126,12 +138,21 @@ export function windpump(area:T.Group,light:Lighting,solids:ReturnType<typeof ob
   for(const h of [1.41,3.64,7.62])piston.box(enamel,[0,h,0],.104,.164,.104);
   const rod=surface(frame,piston);
   rod.name="Orchard Farm / sucker rod";
-  brake.box(enamel,[0,.248,.069],.062,.551,.085);
-  brake.box(enamel,[0,.542,.102],.26,.07,.136);
+  lightMill(rod,light);
+  brake.box(enamel,[0,.268,0],.061,.548,.053);
+  const grip=(x:number,y:number,r:number,w:number,color:string)=>
+    brake.addOwned(new T.CylinderGeometry(r,r,w,12).rotateZ(Math.PI/2),color,[x,y,0]);
+  grip(0,0,.052,.093,iron);
+  grip(0,.532,.05,.287,"#e04a24");
+  for(const side of [-1,1]){
+    grip(side*.15,.532,.054,.021,cream);
+    grip(side*.169,.532,.05,.018,enamel);
+  }
   const lever=surface(frame,brake);
   lever.name="Orchard Farm / mill brake";
-  lever.position.set(-span,.878,span+.116);
-  lamp(-z-span,x-span,y+1.983,"#ffce86",.77);
+  lever.position.set(-span,.878,span+.18);
+  lever.rotation.x=.51;
+  lightMill(lever,light);
   solids.add(x,z,span*2+.39,span*2+.39,y+2.12);
   solids.add(x,z,2.28,2.28,y+9.39,y+2.12);
   solids.add(x,z,4.11,4.11,y+hub+radius,y+hub-radius);
@@ -147,7 +168,7 @@ export function windpump(area:T.Group,light:Lighting,solids:ReturnType<typeof ob
     const target=locked ? 1:T.MathUtils.smoothstep(air,9,15);
     furl+=T.MathUtils.clamp(target-furl,-dt*.58,dt*.58);
     head.rotation.y=-Math.PI/2*furl;
-    lever.rotation.x=locked ? 2.47:.51;
+    lever.rotation.x=T.MathUtils.damp(lever.rotation.x,locked ? 2.47:.51,13,dt);
     const thrust=Math.max(0,air*Math.cos(head.rotation.y)-.47);
     speed=T.MathUtils.damp(speed,locked ? 0:Math.min(5.3,1.32*thrust/radius),locked ? 2.2:.72,dt);
     if(locked && speed<.015)speed=0;

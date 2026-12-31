@@ -4231,3 +4231,15 @@ The camera beside the packing house also revealed an older strip of plants over 
 The resulting Android version is 1798682392. The APK is 13,146,979 bytes with SHA-256 `c494e3555ba594ef8183aa296046261365ac7b7e097e75841b27b81c4f924a1b`. Its v2 and v3 signatures verified, and it uses the existing certificate. The 75 game files total 46,345,965 bytes. All matched the web build. The earlier drive and Market Green walk used version 1798681401.
 
 Offline Chromium loaded the final Android files, walked from the Integra in the visitor bay to the gravel loop and repeated all four daylight camera positions. The new verge leaves a clear gap between the gravel and the lever. The player used the map to change to night rain, approached the tower, stopped the mill and released the brake. No browser errors were recorded. The same brake actions worked with touch emulation on the preceding grass pass.
+
+### Orchard Farm after dark and a walk through Market Green
+
+The return lane rises over 27 cm above the nearest grass channel. Small gravel chips fade at distance. Grass and daisies follow the hollows between the wheel tracks. The new survey covers the turning loop while the farmhouse, packing house and parking pad stay level. At 42 points the sampled road and the rendered triangles agreed within 1 mm after accounting for the existing 90 mm turf offset.
+
+Three shaded lanterns lead from visitor parking toward the field gate and wind pump. The fourth lamp lights the lever and the tower feet. The red handle swings down to set the brake and back up to release it. On the way back, the lamps pick out the straw and the bend in the wet road.
+
+The farm checks used the offline Android game files in Chromium before the final Market Green path adjustment. The Integra walk at 1280 × 720 compared four viewpoints against `f46c46c`, then switched to night rain. A separate touch run at 844 × 390 set and released the brake twice, checked the tower at 390 × 844 and 320 × 568, returned to the bales, opened the sliding field gate, walked through it and closed it. Neither run logged browser errors. These are emulated viewports on software WebGL. See PERFORMANCE.md for matched costs and load times.
+
+Walkers from Airport Road now take a break beside the pavilion compass. They follow both paved approaches and put their umbrellas away under the roof. During the first walk from the Integra, Juno blocked the turn to the drinking fountain. Moving the turns toward the inside of each path leaves the centreline and the walk to each basin clear. A sweep of the full dog walking circuit checks both approaches.
+
+The full suite passed 1,181 tests before the last path adjustment. After adjusting it, TypeScript, the production build and 97 tests covering roads, farm terrain, weather, walking and traffic passed. Android build 1798684105 uses the same signing certificate, verified with v2 and v3 signatures. Its 75 game files, including 20 GLBs, match the web build byte for byte. The APK is 13,151,075 bytes with SHA-256 `03dba001311b4b5c1bd9830be610d8ffff8eaee4a5898588d8dc992a2346fac9`.
