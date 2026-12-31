@@ -4479,3 +4479,19 @@ The full suite passed 1,205 tests. After removing the hidden hoop caps, 30 tests
 In build 1798713564 the Sierra visit began at night in the rain. The driver watched the wipers and mirrors, got out at the visitor space, ordered and drank cider, picked the first apple and returned to the truck. The offline Chromium run ended with no blocked moves or browser errors.
 
 In build 1798714876 the farm skips unseen parts of the stand, walls and furnishings, planting and trim. Pixel comparisons of 24 fixed views against `c754f13` showed identical RGB output on the test renderer. See [the camera measurements](PERFORMANCE.md#orchard-farm-camera-visibility). With the complete game in the same parked Integra view, triangles went from 1,376,982 to 1,329,431 at 338 draws. Type checking, the web build, 21 field and resolution tests and the package checks passed. The original and updated captures ran with touch emulation on Linux. The new package uses the same signing certificate and includes all 75 files offline.
+
+### Walking back to the Sierra · build 1798714876
+
+All 1,205 tests passed on the committed visibility changes. Replayed the Integra visit in daylight, beginning at the parked car, using the counter and picking the first apple. That run used **Back to car** from the tree. A separate run selected **High** in the driving controls at 320 × 568 in night rain. The walker left the Sierra, passed the gate, poured and sipped cider, picked an apple, turned around and walked back through the arbor and along the flagstones. The **Driver door** prompt appeared within 14 cm of the spot where the walker started. Only then did the test use **Back to car**. Neither run reported a blocked move or browser error. These checks used the offline Android game files in Chromium.
+
+### Sierra in clear darkness · Harbor Drive
+
+The first night run reached the pier and then stopped partway into a left turn with a turning car beside the Sierra. The browser controller had a time limit on its cross-traffic check. For the repeat the test driver kept yielding on that left turn until the junction was clear and checked both ends of an approaching lane. The game retained its ordinary traffic and collision behavior. A successful repeat does not prove that every queue can clear itself.
+
+Chromium ran build 1798714876 offline in one session from a saved start in Pine Hills. Traffic stayed active. Emulated gamepad, touch and walking controls drove the game with a stepped clock and sampled WebGL frames. The measured driving legs totaled 9,538 m, excluding parking and the turnaround.
+
+- Reached Crown Center in 2,168 m and Alder Fuel after another 302 m. Shut down and took on 3.03 L, from 72.370 to 75.404 L.
+- Continued 1,239 m to the pier approach. Parked, walked across Library Street, ordered chowder at Salt & Fin and returned via Union Square. Restarted in the same space.
+- Traveled 4,526 m to the stop uphill from the merge. Made the 138 m turnaround and chose Pine Hills on the map. After another 1,303 m the parking cue appeared. The Sierra stopped in the visitor space at (−1163.22, 393.39) with **Arrived** showing, then the engine was switched off.
+
+No reset, fast travel, blocked movement or reported collision occurred after starting the successful drive. No browser errors were reported. Earlier daylight Sierra and rainy Integra drives used different builds. Each vehicle still needs the remaining combinations of light and weather, plus checks on physical Android hardware.

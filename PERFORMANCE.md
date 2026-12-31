@@ -5422,3 +5422,36 @@ Compared the `c754f13` landscape to the version with ordered triangle runs, usin
 | All 24 views combined | 6,378,326 | 5,349,110 | 3 fewer in total |
 
 These figures measure submitted triangles. The 16.1% reduction across the sampled views excludes other city layers, traffic and vehicles. It does not predict the change in phone frame time. The field test includes a room behind the driver, both house orientations, a deferred mirror camera and restoration of the full geometry when camera filtering ends.
+
+### Full game on the walk to the apples
+
+Replayed the same saved visitor space, walking inputs, cider order, sip and apple picking in the bundled game files from the two Android versions. At the last tree the test selected **Back to car** to resume driving. The new version used the same number of draw calls at eight stops and one fewer beside the first tree.
+
+| View | CSS pixels | Triangles in 1798713564 | Triangles in 1798714876 | New draws | New JS heap |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Parked Integra | 844 × 390 | 1,376,982 | 1,329,431 | 338 | 473 MB |
+| Garden gate | 844 × 390 | 901,016 | 842,713 | 197 | 491 MB |
+| Counter | 1024 × 768 | 837,929 | 810,735 | 135 | 495 MB |
+| Mid-pour | 1280 × 720 | 889,231 | 862,229 | 147 | 491 MB |
+| Holding cider | 320 × 568 | 666,272 | 607,782 | 99 | 492 MB |
+| Facing the arbor | 844 × 390 | 300,779 | 254,036 | 54 | 496 MB |
+| Pick apple | 844 × 390 | 325,389 | 284,942 | 55 | 501 MB |
+
+Time to simulator startup in the shared software-rendered runs was 284 s and 259 s respectively, including browser work, the initial simulation and shader compilation. Other jobs were running during both visits. The heap snapshots differ by up to 5 MB and exclude GPU allocations.
+
+Compared with the simpler pre-arbor landscape in `e1d3394`, paired median render and readback time ratios after clipping were 1.24 at the entrance, 1.07 at the grove and 1.17 at night on wet pavement. A repeat with one llvmpipe thread measured median paired graphics-process CPU time ratios of 1.11, 1.17 and 1.19. All three CPU interquartile ranges crossed 1.0. The extra shading and plants may still cost frame time despite the geometry savings. A separate experiment removing the stand's back faces changed pixels and did not show a consistent benefit, so it was discarded. The device frame rate and power cost remain open.
+
+The return walk used build 1798714876 in night rain on High with a device pixel ratio of 2 at 320 × 568 CSS pixels. The canvas was 640 × 1048. The outbound approach recorded 382 draws, 484,284 triangles and 475 MB of JS heap. Facing the Sierra and packing house on the way back recorded 797 draws, 1,114,645 triangles and 480 MB. The phone was emulated and the clock was stepped.
+
+### Sierra at night on Harbor Drive · build 1798714876
+
+Sampled the bundled game at 844 × 390 in Chromium with software WebGL, traffic, an emulated gamepad and touch. The 9.54 km run used a stepped clock and sampled renders. Counts include mirror and shadow passes. The different viewpoints capture heavy frames and cannot establish real-time performance.
+
+| Camera and location | Draws | Triangles | JS heap |
+| --- | ---: | ---: | ---: |
+| Driver on the approach to Crown Center | 1,122 | 3,035,276 | 480 MB |
+| Parked outside Maple Place | 988 | 1,597,106 | 504 MB |
+| Walking at Salt & Fin | 87 | 348,073 | 498 MB |
+| Ridge Highway merge | 894 | 1,182,401 | 518 MB |
+| Facing downhill after the turnaround | 1,329 | 2,324,883 | 491 MB |
+| Visitor space at Pine Hills | 941 | 1,707,074 | 506 MB |
