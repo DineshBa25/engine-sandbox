@@ -15,12 +15,52 @@ import {stand} from "../src/city/aviation/appleStand";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
+import {windmill,farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {roadSurface} from "../src/city/roadSurface";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
+import {windpump} from "../src/city/aviation/windpump";
+
+test("the well brake furls the mill and stops the geared pump, then catches the wind again",()=>{
+  const root=new T.Group(),light=lighting(),solids=obstacles();
+  const update=windpump(root,light,solids,()=>{});
+  const {x,z,span}=windmill;
+  const visitor={...home.truck,x:x-span,z:z+span+1,height:fieldRise(x,z)};
+  assert.equal(farmHint(visitor.x,visitor.z),"Orchard Farm · Wind pump");
+  assert.equal(farmHint(visitor.x,visitor.z+7),"Mill brake · 8 m");
+  assert.ok(!solids.blocked(visitor.x,visitor.z,visitor.height,.38));
+  assert.ok(solids.blocked(x,z,visitor.height,.38));
+  const part=(name:string)=>root.getObjectByName("Orchard Farm / "+name)!;
+  const wheel=part("wind wheel"),rod=part("sucker rod"),head=part("gearbox");
+  let t=0;
+  function run(frames:number){
+    for(let i=0;i<frames;i++){
+      update(x,z,t+=.05);
+      assert.ok(Math.abs(rod.position.y-.105*Math.cos(wheel.rotation.z/3))<1e-8);
+    }
+    return update(x,z,t,visitor)!;
+  }
+  assert.equal(update(x,z,t,{...visitor,z:z-3}),undefined);
+  const stop=run(80);
+  assert.ok(wheel.rotation.z>1 && Math.abs(head.rotation.y)<.001);
+  assert.equal(stop.action,"Stop windmill");
+  stop.use!();
+  const start=run(72);
+  const angle=wheel.rotation.z;
+  run(20);
+  assert.equal(angle,wheel.rotation.z);
+  assert.equal(head.rotation.y,-Math.PI/2);
+  assert.equal(start.action,"Release brake");
+  start.use!();
+  run(52);
+  assert.notEqual(angle,wheel.rotation.z);
+  assert.equal(Math.abs(head.rotation.y),0);
+  light.front.wind.x=17;
+  run(40);
+  assert.equal(head.rotation.y,-Math.PI/2);
+});
 
 test("closed packing doors hide equipment until an eye clears a corner or a door moves",()=>{
   const c=new Proxy({}, {get:()=>()=>c});

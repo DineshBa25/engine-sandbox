@@ -1,6 +1,6 @@
 import * as T from "three";
 import type {Tree} from "./foliage";
-import {yards,footway,overlook} from "./farmGround";
+import {windmill,yards,footway,overlook} from "./farmGround";
 import {dayShadow} from "../lighting";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
@@ -59,6 +59,16 @@ export function orchardShade(trees:Tree[]){
   stamp(756,-1150+7.74,.73,2.48,.83,0,true);
   stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];
+  const mill=windmill;
+  for(const i of [-1,1])for(const j of [-1,1]){
+    stamp(mill.x+i*mill.span,mill.z+j*mill.span,.42,.43,.99,0,true);
+    for(let k=0;k<=28;k++){
+      const r=mill.span-(mill.span-.246)*k/28,y=k*9.45/28;
+      stamp(mill.x+i*r+y*dayShadow.x,mill.z+j*r+y*dayShadow.y,.24,.24,.65,1);
+    }
+  }
+  stamp(mill.x,mill.z,.84,.84,.95,0);
+  stamp(mill.x+9.16*dayShadow.x,mill.z+9.16*dayShadow.y,.9,.76,.75,1,true);
   stamp(overlook.x,overlook.z,.61,1.38,.81,0,true);
   stamp(overlook.x+.38,overlook.z-.28,.62,1.36,.83,1,true);
   for(const side of [-1,1]){

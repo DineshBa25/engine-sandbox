@@ -22,6 +22,7 @@ import {paintPlot} from "./sunflowerPlot";
 import {sunflowerWalk} from "./sunflowers";
 import {ridgeBench,ridgeSeat} from "./ridgeBench";
 import {fieldGate} from "./fieldGate";
+import {windpump} from "./windpump";
 import type {RoadUser} from "../fleet/footprint";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway,canal,crossLanes,fieldLanes} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
@@ -222,6 +223,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   yield;
   const stand=appleStand(area,light,solids,lamp);
   const gate=fieldGate(area,solids,lamp,light,slide);
+  const pump=windpump(area,light,solids,lamp);
   finish();
   root.add(area);
   // Keep the inset in the terrain at every distance. Only the small
@@ -232,8 +234,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const packing=barn(x,z,seconds,walker,driver);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
+    const mill=pump(x,z,seconds,walker);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     if(area.visible)forest();
-    return rooms(x,z,seconds,walker)??offer??field??packing??(walker && ridgeSeat(walker));
+    return rooms(x,z,seconds,walker)??offer??field??mill??packing??(walker && ridgeSeat(walker));
   };
 }

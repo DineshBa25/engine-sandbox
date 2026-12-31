@@ -1,7 +1,7 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {bottomland,farmLoop as drive,footway,orchardGate,overlook,visitorBay,yards} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,footway,orchardGate,overlook,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
@@ -153,6 +153,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   land.setAttribute("yardFrame",frame);
   mat.roughnessMap=grit();
   const yard=yield* buildCanvasMap(1024,896,courtyard);
+  yard.anisotropy=8;
   // Track the second map on the material so the normal city teardown owns it.
   mat.alphaMap=yard;
   const shade=orchardShade(trees);
@@ -275,6 +276,31 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         tone*=1.-.24*apron;
         vec3 verge=mix(tone,vec3(.144,.196,.054),smoothstep(-.13,.34,edge));
         diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+        // Keep narrow tread marks in world metres instead of magnifying
+        // the 125 mm survey texels at the visitor parking bay. Fade them
+        // before the alternating lugs are too small to resolve.
+        vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
+        vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
+        vec2 footprint=fwidth(fieldMetres);
+        if(abs(yardPoint.x-23.)<23. && abs(yardPoint.y+16.)<19.){
+          vec2 path=abs(yardPoint-vec2(9.,-14.))-vec2(17.,4.);
+          float offset=length(max(path,vec2(0.)))-5.;
+          float grit=.116*chips.r+.083*flecks.a+.23*gravel.g;
+          float wheel=abs(offset)-.94;
+          float groove=1.-smoothstep(.105,.38,abs(wheel)+grit*.54);
+          float lug=abs(fract(yardPoint.x/.22-abs(wheel)*2.85)-.5);
+          float tread=1.-smoothstep(.066,.28,lug);
+          tread*=(1.-smoothstep(.08,.169,abs(wheel)))*(1.-smoothstep(.029,.124,footprint.x));
+          tread*=1.-smoothstep(24.,26.,yardPoint.x);
+          float loop=smoothstep(6.,13.,yardPoint.x)*(1.-smoothstep(2.38,3.49,abs(offset)+grit));
+          float pad=max(abs(millWay.x),abs(millWay.y))-1.91;
+          float spur=abs(dot(millWay-vec2(-1.17,1.),vec2(.617,.787)));
+          float pathEnd=max(spur-.74,max(millWay.y-7.1,-millWay.y));
+          float well=1.-smoothstep(-.16,.43,min(pad,pathEnd)+grit*1.36);
+          vec3 shale=vec3(.407,.298,.184)*(1.-.23*groove-.24*tread+.21*gravel.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,shale,.73*loop);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.268,.206,.142),well*.93);
+        }
         // A 125 mm chalk line belongs only to the signed parking space.
         // Filter the edges in screen space so the two lines hold at an angle.
         vec2 bay=abs(fieldMetres-vec2(${visitorBay.x.toFixed(3)},${visitorBay.z.toFixed(3)}));
@@ -322,6 +348,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        if(fieldNight>.001 && max(abs(millWay.x),abs(millWay.y))<6.){
+          vec2 diff=millWay-vec2(-${windmill.span},${windmill.span});
+          float pool=1.-smoothstep(.0,19.,dot(diff,diff));
+          totalEmissiveRadiance+=tungsten*diffuseColor.rgb*(pool*pool*fieldNight);
+        }
         if(fieldNight>.001 && abs(entryWay.x)<6. && abs(entryWay.y+23.)<32.){
           vec3 p=vec3(entryWay.x,0.,entryWay.y);
           vec3 spill=diffuseColor.rgb*fieldLight(p)*.93;

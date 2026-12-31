@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {fieldRise,gateOrchard,homesteads,orchardLane,yards} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,homesteads,orchardLane,yards} from "./farmGround";
 import {sprays} from "./foliage";
 
 function beds(){
@@ -126,6 +126,25 @@ function drivePlanting(){
       clump(x+d*Math.cos(a),z+d*Math.sin(a),h,i%7===0 && h>.26);
     }
   }
+  // Broken field edges along the mill strip. Leave the front of the
+  // brake and a worn access path from the turning circle clear.
+  const mx=windmill.x-yard.x,mz=windmill.z-yard.z;
+  for(let i=0;i<454;i++){
+    const x=6+rng()*38,z=mz+.98+rng()*1.76;
+    if(x>mx-4.4 && x<mx+1.1)continue;
+    const h=.29+rng()*.53+.14*Math.sin(x*1.5);
+    clump(x,z,h,i%10===0);
+  }
+  for(let i=0;i<120;i++){
+    const a=i*2.41,r=2.62+.66*rng();
+    if(Math.sin(a)>.38)continue;
+    clump(mx+r*Math.cos(a),mz+r*Math.sin(a),.41+rng()*.51,i%6===0);
+  }
+  for(let i=0;i<92;i++){
+    const t=i*.19,x=11.2+t,z=-8.99-.35*Math.sin(.62*x)-rng()*.81;
+    if(x>24.1)continue;
+    clump(x,z,.179+rng()*.34,i%9===0);
+  }
   return brush.finish();
 }
 
@@ -155,7 +174,25 @@ function verge(brush:ReturnType<typeof sprays>,mid:number){
     5.67+i*.153,.85,.52+.51*rng(),i,"#ecd99b",2);
 }
 
-// All eight homes use the same geometry. Cull the low plants beyond the
+// Cut the pump pad out of the one field that has a tower. Keep the same
+// planted rows and buffers everywhere else. The two bottom corners of
+// each four-vertex card give its root position even on tilted stalks.
+function clearWell(garden:T.BufferGeometry){
+  const index=garden.index!,p=garden.attributes.position;
+  const entrance=homesteads[0],indices:number[]=[];
+  for(let i=0;i<index.count;i+=6){
+    const a=index.getX(i),b=index.getX(i+1);
+    const u=entrance.x+(p.getX(a)+p.getX(b))*.5-windmill.x;
+    const v=entrance.z+(p.getZ(a)+p.getZ(b))*.5-windmill.z;
+    if(Math.abs(u)<2.68 && Math.abs(v)<2.81)continue;
+    for(let j=0;j<6;j++)indices.push(index.getX(i+j));
+  }
+  const cut=new T.BufferGeometry().setIndex(indices);
+  for(const [name,attr] of Object.entries(garden.attributes))cut.setAttribute(name,attr);
+  return cut;
+}
+
+// All eight homes share the same plants. Cull the low plants beyond the
 // surrounding fields and split the long approach at the bend.
 export function gardens(area:T.Group,leaves:T.Material){
   const geometry=beds();
@@ -169,7 +206,7 @@ export function gardens(area:T.Group,leaves:T.Material){
     area.add(mesh);
     patches.push({mesh,x,z,range});
   }
-  for(const h of homesteads)plot(geometry,h.x,h.level,h.z,h.side,260);
+  for(const h of homesteads)plot(h===homesteads[0] ? clearWell(geometry):geometry,h.x,h.level,h.z,h.side,260);
   const entrance=yards[0];
   plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243);
   const rng=seeded(412459);
