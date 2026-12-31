@@ -68,6 +68,53 @@ test("Auto ignores warmup, isolated spikes, paused samples and long gaps",()=>{
   assert.equal(writes.length,2);
 });
 
+test("on foot Auto sharpens a still phone view, restoring the moving scale on the first input",()=>{
+  const {view,scale,frames,writes}=probe();
+  const pose={x:1177,z:-1047,height:2.93,heading:0,pitch:0,bank:0};
+  frames(122,50);
+  let now=6100;
+  const read=(n:number)=>{for(let i=0;i<n;i++)view.frame(now+=50,false,pose);};
+  read(25);
+  assert.equal(scale(),1);
+  read(30);
+  assert.equal(scale(),1.5);
+  pose.heading+=.01;
+  read(1);
+  assert.equal(scale(),1);
+  read(25);
+  assert.equal(scale(),1.5);
+  view.frame(now+=50);
+  assert.equal(scale(),1);
+  read(26);
+  view.resize(1280,720,2,true);
+  read(50);
+  assert.deepEqual(writes.map(w=>w[2]),[2,1.5,1,1.5,1,1.5,1,1.5,1]);
+});
+
+test("the extra detail backs off under pressure and respects pause and manual limits",()=>{
+  const {view,scale,frames}=probe();
+  const pose={x:0,z:0,height:0,heading:0,pitch:0,bank:0};
+  frames(122,50);
+  let now=6100;
+  const read=(n:number,step=33)=>{for(let i=0;i<n;i++)view.frame(now+=step,false,pose);};
+  read(46);
+  assert.equal(scale(),1.5);
+  read(1,100);read(3);
+  assert.equal(scale(),1.5);
+  read(6,50);read(50);
+  assert.equal(scale(),1);
+  read(950);
+  assert.equal(scale(),1.5);
+  view.frame(now+=33,true,pose);
+  assert.equal(scale(),1);
+  setCityQuality("Performance");
+  read(80);
+  assert.equal(scale(),1);
+  setCityQuality("High");
+  read(160,60);
+  assert.equal(scale(),2);
+});
+
 test("manual choices act while paused, keep the studio sharp and avoid duplicate canvas resizes",()=>{
   const {frames,view,writes,scale}=probe();
   setCityQuality("Performance");

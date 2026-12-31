@@ -5387,3 +5387,9 @@ Both captures used a 320 × 568 touch viewport, a device pixel ratio of 2 and th
 | High selected through Driving controls | 640 × 1048 | 158 | 766,155 | 481.2 MB |
 
 High kept the original leaves, siding and path edges legible on the emulated display. The larger buffer has four times as many pixels. Heap figures exclude GPU allocations. These captures cannot establish a frame rate or battery cost on Android.
+
+### Auto while looking at the trellis
+
+In touch Chromium at 320 × 568 CSS pixels and device pixel ratio 2, the active canvas below the controls rose from 320 × 524 to 480 × 786 when the camera settled. That is 2.25 times the pixels. The moving view used 158 draws, 766,155 triangles and 480.5 MB of JS heap. The later frame used 159 draws, 766,219 triangles and 482.2 MB. The scene continued to run between captures. The first turn input restored 320 × 524. After a second stop the buffer reached 480 × 786 again and returned to 320 × 524 when the clock slowed from 50 to 70 ms steps.
+
+This measures the controller response to simulated intervals and the resulting WebGL pixels. A phone's actual frame pacing, power and GPU memory cost still need hardware testing.

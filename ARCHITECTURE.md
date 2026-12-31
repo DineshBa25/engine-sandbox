@@ -130,6 +130,8 @@ For a browser regression run, build the site, then run `python3 scripts/check-gr
 
 Auto uses unscaled animation timestamps. It skips 12 intervals, then counts windows of 48. At least 30 intervals over 34 ms lower the scale by 0.5 down to 1×. Three successive windows with at least 42 intervals below 22 ms restore one step. Resizing, pausing, a long gap or a scale change restarts sampling. The feedback loop never increases the rendering density beyond the High limit.
 
+Only the walking camera supplies a pose to `sceneResolution`. At 1× in Auto, an unchanged pose for 1.25 s with mean intervals of 22–51 ms can use up to 1.5× and 691,200 pixels. The override has its own buffer scale. A key, drag, changed pose, covered camera or return to driving drops it. Five accumulated late intervals above the larger of 34 ms and 110% of the previous mean trigger a 30 s cooldown. Each good interval removes one late interval. A faster device can still recover to native density using the ordinary windows. See [MDN on CSS and physical pixels](https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio) and [Android frame pacing](https://developer.android.com/games/sdk/frame-pacing).
+
 With the built site on port 4173, run `python scripts/check-quality.py` for controlled slow and fast frames. Run it separately with `--preferences` for shared storage, `--capture .cache/graphics-layout` for WebGL screenshots or `--mode drive --timing` for a readback benchmark.
 
 ## Manual clutch

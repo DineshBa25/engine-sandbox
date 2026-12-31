@@ -548,7 +548,9 @@ export function usePowertrainScene({
       // Limit only the two camera passes, and only once the car has stopped.
       const inactive = document.hidden || (street.drivePad.held() && !street.drivePad.panelPressure());
       const covered = inactive && state.vehicleSpeed===0 && !street.album.shutter;
-      const draw = resolution.frame(inactive && !covered ? undefined : now,covered);
+      const walker=street.pose && !street.keys.size && !street.lookDrag && !street.walkBlocked &&
+        !street.trip && !street.bus && !street.cycle && !street.ride ? street.pose:undefined;
+      const draw = resolution.frame(inactive && !covered ? undefined : now,covered,walker);
       const outputSpeed = state.outputRpm * Math.PI / 30;
       const wheelAngularSpeed = outputSpeed * (state.rollingGear==="R" ? -1:1);
       updateDriveMode(state, dt);

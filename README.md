@@ -40,7 +40,7 @@ Keep the signing key and password in `.android-local/` private and back them up 
 
 ## From the city to South Inlet
 
-If the gravel and lettering look soft on a high-density phone, open **Driving controls → City graphics → High** before getting out. The setting keeps the 3D view at its highest supported resolution, up to twice the screen's CSS dimensions. **Auto** adjusts to frame times. Use **Performance** if you need smoother steering on a slower device.
+If the gravel and lettering look soft on a high-density phone, open **Driving controls → City graphics → High** before getting out. The setting keeps the 3D view at its highest supported resolution, up to twice the screen's CSS dimensions. **Auto** adjusts to frame times. On a high-density phone, pause for a moment on foot to let Auto sharpen the view if the device has enough capacity. Moving or turning restores the usual setting. Use **Performance** if you need smoother steering on a slower device.
 
 In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → Alder Air 380**. You can also use **Map → Choose aircraft**. From Gannet Bay, use **Flight menu → Port Alder · 36**. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings, then bring thrust to idle at 40 ft and brake promptly on touchdown. The short 1,600 m strip is a sandbox challenge. For the regular guided circuit, choose **Gannet Bay · B3**.
 

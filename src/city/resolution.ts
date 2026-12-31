@@ -1,4 +1,5 @@
 import type { WebGLRenderer } from "three";
+import type {Pose} from "./plan";
 import {cityQuality} from "./quality";
 
 // Cap supersampling in the live city at a full-HD frame. Keep the canvas
@@ -12,7 +13,9 @@ export function scenePixelRatio(width:number,height:number,dpr:number,inCity:boo
  * city supersampling changes. A resize or pause breaks a sampling window. */
 export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSize">, onResize?:()=>void) {
   let width=0, height=0, dpr=0, inCity=false;
-  let mode=cityQuality(), maximum=1, scale=1;
+  let mode=cityQuality(), maximum=1, scale=1, displayed=1;
+  let study:(Pose & {since:number; count:number; budget:number; late:number})|undefined;
+  let retry=0;
   let last:number|undefined;
   let lastCovered:number|undefined;
   let warmup=12, frames=0, slow=0, fast=0, headroom=0;
@@ -25,14 +28,21 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     warmup=12;
     frames=slow=fast=headroom=0;
   }
-  function apply(next:number, resized=false) {
-    invalidate();
-    if(resized || next!==scale) {
-      scale=next;
-      renderer.setDrawingBufferSize(width,height,scale);
+  function drawAt(next:number,resized=false) {
+    if(resized || next!==displayed) {
+      invalidate();
+      displayed=next;
+      renderer.setDrawingBufferSize(width,height,next);
       // Reallocating the canvas also clears a paused frame.
       onResize?.();
     }
+  }
+  function apply(next:number, resized=false) {
+    invalidate();
+    study=undefined;
+    retry=0;
+    scale=next;
+    drawAt(scale,resized);
     reset();
   }
   function resize(w:number,h:number,density:number,city:boolean) {
@@ -48,7 +58,40 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     apply(Math.min(limit,maximum),resized);
   }
 
-  function sample(now:number|undefined) {
+  // Auto can stay at 1x indefinitely on a capped phone. While a walker
+  // studies one view, try a half step within a sub-HD pixel budget. Keep
+  // the moving scale separate so the first input can restore it at once.
+  function standing(now:number,dt:number,p?:Pose) {
+    const limit=Math.min(1.5,maximum,Math.sqrt(960*720/(width*height)));
+    if(!p || scale!==1 || limit<1.2 || now<retry) {
+      study=undefined;
+      drawAt(scale);
+      return;
+    }
+    if(!study || p.x!==study.x || p.z!==study.z || p.height!==study.height ||
+       p.heading!==study.heading || p.pitch!==study.pitch || p.bank!==study.bank) {
+      study={...p,since:now,count:0,budget:0,late:0};
+      drawAt(scale);
+      return;
+    }
+    if(study.budget) {
+      // Ignore an isolated allocation or shader stall. Back off on a
+      // sustained slowdown and do not keep retrying at the same stop.
+      study.late=Math.max(0,study.late+(dt>study.budget ? 1:-1));
+      if(study.late>=5) {
+        study=undefined;
+        retry=now+30000;
+        drawAt(scale);
+      }
+      return;
+    }
+    const elapsed=now-study.since,interval=elapsed/++study.count;
+    if(elapsed>=1250 && interval>=22 && interval<=51) {
+      study.budget=Math.max(34,interval*1.10);
+      drawAt(limit);
+    }
+  }
+  function sample(now:number|undefined,walker?:Pose) {
     if(!inCity)return;
     if(mode!==cityQuality()) {
       mode=cityQuality();
@@ -57,15 +100,21 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     if(mode!=="Auto" || maximum<=1)return;
     if(now===undefined) {
       if(last!==undefined)reset();
+      study=undefined;
+      drawAt(scale);
       return;
     }
     const dt=last===undefined ? 0 : now-last;
     last=now;
     if(dt<=0 || dt>1000) {
       reset();
+      study=undefined;
+      retry=0;
+      drawAt(scale);
       last=now;
       return;
     }
+    if(walker || study)standing(now,dt,walker);
     if(warmup) { warmup--; return; }
     // Demand sustained pressure before shedding detail. Restoring it takes
     // three good windows so a brief lull in traffic cannot cause flicker.
@@ -80,8 +129,8 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
 
   // When the camera is covered or inactive, refresh its backdrop at most
   // four times a second, but redraw on the first resized or uncovered frame.
-  function frame(now:number|undefined,covered=false) {
-    sample(covered ? undefined : now);
+  function frame(now:number|undefined,covered=false,walker?:Pose) {
+    sample(covered ? undefined : now,walker);
     if(covered && now!==undefined && lastCovered!==undefined &&
        now>=lastCovered && now-lastCovered<250)return false;
     lastCovered=covered ? now : undefined;
