@@ -5112,3 +5112,41 @@ For a closer comparison, Chromium drew both versions of the lowlands at 640 × 3
 | Farm entrance | 1,081.2 | 799.1 |
 
 These timings vary with contention and shader warm-up. The repeated geometry and submission counts are the most useful cost comparison here.
+
+## Orchard Farm harvest and ridge
+
+Compared the previous production build `607df75` with the web files extracted from Android build 1798686357. Both runs started the Integra in the visitor bay in clear daylight. A keyboard walk and the same changes in view size brought the player to the following points. Counts include all passes in the captured Chromium frame.
+
+| View | Earlier draws | Updated draws | Earlier triangles | Updated triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Visitor bay | 331 | 334 | 1,369,927 | 1,355,977 |
+| Just past the cider stand | 86 | 89 | 600,943 | 591,737 |
+| Facing the row | 45 | 48 | 316,697 | 307,491 |
+| First apple at arm’s reach | 45 | 49 | 310,153 | 289,685 |
+| Beside the sign | 47 | 53 | 311,545 | 316,337 |
+| Garden entrance | 306 | 308 | 1,151,644 | 1,155,562 |
+| Looking back at the barn | 466 | 466 | 1,645,799 | 1,641,833 |
+| Looking toward the windmill | 238 | 240 | 1,223,991 | 1,228,425 |
+| Through the open door | 135 | 136 | 781,883 | 773,747 |
+| Hall lights off | 216 | 219 | 928,867 | 936,459 |
+
+Beside the sign, only the second player had picked an apple. The bag was in view. At the first tree before picking, sampled JS heap was 457.7 MB and 457.8 MB. The two visitor bay starts took 125.5 and 141.3 seconds on this shared software renderer. Five readbacks at the tree gave median elapsed times of 955.9 and 2,155.6 ms. The house runs took 67.3 and 123.3 seconds to load and the five porch readbacks had medians of 2,236.1 and 2,524.8 ms. Parallel work differed across these runs. The night rain visit in the Sierra loaded in 145.5 seconds. These measurements include software rendering and scheduling contention. They cannot establish mobile frame rates.
+
+Before adding new geometry, we compared parcel culling alone in ten 640 × 360 views of the lowlands. All ten PNGs were byte identical. The picking row adds a 768 × 336 sign texture, one shared apple geometry and one batch of branches, grass and leaves. The hills and sky together retained two draws, 28,930 triangles, a single texture and two geometries in the isolated 1000 × 336 views. The ridge surface uses more shader arithmetic. Eight alternating samples with a one-pixel readback took 130.8 and 111.8 ms looking from the porch, 75.7 and 119.8 ms facing the orchard and 53.7 and 87.8 ms over the crest. These last two views need particular attention on hardware.
+
+A repeat of the ridge comparison took 22 samples per camera after two warm-ups. We measured both elapsed time and CPU time across the benchmark's Chromium processes. Elapsed medians were 48.4 to 55.3 ms at the porch, 56.9 to 61.3 ms facing the orchard and 51.8 to 63.7 ms over the crest. Respective CPU medians were 70 to 75, 90 to 90 and 80 to 100 ms. CPU totals can exceed wall time because the software renderer uses multiple threads. The new rock and vegetation detail costs most when the mountainside fills the frame.
+
+For a second look at the farm, we alternated the older and updated lowlands at 640 × 360. The table reports the median of 12 samples after two warm-ups. CPU time covers the benchmark browser processes. The full city, car, weather particles and sky were absent. The wet scene uses wet surfaces and night lighting.
+
+| Lowlands camera | Elapsed ms before / after | CPU ms before / after | Draws before / after | Triangles before / after |
+| --- | ---: | ---: | ---: | ---: |
+| First apple | 343.5 / 320.8 | 600 / 605 | 29 / 31 | 232,221 / 208,595 |
+| First apple at night, wet | 416.9 / 563.3 | 740 / 955 | 29 / 31 | 232,221 / 208,595 |
+| Orchard sign | 302.9 / 294.3 | 550 / 545 | 30 / 33 | 237,537 / 223,587 |
+| Front gate | 324.2 / 317.8 | 575 / 570 | 23 / 25 | 224,615 / 228,533 |
+| Barn and shade tree | 264.0 / 320.0 | 495 / 560 | 22 / 22 | 224,439 / 220,473 |
+| Gravel lane | 282.3 / 276.3 | 475 / 530 | 20 / 20 | 209,199 / 205,233 |
+
+The first set of eight pairs varied considerably under load. For example, a single updated frame facing the sign ranged from 364 to 1,402 ms. The drop in triangles is consistent at the first tree. Frame times need a phone check, particularly in night rain.
+
+The final shader skips the reflection power calculation once a light’s existing falloff reaches zero. We alternated the previous release, the first harvest build and this change over 18 measured frames per view. At the first tree in wet darkness, CPU medians were 590, 685 and 575 ms. Wall medians were 330.9, 368.8 and 289.6 ms. Looking toward the pump, CPU medians were 545, 410 and 475 ms and wall medians were 285.0, 192.6 and 247.0 ms. Both final views measured below the old release in this run. The second view was slower than the first harvest build. In six fixed lowland views, including both wet views, the PNG files from before and after the shader change matched byte for byte. The final source also produced the same test bundle as the optimized prototype.

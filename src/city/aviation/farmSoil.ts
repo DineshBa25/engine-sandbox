@@ -202,6 +202,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       float wetGlint(vec3 lamp,vec3 p,vec3 eye,float grit){
         vec3 ray=lamp-p;
         float r=dot(ray,ray);
+        if(r>=31.)return 0.;
         vec3 mirror=reflect(-normalize(ray),vec3(0.,1.,0.));
         float spec=pow(max(0.,dot(mirror,eye)),18.+10.*grit);
         return spec*(1.-smoothstep(5.,31.,r))/(1.+.36*r);
