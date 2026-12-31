@@ -2,6 +2,7 @@ import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {meadowGrass,wheat} from "./fieldPlants";
 import {orchardLeaves} from "./orchardLeaves";
+import {gardenLeaves} from "./gardenLeaves";
 import {seeded} from "../plan";
 import type {cityView} from "../visibility";
 import type {Lighting} from "../lighting";
@@ -14,11 +15,7 @@ const frames=Array.from({length:10},(_,cell)=>{
 });
 
 export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
-  const random=seeded(113402);
   const map=yield* buildCanvasMap(1024,1024,function*(c){
-    function mark(x:number,y:number,w:number,h:number,tint:string,turn=0){
-      c.fillStyle=tint;c.beginPath();c.ellipse(x,y,w,h,turn,0,Math.PI*2);c.fill();
-    }
     for(const [cell,{x,y,size}] of frames.entries()){
       c.save();c.translate(x,y);
       c.beginPath();c.rect(3,3,size-6,size-6);c.clip();
@@ -26,35 +23,20 @@ export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
         c.scale(size/512,size/512);
         yield* orchardLeaves(c,cell%2===1,cell>=8);
       }else if(cell<=3){
-        const leaves=["#253f22","#34602c","#698b33","#8fb33f","#b4cc6b"];
-        for(let i=0;i<48;i++){
-          const phi=i*2.4,rad=Math.sqrt(random()),x=128+rad*84*Math.cos(phi),y=132+rad*82*Math.sin(phi);
-          mark(x,y,21+random()*15,19+random()*15,leaves[1]);
-        }
-        for(let i=0;i<85;i++){
-          const a=2.4*i,r=86*Math.sqrt(random());
-          const x=128+Math.sin(a)*r,y=127+Math.cos(a)*r;
-          const bright=random()*1.3-y/180;
-          for(let j=0;j<33;j++){
-            const d=random()*32,t=6.28*random(),dy=Math.sin(t)*d;
-            const tone=Math.max(0,Math.min(4,Math.floor(1.39+bright+random()*1.84-dy/12)));
-            mark(x+Math.cos(t)*d,y+dy,3.4+random()*6,2.7+random()*4,leaves[tone],t);
-          }
-          if(cell===3 && i%2){
-            const shade=["#a12b42","#d15268","#f6a89d","#fff0cf"];
-            for(let j=0;j<15;j++)mark(x+random()*23,y-random()*15,4.7,4.9,shade[Math.floor(j/4)]);
-          }
-        }
+        yield* gardenLeaves(c,cell===3);
       }else if(cell<6){
         meadowGrass(c,cell===5);
       }else if(cell===6){
         wheat(c);
       }else{
         // Bark shares the final cell with the shelterbelt trunks.
+        // Start at the original bark pattern, independent of the shrubs.
+        const random=seeded(1866362367);
         c.fillStyle="#f9f3e7";c.fillRect(0,0,256,256);
         for(let i=0;i<460;i++){
           const x=random()*256,y=random()*298-42;
-          mark(x,y,.7+random()*2.3,4+random()*31,i%3 ? "#80553242":"#fffdf379",random()*.2-.1);
+          c.fillStyle=i%3 ? "#80553242":"#fffdf379";
+          c.beginPath();c.ellipse(x,y,.7+random()*2.3,4+random()*31,random()*.2-.1,0,Math.PI*2);c.fill();
         }
       }
       c.restore();yield;

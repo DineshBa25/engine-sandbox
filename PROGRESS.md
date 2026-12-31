@@ -4517,3 +4517,17 @@ Build 1798722372 also handles camera updates when city lighting is absent. All 1
 ### Harbor Drive in daylight
 
 The separate daylight Integra circuit in build 1798714876 visited Pine Hills, Crown Center, Alder Fuel, Harbor Pier and Ridge Highway. After 8.23 km the scripted driver turned across an oncoming sedan near the lodge. This run counts as an outbound drive only. A replacement run follows the highway to the marked return loop at the pass.
+
+## Climbing roses and farmhouse siding · 2026-12-31
+
+The orchard visits both passed in build 1798722372. The daylight visitor picked three apples and used both benches. The visitor in night rain could see the fruit above the prompt at 320 × 568 and returned to the Sierra within 0.16 m of the starting position. The two runs used game files from the APK in offline Chromium with touch emulation and keyboard movement.
+
+The next inspection found soft circular marks in the rose-covered trellises. The new plants have distinct leaflets, folded highlights and pairs of five-petalled blooms on the same texture sheet. All twelve pairs of fixed farm cameras kept their draw and triangle counts. See [the garden measurements](PERFORMANCE.md#roses-on-the-arbor-and-kitchen-trellis).
+
+At the side of the house a pale stripe appeared and broke up as the camera moved. The plaster end was flush with the red siding. At the front, rear and kitchen corners, flush depth readings fell from 80 of 120 to zero. The smallest measured separation is now 179 mm. All 2,700 sightlines from 0.8 m inside those corners still met the lining before the cladding. A separate set of nine camera pairs checked the corners from the path, the kitchen and both floors of the house. The trim stayed visible and the stray stripe disappeared.
+
+Build 1798723246 includes the planting and wall changes. TypeScript, Vite and the 12 field tests passed. The v2 and v3 signatures verified against the same Android certificate. All 75 game files matched the build, including 20 GLBs. The package requests no permissions.
+
+The daylight walk with the packaged game in 1798723246 started at the parked Integra near the kitchen path. In the 320 × 568 touch viewport the walker followed the stones past the gable to the trellis and retraced the route to within 0.07 m of the starting point. The visitor got back into the Integra without a blocked move or a browser error. This was an offline Chromium test with touch actions and keyboard movement. The Android WebView and physical phone remain unverified.
+
+All 1,206 tests passed. An offline comparison gallery combined the farm captures with a six-second rain sample. Chromium decoded all 39 views and checked the 26 matching pairs, zoom, navigation and audio metadata at 320 × 480 and 1280 × 720.

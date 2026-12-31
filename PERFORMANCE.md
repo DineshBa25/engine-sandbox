@@ -5502,3 +5502,19 @@ These captures used the complete game from Android build 1798721428 in offline C
 | Night rain, eating the apple | 320 × 568 | 763 | 959,692 | 459 |
 
 From navigation to the first drive input, the two runs took 189.7 and 195.0 seconds respectively. Both shared the software renderer and CPU with other browser and test jobs. These times include the test harness starting the drive. The portrait run used High at a device pixel ratio of two, with a 640 × 1,048 game buffer below the toolbar.
+
+### Roses on the arbor and kitchen trellis
+
+The two new garden tiles share the old atlas dimensions and material. With the same camera, all twelve pairs of rural scenes submitted the same triangle and draw counts. The table below isolates the planting change against `1934e42`, before shortening the plaster. It uses eight pairs of 844 × 390 frames per view, alternating the draw order and reading back one pixel after each frame.
+
+| View | Draw calls | Triangles | Median ms before → after |
+|---|---:|---:|---:|
+| Beside the arbor lantern | 36 | 240,454 | 1,519 → 1,337 |
+| Kitchen trellis | 32 | 223,364 | 1,468 → 1,192 |
+| Clearing | 34 | 212,901 | 2,564 → 2,338 |
+
+The shared renderer held 27 textures and 110 geometries after warming both scenes. The software renderer ran alongside other tests. The times reflect that load and cannot establish a frame rate benefit on phones.
+
+Two fresh renders of the new 1,024 × 1,024 texture matched byte for byte in Chromium. Compared with the old texture, 74,907 pixels changed in the two shrub tiles. A further 113 pixels differed in the wheat tile during canvas rasterization. The wheat drawing instructions and field geometry are unchanged. The other tiles, including the trunk pattern, matched exactly.
+
+In the full game from 1798723246, a simulated 20 Hz walk at 320 × 568 with a device pixel ratio of two used a 320 × 524 buffer while moving. At rest Auto increased this to 480 × 786. The first turn restored 320 × 524. After a second rest restored the extra pixels, a sequence of nine 70 ms intervals triggered the lower resolution again. These were injected intervals to exercise the controls. The resting trellis capture recorded 159 triangle draws, 704,689 triangles and a reported JS heap of 462 MiB. Navigation to first input took 264.8 s on the shared CPU with another drive and the test suite running.

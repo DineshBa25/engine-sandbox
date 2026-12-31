@@ -36,9 +36,15 @@ export function envelope(palette:string[],far:boolean,inside?:Batch,glass?:Batch
       else batch.box(c,[d,y,u],t,h,w);
     }
     function panel(a:number,end:number,y:number,top:number){
-      const u=(a+end)*.5,h=top-y,w=end-a;
-      piece(b,siding,u,y+h*.5,offset-dir*.09,w,h,.18);
+      const h=top-y;
+      piece(b,siding,(a+end)*.5,y+h*.5,offset-dir*.09,end-a,h,.18);
       if(!inside)return;
+      // Only the cladding wraps the corners. End the plaster and skirting
+      // inside the adjoining wall so their cut ends cannot flash through
+      // the siding when the walker passes the gable.
+      const left=across ? Math.max(lo+.18,a):a;
+      const right=across ? Math.min(hi-.18,end):end;
+      const u=(left+right)*.5,w=right-left;
       piece(inside,"#f3e5c6",u,y+h*.5,inner,w,h,.032);
       const run=Math.min(top,base+.165)-y;
       if(run>0)piece(inside,ivory,u,y+run/2,inner-dir*.025,w,run,.033);

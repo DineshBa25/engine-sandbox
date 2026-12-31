@@ -41,6 +41,27 @@ import {picnic} from "../src/city/inside/picnic";
 import {tableSeat} from "../src/city/aviation/orchardTable";
 import {unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
 import type {Purchase} from "../src/city/inside/shopping";
+import {envelope} from "../src/city/aviation/farmWalls";
+import {model} from "../src/city/harbor/model";
+
+test("the farmhouse corners show siding outdoors and plaster indoors on both floors",()=>{
+  const inside=model(),shell=envelope(["#aa4230","","#224431","#17443b"],false,inside);
+  const paint=new T.MeshBasicMaterial({side:T.DoubleSide});
+  const siding=new T.Mesh(shell.finish(),paint),lining=new T.Mesh(inside.finish(),paint);
+  for(const [x,z] of [[-7.25,4.8],[7.25,4.8],[-7.25,-4.8],[7.25,-4.8],[-6.9,9.8],[.5,9.8]]){
+    const dx=Math.sign(x),dz=Math.sign(z);
+    for(const floor of z>6 ? [downstairs]:[downstairs,upstairs]){
+      // Look along the exposed edge at skirting height and at eye level.
+      for(const [h,d] of [[.09,.22],[1.58,.2]]){
+        const outside=new T.Raycaster(new T.Vector3(x+dx,floor+h,z-dz*d),new T.Vector3(-dx,0,0));
+        const room=new T.Raycaster(new T.Vector3(x-.7*dx,floor+h,z-.7*dz),new T.Vector3(dx,0,dz).normalize());
+        const separation=(r:T.Raycaster)=>r.intersectObject(lining)[0].distance-r.intersectObject(siding)[0].distance;
+        assert.ok(separation(outside)>.17,"the plaster must end behind the cladding");
+        assert.ok(separation(room)<0,"the plaster must meet at the interior corner");
+      }
+    }
+  }
+});
 
 test("pick only a reachable apple and keep its branch bare after leaving the farm",()=>{
   const c=new Proxy({}, {get:()=>()=>c});

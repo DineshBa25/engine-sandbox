@@ -3702,3 +3702,9 @@ The rain shader and the soundscape read the same local dimensions for the eight-
 The barn and workshop use the farm pass to reject static equipment that both eyes miss. With the doors shut, each outside eye projects a box onto the wall between it and the equipment. Only a box whose projection misses every relevant window can be hidden this way. Structural timbers, the slab and boxes crossing the wall remain eligible to draw. Moving doors disable the window test. The conveyor load, pilot light and collision shapes continue to update separately.
 
 [Virginia Tech Extension](https://pressbooks.lib.vt.edu/emgtraining/chapter/1/) describes the short shoots that bear fruit. [Apple Extension](https://apples.extension.org/what-is-a-strain-of-apple/) describes variation in colour and striping. The [U.S. Access Board outdoor guide](https://www.access-board.gov/files/aba/guides/outdoor/outdoor-guide.pdf#page=57) informed the approach space beside the benches.
+
+### Climbing roses and farmhouse corners
+
+`gardenLeaves` paints the two 256 px shrub tiles within the existing 1,024 px rural texture. Each bent cane carries small groups of three pointed leaflets. Different tints on each side of a leaflet catch the fold. The flowering tile adds paired pink blooms with five petals, cream centres and golden stamens. The forms draw on [NC State Extension’s climbing rose](https://plants.ces.ncsu.edu/plants/rosa-setigera/) and the [Royal Horticultural Society’s Kew Rambler](https://www.rhs.org.uk/plants/95898/rosa-kew-rambler-ra/details). The bark now has its own seed, so changing the number of flowers leaves the trunk pattern intact.
+
+At the gables the siding spans the whole front and rear width. The plaster and skirting finish 180 mm short of each outer end, where the side wall returns. This keeps the lining behind the siding while closing the interior corners. Window, door and collision coordinates are unchanged.
