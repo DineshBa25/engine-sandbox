@@ -3588,3 +3588,15 @@ The 3.16 × 8.8 m bay on the uphill shoulder uses the signed road offset and sta
 The trailhead follows the [National Park Service wayside guide](https://www.nps.gov/subjects/hfc/upload/Wayside-Guide-First-Edition.pdf) on orientation and prominent location markers. Facing the map, west is left. The illustrated line exaggerates the lateral bends while the distance labels integrate the three-dimensional road center at two-metre intervals. The map uses the same lamp level as the city and shares a 225 m visibility range with the bench, parking sign and split rail. The interaction checks the walker's elevation and approach side.
 
 For narrow screens, the guide face also defines the width and distance used by the walking camera. When the player looks directly at the board, the lens opens enough to include a margin around both ends of the route. The effect falls away as the player turns or steps away. The driving, seat and flight cameras are unchanged.
+
+### Visitor parking on Pine Avenue
+
+The reservations in `architecture/pineLayout.ts` cover driveways, taxi stands and corner planting. They produce the white stall boundaries used by the pavement texture, the signs and the route planner. The approach direction chooses the row upstream of that curb’s taxi stand. The last 20 m of the map line curve toward the row. Passing the last stall replans via the next junction. The through route still uses the district stop.
+
+For a parking arrival, `pineGuide.ts` translates the rig to the body centre, projects the four corners onto the street axes and checks both dimensions within one stall. It reads speed even after the ordinary route movement threshold is no longer met. A full stop below 0.15 m/s completes the route. The signs share the existing street atlas. The green lettering follows the permissive parking examples in [MUTCD §2B.47](https://mutcd.fhwa.dot.gov/htm/2009/part2/part2b.htm#section2B47). The shelter slab fills a cut in the lawn and retains the sidewalk width.
+
+### Orchard Farm workshop
+
+The outbuilding beside the red packing house keeps the existing 20 × 13 m footprint and yard grade. The same location in `farmGround.ts` drives the map, walking hint and rain cover. The end and side walls have real openings. The glass and the vehicle collision boundary span each window. Reflections and the main camera share the room visibility check. The contents leave the scene beyond 164 m.
+
+[Alpine Overhead Doors' guide to rolling doors](https://www.dasma.com/rolling-doors/) informed the curtain, guide channels, bottom bar and hood. The lower bar moves with the slats. Whole courses disappear behind the lintel by shortening the index range. The drive path opens after the lower edge clears 2.62 m. The shutter refuses to descend through the player or a parked vehicle and reopens on late entry. The interior uses the curtain height, daylight, cloud and switch state for local lighting. A single batch holds the trusses, tool wall, tires, shelving, carts, fixtures and concrete floor.

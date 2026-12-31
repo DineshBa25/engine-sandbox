@@ -100,7 +100,9 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       if(visitor){
         c.fillStyle="#27301b85";c.fillRect(x-36,z-21,32,16);
       }else barn(b,x-23,z-9*s,32,16,6,kind==="house" ? "#495553":color,kind==="house" ? "#a64433":"#d4cdaf",y);
-      barn(b,x-25,z+17*s,20,13,5,"#515659","#cdc8b5",y);
+      if(visitor){
+        c.fillStyle="#27301b85";c.fillRect(x-32,z+6.5,20,13);
+      }else barn(b,x-25,z+17*s,20,13,5,"#515659","#cdc8b5",y);
       const pad=kind==="dairy";
       if(pad){
         barn(b,x+25,z+s*12,43,22,8,"#ac503b","#cbbaa2",y);

@@ -47,6 +47,8 @@ export const yards=lots.map(([i,x,d,kind])=>{
 
 export const windmill={x:yards[0].x+34,z:yards[0].z-29.5,span:1.35,hub:10.05,radius:1.83};
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
+export const workshop={x:yards[0].x-25,z:yards[0].z+17,level:yards[0].level};
+export const inWorkshop=(x:number,z:number)=>Math.abs(x-workshop.x)<10 && Math.abs(z-workshop.z)<6.5;
 // The short rows beside the sunflower gate, relative to the house yard.
 export const gateOrchard=Array.from({length:18},(_,n)=>{
   const i=Math.floor(n/6),j=n%6;
@@ -318,6 +320,8 @@ export function farmFloor(x:number,z:number,current=0){
 export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
+  if(inWorkshop(x,z))return "Orchard Farm · Workshop";
+  if(Math.hypot(x-workshop.x-10,z-workshop.z)<12)return "Workshop · Roll-up door";
   const well=Math.hypot(x-windmill.x+windmill.span,z-windmill.z-windmill.span);
   if(well<14)return well<2.14 ? "Orchard Farm · Wind pump":"Mill brake · "+Math.round(well)+" m";
   if(Math.abs(z-overlook.z)<6 && x>ridge.x && x<overlook.x+5){

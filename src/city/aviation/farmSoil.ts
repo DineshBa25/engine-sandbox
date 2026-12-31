@@ -305,6 +305,25 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
         vec2 footprint=fwidth(fieldMetres);
         vec2 contact=texture2D(groveMap,(fieldMetres-groveFrame.xy)*groveFrame.zw).rg;
+        // Continue both tire paths from the slab into loose aggregate.
+        // Distances and the contact patch stay in metres at the threshold.
+        vec2 service=yardPoint-vec2(-15.,17.);
+        if(abs(service.x-9.)<11. && abs(service.y)<7.){
+          float run=smoothstep(-.35,.67,service.x)*(1.-smoothstep(14.,19.,service.x));
+          float dust=.31*gravel.g+.109*chips.b+.105*flecks.a;
+          float shift=.08*sin(service.x*.57)-.19*smoothstep(6.,14.,service.x);
+          float margin=abs(service.y-shift)+dust;
+          float path=run*(1.-smoothstep(3.11,3.72,margin));
+          float tyre=abs(margin-.964);
+          float wear=1.-smoothstep(.082,.37,tyre);
+          float print=abs(fract(service.x*6.+tyre*2.47+dust*.4)-.5);
+          float tread=(1.-smoothstep(.03,.079,footprint.x))*(1.-smoothstep(.07,.188,tyre))*
+            (1.-smoothstep(.13,.36,print));
+          vec3 dustColor=vec3(.384,.283,.186)*(1.+.27*gravel.r+.39*chips.r-.28*wear-.37*tread);
+          diffuseColor.rgb=mix(diffuseColor.rgb,dustColor*roadChips(service,footprint),.91*path);
+          float tuft=run*smoothstep(3.29,3.86,margin)*(1.-smoothstep(4.24,5.82,margin));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.117,.164,.043)*(1.+.45*chips.g),.77*tuft);
+        }
         if(abs(yardPoint.x-23.)<23. && abs(yardPoint.y+16.)<19.){
           vec2 path=abs(yardPoint-vec2(9.,-14.))-vec2(17.,4.);
           float offset=length(max(path,vec2(0.)))-5.;
@@ -400,6 +419,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        if(fieldNight>.001 && abs(service.x-2.)<5. && abs(service.y)<8.){
+          vec2 spot=vec2(service.x-.86,abs(service.y)-4.52);
+          float falloff=1.-smoothstep(.2,4.,length(spot));
+          totalEmissiveRadiance+=tungsten*fieldNight*diffuseColor.rgb*(2.14*falloff);
+        }
         if(fieldNight>.001 && abs(millWay.x+.5)<16. && abs(millWay.y-12.)<19.){
           vec3 p=vec3(millWay.x,0.,millWay.y);
           vec3 spill=diffuseColor.rgb*yardLight(p);

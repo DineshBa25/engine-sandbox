@@ -228,6 +228,21 @@ function drivePlanting(){
       clump(u,v,.22+.18*rng(),i%13===0);
     }
   }
+  // A ragged strip of yarrow and grass along the machine shed. Keep
+  // the loading apron and the path around the flatbed clear.
+  for(const s of [-1,1]){
+    for(let i=0;i<93;i++){
+      const x=-14.63+i*.149;
+      const growth=.5+.5*Math.sin(.82*x+s);
+      const z=17+s*(3.89+.29*Math.sin(.46*x)+rng()*(.5+.88*growth));
+      clump(x,z,.18+.14*growth+rng()*.21,i%7===2);
+    }
+    for(let i=0;i<42;i++){
+      const z=17+s*(4.68+1.89*rng());
+      const h=.25+rng()*.48;
+      clump(-14.63+rng()*.74,z,h,i%3===0);
+    }
+  }
   return brush.finish();
 }
 

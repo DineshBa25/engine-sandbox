@@ -1037,6 +1037,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Break up the bare field beyond the visitor loop with crop rows, field margins and windbreaks. Check the view from the hay, the farmhouse steps and the air.
 - [ ] Follow the new field path around the ridge on a physical Android device. Check detail changes, night visibility, frame pacing and memory on the return to the parking bay.
 - [x] Open the red barn at Orchard Farm, let visitors run the apple line and connect the farm to Bay Produce and the Crown Center terrace.
+- [x] Turn the grey shed next door into a drive-in workshop. Run tire tracks to the slab, fit a powered shutter and light the benches. Test the door with a pickup across the opening.
+- [ ] Test the workshop and packing house together in a wet night drive on a phone. Check the headlights, shutter, mirrors and detail on the gravel at walking speed.
 - [ ] Check the barn from the cab of a parked Sierra on a physical Android phone. Test both sides of the door track with the rear bumper partially in the opening.
 - [x] Join Orchard Walk to Southport with a tapered entrance, a return stop line, crossings, streetlights, planted landings, benches and directions visible from both sides.
 - [x] Redraw wheat, grasses and wildflowers at walking scale and let the weather move the tips of the plants.

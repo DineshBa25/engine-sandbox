@@ -1107,4 +1107,8 @@ The guide shows distances along the road and exaggerates the lateral bends for l
 
 ### Pine Hills arrival
 
-Pine Hills directions currently use an avenue waypoint in the traffic lane. The arrival cue indicates that the district has been reached. The taxi bay on Pine Avenue is reserved. The route needs a separate legal parking destination.
+Standalone directions finish in the signed bays. The arrival check uses the vehicle body without mirrors. Parking is manual. The taxi stands stay reserved. Fast travel and the first stop of Harbor drive still use the through lane, so a driver continuing toward Central does not have to stop.
+
+### Orchard Farm workshop
+
+The shutter and shop lights respond to visitors on foot. The equipment is scenery. The workshop does not yet offer vehicle repairs. A safety beam watches the opening and the vehicle footprint. The clearance threshold is shared by all cars. The lights and door state last for this visit. The other farmsteads retain their closed sheds. The side and end glazing transmits the outside view, with tinted panes at a distance.

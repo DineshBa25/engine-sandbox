@@ -18,6 +18,9 @@ import {orderAt,service} from "../src/city/coffee";
 import {windmill,farmLoop,farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
+import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
+import {workshop} from "../src/city/aviation/farmGround";
+import {track,sweep} from "../src/city/aviation/workshopFrame";
 import {roadSurface} from "../src/city/roadSurface";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
@@ -163,6 +166,53 @@ test("closed packing doors hide equipment until an eye clears a corner or a door
   door.use!();
   update(p.x,z,.3,p);
   assert.ok(interior.visible,"the first gap exposes the aisle");
+});
+
+test("the workshop shutter keeps the pickup tailgate and a late walker clear",()=>{
+  const brush=new Proxy({}, {get:()=>()=>brush});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
+  const root=new T.Group(),solids=obstacles();
+  const update=farmWorkshop(root,lighting(),solids,()=>{});
+  const panel=root.getObjectByName("Workshop / rolling steel door") as T.Mesh;
+  const tools=root.getObjectByName("Workshop / workbench and tools")!;
+  const {x,z,level}=workshop;
+  const gate=x+track;
+  let seconds=.3;
+  function walk(u:number,car?:ReturnType<typeof driverBody>){
+    const p={...home.truck,x:u,z,height:level};
+    return update(u,z,seconds+=.1,p,car)!;
+  }
+  assert.ok(solids.blocked(gate,z,level,.35));
+  const closed=panel.geometry.drawRange.count;
+  assert.equal(walk(gate+2).use!(),"Shutter rising");
+  for(let i=0;i<27;i++)walk(gate+2);
+  assert.equal(panel.position.y,sweep);
+  assert.ok(panel.geometry.drawRange.count<closed/5);
+  for(let u=x+16;u>x-7;u-=.1){
+    assert.ok(!solids.blocked(u,z,level,1.2));
+    assert.ok(Math.abs(farmRoad(u,z)!-level)<.01);
+  }
+  assert.ok(solids.blocked(x-9,z,level,.2));
+  assert.ok(solids.blocked(x,z+6.4,level,.2));
+  assert.ok(!solids.blocked(x,z+2.24,level,.3));
+  assert.equal(farmHint(x,z,level),"Orchard Farm · Workshop");
+  assert.equal(walk(x-7.61).use!(),"Shop lights off");
+  assert.equal(walk(x-7.61).use!(),"Shop lights on");
+  const pickup=driverBody({x:gate-3.35,z,heading:0},"sierra");
+  assert.equal(walk(gate+1.47,pickup).use!(),"Move clear of the shutter first.");
+  assert.equal(walk(gate+1.47).use!(),"Shutter closing");
+  for(let i=0;i<4;i++)walk(gate+1.47);
+  const height=panel.position.y;
+  assert.ok(height<sweep);
+  assert.equal(walk(gate).action,"Close workshop");
+  assert.ok(panel.position.y>height);
+  assert.equal(walk(gate+1.47).use!(),"Shutter closing");
+  for(let i=0;i<31;i++)walk(gate+1.47);
+  assert.equal(panel.position.y,0);
+  assert.ok(solids.blocked(gate,z,level,.35));
+  assert.equal(panel.geometry.drawRange.count,closed);
+  update(x+200,z,seconds+1);
+  assert.ok(!tools.visible);
 });
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{

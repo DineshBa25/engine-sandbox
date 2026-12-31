@@ -44,6 +44,8 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
+The **workshop** is the cream building with a green shutter beside the red packing house at Orchard Farm. Walk past the parked flatbed and tap **Open workshop** near the shutter. The yellow lines lead into the vehicle bay. The light switch is by the tools on the back wall. To close the shutter, move yourself and both bumpers clear of the opening.
+
 To visit the **packing house**, choose **Map → City → Fast travel → Orchard Farm**, stop the engine and choose **Walk**. Follow the gravel toward the red barn by the loaded flatbed. Choose **Open barn doors**. Step clear of the track before closing them from either side.
 
 In the barn, walk along the green conveyor to its red and green buttons. Choose **Start rollers**, then follow the apples to the collection bin near the door. Choose **Take apple**. Take the path beside the cider stand to the farmhouse porch, sit down and eat the apple. You can also carry the bag back to your car.

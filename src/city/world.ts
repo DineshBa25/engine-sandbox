@@ -8,7 +8,7 @@ import { buildPackCityShading } from "./packedShading";
 import {interiors} from "./inside/render";
 import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
-import {fieldRise,inFarmhouse,inPackingHouse,packingHouse,orchardGate} from "./aviation/farmGround";
+import {fieldRise,inFarmhouse,inPackingHouse,inWorkshop,workshop,packingHouse,orchardGate} from "./aviation/farmGround";
 import {bottomland,buildLowlands} from "./aviation/lowlands";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
@@ -285,7 +285,8 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     rail=passage(seconds);
     shuttle.update(rail);
     const farm=lowlands(p.x,p.z,seconds,walker,order??road?.order,roadUser);
-    const farmhouse=(!!walker && inFarmhouse(p.x,p.z)) || (p.height<packingHouse.level+6 && inPackingHouse(p.x,p.z));
+    const farmhouse=(!!walker && inFarmhouse(p.x,p.z)) || (p.height<packingHouse.level+6 && inPackingHouse(p.x,p.z)) ||
+      (p.height<workshop.level+5 && inWorkshop(p.x,p.z));
     if(events.jet){
       light.front.wind.x=0;
       light.front.wind.z=events.jet.windZ;

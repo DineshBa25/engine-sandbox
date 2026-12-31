@@ -1,6 +1,6 @@
 import {orchardJunction} from "../junctions";
 import {harbor,southInlet} from "../plan";
-import {canal,crossLanes,farmLoop,fieldLanes,homesteads,orchardLane,packingHouse,visitorBay,yards} from "./farmGround";
+import {canal,crossLanes,farmLoop,fieldLanes,homesteads,orchardLane,packingHouse,visitorBay,yards,workshop,inWorkshop} from "./farmGround";
 
 // The dash rotates the chart under the car. Store east and south in
 // metres once, including the same quadratic bends as the gravel texture.
@@ -48,6 +48,10 @@ export function farmMap(c:CanvasRenderingContext2D,x:number,z:number,range:numbe
     const house=homesteads[0];
     c.fillStyle="#995240";
     c.fillRect(-packingHouse.z-8,packingHouse.x-16,16,32);
+    c.fillStyle="#48897c";
+    c.fillRect(-workshop.z-6.5,workshop.x-10,13,20);
+    c.fillStyle="#ffdc89";
+    c.fillRect(-workshop.z-3,workshop.x+8.5,6,1.5);
     c.fillStyle="#ead9b5";
     c.fillRect(-house.z-5,house.x-7,10,14);
     c.fillStyle="#8fd7ff";
@@ -58,6 +62,7 @@ export function farmMap(c:CanvasRenderingContext2D,x:number,z:number,range:numbe
 
 export function farmReading(x:number,z:number){
   if(x<orchardJunction.x)return;
+  if(inWorkshop(x,z))return "FARM WORKSHOP";
   if(x<=yards[0].x+5 && Math.abs(z-orchardLane(x))<8)return "ORCHARD WALK";
   if(Math.abs(x-yards[0].x)<60 && Math.abs(z-yards[0].z)<70)return "ORCHARD FARM";
 }
