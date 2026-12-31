@@ -322,6 +322,8 @@ export const hayTurn={x:headlandTrack,z:orchardLane(headlandTrack),
   radius:turnRadius,split:36,shift:9.4,top:turnRadius*Math.sqrt(3)};
 export const hayIsland={x:hayTurn.x+hayTurn.shift,z:hayTurn.z-hayTurn.split-hayTurn.top};
 export const oakBench={x:hayIsland.x-.54,z:hayIsland.z+2.64};
+export const nearHayTurn=(x:number,z:number)=>Math.abs(x-hayIsland.x)<22 &&
+  z<hayTurn.z+4 && z>hayIsland.z-16;
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
 export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
@@ -429,7 +431,7 @@ export function farmHint(x:number,z:number,height=0){
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
-  if(Math.abs(x-hayIsland.x)<22 && z<hayTurn.z+4 && z>hayIsland.z-16){
+  if(nearHayTurn(x,z)){
     const distance=Math.round(Math.hypot(x-oakBench.x,z-oakBench.z));
     return distance<5 ? "Orchard Farm · Hay ridge":"Oak bench · "+distance+" m";
   }

@@ -5781,3 +5781,30 @@ The downhill chase view submitted 55% more geometry. From the driver's seat the 
 ### First hay ridge build · 1798741211
 
 At the sunflower gap the Sierra chase capture went from 552,715 triangles in 742 draws to 561,342 in 744. Driver view on the far side of Orchard Walk went from 1,204,194 triangles in 763 draws to 1,217,256 in 766. It retained 49 textures with 507 geometries and a measured 467 MiB JS heap. The 320 × 568 portrait view added three calls and 9,092 triangles. These counts include the vehicle, mirrors and shadow passes in software WebGL. The isolated oak view was more expensive than the old empty lot. Check overlapping leaf surfaces and close views from the seat.
+
+### Hay Ridge dashboard and trees · 1798741779
+
+Sierra at five matching points, Chromium touch emulation, packaged game assets and a controlled clock. Counts include every pass, including the shadow map and rear view. The earlier car hit a tree just beyond the last comparison.
+
+| View | 1798739943 draws | Final draws | Earlier triangles | Final triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Sunflower gap, chase 844 × 390 | 742 | 744 | 552,715 | 561,108 |
+| Across the gravel, driver 844 × 390 | 763 | 766 | 1,204,194 | 1,217,022 |
+| Same stop, driver 320 × 568 | 696 | 699 | 1,154,260 | 1,163,118 |
+| Climbing, chase 844 × 390 | 732 | 735 | 551,234 | 556,361 |
+| Outside bend, chase 1024 × 768 | 729 | 731 | 531,913 | 534,847 |
+
+The landscape cab view retained 49 textures. Geometry count rose from 505 to 507 and sampled JS heap from 468 to 469 MiB. With two simultaneous browser runs and the full test suite, the Sierra and Integra took 114.6 and 113.7 s to load. The Integra facing the field at night in rain used 292 geometries and 50 textures, with 1,597,034 triangles across 443 calls at 1280 × 720. These cloud measurements use software WebGL. No handset frame rate can be inferred.
+
+Repeated the two Ridge Highway starts with the Integra using the extracted build. The 234 visible apple trees went from 40,248 to 25,272 triangles in both the downhill main pass and the uphill 512 × 224 mirror. Per tree the far range takes 108 triangles, the middle 172 and the close 328. A camera test checks the return to the full mesh in both directions.
+
+| Ridge Highway view at 844 × 390 | All triangles before | All triangles after | Draws in both builds |
+| --- | ---: | ---: | ---: |
+| Downhill chase | 2,366,913 | 2,352,345 | 888 |
+| Downhill driver | 2,951,108 | 2,936,540 | 1,008 |
+| Uphill chase | 1,527,418 | 1,527,418 | 406 |
+| Uphill driver | 2,874,414 | 2,859,846 | 990 |
+
+The farm changes together saved 14,568 triangles wherever the orchard appeared. The chase view looking away from the farm stayed unchanged in triangle count. Each view retained its previous counts of geometries and textures.
+
+Compared the first oak and the final crown in South Inlet alone at 844 × 390. Alternated render order, discarded two warm-ups and took the median of ten renders per build including one pixel readback. Under concurrent load the walk to the seat went from 334.8 to 411.9 ms. After the other jobs finished, it went from 241.5 to 186.3 ms and 42,676 to 42,433 triangles in 13 calls. The oak alone went from 188.5 to 153.3 ms in seven calls and the track from 95.2 to 96.2 ms in eight calls. The opposite timing trends warrant an Android check. Only the reduction in geometry was consistent.

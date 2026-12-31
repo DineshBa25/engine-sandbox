@@ -234,9 +234,9 @@ export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View,l
 function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"apple"|"alder",view?:View){
   if(!trees.length)return;
   const brush=sprays(kind==="alder" ? new T.Color("#bfb8a9"):kind==="apple" ? new T.Color("#a78265"):undefined);
-  let distant=Infinity;
+  let ranges:ReturnType<typeof appleCrown>|undefined;
   if(kind==="alder")pastureAlder(brush);
-  else if(kind==="apple")distant=appleCrown(brush);
+  else if(kind==="apple")ranges=appleCrown(brush);
   else{
     for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
     // Offset boughs break the outline and intersect in depth. Two shallow
@@ -291,11 +291,15 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   const transforms=grove.instanceMatrix,colors=grove.instanceColor!;
   transforms.setUsage(T.DynamicDrawUsage);
   colors.setUsage(T.DynamicDrawUsage);
-  let bounds:T.Box3;
-  const nearTree=(eye:T.Vector3)=>bounds.distanceToPoint(eye)<204;
+  let bounds:T.Box3,nearest=Infinity;
+  function nearTree(eye:T.Vector3){
+    nearest=Math.min(nearest,bounds.distanceToPoint(eye));
+    return nearest<204;
+  }
   return (depth?:number)=>{
     let count=0,first=Infinity,end=0,mask=0;
-    let full=distant===Infinity;
+    nearest=Infinity;
+    let full=!ranges;
     for(const packet of packets){
       const passes=view.boxMask(packet.bounds,depth);
       if(!passes){
@@ -318,7 +322,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
     }
     grove.count=count;
     grove.layers.mask=mask;
-    if(distant!==Infinity)geometry.setDrawRange(0,full ? geometry.index!.count:distant);
+    if(ranges)geometry.setDrawRange(0,full ? geometry.index!.count:nearest<700 ? ranges.orchard:ranges.skyline);
     if(end)updateInstances(grove,first,end);
   };
 }

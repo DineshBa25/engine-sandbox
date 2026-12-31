@@ -2,7 +2,24 @@ import {orchardJunction} from "../junctions";
 import {harbor,southInlet} from "../plan";
 import {canal,crossLanes,farmLoop,fieldLanes,homesteads,orchardLane,packingHouse,visitorBay,yards,workshop,inWorkshop,
   meadowGate,tractor,inHayMeadow,serviceLoop,yardSpurs} from "./farmGround";
-import {runs,rolls} from "./hayMeadow";
+import {hayIsland,hayTurn,nearHayTurn,verge} from "./farmGround";
+import {runs,rolls,roadsideHay} from "./hayMeadow";
+
+// From the break in the sunflower beds to the oak. A cubic with its
+// controls at the thirds and horizontal tangents follows the exact
+// smoothstep used in the soil. The two entry curves meet the loop at 60°.
+function hayTrail(target:Path2D){
+  const {x,z,split,radius:r}=hayTurn;
+  const u=-z+split,v=hayIsland.x;
+  target.moveTo(-verge.z,x);
+  target.lineTo(4-z,x);
+  target.bezierCurveTo(14-z,x,24-z,v,34-z,v);
+  target.lineTo(u,v);
+  const a=Math.PI/6;
+  target.arc(u,v+r,r,-3*a,-a);
+  target.arc(-hayIsland.z,v,r,5*a,-5*a,true);
+  target.arc(u,v-r,r,a,3*a);
+}
 
 // The dash rotates the chart under the car. Store east and south in
 // metres once, including the same quadratic bends as the gravel texture.
@@ -48,7 +65,9 @@ function survey(){
     banks.moveTo(-meadowGate.z-14.5,start);
     banks.lineTo(-meadowGate.z-14.5,end);
   }
-  for(const {center} of rolls){
+  const turn=new Path2D();
+  hayTrail(turn);
+  for(const {center} of [...rolls,...roadsideHay]){
     hay.moveTo(-center.z+1.25,center.x);
     hay.arc(-center.z,center.x,1.25,0,Math.PI*2);
   }
@@ -56,17 +75,24 @@ function survey(){
   // the wheel marks and end in the field, before the last row of hay.
   rut.moveTo(-workshop.z,meadowGate.x);
   for(let t=-10;t<=30;t+=2)rut.lineTo(-meadowGate.z-t,meadowGate.x+tractor.bend*Math.sin(t*tractor.frequency));
-  return {tracks,drives,service,water,fence,hay,rut,banks};
+  return {tracks,drives,service,water,fence,hay,rut,banks,turn};
 }
 
 let surveyLines:ReturnType<typeof survey>|undefined;
 export function farmMap(c:CanvasRenderingContext2D,x:number,z:number,range:number){
   if(x<orchardJunction.x-range || x>southInlet.south+range || z<harbor-range || z>southInlet.west+range)return;
-  const {tracks,drives,service,water,fence,hay,rut,banks}=surveyLines??=survey();
+  const {tracks,drives,service,water,fence,hay,rut,banks,turn}=surveyLines??=survey();
   c.save();
   c.lineJoin="round";
   c.strokeStyle="#1d536c";c.lineWidth=22;c.stroke(water);
   c.strokeStyle="#937853";c.lineWidth=4.15;c.stroke(service);
+  if(Math.abs(x-hayIsland.x)<range+74 && Math.abs(z-hayIsland.z)<range+82){
+    c.strokeStyle="#efcc8c";c.lineWidth=4.6;c.stroke(turn);
+    c.strokeStyle="#8a6d42";c.lineWidth=1.1;c.stroke(turn);
+    c.beginPath();
+    c.arc(-hayIsland.z,hayIsland.x,4.86,0,2*Math.PI);
+    c.fillStyle="#75b872";c.fill();
+  }
   c.strokeStyle="#ba9c6a";c.lineWidth=5.9;c.stroke(drives);
   c.strokeStyle="#d3b783";c.lineWidth=12;c.stroke(tracks);
   c.strokeStyle="#866e4a";c.lineWidth=1.4;c.stroke(tracks);
@@ -97,6 +123,7 @@ export function farmReading(x:number,z:number){
   if(x<orchardJunction.x)return;
   if(inWorkshop(x,z))return "FARM WORKSHOP";
   if(inHayMeadow(x,z))return "HAY MEADOW";
-  if(x<=yards[0].x+5 && Math.abs(z-orchardLane(x))<8)return "ORCHARD WALK";
+  if(x<=hayIsland.x+24 && Math.abs(z-orchardLane(x))<(x<=yards[0].x+5 ? 8:5))return "ORCHARD WALK";
+  if(nearHayTurn(x,z))return "HAY RIDGE";
   if(Math.abs(x-yards[0].x)<60 && Math.abs(z-yards[0].z)<70)return "ORCHARD FARM";
 }

@@ -27,12 +27,7 @@ export const appleBoughs=[
 export function appleCrown(brush:ReturnType<typeof sprays>){
   brush.limb(0,0,-.034,.084,.124,.078,7);
   brush.limb(0,0,.084,.33,.078,.053,7);
-  brush.limb(0,0,.33,.616,.053,.029,7);
-  brush.limb(-.107,.081,.616,.91,.029,.006,5);
-  for(const [i,{angle,base,reach,bend,elbow,tip,fork}] of appleBoughs.entries()){
-    const r=.042*reach;
-    const start=new T.Vector3(0,base,0);
-    if(i<4)brush.bough(start,elbow.clone().lerp(start,-.061),r*1.18,r*.69,5);
+  for(const [i,{angle,reach,bend,elbow,tip,fork}] of appleBoughs.entries()){
     // Keep the fruit on the outer wood. Tuck the dark inner leaves
     // against the elbow and let smaller shoots break the silhouette.
     const tint=i%2 ? "#e3edc4":"#fff9db";
@@ -46,9 +41,17 @@ export function appleCrown(brush:ReturnType<typeof sprays>){
     if(i<5)brush.card(8,fork.x,fork.y+.031,fork.z,.87*reach,.17,angle-bend,tint,.12);
   }
   brush.tuft(0,-.079,.639,.043,1.091,.359,.3,"#ffffdf");
-  // The crowns, leader and main forks stay in the same draw at any
-  // distance. Put the thinner wood under the leaves at the end.
-  const distant=brush.indexCount;
+  // Across town the exposed trunk and every spray of leaves are still
+  // visible. Restore the wood inside the crown before it resolves.
+  const skyline=brush.indexCount;
+  brush.limb(0,0,.33,.616,.053,.029,7);
+  brush.limb(-.107,.081,.616,.91,.029,.006,5);
+  for(const {base,reach,elbow} of appleBoughs.slice(0,4)){
+    const r=.042*reach;
+    const start=new T.Vector3(0,base,0);
+    brush.bough(start,elbow.clone().lerp(start,-.061),r*1.18,r*.69,5);
+  }
+  const orchard=brush.indexCount;
   for(const [i,{base,reach,elbow,tip,fork}] of appleBoughs.entries()){
     const r=.042*reach;
     const joint=elbow.clone().lerp(new T.Vector3(0,base,0),.042);
@@ -56,5 +59,5 @@ export function appleCrown(brush:ReturnType<typeof sprays>){
     brush.bough(joint,tip,r*.79,r*.23,5);
     brush.bough(joint,fork,r*.58,r*.15,4);
   }
-  return distant;
+  return {skyline,orchard};
 }

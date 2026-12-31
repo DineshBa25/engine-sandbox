@@ -3,7 +3,7 @@ import * as T from "three";
 import { roads, river, harbor, bridges, district } from "../../city/plan";
 import { mapRange, ridgeMap, ridgeReading } from "../../city/highlands/dashboard";
 import { farmMap, farmReading } from "../../city/aviation/farmDashboard";
-import { visitorBay } from "../../city/aviation/farmGround";
+import { hayIsland,visitorBay } from "../../city/aviation/farmGround";
 import { edge } from "../../city/highlands/route";
 import { metric, type Guidance } from "../../city/navigation";
 import { board } from "../../city/roadside/dispatch";
@@ -133,8 +133,9 @@ function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:G
   c.translate(width/2,height*.6);
   c.rotate(rig.rotation.y);
   const x=rig.position.x/scale,z=rig.position.z/scale;
-  // Open up the tight visitor loop as the car approaches the house.
-  const zoom=1.63+2.2*(1-T.MathUtils.smoothstep(Math.hypot(x-visitorBay.x,z-visitorBay.z),38,116));
+  // Keep both tight farm loops legible as the car approaches.
+  const distance=Math.min(Math.hypot(x-visitorBay.x,z-visitorBay.z),Math.hypot(x-hayIsland.x,z-hayIsland.z));
+  const zoom=1.63+2.2*(1-T.MathUtils.smoothstep(distance,38,116));
   c.scale(zoom,zoom);
   c.translate(z,-x);
   if(z<edge+mapRange)streetMap(c);

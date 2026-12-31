@@ -249,7 +249,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   }
   const verge=model();
   buildRails(verge,solids);
-  const oak=pastureOak(area,leaves,verge,solids);
+  const oak=pastureOak(area,leaves,verge,solids,detail);
   area.add(orchardJunction(verge,solids,city));
   area.add(entranceBoards(verge,solids,lamp,light));
   const rails=surface(area,verge);

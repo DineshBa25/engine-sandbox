@@ -4,6 +4,7 @@ import type {Encounter} from "../sidewalks";
 import type {Batch} from "./bayPavement";
 import {fieldRise,hayIsland as island,oakBench as bench} from "./farmGround";
 import {sprays} from "./foliage";
+import type {FarmDetail} from "./farmDetail";
 
 const {x,z}=island;
 const grade=(u:number,v:number)=>fieldRise(u,v)-.09;
@@ -62,7 +63,7 @@ function oakForm(){
 const form=oakForm();
 export const oakCrown=form.tips;
 
-export function pastureOak(root:T.Group,leaves:T.Material,b:Batch,solids:ReturnType<typeof obstacles>){
+export function pastureOak(root:T.Group,leaves:T.Material,b:Batch,solids:ReturnType<typeof obstacles>,detail?:FarmDetail){
   const tree=sprays(new T.Color("#89735b")),rng=seeded(108475);
   // Boughs map each length onto the bark tile. The orchard's limb
   // helper expects unit-height trunks, while this tree uses metres.
@@ -72,12 +73,15 @@ export function pastureOak(root:T.Group,leaves:T.Material,b:Batch,solids:ReturnT
   for(const {a,b,r,tip} of form.limbs)tree.bough(a,b,r,tip,r>.18 ? 9:6);
   for(const {pos:p,size:w,angle} of form.tips){
     const tint=p.y>8 ? "#fff8cf":"#cfdda6";
-    tree.tuft(0,p.x,p.y-w*.29,p.z,w,w*.83,angle,tint);
+    tree.tuft(0,p.x,p.y-w*.29,p.z,w,w*.83,angle,tint,2);
     tree.card(0,p.x,p.y-.2,p.z,w,.34*w,angle+.83,tint,w*.83);
     for(let i=0;i<4;i++){
-      const a=i*1.57+angle;
+      // Keep the finer sprays on the outside of the crown. Preserve
+      // the random sequence for the flowers below it.
+      const a=i*1.57+angle,growth=rng();
+      if(p.x*Math.cos(a)+p.z*Math.sin(a)<0)continue;
       tree.card(8,p.x+w*.39*Math.cos(a),p.y-w*.33,p.z+w*.39*Math.sin(a),
-        w*.61,w*(.48+.23*rng()),a+1.57,"#eff4bd",.61);
+        w*.61,w*(.48+.23*growth),a+1.57,"#eff4bd",.61);
     }
   }
   solids.add(x,z,1.24,1.27,floor+4);
@@ -99,9 +103,10 @@ export function pastureOak(root:T.Group,leaves:T.Material,b:Batch,solids:ReturnT
   oak.position.set(x,floor,z);
   oak.receiveShadow=true;
   root.add(oak);
+  detail?.(oak,oak,.11,2);
 
   // The bench is level across the slope. Set each stone separately.
-  const {x:u,z:v}=bench,oakWood="#91623d",honey="#bb834b",iron="#384243";
+  const {x:u,z:v}=bench,oakWood="#945934",honey="#c18b54",iron="#384243";
   for(let i=0;i<5;i++){
     const wood=i%2 ? oakWood:honey;
     b.box(wood,[u,seat-.026,v+(i-2)*.114],2.21,.052,.105);

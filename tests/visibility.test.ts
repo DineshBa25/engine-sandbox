@@ -59,6 +59,11 @@ test("the orchard restores the hidden fork detail on approach and stays out of t
   assert.equal(update(-224),trees.geometry.index!.count);
   assert.equal(update(-335),trees.geometry.index!.count);
   assert.equal(update(-590),far);
+  const skyline=update(-1160);
+  assert.ok(skyline>0 && skyline<far);
+  assert.equal(update(520),skyline);
+  assert.equal(update(-340),trees.geometry.index!.count);
+  assert.equal(update(0),far);
 });
 
 test("visibility follows the driving scale and the aircraft's moving origin",()=>{

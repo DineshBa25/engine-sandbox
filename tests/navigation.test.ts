@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {directions} from "../src/city/navigation";
-import {visitorBay,meadowGate,farmHint,workshop} from "../src/city/aviation/farmGround";
+import {visitorBay,meadowGate,farmHint,workshop,hayIsland,hayTurn} from "../src/city/aviation/farmGround";
 import {destinations,district,home,inWater,localOffset,orchardParking} from "../src/city/plan";
 import {farmReading} from "../src/city/aviation/farmDashboard";
 import {ranks} from "../src/city/taxi/routes";
@@ -54,6 +54,8 @@ test("drivers can cross Southport, park at the farm and follow the loop back to 
   assert.equal(farmReading(workshop.x,workshop.z),"FARM WORKSHOP");
   assert.equal(farmReading(meadowGate.x,meadowGate.z-8),"ORCHARD FARM");
   assert.equal(farmReading(meadowGate.x,meadowGate.z+31),"HAY MEADOW");
+  assert.equal(farmReading(hayTurn.x,hayTurn.z),"ORCHARD WALK");
+  assert.equal(farmReading(hayIsland.x+hayTurn.radius,hayIsland.z),"HAY RIDGE");
   assert.equal(farmHint(meadowGate.x,meadowGate.z+31),"Orchard Farm · Hay meadow");
   assert.equal(farmReading(home.truck.x,home.truck.z),undefined);
   for(const x of [orchardParking.x,740,768,780]){
