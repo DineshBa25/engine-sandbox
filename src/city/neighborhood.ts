@@ -1,4 +1,5 @@
 import {greens, greenEntrance} from "./park/crownGreen";
+import {crownGardens} from "./architecture/gardenTrees";
 import {centralAvenue,pocket} from "./central";
 import {pineAvenue} from "./junctions";
 import {houseLots,driveHalf} from "./architecture/driveway";
@@ -34,7 +35,7 @@ export function greenBlock(city:City,b:Block,park:boolean,homes=false) {
   for(const s of [-1,1]) {
     const v=z+s*(depth+3)/4;
     city.box("#d9c495",x,.024,v,3,.25,(depth-3)/2);
-    for(const side of [-1,1])city.part(x>540 && z> -1150 && z< -1020 ? "turf":"box",
+    for(const side of [-1,1])city.part(crownGardens(x,z) || x>540 && z> -1150 && z< -1020 ? "turf":"box",
       "#7e994e",x+side*(inner+3)/4,.004,v,(inner-3)/2,.246,(depth-3)/2);
   }
 }

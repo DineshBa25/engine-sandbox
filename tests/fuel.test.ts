@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {capacity,coolerFace,forecourt,fuelRate,fuelSystem,gallon,insideMarket,marketFront,marketRoof,onForecourt,pumpBeside,pumpRoof,pumps,station,stationRainGain} from "../src/city/fuel";
 import {fillingStation} from "../src/city/fillingStation";
+import {atMarketTable,garden} from "../src/city/architecture/marketGarden";
+import {sit} from "../src/city/cafe/plan";
 import {doorTrack,marketDoor} from "../src/city/architecture/marketDoor";
 import {marketLevels} from "../src/city/architecture/marketSound";
 import {cost,marketVisit,slots,tills,scannerZ} from "../src/city/architecture/marketGoods";
@@ -103,6 +105,28 @@ test("Library Street has two through driveways, accessible pump lanes and a walk
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>brush})}});
   const city=scenery(new T.Group());
   fillingStation(city,blocks.find(b=>b.x===station.x && b.z===-270)!);
+  for(const side of [-1,1]){
+    const mid=station.x+side*garden.offset;
+    for(let z=station.z+11;z<-268;z+=.12){
+      assert.ok(!city.solids.blocked(mid,z,.09,1.1),"through route to the park");
+      assert.equal(atMarketTable({x:mid,z}),undefined);
+    }
+    for(const [z,y] of [[-271.2,.018],[-270.6,.039],[-270,.06],[-269,.06]])
+      assert.ok(Math.abs(city.pavingTops.height(mid,z)!-y)<1e-6);
+    for(const end of [-1,1])for(const facing of [-1,1]){
+      const x=mid+end*3.3,z=garden.z+facing*2.2;
+      const p={...car,x,z,height:.018};
+      assert.ok(!city.solids.blocked(x,z,p.height,.38));
+      const choice=atMarketTable(p);
+      const seat=sit(p,choice?.place);
+      assert.ok(seat?.picnic && seat.returnTo.z===z);
+      assert.ok(city.solids.blocked(p.x,p.z,p.height,.1));
+      assert.ok(city.solids.blocked(seat.cup.x,seat.cup.z,seat.cup.y-.01,.01));
+      assert.ok(!city.solids.blocked(seat.cup.x,seat.cup.z,seat.cup.y+.02,.01));
+      assert.equal(atMarketTable({x,z:garden.z}),undefined);
+      assert.ok((seat.cup.z-p.z)*Math.sin(p.heading)<0,"can in front of the seat");
+    }
+  }
   const poles=city.shade.posts.filter(p=>p.crossing);
   assert.equal(poles.length,2);
   const illuminate=streetLamps(poles,city.solids.beamReach);

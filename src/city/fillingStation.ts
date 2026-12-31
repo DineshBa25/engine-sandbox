@@ -7,6 +7,7 @@ import { curbHeight } from "./paving";
 import { greenBlock } from "./neighborhood";
 import { marketEnd, marketWalls } from "./architecture/marketWalls";
 import { marketGlazing } from "./architecture/marketGlazing";
+import { marketGarden } from "./architecture/marketGarden";
 import { forecourtSurface } from "./architecture/forecourt";
 import { marketStock, shelfRows } from "./architecture/marketStock";
 import { addMeters, meterRows, paintMeters } from "./architecture/pumpMeters";
@@ -334,13 +335,8 @@ export function fillingStation(city:City,b:Block) {
       box(panel,a,.026,outer+6.86,.107,.014,6.12,true);
       if(n<3)box(steel,a+s*2,.101,outer+4.07,1.86,.167,.16,true);
     }
-    for(const a of [18,36]) {
-      const y=x+s*a;
-      box("#99806d",y,.263,b.z-2.7,7.92,.486,3.76,true);
-      solids.add(y,b.z-2.7,7.92,3.76,.51);
-      for(let i=-3;i<=3;i++)part("leaf",i%2 ? "#6e8734":"#3f683f",y+i,.74,b.z-2.7,1.51,1.13,2.77,true);
-    }
   }
+  marketGarden(city);
   part("approach","#bbb8ab",x,curbHeight-.12,outer+walkWidth/2,b.length-2*cornerExtent,.24,walkWidth);
   shelter(city,sign);
   market(city,sign,stock);

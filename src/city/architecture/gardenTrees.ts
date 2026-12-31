@@ -6,8 +6,8 @@ import {seeded} from "../plan";
 export const pineHillsGarden=(x:number,z:number)=>x>=-1470 && x< -1000 && z>=96 && z<550;
 
 // Both sides of Crown Avenue, including the walk from Union Square
-// to Library Street and the shopfronts on the way to Alder Fuel.
-export const crownGardens=(x:number,z:number)=>x>-1220 && x< -780 && z>-708 && z< -308;
+// to Library Street, Alder Fuel and the park behind the market.
+export const crownGardens=(x:number,z:number)=>x>-1220 && x< -780 && z>-708 && z< -216;
 
 // Three cutouts plus a strip of bark. The same sheet and material serve
 // the front gardens, the small parks and the side streets off Central.
