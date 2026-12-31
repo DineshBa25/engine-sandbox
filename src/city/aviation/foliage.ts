@@ -122,6 +122,33 @@ export function sprays(){
       if(i<sides)indices.push(a,a+1,b,b,a+1,b+1);
     }
   }
+  // A low fruiting spur and a flared root can be almost horizontal.
+  // Cut the bark rings across the branch axis so the wood keeps its
+  // thickness from below. Keep the grain along the length of the wood.
+  function bough(a:T.Vector3,b:T.Vector3,r:number,tip:number,sides=6){
+    const axis=b.clone().sub(a),length=axis.length();
+    axis.divideScalar(length);
+    const u=new T.Vector3(1,0,0);
+    if(Math.abs(axis.x)>.9)u.set(0,1,0);
+    u.cross(axis).normalize();
+    const v=u.clone().cross(axis),normal=new T.Vector3(),p=new T.Vector3();
+    const start=vertices.length/3;
+    for(let i=0;i<=sides;i++){
+      const angle=i*2*Math.PI/sides;
+      normal.copy(u).multiplyScalar(Math.cos(angle)).addScaledVector(v,Math.sin(angle));
+      for(const end of [false,true]){
+        p.copy(end ? b:a).addScaledVector(normal,end ? tip:r);
+        vertices.push(p.x,p.y,p.z);
+        const tone=(i%sides)%2 ? .76:1;
+        tints.push(.224*tone,.119*tone,.058*tone);
+        uv.push(.76+.229*i/sides,end ? .243:.008);
+      }
+      normal.addScaledVector(axis,(r-tip)/length).normalize();
+      for(let j=0;j<2;j++)normals.push(normal.x,normal.y,normal.z);
+      const k=start+i*2;
+      if(i<sides)indices.push(k,k+1,k+2,k+2,k+1,k+3);
+    }
+  }
   function finish(){
     const geometry=new T.BufferGeometry().setIndex(indices);
     for(const [key,a,n] of [["position",vertices,3],["normal",normals,3],["uv",uv,2],["color",tints,3]] as const){
@@ -130,7 +157,7 @@ export function sprays(){
     geometry.computeBoundingSphere();
     return geometry;
   }
-  return {card,tuft,limb,finish,get indexCount(){return indices.length;}};
+  return {card,tuft,limb,bough,finish,get indexCount(){return indices.length;}};
 }
 
 export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean};

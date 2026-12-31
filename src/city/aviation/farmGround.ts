@@ -52,6 +52,8 @@ export const gateOrchard=Array.from({length:18},(_,n)=>{
   const i=Math.floor(n/6),j=n%6;
   return {x:43+i*6.2,z:-9+j*6.25,h:4.3+.46*Math.cos(i+2*j)};
 });
+export const pickingTrees=gateOrchard.filter(p=>p.x===gateOrchard[0].x);
+export const pickingBoard={x:pickingTrees[0].x-1.29,z:(pickingTrees[0].z+pickingTrees[1].z)/2};
 export const ridge={x:yards[0].x+78,z:yards[0].z-65,length:64,width:68};
 export const overlook={x:ridge.x+ridge.length+3.08,z:ridge.z+29};
 export function inPackingHouse(x:number,z:number){

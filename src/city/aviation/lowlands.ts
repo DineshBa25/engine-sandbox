@@ -6,6 +6,7 @@ import {harbor,seeded,type obstacles,type Pose} from "../plan";
 import {farmInterior} from "./farmInterior";
 import type {Service} from "../coffee";
 import {appleStand} from "./appleStand";
+import {pickingRow} from "./pickingRow";
 import {orchardBarn} from "./orchardBarn";
 import {model} from "../harbor/model";
 import {lenses} from "./bayLights";
@@ -225,6 +226,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const barn=orchardBarn(area,light,solids,lamp,view);
   yield;
   const stand=appleStand(area,light,solids,lamp);
+  const picking=pickingRow(area,leaves,light);
   const gate=fieldGate(area,solids,lamp,light,slide);
   const pump=windpump(area,light,solids,lamp);
   finish();
@@ -236,6 +238,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     wind.value.set(light.front.wind.x,light.front.wind.z);
     garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);
     const packing=barn(x,z,seconds,walker,driver);
+    const picked=picking(x,z,seconds,walker);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
@@ -244,7 +247,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
       forest();
       if(view && !view.waitForCamera(frameFarms))frameFarms();
     }
-    return rooms(x,z,seconds,walker)??offer??field??mill??packing??(walker && ridgeSeat(walker));
+    return rooms(x,z,seconds,walker)??offer??field??mill??packing??picked??(walker && ridgeSeat(walker));
   };
 }
 

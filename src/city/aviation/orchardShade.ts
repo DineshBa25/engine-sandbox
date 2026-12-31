@@ -1,6 +1,6 @@
 import * as T from "three";
 import type {Tree} from "./foliage";
-import {windmill,yards,footway,overlook} from "./farmGround";
+import {windmill,yards,footway,overlook,pickingBoard} from "./farmGround";
 import {millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
@@ -67,6 +67,9 @@ export function orchardShade(trees:Tree[]){
     stamp(a,b,.41,.41,.92,0);
     for(let i=0;i<=10;i++)stamp(a+dayShadow.x*.3*i,b+dayShadow.y*.3*i,.27,.27,.84,1);
     stamp(mill.x+bulb.x+2.82*dayShadow.x,mill.z+bulb.z+2.82*dayShadow.y,.38,.38,.81,1);
+  }
+  for(const h of [1.2,1.6,2]){
+    stamp(x+pickingBoard.x-.12+h*dayShadow.x,z+pickingBoard.z+h*dayShadow.y,.34,1.1,.83,1,true);
   }
   function roots(u:number,v:number,h:number){
     // Resolve narrow roots on the existing three-texels-per-metre map.

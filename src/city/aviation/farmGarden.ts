@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,homesteads,orchardLane,swales,yards} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swales,yards} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
@@ -121,10 +121,38 @@ export function swalePlants(grow:(x:number,z:number,h:number,angle:number,tint:s
   }
 }
 
+function gardenTrees(brush:ReturnType<typeof sprays>){
+  // Carry the two crowns either side of the porch on solid trunks. The
+  // fork stays above head height and the spreading limbs clear the walk.
+  const rng=seeded(83317);
+  for(const side of [-1,1]){
+    const x=23+11.5*side,z=5.5,r=side<0 ? 4.52:4;
+    const tint=side<0 ? "#d8db8b":"#bfdf9b";
+    brush.limb(x,z,-.21,2.89,.117*r,.079*r,12,x,z);
+    for(let i=0;i<8;i++){
+      const a=i*2.4+side,k=Math.cos(a),j=Math.sin(a);
+      const p=(u:number,y:number,v=0)=>new T.Vector3(x+u*k-j*v,y,z+u*j+k*v);
+      brush.bough(p(.18,.46+rng()*.47),p(.68+.27*rng(),-.18),.214,.075,7);
+      const h=1.84+.9*rng(),bend=p(1.02,h+.54+rng()*.31);
+      const fork=p(1.76+rng()*.28,bend.y+.39+.48*rng(),rng()-.5);
+      brush.bough(p(.04,h),bend,.209,.134,8);
+      brush.bough(bend,fork,.149,.086,7);
+      for(const sign of [-1,1]){
+        const tip=p(.64*r+.43*rng(),fork.y+.1+.51*rng(),sign*(.38+rng()*.43));
+        brush.bough(fork,tip,.083,.018);
+        const size=1.47+.72*rng();
+        brush.tuft(8,tip.x,tip.y-.56,tip.z,size,1.14+.41*rng(),a,tint,2);
+        brush.card(8,fork.x,fork.y-.32,fork.z,1.38,.99,a+sign*.73,tint,.48);
+      }
+    }
+  }
+}
+
 // Mow a narrow shoulder and the walking route. Taller grass follows
 // the hollows, with dense clumps under the rails and between the trees.
 function drivePlanting(){
   const brush=sprays(),rng=seeded(39571),yard=yards[0];
+  gardenTrees(brush);
   function clump(x:number,z:number,h:number,flower=false){
     const y=fieldRise(yard.x+x,yard.z+z)-yard.level;
     const warm=rng()>.72;
@@ -191,6 +219,15 @@ function drivePlanting(){
     for(const sign of [-1,1])
       brush.card(flower ? 5:4,x,y,z,.78*h,h,angle+.785*sign,tint,.11*h*sign,2.21);
   });
+  for(const {x,z} of pickingTrees.slice(1)){
+    // Ragged ribbons between the mulch rings leave a mown aisle on
+    // either side. The cut ends at the cross path to the sunflower gate.
+    for(let i=0;i<51;i++){
+      const u=x+.24+.43*Math.sin(.13*i+z)+.67*(rng()-.5);
+      const v=z-1.03-.084*i-.09*rng();
+      clump(u,v,.22+.18*rng(),i%13===0);
+    }
+  }
   return brush.finish();
 }
 

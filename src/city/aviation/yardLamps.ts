@@ -3,7 +3,7 @@ import type {Lighting} from "../lighting";
 import type {obstacles} from "../plan";
 import type {Lamp} from "./bayLights";
 import type {Batch} from "./bayPavement";
-import {fieldRise,windmill,yards} from "./farmGround";
+import {fieldRise,pickingBoard,windmill,yards} from "./farmGround";
 
 // Keep the light, the bracket and its contact shadow in the same survey
 // frame even when the renderer rebases the world around a moving camera.
@@ -14,7 +14,8 @@ function post(u:number,v:number,dx:number,dz:number){
   const base=new T.Vector3(a-x,fieldRise(a,b)-.09-millBase,b-z);
   return {base,bulb:base.clone().add(new T.Vector3(dx,2.69,dz))};
 }
-export const yardPosts=[post(25.3,-9.25,0,.71),post(35.62,-10.19,-.72,0),post(34.6,-21.93,-.69,0)];
+const picking=post(pickingBoard.x,pickingBoard.z,-.72,0);
+export const yardPosts=[post(25.3,-9.25,0,.71),post(35.62,-10.19,-.72,0),post(34.6,-21.93,-.69,0),picking];
 const brakeLamp=new T.Vector3(-span,2.023,span+.351);
 const fixtures=[brakeLamp,...yardPosts.map(p=>p.bulb)];
 const brass="#dbad69",green="#24574b",iron="#2c3836";
@@ -33,6 +34,16 @@ export function fitLamps(m:Batch,solids:ReturnType<typeof obstacles>,lamp:Lamp){
     m.span(green,[a,h+2.508,b],[.39*a+.61*bulb.x,h+2.91,.39*b+.61*bulb.z],.05);
     solids.add(x+a,z+b,.2,.2,millBase+h+3.04);
   }
+  // The enamel sign faces the returning cars. Keep the metal brackets
+  // inside its width and the entire assembly off the gate track.
+  const {x:u,z:v,y:ground}=picking.base;
+  m.box(green,[u-.116,ground+1.59,v],.083,.834,1.82);
+  for(const sign of [-1,1]){
+    m.box("#a26939",[u,ground+1.59+.247*sign,v],.187,.12,1.7);
+    m.box(brass,[u-.117,ground+1.59+.411*sign,v],.115,.026,1.85);
+  }
+  m.box(iron,[u-.147,ground+2.043,v],.327,.056,1.93);
+  solids.add(x+u-.106,z+v,.34,1.94,millBase+ground+2.08,millBase+ground+1.16);
   m.span(iron,[-span,2.266,span],[-span,2.266,brakeLamp.z],.066);
   m.span(green,[-span,2.039,span],[-span,2.251,span+.18],.036);
   const glass:[number,number][]=[];
@@ -65,7 +76,8 @@ export const yardLights=`
     return (1.-smoothstep(.04,.26,d.y))*(1.-smoothstep(12.,52.,r))*5.9/(r+1.1);
   }
   float yardLight(vec3 p){
-    return shadedPool(p-yardLight0)+shadedPool(p-yardLight1)+shadedPool(p-yardLight2)+shadedPool(p-yardLight3);
+    return shadedPool(p-yardLight0)+shadedPool(p-yardLight1)+shadedPool(p-yardLight2)
+        +shadedPool(p-yardLight3)+shadedPool(p-yardLight4);
   }
 `;
 
@@ -96,7 +108,8 @@ export function lightMill(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,l
         float ribs=1.-.18*cos(6.283*u)*(1.-smoothstep(.13,.53,fwidth(u)));
         if(vFixture.w>.5)diffuseColor.rgb*=ribs;
         if(darkness>.001){
-          float level=wash(p-yardLight0,n)+wash(p-yardLight1,n)+wash(p-yardLight2,n)+wash(p-yardLight3,n);
+          float level=wash(p-yardLight0,n)+wash(p-yardLight1,n)+wash(p-yardLight2,n)
+                     +wash(p-yardLight3,n)+wash(p-yardLight4,n);
           vec3 glass=vec3(3.45,2.08,.83)*ribs*vFixture.w;
           totalEmissiveRadiance+=darkness*(glass+diffuseColor.rgb*vec3(.68,.415,.201)*level);
         }`);
@@ -106,10 +119,11 @@ export function lightMill(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,l
 // The verge is planted in yard coordinates. Bale instances use valley
 // coordinates and turn every other roll end for end. Evaluate these
 // small surfaces per vertex and keep their existing wind animation.
-export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"|"verge"){
+export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"|"verge"|"picking",origin?:T.Vector3){
   const prepare=mat.onBeforeCompile;
   const mill=new T.Vector3(x,millBase,z);
   if(part==="verge")mill.sub(new T.Vector3(yards[0].x,yards[0].level,yards[0].z));
+  if(origin)mill.sub(origin);
   mat.customProgramCacheKey=()=>"orchard-"+part;
   mat.onBeforeCompile=(shader,renderer)=>{
     prepare.call(mat,shader,renderer);

@@ -337,6 +337,22 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           diffuseColor.rgb=mix(diffuseColor.rgb,moss,.89*edgeGrowth);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.268,.206,.142),well*.93);
         }
+        // A worn shortcut from the cider counter joins the cut aisle
+        // just before the sign. Keep the grass over its broken edges.
+        if(abs(yardPoint.x-36.)<7. && abs(yardPoint.y-7.)<19.){
+          float bend=smoothstep(31.,40.,yardPoint.x);
+          float line=abs(yardPoint.y+3.1+5.9*bend);
+          float shortcut=max(line-.57,abs(yardPoint.x-35.5)-4.6);
+          float aisle=abs(yardPoint.x-39.82+.21*sin(.58*yardPoint.y));
+          float ends=abs(yardPoint.y-6.32)-15.99;
+          float grit=.21*chips.r+.16*flecks.g+.46*gravel.g;
+          float walk=min(shortcut,max(aisle-.39,ends))+.92*grit;
+          float cut=1.-smoothstep(-.25,.37,max(aisle-1.21,ends-.36)+grit*.6);
+          diffuseColor.rgb*=1.+vec3(.14,.18,.01)*cut;
+          vec3 earth=vec3(.313,.214,.122)*(1.+.66*chips.a);
+          float trodden=1.-smoothstep(-.56,.48,walk);
+          diffuseColor.rgb=mix(diffuseColor.rgb,earth,trodden*(.68+.35*stones.b));
+        }
         // A 125 mm chalk line belongs only to the signed parking space.
         // Filter the edges in screen space so the two lines hold at an angle.
         vec2 bay=abs(fieldMetres-vec2(${visitorBay.x.toFixed(3)},${visitorBay.z.toFixed(3)}));
@@ -383,13 +399,14 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
-        if(fieldNight>.001 && abs(millWay.x+3.5)<13. && abs(millWay.y-11.5)<18.){
+        if(fieldNight>.001 && abs(millWay.x+.5)<16. && abs(millWay.y-12.)<19.){
           vec3 p=vec3(millWay.x,0.,millWay.y);
           vec3 spill=diffuseColor.rgb*yardLight(p);
           if(moisture>.01){
             vec3 eye=normalize(vEyeRay);
             float spec=wetGlint(yardLight0,p,eye,rock)+wetGlint(yardLight1,p,eye,rock)
-                      +wetGlint(yardLight2,p,eye,rock)+wetGlint(yardLight3,p,eye,rock);
+                      +wetGlint(yardLight2,p,eye,rock)+wetGlint(yardLight3,p,eye,rock)
+                      +wetGlint(yardLight4,p,eye,rock);
             spill+=moisture*spec*max(0.,.37+.61*rock+.27*gravel.b);
           }
           totalEmissiveRadiance+=tungsten*fieldNight*spill;

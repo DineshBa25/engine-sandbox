@@ -56,6 +56,7 @@ import { byScope, type Track } from "./aviation/pattern";
 
 export type Encounter = Point & {
   fruit?:import("./inside/shopping").Purchase;
+  pick?:()=>boolean;
   tray?:Point & {height:number};
   place?:import("./cafe/plan").Place;
   use?:()=>string;

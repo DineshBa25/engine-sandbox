@@ -24,6 +24,45 @@ import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
 import {millBorder} from "../src/city/aviation/farmGarden";
+import {gateOrchard} from "../src/city/aviation/farmGround";
+import {pickingRow} from "../src/city/aviation/pickingRow";
+
+test("pick only a reachable apple and keep its branch bare after leaving the farm",()=>{
+  const c=new Proxy({}, {get:()=>()=>c});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
+  const root=new T.Group(),update=pickingRow(root,new T.MeshLambertMaterial(),lighting());
+  const apples=root.getObjectByName("Orchard Farm / ripe apples") as T.InstancedMesh;
+  const [first,next]=gateOrchard,yard=yards[0];
+  const x=yard.x+first.x-3.06,z=yard.z+first.z;
+  const p={...home.truck,x,z,height:yard.level,heading:Math.PI};
+  assert.equal(apples.count,36);
+  assert.equal(update(x,z,2),undefined);
+  assert.equal(update(x,z,3,{...p,heading:0}),undefined);
+  assert.equal(update(x-2,z,3,{...p,x:x-2}),undefined);
+  const offer=update(x,z,4,p)!;
+  assert.equal(offer.action,"Pick apple");
+  assert.equal(offer.pick!(),true);
+  assert.equal(offer.pick!(),false);
+  function height(){
+    const m=new T.Matrix4();
+    for(let i=0;i<apples.count;i++){
+      apples.getMatrixAt(i,m);
+      const a=new T.Vector3().setFromMatrixPosition(m).add(apples.parent!.position);
+      if(Math.hypot(a.x-offer.x,a.z-offer.z)<.12)return a.y;
+    }
+  }
+  const initial=height()!;
+  assert.equal(update(x,z,4.18,p),undefined);
+  assert.ok(height()!>initial+.05);
+  update(0,0,5);
+  assert.equal(apples.count,35);
+  assert.equal(height(),undefined);
+  assert.equal(offer.pick!(),false);
+  const v=yard.z+next.z;
+  assert.ok(update(x,v,7,{...p,z:v})?.pick?.());
+  update(x,z,8,p);
+  assert.equal(apples.count,34);
+});
 
 test("the wheat verge leaves walking room from the visitor loop to the mill brake",()=>{
   const x=windmill.x-yards[0].x,z=windmill.z-yards[0].z;
@@ -44,7 +83,7 @@ test("the yard lights stand off the gravel loop and the track to the sliding gat
   const root=new T.Group(),solids=obstacles(),yard=yards[0];
   const lamps:T.Vector3[]=[];
   windpump(root,lighting(),solids,(u,v,y)=>lamps.push(new T.Vector3(v,y,-u)));
-  assert.equal(lamps.length,4);
+  assert.equal(lamps.length,5);
   for(const {base,bulb} of yardPosts){
     const x=windmill.x+base.x,z=windmill.z+base.z;
     assert.ok(solids.blocked(x,z,fieldRise(x,z),.14));

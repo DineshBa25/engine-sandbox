@@ -808,9 +808,11 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
         cup.sip(now);
         session.reply=menu[session.drink??"house"].taste;
       } else if(e?.fruit){
-        session.purchases.push(e.fruit);
-        city.scanDrink();
-        session.reply=e.reply;
+        if(!e.pick || e.pick()){
+          session.purchases.push(e.fruit);
+          if(!e.pick)city.scanDrink();
+          session.reply=e.reply;
+        }
       } else if (e?.lift || e?.hotelLift) {
         session.reply=floorChoice===undefined || !e.lift ? e.use?.():e.lift.select(floorChoice);
         session.keys.clear();
