@@ -5008,3 +5008,5 @@ Chromium used the same 960 × 540 desktop viewport, Integra and daylight setting
 | Evenly spaced wheat | 59.5 s | 26 | 236,030 | 52 draws, 428,993 triangles | 474 MB | 470.7 ms |
 
 These are individual software WebGL sessions with local assets. Startup includes the first game frame. Heap samples come from the browser at capture time. Running multiple builds and browsers simultaneously pushed one intermediate startup to 212.5 seconds, so that sample is excluded from the comparison.
+
+The full ridge walk on build 1798676569 used 14 primary draws and 51,596 triangles at the foot of the wheel track, or 34 draws and 266,358 triangles across all passes. The median of seven synchronized reads was 578.3 ms. Turning back toward Port Alder from the crest exposed 606 draws and 1,681,259 triangles across all passes. The heap samples were 462 and 467 MB. Both views used Chromium software WebGL at 960 × 540. The city-facing view warrants further visibility work.
