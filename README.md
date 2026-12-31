@@ -64,7 +64,7 @@ In the barn, walk along the green conveyor to its red and green buttons. Choose 
 
 To visit the red farmhouse from the parking space, walk through the white gate beside the mailbox. Follow the stone path past the terracotta planters and up between the wooden handrails. At the woven mat, choose **Open door**. Step back onto the porch before closing the door behind you on the way out. Look up from the steps to see the louvred gable between the two dormers.
 
-To **pick your own apples**, follow the gravel under the rose arbor beside the cider stand. Look for the green **Pick your own APPLES** sign under a lantern. Face a low red apple in the first row of six trees and step within arm’s reach. Tap **Pick apple** and watch it drop into the wooden basket. You can carry several apples and see up to six at once.
+To **pick your own apples**, follow the gravel under the rose arbor beside the cider stand. Look for the green **Pick your own APPLES** sign under a lantern. The stacked crates mark the start of the picking aisle. Face a low red apple in the first row of six trees and step within arm’s reach. Tap **Pick apple** and watch it drop into the wooden basket. You can carry several apples and see up to six at once.
 
 Look for the green and cream parasol beside the white fence. Walk up to either bench and choose **Sit at table**. The basket rests on the table as you look around. Choose **Eat apple** to take one, then **Stand up** to carry the rest back to the path. One side looks toward the barn and the other faces the orchard. You can also take the apples through the gate, climb the steps and choose **Sit on porch**.
 

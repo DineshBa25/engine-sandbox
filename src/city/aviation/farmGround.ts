@@ -56,10 +56,24 @@ export const tractor={halfTrack:.987,bend:.33,frequency:.19};
 export const inHayMeadow=(x:number,z:number)=>Math.abs(x-meadowGate.x)<50 &&
   z>=meadowGate.z-1.2 && z<meadowGate.z+53;
 export const inWorkshop=(x:number,z:number)=>Math.abs(x-workshop.x)<10 && Math.abs(z-workshop.z)<6.5;
-// The short rows beside the sunflower gate, relative to the house yard.
-export const gateOrchard=Array.from({length:18},(_,n)=>{
-  const i=Math.floor(n/6),j=n%6;
-  return {x:43+i*6.2,z:-9+j*6.25,h:4.3+.46*Math.cos(i+2*j)};
+// The soil and the grower use the same planting plan in yard metres.
+export const applePitch=6.2;
+export const driveRows={x:8.7,z:14-yards[0].d+6.1,step:5.85,rows:5,count:8};
+// The road curves toward the west hedge. Both the canopies and the
+// plants around their feet stop short of the sight line to the turn.
+export const driveOrchard=[-1,1].map(side=>{
+  const trees:{x:number;z:number;h:number}[]=[];
+  for(let j=0;j<driveRows.rows;j++)for(let i=0;i<driveRows.count;i++){
+    const x=side*(driveRows.x+j*applePitch),z=driveRows.z+i*driveRows.step;
+    if(yards[0].z+z-orchardLane(yards[0].x+x)>19)
+      trees.push({x,z,h:4.21+.37*Math.sin(i*3+j*8+side)});
+  }
+  return trees;
+});
+export const gateRows={x:43,z:-9,step:6.25,rows:3,count:6};
+export const gateOrchard=Array.from({length:gateRows.rows*gateRows.count},(_,n)=>{
+  const i=Math.floor(n/gateRows.count),j=n%gateRows.count;
+  return {x:gateRows.x+i*applePitch,z:gateRows.z+j*gateRows.step,h:4.3+.46*Math.cos(i+2*j)};
 });
 export const pickingTrees=gateOrchard.filter(p=>p.x===gateOrchard[0].x);
 export const pickingBoard={x:pickingTrees[0].x-1.29,z:(pickingTrees[0].z+pickingTrees[1].z)/2};

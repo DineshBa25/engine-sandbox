@@ -27,6 +27,7 @@ import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import {cityView} from "../src/city/visibility";
 import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
+import {fieldCrates} from "../src/city/aviation/fieldCrates";
 import {rolls,runs} from "../src/city/aviation/hayMeadow";
 import {meadowTracks} from "../src/city/aviation/meadowTracks";
 import {rainGarden} from "../src/city/aviation/kitchenYard";
@@ -34,7 +35,7 @@ import {waterButt} from "../src/city/aviation/farmGround";
 import {kitchenWalk,pathLights} from "../src/city/aviation/kitchenWalk";
 import {fenceGrass,frontBeds,millBorder} from "../src/city/aviation/farmGarden";
 import {orchardShade,shadeFrame} from "../src/city/aviation/orchardShade";
-import {gateOrchard,meadowGate as opening,picnicTable} from "../src/city/aviation/farmGround";
+import {gateOrchard,meadowGate as opening,picnicTable,pickingBoard} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
 import {ciderRoof,orchardRainGain,parasolRoof} from "../src/city/aviation/orchardCover";
 import {picnic} from "../src/city/inside/picnic";
@@ -197,6 +198,11 @@ test("the yard lights stand off the gravel loop and the track to the sliding gat
     assert.ok(!solids.blocked(yard.x+u,yard.z+v,yard.level,2.98));
   for(let x=yard.x+31;x<fieldGate.x;x+=.25)
     assert.ok(!solids.blocked(x,fieldGate.z,yard.level,2.6));
+  for(const {u,v} of fieldCrates){
+    const x=yard.x+pickingBoard.x+u,z=yard.z+pickingBoard.z+v;
+    assert.ok(solids.blocked(x,z,yard.level,.14));
+    assert.ok(!solids.blocked(yard.x+39.82,z,yard.level,.66));
+  }
 });
 
 test("the well brake furls the mill and stops the geared pump, then catches the wind again",()=>{

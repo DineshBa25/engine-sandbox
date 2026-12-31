@@ -1154,3 +1154,7 @@ The amber beacons warn of a crossing in use or a person approaching it. They do 
 A person on the ramp can still wait for vehicles already in the intersection to clear. A driver stopping too close to the crossing can keep the visitor on the sidewalk even if the next car has yielded.
 
 At the city overlook, distant street furniture can change at a tile boundary. The software-rendered comparison covers saved starts and short runs in both directions. Check the full hill at speed on a phone, especially a pan through the side windows and a descent in rain.
+
+## Orchard harvest
+
+Harvest crates and the fruit inside them are scenery. The reachable low apples on the six trees remain the picking targets. Higher leaves use layered, cutout branches, which can appear flat when looking straight up from inside the canopy. The soft ground shadows follow a fixed daylight direction. Physical Android installation and thermal performance remain untested.

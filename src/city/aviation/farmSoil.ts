@@ -1,11 +1,12 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,driveRows,gateRows,applePitch,pickingBoard} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
+import {fieldCrates,crateFoot} from "./fieldCrates";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
@@ -473,16 +474,51 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.+pasture*(.29*coarse.g+.09*(1.-weight)*furrow);
         diffuseColor.rgb*=1.-.21*moisture;
         diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
-        // Reuse the trunks' contact footprints for the irregular mulch
-        // circles. The gate track and the mown strips between rows stay open.
-        if(abs(entryWay.x-1.65)<8. && abs(entryWay.y-20.92)<17.4){
-          float mulch=smoothstep(.48,.82,contact.r+.38*chips.a+.26*flecks.g);
-          vec3 bark=vec3(.133,.067,.029)*max(.28,1.+1.3*chips.r+1.12*flecks.a);
-          diffuseColor.rgb=mix(diffuseColor.rgb,bark,mulch);
+        // Alternate the lay of the grass on the two passes between
+        // rows. Leave the headlands, field gate and drive untouched.
+        if(abs(yardPoint.x)<60. && abs(yardPoint.y+35.)<63.){
+          bool inbound=yardPoint.y < -35.;
+          vec2 p=inbound ? vec2(abs(yardPoint.x),yardPoint.y)-vec2(${driveRows.x},${driveRows.z}):
+            yardPoint-vec2(${gateRows.x}.,${gateRows.z}.);
+          vec2 span=inbound ? vec2(${(driveRows.rows-1)*applePitch},${((driveRows.count-1)*driveRows.step).toFixed(2)}):
+            vec2(${(gateRows.rows-1)*applePitch},${(gateRows.count-1)*gateRows.step});
+          vec2 edge=abs(p-span*.5)-span*.5;
+          float trim=1.-smoothstep(1.22,2.54,max(edge.x,edge.y)+.49*gravel.g);
+          if(inbound)trim*=smoothstep(16.4,19.,lateral);
+          if(trim>0.){
+            float across=mod(p.x+${applePitch/2},${applePitch})-${applePitch/2};
+            float fuzz=.17*chips.a+.21*gravel.b+.115*flecks.g;
+            float root=abs(across)+fuzz;
+            float track=abs(across+.124*sin(p.y*.64)+.7*fuzz);
+            float tyre=1.-smoothstep(.061,.228,abs(track-2.286));
+            float blades=smoothstep(.77,1.79,track)*(1.-smoothstep(.18,.72,footprint.x));
+            float bands=sin(across*${(Math.PI*2/applePitch).toFixed(6)})*.125;
+            float press=trim*blades*(bands-.22*tyre+.09+.29*flecks.g);
+            diffuseColor.rgb*=1.+vec3(.96,1.06,.64)*press;
+            float rough=(1.-smoothstep(.58,1.19,root))*trim;
+            vec3 grass=vec3(.083,.118,.022)*max(.23,1.+.74*chips.g+.68*flecks.r);
+            diffuseColor.rgb=mix(diffuseColor.rgb,grass,.59*rough);
+            float ring=smoothstep(.48,.83,contact.r+.38*chips.a+.26*flecks.g);
+            vec3 bark=vec3(.174,.089,.037)*max(.28,1.+1.3*chips.r+1.12*flecks.a);
+            diffuseColor.rgb=mix(diffuseColor.rgb,bark,ring*rough);
+          }
         }
         // Fade the directional part with cloud and the setting sun.
         // Contact at roots and foundations survives the transition.
         float sunlight=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));
+        // The lowland shadow map samples every 33 cm. Resolve the
+        // narrower contact beneath each stack right on the ground.
+        vec2 signBase=yardPoint-vec2(${pickingBoard.x},${pickingBoard.z});
+        if(abs(signBase.x)<.73 && abs(signBase.y)<1.42){
+          vec2 halfSize=vec2(${crateFoot.width/2},${crateFoot.depth/2});
+          float gap=length(max(abs(signBase)-vec2(.15),vec2(0.)));
+          ${fieldCrates.map(({u,v})=>`
+            gap=min(gap,length(max(abs(signBase-vec2(${u},${v}))-halfSize,vec2(0.))));
+          `).join("")}
+          float ao=1.-smoothstep(0.,.128+.31*min(.22,length(footprint)),gap);
+          contact.r=max(contact.r,.99*ao);
+          diffuseColor.rgb*=1.-.47*ao;
+        }
         // Project the moving rails and plaque onto the track. No
         // transparent shadow plane to fight the gravel in the mirrors.
         if(abs(entryWay.x-.53)<1. && abs(entryWay.y+2.)<5.){

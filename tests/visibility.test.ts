@@ -34,6 +34,30 @@ test("apple rows keep their tint across skipped frames, walk turns and mirror vi
   assert.equal(trees.instanceMatrix.version,version);
 });
 
+test("the orchard restores the hidden fork detail on approach and stays out of the opposite lens",()=>{
+  const world=new T.Group(),view=cityView(world);
+  const driver=new T.PerspectiveCamera(60,1,.1,4000),rear=driver.clone();
+  rear.rotation.y=Math.PI;
+  const draw=windbreaks(world,new T.MeshBasicMaterial(),[
+    {x:0,y:0,z:-320,r:2,h:4,turn:.86,tint:"#ffeedd",apple:true}
+  ],view);
+  const trees=world.getObjectByName("South Inlet / apple rows") as T.InstancedMesh;
+  const update=(z:number)=>{
+    driver.position.z=rear.position.z=z;
+    view.prepare(driver,rear);
+    draw();
+    assert.equal(trees.count,1);
+    assert.equal(driver.layers.test(trees.layers),z>-320);
+    assert.equal(rear.layers.test(trees.layers),z<-320);
+    return trees.geometry.drawRange.count;
+  };
+  const far=update(0);
+  assert.ok(far>0 && far<trees.geometry.index!.count);
+  assert.equal(update(-224),trees.geometry.index!.count);
+  assert.equal(update(-335),trees.geometry.index!.count);
+  assert.equal(update(-590),far);
+});
+
 test("visibility follows the driving scale and the aircraft's moving origin",()=>{
   const world=new T.Group(), view=cityView(world);
   const camera=new T.PerspectiveCamera(60,1,.1,100);

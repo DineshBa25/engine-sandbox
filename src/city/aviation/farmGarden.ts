@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {windmill,fieldRise,gateOrchard,pickingTrees,homesteads,orchardLane,swales,yards,meadowGate as opening,rake,tractor} from "./farmGround";
+import {windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homesteads,orchardLane,swales,yards,meadowGate as opening,rake,tractor,driveOrchard} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
@@ -184,12 +184,15 @@ function drivePlanting(){
       const z=-98.56+rng()*1.05;
       clump(s*(4.36+rng()*13.53),z,.35+rng()*.49,i%9===0);
     }
-    for(let row=0;row<4;row++){
-      // Leave the root circles bare. The strips run between planted rows.
-      for(let i=0;i<79;i++){
-        const z=-94+49*rng(),x=11.8+6.2*row+1.53*(rng()-.5);
-        clump(x*s,z,.36+rng()*.45,i%12===0);
-      }
+    // Keep the flowers on the uncut strips, out of the wheel tracks.
+    // Spread the existing plants over all five rows without changing
+    // the seed sequence for the garden and the machinery shed.
+    const trees=driveOrchard[s<0 ? 0:1];
+    for(let i=0;i<316;i++){
+      const {x:u,z:v}=trees[i%trees.length];
+      const t=2.39996*Math.floor(i/trees.length)+u+v,stretch=.74+.59*rng();
+      const x=u+Math.cos(t)*(.71+.41*rng()),z=v+Math.sin(t)*stretch;
+      clump(x,z,.22+rng()*.34,i%7===0);
     }
   }
   for(let i=0;i<200;i++){
@@ -240,6 +243,16 @@ function drivePlanting(){
       const v=z-1.03-.084*i-.09*rng();
       clump(u,v,.22+.18*rng(),i%13===0);
     }
+  }
+  // Low growth behind the apple sign leaves room to lift the crates
+  // and a clear walk past the lamp along the visitor aisle.
+  const herb=seeded(34805);
+  for(let i=0;i<39;i++){
+    const d=herb()*2.54-1.27;
+    const x=pickingBoard.x+.445+herb()*.24-.27*Math.abs(d)**3;
+    const z=pickingBoard.z+d;
+    const h=.19+.28*herb();
+    brush.tuft(i%6 ? 4:5,x,-.114,z,h*1.25,h,herb()*Math.PI,"#edebb1",2);
   }
   // A ragged strip of yarrow and grass along the machine shed. Keep
   // the loading apron and the path around the flatbed clear.

@@ -5,7 +5,7 @@ import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
 import {hayMeadow,shelterRow} from "./hayMeadow";
 import {farmhouse} from "./farmhouse";
-import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay} from "./farmGround";
+import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay,driveOrchard} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
 import {ridge} from "./sunflowerPlot";
 import type {Batch} from "./bayPavement";
@@ -14,6 +14,7 @@ import type {Lamp} from "./bayLights";
 type V=[number,number,number];
 
 const leaf=["#cadcae","#b5cbbf","#c9d9ca","#f0df9c","#ffefaf","#93bfbf"];
+const appleLeaf=["#e9f5c4","#c2dec8","#d2ebd2","#f5efb5","#fff6ce","#b3d6da"];
 const roof=["#813e2b","#555957","#aa5036","#768688","#9d8872"];
 export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<typeof obstacles>,
   lamp:Lamp,trees:Tree[],bales:T.Vector3[][]){
@@ -26,7 +27,8 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     const r=h*(apple ? .43+rng()*.093:.224+rng()*.238);
     c.fillStyle="#1a2b2386";
     c.beginPath();c.ellipse(x+h*.27,z-h*.19,r*1.62,r*1.16,-.62,0,Math.PI*2);c.fill();
-    const tint=leaf[Math.floor(rng()*leaf.length)];
+    const palette=apple ? appleLeaf:leaf;
+    const tint=palette[Math.floor(rng()*palette.length)];
     const y=fieldRise(x,z);
     const turn=rng()*Math.PI*2;
     if(x<998 && Math.abs(z-footway(x))<9 || roads.some(road=>Math.abs(z-road(x))<7))return;
@@ -311,13 +313,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     }
     // Low orchard rows frame the approach. Keep the cross lane, the
     // sight lines at the turn and a tractor headland by the wheat clear.
-    for(const side of [-1,1])for(let j=0;j<5;j++){
-      const x=first.x+side*(8.7+j*6.2);
-      for(let i=0;i<8;i++){
-        const z=gateZ+6.1+i*5.85;
-        if(z-orchardLane(x)>19)tree(x,z,4.21+.37*Math.sin(i*3+j*8+side),true);
-      }
-    }
+    for(const group of driveOrchard)for(const {x,z,h} of group)tree(first.x+x,first.z+z,h,true);
     for(let i=0;i<17;i++){
       const x=1018+i*6.28;
       for(let j=0;j<3;j++)tree(x,orchardLane(x)-13.6-j*6.2,4.48+.58*Math.cos(i+j*2),true);

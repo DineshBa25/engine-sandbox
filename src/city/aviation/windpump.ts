@@ -65,10 +65,10 @@ function tower(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,l
   m.addOwned(new T.CylinderGeometry(.033,.033,.221,10).rotateZ(Math.PI/2),zinc,[-span,.878,span+.18]);
   m.span(iron,[-span,2.053,span],point(-1,1,2.121),.055);
   m.span(steel,[-span,.98,span],[0,9.533,0],.018);
-  const glass=fitLamps(m,solids,lamp);
+  const finishes=fitLamps(m,solids,lamp);
   const frame=surface(root,m);
   frame.name="Orchard Farm / well tower";
-  lightMill(frame,light,glass);
+  lightMill(frame,light,finishes);
 }
 
 function windwheel(parent:T.Group){

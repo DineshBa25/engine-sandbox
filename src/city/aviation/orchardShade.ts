@@ -1,6 +1,8 @@
 import * as T from "three";
 import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
+import {appleBoughs} from "./appleCrown";
+import {fieldCrates,crateHeight} from "./fieldCrates";
 import {windmill,yards,waterButt,footway,overlook,pickingBoard,picnicTable,meadowGate as opening} from "./farmGround";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
@@ -52,7 +54,7 @@ export function orchardShade(trees:Tree[]){
     stamp(mid,z,1.63,.56,.48,0,true);
     for(const y of [.38,.74,1.11])stamp(mid+dayShadow.x*y,z+dayShadow.y*y,1.59,.29,.86,1,true);
   }
-  for(const {x,z,r,h} of trees){
+  for(const {x,z,r,h,apple,turn} of trees){
     if(x<baseX || x>=baseX+width || z<baseZ || z>=baseZ+depth)continue;
     const reach=h*.61;
     stamp(x,z,r*.98,r*.95,.32,0);
@@ -62,6 +64,17 @@ export function orchardShade(trees:Tree[]){
     for(let i=1;i<9;i++){
       const d=i*reach/9;
       stamp(x+d*dayShadow.x,z+d*dayShadow.y,.34,.34,.72,1);
+    }
+    if(apple){
+      const c=r*Math.cos(turn),s=r*Math.sin(turn);
+      stamp(x+h*.78*dayShadow.x,z+h*.78*dayShadow.y,r*.48,r*.46,.71,1);
+      for(const {elbow,tip,fork} of appleBoughs)for(const point of [elbow,tip,fork]){
+        const elevation=point.y*h-.08;
+        const width=r*(point===elbow ? .47:.35);
+        stamp(x+c*point.x+s*point.z+elevation*dayShadow.x,
+          z+c*point.z-s*point.x+elevation*dayShadow.y,width,width,.83,1);
+      }
+      continue;
     }
     stamp(x+reach*dayShadow.x,z+reach*dayShadow.y,r*.97,r*.85,.71,1);
     // Seven overlapping boughs leave an irregular rim of light.
@@ -102,6 +115,12 @@ export function orchardShade(trees:Tree[]){
   }
   for(const h of [1.2,1.6,2]){
     stamp(x+pickingBoard.x-.12+h*dayShadow.x,z+pickingBoard.z+h*dayShadow.y,.34,1.1,.83,1,true);
+  }
+  for(const {u,v,count} of fieldCrates){
+    const a=x+pickingBoard.x+u,b=z+pickingBoard.z+v;
+    stamp(a,b,.49,.59,.94,0,true);
+    for(const h of [.14,count*crateHeight])
+      stamp(a+h*dayShadow.x,b+h*dayShadow.y,.42,.49,.81,1,true);
   }
   // The striped parasol casts one continuous patch across the lawn.
   const {x:tx,z:tz}=picnicTable;

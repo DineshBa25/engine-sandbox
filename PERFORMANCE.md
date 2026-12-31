@@ -5579,3 +5579,31 @@ Offline Chromium, software WebGL, production bundles either side of the change t
 | Sierra uphill, driver in rain | 1,306 → 1,287 | 2,903,528 → 2,354,914 | 853 → 817 | 173 → 173 |
 
 Driver heap samples were 487 → 485 MB for the Integra and 476 → 485 MB for the Sierra. The Integra rear view alone dropped from 850,932 to 576,000 triangles. In the ten matched captures across phone, tablet and desktop sizes, at most 0.131% of pixels changed by more than six levels in any RGB channel. Some distant fittings do change. The two concurrent runs reached the road in 93 → 117 s and 81 → 118 s with varying CPU competition and shader warmup. No claim of faster loading or device FPS follows from those timings.
+
+## Orchard Farm at harvest
+
+Eighteen matched farm-layer views at 844 × 390 used the same draw counts before and after. The 73 driveway trees and 18 trees by the visitor gate share an instanced apple mesh with the rest of South Inlet. It has 328 triangles per tree close up and 172 when every visible packet is at least 204 m away. The earlier geometry used 162 at any distance. No new textures were added. The heaviest increase was 18,638 triangles at the driveway. Looking back out of the drive added 16,434 to a smaller baseline.
+
+| Isolated farm view | Draws | Earlier triangles | Updated triangles |
+| --- | ---: | ---: | ---: |
+| Drive toward the house | 55 | 311,849 | 330,487 |
+| Drive toward the gate | 11 | 50,697 | 67,131 |
+| Picking row | 34 | 181,463 | 188,185 |
+| Lamp and sign | 38 | 195,965 | 203,185 |
+| Boxes in close-up | 15 | 50,791 | 58,011 |
+| Above the trees | 42 | 280,939 | 288,063 |
+
+Full-game daylight walks in offline Chromium started at the same saved visitor bay. At the first tree, the whole frame went from 284,440 to 291,660 triangles in 55 draws. After collecting an apple, the view went from 281,360 to 288,580 in 57 draws. The updated browser sampled 481 MB of JS heap at the first tree and 487 MB with the fruit. The two updated sessions took 82 s and 83 s to reach the saved position on the cloud software renderer. The offline harness advances gameplay between selected frames. These times include shader and world setup and cannot predict startup on a handset.
+
+Repeated the 844 × 390 comparison using two software WebGL contexts in Chromium with antialiasing and a synchronous pixel read after each farm-layer draw. An eight-sample run had large outliers, including a 2.34 s driveway frame. The table uses a separate run with four warm frames and 24 measured samples per version at each position, alternating the order. The last column takes the median of the ratios within each pair. It can differ from the ratio of the two medians.
+
+| View | Earlier median (ms) | Updated median (ms) | Median paired change |
+| --- | ---: | ---: | ---: |
+| Drive toward the house | 226.4 | 247.0 | +6.7% |
+| Picking sign | 505.2 | 544.6 | +1.8% |
+| Along the aisle | 431.9 | 461.9 | +5.0% |
+| Picking sign at night | 403.2 | 486.6 | +5.9% |
+
+The night results were especially noisy. The earlier version ranged from 224 to 940 ms and the update from 208 to 1,155 ms. Thirteen of 24 pairs took longer with the new geometry. These figures include scheduling delays on the shared host and do not represent Android frame rates.
+
+A separate pass summed process CPU time in the dedicated browser with Chromium’s SystemInfo.getProcessInfo. Across 12 pairs per angle, the median change within each pair was −8.5% on arrival, −1.6% at the sign by day, −0.7% along the aisle and +21% at the sign by night. This sample agreed with the wall time on the night penalty but gave different results by day. The clearest place to reduce work is the area around the lit sign.

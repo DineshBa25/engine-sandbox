@@ -3732,3 +3732,13 @@ The porch and dormer roofs in `farmGables.ts` use the same pitch for their sheet
 Port Alder uses the greater of 460 m or 16 times the higher eye elevation for small street fittings and signal lenses. The distance test uses the nearest edge of each tile and the centre of each signal head. Wide or high views still include the street grid. Culling leaves structural geometry, door bindings, traffic timing and collisions intact.
 
 During a drive with a rear feed, Three.js layers 10 and 11 identify the main and rear cameras. The existing layer zero stays enabled on both. Each static tile takes its mask from its box. A group of nearby props takes the union of its visible spheres’ masks. Neither camera needs to repack a shared buffer between draws. A single view uses layer zero again. See [Three.js layers](https://threejs.org/docs/pages/Layers.html) and [instanced meshes](https://threejs.org/docs/pages/InstancedMesh.html).
+
+## The picking row at Orchard Farm
+
+The orchard uses the central leader and wide branch angles described by [Utah State University Extension](https://extension.usu.edu/yardandgarden/research/training-and-pruning-apple-trees). In `appleCrown.ts`, trunk heights are fractions of tree height. The ends of seven primary limbs use the tree’s horizontal radius. The contact map projects the elbows, forks and tips with the same rotation and scale as the rendered instance. The low picking spurs and the harvest state remain independent.
+
+The instanced apple geometry starts with the leader, primary forks and full leaf canopy. As soon as either camera comes within 204 m of a visible group, the same draw includes the smaller limbs as well. The grove keeps one matrix and tint per tree and restores the full index range on approach.
+
+The grass beside the driveway uses the same list of trees as the scenery. A 19 m setback leaves the bend clear. The field shader uses the spacing of each row to place the mower tracks and the existing contact texture to break up the mulch edges. The root treatment draws on [University of Minnesota Extension’s apple-growing guide](https://extension.umn.edu/fruit/growing-apples).
+
+The lamp, sign and crates share the wind pump’s existing geometry batch. Each stack supplies one footprint for collisions, the shadow map and close contact shading. Finish tags distinguish the lamp glass, posts and crate wood so the grain can fade at a distance without dimming the bulb.

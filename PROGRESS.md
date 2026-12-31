@@ -4573,3 +4573,11 @@ For a separate night test in rain I loaded the game files from signed build 1798
 ## Ridge Highway from both lanes
 
 Replayed ignition, braking, mirror and chase views and a short acceleration in offline Chromium. The daylight Integra looking down toward downtown and the Sierra climbing in night rain each submitted about 19% fewer driver-view triangles. Compared 844 × 390, 320 × 568, 1024 × 768 and 1280 × 720 frames. No browser errors or blocked travel. This comparison predates the next apple-tree changes.
+
+## Through the orchard on foot · 2026-12-31
+
+Reshaped 91 apple trees along the drive and around the visitor gate. Branches cast shadows over mulch, long grass and mown lanes. Under the picking sign the lantern now catches three slatted wooden boxes, including a full one. The box runners meet the ground within 2 mm and leave over 1.5 m to the center of the path. The crates are scenery. Pick apples from the low branches.
+
+In offline Chromium I opened the game files from Android build 1798730460, starting at a saved visitor space. I left the Integra in daylight, walked through the gate, picked an apple into the basket, continued to the next tree, walked back to the same door and got in. I repeated that walk with the Sierra at night in rain. Both runs ended with the car stationary, no blocked travel and no browser errors. Captures include a 320 px portrait view down the aisle, phone landscape, tablet and desktop sizes. These were emulated browser checks.
+
+TypeScript, Vite and 117 targeted tests passed. The signed APK retained the prior certificate. The v2 and v3 signatures passed verification, and all 75 packaged game files matched the build, including 20 GLB models. Installation, frame pacing and heat on an Android handset still need testing.

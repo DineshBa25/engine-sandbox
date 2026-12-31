@@ -2,6 +2,7 @@ import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {meadowGrass,wheat} from "./fieldPlants";
 import {orchardLeaves} from "./orchardLeaves";
+import {appleCrown} from "./appleCrown";
 import {gardenLeaves} from "./gardenLeaves";
 import {seeded} from "../plan";
 import type {cityView} from "../visibility";
@@ -231,23 +232,11 @@ export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View,l
 
 function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"apple"|"alder",view?:View){
   if(!trees.length)return;
-  const brush=sprays(kind==="alder" ? new T.Color("#bfb8a9"):undefined);
+  const brush=sprays(kind==="alder" ? new T.Color("#bfb8a9"):kind==="apple" ? new T.Color("#a78265"):undefined);
+  let distant=Infinity;
   if(kind==="alder")pastureAlder(brush);
-  else if(kind==="apple"){
-    // Low, spreading crowns on a short trunk with five scaffold branches.
-    brush.limb(0,0,-.03,.375,.084,.053,7);
-    brush.limb(.098,-.051,.37,.71,.053,.015,6);
-    for(let i=0;i<5;i++){
-      const a=i*2.4,k=Math.sin(a),j=-Math.cos(a),base=.17+.041*(i%3);
-      brush.limb(.49*k,.49*j,base,base+.34,.055,.021,5);
-      brush.limb(.66*k,.66*j,base+.225,base+.266,.031,.009,4,.325*k,.325*j);
-      brush.card(1,.53*k,base+.126,.53*j,1.18,.505,a,i%2 ? "#dfddbe":"#fff4d3",-.24);
-      brush.card(1,.36*k,base+.197,.36*j,1.22,.421,a+.92,"#fff6d1",-.37);
-      brush.card(9,.67*k,base+.107,.67*j,.67,.253,a-.29,"#fff4e5",.22);
-      brush.card(8,.77*k,base+.238,.77*j,.55,.211,a+.67,"#e2ebca",-.12);
-    }
-    brush.tuft(0,0,.502,0,1.56,.489,.66,"#ffffda");
-  }else{
+  else if(kind==="apple")distant=appleCrown(brush);
+  else{
     for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
     // Offset boughs break the outline and intersect in depth. Two shallow
     // cards keep the crown intact from the window of a banking airliner.
@@ -297,12 +286,21 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
   const transforms=grove.instanceMatrix,colors=grove.instanceColor!;
   transforms.setUsage(T.DynamicDrawUsage);
   colors.setUsage(T.DynamicDrawUsage);
+  let bounds:T.Box3;
+  const nearTree=(eye:T.Vector3)=>bounds.distanceToPoint(eye)<204;
   return (depth?:number)=>{
-    let count=0,first=Infinity,end=0;
+    let count=0,first=Infinity,end=0,mask=0;
+    let full=distant===Infinity;
     for(const packet of packets){
-      if(!view.intersects(packet.bounds,depth)){
+      const passes=view.boxMask(packet.bounds,depth);
+      if(!passes){
         packet.start=-1;
         continue;
+      }
+      mask|=passes;
+      if(!full){
+        bounds=packet.bounds;
+        full=view.fromCamera(nearTree);
       }
       if(packet.start!==count){
         transforms.array.set(packet.transforms,16*count);
@@ -314,6 +312,8 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:"tall"|"ap
       count+=packet.count;
     }
     grove.count=count;
+    grove.layers.mask=mask;
+    if(distant!==Infinity)geometry.setDrawRange(0,full ? geometry.index!.count:distant);
     if(end){
       // A skipped render can leave the previous edits waiting for upload.
       const pending=transforms.updateRanges[0];

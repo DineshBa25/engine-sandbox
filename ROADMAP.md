@@ -8,6 +8,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 
 - [x] Give the path through Orchard Farm's wheat a destination and extend the ground shadows to the trees at the top.
 - [x] Give the apple rows smaller fruiting shoots, forked branches, distinct leaf edges and grass along the mulch. Keep the track through the field gate clear.
+- [x] Shape the spreading lower scaffolds and shorter upper boughs of the fruit trees. Follow the actual planting plan with grass, mulch, cut lanes and shadows.
+- [x] Fit the lantern, stacked fruit boxes and wildflowers beside the picking sign. Keep the basket path open between the trees and the house.
 - [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.
 - [x] Give the porch trees spreading limbs and the distant hills distinct forest, rock and snow cover. Keep the ridge clear of the approach corridor.
 - [x] Connect Alder Market to the public garden with planted walks and seats for visitors carrying drinks.
