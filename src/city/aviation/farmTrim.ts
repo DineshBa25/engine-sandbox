@@ -4,7 +4,8 @@ import type {Lighting} from "../lighting";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
-import {fieldRise,homesteads} from "./farmGround";
+import {basket,porchPot,potWall,stairPot} from "./porchPots";
+import {downstairs,fieldRise,homesteads,porchSteps} from "./farmGround";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
 import type {FarmDetail} from "./farmDetail";
@@ -39,6 +40,7 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
   for(const y of [3.194,3.27,3.343])block(shade,0,y,-8.099,.29,.025,.035);
   for(const i of [-1,1]){
     const x=3.61*i;
+    porchPot(b,i*1.83,-8.14,stairPot);
     // Two projecting dormers with a small double sash and sill.
     block(trim,x,7.31,-3.115,2.04,1.64,2.51);
     block(iron,x,7.46,-4.392,1.29,1.37,.103);
@@ -56,7 +58,10 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
       block("#694331",x,3.827,-5.118,1.56,.21,.49);
       block("#af7951",x,3.915,-5.27,1.65,.087,.28);
       const hook:V=[x,3.054,-7.22];
-      b.addOwned(new T.CylinderGeometry(.274,.156,.245,10),"#9a4a2c",[x,2.05,-7.24]);
+      b.addOwned(potWall(basket),"#9a4a2c",[x,basket.center,-7.24]);
+      b.addOwned(new T.CylinderGeometry(.236,.23,.024,18),"#392921",[x,2.15,-7.24]);
+      b.addOwned(new T.CylinderGeometry(.157,.133,.028,18),"#79351e",[x,1.929,-7.24]);
+      porchPot(b,x,-7.24,basket);
       block(iron,x,2.981,-7.215,.049,.32,.053);
       for(const side of [-1,1]){
         b.span(iron,hook,[x+.25*side,2.14,-7.24],.013);
@@ -108,8 +113,53 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
   // The walking surface is at 640 mm. The dark substrate shows only
   // through the open joints of the fourteen full-width deck boards.
   const plank=2.5/14;
-  for(let i=0;i<14;i++)block(i%3 ? "#c18b54":"#a87141",0,.613,-7.27+(i+.5)*plank,13.86,.054,plank-.007);
-  for(let i=0;i<3;i++)block("#a59a82",0,.573-i*.18,-7.43-i*.33,2.46,.052,.372);
+  const {edge,rise,run,half,count}=porchSteps;
+  for(let i=0;i<14;i++)block(i%3 ? "#c18b54":"#a87141",0,downstairs-.027,-edge+(i+.5)*plank,13.86,.054,plank-.007);
+  for(let i=0;i<count;i++){
+    const y=downstairs-(i+1)*rise,z=-edge-(i+.5)*run;
+    block("#76614b",0,y-.038,z,2*half-.012,.02,run-.009);
+    const cut=i%2 ? .59:.407;
+    for(const side of [-1,1]){
+      block("#baa586",side*(half+cut)*.5,y-.014,z,half-cut-.006,.028,run);
+    }
+    block("#c2ae92",0,y-.014,z,2*cut-.006,.028,run);
+    block("#786952",0,y-.054,z-run/2,2*half-.042,.012,.012);
+  }
+  // Landing posts and stair rails share the existing side barriers.
+  // The full flight and the swinging door stay clear between them.
+  const foot=edge+count*run;
+  for(const side of [-1,1]){
+    const x=1.35*side;
+    block(trim,x,.568,-foot,.154,1.126,.154);
+    block(shade,x,.113,-foot,.188,.234,.188);
+    block(trim,x,.241,-foot,.195,.041,.195);
+    block(shade,x,1.116,-foot,.19,.043,.19);
+    block(trim,x,1.161,-foot,.224,.054,.224);
+    b.addOwned(new T.ConeGeometry(.151,.075,4).rotateY(Math.PI/4),trim,[x,1.224,-foot]);
+    const rail=(z:number)=>1.036+(foot-z)*rise/run;
+    const start=edge-.128;
+    for(const [tone,y,w] of [[shade,-.792,.063],[trim,-.049,.076],["#754027",.011,.099],["#bd8755",.049,.058]] as const)
+      b.span(tone,[x,rail(start)+y,-start],[x,rail(foot-.062)+y,-foot+.062],w);
+    for(let j=1;j<=7;j++){
+      const z=start+j*(foot-start)/8;
+      block(trim,x,rail(z)-.42,-z,.05,.718,.05);
+    }
+    // Fill the gaps between the original widely spaced pickets.
+    for(let k=-1;k<=31;k++){
+      const u=1.65+k*.47/3;
+      if(k%3 && Math.abs(u-3.95)>.14)block(trim,u*side,1.12,-7.08,.063,.64,.069);
+    }
+    for(const [left,right] of [[1.445,3.855],[4.045,6.625]]){
+      const mid=(left+right)*.5*side;
+      block("#754027",mid,1.544,-7.08,right-left,.055,.185);
+      block("#bd8755",mid,1.575,-7.08,right-left,.015,.159);
+    }
+  }
+  // Brass threshold and a coir mat outside the door arc.
+  block("#ab8049",0,.647,-4.926,1.391,.019,.289);
+  for(const i of [-1,0,1])block("#e1b680",0,.659,-4.96+i*.032,1.368,.007,.009);
+  block("#463429",0,.65,-5.518,1.414,.021,.739);
+  block("#bc8b53",0,.664,-5.518,1.38,.011,.7);
   for(const a of [2.34,4.46]){
     block("#693824",a,1.286,-5.666,.102,.49,.113);
     block("#aa6631",a,1.527,-5.475,.144,.096,.79);

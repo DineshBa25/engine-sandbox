@@ -4539,3 +4539,13 @@ A daylight trip in the Integra left Pine Hills, reached Crown Center, added 3.0 
 The warning signs on both sides of Harbor Drive at Union Square and Library Street now share pedestrian detectors. In an offline Chromium replay at Library Street the detector first recorded an approaching pedestrian around 10.56 s. The pedestrian waited behind the curb until about 21.6 s. The amber lamps stayed active through that delay. On this pass the car crossed before the pedestrian reached its lane. This run covers the warning and clearance timing. The stationary encounter is a separate check.
 
 TypeScript and Vite passed along with 38 crossing and harbor tests. Build 1798724878 kept the previous signing certificate and matched all 75 packaged game files. No Android hardware was connected.
+
+## Orchard Farm entrance · 2026-12-31
+
+From the gate, the gaps between the porch pickets were conspicuous. Closer to the house, the walking surface sat 49 mm below the visible step tops. Three new stone treads meet the deck at four uniform 160 mm rises. Twelve ray checks across the width and up the steps agree with the walking heights to within 1 mm.
+
+The front door has a ring pull, kick plate and keyhole. The stiles now meet the rails at the glass without overlapping at the corners. Handrails follow the stairs up to the landing. A woven mat, a shaded wall, narrower picket spacing, terracotta rims, soil and trailing plants complete the approach. The initial plant placement put 80 vertices inside the left stair post. After correcting the direction of the shoots, a triangle check of both detailed planters found zero intersections with the two post shafts.
+
+TypeScript, Vite and all 12 field tests passed. The 13,212,515 byte APK, build 1798726316, passed v2 and v3 signature checks using the previous signing certificate. Its 75 game files, including 20 GLBs, matched the Vite output. It requests no Android permissions.
+
+In the playable city I left the Integra at the farm, walked in from the gate, went up the steps, opened the front door, entered the hall and came back onto the porch to close the door. The browser walk switched between 844 × 390 and 320 × 568 touch emulation. It used the preceding porch build before the final planter adjustments. Seventeen matched views of the finished entrance kept the previous draw counts.

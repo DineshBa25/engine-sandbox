@@ -160,6 +160,34 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           lighted=farmNight*(.33+1.28*bulb+.32*inner)*(1.-.24*reed);
         }
       }
+      if(hasPorch && vFinish.z< -4.6 && vFinish.z> -7.33 && vFinish.y<3.73 && abs(vFinish.x)<7.24){
+        // The veranda roof shades the siding up to the belt course.
+        // Occlusion increases at the jamb and where the boards meet it.
+        vec3 p=vec3(abs(vFinish.x),vFinish.y,-vFinish.z);
+        float overhang=1.-smoothstep(4.84,6.95,p.z);
+        float day=1.-smoothstep(0.,.81,farmPhase);
+        float cover=(1.-smoothstep(3.02,3.71,p.y))*(1.-smoothstep(6.44,7.23,p.x));
+        diffuseColor.rgb*=1.-cover*(.09+overhang*(.12+.23*day));
+        if(p.y<.68){
+          float seam=length(max(vec2(p.x-.79,p.z-4.93),vec2(0.)));
+          float post=length(vec2(abs(p.x-1.35),p.z-7.06));
+          diffuseColor.rgb*=.55+.45*smoothstep(.024,.37,min(seam,post-.15));
+          vec2 mat=vec2(vFinish.x,p.z-5.518);
+          vec2 d=vec2(.69,.35)-abs(mat);
+          float border=min(d.x,d.y);
+          if(p.y>.661 && border>0.){
+            // Woven double border and lozenges. Fade the coir fibres
+            // as soon as the pixel footprint overtakes the weave.
+            float r=length(fwidth(mat));
+            float ink=1.-smoothstep(.008,.013+r,abs(border-.042));
+            ink=max(ink,1.-smoothstep(.003,.007+r,abs(border-.071)));
+            float motif=abs(fract((mat.x+.135)/.27)-.5)+abs(mat.y/.32);
+            ink=max(ink,1.-smoothstep(.034,.053+3.*r,abs(motif-.398)));
+            float fibre=knot(floor(mat*vec2(277.,193.)))-.5;
+            diffuseColor.rgb*=1.-.81*ink+.79*fibre*(1.-smoothstep(.003,.01,r));
+          }else if(p.y<.648)diffuseColor.rgb*=.55+.45*(1.-smoothstep(-.068,-.012,border));
+        }
+      }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
        if(atStand && abs(vFinish.x)<2.01 && vFinish.y>.98 && vFinish.y<.99){

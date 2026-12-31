@@ -5526,3 +5526,19 @@ In the same 844 × 390 opening chase view beside Maple Place, both releases subm
 In a separate street-only scene all sixteen 50 ms slots were rendered from the same camera. The dark, single and double indications used 21, 22 and 22 draws respectively. Each active site adds eight triangles for one lamp on each sign and sixteen for both. The texture is a single 128 × 64 canvas. These tests use software WebGL.
 
 A first short timing pass had medians ranging from 76.3 to 152.8 ms across four blocks. With the builds then interleaved in alternating order and six warmup frames per build discarded, 32 timed frames each gave 125.6 ms before and 116.8 ms after at 844 × 390 including pixel readback. Individual times varied from 52.3 to 819.5 ms under concurrent workloads. The timings do not establish a speedup or a device frame rate. The full city also loaded under different workloads, taking 125 s and 205 s to reach the first controlled simulation step.
+
+## Orchard Farm front steps · 2026-12-31
+
+Chromium with Mesa software rendering, 844 × 390, farm scene only. All 17 matched day and night views used the same draw counts as the previous entrance. After visiting the same set of views both runs held 16 textures and 59 geometries.
+
+| View | Draws | Previous triangles | New triangles |
+| --- | ---: | ---: | ---: |
+| Gate | 30 | 202,283 | 211,283 |
+| Path | 30 | 196,115 | 204,923 |
+| Landing | 27 | 185,737 | 191,665 |
+| Door | 25 | 165,261 | 166,493 |
+| Threshold | 18 | 80,864 | 82,024 |
+
+The first view can include an additional 15,280 triangles of interior furnishings. A separate check with the same camera order gave a 3,552 triangle increase at the planter both cold and warm. World rendering, vehicles and shadows add separate costs.
+
+The interactive walk in Chromium used the preceding porch build before the final planter adjustments. Including all passes, the gate at 844 × 390 used 345 draws and 1,318,022 triangles. Looking up the steps at 320 × 568 used 119 draws and 737,497 triangles. At the door in portrait it used 61 draws and 361,952 triangles. Inside the hall at 844 × 390 it used 108 draws and 438,207 triangles. The measured JavaScript heap ranged from 480 to 490 MB across those stops. These are emulated touch viewports on a shared software renderer. Hardware frame rates and Android memory use remain unmeasured.

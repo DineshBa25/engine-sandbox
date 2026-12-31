@@ -113,8 +113,10 @@ export function panelDoor(){
   b.box(deep,[x,1.146,0],1.362,.991,.081);
   b.box(deep,[x,2.84,0],1.362,.215,.081);
   for(const i of [-1,1]){
-    b.box(deep,[x+.581*i,2.18,0],.205,1.152,.081);
-    b.box(ivory,[x+i*.159,2.178,0],.031,1.095,.06);
+    // Meet the upper and lower rails without painting one face over
+    // the other at the corners of the glazing.
+    b.box(deep,[x+.581*i,2.187,0],.205,1.091,.081);
+    b.box(ivory,[x+i*.159,2.187,0],.031,1.091,.06);
     b.box(ivory,[x,2.179+i*.174,0],.998,.026,.056);
     b.box(green,[x+.29*i,1.126,0],.51,.788,.107);
     b.box("#0e302c",[x+.29*i,1.126,0],.426,.694,.115);
@@ -123,5 +125,20 @@ export function panelDoor(){
     b.addOwned(new T.SphereGeometry(.056,10,7),"#ecbc66",[1.25,1.625,i*.115]);
   }
   for(const h of [.94,1.78,2.63])b.addOwned(new T.CylinderGeometry(.022,.022,.134,8),"#b98b4f",[.01,h,.049]);
+  // Keep the ring, strike and kick plate on the moving leaf. Negative
+  // local z faces the porch, even on the houses across the valley.
+  const brass="#c19651",edge="#f0c881";
+  b.box(brass,[x,.719,-.074],1.283,.115,.024);
+  for(const u of [-.57,0,.57])for(const y of [.685,.753])
+    b.addOwned(new T.CylinderGeometry(.008,.008,.005,6).rotateX(Math.PI/2),"#75582b",[x+u,y,-.087]);
+  b.box("#906535",[x,1.481,-.067],.08,.234,.03);
+  for(const y of [1.404,1.552]){
+    b.addOwned(new T.CylinderGeometry(.036,.043,.021,12).rotateX(Math.PI/2),brass,[x,y,-.091]);
+    b.addOwned(new T.CylinderGeometry(.028,.029,.009,12).rotateX(Math.PI/2),edge,[x,y,-.105]);
+  }
+  b.addOwned(new T.TorusGeometry(.071,.011,7,20),brass,[x,1.48,-.12]);
+  b.addOwned(new T.CylinderGeometry(.019,.019,.08,10).rotateZ(Math.PI/2),edge,[x,1.552,-.116]);
+  b.box("#543b20",[1.25,1.545,-.092],.013,.039,.01);
+  b.addOwned(new T.CylinderGeometry(.011,.011,.012,8).rotateX(Math.PI/2),"#543b20",[1.25,1.562,-.092]);
   return b;
 }

@@ -300,6 +300,9 @@ export const homesteads=yards.filter(y=>y.kind==="house").map(y=>({
 export type Homestead=typeof homesteads[number];
 export const waterButt={x:-3.2,z:10.44};
 export const downstairs=.64,upstairs=3.48;
+// Four equal rises from the path to the veranda. Measure the three
+// exposed treads outwards from the leading edge of the deck.
+export const porchSteps={edge:7.27,run:.33,rise:downstairs/4,half:1.21,count:3};
 export const flight={x:1.42,width:1.42,start:-2.12,tread:.285,steps:17};
 export const riser=(upstairs-downstairs)/flight.steps;
 export const landing=flight.start+(flight.steps-1)*flight.tread;
@@ -349,9 +352,11 @@ export function farmFloor(x:number,z:number,current=0){
       return h.level+(current-h.level>upstairs-.42 ? upstairs:downstairs);
     }
     if(u> -6.9 && u<.5 && out<=-4.8 && out> -9.8)return h.level+downstairs;
-    if(a<=6.87 && out>=4.8 && out<=7.27)return h.level+.64;
-    if(a<=1.21 && out>7.27 && out<8.25)
-      return h.level+(out<7.59 ? .55:out<7.92 ? .37:.19);
+    if(a<=6.87 && out>=4.8 && out<=porchSteps.edge)return h.level+downstairs;
+    if(a<=porchSteps.half && out>porchSteps.edge){
+      const stair=Math.floor((out-porchSteps.edge)/porchSteps.run);
+      if(stair<porchSteps.count)return h.level+downstairs-(stair+1)*porchSteps.rise;
+    }
   }
   return road;
 }

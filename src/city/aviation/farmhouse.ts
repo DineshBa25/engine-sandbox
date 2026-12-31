@@ -1,5 +1,6 @@
 import * as T from "three";
-import {homesteads,upstairs} from "./farmGround";
+import {downstairs,homesteads,porchSteps,upstairs} from "./farmGround";
+import {potWall,stairPot} from "./porchPots";
 import type {Encounter} from "../sidewalks";
 import type {Point,obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
@@ -84,10 +85,14 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     box(trim,i*4.04,.8,-7.08,5.46,.105,.13);
     for(let j=0;j<11;j++)box(trim,i*(1.65+j*.47),1.12,-7.08,.08,.64,.08);
     box("#53452c",i*4.35,.021,-7.98,5.03,.23,1.2);
-    b.addOwned(new T.CylinderGeometry(.365,.233,.66,14),"#b85834",p(i*1.83,.25,-8.14));
-    b.addOwned(new T.CylinderGeometry(.41,.4,.12,14),"#da774e",p(i*1.83,.54,-8.14));
+    b.addOwned(potWall(stairPot),"#b85834",p(i*1.83,stairPot.center,-8.14));
+    b.addOwned(new T.CylinderGeometry(.357,.353,.028,18),"#352314",p(i*1.83,.514,-8.14));
   }
-  for(let j=0;j<3;j++)box(stone,0,.44-j*.18,-7.42-.33*j,2.4,.22,.35);
+  const {edge,rise,run,half,count}=porchSteps;
+  for(let j=0;j<count;j++){
+    const top=downstairs-(j+1)*rise-.048;
+    box(stone,0,(top-.04)/2,-edge-(j+.5)*run,2*half-.044,top+.04,run);
+  }
   lamp(-z+side*6.87,x,y+2.756,"#ffd499",1.09);
   // A slatted two-seat bench against the wall keeps the door clear.
   for(const a of [2.44,4.36])for(const d of [-5.25,-5.73])
