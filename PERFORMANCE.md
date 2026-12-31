@@ -5189,7 +5189,7 @@ At 844 × 390, the two 21 mph chase views of the Integra in night rain matched w
 
 ### Westview to Cedar Pass
 
-Matched daylight Chromium captures at the foot of Ridge Highway compare b548192 with the forest in 41eeff1. The latter used the game assets extracted from Android build 1798692099. Counts are primary view submissions.
+Matched daylight Chromium captures at the foot of Ridge Highway compare b548192 with the forest in 41eeff1. The latter used the game assets extracted from Android build 1798692099. The table counts instanced submissions, including the mirror refresh in Driver view.
 
 | Integra | Earlier draws | Updated draws | Earlier triangles | Updated triangles |
 |---|---:|---:|---:|---:|
@@ -5198,6 +5198,6 @@ Matched daylight Chromium captures at the foot of Ridge Highway compare b548192 
 | Driver 1024 × 660 | 338 | 335 | 2,088,048 | 2,053,412 |
 | Walking 844 × 390 | 70 | 68 | 180,288 | 155,900 |
 
-The landscape chase view used 462 calls across all passes in both cases. The sampled JS heap rose from 458.6 to 470.7 MB. Startup through the first drive step took 62 and 127 s respectively on software GL under different concurrent workloads. Use a single device under repeatable load for a startup comparison.
+Including ordinary meshes, the landscape chase captures used 462 calls each and went from 1,730,194 to 1,711,156 triangles. Driver captures used 1,040 calls each and went from 3,835,208 to 3,812,894 triangles. The sampled chase JS heap rose from 458.6 to 470.7 MB. Startup through the first drive step took 62 and 127 s respectively on software GL under different concurrent workloads. Use a single device under repeatable load for a startup comparison.
 
 Alternating the two isolated terrain and forest scenes at 800 × 450 on llvmpipe gave median synchronized read times of 161 to 213 ms at road level, 165 to 251 ms on the shoulder and 157 to 137 ms looking down from above. Eight samples followed two warm-ups per scene. At road level the renderer had five textures instead of two. The extra sampling and transparent foliage cost time on the CPU renderer despite fewer triangles. These measurements include a blocking pixel read. Phone frame times remain open.
