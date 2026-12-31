@@ -30,6 +30,7 @@ import {rolls,runs} from "../src/city/aviation/hayMeadow";
 import {meadowTracks} from "../src/city/aviation/meadowTracks";
 import {rainGarden} from "../src/city/aviation/kitchenYard";
 import {waterButt} from "../src/city/aviation/farmGround";
+import {kitchenWalk,pathLights} from "../src/city/aviation/kitchenWalk";
 import {millBorder} from "../src/city/aviation/farmGarden";
 import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
@@ -662,6 +663,27 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
       return setView(p.x,p.z,t+=.147,p);
     };
     const door=visit(0,-6.24);
+    // Walk to the tap in both orientations, including the inside of
+    // the bend past the climbing plants and the two near lanterns.
+    for(const p of kitchenWalk){
+      for(const offset of [-.18,.18]){
+        clear(x+p.x-offset*p.dz,z+side*(p.z+offset*p.dx));
+      }
+    }
+    if(x===gate.x && z===gate.z){
+      const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.35);
+      for(let i=1;i<kitchenWalk.length;i++){
+        const p=kitchenWalk[i-1],q=kitchenWalk[i];
+        const u=x+(p.x+q.x)/2-.28*p.dz,v=z+side*((p.z+q.z)/2+.28*p.dx);
+        const foot=clear(u,v);
+        ray.ray.origin.set(u,foot+.18,v);
+        const stone=ray.intersectObject(walk)[0];
+        assert.ok(stone && Math.abs(stone.point.y-foot)<.012,`flag ${i} must meet the farm grade`);
+      }
+    }
+    for(const [a,b] of pathLights)assert.ok(solids.blocked(x+a,z+side*b,level,.04));
+    const end=kitchenWalk[kitchenWalk.length-1];
+    assert.equal(visit(end.x,end.z,0)?.action,"Water herbs");
     const back=visit(waterButt.x,waterButt.z+1.8,0);
     assert.equal(back?.action,"Water herbs");
     assert.equal(farmHint(x+waterButt.x,z+side*(waterButt.z+1.8)),"Kitchen garden · Rain barrel");

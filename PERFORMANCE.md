@@ -5337,3 +5337,20 @@ Android build 1798706107 is 13,192,035 bytes. It passed the signing and manifest
 In the packaged game, the Sierra cab at 844 × 390 used 808 draws and 1,696,602 triangles including mirrors and other passes. JS heap was 465.8 MB. From the same starting position the earlier drive recorded 808 and 1,690,924. The far walk at 844 × 390 went from 442 and 818,642 to 443 and 835,818. The second walk used 347 draws at 320 × 568 and 367 at 1024 × 768. The new session took 174.1 s to start in Chromium on a shared software renderer while a rainy city drive and the full suite ran. This is a host load measurement.
 
 Interleaved renders at 844 × 390, with a synchronous one-pixel readback and the separate rainy drive still running on the host. Median times from 24 samples in separate WebGL contexts were 404.9 → 396.1 ms through the gate, 497.7 → 686.3 ms across the field and 405.1 → 401.2 ms at night with wet ground. Repeated the field view with a single renderer, rotating the order of the previous version, the new version and a diagnostic run with alders hidden. Medians were 433.7, 391.7 and 465.5 ms respectively. The field comparison changed direction and individual captures sometimes exceeded a second. There is no reliable speed estimate from these software runs. Profile the view toward the house on a phone before drawing conclusions about frame rate.
+
+### Farm path and Meadow Road gardens · 2026-12-31
+
+Chromium with touch emulation and software WebGL. The earlier game was build 1798706107. The new game was verified against all 75 web files in Android build 1798708778. These captures use the same starting saves, viewpoints and controls. Counts include all rendered passes.
+
+| Walking or driving view | Draws before / after | Triangles before / after |
+| --- | ---: | ---: |
+| Farm path entrance, 844 × 390 | 199 / 199 | 893,830 / 897,576 |
+| Farmhouse windows, 1024 × 768 | 176 / 176 | 794,854 / 798,600 |
+| Trellis, 320 × 568 | 159 / 159 | 762,473 / 766,219 |
+| Sierra chase on Meadow, 844 × 390 | 853 / 864 | 1,398,484 / 1,415,702 |
+
+The new path adds 3,746 triangles in the matched farm views. In the separate yard-layer render both versions used 8 textures and 35 geometries at the side of the house. The Meadow lawn strip adds 512 KiB before mipmaps. Limiting small stonework and irises to 132 m removed 7,920 triangles in the Sierra chase view compared with the first draft. Shrubs retain the 216 m range.
+
+The package is 13,196,131 bytes. Signatures matched the previous Android key and the manifest requests no permissions. The software-rendered farm visit took 210.8 seconds to enter gameplay with other work running, versus 132.8 seconds under a different load. JavaScript heap at the first path capture was 492.5 MB versus 475.2 MB. Both are individual readings. These figures do not predict phone performance.
+
+In the Sierra cab at 1024 × 660, the full scene changed from 998 to 1,018 draws and 2,999,270 to 3,080,314 triangles. Mirror calls changed from 171 to 180. Trimming the small planting range saved 15,840 triangles over the first pass in this view.

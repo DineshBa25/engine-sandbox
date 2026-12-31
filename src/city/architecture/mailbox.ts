@@ -97,6 +97,6 @@ export function houseNumbers(posts:Letterbox[]){
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   g.computeVertexNormals();
   const plates=new T.Mesh(g,new T.MeshLambertMaterial({map}));
-  plates.name="Pine Avenue / house numbers";
+  plates.name="Pine Hills / house numbers";
   return plates;
 }

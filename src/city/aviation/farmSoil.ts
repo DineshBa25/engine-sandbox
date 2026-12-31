@@ -9,6 +9,7 @@ import {orchardShade,shadeFrame} from "./orchardShade";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
+import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
 import {gravelStart} from "../orchardEntry";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 
@@ -92,6 +93,15 @@ function* courtyard(c:CanvasRenderingContext2D){
     oval(x,5.5,1.32,1.34,"#4f4229");
   }
   for(let i=0;i<5;i++)rectangle(33+1.46*i,17,1.13,11.35,"#584830");
+  // The side path is set in fines. Leave the dark bedding visible in
+  // the joints between stones and along the uneven grass shoulders.
+  const path:Point[]=kitchenWalk.map(p=>[23+p.x,14+p.z]);
+  line(path,1.41,"#646431");
+  line(path,1.18,"#816649");
+  line(path,1.04,"#5f523d");
+  rectangle(14.97,13.95,1.19,9.69,"#554125");
+  shade(14.98,13.96,.79,9.18);
+  for(const [x,z] of pathLights)shade(x+23,z+14,.18,.18);
   shade(23,13,15.4,13.68);shade(20,21,8,6);
   shade(-23,-9,32,16);shade(-25,17,20,13);
   shade(-4.55,0,2.64,8.17);
@@ -182,6 +192,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       varying vec3 vYard,vEyeRay;
       ${fieldLamps}
       ${yardLights}
+      ${pathGlow}
       // Scattered small chips in the worn return road. Rotate the grid
       // away from the wheel tracks and stop before individual chips alias.
       float roadChips(vec2 at,vec2 px){
@@ -474,6 +485,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        if(fieldNight>.001 && weight>.99 && local.x>8. && local.x<25. && local.y>13. && local.y<29.)
+          totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*kitchenLight(local-vec2(23.,14.));
         if(fieldNight>.001 && abs(service.x-2.)<5. && abs(service.y)<8.){
           vec2 spot=vec2(service.x-.86,abs(service.y)-4.52);
           float falloff=1.-smoothstep(.2,4.,length(spot));

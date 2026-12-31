@@ -4,8 +4,9 @@ import type {Lighting} from "../lighting";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
-import {homesteads} from "./farmGround";
+import {fieldRise,homesteads} from "./farmGround";
 import {kitchenYard} from "./kitchenYard";
+import {pathStones} from "./kitchenWalk";
 
 type V=[number,number,number];
 const trim="#fff0d6",shade="#b3a890",ridge="#374348",iron="#293636",glass="#426787";
@@ -150,10 +151,27 @@ export function farmTrim(root:T.Group,light:Lighting){
   for(const s of [-1,1])b.span(iron,[-1.97+s*.094,1.406,-12.311],[-1.97,1.335,-12.311],.009);
   block("#c03c1a",-1.736,1.415,-12.746,.044,.487,.048);
   block("#ee5f37",-1.732,1.635,-12.685,.053,.12,.176);
+  const start=b.vertices;
+  pathStones(b);
   const template=surface(new T.Group(),b),items:T.Mesh[]=[];
   farmFinishes(template,light,"fixed");
-  for(const {x,z,side,level} of homesteads){
-    const item=new T.Mesh(template.geometry,template.material);
+  for(const h of homesteads){
+    const {x,z,side,level}=h;
+    let geometry=template.geometry;
+    // Only Orchard backs onto a rising field. Conform the flags and
+    // lanterns to the same triangles as the walker, leaving the house
+    // level. Share the static attributes and keep a single draw.
+    if(h===homesteads[0]){
+      const positions=geometry.getAttribute("position").clone();
+      geometry=new T.BufferGeometry().setIndex(geometry.index);
+      for(const [name,data] of Object.entries(template.geometry.attributes))
+        geometry.setAttribute(name,name==="position" ? positions:data);
+      for(let i=start;i<positions.count;i++){
+        const ground=fieldRise(x+positions.getX(i),z+positions.getZ(i)*side);
+        positions.setY(i,positions.getY(i)+ground-level);
+      }
+    }
+    const item=new T.Mesh(geometry,template.material);
     item.name="South Inlet / porch and dormers";
     item.position.set(x,level,z);
     item.scale.z=side;

@@ -3648,3 +3648,15 @@ A 55 US gallon barrel has about 40 usable gallons after allowing for space under
 [NYC DOT's turn calming guidance](https://www.nyc.gov/html/dot/downloads/pdf/pedestrian-safety-older-new-yorkers.pdf#page=31) informed the later, slower entry into a side street. The dimensions come from Port Alder. At a local T, through traffic turning left now travels another 5.65 m along the original lane before beginning a 7 m radius arc. This keeps the turning car out of the opposing queue at the mouth of the side street. The entry, radius and length use the same calculation for position, prediction and yielding.
 
 The dry corner speed for this arc is about 4.58 m/s from a lateral acceleration target of 3 m/s². Surface grip scales the limit. Buses retain their larger sweep. Signalled intersections, median approaches and turns out of the side street keep their previous paths.
+
+### Meadow Road gardens
+
+The roadway axis selects the four-block residential strip through Union Square and Library. Existing lot seeds, street parking, path widths, trees and garage centres stay in place. Stone borders and clipped hedges share a 6.6 × 1.25 m footprint. The solid lip of a stone border rises 218 mm above the grass. The two shared iris meshes follow the [California Native Plant Society description of Pacific Coast irises](https://www.cnps.org/gardening/pacific-coast-native-iris/) with three drooping falls and three upright standards.
+
+Pine and Meadow use adjacent 512 × 64 m regions of the same R8 contact map. The writer rejects a stamp that would cross a strip edge. The lawn shader selects the same strip from world position and fades contact over its last metre. The foliage shader checks the physical angle of a maple leaf spray before applying its cutout. This avoids stretching the tips into dark stripes while retaining the rounded normals used for sunlight.
+
+### Kitchen garden walk
+
+The flag edges, the grass border and the bedding beneath them use 31 stations along a single curve in farmhouse coordinates. The [garden path guidance published by the American Rhododendron Society](https://scholar.lib.vt.edu/ejournals/JARS/v51n2/v51n2-parks.htm) informed the width and planted edges. Each stone ends across the local tangent on either side of a joint. At Orchard Farm only the positions of the paving and lanterns follow the rising meadow. They use the same terrain faces as the walker. Other farmhouses share the flat version.
+
+The [DarkSky and Illuminating Engineering Society principles](https://darksky.org/what-we-do/advancing-responsible-outdoor-lighting/) informed the lights' hoods, warm colour and short reach. The terrain shader transforms the four lamp locations into the same local frame as the paving. The lamps share one night control and add no shadow maps.

@@ -46,7 +46,7 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
-To water the kitchen garden, follow the side of the farmhouse past the wooden trellis. Stand beside the raised bed between the back windows. Choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
+To water the kitchen garden, start on the workshop side of the red farmhouse. Follow the flagstones around the trellis to the rain barrel between the kitchen windows. Four low lanterns mark the way after dark. Stand at the end of the path and choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
 For the **hay meadow**, approach the green workshop door from the gravel yard. Turn left at the twin tracks before the yellow parking lines. Drive between the amber posts. Follow the grass lane up the first rise and through the gap between the red alders. The bales are solid, so leave room for the truck bed when turning back.
 
@@ -195,6 +195,8 @@ To stop before the gravel, continue just past the turnaround. Pull in on the rig
 If you stop on the hill using a gamepad, you can keep holding the brake while you check the map. Center the stick and release the other controls before closing it. The brake display should return to the pressure you are applying.
 
 Once you enter the downhill lane, the guide calls the first city turn. Stay on the right through the widening median. Watch the pedestrian warning signs and the two striped crossings by the benches. Continue past Westview Drive and turn left onto Meadow Road. Turn right at Union Square and left on Pine Avenue.
+
+On Meadow Road, look for the low stone iris beds and the blue front door just past Library Street. Park clear of the driveways and choose **Walk** to follow the garden path. The number on each mailbox matches the house.
 
 In Driver view, the in-car map follows Ridge Highway to Cedar Pass and Eagle Lookout. The amber dashes mark the gravel section. With route guidance off, the top line shows the road number, elevation and grade. A plus sign indicates a climb, a minus sign a descent.
 

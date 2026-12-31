@@ -1,9 +1,11 @@
 import * as T from "three";
 import {canvasMap} from "../../aircraft/geometry";
-import {avenues,halfRoad,harbor,pierWalk,seeded} from "../plan";
+import {avenues,halfRoad,harbor,meadowRoad,pierWalk,seeded} from "../plan";
 
-// The residential blocks on either side of Central, out to Library.
-export const pineHillsGarden=(x:number,z:number)=>x>=-1470 && x< -1000 && z>=96 && z<550;
+// The return through Union Square, including the houses just past Library.
+export const meadowGarden=(x:number,z:number)=>x>=-1330 && x< -890 && Math.abs(z-meadowRoad)<36;
+export const pineHillsGarden=(x:number,z:number)=>meadowGarden(x,z) ||
+  x>=-1470 && x< -1000 && z>=96 && z<550;
 
 // Both sides of Crown Avenue, including the walk from Union Square
 // to Library Street, Alder Fuel and the park behind the market.
@@ -31,11 +33,11 @@ export function gardenLeaves(){
       const t=i*2.4,d=Math.sqrt(rng());
       const x=118+88*d*Math.cos(t),y=128+96*d*Math.sin(t);
       const shade=1.4+rng()*1.45-(y-128)/97;
-      leaf(x,y,16+6*rng(),17+6*rng(),t,greens[1]);
+      leaf(x,y,11+5*rng(),12+5*rng(),t,greens[1]);
       for(let j=0;j<33;j++){
         const a=rng()*6.28,r=28*rng(),dy=r*Math.sin(a);
         const k=Math.floor(shade+rng()*1.65-dy*.066);
-        leaf(x+r*Math.cos(a),y+dy,3.3+4*rng(),2.6+3*rng(),a,greens[Math.max(0,Math.min(5,k))]);
+        leaf(x+r*Math.cos(a),y+dy,1.9+3.2*rng(),1.45+2.75*rng(),a,greens[Math.max(0,Math.min(5,k))]);
       }
     }
     c.restore();
@@ -77,7 +79,18 @@ export function gardenLeaves(){
   map.anisotropy=2;
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.36,vertexColors:true});
   m.onBeforeCompile=s=>{
-    s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_begin>",
+    // A spray seen edge-on can stretch one row of leaves into a dark
+    // stripe. Use the actual sheet angle, separate from the rounded
+    // lighting normals. The other two sprays still cover the branch.
+    s.fragmentShader=s.fragmentShader.replace("#include <alphatest_fragment>",`
+      vec3 plane=cross(dFdx(vViewPosition),dFdy(vViewPosition));
+      float angle=abs(dot(normalize(plane),normalize(vViewPosition)));
+      if(vMapUv.x<.31){
+        float leaves=.12*clamp(diffuseColor.g,0.,1.);
+        diffuseColor.a*=smoothstep(.175,.61,angle+leaves);
+      }
+      #include <alphatest_fragment>
+    `).replace("#include <normal_fragment_begin>",
       "#include <normal_fragment_begin>\nnormal*=faceDirection;");
   };
   m.customProgramCacheKey=()=>"garden-leaves";

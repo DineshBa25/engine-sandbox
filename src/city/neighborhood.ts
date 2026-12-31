@@ -1,5 +1,5 @@
 import {greens, greenEntrance} from "./park/crownGreen";
-import {crownGardens} from "./architecture/gardenTrees";
+import {crownGardens,meadowGarden} from "./architecture/gardenTrees";
 import {centralAvenue,pocket} from "./central";
 import {pineAvenue} from "./junctions";
 import {houseLots,driveHalf} from "./architecture/driveway";
@@ -119,14 +119,16 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
   for(const side of [-1,1]) for(let i=0;i<lots.length;i++) {
     const {left,cx,width,garage}=lots[i];
     const curb=z+side*w/2;
-    const pine=curb+side*halfRoad===pineAvenue;
+    const axis=curb+side*halfRoad;
+    const pine=axis===pineAvenue,meadow=meadowGarden(cx,axis);
+    const planted=pine || meadow;
     const cz=curb-side*(20+random()*6);
     const grass=lawn[Math.floor(detail()*lawn.length)];
     const edge=left+(i===0 ? inset:0),end=left+width-(i===lots.length-1 ? inset:0);
     const front=curb-side*inset;
     const tile=(color:string,a:number,b:number,near:number,far:number)=>{
       const dims=[(a+b)/2,.004,(near+far)/2,b-a,2*(lawnHeight-.004),Math.abs(near-far)] as const;
-      if(gate || pine)city.part("turf",color,...dims);
+      if(gate || planted)city.part("turf",color,...dims);
       else box(color,...dims);
     };
     // Replace vacant lots without renumbering parking spaces, shops or
@@ -153,7 +155,7 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     tile(grass,garage+driveHalf,end,cz,front);
     // Frame the walk without putting posts in the driving or walking lanes.
     const bloom=["#ebaf4c","#eca69b","#a692cd","#f2ebd2","#c85056"][style];
-    const leaves=pine ? ["#f4efc4","#ccdfbb"]:["#66844b","#496735"];
+    const leaves=planted ? ["#f4efc4","#ccdfbb"]:["#66844b","#496735"];
     for(const s of [-1,1]){
       const u=cx+s*1.16, v=cz+side*11.66;
       box(iron,u,.41,v,.093,.576,.093,true);
@@ -161,8 +163,8 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
       box(iron,u,.831,v,.24,.051,.24,true);
       for(let j=0;j<4;j++){
         const x=u+s*(.15+.153*Math.sin(j*4)),z=v+side*(.56+j*.478);
-        city.part(pine ? "shrub":"leaf",leaves[j%2],x,.29,z,.714,.48,.673,true);
-        city.part(pine ? "blossom":"leaf",bloom,x+s*.06,.499+.047*Math.sin(j),z,.336,.177,.321,true);
+        city.part(planted ? "shrub":"leaf",leaves[j%2],x,.29,z,.714,.48,.673,true);
+        city.part(planted ? "blossom":"leaf",bloom,x+s*.06,.499+.047*Math.sin(j),z,.336,.177,.321,true);
       }
     }
     if(!filled && detail()<.52) {
@@ -172,11 +174,16 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     // Leave the outer verge for turning pedestrians, dogs and crosswalk tails.
     const outer=gate && i===(gate.side===1 ? 0:lots.length-1);
     home.gate=fencedYard(city,cx,cz,side,edge+(i===0 ? 1:0),end-(i===lots.length-1 ? 1:0),z+side*reserve,style,i===0,outer ? gate.side:0);
-    if(pine)city.planting.hedge(cx-4.4,curb-side*4.6,side);
-    else box("#4b6742",cx-4.4,.46,curb-side*4.6,6.6,.92,1.25,true);
-    solids.add(cx-4.4,curb-side*4.6,6.6,1.25,.93);
+    const bedX=cx-4.4,bedZ=curb-side*4.6;
+    if(meadow && (i+side)%3!==1){
+      city.planting.irisBed(bedX,bedZ,side,style);
+    }else{
+      if(planted)city.planting.hedge(bedX,bedZ,side);
+      else box("#4b6742",bedX,.46,bedZ,6.6,.92,1.25,true);
+      solids.add(bedX,bedZ,6.6,1.25,.93);
+    }
     const mailX=cx+1.754,mailZ=curb-side*3.77;
-    if(pine){
+    if(planted){
       city.planting.delivery({x:mailX,z:mailZ,side,number:home.number.split(" ")[0]},style,garage);
     }else{
       box(oak,mailX,.68,mailZ,.13,1.194,.13,true);

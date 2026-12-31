@@ -1,6 +1,7 @@
 /** Port Alder uses the flight simulator's metre grid: north is -X, east is -Z. */
+export const meadowRoad = 1070;
 export const avenues = [-1440, -1300, -1150, -1020, -900, -804, -708, -612, -516, -420, -324, -216,
-  -108, 0, 108, 250, 400, 550, 710, 890, 1070, 1260];
+  -108, 0, 108, 250, 400, 550, 710, 890, meadowRoad, 1260];
 export const streets = [-2700, -2510, -2320, -2130, -1940, -1750, -1610, -1470, -1330, -1220, -1110,
   -1000, -890, -780, -630, -490, -350, -200, -27, 150, 340, 540, 740];
 export const harbor = -1454;

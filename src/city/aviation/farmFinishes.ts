@@ -1,6 +1,7 @@
 import * as T from "three";
 import type {Lighting} from "../lighting";
 import {finishes} from "./farmhouse";
+import {pathGlow,slate} from "./kitchenWalk";
 import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
 import type {Batch} from "./bayPavement";
 
@@ -36,7 +37,7 @@ for(const [n,group] of [
   ["#904933","#827969","#a59a82"],
   ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b","#a87143","#99623b","#845631"],
   finishes.map(set=>set[2]),
-  sandstone,
+  [...sandstone,...slate],
   ["#945934","#89613d","#765138"], // vertical cedar posts
   ["#ffd688"], // glass lanterns
   [sconceGlass],[pendantGlass]
@@ -75,6 +76,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       varying vec2 vWall;
       uniform bool hasPorch;
       uniform float farmNight,farmPhase,farmCover;
+      ${pathGlow}
 
       // Fade a seam as its repeat approaches the pixel footprint.
       float joint(float u,float w){
@@ -157,6 +159,10 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       if(hasPorch && farmNight>.001 && vFinish.x<1.1 && vFinish.z>-.3 && vFinish.y<.72 && style<8.5){
+         float shade=1.-smoothstep(.08,.72,vFinish.y);
+         totalEmissiveRadiance+=farmNight*diffuseColor.rgb*kitchenLight(vFinish.xz)*shade;
+       }
        // Project the two wall lights and the pendant onto the exterior
        // cladding, trim and boards only. The indoor circuit is independent.
        if(hasPorch && farmNight>.001 && vFinish.z< -4.64 && vFinish.z> -8.75 &&

@@ -1,7 +1,7 @@
 import * as T from "three";
 import {gardenBrush} from "./gardenTrees";
 import { model } from "../harbor/model";
-import { seeded } from "../plan";
+import { meadowRoad, seeded } from "../plan";
 import { pineAvenue } from "../junctions";
 import type { groundShade } from "../shade";
 
@@ -43,9 +43,10 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
   noise.minFilter=T.LinearMipmapLinearFilter;
   noise.generateMipmaps=noise.needsUpdate=true;
   const mat=new T.MeshStandardMaterial({map:noise,roughness:1});
-  // The city sun mask covers 2 m per pixel. For the four residential
-  // blocks use a finer R8 strip under small objects and foundation beds.
-  const x0=-1492,z0=pineAvenue-32,density=4,w=512*density,h=64*density;
+  // Pack the two residential strips into one mask, skipping the 606 m
+  // between them. Both use four texels per metre at the front walk.
+  const west=[-1492,-1350],axes=[pineAvenue,meadowRoad],split=(pineAvenue+meadowRoad)/2;
+  const density=4,w=512*density,strip=64*density,h=2*strip;
   const pixels=new Uint8Array(w*h);
   const contactMap=new T.DataTexture(pixels,w,h,T.RedFormat);
   contactMap.magFilter=T.LinearFilter;
@@ -53,13 +54,15 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
   contactMap.generateMipmaps=contactMap.needsUpdate=true;
   mat.addEventListener("dispose",()=>contactMap.dispose());
   function contact(x:number,z:number,width:number,depth:number,fade:number,strength=.73){
-    const u=(x-x0)*density-.5,v=(z-z0)*density-.5;
+    const row=Number(z>=split);
+    const u=(x-west[row])*density-.5,v=(z-axes[row])*density+strip/2-.5;
     const a=width*density/2,b=depth*density/2,r=fade*density;
-    if(u-a-r<0 || u+a+r>=w-1 || v-b-r<0 || v+b+r>=h-1)return;
+    if(u-a-r<0 || u+a+r>=w-1 || v-b-r<0 || v+b+r>=strip-1)return;
     for(let j=Math.ceil(v-b-r);j<=v+b+r;j++)for(let i=Math.ceil(u-a-r);i<=u+a+r;i++){
       const d=Math.hypot(Math.max(0,Math.abs(u-i)-a),Math.max(0,Math.abs(v-j)-b));
       const t=Math.max(0,1-d/r);
-      pixels[j*w+i]=Math.max(pixels[j*w+i],Math.round(255*strength*t*t*(3-2*t)));
+      const k=(row*strip+j)*w+i;
+      pixels[k]=Math.max(pixels[k],Math.round(255*strength*t*t*(3-2*t)));
     }
   }
   shade.receive(mat);
@@ -71,8 +74,10 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
       float turf=texture2D(map,site.xz*.255).r-.5;
       float clumps=texture2D(map,site.xz*.0068).r-.5;
       float blades=texture2D(map,vec2(site.x+.37*site.z,site.z*.54)).r-.5;
-      vec2 yard=(site.xz-vec2(${x0}.,${z0}.))/vec2(${w/density}.,${h/density}.);
-      float contact=texture2D(gardenContact,yard).r;
+      float row=step(${split.toFixed(1)},site.z);
+      vec2 local=site.xz-mix(vec2(${west[0]}.,${axes[0]}.),vec2(${west[1]}.,${axes[1]}.),row);
+      vec2 yard=local/vec2(${w/density}.,${h/density}.)+vec2(0.,.25+.5*row);
+      float contact=texture2D(gardenContact,yard).r*(1.-smoothstep(31.,32.,abs(local.y)));
       float cut=sin(site.z*2.34+.24*sin(site.x*.47));
       cut*=1.-smoothstep(.2,.96,fwidth(site.z));
       diffuseColor.rgb*=vec3(.72,.86,.83)+vec3(.7,.76,.57)*turf

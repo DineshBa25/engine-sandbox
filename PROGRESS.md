@@ -4429,3 +4429,13 @@ The run that cleared Birch in Android bundle 1798704841 continued all the way ho
 - Followed the route for 4,524 m to the incline at Alder Heights. Made a 136 m turnaround, selected Pine Hills and drove the last 1,302 m. Parked in the visitor bay near the taxi stand. The directions showed Arrived and the engine shut down.
 
 The daylight Sierra and rainy Integra comparison covers two combinations of vehicle and weather. Both used browser emulation. The subsequent farm tree revision was checked separately in build 1798706107.
+
+### From the workshop to the kitchen garden
+
+The daylight walk from the Integra showed a flat strip of lawn with no visible approach to the barrel. The new path runs from the workshop side of the house around the trellis to the tap. The stones share a bed of gravel, a low flower border and four hooded lights. The top of each stone follows the terrain. A collision and height check found a 78 mm rise near the barrel at Orchard Farm. The corrected mesh passed a ray check on all 30 courses. Both sides of the walk stay open at all eight houses.
+
+On the return from Ridge Highway, the fronts of 24 homes along Meadow Road now have branched trees, numbered mailboxes and planted borders. Sixteen have stone iris beds. The others have clipped hedges. The first close inspection showed dark streaks where the camera saw a leaf spray edge-on. The revised foliage cutout removed the streaks in the comparison from the first walk past Library. The update retains the nearby doors, driveways, garages and parking positions.
+
+Build 1798708778 contains the farm path and gardens. It predates the new road crossings and driveway ramps.
+
+All 1,200 tests passed for this checkpoint. The packaged walk from the parked Integra reached the herb bed at 3.008 m from the 2.926 m yard. Started a pour, closed the tap, then opened it again. Chromium rendered 320 × 568 portrait, 844 × 390 landscape, 1024 × 768 tablet and 1280 × 720 desktop-sized views. The Sierra comparison on Meadow includes the cab and rear camera. These were emulated viewports.

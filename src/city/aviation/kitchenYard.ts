@@ -4,7 +4,8 @@ import type {Lighting} from "../lighting";
 import type {Encounter} from "../sidewalks";
 import type {Batch} from "./bayPavement";
 import type {sprays} from "./foliage";
-import {homesteads,waterButt} from "./farmGround";
+import {fieldRise,homesteads,waterButt} from "./farmGround";
+import {pathLights,walkFlowers} from "./kitchenWalk";
 
 const {x:mid,z:back}=waterButt;
 const timber="#845631",cap="#c18b54",iron="#263d39",edge="#566762",cream="#f5e6c5";
@@ -98,6 +99,7 @@ export function kitchenYard(b:Batch){
 }
 
 export function kitchenPlants(brush:ReturnType<typeof sprays>){
+  walkFlowers(brush);
   const rng=seeded(34170);
   for(const sign of [-1,1]){
     const x=mid+sign*4.035;
@@ -123,6 +125,10 @@ const capacity=40*3.785,catchment=7.4*3.05*.85;
 export function rainGarden(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>){
   const plots=homesteads.map(h=>{
     const x=h.x+mid,z=h.z+h.side*back;
+    for(const [u,v] of pathLights){
+      const a=h.x+u,c=h.z+h.side*v;
+      solids.add(a,c,.18,.18,fieldRise(a,c)+.7);
+    }
     solids.add(x,z,.85,.94,h.level+1.4);
     solids.add(x,z+h.side*.612,2.84,.717,h.level+.325);
     for(const side of [-1,1])

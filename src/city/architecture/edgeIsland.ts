@@ -5,6 +5,7 @@ import type { cityView } from "../visibility";
 import { hedgeGeometry, hedgeMaterial, streetTree, type turfMaterial } from "./planting";
 import { streetGardens, gardenTree, shrub } from "./gardenTrees";
 import { houseNumbers, mailbox, wheelCart, type Letterbox } from "./mailbox";
+import { border, irisBorder } from "./meadow";
 import { curbHeight, lawnHeight } from "../paving";
 import type { groundShade } from "../shade";
 import { garden } from "./pine";
@@ -155,6 +156,21 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     solids.add(u,v,.67,.77,lawnHeight+1.01);
     contact(u,v,.46,.49,.46,.84);
   }
+  const borders:T.Matrix4[][]=[[],[]];
+  function irisBed(x:number,z:number,side:number,style:number){
+    const pose=new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,lawnHeight,z);
+    borders[style%2].push(pose);
+    solids.add(x,z,border.length,border.depth,lawnHeight+border.lip);
+    contact(x,z,border.length-.24,border.depth-.22,.47,.84);
+    // Low ground cover fills the gaps between fans without masking the flowers.
+    for(let i=0;i<17;i++){
+      const turn=i*2.4+style;
+      const m=new T.Matrix4().makeRotationY(turn)
+        .scale(new T.Vector3(.56,.34+.06*Math.sin(turn),.52))
+        .setPosition((i-8)*.357,.295,i%2 ? .187:-.187);
+      plants.shrub.set(m.premultiply(pose),laurel[(style+i)%3]);
+    }
+  }
   function hedge(x:number,z:number,side:number){
     hedgeRows.push(new T.Matrix4().makeRotationY(side>0 ? 0:Math.PI).setPosition(x,0,z));
     contact(x,z,5.89,.67,.76);
@@ -198,25 +214,31 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
   }
   function finish(){
     function group(name:string,geometry:T.BufferGeometry,paint:T.Material,list:T.Matrix4[],
-        colors?:Map<T.Matrix4,T.Color>,skyline=false){
+        colors?:Map<T.Matrix4,T.Color>,range:"garden"|"tree"|"detail"="garden"){
       const mesh=new T.InstancedMesh(geometry,paint,list.length);
       mesh.name=name;
-      mesh.receiveShadow=skyline;
+      mesh.receiveShadow=range==="tree";
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
       world.add(mesh);
-      return {batch:view.batch(mesh,colors),list,limit:skyline ? 1450**2:216**2};
+      const metres=range==="tree" ? 1450:range==="detail" ? 132:216;
+      return {batch:view.batch(mesh,colors),list,limit:metres**2};
     }
     const groups=beds.filter(b=>b.list.length).map(({warm,list})=>
       group("Pine Avenue / planted islands",islandGeometry(warm),material,list));
     if(surrounds.length)groups.push(group("Crown Center / tree beds",treeBed(),material,surrounds));
     const plates=addresses.length ? houseNumbers(addresses):undefined;
-    if(plates){
+    if(plates || borders.some(list=>list.length)){
       const paint=new T.MeshLambertMaterial({vertexColors:true});
       shade.receive(paint);
       for(const i of [0,1]){
-        if(posts[i].length)groups.push(group("Pine Avenue / mailboxes",mailbox(!!i),paint,posts[i]));
-        if(carts[i].length)groups.push(group("Pine Avenue / carts",wheelCart(!!i),paint,carts[i]));
+        if(posts[i].length)groups.push(group("Pine Hills / mailboxes",mailbox(!!i),paint,posts[i]));
+        if(carts[i].length)groups.push(group("Pine Hills / carts",wheelCart(!!i),paint,carts[i]));
+        // Only the low stonework and flowers need the short range.
+        // Leave their shrub canopy visible for the full garden distance.
+        if(borders[i].length)groups.push(group("Meadow Road / iris beds",irisBorder(!!i),paint,borders[i],undefined,"detail"));
       }
+    }
+    if(plates){
       shade.receive(plates.material);
       world.add(plates);
     }
@@ -229,11 +251,11 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
     for(const shape of ["maple","douglas"] as const){
       const colors=plants[shape];
       if(colors.size)groups.push(group("Pine Hills / "+shape,gardenTree(shape==="douglas"),branches,
-        [...colors.keys()],colors,true));
+        [...colors.keys()],colors,"tree"));
     }
     if(hedgeRows.length || trees.length){
       const leaves=hedgeMaterial(shade,noise);
-      if(hedgeRows.length)groups.push(group("Pine Avenue / front gardens",hedgeGeometry(),leaves,hedgeRows));
+      if(hedgeRows.length)groups.push(group("Pine Hills / front gardens",hedgeGeometry(),leaves,hedgeRows));
       if(trees.length)groups.push(group("Central Avenue / street trees",streetTree(),branches,trees));
     }
     const last=new T.Vector3(Infinity,Infinity,Infinity);
@@ -253,5 +275,5 @@ export function pinePlanting(world:T.Group,view:ReturnType<typeof cityView>,
       }
     };
   }
-  return {island,treeIsland,canopy,hedge,plant,surround,delivery,finish};
+  return {island,treeIsland,canopy,hedge,irisBed,plant,surround,delivery,finish};
 }

@@ -272,7 +272,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Compare wet and dry stopping distances on the grade. Follow the sunset and rainy approaches across Westview, including the ground under the road and the reflections at the foot of the hill.
 - [x] Replace the stacked crowns and bare roadside above Westview with Douglas-firs, salal, wildflowers, rough granite and shaded ground. Keep the original tree locations, shoulder clearance and visibility around bends.
 - [ ] Compare the cost of the denser forest on a phone from the driver's seat and from the shoulder.
-- [ ] Revisit the turn from Library Street onto Meadow Road. The return drive shows angular street trees beside the houses. Improve their leaves, branching and shade while keeping the sidewalk, window views and crossing approaches clear.
+- [x] Replace the angular trees on the turn from Library Street onto Meadow Road with branching canopies. Keep the sidewalk, windows and entrances open beside the low garden beds.
+- [x] Give the rain barrel a visible approach from the workshop side of the farmhouse. Fit the stones to Orchard Farm's rising meadow and check the walk to the tap at every farmhouse.
 - [x] Guide returning drivers to a legal parking space in Pine Hills and keep the taxi bay clear. Preserve the Harbor Drive through route and test both cars from the Union Square turn.
 - [x] Complete continuous return trips to the visitor spaces in the Sierra by day and the Integra at night in rain, including the fuel stop and walk to Salt & Fin.
 - [ ] Repeat the entire trip from Pine Hills to the highway and back to a visitor space in a single drive with each car in all three lighting and weather cases. Include the stops for fuel and a walk at Harbor Pier.
