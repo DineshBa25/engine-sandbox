@@ -5186,3 +5186,18 @@ The view from the bay submits 82,510 fewer triangles. Trees, detailed seating an
 ### Ridge Highway tire spray
 
 At 844 × 390, the two 21 mph chase views of the Integra in night rain matched within 1 mm. The mean RGB channel values beside the left and right wheels fell from 85 to 27 and 60 to 19 on a 0–255 scale. The wet road behind the left lamp stayed at 45 while rolling and 75 under braking. Both builds submitted 465 draws while rolling, 466 while braking, 464 in daylight and 455 at rest. The new vertex shading adds a streetlight texture lookup inside the map and one float per trailing wheel. These counts do not establish GPU time.
+
+### Westview to Cedar Pass
+
+Matched daylight Chromium captures at the foot of Ridge Highway compare b548192 with the forest in 41eeff1. The latter used the game assets extracted from Android build 1798692099. Counts are primary view submissions.
+
+| Integra | Earlier draws | Updated draws | Earlier triangles | Updated triangles |
+|---|---:|---:|---:|---:|
+| Chase 844 × 390 | 66 | 64 | 260,506 | 233,918 |
+| Chase 320 × 480 | 58 | 56 | 262,620 | 226,462 |
+| Driver 1024 × 660 | 338 | 335 | 2,088,048 | 2,053,412 |
+| Walking 844 × 390 | 70 | 68 | 180,288 | 155,900 |
+
+The landscape chase view used 462 calls across all passes in both cases. The sampled JS heap rose from 458.6 to 470.7 MB. Startup through the first drive step took 62 and 127 s respectively on software GL under different concurrent workloads. Use a single device under repeatable load for a startup comparison.
+
+Alternating the two isolated terrain and forest scenes at 800 × 450 on llvmpipe gave median synchronized read times of 161 to 213 ms at road level, 165 to 251 ms on the shoulder and 157 to 137 ms looking down from above. Eight samples followed two warm-ups per scene. At road level the renderer had five textures instead of two. The extra sampling and transparent foliage cost time on the CPU renderer despite fewer triangles. These measurements include a blocking pixel read. Phone frame times remain open.

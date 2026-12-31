@@ -1096,3 +1096,7 @@ The rippled reflections cover the rail lanterns at Harbor Pier and Sound Pier. T
 ### Road spray
 
 The mist responds to the sky, fixed streetlights and its own vehicle’s lamps. Headlights on passing vehicles do not yet illuminate another car’s spray.
+
+### Ridge Highway forest
+
+The forest shade uses a fixed daylight direction with adjustable intensity. It covers a 64 m strip either side of the road. The roadside foliage costs more texture memory and increased software rendering time from some ground-level views. Check fine branch shimmer, time to load, sustained frame time and texture pressure on Android hardware.

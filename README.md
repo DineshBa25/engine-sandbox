@@ -164,6 +164,8 @@ In **Night** and **Rain**, park the Integra or Sierra outside the roof at Alder 
 
 Follow Library Street past the end of Harbor drive to climb Ridge Highway. The striped median narrows into a double yellow line. Beyond Alder Heights, listen for the rumble on either shoulder. Turn sound on and use headphones to hear which tires crossed the edge line.
 
+For a closer look at the forest, stop clear of traffic above Westview and choose **Walk**. Look along the verge for the grass and wildflowers under the Douglas-firs. At sunset the last light catches the outer branches.
+
 For a wet highway drive, choose **Night** and **Rain**. Watch the spray behind the tires in chase view as you leave the streetlights and climb past the last houses. Brake gently to see the mist catch the brake lights. The spray settles as you stop.
 
 Traffic continues over the hills in both directions. If you join from **Westview Drive**, stop behind the white bar and check the crosswalk. Wait for a gap in highway traffic. Look downhill as well as uphill before crossing the median.

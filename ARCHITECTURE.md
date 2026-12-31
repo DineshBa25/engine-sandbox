@@ -3574,3 +3574,9 @@ Offscreen scullers, yachts and gulls keep their absolute motion clocks. Once the
 ### Wet tire spray
 
 Each trailing wheel supplies the road elevation, grade and lamp contribution to the spray shader in the same three-float attribute. Positive values represent the red rear lights, with a higher value for braking. A reversing car trails its front axle and uses a negative value for white headlamp light. The vertex shader adds the horizon tint and the existing streetlight pools in city coordinates. It samples light along the droplet path and fades the vehicle’s contribution as the spray disperses. The player and traffic share one particle draw.
+
+### Ridge Highway forest
+
+The [Douglas-fir profile](https://www.conifers.org/pi/Pseudotsuga_menziesii.php) informed the tapered crowns and deeply furrowed bark. A single original texture holds two branch patterns, trunks, salal, grass and flowers. A stand keeps its instance transforms, collision anchors, material and whole-stand bounds as the camera moves. Beyond 340 m from the center of a 200 m stand, each fir switches from 76 triangles to 26. Main and mirror views share the visibility selection.
+
+The terrain carries signed distance from the centerline in sixteenths of a metre. Five overlapping strips of a 1280 × 2048 two-channel texture record contact and daylight shade by station and cross-road distance. The daylight channel fades as lamps come on. The tire paths, edge paint and rumble bands use the same surveyed alignment.

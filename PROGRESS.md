@@ -4283,3 +4283,9 @@ The 1280 × 720 desktop pass on Android build 1798689622 used Chromium with touc
 ### Ridge Highway in rain
 
 The overnight Integra run exposed two white patches beside the wheels on unlit pavement. The mist now takes its color from the sky, local streetlights and the car’s own lamps. A repeat run in Chromium covered rolling, braking, daytime rain and coming to rest. The type check and 49 focused tests passed. Signed Android build 1798690739 includes the promenade and this correction. All 75 bundled files matched the web build and the signing certificate matched Apple Harvest. Physical Android testing remains open.
+
+### Ridge Highway from Westview
+
+Rebuilt the shoulders, pavement, firs, undergrowth and granite between Port Alder and the pass. The forest keeps 5,250 trees in 48 stands. The terrain now receives contact shading at the base of trunks and rocks and soft, directional daylight shade across the road.
+
+Captured matching chase, driver and walking views in Chromium at the Westview end of the highway. The daytime Integra comparison starts from the same saved pose on b548192 and build 1798692099. Starting, changing cameras, exiting and walking used the game controls. Portrait and landscape phone sizes used touch emulation. Android package verification covered the signature, alignment, manifest and all 75 game files including 20 GLBs.
