@@ -5993,3 +5993,22 @@ Cold startup through the first driving frame took 74.5 → 112.9 s in daylight a
 At device pixel ratio 2 on the sunset drive, switching City resolution from Performance to High changed the 320 × 568 canvas to 640 × 1136 and the 844 × 390 canvas to 1688 × 780. The fourfold increase in pixels does not imply a frame-rate improvement. These were emulated screens. Physical Android frame times, sustained thermals and battery use remain unmeasured.
 
 The 1280 × 720 desktop comparison used the Sierra chase camera at the same parked position on Orchard Bridge with the brake held. Both sessions alternated frame order and waited for WebGL readback. Twelve pairs after two warm-ups took 1061.2 → 1242.8 ms per median frame. Reversing load order and measuring 24 pairs after four warm-ups gave 1040.5 → 1172.5 ms. Combined medians were 1042.3 → 1179.3 ms, a 13.1% cost on this host. The median of the 36 individual time ratios rose 10.9%. The first session submitted 736 → 743 calls and 590,297 → 616,649 triangles. The second session loaded the new package in 65.3 s and the earlier package in 71.9 s. The cold-start difference seen under load did not recur here. Frame time still needs improvement.
+
+### Alder Canal visibility · Android build 1798757457
+
+The first canal build (1798755615) submitted 597,032 triangles for reeds and stones across 31 fixed 844 × 390 views. With separate draw ranges for the banks, the same views submitted 311,569, a reduction of 47.8%. Thirty frame pairs matched pixel for pixel. The other differed by at most 6 out of 255 at one pixel beside the pier. These counts cover the banks alone.
+
+The table compares the first canal build with the new build from the same saved positions in offline Chromium. The draw and triangle totals include the rest of the scene. The final two columns show the new build only.
+
+| View | Bank triangles | Total draws | Total triangles | Geometries / textures | JS heap (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sierra, cab at ramp, day | 40,024 → 12,890 | 1,021 → 1,017 | 1,351,401 → 1,319,531 | 715 / 152 | 484.4 |
+| Sierra, cab on span, day | 42,848 → 6,665 | 1,028 → 1,022 | 1,353,969 → 1,317,786 | 716 / 152 | 478.7 |
+| Sierra, stopped in chase view | 20,012 → 2,529 | 743 → 741 | 622,862 → 605,379 | 716 / 152 | 483.0 |
+| Walking, looking upstream | 16,000 → 11,801 | 271 → 271 | 299,011 → 294,812 | 727 / 153 | 487.6 |
+| Integra, stopped in night rain | 16,108 → 3,255 | 708 → 707 | 1,538,679 → 1,525,826 | 488 / 152 | 490.5 |
+| Looking along the rail in rain, portrait | 20,596 → 0 | 29 → 25 | 144,707 → 124,111 | 499 / 154 | 503.6 |
+
+With the test suite and both drives running, loading through the first driving frame took 121.3 s in the daylight run and 139.2 s in the night run on software WebGL.
+
+The 1280 × 720 desktop run compared the original flat crossing (1798753575) with the detailed crossing after culling (1798757457). Chromium loaded the two packages in 68.5 and 59.1 s respectively while the galleries were being checked. With the Sierra parked at the same position on the span, we alternated render order, discarded four warm-up pairs and measured 18 pairs including one-pixel readback. Median frame time was 904.25 → 1067.0 ms (+18.0%). The middle half of frame times ranged from 764.5 to 1207.8 ms and from 881.1 to 1671.3 ms respectively. Median draws were 735 → 742 and triangles were 590,233 → 602,537 (+2.1%). This comparison includes all canal changes. The different baseline times and wide spread preclude attributing a time saving to culling from these runs. Profile the water, deck and field shading on a phone before raising default resolution.

@@ -623,6 +623,23 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.equal(under(far,rearFloor),1);
   assert.equal(under(near,rearFloor),0);
   assert.equal(rearFloor.geometry.index,surface.index);
+  // Opposite views down the canal must not draw the full bank twice.
+  const upstream=overhead(canalStation(-1146),-1146);
+  const downstream=overhead(canalStation(-1061),-1061);
+  lens.prepare(upstream,downstream);
+  setView(upstream.position.x,upstream.position.z);
+  for(const group of ["Reeds and willows","Riprap and bulrushes"]){
+    const shore=farms.children.find(o=>o.name==="Alder Canal / "+group &&
+      o.visible && o.children.some(c=>c.visible)) as T.Mesh;
+    assert.ok(shore,group+" should reach both lenses");
+    const opposite=shore.children[0] as T.Mesh;
+    assert.equal(shore.geometry.index,opposite.geometry.index);
+    for(const [m,camera] of [[shore,upstream],[opposite,downstream]] as const){
+      assert.ok(camera.layers.test(m.layers));
+      assert.ok(m.geometry.drawRange.count>0 && m.geometry.drawRange.count<m.geometry.index!.count);
+    }
+    assert.ok(!downstream.layers.test(shore.layers) && !upstream.layers.test(opposite.layers));
+  }
   // A camera jump between addresses must show the kitchen on the first
   // frame. Neither an old transform nor a previously empty draw may stick.
   const kitchen=farms.getObjectByName("Farmhouse / walls and furnishings") as T.Mesh;

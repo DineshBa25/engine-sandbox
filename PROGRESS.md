@@ -4767,3 +4767,15 @@ Offline Chromium ran the previous and updated packages on Orchard Bridge in dayl
 The comparison viewer passed at 320 and 1280 px with 29 pairs. Fourteen compare gameplay, five use fixed scenery cameras, five show phone resolution settings and five follow the Sierra through the valley in chase and driver views. The browser runs included 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720. Physical Android testing remains open.
 
 Two alternating desktop frame comparisons measured a 13.1% increase in median time on the bridge. Keep the new deck and landscape visible and investigate the cost of shading ground beneath the road. At 22:21 UTC on December 31 the public city still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197`, and the preview at `e30ba5b` still showed a Vercel failure. The canal APK uses `index-DjmnXLdu.js` and `world-xWaFZ0be.js`. Respect the active deployment cooldown.
+
+### Canal banks in the mirrors · 2026-12-31
+
+The renderer now checks the reeds and stones on either side of the water in 9 m sections. The main camera and mirrors share the geometry and skip different sections. The wind can still move the blade tips into view. In 31 fixed views, this saved 47.8% of the triangles submitted for the two banks. All but one pixel across those comparisons matched.
+
+TypeScript, Vite, 14 field tests and the full 1,215-test suite passed. The signed APK (1798757457, 13,265,763 bytes) matches all 75 bundled files including 20 GLBs. It uses the previous certificate and requests no permissions. Its SHA-256 is `7a22f4e533ca70b64ea420bd03e7f0c4297e64cc1d320d6c9022c33bcdec0e95`.
+
+Using the packaged files in offline Chromium, the Sierra drove 206.0 m across Orchard Bridge in daylight and the Integra drove 204.4 m across Valley Bridge in night rain. Both runs started at saved positions, stopped on the bridge for a walk, returned to the vehicle, restarted and drove off. Neither recorded blocked travel or browser errors. The full 29-pair comparison passed at 320 and 1280 px. The four-pair phone version passed at widths of 320, 390, 844 and 1280 px. The sunset pairs and 1.30 km drive still come from 1798755615. Android hardware performance remains unverified.
+
+With the Sierra parked at the same point on Orchard Bridge, the detailed crossing took 18% longer per median frame than the old flat crossing in a desktop software WebGL run. The number of triangles submitted for the entire frame rose 2.1%. See PERFORMANCE.md for the spread and test conditions.
+
+At 23:03 UTC on December 31 the public city still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main was at `d2b3197` and the preview on `e30ba5b` still showed the Vercel failure. The Android build uses `index-D59Fc8dm.js` and `world-Btt8VP7N.js`. The web release remains pending for the next available deployment window.

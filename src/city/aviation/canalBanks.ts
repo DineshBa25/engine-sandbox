@@ -1,6 +1,7 @@
 import * as T from "three";
 import {seeded} from "../plan";
 import {model} from "../harbor/model";
+import {cameraPartition} from "../partition";
 import type {cityView} from "../visibility";
 import {sprays} from "./foliage";
 import {canalStation,bankRise,crossings,waterline} from "./farmGround";
@@ -14,6 +15,10 @@ export function* canalBanks(area:T.Group,leaves:T.Material,queue:(()=>void)[],vi
   const stone=new T.MeshStandardMaterial({vertexColors:true,roughness:.78});
   const random=seeded(140734);
   const fringe=seeded(413);
+  const expanded=new T.Box3();
+  // Keep the two shores separate even through the tightest bend.
+  // The foliage shader moves blade tips up to 56 mm in the wind.
+  const cell=(v:T.Vector3)=>2*Math.floor(v.z/9)+Number(v.x>canalStation(v.z));
   const boulder=new T.IcosahedronGeometry(1);
   const forms=ballast.map((_,i)=>boulder.clone().scale(.77,.44+i*.031,1).rotateY(i*2.81));
   for(let start=-1384;start<638;start+=186){
@@ -76,9 +81,12 @@ export function* canalBanks(area:T.Group,leaves:T.Material,queue:(()=>void)[],vi
     if(view){
       const bounds=reeds.geometry.boundingSphere!;
       const near=(eye:T.Vector3)=>eye.distanceToSquared(bounds.center)<(bounds.radius+187)**2;
+      const foliage=cameraPartition(reeds,cell),bed=cameraPartition(stones,cell);
+      const inWind=(box:T.Box3)=>view.boxMask(expanded.copy(box).expandByScalar(.08));
       queue.push(()=>{
         const inRange=view.fromCamera(near) && view.sees(bounds.center.x,bounds.center.y,bounds.center.z,bounds.radius+2);
-        reeds.visible=stones.visible=inRange;
+        foliage(inRange ? inWind:undefined);
+        bed(inRange ? view.boxMask:undefined);
       });
     }
     yield;

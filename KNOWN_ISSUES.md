@@ -1212,3 +1212,5 @@ Android build 1798751328 also includes the dairy pasture. Browser tests used emu
 ### Alder Canal
 
 The canal has sloping banks, reeds and a recessed water surface. Ripples reflect the sky colour and the bridge shadows are approximations. Trees, vehicles and people have no mirrored image in the water. The reeds and stones are scenery. The bank lip blocks entry into the water. The open rail leaves a narrow shoulder to walk along and there is no separate footway. The static map shows the three roads but turn guidance still ends at the visitor route.
+
+Build 1798757457 keeps both banks but changes which triangles each camera submits. Of 31 matching fixed camera captures, one differed at a single pixel beside the bridge. The sunset phone views and the long drive in the comparison use the first canal build, 1798755615. The Android wrapper and signing certificate are unchanged. Test native Android performance on a phone before using these frame measurements to choose a default resolution.
