@@ -1120,3 +1120,7 @@ The green P marks public spaces on the approach side. The chart at Maple Place g
 ### Hay meadow
 
 The timber openings remain fixed. The hay rolls are solid scenery. There is no baler, lifting equipment or simulated harvest. The twin tracks on the dashboard end in the back field. City directions still end at visitor parking. Active route guidance or the reversing camera can cover the local map. Mobile frame rate, glare and thermal performance still need a physical phone check.
+
+### Ridge Highway crest
+
+The Alder Heights sign marks a neighborhood. Its distance on foot is to the Juniper Lodge gate. There is no parking bay at the sign. The wide shoulders are part of a live two-way road and the slope can roll a stopped vehicle backward. Engage the parking brake before leaving the vehicle.

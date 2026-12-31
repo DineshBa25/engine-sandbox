@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import {accessible,center,course,edge,groundAt,lodge,roadWidth,stops,summit,trailStart,walkingHint} from "../src/city/highlands/route";
+import {accessible,center,course,edge,groundAt,heightsSign,lodge,roadWidth,stops,summit,trailStart,walkingHint} from "../src/city/highlands/route";
 import {ridgeMap,ridgeReading} from "../src/city/highlands/dashboard";
 import {houseKit} from "../src/city/highlands/houseKit";
 import {buildGarden} from "../src/city/highlands/veranda/garden";
@@ -169,7 +169,7 @@ test("Cedar Pass branches clear the road and terrain across the playable shoulde
       }
     }
   }
-  assert.deepEqual({trees,batches,near},{trees:5250,batches:48,near:2365});
+  assert.deepEqual({trees,batches,near},{trees:5288,batches:48,near:2403});
   assert.ok(gap>=1,`road edge gap ${gap} m`);
   assert.ok(clearance>0,`lowest branch ${clearance} m above ground`);
 });
@@ -213,6 +213,58 @@ test("trees, shrubs and rocks leave the route boards in view around bends",()=>{
       }
     }
   }
+});
+
+test("Alder Heights keeps the entrance visible above the planted banks with room to turn",()=>{
+  const {z,offset}=heightsSign,x=center(z)-offset;
+  forest(z);
+  const sign=city.world.getObjectByName("Alder Heights / lakeside entrance")!;
+  const plants=city.world.children.filter(g=>g.name.startsWith("Cedar Pass / ") && g.visible)
+    .flatMap(g=>g.children.filter(o=>o instanceof T.InstancedMesh || o.name==="Ridge Highway / salal and wildflowers"));
+  const ray=new T.Raycaster();
+  for(const distance of [12,25,40,60]){
+    const v=z-distance,u=center(v)-highwayOffset(v);
+    const eye=new T.Vector3(u,groundAt(u,v)+1.19,v);
+    for(const dx of [-2,-1,0,1,2]){
+      const delta=sign.position.clone().add(new T.Vector3(dx,-.43,0)).sub(eye);
+      ray.far=delta.length();
+      ray.set(eye,delta.normalize());
+      assert.equal(ray.intersectObjects(plants,false).length,0,"driver "+distance+" m");
+    }
+  }
+  assert.match(walkingHint({x,z:z-3}),/^Alder Heights/);
+  for(const s of [-1,1]){
+    assert.ok(city.solids.blocked(x+s*2.49,z,groundAt(x,z),.22));
+    assert.ok(groundAt(center(1584)+s*32,1584)>groundAt(center(1584),1584)+.5);
+    for(let v=1576;v<1644;v++)
+      assert.ok(!city.solids.blocked(center(v)+s*6.6,v,groundAt(center(v),v),1.34));
+  }
+});
+
+test("the near slope and the opposite verge stay in the mirror when the driver looks uphill",()=>{
+  const at=1575,x=center(at)-2;
+  const camera=(sign:number)=>{
+    const lens=new T.PerspectiveCamera(57,1.65,.1,1900);
+    lens.position.set(x,groundAt(x,at)+1.61,at);
+    lens.lookAt(x,groundAt(x,at+36*sign)+1.61,at+36*sign);
+    return lens;
+  };
+  const front=camera(1),back=camera(-1);
+  const slope=city.world.children.find(m=>m.name==="Ridge Highway / Cedar Pass" &&
+    Math.abs(m.userData.middle-at)<150) as T.Mesh;
+  const verge=city.world.getObjectByName("Cedar Pass / 1568")!.getObjectByName("Ridge Highway / salal and wildflowers") as T.Mesh;
+  function draw(a?:T.Camera,b?:T.Camera){
+    city.view.defer();
+    view(at);forest(at);
+    city.view.prepare(a,b);
+    return [slope,verge].map(m=>new Set(m.geometry.index!.array.slice(0,m.geometry.drawRange.count)));
+  }
+  const all=draw(),forward=draw(front),behind=draw(back),both=draw(front,back);
+  for(let i=0;i<2;i++){
+    assert.ok(forward[i].size>0 && behind[i].size>0 && forward[i].size<all[i].size);
+    assert.deepEqual(both[i],new Set([...forward[i],...behind[i]]));
+  }
+  assert.deepEqual(draw(),all);
 });
 
 test("cancelling the highway atlas never exposes unfinished terrain",()=>{

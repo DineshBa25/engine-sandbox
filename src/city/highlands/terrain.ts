@@ -7,6 +7,7 @@ import {villa,lane,run} from "../parking/sites";
 import {normalScale,passBay} from "./highway";
 import {shadeForest,type ForestFloor} from "./forestFloor";
 import {highwayPaint} from "./highwayPaint";
+import {partition} from "../partition";
 
 function* material(city:City,floor?:ForestFloor) {
   // One repeating atlas: asphalt, rutted earth, gravel and forest floor.
@@ -96,6 +97,7 @@ export function* buildTerrain(city:City,floor?:ForestFloor) {
   const mat=yield* material(city,floor);
   let station=0;
   const roadTiles:T.Mesh[]=[];
+  const slopes:{mesh:T.Mesh;trim:ReturnType<typeof partition>}[]=[];
   // Resolve the small palette once per build, including color management.
   const palette=new Map<string,T.Color>();
   const forest=new T.Color("#445e49"),rock=new T.Color("#72776f"),top=new T.Color("#cbd4d2");
@@ -239,14 +241,23 @@ export function* buildTerrain(city:City,floor?:ForestFloor) {
       tile.userData.middle=(z0+z1)/2;
       tile.userData.far=far;
       roadTiles.push(tile);
+      // The first tiles span 3.6 km across the valley. Splitting them
+      // into bounded index runs keeps the mountain behind the driver
+      // out of the draw while retaining the exact surveyed triangles.
+      if(z0<trailStart && !far)
+        slopes.push({mesh:tile,trim:partition(tile,v=>Math.floor(v.x/96)+64*Math.floor(v.z/48))});
       city.world.add(tile);
       yield;
     }
+  }
+  function frameSlopes(){
+    for(const {mesh,trim} of slopes)if(mesh.visible)trim(city.view.intersects);
   }
   return (z:number)=>{
     for(const tile of roadTiles) {
       const gap=Math.abs(z-tile.userData.middle);
       tile.visible=gap<4200 && tile.userData.far===(gap>630);
     }
+    if(!city.view.waitForCamera(frameSlopes))frameSlopes();
   };
 }

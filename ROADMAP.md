@@ -265,6 +265,7 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Complete Harbor drive in active traffic with the Integra in night rain and the Sierra in clear daylight.
 - [x] Taper Library Street into two 3.66 m lanes on Ridge Highway, add shoulder rumble strips, and follow wet reflections uphill beyond the final navigation cue.
 - [x] Light the Library Street approach from Birch Lane, sign it at 25 mph and make both sides of Westview stop for highway traffic.
+- [x] Carry the woodland over the crest, mark the entrance to Alder Heights and keep the sight lines to the lodge driveway and Glasshouse sign open.
 - [x] Mark the return from Alder Heights with a grade warning, a slower speed zone, the Port Alder gateway and the Westview junction. Check the reflectors at night and the approach to Cedar Pass by day.
 - [x] Keep the cabin map visible without guidance above Alder Heights. Show roads, driveways, water, the bridge, elevation and signed grade in both directions.
 - [x] Compare wet and dry stopping distances on the grade. Follow the sunset and rainy approaches across Westview, including the ground under the road and the reflections at the foot of the hill.

@@ -3622,3 +3622,9 @@ The valley terrain uses the same static triangle partitioner as the hillside int
 ### Mapping Orchard Farm
 
 The soil painter and the navigation display share the vertices of the visitor loop, service loop and three gravel spurs. The work bay ends at the workshop. The chart clips the packing house spur at the barn so it cannot appear as a road through the building. Both door markings face the apron. The dashboard builds the fence and bale symbols once from the same post positions and roll centres as the yard. The twin line ends inside the field. It has no public traffic edges. The walking hint and local dashboard reading use a shared footprint at the gate.
+
+### Alder Heights approach
+
+The highway survey raises two wooded banks outside the gravel. The near bank returns to the level of Juniper Lodge before its boundary wall. The other ends before the Glasshouse motor gallery. The surveyed triangles feed terrain, tyres, walking and the base of every new trunk. The sign shares the road furniture mesh except for its reflective illustrated face. The posts and suspended panel have separate collision bounds.
+
+The extra firs and stones join the existing stand and use independent random sequences. Clearance checks include the outside edge of the new sign. The sight test traces a low eye position to the lettering at four approach distances. The design follows the advice on grouping plants and keeping signs visible in the [WSDOT Design Manual](https://wsdot.wa.gov/publications/manuals/fulltext/M22-01/M22-012001MayComplete.pdf#page=729).

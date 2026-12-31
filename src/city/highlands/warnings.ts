@@ -3,7 +3,7 @@ import {canvasMap} from "../../aircraft/geometry";
 import type {model} from "../harbor/model";
 import type {City} from "../scenery";
 import {reflectiveSigns} from "../routeSigns";
-import {center,groundAt,roadWidth,trailStart} from "./route";
+import {center,groundAt,heightsSign,roadWidth,trailStart} from "./route";
 import {highwayOffset,highwaySlope,passTurn,speedChange} from "./highway";
 
 const black="#101319",paper="#fffff4",gold="#ffbf08";
@@ -143,6 +143,7 @@ function sightlines() {
   const views=[
     ...trailBoards.map(([z])=>approach(z,-1,3.22+2.19)),
     ...warnings.map(([z,side])=>approach(z,side,1.04+.76)),
+    approach(heightsSign.z,-1,heightsSign.offset+heightsSign.half-roadWidth(heightsSign.z)),
     approach(welcome,1,3.74+2.75),approach(fork,-1,3.35+2.44),
   ];
   return (offset:number,z:number,side:number,radius:number)=>{

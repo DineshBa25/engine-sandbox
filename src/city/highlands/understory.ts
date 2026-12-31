@@ -57,7 +57,8 @@ export function understory(start:number){
     }
     for(const side of [-1,1]){
       for(let z=start;z<Math.min(start+200,trailStart-55);z+=.77+r()*.48){
-        if(z<edge+8 || z>1575 && z<2110)continue;
+        const end=side<0 ? 1606:1656;
+        if(z<edge+8 || z>end && z<2110)continue;
         // Short grass reaches the gravel. Taller sprays and flowers
         // grow in drifts outside the line of delineator posts.
         const drift=Math.sin(z*.141+side)+.68*Math.cos(z*.329+side);
@@ -69,12 +70,26 @@ export function understory(start:number){
           const u=x+side*(.94+r()*2.4);
           tuft(u,z,1.26+r()*1.13,.48+r()*.43,drift>.73 ? 2:1,2,.85+r()*.37);
         }
+        if(z>1575 && z<=end){
+          // Larger, irregular drifts follow the wooded banks. Keep the
+          // salal low near the sign face and taper it out before each lot.
+          const density=Math.min(1,(end-z)/6);
+          for(let i=0;i<4;i++){
+            const u=x+side*(1.16+11*r()**2);
+            const v=z+r()*1.2;
+            if(r()>density)continue;
+            const size=.62+.54*r()+.17*Math.sin(.79*u+v*.43);
+            if(i%2===1 && drift>-.4)shrub(u,v,size,.76+r()*.38);
+            else tuft(u,v,1.6+.62*r(),size*.71,i===0 ? 2:1,2,.92+r()*.29);
+          }
+        }
       }
     }
     if(!count)return;
     const plants=new T.Mesh(brush.finish(),material);
     plants.name="Ridge Highway / salal and wildflowers";
     group.add(plants);
+    return plants;
   }
   return {roots,shrub,finish};
 }

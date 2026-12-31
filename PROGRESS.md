@@ -4379,3 +4379,9 @@ A separate Chromium run used the earlier df62c30 game files throughout with traf
 The full return is evidence for the daylight Sierra run. The Integra rain arrival and the two newer APK field checks above cover separate portions of the route.
 
 TypeScript, Vite and all 1,195 simulator tests passed on the source for build 1798701294. Verified the 50-view comparison gallery, including its 19 paired views, on 320 px and 1280 px emulated screens.
+
+## Alder Heights · 2026-12-31
+
+The last wooded stretch of Ridge Highway now runs up to the residential entrances. Two uneven banks carry firs, rock and flowering ground cover. A stone and timber sign marks the neighborhood. The entrance and the driveway signs remain visible from the uphill lane. A walker can read the distance to Juniper Lodge at the sign. See the WSDOT reference in ARCHITECTURE.md.
+
+Checked the approach from the cab, in chase view and at 320 px in Chromium, then walked to the sign. The first return test kept the brake axis engaged after getting back into the truck. The game required a neutral controller before resuming. That run verifies the walk only. All 63 farm and highland tests passed together, including sight lines, collision clearance, mirrored visibility and camera reversal. Six matched renders confirmed that skipping hidden terrain retained the image.

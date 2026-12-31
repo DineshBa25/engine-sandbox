@@ -5,6 +5,7 @@ import {centre,width,first,last} from "./orchid/plan";
 
 export const edge=1268, trailStart=4520, summit=6200, ridgeEnd=6872,trailHalfWidth=3.45;
 export const lodge={x:-966,z:1710};
+export const heightsSign={z:1597,offset:13.8,half:2.86};
 const smooth=(a:number,b:number,v:number)=>{
   const t=Math.min(1,Math.max(0,(v-a)/(b-a)));
   return t*t*(3-2*t);
@@ -95,6 +96,13 @@ export function section(z:number) {
   const bridge=opening(z,5280,16);
   const heights=bands.map(v=>{
     const d=Math.abs(v);
+    // A pair of low wooded banks gives way to the two level forecourts.
+    // Stay outside the graded gravel, and inland of the lake's drop-off.
+    const end=v<0 ? 1604:1652;
+    const bank=z>1540 && z<end && d>4 && d<71
+      ? smooth(1540,1576,z)*(1-smooth(end-24,end,z))*smooth(4,22,d)*(1-smooth(38,71,d))*
+        (1.64+.67*wave(v*.13-z*.092)+.41*wave(v*.26+z*.21))
+      : 0;
     const ridge=Math.max(0,d-shelf)*(.19+.28*rugged)*
       (.74+.46*wave(z/108+v/101)+.37*wave(z/211-v/162));
     const cut=smooth(shelf,shelf+22,d)*(wave(z/90+v*.04)*7+wave(z/29-v*.127)*2.8);
@@ -108,10 +116,10 @@ export function section(z:number) {
       const saddle=.24+.76*smooth(15,237,Math.abs(z-1700+v*.064));
       const peaks=saddle*smooth(400,1030,d)*(240+55*wave(z/72+v/126)+43*wave(z/28+v/45)+
         24*wave(z/15)+10*wave(z/5)+4*wave(z/2.7));
-      const level=y+fade*(ridge*(1-basin*.8)+cut)+basin*peaks;
+      const level=y+bank+fade*(ridge*(1-basin*.8)+cut)+basin*peaks;
       return (level+(1+3*wave(z/38+v/81)-level)*basin*shore)*fall-.09*(1-fall);
     }
-    return (y+fade*(ridge+cut-valley))*fall-.09*(1-fall);
+    return (y+bank+fade*(ridge+cut-valley))*fall-.09*(1-fall);
   });
   const track=z>=trailStart && z<=6152 ? tracks.map(u=>y+relief(u,z)):undefined;
   return {x,z,y,w,heights,track};
@@ -176,6 +184,8 @@ export const stops=[
 ];
 export function walkingHint(p:Point & {height?:number}) {
   const x=p.x-lodge.x,z=p.z-lodge.z;
+  if(Math.abs(p.x-center(heightsSign.z)+heightsSign.offset)<10 && Math.abs(p.z-heightsSign.z)<18)
+    return "Alder Heights / Juniper Lodge · "+Math.round(Math.hypot(p.x+1011,p.z-1639))+" m";
   if(x>=-26 && x<=-6 && z>26 && z<=46)return "Solstice / hot-air balloon";
   if(x>=-26 && x< -20.22 && z< -5.4 && z>=-29.71)return "Motor gallery / "+Math.round(Math.hypot(x+21,z+34))+" m";
   if(x>=-26 && x< -20.22 && z>5.4 && z<=26)return "Glasshouse / gate "+Math.round(z)+" m";

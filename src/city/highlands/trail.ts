@@ -2,10 +2,11 @@ import { buildNow } from "../entry";
 import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import { model } from "../harbor/model";
+import { partition } from "../partition";
 import { seeded } from "../plan";
 import { reflectiveFace } from "../routeSigns";
 import type { City } from "../scenery";
-import { center, edge, groundAt, roadWidth, rowAt, stride, summit, trailStart } from "./route";
+import { center, edge, groundAt, heightsSign, roadWidth, rowAt, stride, summit, trailStart } from "./route";
 import type {ForestFloor} from "./forestFloor";
 import {granite} from "./granite";
 import {understory} from "./understory";
@@ -13,6 +14,7 @@ import {crownRadius,douglasFir,forestMaterial} from "./douglasFir";
 import {highwaySigns,trailBoards} from "./warnings";
 import {trailhead} from "./trailhead";
 import {passBay} from "./highway";
+import {crestStand,lodgeEntrance} from "./alderHeights";
 import {creek,camp} from "./trailMap";
 
 const ink="#283640",timber="#84583b",iron="#697785",white="#f6f1db",yellow="#ffb834";
@@ -75,6 +77,7 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
   needles.addEventListener("dispose",()=>{foliage.dispose();distant.dispose();});
   const leaf=matte(),anchor=new T.Object3D();
   const groups:{group:T.Group;mid:number;range:number}[]=[];
+  const verges:{group:T.Group;trim:ReturnType<typeof partition>}[]=[];
   const zone=(mid:number,range:number)=>{
     const group=new T.Group();
     group.name="Cedar Pass / "+mid;
@@ -96,9 +99,34 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
       [rock,mountain ? 75:32,group],[null,mountain ? 106:32,group],
     ] as const) {
       const trees=geometry===foliage;
-      const instances=geometry && new T.InstancedMesh(geometry,trees ? needles:stone,count);
+      const additions=geometry && parent===group ? crestStand(start,trees):[];
+      const instances=geometry && new T.InstancedMesh(geometry,trees ? needles:stone,count+additions.length);
       const colors=new Map<T.Matrix4,T.Color>();
       const batch=instances && city.view.batch(instances,colors);
+      function plant(side:number,d:number,z:number,h:number,roll:()=>number){
+        if(parent!==far && (trees || h>=1 || Math.abs(z-heightsSign.z)>3))d=roadside.clearance(d,z,side,trees ? h*crownRadius:h*.72);
+        const x=center(z)+side*d,y=groundAt(x,z);
+        if(trees) {
+          const spread=parent===far ? h:treeSpread(x,z,side,h);
+          anchor.scale.set(spread,h,spread);
+        } else anchor.scale.set(h,h*.84,h*.81);
+        floor?.shade(x,z,h,trees ? anchor.scale.x*crownRadius:h*.54,trees);
+        anchor.rotation.y=roll()*6.28;
+        if(!batch){
+          plants.shrub(x,z,h,.65+roll()*.53);
+          return;
+        }
+        if(trees && parent!==far && d>roadWidth(z)+4.2)plants.roots(x,z,h);
+        anchor.position.set(x,y+(trees ? -.26:h*.19),z);
+        anchor.updateMatrix();
+        const matrix=anchor.matrix.clone();
+        const color=new T.Color(trees ? 0xffffff:0x92918a);
+        color.multiplyScalar(.54+roll()*.74);
+        colors.set(matrix,color);
+        batch.candidates.push(matrix);
+        if(d<=53 && (trees || geometry===rock && h>.82))
+          city.solids.add(x,z,trees ? .46:h*.81,trees ? .46:h*.81,y+h);
+      }
       for(let i=0;i<count;i++) {
         const z=start+random()*200;
         if(z>=6242) continue;
@@ -111,29 +139,10 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
           Math.abs(z-5280)<25 || z>6100 && d<33 ||
           Math.abs(z-trailStart)<49 && d<22 || Math.abs(z-5730)<24 && d<24) continue;
         const h=trees ? 6+random()*17:geometry===rock ? .29+random()**2*2.53:.61+random()*.97;
-        if(parent!==far)d=roadside.clearance(d,z,side,trees ? h*crownRadius:h*.72);
-        const x=center(z)+side*d,y=groundAt(x,z);
-        if(trees) {
-          const spread=parent===far ? h:treeSpread(x,z,side,h);
-          anchor.scale.set(spread,h,spread);
-        } else anchor.scale.set(h,h*.84,h*.81);
-        floor?.shade(x,z,h,trees ? anchor.scale.x*crownRadius:h*.54,trees);
-        anchor.rotation.y=random()*6.28;
-        if(!batch){
-          plants.shrub(x,z,h,.65+random()*.53);
-          continue;
-        }
-        if(trees && parent!==far && d>roadWidth(z)+4.2)plants.roots(x,z,h);
-        anchor.position.set(x,y+(trees ? -.26:h*.19),z);
-        anchor.updateMatrix();
-        const matrix=anchor.matrix.clone();
-        const color=new T.Color(trees ? 0xffffff:0x92918a);
-        color.multiplyScalar(.54+random()*.74);
-        colors.set(matrix,color);
-        batch.candidates.push(matrix);
-        if(d<=53 && (trees || geometry===rock && h>.82))
-          city.solids.add(x,z,trees ? .46:h*.81,trees ? .46:h*.81,y+h);
+        plant(side,d,z,h,random);
       }
+      const roll=seeded(trees ? 5734:2917);
+      for(const [u,z,h] of additions)plant(Math.sign(u),Math.abs(u),z,h,roll);
       if(instances && batch?.candidates.length){
         if(trees)instances.name="Ridge Highway / Douglas-firs";
         batch.draw(true);
@@ -145,10 +154,11 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
         parent.add(instances);
       }
     }
-    plants.finish(group,needles);
+    const verge=plants.finish(group,needles);
+    if(verge)verges.push({group,trim:partition(verge,v=>Math.floor(v.x/16)+256*Math.floor(v.z/16))});
     yield;
     for(let z=start;z<Math.min(start+200,6160);z+=4) {
-      if(z>1592 && z<2110 || Math.abs(z-5280)<23) continue;
+      if(z>1632 && z<2110 || Math.abs(z-5280)<23) continue;
       for(const side of [-1,1]) {
         const u=side*(roadWidth(z)+1.04),x=center(z)+u,y=groundAt(x,z);
         if(z<trailStart-75 && z>2140 && side* Math.sin(z/133)>.35) {
@@ -188,6 +198,7 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
     }
     for(const {paint,blades} of grass) if(blades.length) slope.faces(paint,blades);
     roadside.install(slope,start,start+200);
+    if(heightsSign.z>=start && heightsSign.z<start+200)lodgeEntrance(city,group,slope,floor);
     roadside.finish(group);
     if(slope.vertices) group.add(new T.Mesh(slope.finish(),leaf));
   }
@@ -253,8 +264,15 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
     }
     site.add(new T.Mesh(kit.finish(),leaf));
   }
+  // Each verge spans both sides of 200 m of road. Keep its draw call,
+  // but submit only the cells that either camera can see. The walking
+  // lens is resolved after simulation, just like the tree instances.
+  function frameVerges(){
+    for(const {group,trim} of verges)if(group.visible)trim(city.view.intersects);
+  }
   return (z:number)=>{
     for(const {group,mid,range} of groups) group.visible=Math.abs(mid-z)<range;
+    if(!city.view.waitForCamera(frameVerges))frameVerges();
     updateGuide();
     // Only simplify trees whose entire 200 m cell is at least 240 m
     // away. Their shared profiles and anchors do not move on a switch.
