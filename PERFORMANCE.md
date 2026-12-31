@@ -4983,3 +4983,17 @@ The original 1024 × 512 foliage sheet still covers tree crowns, bark, verge gra
 ### Veranda and entrance
 
 A matched 960 × 540 WebGL render of the isolated farm layer from the front steps used 22 draws both times. The earlier build had 196,779 triangles and the new build has 200,535. This comparison includes the finer crops behind the house. At the door the counts were 21 draws in both runs, with 196,061 and 199,817 triangles. Both runs reported eight loaded textures at the door. The camera stayed fixed for each daylight and nighttime comparison. Figures exclude the rest of the city, UI and vehicle.
+
+### Looking up the tractor track
+
+The ridge uses 48 groups along each 64 m row. This keeps the same individual wheat heads as the first detailed version and removes 1,008 triangles from that view. Reducing cross stalks instead left visible gaps from above.
+
+Chromium rendered just the farm at 960 × 540 on the software GPU. Each set cycled through all three builds with a rotating starting order. Medians cover 24 frames per build after three warm-ups and include a synchronous one-pixel read.
+
+| View up the ridge | Draws | Triangles | Textures | Median |
+| --- | ---: | ---: | ---: | ---: |
+| Packing House (`01a55ba`) | 18 | 182,508 | 8 | 223.0 ms |
+| First detailed wheat (`9da6a82`) | 18 | 187,584 | 8 | 259.8 ms |
+| Orchard Walk release | 18 | 186,576 | 8 | 232.1 ms |
+
+The final view still cost 4,068 triangles more than Packing House. Timing varied enough across runs for the first two builds to swap order. This sample gives no estimate of Android frame rates.

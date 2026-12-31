@@ -4155,3 +4155,15 @@ Reworked the grass, daisies and wheat from the gravel loop to the ridge. The fla
 ### A light over the farmhouse steps
 
 Replaced the three block lanterns with shielded metal caps, reeded glass, bronze frames and brass fittings. The two sconces wash the siding and the pendant lights the timber floor. The design follows [DarkSky and IES guidance](https://darksky.org/resources/guides-and-how-tos/lighting-principles/) on warm, downward light. In matched day and night views, the previous sconces went dull at night and the new panes lit up. A second rendering pass caught a break in the light between the wall and the trim. Moving the door casing into the facade and using the door's hinge transform for lighting brought them together.
+
+### Southport round trips and the Android build
+
+The Integra reached the visitor bay in daylight, stopped, and the driver got out, poured and drank cider, opened and closed the front door and came back to the car. The Integra returned to the South Inlet arrival cue. The first rainy Sierra return encountered a turning car after the automated driver interpreted a stopped queue as a gap. The follow-up driver checked every car in the queue and allowed for vehicles that could start moving again. The repeat on the signed build reached both arrival cues and the Sierra stopped near x = 719.54 m on Marina Way. Both completed trips used gamepad input with surrounding traffic and collisions active, without a reset or a change of position through the map. The sample started on Marina Way. It covers the farm connection only.
+
+A separate visit from the porch build's Android bundle started at the visitor bay at night. The driver walked inside, turned the indoor lights off and on and saw the outside pendant remain on from the hall. The driver walked out, shut the door and returned to the car. TypeScript, the web build and all 1,172 tests passed. All 75 bundled files matched the web output, including 20 vehicle models. The signing certificate matched Packing House and the version code increased. The browser used the extracted files. Physical Android installation and frame pacing are still unverified.
+
+### Ridge above the sunflowers
+
+Trial layouts with fewer cross stalks exposed bare soil from the path and broke the rows from above. Kept the crossed rows and spaced 48 smaller groups evenly along each row with slight offsets. Five samples across the base of each of 4,060 groups stayed below the soil, including on the steepest slope. All 12 focused field and visibility tests passed after this change. The wind check passed in all four views. With the clock paused, the rendered ridge matched pixel for pixel.
+
+TypeScript and Vite passed again. Android version code 1798676077 contains all 75 files from this build, including 20 vehicle models. The package checksum is `b0b82da4f4d47ab42f8986c7ab349c6009c467fab0f613a535f97898d29413fc`. The certificate matches the earlier Sunflowers release.

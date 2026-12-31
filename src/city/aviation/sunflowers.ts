@@ -170,14 +170,16 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
   const hedge=new T.Mesh(stems.finish(),leaves);
   hedge.name="Orchard Farm / field margin";
   parent.add(hedge);
-  const straw=sprays();
+  // Keep enough overlap to close the rows at the largest planting offset.
+  // With 48 groups on a 64 m row their centres stay within 1.48 m.
+  const straw=sprays(),groups=48,pitch=ridge.length/groups;
   for(let j=0;j<ridge.width;j++){
     if(j%12===4 || j%12===5)continue;
     // Keep the heads near the same scale as the grain beside the house.
     // Leave the paired wheel tracks open all the way up the slope.
-    for(let i=0;i<ridge.length;i+=1.19){
-      const x=ridge.x+i+.47+random()*.23,z=ridge.z+j+.38+random()*.22;
-      straw.tuft(6,x,fieldRise(x,z)-.25,z,1.54,1.17+random()*.22,.34*(random()-.5),
+    for(let i=0;i<groups;i++){
+      const x=ridge.x+(i+.5)*pitch+(random()-.5)*.14,z=ridge.z+j+.38+random()*.22;
+      straw.tuft(6,x,fieldRise(x,z)-.18,z,1.54,1.10+random()*.22,.24*(random()-.5),
         j%4 ? "#fff4d6":"#ebdea8",i===0 || j%2 ? 2:1);
     }
     if(j%16===0)yield;

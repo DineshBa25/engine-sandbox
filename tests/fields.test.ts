@@ -204,6 +204,15 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const crest=ridge.x+ridge.length-2;
   const rise=clear(crest,rowZ(15.5));
   assert.ok(rise>height+2,"hill beyond the level orchard");
+  const wheat=farms.getObjectByName("Orchard Farm / ridge wheat") as T.Mesh;
+  const stalks=wheat.geometry.getAttribute("position");
+  assert.ok(stalks.count>0);
+  // Both bottom corners of each group have to reach the soil, even
+  // when one end extends downhill from its planting point.
+  for(let i=0;i<stalks.count;i+=4)for(const v of [i,i+1]){
+    const soil=fieldRise(stalks.getX(v),stalks.getZ(v))-.09;
+    assert.ok(stalks.getY(v)<=soil,"wheat rooted on the ridge");
+  }
   const down=new T.Raycaster(new T.Vector3(crest,40,rowZ(15.5)),new T.Vector3(0,-1,0));
   assert.ok(Math.abs(down.intersectObject(inset)[0].point.y+.09-rise)<.002);
   let clock=2;
