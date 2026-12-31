@@ -3717,6 +3717,8 @@ The last six values in `pierPeople` carry phase, time remaining and detector bit
 
 A person on the stripes estimates the room needed to pass a stationary vehicle by projecting both ends of the body and its radius onto the width of the crossing. The lateral step is limited to 1 m/s. The original collision clearance and the crossing reservation apply throughout the manoeuvre. An approaching driver can still prevent a walker from leaving the curb.
 
+Through traffic on a priority approach can claim an intersection before reaching the stop line. At an unsignalized junction, a through vehicle stopped behind the player for at least 350 ms releases that claim when its speed falls below 0.02 m/s and its entire nose is still behind the line. While the player blocks that approach, the following vehicle cannot immediately reclaim it. The ordinary crossing and conflicting traffic checks run again before entry.
+
 ### Farmhouse entrance
 
 The three treads and deck rise in 160 mm increments from the front walk. In `farmGround.ts`, `porchSteps` supplies the run, rise, half width and leading edge to the walking surface, masonry supports and trim. The newel posts sit within the existing side barriers. A downward ray from each side and the middle of all four levels checks the rendered surface against the walker.

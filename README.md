@@ -154,6 +154,8 @@ On Union Square and Library Street, slow to **20 mph** at the sign just beyond M
 
 Along Harbor Drive, look for the yellow pedestrian signs on both sides of the road at Union Square and Library Street. The amber lights flash when someone approaches from the shops or promenade. Slow down and check both crossings. On foot, step onto the sloped curb at the stripes to activate the lights. Wait for both lanes to clear before going across.
 
+Leave the stripes clear when you stop. If you stop short of the crossing, a car waiting behind you can give up its turn so someone on the ramp can walk across.
+
 At Harbor Drive, stop and yield before turning right. Watch for pedestrians crossing between the storefronts and the water just past the corner. The Integra and Sierra can warn and brake for someone in your path at low speed. Check the crossing yourself before proceeding. Leave the marked taxi stands free. If you park on the shop side, **Walk** starts on that sidewalk. Use the striped crossings at Union Square or Library Street to reach the promenade. Check both lanes before crossing. From the water side follow the slope under the Harbor Pier sign toward the wheel. The coffee and chowder stands face the entrance.
 
 Look for a green **P** on your right. **Directions → Harbor Pier** guides you into the three white visitor spaces on your side of the street. Straighten up and stop between the white ends. On **Harbor drive** you can also pass the last space to continue toward Ridge Highway. At **Maple Place** you can sit on the cedar bench or choose **Read pier map** beside the library. The chart shows both crossings, the wheel, Salt & Fin and the ferry.

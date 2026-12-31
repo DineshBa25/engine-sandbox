@@ -1150,3 +1150,5 @@ The three new marked crossings are unsignalized. Approaching traffic checks for 
 ### Crossing Harbor Drive
 
 The amber beacons warn of a crossing in use or a person approaching it. They do not grant a protected walk interval. A vehicle already committed may continue through. If you stop across the stripes and leave too little space, the visitor will wait. Check behind you before making room. At low frame rates individual 50 ms flashes may be missed. The timing has been checked in simulation and needs an on-device check in traffic.
+
+A person on the ramp can still wait for vehicles already in the intersection to clear. A driver stopping too close to the crossing can keep the visitor on the sidewalk even if the next car has yielded.

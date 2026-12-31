@@ -13,7 +13,8 @@ import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
 import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
 import {market} from "../src/city/market";
-import {cityTraffic,touchesCar,type Motorist} from "../src/city/mobility";
+import {cityTraffic,locate,touchesCar,type Motorist} from "../src/city/mobility";
+import {weatherFront} from "../src/city/weather/conditions";
 import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater,meadowRoad} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
@@ -174,6 +175,31 @@ test("a visitor waiting at Union Square leaves room to walk off the street onto 
     eye.z+=.1;
   }
   assert.ok(checked>19);
+});
+
+test("a through car stopped behind the Integra gives the Library crossing back to pedestrians",()=>{
+  const node=pierJunctions[1],arm=node.exits.find(e=>e.dx===-1)!;
+  const lane=reverseLane(arm),next=node.exits.find(e=>e.dx===1)!;
+  const flow=cityTraffic(),car=flow.cars[0],pier=flow.pedestrians.pier;
+  flow.cars.length=1;
+  const rain=weatherFront("Rain");
+  const driver=driverBody({x:-1015.46,z:-1438.24555,heading:Math.PI},"integra");
+  Object.assign(car,{lane,next,distance:lane.length-23.855,speed:9,cruise:10});
+  locate(car);
+  const paths=pier.snapshot();
+  paths[4]=10;
+  pier.restore(paths);
+  let crossing=false,cleared=false;
+  for(let k=0;k<600;k++){
+    flow.step(.05,k*.05,k<75 ? driver:undefined,undefined,rain);
+    if(k===0)assert.ok(car.admitted && car.blockedByPlayer);
+    if(pier.occupied.has(arm)){
+      crossing=true;
+      assert.ok(!car.admitted && car.x<node.x-13);
+    }else if(crossing)cleared=true;
+    if(car.lane===next)break;
+  }
+  assert.ok(crossing && cleared && car.lane===next);
 });
 
 test("pedestrians cross both ways at the pier and Crown Center and traffic waits for them",()=>{

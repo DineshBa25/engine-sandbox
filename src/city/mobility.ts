@@ -401,6 +401,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // limit the request to two seconds of travel, inside the amber
         // interval. The green, pedestrian and exit checks still apply.
         const room=lane.length-car.distance-stopBar-nose(car);
+        if(!node.signal && room>=0 && car.blockedByPlayer)continue;
         if(room>5 && (!(node.signal || priority[lane.index]) || car.next!==throughExit[lane.index] ||
            room>Math.min((node.signal ? 2:crossSeconds)*car.speed,1+car.speed**2/((car.bus || car.bike ? 4.6:7)*traction)) ||
            car.blockedByPlayer || car.next===diverted || closed.has(car.next)))continue;
@@ -654,6 +655,15 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
           car.distance+=travel/Math.sqrt(1+slope*slope);
         } else car.distance+=travel;
         car.odometer+=travel;
+        // A through car can reserve at braking distance, then stop
+        // behind the player before it reaches the stop line. Give up
+        // that early claim so the marked crossing can open. Never free
+        // the intersection under a vehicle that has entered it.
+        if(car.admitted && car.blockedByPlayer && !lane.to.signal && !sign && !onRidge &&
+           speed<.02 && car.wait>=.35 && lane.length-car.distance>=stopBar+nose(car)){
+          occupied[lane.to.index].delete(car);
+          car.admitted=false;
+        }
         const crossed = car.distance>lane.length-tangent ? car.distance-(lane.length-tangent+turnLength(lane,next,!!car.bus)):-1;
         if (crossed>=0) {
           occupied[lane.to.index].delete(car);

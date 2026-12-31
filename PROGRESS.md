@@ -4555,3 +4555,11 @@ In the playable city I left the Integra at the farm, walked in from the gate, we
 Looking up from the porch steps on a 320 px wide touchscreen layout exposed two corners of the roof sticking through the trim. A higher viewpoint revealed a strip of fascia above the main roof on both sides of the house. The new porch gable and two dormer caps have fitted valleys and joined peaks. The front gable has a turned casing and five recessed slats. The first version had visible slat ends on the casing, so I reduced their depth. The main trim still starts at 5.96 m and now ends at 6.21 m, safely below the roof at its outer edge.
 
 Seven camera pairs covered the entrance from near and far, underneath both eaves and looking down over the roof. TypeScript and 12 field tests passed, including new checks that the roof covers the fascia on both sides of the house. Android build 1798727442 passed signature and asset checks.
+
+## A queue on Library Street · 2026-12-31
+
+On the daylight drive with the pedestrian clearance change, the Integra covered 3.70 km from Pine Hills through Crown Center and Alder Fuel to the pier. The driver parked by Maple Place, crossed at Library, got chowder at Salt & Fin, returned via Union Square and drove through the right turn at Library Street toward Ridge Highway. This run started before the warning lamps and farmhouse changes.
+
+A separate rainy approach exposed a second issue. A car stopped 23.86 m from the intersection center, behind the stationary Integra, held an early reservation. At 55 simulated seconds the pedestrian was still waiting. In a repeat with the same traffic seed, rain and vehicle positions, the following car gave up its claim and the person left the landing by 13 seconds. The regression test also checks that the following car waits when the Integra leaves and can continue once the visitor is clear.
+
+TypeScript, Vite and all 82 crossing, braking, road surface and street tests passed. Android build 1798727592 includes the farmhouse and the traffic changes. It retained the signing certificate and verified all 75 bundled game files against the web build.
