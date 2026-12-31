@@ -2,6 +2,7 @@ import * as T from "three";
 import {seeded} from "../plan";
 import {forestBrush} from "./douglasFir";
 import {center,edge,groundAt,roadWidth,trailStart} from "./route";
+import {passBay} from "./highway";
 
 // The understory replaces the single solid shrub batch in each cell.
 // Generate it independently of the random stream used for collisions.
@@ -37,6 +38,23 @@ export function understory(start:number){
     }
   }
   function finish(group:T.Group,material:T.Material){
+    if(start<=passBay.z && passBay.z<start+200){
+      // A clear gravel walk in front of the map, with deeper pockets of
+      // salal behind the split rail and low flowers at the two ends.
+      const x=center(passBay.z),z=passBay.z;
+      for(let i=0;i<166;i++){
+        const v=z-9+r()*18;
+        const gap=Math.abs(v-z+.28)<6.55;
+        const a=x-(gap ? 15.65:12.94)-r()*3.28;
+        const h=.44+r()*.6;
+        if(i%4===0)shrub(a,v,h,1);
+        else tuft(a,v,1.48,h,i%3===0 ? 2:1,2,.91+r()*.26);
+      }
+      for(let i=0;i<48;i++){
+        const v=z-3.7+r()*5.86,a=x-14.55+r()*.77;
+        tuft(a,v,.93,.32+r()*.33,i%3 ? 1:2,2,1.03);
+      }
+    }
     for(const side of [-1,1]){
       for(let z=start;z<Math.min(start+200,trailStart-55);z+=.77+r()*.48){
         if(z<edge+8 || z>1575 && z<2110)continue;

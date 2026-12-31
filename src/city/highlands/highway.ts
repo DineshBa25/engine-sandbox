@@ -9,6 +9,8 @@ export const groovePitch=.3048,grooveWidth=.305,grooveOffset=.41;
 // Flare around the painted island on the last level apron. Forest Road 8
 // continues through the opening beyond the turnaround.
 export const passTurn={start:trailStart-92,z:trailStart-36,radius:6.4};
+// Parallel bay clear of both the turning circle and the taper to gravel.
+export const passBay={z:trailStart-9,offset:8.12,halfWidth:1.58,halfLength:4.4};
 export const passMedian=passTurn.radius-highwayLane/2;
 export const speedChange=1371;
 

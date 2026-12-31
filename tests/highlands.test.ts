@@ -49,7 +49,8 @@ import {forestFloor} from "../src/city/highlands/forestFloor";
 import {buildTerrain} from "../src/city/highlands/terrain";
 import {wilderness} from "../src/city/highlands/trail";
 import {trailBoards,warnings} from "../src/city/highlands/warnings";
-import {highwayOffset} from "../src/city/highlands/highway";
+import {highwayEdges,highwayOffset,passBay,passTurn} from "../src/city/highlands/highway";
+import {atTrailhead} from "../src/city/highlands/trailhead";
 import {scenery} from "../src/city/scenery";
 import {streetNetwork} from "../src/city/streets";
 import {districts} from "../src/city/districts";
@@ -194,6 +195,7 @@ test("fir detail changes beyond the roadside cell without moving trunks or repla
 test("trees, shrubs and rocks leave the route boards in view around bends",()=>{
   const ray=new T.Raycaster();
   for(const [z,name] of trailBoards) {
+    forest(z);
     const sign=city.world.getObjectByName("Cedar Pass / "+z)!.getObjectByName(name)!;
     const plants=city.world.children.filter(g=>g.name.startsWith("Cedar Pass / ") &&
       Math.abs(Number(g.name.split("/ ")[1])-z)<175).flatMap(g=>g.children.filter(o=>
@@ -511,6 +513,37 @@ test("Ridge Highway connects to a clear, graded two-way forest drive with a brid
   assert.ok(Math.max(...trace.map(p=>p.x))-Math.min(...trace.map(p=>p.x))>80);
   assert.ok(roadWidth(summit)>14);
   for(const d of stops) assert.ok(!blocked(d.x,d.z,groundAt(d.x,d.z),1.2));
+});
+
+test("the Cedar Pass pull-off leaves the return loop, driving lanes and path to the map clear",()=>{
+  const {offset,halfWidth,halfLength,z}=passBay;
+  assert.ok(z-halfLength>passTurn.z+passTurn.radius+4);
+  for(let v=z-halfLength;v<=z+halfLength;v+=.2){
+    assert.ok(offset-halfWidth>highwayEdges(v).outer+.6);
+    assert.ok(offset+halfWidth<roadWidth(v)-.12);
+    const x=center(v)-offset;
+    assert.ok(!blocked(x,v,groundAt(x,v),1.38));
+  }
+  const approach=(x:number,z:number)=>({...home.truck,x,z,height:groundAt(x,z)});
+  for(let v=4507.8;v<=4514;v+=.2){
+    const p=approach(-1011.54,v);
+    assert.ok(!blocked(p.x,p.z,p.height,.39));
+  }
+  const p=approach(-1011.54,4514);
+  assert.equal(atTrailhead(p)?.action,"Read trail guide");
+  assert.equal(atTrailhead({...p,height:0}),undefined);
+  assert.equal(atTrailhead({...p,x:-1014}),undefined);
+  assert.ok(blocked(-1013.36,4514,p.height,.32));
+  const bench=atTrailhead(approach(-1012.22,4507.9))?.place;
+  assert.ok(bench && blocked(bench.stool.x,bench.stool.z,p.height,.32));
+  const sign=city.world.getObjectByName("Cedar Pass / Forest Road 8 guide") as T.Mesh<T.PlaneGeometry,T.MeshLambertMaterial>;
+  const lamps=city.lamps.value;
+  forest(z);
+  const day=sign.material.emissiveIntensity;
+  city.lamps.value=1;forest(z);
+  assert.ok(sign.material.emissiveIntensity>day+.5);
+  city.lamps.value=lamps;forest(edge);
+  assert.ok(!sign.parent!.visible);
 });
 
 test("Highway 8 signposts stay on the shoulder with the reflective face towards traffic",()=>{

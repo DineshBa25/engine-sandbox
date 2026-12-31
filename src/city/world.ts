@@ -18,6 +18,7 @@ import { enclosed, siteAt } from "./parking/sites";
 import {forestFloor} from "./highlands/forestFloor";
 import { buildTerrain } from "./highlands/terrain";
 import { buildWilderness } from "./highlands/trail";
+import { atTrailhead } from "./highlands/trailhead";
 import { estates } from "./highlands/heights";
 import { buildGlasshouse } from "./highlands/glasshouse";
 import { buildDistricts } from "./districts";
@@ -346,7 +347,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
       piano:house.music,vinyl:house.vinyl,jazz:garages.jazz,bowling:garages.bowling,film:house.film,birds:house.birds,
       spaJets:house.spaJets,fountain:house.fountain,barbecue:house.barbecue,billiards:house.billiards,
       sizzle:garages.sizzle,hydrophone:garages.hydrophone,meridian:house.meridian,putting:events.putting});
-    return walker ? drinking??farm??garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
+    return walker ? drinking??farm??atTrailhead(walker)??garages.encounter(walker,driver)??labels.hotel(walker)??(walker.height<groundAt(walker.x,walker.z)-.35 ?
       undefined:house.prompt(walker)??encounter):encounter;
   }
   function blocked(x:number,z:number,height=0,radius=1.2) {

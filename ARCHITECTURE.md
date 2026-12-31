@@ -3580,3 +3580,9 @@ Each trailing wheel supplies the road elevation, grade and lamp contribution to 
 The [Douglas-fir profile](https://www.conifers.org/pi/Pseudotsuga_menziesii.php) informed the tapered crowns and deeply furrowed bark. A single original texture holds two branch patterns, trunks, salal, grass and flowers. A stand keeps its instance transforms, collision anchors, material and whole-stand bounds as the camera moves. Beyond 340 m from the center of a 200 m stand, each fir switches from 76 triangles to 26. Main and mirror views share the visibility selection.
 
 The terrain carries signed distance from the centerline in sixteenths of a metre. Five overlapping strips of a 1280 × 2048 two-channel texture record contact and daylight shade by station and cross-road distance. The daylight channel fades as lamps come on. The tire paths, edge paint and rumble bands use the same surveyed alignment.
+
+### Cedar Pass trailhead
+
+The 3.16 × 8.8 m bay on the uphill shoulder uses the signed road offset and station in the pavement shader. Corner strokes share the wet markings and headlight response. Dust on the last few metres samples the existing gravel and wheel track coordinates. The surface change, collision grade and first axle ruts keep their surveyed locations.
+
+The trailhead follows the [National Park Service wayside guide](https://www.nps.gov/subjects/hfc/upload/Wayside-Guide-First-Edition.pdf) on orientation and prominent location markers. Facing the map, west is left. The illustrated line exaggerates the lateral bends while the distance labels integrate the three-dimensional road center at two-metre intervals. The map uses the same lamp level as the city and shares a 225 m visibility range with the bench, parking sign and split rail. The interaction checks the walker's elevation and approach side.

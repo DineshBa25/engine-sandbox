@@ -1,9 +1,9 @@
 import type { City } from "../scenery";
 import type { Material } from "three";
-import { edge, trailHalfWidth, trailStart } from "./route";
+import { edge, roadWidth, trailHalfWidth, trailStart } from "./route";
 import { crossingBars, crossingCenter, crossingDepth, ridgeJunction } from "../junctions";
 import { medianOffset, travelWidth } from "../plan";
-import { grooveStart, grooveEnd, grooveOffset, groovePitch, grooveWidth, highwayLane, lineOffset, passMedian, passTurn, taperEnd } from "./highway";
+import { grooveStart, grooveEnd, grooveOffset, groovePitch, grooveWidth, highwayLane, lineOffset, passBay, passMedian, passTurn, taperEnd } from "./highway";
 
 // Pavement occupies the first quarter of the terrain atlas. Its UVs
 // carry signed cross-road metres and distance along the graded alignment.
@@ -84,9 +84,35 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
       }
       float film=.37+.17*track+.08*sin(road.y*.43+road.x*2.);
       asphalt*=1.-roadWet*film;
+      if(surface.y>${passTurn.z}.) {
+        vec2 bay=abs(vec2(road.x+${passBay.offset},surface.y-${passBay.z}.));
+        vec2 corner=bay-vec2(${passBay.halfWidth},${passBay.halfLength});
+        float ends=marking(corner.y,.115,pixel.y)*marking(bay.x,${2*passBay.halfWidth+.115},pixel.x);
+        float sides=marking(corner.x,.115,pixel.x)*marking(corner.y+.58,1.16,pixel.y);
+        white=max(white,max(ends,sides));
+        // Match the track and apron UVs across the survey joint. Dust
+        // travels back farther between the two tire paths.
+        float dust=surface.y-${trailStart}.+2.24-.88*track+1.8*(chips.r-.09)
+          +.16*sin(road.x*9.1)+.32*sin(road.x*3.1);
+        if(dust>0.) {
+          float u=road.x/${trailHalfWidth};
+          vec2 uv=vec2((384.+122.*u)/1024.,surface.y/24.);
+          vec3 tint=vec3(.933);
+          if(abs(u)>1.) {
+            float t=(d-${trailHalfWidth})/(${roadWidth(trailStart).toFixed(4)}-${trailHalfWidth});
+            uv=vec2((640.+sign(u)*122.*(2.*t-1.))/1024.,surface.y/40.);
+            tint=vec3(1.,.855,.617);
+          }
+          vec3 gravel=textureGrad(map,uv,vec2(pixel.x*.035,0.),vec2(0.,pixel.y*.0417)).rgb;
+          float fade=smoothstep(0.,.98,dust);
+          asphalt=mix(asphalt,tint*gravel,fade);
+          white*=1.-fade;
+        }
+      }
       float station=mod(road.y,8.)-4.;
       vec2 reflector=vec2(marking(radial-max(0.,inner-.21),.106,ringPixel),marking(d-outer-.12,.102,pixel.x))
         *marking(station,.17,pixel.y);
+      reflector*=1.-smoothstep(0.,3.,cap);
       // Westview's forest crossing is on the first terrain strip.
       // End the hatching before the bars, leaving both tyre paths clear.
       if(surface.y<${edge+9}.){

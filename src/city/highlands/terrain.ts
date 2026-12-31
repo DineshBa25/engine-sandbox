@@ -4,7 +4,7 @@ import { buildCanvasMap } from "../../aircraft/geometry";
 import {bands,edge,ledge,ridgeEnd,rowAt,stride,tracks,trailHalfWidth,trailStart} from "./route";
 import type {City} from "../scenery";
 import {villa,lane,run} from "../parking/sites";
-import {normalScale} from "./highway";
+import {normalScale,passBay} from "./highway";
 import {shadeForest,type ForestFloor} from "./forestFloor";
 import {highwayPaint} from "./highwayPaint";
 
@@ -70,6 +70,14 @@ function* material(city:City,floor?:ForestFloor) {
         float uphill=clamp((vMapUv.x-.77)*5.,0.,1.);
         float heather=.91+.085*patches+.11*sin(field.y*1.4+sin(field.x*.7)+field.x*.4);
         diffuseColor.rgb*=mix(grass,vec3(heather),uphill);
+        // Scuffed stone path from the gravel shoulder to the guide.
+        if(abs(surface.y-${passBay.z}.)<8.) {
+          vec2 path=surface-vec2(${(rowAt(trailStart).x+rowAt(trailStart).y*.31-11).toFixed(2)},${passBay.z-.3});
+          vec2 edge=abs(path)-vec2(1.46,5.12);
+          float lip=length(max(edge,vec2(0.)))+.13*sin(path.y*4.)+.42*(speck-.21);
+          vec3 gravel=vec3(.264,.214,.148)*(.69+.95*soil.r+.79*(speck-.21));
+          diffuseColor.rgb=mix(gravel,diffuseColor.rgb,smoothstep(.72,1.38,lip));
+        }
       }else{
         #include <map_fragment>
       }`);

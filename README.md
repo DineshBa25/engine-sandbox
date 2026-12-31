@@ -172,6 +172,8 @@ Traffic continues over the hills in both directions. If you join from **Westview
 
 At **Cedar Pass**, follow the straight arrow for Forest Road 8 and the gravel climb. To head back to town, select **City → Directions → Pine Hills** while still climbing. The **Turn around** distance counts down to the marked opening at Cedar Pass. Slow down and signal left. Keep the yellow hatching on your left until you reach its rounded end. Yield to vehicles returning from the trail, then turn around the island into the downhill lane.
 
+To stop before the gravel, continue just past the turnaround. Pull in on the right at the blue **P / TRAIL** sign. Stop the engine and choose **Walk**. Approach the roofed map from the parking space and choose **Read trail guide**. The red line runs left toward Alder Creek, Pine Camp and Eagle Lookout. For a break, walk back toward the parking sign and choose **Sit on bench**. Choose **Stand up** before returning to the car.
+
 If you stop on the hill using a gamepad, you can keep holding the brake while you check the map. Center the stick and release the other controls before closing it. The brake display should return to the pressure you are applying.
 
 Once you enter the downhill lane, the guide calls the first city turn. Stay on the right through the widening median. Watch the pedestrian warning signs and the two striped crossings by the benches. Continue past Westview Drive and turn left onto Meadow Road. Turn right at Union Square and left on Pine Avenue.

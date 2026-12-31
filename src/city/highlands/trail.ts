@@ -11,6 +11,9 @@ import {granite} from "./granite";
 import {understory} from "./understory";
 import {crownRadius,douglasFir,forestMaterial} from "./douglasFir";
 import {highwaySigns,trailBoards} from "./warnings";
+import {trailhead} from "./trailhead";
+import {passBay} from "./highway";
+import {creek,camp} from "./trailMap";
 
 const ink="#283640",timber="#84583b",iron="#697785",white="#f6f1db",yellow="#ffb834";
 const matte=()=>new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
@@ -153,7 +156,7 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
           slope.box(iron,[x,y+.39,z],.13,.93,.14);
           slope.span("#a2a7a5",[x,y+.716,z],[nx,groundAt(nx,z+4)+.716,z+4],.218);
           if(z%16===0) slope.box(yellow,[x,y+.897,z],.149,.18,.095);
-        } else if(z%32===0) {
+        } else if(z%32===0 && !(side<0 && Math.abs(z-passBay.z)<passBay.halfLength)) {
           slope.box(mountain ? timber:white,[x,y+.535,z],.127,1.18,.114);
           slope.box(mountain ? yellow:ink,[x,y+.954,z],.135,.196,.12);
           if(z<trailStart)roadside.marker(x,y,z,side);
@@ -205,7 +208,9 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
     city.solids.add(x,z,4.46,.32,y+3.49,y+1.607);
   }
 
-  const bridge=zone(5280,530),b=model();
+  yield;
+  const updateGuide=trailhead(city,zone(passBay.z,225),leaf,floor);
+  const bridge=zone(creek,530),b=model();
   const deck=(z:number)=>groundAt(center(z),z);
   for(let i=0;i<110;i++) {
     const z=5258.2+i*.4;
@@ -224,7 +229,7 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
   b.box("#468d9e",[-1000,deck(5280)-3.32,5280],114,.14,24);
   for(let i=0;i<150;i++) b.box(i%3===0 ? "#cbded4":"#65b7bc",[-1056+random()*112,deck(5280)-3.236,5270+random()*20],random()*2,.032,.093);
   bridge.add(new T.Mesh(b.finish(),leaf));
-  for(const z of [5730,summit]) {
+  for(const z of [camp,summit]) {
     const site=zone(z,365),kit=model(),x=center(z)+roadWidth(z)+4.87,h=groundAt(x,z);
     for(const side of [-1,1]) {
       kit.box(timber,[x+side*.69,h+.44,z],.35,.086,2.5);
@@ -250,6 +255,7 @@ export function* buildWilderness(city:City,floor?:ForestFloor) {
   }
   return (z:number)=>{
     for(const {group,mid,range} of groups) group.visible=Math.abs(mid-z)<range;
+    updateGuide();
     // Only simplify trees whose entire 200 m cell is at least 240 m
     // away. Their shared profiles and anchors do not move on a switch.
     for(const {mid,mesh,trees,draw} of stands)if(mesh.parent!.visible){
