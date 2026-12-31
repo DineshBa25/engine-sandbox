@@ -4455,3 +4455,11 @@ The first chase view showed a lamp pole partly hiding the stop sign from the cur
 The grass beside the white pickets used to form a straight green wall at walking height. The blades now fan out from a narrow root with individual seed heads and pale or violet flowers. The same roots determine where the soil darkens. The porch, fence, field and garden path were checked from the same cameras, with an additional wet night view at the lanterns.
 
 All 1,202 tests passed on the planting build before the lamp mounting change. In Chromium using the files from Android build 1798710603, the walker left the Integra, followed the path up to the kitchen, started watering, closed the tap early, then reopened it for a full pour. The action returned to **Water herbs** and the player returned to the same parked car. No blocked travel or browser errors were recorded.
+
+## Orchard Farm and Meadow Road verification · 973a36a
+
+The package from the final lamp change is Android build 1798711280. Signature checks passed for v2 and v3. The certificate matched the previous build, all 75 files matched the web build and the manifest requested no permissions. Chromium ran the game files offline with touch emulation and selected WebGL frames. No physical phone was used.
+
+On the phone-sized screen, opening **Driving controls**, choosing **High** and then walking back to the trellis doubled the width and height of the 3D buffer. The two settings drew identical triangle counts. See the matched measurements in [Performance](PERFORMANCE.md#phone-resolution-at-the-trellis).
+
+The final Sierra chase and cab views showed the complete octagon. The player walked across the first driveway, down a ramp, across Meadow Road in active traffic and up the other ramp. Recorded heights were 6 cm on both sidewalks, 3.0 cm partway down the first ramp and 3.6 cm partway up the other. The road feed gives a pedestrian standing on level asphalt a 2 cm display offset. The player returned to the Sierra, drove 6.7 m, parked, selected **Night** and **Rain** on the map and walked back to the lit crossing. No blocked travel or browser errors were recorded.

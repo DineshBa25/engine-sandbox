@@ -5376,3 +5376,14 @@ The grass and wildflowers reuse the existing 1024 × 1024 foliage atlas, index b
 ### Meadow Road stop
 
 The Sierra chase camera at the curb facing Library Street used 997 draws and 1,859,083 triangles before the crossing and driveway work. The same 844 × 390 view used 999 draws and 1,880,755 triangles with the lamps, signs and new paving. The separate column initially obscured part of the stop sign. Sharing the pole added 144 visible triangles for the clamps without changing the draw count. Chromium reported 467.0 and 472.1 MB of JavaScript heap. Both runs used software WebGL from the packaged game files. Android build 1798711280 contains 75 game files totaling 46,465,158 bytes and is 13,196,131 bytes signed.
+
+### Phone resolution at the trellis
+
+Both captures used a 320 × 568 touch viewport, a device pixel ratio of 2 and the same game files from build 1798711280. The driving harness advances 50 ms per step. This is an artificial 20 Hz input to the resolution controller. Both PNGs are 640 × 1136, but the 3D buffers differ.
+
+| City graphics | WebGL buffer | Draws | Triangles | JavaScript heap |
+| --- | ---: | ---: | ---: | ---: |
+| Auto after sustained 50 ms intervals | 320 × 524 | 158 | 766,155 | 480.4 MB |
+| High selected through Driving controls | 640 × 1048 | 158 | 766,155 | 481.2 MB |
+
+High kept the original leaves, siding and path edges legible on the emulated display. The larger buffer has four times as many pixels. Heap figures exclude GPU allocations. These captures cannot establish a frame rate or battery cost on Android.
