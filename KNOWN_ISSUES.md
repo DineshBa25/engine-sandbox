@@ -1182,3 +1182,7 @@ Salmon Run is a fixed sculpture. The ribbons and ripples are cast metal. The gar
 ### Static scenery selection
 
 A run can include some instances just outside the visible region, especially along a long straight. The renderer keeps the whole run when it intersects either camera. Recheck frame pacing and memory use on a physical phone during turns with the rearview mirror visible.
+
+### The bend past Orchard Farm
+
+The roadside crop sways in the wind. It has no individual collision bodies or persistent crop damage. The pair of tractor tracks is a soil detail. The interactive wheel marks remain in the hay meadow. The newly extended gravel shading uses the original terrain and tire samples through the bend.

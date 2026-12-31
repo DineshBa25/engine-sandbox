@@ -8,7 +8,7 @@ import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
 import {orchardShade,shadeFrame} from "./orchardShade";
 import {fieldCrates,crateFoot} from "./fieldCrates";
-import {gate,plot,ridge,rowPitch,rowZ,seedPitch} from "./sunflowerPlot";
+import {gate,plot,ridge,rowPitch,rowZ,seedPitch,verge,headlandTrack} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
 import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
@@ -319,10 +319,31 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float radius=3.27+.43*apron;
         float edge=d-radius;
         float endZ=fieldMetres.x<1074. ? -960.:-1098.;
-        float route=(1.-smoothstep(1170.,1198.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*
+        // Carry gravel and the two wheel paths through the bend. Blend
+        // back to the valley sheet before the next farm's access road.
+        float route=(1.-smoothstep(1500.,1575.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*
           (1.-smoothstep(endZ,endZ+19.,fieldMetres.y))*(1.-weight);
         vec2 dx=dFdx(fieldMetres),dy=dFdy(fieldMetres);
         vec2 footprint=abs(dx)+abs(dy);
+        // Parallel seed drills stop short of the road. Leave a grassy
+        // headland and carry the two wheel paths through the break.
+        vec2 beds=fieldMetres-vec2(${headlandTrack.toFixed(4)},${verge.z.toFixed(4)});
+        float fieldEdge=abs(beds.x)-${(headlandTrack-verge.x).toFixed(4)};
+        if(fieldEdge<14. && lateral>2. && beds.y<5.){
+          float axle=abs(beds.x+.13*gravel.x);
+          float end=max(beds.y,${verge.setback}-lateral);
+          float side=max(fieldEdge,${((verge.skip+1)*rowPitch/2).toFixed(4)}-axle);
+          float vergeEdge=max(max(beds.y-.65,fieldEdge-(beds.x<0. ? 10.:0.)),6.-lateral)+.38*chips.g+.26*gravel.z;
+          float grass=1.-smoothstep(1.14,3.24,vergeEdge);
+          float tyre=1.-smoothstep(.115,.32,abs(axle-.91)+.045*chips.b);
+          vec3 seam=mix(sward,vec3(.306,.207,.096),tyre*.77);
+          float bed=1.-smoothstep(.17,.53,max(side,end)+.24*chips.g);
+          float drill=-cos(6.283*beds.x/${rowPitch}+.75*chips.r)*(1.-smoothstep(.16,.64,footprint.x));
+          vec3 loam=vec3(.139,.088,.034)*(1.-.27*drill+.55*gravel.y);
+          // Keep the yellow crop in the aerial layer once individual heads fade.
+          float nearCrop=1.-smoothstep(.11,.37,min(footprint.x,footprint.y));
+          diffuseColor.rgb=mix(diffuseColor.rgb,mix(seam,loam,bed),grass*nearCrop);
+        }
         // Raked hay below the shelterbelt. The baler turned uphill above
         // the first orchard. Leave a grass margin outside the rake passes.
         if(lateral< -6. && lateral> -73. && fieldMetres.x>960. && fieldMetres.x<1206.){

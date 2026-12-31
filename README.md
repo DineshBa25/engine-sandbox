@@ -72,6 +72,8 @@ Look for the green and cream parasol beside the white fence. Walk up to either b
 
 For the **wind pump**, walk around the bend at the end of the visitor parking bay. At night, follow the shaded lanterns past the hay bales. The path to the left leads to the steel tower in the wheat. Stand a step back from the red handle and choose **Stop windmill**. The handle swings down, the wheel turns sideways and the pump stops. **Release brake** turns it back into the breeze and starts the rod moving again. On the way back, follow the bales to the field gate for the sunflower walk.
 
+To see the new roadside fields, follow **Orchard Walk** past the farm driveway. The sunflowers are on the right, opposite the hay rolls. The two beds leave a gap in line with the end of the roadside fence. For a walk through the garden, park in the visitor bay before you get out.
+
 For the **Sunflower Walk**, use **Map → City → Fast travel → Orchard Farm**. Stop the engine, choose **Walk** and follow the gravel past the visitor sign. Look between the hay rolls and the apple trees for a green gate. Choose **Open field gate**, walk through and step away from the track before closing it. Turn left along the fence to find the path between the flowers. At night, follow the low lights on the posts.
 
 Turn right between the sunflowers. At the last row, follow the worn path as it curves left between the trees. Walk along the wheel tracks through the wheat. At the top, look for the two lanterns on the fence. Choose **Sit on bench** to look back over the barn toward Port Alder. If you brought cider, choose **Take a seat** and then **Sip cider**. Choose **Stand up** to return to the path.

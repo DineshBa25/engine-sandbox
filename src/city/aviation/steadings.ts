@@ -307,6 +307,15 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       const x=995+side*(17+edge()*7.1);
       tree(x,-1087+i*6.13,6.47+edge()*4.16);
     }
+    // Windbreaks follow the short ends of the two fields rather than
+    // the road. Keep an open turning strip outside the last seed drill.
+    for(const side of [-1,1])for(let i=0;i<(side<0 ? 11:8);i++){
+      if(i===4)continue;
+      const x=(side<0 ? 1213:1224)+Math.sin(i*.7)*2.2+edge()*2.5;
+      const z=orchardLane(x)+side*(11.8+5.4*i+2.2*edge());
+      tree(x,z,7.2+edge()*5.4);
+      if(i%3===1)tree(x+3.54,z+side*1.76,3.62+edge()*2.43);
+    }
   }
   return {clear,tree,yards:build,bridge,pump,path};
 }

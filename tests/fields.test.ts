@@ -13,7 +13,7 @@ import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 import {stand} from "../src/city/aviation/appleStand";
 import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
-import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
+import {gate as fieldGate,plot,ridge,rowZ,verge,vergeRows} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
 import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign} from "../src/city/aviation/farmGround";
@@ -748,12 +748,22 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   setView(plot.x,rowZ(15.5));
   const crop=["sunflower rows","distant sunflowers"].map(s=>farms.getObjectByName("Orchard Farm / "+s) as T.InstancedMesh);
   assert.ok(crop.every(m=>m.count>0) && crop[0].count+crop[1].count>1400);
+  const track=(vergeRows[verge.rows-1].x+vergeRows[verge.rows].x)/2;
+  let gardenFlowers=0,roadFlowers=0;
   for(const flowers of crop)for(let i=0;i<flowers.count;i++){
     flowers.getMatrixAt(i,placement);
     const {x,y,z}=new T.Vector3().setFromMatrixPosition(placement);
     assert.ok(Math.abs(fieldRise(x,z)-y-.104)<.001);
     assert.ok(Math.abs(z-rowZ(15.5))>1.73,"cross aisle stays open");
+    if(z<orchardEntry.z){
+      roadFlowers++;
+      assert.ok(x>orchardEntry.x+14 && z-orchardLane(x)>8,"open sight lines at the driveway");
+      assert.ok(Math.abs(x-track)>2.5,"clear between the two sunflower beds");
+    }else gardenFlowers++;
   }
+  assert.ok(roadFlowers>1500 && gardenFlowers>1400);
+  for(let z=orchardLane(track);z<verge.z+2;z+=.2)
+    for(const dx of [-1.4,0,1.4])clear(track+dx,z);
   const {x:gx,z:gz,height}=fieldGate;
   const crest=ridge.x+ridge.length-2;
   // From the sunflower beds, a tree used to block the end of the path.

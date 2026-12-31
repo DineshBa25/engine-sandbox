@@ -5743,3 +5743,16 @@ Compared the city in Android builds 1798735702 and 1798738213 in offline Chromiu
 Integra maxima across these captures were 471 → 474 geometries, 95 → 95 textures and 468.0 → 469.2 MiB of JS heap. Wall time to the first controlled frame was 90.971 → 173.627 s. Sierra maxima across these captures were 701 → 702 geometries, 129 → 129 textures and 466.9 → 464.2 MiB of JS heap. Wall time to the first controlled frame was 98.391 → 265.201 s. The captures shared CPU time with different build and test workloads. Neither these cold starts nor screenshot times estimate phone frame rates.
 
 An independent test compared every transformed box in the 45 participating batches against the union of two camera frusta in ten poses, including the farm entrance, mirror views and flight altitude. Every visible placement kept its transform and tint. A 360° pan at one degree per step gave 0.16 ms median and 2.14 ms p95 CPU time for the selection, excluding rendering. All reference transform and tint buffers together used 1.91 MiB, including the existing skyline selection. Those are additional CPU copies, separate from the GPU buffers.
+
+### The bend past Orchard Farm
+
+Compared 16 matching 844 × 390 views of the South Inlet layer in Chromium with software WebGL. The turn now has 1,883 additional flowers, the last stretch of planted verge and two groups of trees. Front views cost one to three extra draw calls. The return toward the earlier orchard junction kept the same 11 calls and 48,966 triangles. Both beds share the original flower atlas. The new angle brings that texture into view earlier. The full camera sequence reached 18 textures in both versions.
+
+| View | Calls | Triangles | Textures | Median frame, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Bend | 16 → 19 | 88,593 → 101,265 | 7 → 8 | 130.2 → 185.8 |
+| Driveway | 57 → 58 | 311,007 → 311,092 | 16 → 16 | 471.4 → 391.3 |
+
+Thirty measured frames per version and view after two warmups. The order alternated each frame in the same browser. Measurements include the camera update, rendering and synchronous pixel readback. The table uses a longer repeat with the loading order reversed after the other browser and build jobs completed. A ten-frame check with the original loading order measured 165 → 225 ms at the bend and 374 → 391 ms at the driveway. During the first pass with concurrent work, median time rose from 476 to 479 ms at the bend and from 828 to 1,154 ms at the driveway, with individual driveway frames ranging from 508 to 3,796 ms. The figures describe the scenery layer only. Hardware frame pacing on Android remains open.
+
+In the complete city drive, the new chase view by the gate went from 314 calls and 1,179,432 triangles to 316 and 1,193,502 across all passes. Driver view at the same stop went from 819 calls and 2,238,901 triangles to 822 and 2,201,149. The new street visibility work is included in that comparison. The timing above flags a local rendering cost along the flower beds that needs attention.

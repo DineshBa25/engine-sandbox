@@ -3782,3 +3782,9 @@ The world-space plinth, plaques in the parking sign atlas, collision rectangle a
 Large static paving, vegetation, column and light batches use the same selection as distant buildings. Each run contains up to 48 consecutive instances in a 192 m box. The two cameras share one packed list and every visible run contributes its camera mask. The selection preserves construction order, colors and pending upload ranges even when a frame is skipped. Short-range detail uses its own distance filters. Batches with moving parts keep stable indices.
 
 The cutoff is 180 instances. Below it the whole batch still uses a single box test. The garden, the car and the engineering view keep their original close geometry.
+
+### The bend past Orchard Farm
+
+The entrance and Orchard Walk set the endpoints of the two roadside sunflower beds. Both beds share the existing flower sheet, near and far geometry and per-camera selection with the original sunflower rows. A separate random stream places the roadside flowers so the original garden and wheat retain their plant positions. The same seed rows mark the aerial map and shade mask. The soil shader follows the road curve, keeps a pair of tire tracks clear of the seed drills and blends back into the valley texture before the next driveway.
+
+The additional 100 m of verge uses the existing planted strips. A gap aligns with the tractor aisle. Both windbreaks use the field height sampler and the existing tree collision and visibility rules.

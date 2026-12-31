@@ -4,7 +4,7 @@ import {seeded} from "../plan";
 import {cityView} from "../visibility";
 import {fieldRise} from "./farmGround";
 import {sprays} from "./foliage";
-import {aisle,gate,plot,ridge,rowZ,seedPitch} from "./sunflowerPlot";
+import {aisle,gate,plot,ridge,rowZ,seedPitch,verge,vergeRows,headlandTrack} from "./sunflowerPlot";
 
 // The head and foliage share one sheet. The disk spirals are laid out
 // in phyllotactic order so the seed pattern survives close inspection.
@@ -106,7 +106,7 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
       float wind=sin(fieldTime*1.65+dot(patchXZ,vec2(.65,.38)));
       transformed.z+=position.y*position.y*(.012*wind+.005*sin(fieldTime*2.7+patchXZ.y*1.4));
     `);
-    // The east side carries a green receptacle and pointed sepals. Use
+    // The back carries a green receptacle and pointed sepals. Use
     // the existing alpha silhouette so the rays line up exactly both ways.
     shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`
       #include <color_fragment>
@@ -125,23 +125,37 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
   // The row ends are close to the footpath. Retain every head and
   // the same texture coordinates at range, with a simpler cup and
   // a single leaf spray. Share each camera selection with the mirrors.
-  const plants=new T.InstancedMesh(sunflower(true),mat,plot.rows*plot.plants);
-  const field=new T.InstancedMesh(sunflower(false),mat,plot.rows*plot.plants);
-  plants.name="Orchard Farm / sunflower rows";
-  field.name="Orchard Farm / distant sunflowers";
   const plant=new T.Object3D(),tints=new Map<T.Matrix4,T.Color>();
+  function flower(x:number,z:number,yaw:number,rng:()=>number){
+    const scale=.81+.29*rng(),h=.83+.21*rng()+.074*Math.sin(x*.78+z*.23);
+    plant.position.set(x,fieldRise(x,z)-.104,z);
+    plant.rotation.set(rng()*.15-.075,yaw+rng()*1.21-.605,.16*rng()-.035);
+    plant.scale.set(scale,h,scale);plant.updateMatrix();
+    tints.set(plant.matrix.clone(),new T.Color().setRGB(.91+.27*rng(),.73+.36*rng(),.75+.29*rng()));
+  }
   for(let row=0;row<plot.rows;row++){
     if(aisle(row))continue;
     for(let i=0;i<plot.plants;i++){
       if(random()<.034)continue;
       const x=plot.x+i*seedPitch+.09*(random()-.5),z=rowZ(row)+.14*(random()-.5);
-      const scale=.81+.29*random(),h=.83+.21*random()+.074*Math.sin(x*.78+z*.23);
-      plant.position.set(x,fieldRise(x,z)-.104,z);
-      plant.rotation.set(random()*.15-.075,random()*1.21-.605,.16*random()-.035);
-      plant.scale.set(scale,h,scale);plant.updateMatrix();
-      tints.set(plant.matrix.clone(),new T.Color().setRGB(.91+.27*random(),.73+.36*random(),.75+.29*random()));
+      flower(x,z,0,random);
     }
   }
+  // The field facing the road gets its own seed so the garden, verge
+  // and wheat never change each other's plant positions or colour.
+  const roadside=seeded(76214);
+  for(const [j,{x,count}] of vergeRows.entries()){
+    for(let i=0;i<count;i++){
+      if(roadside()<.028)continue;
+      const z=verge.z-i*seedPitch;
+      flower(x+.13*(roadside()-.5),z+.09*(roadside()-.5),-1.21,roadside);
+    }
+    if(j%12===0)yield;
+  }
+  const plants=new T.InstancedMesh(sunflower(true),mat,tints.size);
+  const field=new T.InstancedMesh(sunflower(false),mat,tints.size);
+  plants.name="Orchard Farm / sunflower rows";
+  field.name="Orchard Farm / distant sunflowers";
   parent.add(plants,field);
   const close=view.batch(plants,tints),far=view.batch(field,tints);
   let lastX=Infinity,lastZ=Infinity;
@@ -152,7 +166,7 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
       close.candidates.length=far.candidates.length=0;
       for(const pose of tints.keys()){
         const e=pose.elements,d=(e[12]-x)**2+(e[14]-z)**2;
-        (d<9**2 ? close:far).candidates.push(pose);
+        if(d<195**2)(d<9**2 ? close:far).candidates.push(pose);
       }
     }
     close.draw(change);far.draw(change);
@@ -189,7 +203,8 @@ export function* sunflowerWalk(parent:T.Group,leaves:T.Material,view=cityView(pa
   parent.add(wheat);
   return (x:number,z:number,seconds:number)=>{
     time.value=seconds;
-    plants.visible=field.visible=hedge.visible=(x-plot.x)**2+(z-rowZ(25))**2<195**2;
+    hedge.visible=(x-plot.x)**2+(z-rowZ(25))**2<195**2;
+    plants.visible=field.visible=hedge.visible || (x-headlandTrack)**2+(z-verge.z+8)**2<195**2;
     if(plants.visible)select(x,z);
     wheat.visible=(x-ridge.x-ridge.length/2)**2+(z-ridge.z-ridge.width/2)**2<252**2;
   };

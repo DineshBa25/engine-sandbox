@@ -10,7 +10,7 @@ import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
 import {meadowHedge,runs,rolls,roadsideHay} from "./hayMeadow";
-import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
+import {aisle,plot,gate,rowZ,seedPitch,verge,vergeRows} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
 // contact, G the daylight silhouette. Sampling from the soil keeps it
@@ -200,6 +200,11 @@ export function orchardShade(trees:Tree[]){
     const u=plot.x+span-.18,v=rowZ(row);
     stamp(u,v,span+.32,.49,.85,0,true);
     stamp(u+dayShadow.x*1.35,v+dayShadow.y*1.35,span+.23,.61,.79,1,true);
+  }
+  for(const {x,count} of vergeRows){
+    const span=seedPitch*count/2,z=verge.z-span+seedPitch/2;
+    stamp(x,z,.49,span+.32,.85,0,true);
+    stamp(x+dayShadow.x*1.35,z+dayShadow.y*1.35,.61,span+.23,.79,1,true);
   }
   for(let j=0;j<17;j++){
     const v=gate.z-gate.span/2-3*j;

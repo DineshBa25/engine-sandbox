@@ -8,6 +8,7 @@ import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 import {trainRoses} from "./orchardArbor";
+import {headlandTrack} from "./sunflowerPlot";
 import type {FarmDetail} from "./farmDetail";
 
 // Draw the planting and its contact on the soil from the same roots.
@@ -469,7 +470,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   };
   plot(border.geometry,opening.x,0,opening.z,1,195,cutHay);
   const rng=seeded(412459);
-  for(let row=0;row<4;row++){
+  for(let row=0;row<5;row++){
     const brush=sprays(),mid=805+row*100,start=mid-50;
     if(row===0)verge(brush,mid);
     for(let k=0;k<370;k++){
@@ -477,6 +478,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       const road=orchardLane(x);
       const z=road+s*(4.12+rng()*3.45);
       if(x<766 || s>0 && (Math.abs(x-995)<9 || Math.abs(x-1154)<10))continue;
+      if(s>0 && Math.abs(x-headlandTrack)<2.86)continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
       brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,rng()*3.14,"#f1ebc5",2);
     }
@@ -487,10 +489,19 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       const x=start+hedge()*100,side=i%2===0 ? 1:-1;
       if(x<758 || side>0 && (Math.abs(x-995)<13 || Math.abs(x-1154)<15) ||
         Math.abs(x-840)<8 || Math.abs(x-931)<6 || Math.abs(x-1056)<6)continue;
+      if(Math.abs(x-headlandTrack)<(side>0 ? 3.5:4))continue;
       const z=orchardLane(x)+side*(6.32+hedge()*1.38);
       const height=(.51+.37*Math.cos(.18*x)+hedge()*.71)*(side>0 ? .83:1);
       const tint=i%6===0 ? "#d8e69a":"#b3c47c";
       brush.tuft(i%12===3 ? 3:2,x-mid,fieldRise(x,z)-.23,z+1150,1.75+.56*hedge(),height,hedge()*3.14,tint,2);
+    }
+    // Keep the rail visible in front of the flowers. Short clumps
+    // wrap the two ends, clear of the sight line past the stop sign.
+    if(row===4)for(let i=0;i<96;i++){
+      const x=1164.42+hedge()*22;
+      const z=i%2 ? orchardLane(x)+4.78+hedge()*1.07:orchardEntry.z-1.27+hedge()*.86;
+      brush.tuft(i%4 ? 4:5,x-mid,fieldRise(x,z)-.185,z+1150,.89,.37+.23*hedge(),
+        hedge()*Math.PI,"#f4e0c7",2);
     }
     if(row===2){
       // Low grasses along the two returns. The taller shrubs start
