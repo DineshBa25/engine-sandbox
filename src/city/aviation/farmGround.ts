@@ -46,6 +46,8 @@ export const yards=lots.map(([i,x,d,kind])=>{
 });
 
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
+export const ridge={x:yards[0].x+78,z:yards[0].z-65,length:64,width:68};
+export const overlook={x:ridge.x+ridge.length+3.08,z:ridge.z+29};
 export function inPackingHouse(x:number,z:number){
   return Math.abs(x-packingHouse.x)<16 && Math.abs(z-packingHouse.z)<8;
 }
@@ -273,6 +275,10 @@ export function farmFloor(x:number,z:number,current=0){
 export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
+  if(Math.abs(z-overlook.z)<6 && x>ridge.x && x<overlook.x+5){
+    const metres=Math.round(Math.hypot(x-overlook.x,z-overlook.z));
+    return metres<5 ? "Orchard Farm · Wheat ridge":"Ridge bench · "+metres+" m";
+  }
   if(x<north && Math.abs(z+1150)>10)return;
   const nearest=homesteads.reduce((a,b)=>
     Math.hypot(a.x-x,a.z-z)<Math.hypot(b.x-x,b.z-z) ? a:b);

@@ -1,7 +1,7 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {bottomland,farmLoop as drive,footway,orchardGate,visitorBay,yards} from "./farmGround";
+import {bottomland,farmLoop as drive,footway,orchardGate,overlook,visitorBay,yards} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {dayShadow,type Lighting} from "../lighting";
 import type {Tree} from "./foliage";
@@ -223,7 +223,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // A footpath leaves the sunflower aisle and joins the third
         // tramline. Keep both wheel marks on the sloping soil itself.
         vec2 hill=fieldMetres-vec2(${ridge.x}.,${ridge.z.toFixed(3)});
-        if(hill.x>-17. && hill.x<${ridge.length+3}. && hill.y>0. && hill.y<${ridge.width}.){
+        if(hill.x>-17. && hill.x<${ridge.length+4}. && hill.y>0. && hill.y<${ridge.width}.){
           float trail=mix(${(rowZ(15.5)-ridge.z).toFixed(3)},29.,smoothstep(-15.,0.,hill.x));
           float gap=abs(hill.y-trail+.13*chips.r+.19*gravel.g);
           float steps=(1.-smoothstep(.24,.87,gap))*(1.-smoothstep(-1.,6.,hill.x));
@@ -234,6 +234,16 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           vec3 straw=mix(vec3(.39,.268,.098),vec3(.18,.105,.054),rut);
           diffuseColor.rgb=mix(diffuseColor.rgb,straw,.83*wear);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.336,.239,.129),.82*steps);
+          // Worn gravel spreads out into the turning space in front of
+          // the bench. The transition follows the same sloping soil.
+          vec2 seat=hill-vec2(${(overlook.x-ridge.x).toFixed(3)},${(overlook.z-ridge.z).toFixed(3)});
+          float clearing=length((seat+vec2(1.42,0.))*vec2(.61,.69))+.12*chips.g+.18*gravel.g;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.42,.316,.196),1.-smoothstep(.87,1.26,clearing));
+          if(fieldNight>.001 && abs(seat.x)<5.){
+            vec3 d=vec3(seat.x-.29,1.3,abs(seat.y)-1.39);
+            totalEmissiveRadiance+=vec3(1.,.56,.24)*diffuseColor.rgb*fieldNight*
+              (2.5/(.39+dot(d,d)))*(1.-smoothstep(9.,22.,dot(d,d)));
+          }
         }
         // Keep Orchard Walk and the driveway edges crisp at eye level.
         float pathZ=-1150.+${(footway(995)+1150).toFixed(4)}*smoothstep(775.,995.,fieldMetres.x);

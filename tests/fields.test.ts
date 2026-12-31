@@ -15,7 +15,7 @@ import {stand} from "../src/city/aviation/appleStand";
 import {gate as fieldGate,plot,ridge,rowZ} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {farmRoad,orchardLane,visitorBay,packingHouse,farmHint} from "../src/city/aviation/farmGround";
+import {farmRoad,orchardLane,visitorBay,packingHouse,farmHint,overlook} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {roadSurface} from "../src/city/roadSurface";
@@ -222,6 +222,21 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   const down=new T.Raycaster(new T.Vector3(crest,40,rowZ(15.5)),new T.Vector3(0,-1,0));
   assert.ok(Math.abs(down.intersectObject(inset)[0].point.y+.09-rise)<.002);
+  for(let x=crest;x<=overlook.x-.68;x+=.12)for(const side of [-.6,0,.6])clear(x,overlook.z+side);
+  const visitor={...home.truck,x:overlook.x-1.22,z:overlook.z,height:clear(overlook.x-1.22,overlook.z)};
+  const stop=setView(visitor.x,visitor.z,1.1,visitor);
+  assert.ok(stop?.place?.picnic);
+  assert.deepEqual(stop.place.stool,overlook);
+  assert.ok(solids.blocked(overlook.x,overlook.z,visitor.height,.29));
+  assert.equal(farmHint(visitor.x,visitor.z),"Orchard Farm · Wheat ridge");
+  const {cup:tray}=stop.place;
+  const perch=farms.getObjectByName("Orchard Farm / ridge bench")!;
+  down.ray.origin.set(tray.x,40,tray.z);
+  assert.ok(Math.abs(down.intersectObject(perch)[0].point.y-tray.y)<.002);
+  const behind={...visitor,x:overlook.x+1};
+  assert.equal(setView(behind.x,behind.z,1.2,behind)?.place,undefined);
+  setView(visitorBay.x,visitorBay.z,1.3);
+  assert.equal(farms.getObjectByName("Orchard Farm / ridge wildflowers")!.visible,false);
   let clock=2;
   const pickup=driverBody({x:gx-2.8,z:gz,heading:0},"sierra");
   function visit(x:number,car?:typeof pickup){

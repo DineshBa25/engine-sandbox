@@ -1,13 +1,15 @@
 import * as T from "three";
 import type {Tree} from "./foliage";
-import {yards,footway} from "./farmGround";
+import {yards,footway,overlook} from "./farmGround";
 import {dayShadow} from "../lighting";
 import {aisle,plot,gate,rowZ,seedPitch} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
 // contact, G the daylight silhouette. Sampling from the soil keeps it
 // attached on slopes and avoids a second sheet of geometry in the mirrors.
-const scale=3,baseX=736,baseZ=-1216,width=512*scale,depth=256*scale;
+// The old east edge stopped part way up the wheat field. Keep the
+// original texel size through the last windbreak and its cast shadow.
+const scale=3,baseX=736,baseZ=-1216,width=592*scale,depth=256*scale;
 export const shadeFrame=new T.Vector4(baseX,baseZ,scale/width,scale/depth);
 
 export function orchardShade(trees:Tree[]){
@@ -57,6 +59,12 @@ export function orchardShade(trees:Tree[]){
   stamp(756,-1150+7.74,.73,2.48,.83,0,true);
   stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];
+  stamp(overlook.x,overlook.z,.61,1.38,.81,0,true);
+  stamp(overlook.x+.38,overlook.z-.28,.62,1.36,.83,1,true);
+  for(const side of [-1,1]){
+    for(const dz of [1.39,3.87,6.35])stamp(overlook.x+.29,overlook.z+side*dz,.39,.41,.97,0);
+    stamp(overlook.x+.56,overlook.z+side*3.87-.25,.33,2.61,.67,1,true);
+  }
   for(let row=0;row<plot.rows;row++){
     if(aisle(row))continue;
     const span=seedPitch*plot.plants/2;

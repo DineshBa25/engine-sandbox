@@ -20,6 +20,7 @@ import {steadings} from "./steadings";
 import {hayBales} from "./hayBales";
 import {paintPlot} from "./sunflowerPlot";
 import {sunflowerWalk} from "./sunflowers";
+import {ridgeBench,ridgeSeat} from "./ridgeBench";
 import {fieldGate} from "./fieldGate";
 import type {RoadUser} from "../fleet/footprint";
 import {bottomland,roads,channelX,valleyFloor,crossings,footway,canal,crossLanes,fieldLanes} from "./farmGround";
@@ -204,6 +205,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   yield* hayBales(area,bales);
   const forest=windbreaks(area,leaves,trees,view);
   const walk=yield* sunflowerWalk(area,leaves,view);
+  const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
   yield* fieldMaterial(grass,land,light,trees,slide,meadow);
   mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]).receiveShadow=true;
@@ -226,12 +228,12 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
     wind.value.set(light.front.wind.x,light.front.wind.z);
-    garden(x,z);trim(x,z);walk(x,z,seconds);
+    garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);
     const packing=barn(x,z,seconds,walker,driver);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     if(area.visible)forest();
-    return rooms(x,z,seconds,walker)??offer??field??packing;
+    return rooms(x,z,seconds,walker)??offer??field??packing??(walker && ridgeSeat(walker));
   };
 }

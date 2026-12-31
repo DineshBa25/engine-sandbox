@@ -1,4 +1,5 @@
-import {yards} from "./farmGround";
+import {ridge,yards} from "./farmGround";
+export {ridge};
 
 const farm=yards[0];
 // Thirty inch beds, with a cross aisle and room at both ends to turn.
@@ -8,7 +9,6 @@ export const plot={x:farm.x+51.25,z:farm.z-18.1,rows:52,plants:32};
 export const gate={x:farm.x+47.55,z:farm.z-14.3,height:farm.level,span:4.2,offset:.235};
 export const rowZ=(i:number)=>plot.z-i*rowPitch;
 export const aisle=(row:number)=>row>=14 && row<18;
-export const ridge={x:farm.x+78,z:farm.z-65,length:64,width:68};
 
 // Draw the actual strips on the aerial sheet so the parcel still reads
 // from the aircraft when the stems are smaller than a pixel.
