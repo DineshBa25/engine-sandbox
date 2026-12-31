@@ -56,7 +56,13 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
       // a single column of aggregate across the entire shoulder.
       float extra=max(0.,d-8.);
       vec2 paving=vec2(.125+(road.x-2.*sign(road.x)*extra)*.014,texel.y+extra*.013);
-      vec3 asphalt=texture2D(map,paving).rgb;
+      // Fine aggregate repeats across the lane. Gradients come from
+      // unwrapped metres to avoid a pale seam at every repeat.
+      vec2 grain=road/vec2(3.15,12.6);
+      float folded=abs(2.*fract(.5*grain.x+.25)-1.);
+      vec3 chips=textureGrad(map,vec2(.016+.218*folded,grain.y),
+        dFdx(grain)*vec2(.19,.52),dFdy(grain)*vec2(.19,.52)).rgb;
+      vec3 asphalt=mix(texture2D(map,paving).rgb,chips,.86);
       float wheel=abs(abs(d-(inner*(1.-finish)+outer)*.5)-.81);
       float track=1.-smoothstep(.06,.47,wheel);
       if(cap>0.) {

@@ -5,9 +5,10 @@ import {bands,edge,ledge,ridgeEnd,rowAt,stride,tracks,trailHalfWidth,trailStart}
 import type {City} from "../scenery";
 import {villa,lane,run} from "../parking/sites";
 import {normalScale} from "./highway";
+import {shadeForest,type ForestFloor} from "./forestFloor";
 import {highwayPaint} from "./highwayPaint";
 
-function* material(city:City) {
+function* material(city:City,floor?:ForestFloor) {
   // One repeating atlas: asphalt, rutted earth, gravel and forest floor.
   const map=yield* buildCanvasMap(1024,1024,function*(c){
     let seed=844;
@@ -32,7 +33,7 @@ function* material(city:City) {
       }
       for(let j=0;j<17800;j++) {
         if(j%1536===0)yield;
-        c.fillStyle=j%3 ? "#24170519":"#fff1ce33";
+        c.fillStyle=i ? (j%3 ? "#24170519":"#fff1ce33"):(j%3 ? "#14191e38":"#f2ede422");
         c.fillRect(x+rand()*252,rand()*1024,rand()*(i ? 4:1.5),rand()*5);
       }
     }
@@ -41,10 +42,11 @@ function* material(city:City) {
     for(const x of [58,103,153,198])c.fillRect(x,0,1,1024);
   });
   map.wrapT=T.RepeatWrapping;
-  map.anisotropy=4;
+  map.anisotropy=1;
   // All survey strips face up. Cull their undersides to keep distant
   // back faces from showing through the ridge at grazing angles.
   const mat=new T.MeshLambertMaterial({map,vertexColors:true});
+  if(floor)mat.addEventListener("dispose",()=>floor.map.dispose());
   mat.onBeforeCompile=shader=>{
     // Preserve the survey triangles, but map a repeating grass texture
     // across the huge slopes instead of stretching one strip over 400 m.
@@ -58,7 +60,11 @@ function* material(city:City) {
         texel=vec2(.757+.235*fract(field.x),field.y);
         vec3 soil=textureGrad(map,texel,dFdx(field)*vec2(.235,1.),dFdy(field)*vec2(.235,1.)).rgb;
         float patches=sin(field.x*.66+1.43*sin(field.y*1.77))+.74*sin(field.y*4.64+sin(field.x*1.4));
-        vec3 grass=mix(soil*1.55,vec3(.345,.397,.224),.39+.136*patches);
+        vec3 grass=mix(soil*1.74,vec3(.32,.46,.22),.39+.136*patches);
+        vec2 blades=surface*vec2(.34,.092);
+        float speck=textureGrad(map,vec2(.757+.235*fract(blades.x),blades.y),
+          dFdx(blades)*vec2(.235,1.),dFdy(blades)*vec2(.235,1.)).r;
+        grass*=.88+.78*(speck-.21)+.105*patches;
         // The U coordinate above .75 carries the blend into the outer
         // slopes. Leave the painted road, gravel and grass verge alone.
         float uphill=clamp((vMapUv.x-.77)*5.,0.,1.);
@@ -68,6 +74,7 @@ function* material(city:City) {
         #include <map_fragment>
       }`);
     highwayPaint(shader,city);
+    if(floor)shadeForest(shader,floor,city.lamps);
   };
   return mat;
 }
@@ -77,18 +84,19 @@ const terrainColors=["#789362","#728e63","#74915e","#92986b","#9a975e"];
 const left=-1,right=-2,trackLeft=-3,trackRight=-4;
 export const terrain=buildNow(buildTerrain);
 
-export function* buildTerrain(city:City) {
-  const mat=yield* material(city);
+export function* buildTerrain(city:City,floor?:ForestFloor) {
+  const mat=yield* material(city,floor);
   let station=0;
   const roadTiles:T.Mesh[]=[];
   // Resolve the small palette once per build, including color management.
   const palette=new Map<string,T.Color>();
   const forest=new T.Color("#445e49"),rock=new T.Color("#72776f"),top=new T.Color("#cbd4d2");
   const shade=new T.Color();
+  const verge=new T.Color("#b4aa74"),pasture=new T.Color("#809860");
   for(let z0=edge;z0<ridgeEnd;z0+=300) {
     const z1=Math.min(z0+300,ridgeEnd);
     for(const far of [false,true]) {
-      const points:number[]=[],rgb:number[]=[],uv:number[]=[],faces:number[]=[];
+      const lateral:number[]=[],points:number[]=[],rgb:number[]=[],uv:number[]=[],faces:number[]=[];
       // Both detail levels share colour, UVs and normals along the
       // hillsides. The survey is quantized to half metres along the road.
       const links=new Int32Array((2*(z1-z0)+1)*bands.length).fill(-1);
@@ -130,10 +138,15 @@ export function* buildTerrain(city:City) {
               const blend=tile===3 ? T.MathUtils.smoothstep(Math.abs(d),80,290):0;
               const u=tile===3 ? .77+.2*blend:(tile*256+(idx===i ? 6:250))/1024;
               points.push(x+offset,h,along);
+              if(floor)lateral.push(Math.round(offset*16));
               if(blend){
                 const level=h+39*Math.sin(offset/97+along/218);
                 shade.copy(forest).lerp(rock,T.MathUtils.smoothstep(level,205,446))
                   .lerp(top,T.MathUtils.smoothstep(level,495,710)).lerp(color,1-blend);
+                rgb.push(shade.r,shade.g,shade.b);
+              }else if(tile===3 && Math.abs(d)<86){
+                const border=Math.abs(d)+Math.sin(along*.28)+Math.sin(along*.41+.73)*.59;
+                shade.copy(verge).lerp(pasture,T.MathUtils.smoothstep(border,1.5,7));
                 rgb.push(shade.r,shade.g,shade.b);
               }else rgb.push(color.r,color.g,color.b);
               if(asphalt)uv.push(.125+offset*scale/128,(far ? along:station)/40);
@@ -155,6 +168,7 @@ export function* buildTerrain(city:City) {
               const stone=ledge(u,row.z);
               const shade=T.MathUtils.clamp(.933+(height-row.y)*1.84,.416,1.18);
               points.push(row.x+u,height,row.z);
+              if(floor)lateral.push(Math.round(u*16));
               rgb.push(shade*(1-stone*.54),shade*(1-stone*.314),shade*(1+stone*.41));
               uv.push((384+122*u/trailHalfWidth)/1024,row.z/24);
             }
@@ -189,6 +203,7 @@ export function* buildTerrain(city:City) {
       g.setAttribute("position",new T.Float32BufferAttribute(points,3));
       g.setAttribute("color",new T.Float32BufferAttribute(rgb,3));
       g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      if(floor)g.setAttribute("roadOffset",new T.Int16BufferAttribute(lateral,1));
       g.setIndex(faces);
       if(!far)yield;
       g.computeVertexNormals();

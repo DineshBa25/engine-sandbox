@@ -45,6 +45,7 @@ import {lens,lookDown,pointCue} from "../src/city/highlands/billiards/lens";
 import {occluded} from "../src/city/highlands/interiors/visibility";
 import {chairs} from "../src/city/highlands/interiors/banquet";
 import {estates} from "../src/city/highlands/heights";
+import {forestFloor} from "../src/city/highlands/forestFloor";
 import {buildTerrain} from "../src/city/highlands/terrain";
 import {wilderness} from "../src/city/highlands/trail";
 import {trailBoards,warnings} from "../src/city/highlands/warnings";
@@ -67,8 +68,9 @@ const city=scenery(new T.Group());
 streetNetwork(city);
 districts(city);
 const ridgePaint:number[]=[],ridgeIntervals:number[]=[];
+const ridgeFloor=forestFloor();
 function assembleRidge() {
-  const ridge=buildTerrain(city);
+  const ridge=buildTerrain(city,ridgeFloor);
   let lastCount=city.world.children.length,lastStep=0;
   for(let i=0;;i++) {
     marks=0;
@@ -82,7 +84,7 @@ function assembleRidge() {
     }
   }
 }
-const view=assembleRidge(),forest=wilderness(city);
+const view=assembleRidge(),forest=wilderness(city,ridgeFloor);
 estates(city);
 // Reuse the gameplay fixture. Record when each group first appears without
 // depending on wall time, machine speed or a particular total step count.
@@ -128,6 +130,7 @@ test("the ridge yields during painting and between rows of every detailed tile",
   for(const [i,tile] of tiles.entries()){
     assert.equal(tile.userData.far,!!(i%2));
     assert.equal(tile.geometry.attributes.position.count,tile.geometry.attributes.normal.count);
+    assert.equal(tile.geometry.attributes.position.count,tile.geometry.attributes.roadOffset.count);
     if(tile.userData.far)continue;
     assert.ok(ridgeIntervals[i]>1);
     assert.equal(tile.material.map.version,1);
@@ -170,12 +173,31 @@ test("Cedar Pass branches clear the road and terrain across the playable shoulde
   assert.ok(clearance>0,`lowest branch ${clearance} m above ground`);
 });
 
+test("fir detail changes beyond the roadside cell without moving trunks or replacing the canopy map",()=>{
+  const trees=city.world.getObjectByName("Ridge Highway / Douglas-firs") as T.InstancedMesh;
+  const middle=Number(trees.parent!.name.split("/ ")[1]);
+  const near=trees.geometry,mat=trees.material as T.MeshLambertMaterial;
+  const bases=trees.instanceMatrix.array.slice();
+  assert.equal(mat.map!.image.width,1024);
+  assert.ok(mat.alphaTest>0);
+  forest(middle+340);
+  assert.equal(trees.geometry,near);
+  forest(middle+341);
+  assert.equal(trees.parent!.visible,true);
+  assert.ok(trees.geometry.index!.count<near.index!.count*.5);
+  assert.equal(trees.material,mat);
+  assert.deepEqual(trees.instanceMatrix.array,bases);
+  forest(middle);
+  assert.equal(trees.geometry,near);
+});
+
 test("trees, shrubs and rocks leave the route boards in view around bends",()=>{
   const ray=new T.Raycaster();
   for(const [z,name] of trailBoards) {
     const sign=city.world.getObjectByName("Cedar Pass / "+z)!.getObjectByName(name)!;
     const plants=city.world.children.filter(g=>g.name.startsWith("Cedar Pass / ") &&
-      Math.abs(Number(g.name.split("/ ")[1])-z)<175).flatMap(g=>g.children.filter(o=>o instanceof T.InstancedMesh));
+      Math.abs(Number(g.name.split("/ ")[1])-z)<175).flatMap(g=>g.children.filter(o=>
+        o instanceof T.InstancedMesh || o.name==="Ridge Highway / salal and wildflowers"));
     assert.ok(plants.length);
     for(const gap of z<trailStart ? [10,30,60]:[6,18,25]) {
       const sample=z-gap,x=center(sample)-(sample<trailStart ? highwayOffset(sample):0);
