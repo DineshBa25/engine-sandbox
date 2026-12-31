@@ -2,6 +2,8 @@ import {berryField} from "./blueberries";
 import {pastureFence} from "./pastureFence";
 import {cattle} from "./cattle";
 import {highTunnels} from "./highTunnels";
+import {canalBridges} from "./canalBridge";
+import {canalBanks} from "./canalBanks";
 import {driveBorders} from "./growerLane";
 import {pasturePoint} from "./pastureLayout";
 import * as T from "three";
@@ -44,7 +46,7 @@ import {pastureOak,oakSeat} from "./pastureOak";
 import {fieldGate} from "./fieldGate";
 import {windpump} from "./windpump";
 import type {RoadUser} from "../fleet/footprint";
-import {bottomland,roads,channelX,valleyFloor,fieldRise,crossings,footway,canal,crossLanes,fieldLanes} from "./farmGround";
+import {bottomland,roads,channelX,valleyFloor,fieldRise,footway,canal,crossLanes,fieldLanes} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
 
 type P=[number,number];
@@ -226,12 +228,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     }
     lane(Array.from({length:45},(_,i):P=>[775+i*5,footway(775+i*5)]),false);
     for(const path of crossLanes)lane(path,false);
-    for(const [i,route] of fieldLanes.entries()){
-      lane(route,i===1);
-      // The two curves intersect at the bridge deck's centre.
-      const {x,z,angle}=crossings[i];
-      farm.bridge(x,z,angle);
-    }
+    for(const [i,route] of fieldLanes.entries())lane(route,i===1);
     farm.pump(channelX(harbor+18),harbor+18);
     yield;
     yield* farm.yards(group);
@@ -273,6 +270,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const bench=ridgeBench(area,light,solids,leaves,lamp);
   const land=valleyFloor(),slide={value:0};
   yield* fieldMaterial(grass,land,light,trees,slide,marks,meadow);
+  canalBridges(area,light,grass.roughnessMap!,lamp,solids,crop,view);
+  yield* canalBanks(area,leaves,crop,view);
+  yield;
   const floor=mesh(root,land,grass,[north+width/2,-.09,harbor+depth/2]);
   floor.receiveShadow=true;
   // The soil is an inset in the world, visible even from a distant
@@ -289,7 +289,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   yield;
   for(const {batch,starts} of [{batch:b,starts:[]},...farms.values()]){
     const structures=surface(area,batch);
-    structures.name=batch===b ? "South Inlet / bridges and tide gate":"South Inlet / farmyards";
+    structures.name=batch===b ? "South Inlet / tide gate":"South Inlet / farmyards";
     farmFinishes(structures,light);
     if(view && starts.length)crop.push(farmFraming(structures,starts,view,light));
     if(batch===b)detail?.(structures,area,0,48);

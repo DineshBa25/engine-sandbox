@@ -190,20 +190,6 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       yield;
     }
   }
-  function bridge(x:number,z:number,angle:number){
-    const deck=(length:number,h:number,w:number,y:number,side:number,tint:string,along=0)=>{
-      const g=new T.BoxGeometry(length,h,w).translate(along,0,side).rotateY(-angle);
-      b.addOwned(g,tint,[x,y,z]);
-    };
-    deck(62,.63,9,.2,0,"#636562");
-    for(const sign of [-1,1]){
-      deck(62,1.26,.6,.97,4.31*sign,"#c7c6b6");
-      const slope=new T.BoxGeometry(6.05,.28,9).rotateZ(-sign*Math.atan2(.605,6))
-        .translate(34*sign,.076,0).rotateY(-angle);
-      b.addOwned(slope,"#858784",[x,0,z]);
-      lamp(-z-sign*4,x+sign*29,1.85,"#ffc480",.87);
-    }
-  }
   function pump(x:number,z:number){
     c.fillStyle="#8b836d";c.fillRect(x-55,z-12,39,62);
     barn(b,x-36,z+9,21,16,6,"#706556","#c1b695");
@@ -316,5 +302,5 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       if(i%3===1)windbreak(x+3.54,z+side*1.76,3.62+edge()*2.43);
     }
   }
-  return {clear,tree,yards:build,bridge,pump,path};
+  return {clear,tree,yards:build,pump,path};
 }

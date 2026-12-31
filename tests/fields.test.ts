@@ -4,6 +4,8 @@ import * as T from "three";
 import {fieldSurface} from "../src/aircraft/airfield";
 import {strip} from "../src/aircraft/flight";
 import {bottomland,buildLowlands,channelX,coastalView} from "../src/city/aviation/lowlands";
+import {bankRise,bridge,canalStation,onGravel} from "../src/city/aviation/farmGround";
+import {approachSlab,datum} from "../src/city/aviation/canalDeck";
 import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
@@ -657,10 +659,37 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     assert.ok(y!==undefined && !solids.blocked(x,z,y,.29),`path at ${x}, ${z}`);
     return y;
   }
-  for(const {x,z,cs,sn} of crossings){
+  const slab=new T.Mesh(approachSlab());
+  for(const [i,{x,z,cs,sn}] of crossings.entries()){
     assert.equal(clear(x,z),.515);
     for(let d=-39;d<39;d+=.5)clear(x+d*cs,z+d*sn);
     assert.equal(farmFloor(x-4*sn,z+4*cs),undefined);
+    assert.equal(farmRoad(x-3*sn,z+3*cs,1.2),undefined,"leave room for the pickup body");
+    assert.ok(farmFloor(x-3.46*sn,z+3.46*cs)!>0,"a walker can stand by the rail");
+    for(const side of [-1,1]){
+      let previous=0;
+      for(let d=-50.75;d<51;d+=.5){
+        const roadX=x+d*cs,roadZ=z+d*sn;
+        assert.ok(Math.abs(roads[i](roadX)-roadZ)<.001,"centreline meets the deck");
+        const u=roadX-side*1.67*sn,v=roadZ+side*1.67*cs;
+        const h=farmRoad(u,v,1.2)!;
+        assert.equal(onGravel(u,v),false);
+        assert.ok(Math.abs(h-previous)<.02,"approach below 4 percent");
+        previous=h;
+        const eye=new T.Vector3(d,2,side*1.67);
+        const hit=new T.Raycaster(eye,new T.Vector3(0,-1,0)).intersectObject(slab)[0];
+        assert.ok(Math.abs(hit.point.y-datum-h)<.001,"tyre profile matches the rendered ramp");
+      }
+      const station=x+side*(bridge.span+bridge.run+16);
+      assert.equal(onGravel(station,roads[i](station)),i!==1);
+    }
+  }
+  for(let z=sea+82;z<637;z+=71.93)for(const d of [-13,-10.17,1.2,9.14,14]){
+    const x=canalStation(z)+d;
+    const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
+    const hits=ray.intersectObject(inset);
+    assert.equal(hits.length,1,"joined bank and water");
+    assert.ok(Math.abs(hits[0].point.y-datum-bankRise(d))<.001);
   }
   for(let x=771;x<995;x++)clear(x,footway(x));
   for(let x=995;x<=1154;x++)clear(x,roads[0](x));

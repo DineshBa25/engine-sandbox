@@ -1,5 +1,5 @@
 import {grassLight} from "./berryStop";
-import {laneSurvey,valleyFunctions,valleySoil} from "./valleyLanes";
+import {laneSurvey,valleyFunctions,valleySoil,canalSurface} from "./valleyLanes";
 import {berrySoil} from "./blueberries";
 import {pastureSoil,dairyGlow,pastureSurface} from "./pastureLayout";
 import * as T from "three";
@@ -190,8 +190,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.uniforms.fieldNight=light.lamps;
     shader.uniforms.moisture=light.front.wet;
     shader.uniforms.borderGrass={value:meadow??mat.map};
-    const survey="varying vec3 vLane; varying vec4 vGate;\n";
-    shader.vertexShader=survey+"attribute vec3 laneGap; attribute vec4 accessFrame; attribute vec3 yardFrame; varying vec3 vYard,vEyeRay;\n"+shader.vertexShader.replace(
+    shader.uniforms.canalClock=light.front.clock;
+    shader.uniforms.riverSky=light.sky.haze;
+    const survey="varying vec4 vLane,vGate;\n";
+    shader.vertexShader=survey+"attribute vec4 laneGap,accessFrame; attribute vec3 yardFrame; varying vec3 vYard,vEyeRay;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>",`#include <begin_vertex>
         vLane=laneGap;
         vGate=accessFrame;
@@ -202,6 +204,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       ${valleyFunctions}
       uniform sampler2D borderGrass, groveMap, wheelMarks;
       uniform float moisture, groveTime, groveCloud, gateSlide;
+      uniform float canalClock;
+      uniform vec3 riverSky;
       uniform vec4 groveFrame;
       varying vec3 vYard,vEyeRay;
       ${fieldLamps}
@@ -673,6 +677,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           }
           totalEmissiveRadiance+=tungsten*spill;
         }
+        ${canalSurface}
         float roughnessFactor=mix(.93-.17*moisture+.12*stones.g,.39,water);
       `);
   };

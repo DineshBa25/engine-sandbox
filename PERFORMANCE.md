@@ -5975,3 +5975,21 @@ The first interactive driving frame took 118.2 → 131.6 s for the daylight run 
 At the 320 × 568 emulated phone viewport with device pixel ratio 2, the walking canvas occupies 320 × 524 CSS pixels. Performance submitted 320 × 524 pixels and High submitted 640 × 1048. Both used 141 calls and 230,177 triangles at the first plants. The higher setting makes lettering and leaf edges sharper at four times the pixel count. Auto remains the default.
 
 A separate 1280 × 720 desktop run parked the Sierra in chase view at the rise before the greenhouse turn. Two warm-up pairs preceded 12 measured pairs in alternating order. The median software WebGL frame time was 1,146.6 ms before and 913.9 ms after. The full ranges were 710.2–1,546.2 ms and 627.5–1,339.1 ms respectively. Eight pairs favoured the new build. The median rose from 737 to 740 calls and 607,584 to 617,142 triangles. Startup took 80.7 s then 60.6 s in the same browser. The overlapping timings, shared caches and CPU rendering make a hardware performance gain uncertain.
+
+### Alder Canal · Android builds 1798753575 and 1798755615
+
+Chromium drove the same crossings using the offline game files from the two APKs. The cars started at saved positions. Gamepad inputs followed each revision's road centreline. The stop on the span differed by 2.6 cm for the Sierra and 3.1 cm for the Integra. The reshaped approaches differed by up to 3.1 m. Counts include the car, shadows, any active mirrors and the visible world. Heap values are individual JavaScript snapshots in MiB, subject to garbage collection.
+
+| Matched view | Draws | Triangles | Geometries | Textures | Heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sierra driver, daylight, 844 × 390 | 1,011 → 1,028 | 1,300,735 → 1,353,969 | 707 → 718 | 151 → 152 | 481.3 → 489.2 |
+| Sierra chase, stopped on the span | 736 → 743 | 596,662 → 622,862 | 707 → 718 | 151 → 152 | 483.3 → 480.7 |
+| Walking by the canal, daylight | 263 → 271 | 276,666 → 299,011 | 717 → 727 | 152 → 153 | 475.9 → 480.6 |
+| Integra chase, stopped in night rain | 701 → 708 | 1,528,628 → 1,538,679 | 479 → 489 | 150 → 152 | 488.6 → 491.6 |
+| Walking by the canal, night rain | 140 → 145 | 590,633 → 620,460 | 490 → 500 | 152 → 154 | 501.1 → 494.0 |
+
+Cold startup through the first driving frame took 74.5 → 112.9 s in daylight and 86.6 → 134.2 s at night on software WebGL. The new runs overlapped the full test suite and shader compilation. Compare isolated runs before attributing a loading regression to the scenery. The extra bank geometry is visible in the walking cost. A 390 × 844 view along the rail in rain went from 117,922 to 144,707 triangles. Restricting distant rock batches and using twenty faces per rock brought the fixed bank camera down from 162,275 triangles in the first planting pass to 153,195 in the final version, including the extra waterline grasses.
+
+At device pixel ratio 2 on the sunset drive, switching City resolution from Performance to High changed the 320 × 568 canvas to 640 × 1136 and the 844 × 390 canvas to 1688 × 780. The fourfold increase in pixels does not imply a frame-rate improvement. These were emulated screens. Physical Android frame times, sustained thermals and battery use remain unmeasured.
+
+The 1280 × 720 desktop comparison used the Sierra chase camera at the same parked position on Orchard Bridge with the brake held. Both sessions alternated frame order and waited for WebGL readback. Twelve pairs after two warm-ups took 1061.2 → 1242.8 ms per median frame. Reversing load order and measuring 24 pairs after four warm-ups gave 1040.5 → 1172.5 ms. Combined medians were 1042.3 → 1179.3 ms, a 13.1% cost on this host. The median of the 36 individual time ratios rose 10.9%. The first session submitted 736 → 743 calls and 590,297 → 616,649 triangles. The second session loaded the new package in 65.3 s and the earlier package in 71.9 s. The cold-start difference seen under load did not recur here. Frame time still needs improvement.

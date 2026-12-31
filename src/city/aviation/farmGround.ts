@@ -8,11 +8,32 @@ export const bottomland:[number,number,number,number]=[north,south,harbor,west];
 export const orchardGate:[number,number,number,number]=[749,north,-1208,-1092];
 const width=south-north,depth=west-harbor;
 export const channelX=(z:number)=>2070+.284*(z-harbor)+95*Math.sin(z/238)+32*Math.cos(z/83);
-export const roads=[
+const alignments=[
   (x:number)=>-1120+54*Math.sin(x/304)-17*Math.cos(x/102),
   (x:number)=>-356+(1-T.MathUtils.smoothstep(x,3250,3710))*(43*Math.cos(x/207)-42*Math.sin(x/505)),
   (x:number)=>434+46*Math.cos(x/260)+19*Math.cos(x/105)
 ];
+export const crossings=alignments.map(road=>{
+  let x=channelX(road(2200));
+  for(let i=0;i<8;i++)x=channelX(road(x));
+  const angle=Math.atan2(road(x+6)-road(x-6),12);
+  return {x,z:road(x),angle,cs:Math.cos(angle),sn:Math.sin(angle)};
+});
+
+// Bring the road, the route map and both wheel paths onto the tangent
+// before the approach slab. Ease back onto the field curve on departure.
+export const roads=alignments.map((road,i)=>(x:number)=>{
+  const d=crossings[i],along=(x-d.x)/d.cs;
+  if(Math.abs(along)>=106)return road(x);
+  return T.MathUtils.lerp(d.z+along*d.sn,road(x),T.MathUtils.smoothstep(Math.abs(along),53,106));
+});
+
+export const bridge={span:31,run:20,height:.515,rail:4,shoulder:4.6,wing:43};
+export function bridgeRise(along:number){
+  const distance=Math.abs(along);
+  return bridge.height*(1-T.MathUtils.smoothstep(distance,bridge.span,bridge.span+bridge.run));
+}
+export const bridgeEdge=(along:number)=>bridge.rail+Math.max(0,Math.abs(along)-bridge.span)*.05;
 export const fork=995,approachRun=60;
 export const forkSlope=(roads[0](fork+.01)-roads[0](fork-.01))/.02;
 // Road, station, driveway length and farm type. A negative driveway
@@ -202,6 +223,66 @@ export function fieldRise(x:number,z:number){
   return x>yard.x+2 && x<yard.x+33 ? rise+yardRelief(x,z):rise;
 }
 
+// Replace a moving band of cells, following the meanders. Keep the outer
+// grid vertices and split only the bank toes and the waterline. Rows
+// share their transverse edges, even where the ditch changes column.
+export const waterline=8.6,bankLip=11.4,drawdown=1.38;
+export function canalStation(z:number){
+  const at=(z-harbor)/dz,j=Math.floor(at),a=harbor+j*dz;
+  return T.MathUtils.lerp(channelX(a),channelX(a+dz),at-j);
+}
+export function bankRise(gap:number){
+  return -drawdown*T.MathUtils.clamp((bankLip-Math.abs(gap))/(bankLip-waterline),0,1);
+}
+function canalTrench(land:T.BufferGeometry,cells:number[]){
+  const position=Array.from(land.attributes.position.array),uv=Array.from(land.attributes.uv.array);
+  const origin=(j:number)=>j*(cols+1);
+  const survey=Array.from({length:rows+1},(_,j)=>{
+    if(j<2 || j>rows-5)return;
+    const z=harbor+j*dz,x=channelX(z);
+    const lo=Math.floor((x-north-bankLip-.5)/dx),hi=Math.ceil((x-north+bankLip+.5)/dx);
+    function cut(gap:number,y:number){
+      const n=position.length/3,u=(x+gap-north)/width,v=j/rows;
+      position.push((u-.5)*width,y,(v-.5)*depth);
+      uv.push(u,1-v);
+      return n;
+    }
+    const level=j===2 || j===rows-5 ? 0:-drawdown;
+    return {lo,hi,points:[origin(j)+lo,cut(-bankLip,0),cut(-waterline,level),
+      cut(waterline,level),cut(bankLip,0),origin(j)+hi]};
+  });
+  land.setAttribute("position",new T.Float32BufferAttribute(position,3));
+  land.setAttribute("normal",new T.Float32BufferAttribute(new Float32Array(position.length),3));
+  land.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  return (j:number)=>{
+    const a=survey[j],b=survey[j+1];
+    if(!a && !b)return;
+    const lo=a && b ? Math.min(a.lo,b.lo):(a??b)!.lo;
+    const hi=a && b ? Math.max(a.hi,b.hi):(a??b)!.hi;
+    const above=origin(j),below=origin(j+1);
+    if(a && b){
+      for(let k=1;k<a.points.length;k++)cells.push(a.points[k-1],b.points[k-1],a.points[k],
+        a.points[k],b.points[k-1],b.points[k]);
+      for(let i=lo;i<a.lo;i++)cells.push(above+i,below+lo,above+i+1);
+      for(let i=lo;i<b.lo;i++)cells.push(above+lo,below+i,below+i+1);
+      for(let i=a.hi;i<hi;i++)cells.push(above+i,below+hi,above+i+1);
+      for(let i=b.hi;i<hi;i++)cells.push(above+hi,below+i,below+i+1);
+    }else{
+      // Two flat fans close into the existing tide gate and settling pond.
+      const line=(a??b)!.points;
+      for(let k=1;k<line.length;k++){
+        if(a)cells.push(line[k-1],below+lo,line[k]);
+        else cells.push(above+hi,line[k-1],line[k]);
+      }
+      for(let i=lo;i<hi;i++){
+        if(a)cells.push(above+hi,below+i,below+i+1);
+        else cells.push(above+i,below+lo,above+i+1);
+      }
+    }
+    return {lo,hi};
+  };
+}
+
 export function valleyFloor(){
   const land=new T.PlaneGeometry(width,depth,cols,rows).rotateX(-Math.PI/2);
   const position=land.attributes.position;
@@ -211,11 +292,16 @@ export function valleyFloor(){
   // sample from the windscreen all the way up to final approach.
   const first=14,last=23,end=25;
   const cells:number[]=[];
-  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
-    if(i<end && j>=first && j<last)continue;
-    if(i>=left && i<right && j>=front && j<back)continue;
-    const n=j*(cols+1)+i;
-    cells.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2);
+  const channel=canalTrench(land,cells);
+  for(let j=0;j<rows;j++){
+    const cut=channel(j);
+    for(let i=0;i<cols;i++){
+      if(cut && i>=cut.lo && i<cut.hi)continue;
+      if(i<end && j>=first && j<last)continue;
+      if(i>=left && i<right && j>=front && j<back)continue;
+      const n=j*(cols+1)+i;
+      cells.push(n,n+cols+1,n+1,n+1,n+cols+1,n+cols+2);
+    }
   }
   land.setIndex(cells);
   land.computeVertexNormals();
@@ -350,7 +436,19 @@ export function berryBayEdge(x:number){
 }
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
-export const onGravel=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
+export const onFarmland=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
+
+// Use paved tyre grip and rolling sound on the sealed through road and
+// over the short paved approaches on the two gravel routes.
+export function onGravel(x:number,z:number){
+  if(!onFarmland(x,z))return false;
+  if(x>=fork && Math.abs(z-roads[1](x))<5.5)return false;
+  for(const d of crossings){
+    const u=x-d.x,v=z-d.z;
+    if(Math.abs(u*d.cs+v*d.sn)<56.5 && Math.abs(v*d.cs-u*d.sn)<bridge.shoulder)return false;
+  }
+  return true;
+}
 
 // A gravel path from the last Port Alder sidewalk joins the first lane.
 export function footway(x:number){
@@ -376,13 +474,6 @@ export const fieldLanes=roads.map((road,i)=>{
     return [x,road(x)];
   });
 });
-export const crossings=roads.map(road=>{
-  let x=channelX(road(2200));
-  for(let i=0;i<8;i++)x=channelX(road(x));
-  const angle=Math.atan2(road(x+6)-road(x-6),12);
-  return {x,z:road(x),angle,cs:Math.cos(angle),sn:Math.sin(angle)};
-});
-
 export const homesteads=yards.filter(y=>y.kind==="house").map(y=>({
   x:y.x+23,z:y.z+14*Math.sign(y.d),side:Math.sign(y.d),level:y.level,
 }));
@@ -407,7 +498,7 @@ export function inFarmhouse(x:number,z:number){
 
 // Car tyres and walking share bridges and the water boundary. Keep
 // stairs and interior floors out of the suspension sampler.
-export function farmRoad(x:number,z:number){
+export function farmRoad(x:number,z:number,clearance=.3){
   if(x<749 || x>south-6 || z<harbor+6 || z>west-6)return;
   if(x<north && (z<orchardGate[2] || z>orchardGate[3]))return;
   if(x<1204){
@@ -416,12 +507,14 @@ export function farmRoad(x:number,z:number){
   for(const d of crossings){
     const dx=x-d.x,dz=z-d.z;
     const along=Math.abs(dx*d.cs+dz*d.sn),across=Math.abs(dz*d.cs-dx*d.sn);
-    if(along<=37 && across<4.88){
-      if(along<=31.28 && across>3.7)return;
-      return .515*Math.min(1,(37-along)/6);
+    if(along<bridge.span+bridge.run && across<7){
+      const edge=bridgeEdge(along);
+      if(along<=bridge.wing+clearance && across>edge-clearance && across<edge+.67+clearance)return;
+      if(across<=bridge.shoulder)return bridgeRise(along);
+      if(along>=bridge.span)return bridgeRise(along)*Math.max(0,1-(across-bridge.shoulder)/2);
     }
   }
-  if(Math.abs(x-channelX(z))<11.4 ||
+  if(Math.abs(x-canalStation(z))<bankLip ||
     z>670 && x>channelX(700)-28 && x<channelX(700)+149 && z<745)return;
   return fieldRise(x,z);
 }
@@ -455,6 +548,11 @@ export const tunnelRows=[-4.56,-3,-1.44,1.44,3,4.56];
 export const tunnelCentres=[10,23,36,49];
 export function farmHint(x:number,z:number,height=0){
   if(x<749 || x>south || z<harbor || z>west)return;
+  for(const [i,d] of crossings.entries()){
+    const dx=x-d.x,dz=z-d.z;
+    if(Math.abs(dx*d.cs+dz*d.sn)<bridge.wing && Math.abs(dz*d.cs-dx*d.sn)<4.7)
+      return "Alder Canal · "+["Orchard","Valley","Meadow"][i]+" Bridge";
+  }
   for(const g of growers){
     const u=x-g.x,v=(z-g.z)*Math.sign(g.d);
     if(u< -54 || u>66 || v< -Math.abs(g.d)-3 || v>49)continue;

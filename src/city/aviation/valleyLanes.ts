@@ -1,5 +1,5 @@
 import * as T from "three";
-import {bottomland,crossings,crossLanes,roads,yards} from "./farmGround";
+import {bottomland,crossings,crossLanes,roads,yards,bankLip,waterline,canalStation} from "./farmGround";
 
 const [north,south,sea,west]=bottomland;
 const [start,end]=crossLanes.map(line=>line[0][0]);
@@ -10,11 +10,11 @@ const reach=94;
 // and no extra surface just above the wheels. Mask mixed boundary faces.
 export function laneSurvey(land:T.BufferGeometry){
   const p=land.attributes.position;
-  const gaps=new T.Float32BufferAttribute(new Float32Array(p.count*3),3);
+  const gaps=new T.Float32BufferAttribute(new Float32Array(p.count*4),4);
   const access=new T.Float32BufferAttribute(new Float32Array(p.count*4),4);
   for(let i=0;i<p.count;i++){
     const x=p.getX(i)+(north+south)/2,z=p.getZ(i)+(sea+west)/2;
-    gaps.setXYZ(i,z-roads[0](x),z-roads[1](x),z-roads[2](x));
+    gaps.setXYZW(i,z-roads[0](x),z-roads[1](x),z-roads[2](x),x-canalStation(z));
     for(const lot of yards){
       if(lot===yards[0] || Math.abs(x-lot.x)>reach)continue;
       const y=(z-lot.z)*Math.sign(lot.d);
@@ -45,11 +45,21 @@ export const valleyFunctions=`
 // The two gravel roads turn into the cross lanes. The sealed centre
 // road continues past the east junction to the existing 11 m village road.
 // Keep the original Orchard Walk surface at the visitor entrance.
+const axis=crossings.map(({x,z,cs,sn})=>"vec4("+[x,z,cs,sn].map(n=>n.toFixed(6)).join(",")+")");
 export const valleySoil=`
   float district=max(smoothstep(1335.,1445.,fieldMetres.x),smoothstep(-1028.,-989.,fieldMetres.y));
   float station=fieldMetres.x;
   bool highway=abs(vLane.y)<25.;
   float offset=highway ? vLane.y : (fieldMetres.y< -760. ? lateral:vLane.z);
+  vec4 alignment=highway ? ${axis[1]}:(fieldMetres.y< -760. ? ${axis[0]}:${axis[2]});
+  vec2 deltaRoad=fieldMetres-alignment.xy;
+  float abscissa=abs(dot(deltaRoad,alignment.zw));
+  float tangent=dot(deltaRoad,vec2(-alignment.w,alignment.z));
+  float transition=smoothstep(50.,76.,abscissa);
+  if(abs(offset)<24.){
+    if(station>2080. && fieldMetres.y< -760.)offset=vLane.x;
+    offset=mix(tangent,offset,transition);
+  }
   float side=abs(offset);
   float limit=highway ? ${south}.:${end}.;
   float toEnd=max(${start}.-station,station-limit);
@@ -88,25 +98,25 @@ export const valleySoil=`
       smoothstep(-.14,.26,gravel.r+coarse.b));
     vergeTint*=1.-.27*(1.-smoothstep(0.,.74,abs(curve-1.38+loose)));
     vec3 ground=mix(vergeTint,gravelTint,edge);
-    if(highway){
-      float bridge=abs(station-${crossings[1].x.toFixed(5)});
-      float narrow=1.-smoothstep(36.,65.,bridge);
-      float width=5.5-1.52*narrow;
-      float lane=3.6-.31*narrow;
+    if(highway || abscissa<61. && deviation<6.){
+      float widening=smoothstep(51.,82.,abscissa);
+      float width=highway ? 4.6+.9*widening:4.6;
+      float lane=3.3+.3*widening;
       float seam=abs(side-.21-.05*gravel.r);
       float polish=1.-smoothstep(.04,.61,abs(abs(side-lane*.5)-.84));
       float seal=1.-smoothstep(-.05,.12,max(side,toEnd)-width+.43*loose);
       vec3 asphalt=vec3(.114,.111,.101)*(1.+.27*gravel.g+.17*chips.g-.14*polish-.13*moisture);
       asphalt*=1.-.13*(1.-smoothstep(.008,.054+.64*pixel,seam));
       float stripe=1.-smoothstep(1.46,1.59+.52*footprint.x,abs(mod(station,12.192)-6.096));
-      float doubleLine=1.-smoothstep(81.,83.,bridge);
+      float doubleLine=1.-smoothstep(81.,83.,abscissa);
       float aa=max(.009,.58*(footprint.y+.37*footprint.x));
       float yellow=mix(lineWear(side,aa)*stripe,lineWear(abs(side-.117),aa),doubleLine);
       float white=lineWear(abs(side-lane),aa)*smoothstep(3.8,6.7,min(links,gateway>0. ? feed:999.));
       float enamel=clamp(.91+.21*gravel.x+.44*flecks.g,.36,1.);
       asphalt=mix(asphalt,vec3(.92,.632,.114),yellow*enamel);
       asphalt=mix(asphalt,vec3(.79,.789,.693),white*enamel);
-      ground=mix(ground,asphalt,seal);
+      float apron=highway ? 1.:1.-smoothstep(53.,60.,abscissa+.63*gravel.r);
+      ground=mix(ground,asphalt,seal*apron);
     }
     diffuseColor.rgb=mix(diffuseColor.rgb,ground,verge*blend);
   }
@@ -155,5 +165,60 @@ export const valleySoil=`
       turf=max(turf,grass);
     }
     diffuseColor.rgb=mix(diffuseColor.rgb,ground,turf);
+  }
+`;
+
+// The channel is part of the field mesh. Its signed station interpolates
+// exactly to the bank toes without another surface at the waterline.
+export const canalSurface=`
+  float bank=abs(vLane.w);
+  if(vLane.w< -13. && vLane.w> -31. && fieldMetres.y<703.){
+    float path=abs(vLane.w+22.+.18*coarse.r);
+    float stop=abs(tangent)+.47*gravel.g;
+    float tire=abs(path-.91+.16*gravel.r+.06*chips.r);
+    float rut=(1.-smoothstep(.085,.42+.32*pixel,tire))*smoothstep(9.,14.,stop);
+    float edge=1.-smoothstep(1.57,2.12,path+.61*gravel.b);
+    vec3 grass=mix(vec3(.091,.136,.049),vec3(.136,.173,.058),.53+gravel.g);
+    vec3 track=mix(grass,vec3(.284,.196,.117),edge*smoothstep(9.,16.,stop)*.43+.52*rut);
+    track*=max(.24,1.+grain+.17*gravel.g+.19*chips.b);
+    float gate=1.-smoothstep(4.,8.5,path);
+    diffuseColor.rgb=mix(diffuseColor.rgb,track,gate*smoothstep(4.,6.,stop));
+  }
+  if(bank<16. && fieldMetres.y> -1420. && fieldMetres.y<691.){
+    float drain=smoothstep(-1420.,-1391.,fieldMetres.y)*(1.-smoothstep(657.,691.,fieldMetres.y));
+    float lip=bank+.37*gravel.g+.23*chips.r+.08*flecks.g;
+    float shelf=smoothstep(${waterline},${bankLip},lip);
+    float reed=smoothstep(10.1,11.6,lip+.43*gravel.r);
+    vec3 earth=mix(vec3(.068,.069,.042),vec3(.248,.198,.134),shelf);
+    earth=mix(earth,vec3(.109,.155,.046),reed);
+    earth*=max(.25,1.+grain+.46*chips.g+.41*gravel.b);
+    // The maintenance path runs along the west side of the cut.
+    float cover=1.-smoothstep(12.,15.3,lip);
+    float width=max(.045,.59*pixel);
+    float stream=1.-smoothstep(${waterline}-width,${waterline}+width,lip);
+    vec3 skyGlint=vec3(0.);
+    if(stream>.001){
+      // Two sheared wave fields move downstream at different speeds.
+      // Look across the grain for short crests, along it for reflections.
+      vec2 t=vec2(vLane.w,fieldMetres.y);
+      vec2 swell=texture2D(roughnessMap,t*vec2(.048,.123)-canalClock*vec2(.006,.021)).rg-.5;
+      vec2 ripple=texture2D(roughnessMap,(t+vec2(.12*swell.x,.22*swell.y))*vec2(.13,.318)
+        +canalClock*vec2(.016,-.047)).gb-.5;
+      float wave=dot(vec4(swell,ripple),vec4(.39,.31,.16,.118));
+      vec3 sight=normalize(vEyeRay);
+      float tilt=clamp(abs(sight.y)+wave*(1.+moisture),0.,1.);
+      float shine=.093+.69*pow(1.-tilt,3.);
+      float sky=mix(.29,1.,smoothstep(-.08,.31,tilt+.045*gravel.r));
+      sky*=1.-.84*smoothstep(3.8,8.8,bank+wave*8.);
+      skyGlint=riverSky*sky*shine*(.61+wave+.13*chips.r)*stream;
+      vec3 brine=mix(vec3(.026,.11,.112),vec3(.078,.142,.078),smoothstep(5.,8.9,lip));
+      brine*=.76+.22*coarse.r+.16*gravel.g+wave*.46;
+      earth=mix(earth,brine,stream);
+    }
+    float underpass=(1.-smoothstep(4.38,6.3,abs(tangent)))*(1.-smoothstep(25.,30.,abscissa));
+    earth*=1.-.74*underpass;
+    diffuseColor.rgb=mix(diffuseColor.rgb,earth,cover*drain);
+    totalEmissiveRadiance+=skyGlint*drain*(1.-underpass);
+    water=mix(water,stream,cover*drain);
   }
 `;

@@ -6,7 +6,7 @@ import { roadModel } from "./fleet/specs";
 import { streetHorns } from "./horns";
 import { insideMarket, stationRainGain } from "./fuel";
 import { orchardRainGain } from "./aviation/orchardCover";
-import {inFarmhouse,inPackingHouse,inWorkshop,onGravel} from "./aviation/farmGround";
+import {inFarmhouse,inPackingHouse,inWorkshop,onFarmland} from "./aviation/farmGround";
 import { marketSound } from "./architecture/marketSound";
 import type { marketDoor } from "./architecture/marketDoor";
 import { audioOutput } from "../audioOutput";
@@ -345,7 +345,7 @@ function soundscape(context:AudioContext) {
     terrace(eye,sounds.heading??eye.heading,walking,now,sounds.drinking);
     // The orchard paths are several metres above the pavement datum.
     // Preserve the open-air rain spectrum there, fading it under canvas.
-    const farm=walking && onGravel(eye.x,eye.z) && !inFarmhouse(eye.x,eye.z) &&
+    const farm=walking && onFarmland(eye.x,eye.z) && !inFarmhouse(eye.x,eye.z) &&
       !inPackingHouse(eye.x,eye.z) && !inWorkshop(eye.x,eye.z);
     const orchard=orchardRainGain(eye);
     const exposed=farm ? orchard:walking && ashore && !indoors && !underRoof(eye) ? 1:opening;

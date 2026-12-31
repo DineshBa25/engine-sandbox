@@ -152,7 +152,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       const previous=position.y/scale;
       const floor=parkingY(x,z,previous);
       if (floor!==undefined && Math.abs(floor-previous)>1.6) return true;
-      const farm=farmRoad(x,z);
+      const farm=farmRoad(x,z,radius);
       if ((farm===undefined && !accessible(x,z)) || inWater(x,z,waterRadius) ||
         city.blocked(x,z,floor??farm??groundAt(x,z),radius)) return true;
     }

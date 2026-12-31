@@ -1208,3 +1208,7 @@ At Alder Valley, the open doors and roll-up sides stay fixed. The white film dif
 Android build 1798749193 includes the windbreak, per-camera visibility changes, blueberry rows and lit pull-off. Check frame pacing, foliage detail and the number plates on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.
 
 Android build 1798751328 also includes the dairy pasture. Browser tests used emulated touch. Android hardware, sustained mobile frame times and thermal behaviour remain unverified. Performance mode can still soften text and distant foliage on a high-density screen. High resolves more detail at a higher rendering cost.
+
+### Alder Canal
+
+The canal has sloping banks, reeds and a recessed water surface. Ripples reflect the sky colour and the bridge shadows are approximations. Trees, vehicles and people have no mirrored image in the water. The reeds and stones are scenery. The bank lip blocks entry into the water. The open rail leaves a narrow shoulder to walk along and there is no separate footway. The static map shows the three roads but turn guidance still ends at the visitor route.
