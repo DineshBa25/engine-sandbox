@@ -81,7 +81,8 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
   }
   peaks.setAttribute("color", new T.BufferAttribute(colors, 3));
   peaks.computeVertexNormals();
-  mesh(world, peaks, coastalTerrain());
+  const mountains=mesh(world,peaks,coastalTerrain());
+  mountains.name="Port Alder / coastal mountains";
   yield;
   yield* buildRunway(world, random, light.lamps,light.front);
   const asphalt = paint("#4c515a", 0, 0.96);
@@ -92,7 +93,7 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
       [2*taxi.halfWidth,.044,-taxi.apron-strip.halfWidth]);
   }
 
-  return { world, sky, meadow:grass.map };
+  return { world, sky, meadow:grass.map, mountains };
 }
 
 // A single 200 km polygon can clip across the road at grazing camera angles.

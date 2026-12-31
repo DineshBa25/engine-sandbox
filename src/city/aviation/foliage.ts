@@ -6,7 +6,7 @@ import {appleCrown} from "./appleCrown";
 import {gardenLeaves} from "./gardenLeaves";
 import {seeded} from "../plan";
 import {updateInstances} from "../instanceBatch";
-import type {cityView} from "../visibility";
+import {mirrorBit,type cityView} from "../visibility";
 import type {Lighting} from "../lighting";
 
 // Two 512 px tree crowns share a mipmapped sheet with two rows of
@@ -313,7 +313,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
     brush.tuft(0,.04,.48,-.06,1.55,.54,.3,"#ffffdf");
     for(const s of [-1,1])brush.card(0,0,.48,s*.14,1.38,.32,0,"#fffee1",s*.94);
   }
-  // One draw per tree form. Each cell has a conservative
+  // One draw per tree form per camera. Each cell has a conservative
   // box around all its branches, so even the tops of the trees count.
   // An apple aisle is only 6.2 m wide. A turn at the sign can hide
   // almost every tree in a 32 m cell behind the camera.
@@ -341,7 +341,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
       if(kind==="alder")paint.multiplyScalar(.68).addScalar(.29);
       grove.setColorAt(cursor++,paint);
     }
-    return {start,bounds:bounds.expandByScalar(.11),count:cell.length,
+    return {start,rearStart:-1,passes:0,bounds:bounds.expandByScalar(.11),count:cell.length,
       transforms:grove.instanceMatrix.array.slice(start*16,cursor*16),
       colors:grove.instanceColor!.array.slice(start*3,cursor*3)};
   });
@@ -352,9 +352,43 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
   grove.receiveShadow=true;
   root.add(grove);
   if(!view)return;
-  const transforms=grove.instanceMatrix,colors=grove.instanceColor!;
-  transforms.setUsage(T.DynamicDrawUsage);
-  colors.setUsage(T.DynamicDrawUsage);
+  // Separate instance lists let the mirror skip trees that are visible
+  // only ahead. Keep one copy of the geometry and one detail decision.
+  grove.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  grove.instanceColor!.setUsage(T.DynamicDrawUsage);
+  let rear:T.InstancedMesh|undefined;
+  function mirrorTrees(){
+    const mesh=new T.InstancedMesh(geometry,mat,trees.length);
+    mesh.name=grove.name+" / mirror";
+    mesh.receiveShadow=true;
+    mesh.boundingSphere=grove.boundingSphere;
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(trees.length*3),3)
+      .setUsage(T.DynamicDrawUsage);
+    root.add(mesh);
+    return mesh;
+  }
+  function pack(mesh:T.InstancedMesh,mask:number,slot:"start"|"rearStart"){
+    let count=0,first=Infinity,end=0;
+    for(const packet of packets){
+      if(!(packet.passes&mask)){
+        packet[slot]=-1;
+        continue;
+      }
+      if(packet[slot]!==count){
+        mesh.instanceMatrix.array.set(packet.transforms,16*count);
+        mesh.instanceColor!.array.set(packet.colors,3*count);
+        packet[slot]=count;
+        first=Math.min(first,count);
+        end=count+packet.count;
+      }
+      count+=packet.count;
+    }
+    mesh.count=count;
+    mesh.visible=count>0;
+    mesh.layers.mask=mask;
+    if(end)updateInstances(mesh,first,end);
+  }
   // Omit only the fine forks within the sprays once they are subpixel.
   // The alder roots and each branch supporting a tier remain to 380 m.
   const close=kind==="apple" ? 204:kind==="cedar" ? 13:22;
@@ -365,32 +399,25 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
     return nearest<close;
   }
   return (depth?:number)=>{
-    let count=0,first=Infinity,end=0,mask=0;
+    let mask=0;
     nearest=Infinity;
     let full=!ranges;
     for(const packet of packets){
-      const passes=view.boxMask(packet.bounds,depth);
-      if(!passes){
-        packet.start=-1;
-        continue;
-      }
+      const passes=packet.passes=view.boxMask(packet.bounds,depth);
+      if(!passes)continue;
       mask|=passes;
       if(!full){
         bounds=packet.bounds;
         full=view.fromCamera(nearTree);
       }
-      if(packet.start!==count){
-        transforms.array.set(packet.transforms,16*count);
-        colors.array.set(packet.colors,3*count);
-        packet.start=count;
-        first=Math.min(first,count);
-        end=count+packet.count;
-      }
-      count+=packet.count;
     }
-    grove.count=count;
-    grove.layers.mask=mask;
+    const split=(mask&mirrorBit)!==0 && mask!==mirrorBit;
+    pack(grove,split ? mask&~mirrorBit:mask,"start");
+    if(split)pack(rear??=mirrorTrees(),mirrorBit,"rearStart");
+    else if(rear){
+      rear.visible=false;
+      rear.count=0;
+    }
     if(ranges)geometry.setDrawRange(0,full ? geometry.index!.count:nearest<far ? ranges.orchard:ranges.skyline);
-    if(end)updateInstances(grove,first,end);
   };
 }

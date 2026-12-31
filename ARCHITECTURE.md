@@ -3812,3 +3812,11 @@ The oak is clipped in 2 m cells against the union of the main and rear views. Th
 `shelterPlants` generates the same planting points for the ground shading and the visible undergrowth. It excludes the cut rows, the turning circle, a strip 3.48 m either side of the tractor path and 9.2 m either side of the road centre. Grass, shrubs and individual fallen leaves follow `fieldRise` per vertex. The soil shader uses the existing contact texture to vary the ground beneath them. These plants have no collision volumes.
 
 Shrubs and leaf litter use 4 m cells out to 96 m. Each sword fern shares a 14-frond mesh and one procedural 128 × 512 texture. Within 36 m of either camera the city instance batch tests each fern against both views. This also covers the first frame after switching to the driver camera.
+
+### Scenery in the windshield and mirrors
+
+The two cameras share the tree detail decision but have separate lists of visible trees. When both cameras see a species, `instancedTrees` allocates a second set of instance matrices and tints on first use. The lists retain the full grove bounds and reference the same mesh geometry and material. A change in one lens only moves the affected range in that list. A single camera uses the original list.
+
+For static terrain and understory, `cameraPartition` orders the index buffer by which camera can see each cell. Cells visible only ahead come first, followed by cells in both views and then cells visible only behind. Each lens draws one continuous range. The rear mesh inherits the parent transform and shares every vertex attribute and the index buffer. This keeps an overlapping triangle available to both views without a second copy or an upload between camera passes.
+
+`coastalView` tests the mountains in city coordinates after the camera has settled. Cells measure 432 m across the coast and 144 m below the South Inlet inset. While both eyes are inside that inset and 0.35–9 m above the field, cells wholly inside it and entirely below −4 m are hidden under the opaque soil. Edge cells stay eligible. The backing also stays available for high, underground and unknown viewpoints, including the transition to flight.

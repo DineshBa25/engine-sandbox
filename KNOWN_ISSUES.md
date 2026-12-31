@@ -1197,4 +1197,4 @@ The two tracks on the slope are left by the baler. Only the separate meadow behi
 
 The Hay Ridge loop appears on the dashboard as a farm track. Public turn guidance stays on Orchard Walk. The windbreak has solid tree trunks. Low shrubs and ferns are scenery and the fern fronds stay still in the wind. In clear weather the open fields beyond the trees still have long stretches of bare ground.
 
-Android build 1798744003 includes the new windbreak. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. Check the new hill and the changes in foliage detail on a physical phone once the build is installed.
+Android build 1798746266 includes the windbreak and reduces repeated work in the windshield and mirrors. Check frame pacing and the changes in foliage detail on a physical phone. At the December 31 production check Vercel still served `d2b3197` during the deployment cooldown. The farm in this APK is ahead of the website.

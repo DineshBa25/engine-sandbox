@@ -29,12 +29,39 @@ test("apple rows keep their tint across skipped frames, walk turns and mirror vi
   assert.equal(trees.instanceColor!.array[1],1);
   view.prepare(front,back);
   draw();
+  const reverse=world.children[1] as T.InstancedMesh;
+  assert.equal(trees.geometry,reverse.geometry);
+  assert.equal(trees.count,1);
+  assert.equal(reverse.count,1);
+  assert.ok(front.layers.test(trees.layers) && !back.layers.test(trees.layers));
+  assert.ok(back.layers.test(reverse.layers) && !front.layers.test(reverse.layers));
+  assert.equal(trees.instanceMatrix.array[14],4);
+  assert.equal(reverse.instanceMatrix.array[14],16.5);
+  assert.deepEqual(Array.from(trees.instanceColor!.array.slice(0,3)),[1,0,0]);
+  assert.deepEqual(Array.from(reverse.instanceColor!.array.slice(0,3)),[0,1,0]);
+  const version=trees.instanceMatrix.version,rearVersion=reverse.instanceMatrix.version;
+  draw();
+  assert.equal(trees.instanceMatrix.version,version);
+  assert.equal(reverse.instanceMatrix.version,rearVersion);
+  // Both lenses now see the same tree. Keep the mirror independently
+  // tinted, including a move through a frame without a rear camera.
+  back.rotation.y=0;
+  view.prepare(front);
+  draw();
+  assert.ok(!reverse.visible && reverse.count===0);
+  view.defer();
+  draw();
+  view.prepare(front,back);
+  assert.ok(reverse.visible);
+  assert.equal(reverse.instanceMatrix.array[14],4);
+  assert.equal(reverse.instanceColor!.array[0],1);
+  // A camera-free frame has to restore every tree, with pending updates
+  // covering the two moves made since the last upload.
+  view.prepare();
+  draw();
   assert.equal(trees.count,2);
   assert.deepEqual(Array.from(trees.instanceColor!.array),[1,0,0,0,1,0]);
   assert.equal(trees.instanceMatrix.updateRanges[0].count,32);
-  const version=trees.instanceMatrix.version;
-  draw();
-  assert.equal(trees.instanceMatrix.version,version);
 });
 
 test("the orchard restores the hidden fork detail on approach and stays out of the opposite lens",()=>{

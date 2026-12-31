@@ -1,9 +1,10 @@
 import * as T from "three";
 
-// Retain layer zero for the shared city. Only batches entirely outside
-// one lens need a private layer. The suite reflector uses layer 12.
+// Retain layer zero for shared geometry. Batches filtered separately
+// for either lens use private layers. The suite reflector uses layer 12.
 const forwardLayer=10, mirrorLayer=11;
-const forwardBit=1<<forwardLayer, mirrorBit=1<<mirrorLayer;
+const forwardBit=1<<forwardLayer;
+export const mirrorBit=1<<mirrorLayer;
 
 // Keep visibility in city metres: the car scales the world and the aircraft
 // moves it under a stationary camera. This never filters the simulation.

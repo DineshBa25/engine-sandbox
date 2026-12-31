@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import * as T from "three";
 import {fieldSurface} from "../src/aircraft/airfield";
 import {strip} from "../src/aircraft/flight";
-import {bottomland,buildLowlands,channelX} from "../src/city/aviation/lowlands";
+import {bottomland,buildLowlands,channelX,coastalView} from "../src/city/aviation/lowlands";
 import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
 import {district,home,obstacles} from "../src/city/plan";
@@ -400,6 +400,45 @@ test("a measured pour waters the kitchen bed, closes the tap and leaves other ba
   assert.equal(root.getObjectByName("South Inlet / rain barrel")!.visible,false);
 });
 
+test("the field hides only buried mountain cells and the shoreline stays intact",()=>{
+  const world=new T.Group(),view=cityView(world);
+  const land=new T.PlaneGeometry(16500,16500,115,115).rotateX(-Math.PI/2).translate(0,-10,0);
+  const hills=new T.Mesh(land);
+  world.add(hills);
+  const draw=coastalView(hills,view);
+  const camera=new T.OrthographicCamera(-700,700,700,-700,.1,500);
+  camera.position.set(1200,fieldRise(1200,-1140)+4,-1140);
+  camera.rotation.x=-Math.PI/2;
+  const hits=(x:number,z:number)=>{
+    const ray=new T.Raycaster(new T.Vector3(x,140,z),new T.Vector3(0,-1,0));
+    ray.layers.mask=camera.layers.mask;
+    return ray.intersectObject(hills,false).length;
+  };
+  view.prepare(camera);
+  draw();
+  assert.equal(hits(1181,-1190),0);
+  assert.equal(hits(1181,-1460),1);
+  camera.position.y+=100;
+  view.prepare(camera);
+  draw();
+  assert.equal(hits(1181,-1190),1);
+  camera.position.y-=100;
+  const waterfront=camera.clone();
+  waterfront.position.z=-1490;
+  view.defer();
+  assert.ok(view.waitForCamera(draw));
+  view.prepare(camera,waterfront);
+  assert.equal(hits(1181,-1190),1);
+  const rear=hills.children[0] as T.Mesh;
+  const overlap=land.drawRange.count-rear.geometry.drawRange.start;
+  assert.ok(overlap>0 && overlap<rear.geometry.drawRange.count);
+  assert.equal(land.index,rear.geometry.index);
+  view.prepare();
+  draw();
+  assert.equal(land.drawRange.count,land.index!.count);
+  assert.equal(rear.visible,false);
+});
+
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{
   const c=new Proxy({}, {get:()=>()=>c});
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
@@ -517,7 +556,11 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   lens.prepare(far,edge);
   assert.ok(ferns.visible && margin.visible && ferns.count===count);
   assert.ok(edge.layers.test(ferns.layers) && !far.layers.test(ferns.layers));
-  const under=(camera:T.Camera)=>new T.Raycaster(camera.position,new T.Vector3(0,-1,0)).intersectObject(inset).length;
+  function under(camera:T.Camera,floor=inset){
+    const ray=new T.Raycaster(camera.position,new T.Vector3(0,-1,0));
+    ray.layers.mask=camera.layers.mask;
+    return ray.intersectObject(floor,false).length;
+  }
   lens.prepare(near);
   setView(2200,-26000);
   assert.ok(surface.drawRange.count<surface.index!.count/3);
@@ -526,8 +569,12 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   lens.defer();
   setView(2200,-26000);
   lens.prepare(near,far);
+  const rearFloor=root.getObjectByName("South Inlet / valley floor / mirror") as T.Mesh;
   assert.equal(under(near),1);
-  assert.equal(under(far),1);
+  assert.equal(under(far),0);
+  assert.equal(under(far,rearFloor),1);
+  assert.equal(under(near,rearFloor),0);
+  assert.equal(rearFloor.geometry.index,surface.index);
   // A camera jump between addresses must show the kitchen on the first
   // frame. Neither an old transform nor a previously empty draw may stick.
   const kitchen=farms.getObjectByName("Farmhouse / walls and furnishings") as T.Mesh;

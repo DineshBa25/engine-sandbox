@@ -5853,3 +5853,43 @@ For the full game, loaded each signed build at the recorded outside turn with th
 | All 50 measured pairs | 809.5 | 931.7 | 894.6 | 969.5 |
 
 This is a measurable cost at the bend. Mean frame time rose 8.4% and median frame time rose 15.1% across the two runs. The new scene took longer in 30 of 50 pairs. Individual frames ranged from 380 to 1,902 ms across both builds on this host. Profile the foliage fill cost separately from the number of vertices and recheck on a device before drawing conclusions about mobile frame pacing.
+
+### Hay Ridge in two cameras, December 31
+
+Compared the grove in 1798744003 with the same planting in 1798746266. In 19 fixed views the change to tree instance lists alone left all RGB pixels unchanged. Repeated with the changes to terrain and ground cover, using 28 fixed views of the lowlands and mountains at 844 × 390 with the rest of the city hidden. The set included both directions at the crossing, a distant highway, a flyover, the airport and the approach to runway 36. Twenty-seven images matched exactly. At the terrace one pixel changed from RGB (109, 121, 66) to (109, 120, 66).
+
+| Scenery only, one camera | Previous triangles | Current triangles | Calls before → after |
+| --- | ---: | ---: | ---: |
+| Sunflower crossing, forward | 131,475 | 57,197 | 15 → 15 |
+| Sunflower crossing, rear | 335,640 | 286,498 | 58 → 58 |
+| Hay turn, forward | 122,416 | 45,560 | 13 → 13 |
+| Hay turn, rear | 292,025 | 254,722 | 53 → 53 |
+| Night gate, rear | 203,511 | 108,514 | 19 → 18 |
+| Final approach, runway 36 | 307,640 | 287,658 | 43 → 43 |
+
+Full-game results below include every pass in the captured frame. Chromium loaded the game assets extracted from each APK with a probe at the renderer's draw call. The Sierra drove by day, the Integra in rain at night. Matching the same controller inputs gave positions within 4 mm at all twelve stops. Weather, traffic, and exact visibility at a cell boundary can still differ.
+
+| Full game | Triangles before → after | Change | Calls before → after |
+| --- | ---: | ---: | ---: |
+| Sierra, driver 844 × 390 | 1,292,772 → 1,155,608 | −10.6% | 772 → 772 |
+| Sierra, driver 320 × 568 | 1,197,846 → 1,078,024 | −10.0% | 704 → 704 |
+| Sierra, chase 1024 × 768 at the turn | 547,794 → 525,289 | −4.1% | 735 → 735 |
+| Sierra, driver 1280 × 720 downhill | 1,286,814 → 1,143,342 | −11.1% | 724 → 722 |
+| Sierra, chase back at the gate | 1,305,864 → 1,288,738 | −1.3% | 960 → 961 |
+| On foot, approaching the seat | 123,877 → 105,522 | −14.8% | 38 → 38 |
+| Seated under the oak | 1,119,499 → 1,105,846 | −1.2% | 709 → 713 |
+| On foot, close to the roots 320 × 568 | 92,486 → 69,300 | −25.1% | 26 → 25 |
+| Integra, driver on high beams | 1,669,650 → 1,553,379 | −7.0% | 447 → 447 |
+| Integra, chase at the turn | 1,135,188 → 1,114,442 | −1.8% | 313 → 313 |
+
+The Sierra's 844 px driver capture went from 510 to 513 geometries with 50 textures in both runs. Three additional geometry objects describe the rear draw ranges and share the existing buffers. Tree instances need a further 76 bytes per allocated mirror slot for the transform and tint on the CPU, plus the GPU copy. Sampled JS heap was 470.2 → 476.6 MiB there and 470.9 → 465.9 MiB downhill. These single samples include garbage awaiting collection. The two concurrent cold starts took 148.8 and 156.1 seconds on this host during the test suite.
+
+Repeated the stationary bend test in one Chromium session at 844 × 390. Started each build at the same saved position, started the Sierra, held the brake and used the chase camera. Rotated through all six rendering orders and discarded one full cycle. Each measured frame includes a one-pixel readback on software WebGL. All three cars finished at the same position with zero speed.
+
+| Build | Frames | Median triangles | Median calls | Median ms | Mean ms | Range in ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1798741779 before the grove | 30 | 543,614 | 735 | 732.9 | 801.9 | 388.7–1,603.3 |
+| 1798744003 with the grove | 30 | 558,259 | 739 | 740.0 | 877.3 | 396.1–3,652.3 |
+| 1798746266 with per-camera visibility | 30 | 537,393 | 739 | 776.8 | 905.8 | 404.5–1,644.9 |
+
+The current build submitted exactly 20,866 fewer triangles than the first grove build in every measured frame. Median frame time still rose 5.0% and mean time rose 3.2%. The current build was faster in 12 of the 30 rounds. This run does not establish a frame-rate improvement. In the 1024 × 768 turn capture during the drive, the Sierra and its shadow accounted for 461,422 of the 525,289 triangles. The shadow alone accounted for 230,246. Profile that pass separately before changing vehicle detail. Physical phone timing remains open.

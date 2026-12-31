@@ -4679,3 +4679,15 @@ After parking and shutting down the Sierra, walked to the seat, sat, stood and c
 TypeScript, Vite and all 1,213 tests passed. The South Inlet test checks the ground height, clearances and return of the ferns in a mirror after both views leave the farm. The APK carries the same certificate as Harbor Walk, uses v2 and v3 signatures and requests no Android permissions. All 75 game files match the production build, including 20 GLBs, `index-DfJNmSRk.js` and `world-zu8S3Pag.js`.
 
 The standalone gallery opened all 22 views at 320 and 1280 px offline. Its 19 comparisons include driving, walking, seated and fixed scenery views. Checked matching dimensions, the before and after controls, scrolling at full resolution and the return from the last view to the first.
+
+### Hay Ridge in the mirrors · 2026-12-31
+
+Kept the trees, bark, roots, meadow and hill from the previous release. The windshield and mirror now draw separate parts of each grove and the ground beneath it. Hidden parts of the coast below the farm can also drop out at ground level. The implementation uses Three.js [frustum tests](https://threejs.org/docs/pages/Frustum.html), [instanced attributes](https://threejs.org/docs/pages/InstancedMesh.html) and [buffer update ranges](https://threejs.org/docs/pages/BufferAttribute.html).
+
+In Chromium the daylight Sierra and the Integra in night rain each completed the 143.4 m return drive from the sunflower gap without contact or a reset. The twelve stops matched the previous build to within 4 mm. The Sierra's left mirror showed the alders on the way down and the centre mirror showed the bench. The Integra ran on both low and high beams and stopped with the engine off.
+
+Walked uphill from the parked Sierra, used the oak seat, stood up and approached the trees at the outside turn. Returned to within 4.8 cm of the starting spot by the truck and restarted the engine under the brake at 650 rpm. Checked 320 × 568, 844 × 390, 1024 × 768 and 1280 × 720 using emulated touch and gamepad input with controlled simulation time. No physical handset was available.
+
+TypeScript, Vite and all 1,214 tests passed. The additional coverage checks the two visible ranges, including the overlap, the tree colours and the return of terrain on leaving the valley. Verified the Android v2 and v3 signatures and the same signing certificate as Harbor Walk. Build 1798746266 requests no permissions. Its 75 game files, including 20 GLBs, `index-DS_D691P.js` and `world-Dzllc7YU.js`, match the local production build.
+
+The offline Hay Ridge field guide passed at 320 and 1280 px with thirteen views and eleven interactive comparisons. The images compare the earlier field with the new windbreak. The measurements use the two builds with identical planting so that the counts isolate the renderer change.

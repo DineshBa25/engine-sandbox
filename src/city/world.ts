@@ -9,7 +9,7 @@ import {interiors} from "./inside/render";
 import * as T from "three";
 import { buildAirfield } from "../aircraft/airfield";
 import {fieldRise,inFarmhouse,inPackingHouse,inWorkshop,workshop,packingHouse,orchardGate} from "./aviation/farmGround";
-import {bottomland,buildLowlands} from "./aviation/lowlands";
+import {bottomland,buildLowlands,coastalView} from "./aviation/lowlands";
 import {meadowTracks} from "./aviation/meadowTracks";
 import { scenery } from "./scenery";
 import { atStreetLevel } from "./paving";
@@ -105,11 +105,12 @@ export const createCity=buildNow(buildCity);
 export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(road:RoadFrame|undefined,dt:number,front:WeatherFront,ambient:number)=>void, light=lighting()) {
   const resume=vehicle==="truck" ? handoff:undefined;
   yield "Airfield";
-  const { world:outside, sky, meadow } = yield* buildAirfield(light,bottomland,orchardGate);
+  const { world:outside, sky, meadow, mountains } = yield* buildAirfield(light,bottomland,orchardGate);
   const world=new CityLayer();
   world.add(outside);
   yield "Streets";
   const city = scenery(outside,light.lamps,light.front);
+  const framePeaks=coastalView(mountains,city.view);
   const rooms=interiors(world,city.cut);
   const spray=tireSpray(outside,light.front,{sky:light.sky.haze,lamps:light.lamps,pools:city.shade.texture});
   const tyrePrints=wetTracks(outside,light.front);
@@ -326,6 +327,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(!walkView)renderTraffic(p);
     instruments?.(flow.trip,seconds);
     if(outside.visible){
+      if(!city.view.waitForCamera(framePeaks))framePeaks();
       if(!walkView)city.detail(p.x,p.z,p.height,light.hazeDepth);
       ridge(p.z);
       trail(p.z);

@@ -21,7 +21,7 @@ import {gardens} from "./farmGarden";
 import {ruralLeaves,windbreaks,type Tree} from "./foliage";
 import {shelterbelt} from "./shelterbelt";
 import type {cityView} from "../visibility";
-import {partition} from "../partition";
+import {cameraPartition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {buildRails} from "./orchardRails";
@@ -38,7 +38,7 @@ import {pastureOak,oakSeat} from "./pastureOak";
 import {fieldGate} from "./fieldGate";
 import {windpump} from "./windpump";
 import type {RoadUser} from "../fleet/footprint";
-import {bottomland,roads,channelX,valleyFloor,crossings,footway,canal,crossLanes,fieldLanes} from "./farmGround";
+import {bottomland,roads,channelX,valleyFloor,fieldRise,crossings,footway,canal,crossLanes,fieldLanes} from "./farmGround";
 export {bottomland,channelX} from "./farmGround";
 
 type P=[number,number];
@@ -46,6 +46,29 @@ type Brush=CanvasRenderingContext2D;
 type Solids=ReturnType<typeof obstacles>;
 const [north,south,,west]=bottomland;
 const width=south-north,depth=west-harbor;
+
+// The mountain mesh also spans the valley below the opaque field. A
+// sightline from above the field to a buried triangle wholly inside the
+// same rectangle must cross the field first. Keep all edge cells and
+// restore the underlying terrain if either camera leaves the rectangle.
+export function coastalView(mountains:T.Mesh,view:ReturnType<typeof cityView>){
+  const inside=(p:T.Vector3)=>p.x>north && p.x<south && p.z>harbor && p.z<west;
+  function exposed(eye:T.Vector3){
+    if(!inside(eye))return true;
+    // On a flyover, a multisample pixel can straddle a join between
+    // survey grids. Preserve the mountain backing from those heights.
+    const height=eye.y-fieldRise(eye.x,eye.z);
+    return height<.35 || height>9;
+  }
+  const frame=cameraPartition(mountains,v=>{
+    if(inside(v))return 100000+Math.floor(v.x/144)+64*Math.floor(v.z/144);
+    return Math.floor(v.x/432)+64*Math.floor(v.z/432);
+  });
+  const aboveField=(box:T.Box3)=>box.max.y< -4 && inside(box.min) && inside(box.max)
+    ? 0:view.boxMask(box);
+  return ()=>frame(view.fromCamera(exposed) ? view.boxMask:aboveField);
+}
+
 const crops=["#76864c","#8c9a61","#a29b68","#91a16d","#788853","#948453","#797d4e",
   "#a79464","#73825a","#938760","#8e8856","#597646","#84704c","#b3a977","#607948"];
 const at=(a:P,b:P,t:number):P=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
@@ -234,10 +257,11 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   floor.receiveShadow=true;
   // The soil is an inset in the world, visible even from a distant
   // aircraft. Keep the whole inset eligible, then clip parcels against
-  // both lenses in city metres without splitting the terrain draw.
+  // each lens in city metres with one draw per camera.
   // The orchard uses the densest grid. A large parcel there can cover
   // both sides of a turn even when only one shoulder is in the lens.
-  const frameSoil=view && partition(floor,v=>{
+  floor.name="South Inlet / valley floor";
+  const frameSoil=view && cameraPartition(floor,v=>{
     if(v.x+floor.position.x<1310 && v.z+floor.position.z< -860)
       return 100000+Math.floor(v.x/32)+128*Math.floor(v.z/32);
     return Math.floor(v.x/144)+64*Math.floor(v.z/144);
@@ -277,7 +301,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   finish();
   root.add(area);
   const frameFarms=()=>{
-    if(view)frameSoil?.(view.intersects);
+    if(view)frameSoil?.(view.boxMask);
     if(area.visible)for(const setRange of crop)setRange();
   };
   // Keep the inset in the terrain at every distance. Only the small

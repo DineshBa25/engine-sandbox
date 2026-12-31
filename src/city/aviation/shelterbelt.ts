@@ -1,6 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
-import {partition} from "../partition";
+import {cameraPartition} from "../partition";
 import type {cityView} from "../visibility";
 import {swathClearance,cuts} from "./cutFields";
 import {orchardLane,fieldRise,hayIsland} from "./farmGround";
@@ -76,14 +76,14 @@ export function shelterbelt(parent:T.Group,leaves:T.Material,trees:Tree[],view?:
   if(!view)return;
   geometry.computeBoundingBox();
   const bounds=geometry.boundingBox!.clone().expandByScalar(1);
-  const frame=partition(edge,v=>Math.floor(v.x/4)+512*Math.floor(v.z/4));
+  const frame=cameraPartition(edge,v=>Math.floor(v.x/4)+512*Math.floor(v.z/4));
   const extent=new T.Box3();
   const range=96;
-  const inView=(bounds:T.Box3)=>view.intersects(extent.copy(bounds).expandByScalar(.1),range);
+  const inView=(bounds:T.Box3)=>view.boxMask(extent.copy(bounds).expandByScalar(.1),range);
   return ()=>{
     // Ignore this entire strip from the city, the highway and overhead.
-    edge.visible=view.intersects(bounds,range);
-    display?.(edge.visible);
-    if(edge.visible)frame(inView);
+    const visible=view.intersects(bounds,range);
+    display?.(visible);
+    frame(visible ? inView:undefined);
   };
 }
