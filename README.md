@@ -68,6 +68,8 @@ Across the hall, stand by the mantel to **Light fire**. Walk between the sofa an
 
 ## Starting Harbor drive in Pine Hills
 
+For a parking spot, choose **City → Directions → Pine Hills**. Look for a green **P** on your right before the yellow taxi box. Ease into a white space, straighten the car and stop with both bumpers inside the marks. The northbound side has two spaces. A covered bench faces the street beside the northbound taxi stand.
+
 At Pine Hills select **Map**, **City**, **Directions** and **Harbor drive**. Follow Pine Avenue toward Central Avenue. There is one through lane each way. The short white ends mark parking bays. Keep the yellow taxi stand, driveway openings and diagonal stripes clear.
 
 To explore the starting block, park in a marked bay, stop the engine and choose **Walk**. Read the numbers on the sides of the mailboxes as you follow the sidewalk. Each matches the house behind it. The narrow paths between the flowering beds lead to the front doors. The wide concrete crossings lead to the garages.

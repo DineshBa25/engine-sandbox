@@ -25,6 +25,7 @@ import {parkingGuide} from "./parking/access";
 import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
 import { halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
+import { pineVisitors } from "./architecture/pineLayout";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
 import { coffeeStand } from "./harbor/boardwalk";
@@ -146,6 +147,16 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
   }
   const stop=byMural(driver,blocked)??byShop(driver,blocked);
   if(stop) return stop;
+  // Beside a white visitor stall the sidewalk centre can be less than
+  // 2.5 m away. Step a little farther onto the same sidewalk instead
+  // of discarding it in favour of the opposite side of the avenue.
+  for(const {lane,stalls,side} of pineVisitors){
+    if(!stalls.some(s=>x>=s.left && x<=s.right && Math.abs(z-s.z)<1))continue;
+    const foot=lane.from.z+side*Math.max(halfRoad+1.28,side*(z-lane.from.z)+2.54);
+    for(const dx of [0,-.9,.9,-1.8,1.8]){
+      if(!blocked(x+dx,foot,0,.45))return {x:x+dx,z:foot};
+    }
+  }
   if(Math.hypot(x+27,z+24)<6 && !blocked(lookout.x,lookout.z,0,.39)) return {...lookout};
   if(Math.abs(x-club.x)<10 && Math.abs(z-club.z)<6 && !blocked(club.x-6.4,z,0,.39))
     return {x:club.x-6.4,z};

@@ -24,7 +24,9 @@ import {pineCurb,garden} from "../src/city/architecture/pine";
 import {inlet} from "../src/city/drainage";
 import {bays} from "../src/city/taxi/routes";
 import {curbHeight,lawnHeight} from "../src/city/paving";
-import {streetSession,walkingCamera} from "../src/city/walk";
+import {curbside,streetSession,walkingCamera} from "../src/city/walk";
+import {pineVisitors} from "../src/city/architecture/pineLayout";
+import {atPineStop,landing} from "../src/city/architecture/pineStop";
 import {sidewalkRoutes,walkers} from "../src/city/footpaths";
 import type {Resident} from "../src/city/people";
 import type {createCity} from "../src/city/world";
@@ -318,6 +320,28 @@ test("Central Avenue keeps Pine parking clear of the crossing, inlet, taxi stand
     }
   }
   curb.texture.dispose();
+});
+
+test("the visitor parking stays on the same sidewalk with a clear entrance to the Pine shelter",()=>{
+  for(const {stalls,side,signX} of pineVisitors){
+    assert.ok(city.solids.blocked(signX,pineAvenue+side*(halfRoad+.45),0,.12));
+    for(const {x,z} of stalls){
+      assert.ok(!city.solids.blocked(x,z,0,1.2));
+      for(const gap of [-.25,0,.25]){
+        const p=curbside({...home.truck,x,z:z+gap},city.solids.blocked)!;
+        assert.ok((p.z-pineAvenue)*side>halfRoad+1 && (p.z-pineAvenue)*side<halfRoad+2);
+        assert.ok(Math.hypot(p.x-x,p.z-z-gap)>2.5);
+      }
+    }
+    for(let x=-1182;x<-1158;x+=.2)assert.ok(!city.solids.blocked(x,pineAvenue+side*9.28,0,.42));
+  }
+  const {x,z}=landing;
+  for(let v=z+.52;v<pineAvenue-halfRoad-1;v+=.1)assert.ok(!city.solids.blocked(x,v,0,.32));
+  const stop=atPineStop({x,z:z+.61})!;
+  assert.equal(stop.action,"Sit on bench");
+  assert.equal(stop.place?.heading,-Math.PI/2);
+  assert.ok(city.solids.blocked(stop.x,stop.z,0,.16));
+  assert.equal(atPineStop({x,z:z-1.52}),undefined);
 });
 
 test("the pickup near Pine masks a runner until they emerge beside the lane",()=>{

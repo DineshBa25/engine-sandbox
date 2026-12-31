@@ -6,6 +6,7 @@ import {houseLots,driveHalf} from "./architecture/driveway";
 import {house} from "./architecture/homes";
 import {fencedYard} from "./architecture/yards";
 import {greenway} from "./commons";
+import {landing,pineStop} from "./architecture/pineStop";
 import {centralGate, libraryGate, pathHalf, type TrailGate} from "./architecture/greenway";
 import {lawnHeight} from "./paving";
 import {residentialWalk,walkWidth as inset} from "./curbRamps";
@@ -138,7 +139,13 @@ export function residential(city:City,b:Block,driveways:ParkingSpace[],gates?:Tr
     const style=Math.floor((filled ? infill():detail())*5);
     const home=house(city,cx,cz,side,h,finish(siding),finish(slate),style);
     verge(edge,end,side,cz,(a,b,near,far)=>tile(grass,a,b,near,far));
-    tile(grass,edge,cx-.76,cz,front);
+    if(pine && side>0 && landing.x>edge && landing.x<cx-.76){
+      const a=landing.x-landing.width/2,b=a+landing.width;
+      tile(grass,edge,a,cz,front);
+      tile(grass,a,b,cz,front-landing.depth);
+      tile(grass,b,cx-.76,cz,front);
+      pineStop(city);
+    }else tile(grass,edge,cx-.76,cz,front);
     const span=Math.abs(front-cz);
     city.part("sidewalk",style===2 ? "#c47f5c":"#dcd1bd",cx,.004,(front+cz)/2,1.52,2*(lawnHeight-.004),span);
     tile(grass,cx+.76,garage-driveHalf,cz,front);

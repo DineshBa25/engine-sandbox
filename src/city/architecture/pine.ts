@@ -1,9 +1,9 @@
 import * as T from "three";
 import { birchFront, birchLane, centralAvenue, centralBlocks, viewingPoint, vistaRoad } from "../central";
-import { crossingCenter, crossingDepth, pineAvenue } from "../junctions";
+import { pineAvenue } from "../junctions";
 import { halfRoad, streets } from "../plan";
-import { bays } from "../taxi/routes";
-import { driveHalf } from "./driveway";
+import { parking, drive, bed, garden, parkingSpaces, pineBlock, type Interval } from "./pineLayout";
+export { garden } from "./pineLayout";
 
 // Positive and negative curb faces have different entrances even when the
 // lots face one another. Store a longitudinal section at 32 samples/metre.
@@ -16,35 +16,14 @@ const centralRows=Math.ceil((pineAvenue-birchLane)*density/columns);
 const birchRow=2*(rows+centralRows);
 const birchRows=Math.ceil((birchFront.south-birchFront.north)*density/columns);
 const totalRows=birchRow+birchRows;
-const parking=8,drive=1,taxi=2,bed=3;
-const visibility=crossingCenter+crossingDepth/2+6.1;
-export const garden={start:11.85,end:18.85,inner:5.65,outer:7.29};
-type Interval={left:number;right:number;type:number};
-const middle=(r:Interval)=>(r.left+r.right)/2;
-
 export function pineCurb() {
   const band=new Uint8Array(totalRows*columns);
   const texture=new T.DataTexture(band,columns,totalRows,T.RedFormat);
   texture.name="Pine Hills curb use";
   function block(left:number,right:number,side:number,drives:number[],near:boolean,far:boolean){
-    const reserved:Interval[]=drives.map(x=>({left:x-driveHalf-1,right:x+driveHalf+1,type:drive}));
-    for(const rank of bays)if(rank.lane.from.z===pineAvenue && rank.lane.dx===side && rank.x>left && rank.x<right){
-      reserved.push({left:rank.x-4,right:rank.x+4,type:taxi});
-    }
-    // End parking before the crossing. Leave the gutter and its iron
-    // inlets clear. Where a driveway reaches the corner, keep it open.
-    const gardens:number[]=[];
-    for(const dir of [-1,1]){
-      if(!(dir>0 ? near:far))continue;
-      const corner=dir>0 ? left-halfRoad:right+halfRoad;
-      const a=corner+dir*garden.start,b=corner+dir*garden.end;
-      const plot={left:Math.min(a,b),right:Math.max(a,b),type:bed};
-      if(reserved.some(r=>r.right>plot.left-1 && r.left<plot.right+1))continue;
-      reserved.push(plot);
-      gardens.push(middle(plot));
-    }
-    const spaces=layout(left,right,side>0 ? rows:0,start,reserved);
-    return {gardens,spaces};
+    const result=pineBlock(left,right,side,drives,near,far);
+    paint(left,right,side>0 ? rows:0,start,result);
+    return result;
   }
   function face(first:number,last:number,side:number){
     const mid=(first+last)/2,reach=(garden.end-garden.start)/2;
@@ -55,29 +34,20 @@ export function pineCurb() {
     return {gardens,spaces,side,mid};
   }
   function layout(left:number,right:number,row:number,origin:number,reserved:Interval[]){
-    const index=(x:number)=>row*columns+Math.round((x-origin)*density);
-    const first=left-halfRoad+visibility,last=right+halfRoad-visibility;
-    const spaces:Interval[]=[];
-    function park(a:number,b:number) {
-      // Allow space to steer in at both ends, including a long pickup.
-      const n=Math.floor((b-a)/7.2);
-      for(let i=0;i<n;i++) {
-        const width=Math.min(8.2,(b-a)/n);
-        const l=(a+b)/2+(i-n/2)*width,r=l+width;
-        spaces.push({left:l,right:r,type:parking});
-        const lo=index(l),hi=index(r);
-        for(let k=lo;k<hi;k++)band[k]=parking+Math.min(k-lo,hi-1-k);
-      }
-    }
-    let cursor=first;
-    for(const r of reserved.sort((a,b)=>a.left-b.left)){
-      park(cursor,Math.min(last,r.left));
-      band.fill(r.type,index(Math.max(left,r.left)),index(Math.min(right,r.right)));
-      cursor=Math.max(cursor,r.right);
-    }
-    park(cursor,last);
-    texture.needsUpdate=true;
+    const spaces=parkingSpaces(left,right,reserved);
+    paint(left,right,row,origin,{spaces,reserved});
     return spaces;
+  }
+  function paint(left:number,right:number,row:number,origin:number,plan:{spaces:Interval[];reserved:Interval[]}){
+    const index=(x:number)=>row*columns+Math.round((x-origin)*density);
+    for(const r of plan.reserved){
+      band.fill(r.type,index(Math.max(left,r.left)),index(Math.min(right,r.right)));
+    }
+    for(const r of plan.spaces){
+      const lo=index(r.left),hi=index(r.right);
+      for(let k=lo;k<hi;k++)band[k]=parking+Math.min(k-lo,hi-1-k);
+    }
+    texture.needsUpdate=true;
   }
   const central=centralBlocks.flatMap(({start,end})=>[-1,1].map(side=>face(start,end,side)));
   // Seven full-length stalls with a low planted buffer at either end.

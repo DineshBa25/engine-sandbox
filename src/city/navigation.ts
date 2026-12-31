@@ -12,11 +12,15 @@ import { highwayOffset, passTurn } from "./highlands/highway";
 import {garageStops,terraceStops} from "./parking/sites";
 import {arrivals} from "./parking/hotels";
 import {southport,viaOrchard} from "./orchardRoute";
+import {atPineCurb,curbPath,pineSide} from "./pineGuide";
 
-type Driver=Pick<Pose,"x"|"z"|"heading">;
+export type Driver=Pick<Pose,"x"|"z"|"heading"> & {
+  speed?:number; body?:{length:number;width:number;offset:number};
+};
 export type Guidance={
   destination:string; points:Point[]; metres:number;
-  instruction:"Turn left"|"Turn right"|"Turn around"|"Continue"|"Arrive"|"Arrived"|"Rejoin road";
+  instruction:"Turn left"|"Turn right"|"Turn around"|"Continue"|"Arrive"|"Arrived"|"Rejoin road"|
+    "Park right"|"Stop here"|"Pull forward"|"Back up"|"Straighten";
   next:number; street?:string; stage?:number;
 };
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
@@ -41,20 +45,21 @@ function match(p:Driver,route:Lane[]) {
   return matched;
 }
 
-function plan(start:Lane,d:number,target:Point,goal:Lane) {
+type Endpoint=(lane:Lane)=>Point;
+function plan(start:Lane,d:number,target:Endpoint,goal:Lane) {
   // Either side of the destination block works. Never instruct drivers to
   // make a U-turn mid-block if they overshoot the destination.
   const opposite=goal.to.exits.find(l=>l.to===goal.from)!;
   if(start===goal || start===opposite) {
-    if(d<=along(start,target)) return [start];
+    if(d<=along(start,target(start))) return [start];
   }
   const route=routesFrom(start,new Set());
   const options=[route(goal),route(opposite)].filter((path):path is Lane[]=>!!path);
   return options.sort((a,b)=>routeCost(a,target)-routeCost(b,target))[0];
 }
 
-function routeCost(path:Lane[],target:Point) {
-  return path.reduce((sum,lane,i)=>sum+(i===path.length-1 ? along(lane,target):lane.length)+
+function routeCost(path:Lane[],target:Endpoint) {
+  return path.reduce((sum,lane,i)=>sum+(i===path.length-1 ? along(lane,target(lane)):lane.length)+
     (i && turnSign(path[i-1],lane) ? 22:0),0);
 }
 
@@ -106,17 +111,19 @@ export function directions(name:string,stop?:Driver & {name:string}) {
   return viaOrchard(networkDirections(name,farm ? southport:stop),farm);
 }
 
-function networkDirections(name:string,stop?:Driver & {name:string}) {
+function networkDirections(name:string,stop?:Driver & {name:string},through=false) {
   const garage=garageStops.find(d=>d.name===name)??terraceStops.find(d=>d.name===name)??arrivals.find(d=>d.name===name);
   const target=garage && garage.z>=edge ? garage:stops.find(d=>d.name===name);
-  const city=streetDirections(target ? gateway.name:name,target ? gateway:garage??stop);
+  const park=name==="Pine Hills" && !through && !stop;
+  const city=streetDirections(target ? gateway.name:name,target ? gateway:garage??stop,park);
   const {state}=city;
   if(target) state.destination=name;
   let last:Driver|undefined;
   let returnLeg:Guidance|undefined;
   let passLeg:Guidance|undefined;
   function update(p:Driver) {
-    if(last && distance(p,last)<.65 && Math.abs(last.heading-p.heading)<.13) return;
+    if(last && distance(p,last)<.65 && Math.abs(last.heading-p.heading)<.13 &&
+      !(park && city.atCurb)) return;
     last={...p};
     if(!target){
       const approach=p.z>westview.z && Math.abs(p.x-ridgeJunction.x)<halfRoad && Math.sin(p.heading)>.6;
@@ -182,38 +189,40 @@ function onForecourt(p:Point) {
 
 // Start with the driveway the car is facing. Compare the two legal
 // directions on that street, counting only the portion past the exit.
-function stationRoute(side:number,goal:Point & {lane:Lane}) {
+function stationRoute(side:number,goal:Lane,target:Endpoint) {
   const gate=stationExits.find(e=>e.side===side)!;
   const choices=lanes.filter(l=>l.dz && l.from.x===gate.x &&
     (gate.z-l.from.z)*l.dz>0 && (gate.z-l.to.z)*l.dz<0);
   const options=choices.map(lane=>{
     const d=along(lane,gate);
-    const path=plan(lane,d,goal,goal.lane);
+    const path=plan(lane,d,target,goal);
     const turn=onLane(lane,d);
-    return {side,turn,path,cost:routeCost(path,goal)-d+Math.abs(turn.x-fuelStation.x)};
+    return {side,turn,path,cost:routeCost(path,target)-d+Math.abs(turn.x-fuelStation.x)};
   });
   return options.sort((a,b)=>a.cost-b.cost)[0];
 }
 
-function streetDirections(name:string,stop?:Driver & {name:string}) {
+function streetDirections(name:string,stop:Driver & {name:string}|undefined,park:boolean) {
   // Use the drivable airport entrance rather than sending cars down runway 36.
   const fuel=name===fuelStation.name;
   const station=stop??[...railStops,club,{...forecourt,x:stationExits[1].x,heading:-Math.PI/2},soundPier,orchardParking,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
   const goal=station ? {...station,lane:match(station,[])}:
     ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
   const destination=goal.name;
+  const target:Endpoint=lane=>park ? pineSide(lane)!.stalls[0]:goal;
   // South Inlet is the walking stop. Accept either travel lane alongside
   // the parking bay so drivers can arrive from both ends of Marina Way.
   const arrivalRadius=station===orchardParking ? halfRoad+1:station ? 3:18;
   const state:Guidance={destination,points:[],metres:0,instruction:"Continue",next:0};
   let route:Lane[]=[];
   let exit:ReturnType<typeof stationRoute>|undefined;
+  let atCurb=false;
   function update(p:Driver) {
     state.street=undefined;
     // Route to the actual curb cut, then onto the forecourt. Off-road
     // matching would otherwise send a driver at a pump back to the grid.
     const inside=fuel && onForecourt(p);
-    if(inside || (!fuel && distance(goal,p)<arrivalRadius)) {
+    if(inside || (!park && !fuel && distance(goal,p)<arrivalRadius)) {
       state.instruction="Arrived";
       state.metres=state.next=0;
       state.points=[];
@@ -225,7 +234,7 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
     if(!fuel && onForecourt(p)) {
       const side=Math.cos(p.heading)>0 ? -1:1;
       if(!exit || exit.side!==side && Math.abs(Math.cos(p.heading))>.5) {
-        exit=stationRoute(side,goal);
+        exit=stationRoute(side,goal.lane,target);
         route=exit.path;
       }
     } else if(exit && (Math.abs(p.z-fuelStation.z)>drivewayHalf+2 ||
@@ -233,6 +242,8 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       exit=undefined;
     }
     const road=exit ? route[0]:match(p,route);
+    atCurb=park && atPineCurb(p,road,state);
+    if(atCurb)return;
     // Across the curb let the cue follow the car into the lane, even
     // as the driver starts to turn before reaching the lane centre.
     const turning=exit && (p.z-exit.turn.z)*road.dz>0 &&
@@ -254,8 +265,9 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       return;
     }
     if(road===route[1]) route.shift();
-    if(road!==route[0] || (route.length===1 && d>along(road,goal))) route=plan(road,d,goal,goal.lane);
+    if(road!==route[0] || (route.length===1 && d>along(road,target(road)))) route=plan(road,d,target,goal.lane);
     const end=route[route.length-1];
+    const finish=target(end);
     const bay=route[1] && usesBay(road,route[1]);
     const snapped=onLane(road,d,bay ? bayOffsetAt(road,bayProgress(road,d)):road.offset);
     const gap=distance(snapped,origin);
@@ -264,13 +276,15 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       const u=road.length-road.leftBay!.entry+road.leftBay!.taper*i/4;
       if(u>d)state.points.push(onLane(road,u,bayOffsetAt(road,i/4)));
     }
-    state.points.push(...route.slice(1).map(l=>l.from),onLane(end,along(end,goal)));
+    state.points.push(...route.slice(1).map(l=>l.from));
+    if(park)state.points.push(...curbPath(end,finish));
+    else state.points.push(onLane(end,along(end,finish)));
     if(fuel)state.points.push(forecourt);
     state.instruction="Arrive";
     let metres=0;
     for(const [i,lane] of route.entries()) {
       const next=route[i+1];
-      metres+=(next ? lane.length:along(lane,goal))-(i ? 0:d);
+      metres+=(next ? lane.length:along(lane,finish))-(i ? 0:d);
       if(!next) break;
       // From either direction on Southport, continue onto the farm
       // entrance across the junction from the final public lane.
@@ -291,7 +305,10 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
         state.instruction=end.dz>0 ? "Turn right":"Turn left";
         state.street=forecourt.name;
         state.next=Math.round(metres+gap);
-      }else state.next=state.metres;
+      }else{
+        if(park)state.instruction="Park right";
+        state.next=state.metres;
+      }
     }
     if(exit) {
       const {side}=exit;
@@ -318,14 +335,14 @@ function streetDirections(name:string,stop?:Driver & {name:string}) {
       state.next=Math.round(gap);
     }
   }
-  return {state,update};
+  return {state,update,get atCurb(){return atCurb;}};
 }
 // The map, dash screen and standalone destinations share one lane planner.
 // Intermediate arrivals advance the trip without pausing or moving the car.
 export const scenicStops=["Pine Hills","Crown Center",fuelStation.name,"Harbor Pier",gateway.name];
 export function harborDrive() {
   let index=0;
-  let leg=directions(scenicStops[index]);
+  let leg=viaOrchard(networkDirections(scenicStops[index],undefined,true),false);
   const state:Guidance={...leg.state,stage:1};
 
   function update(p:Driver) {

@@ -12,7 +12,7 @@ export function trailPavers(shade:ReturnType<typeof groundShade>,front:WeatherFr
   shade.receive(material,1,true);
   concreteFinish(material,front);
   const finish=material.onBeforeCompile;
-  material.customProgramCacheKey=()=>"greenway-pavers";
+  material.customProgramCacheKey=()=>"greenway-and-pine-pavers";
   material.onBeforeCompile=(s,r)=>{
     finish.call(material,s,r);
     s.uniforms.sunOffset={value:dayShadow};
@@ -59,7 +59,12 @@ export function trailPavers(shade:ReturnType<typeof groundShade>,front:WeatherFr
         float nearShade=0.;
         float sun=0.;
         vec2 along=site.z-gates;
-        if((abs(along.x)<abs(along.y) ? along.x:along.y)*side>0.){
+        if(halfSize.x>3.){
+          // The wider apron on Pine has a transverse bench and a roof.
+          vec2 p=paverLocal+vec2(.4,.51);
+          nearShade=.67*shadeRect(vec2(abs(p.x)-.931,p.y),vec2(.077,.27),.18);
+          sun=shadeRect(paverLocal-sunOffset*2.85,vec2(2.46,1.64),.24);
+        }else if((abs(along.x)<abs(along.y) ? along.x:along.y)*side>0.){
           vec2 p=uv+vec2(.1,0.);
           nearShade=.62*shadeRect(vec2(p.x,abs(p.y)-.849),vec2(.32,.111),.17);
           sun=shadeRect(p-sunOffset*side*.49,vec2(.28,.99),.11);

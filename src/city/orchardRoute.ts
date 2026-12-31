@@ -1,9 +1,8 @@
 import {orchardLane,visitorBay,yards} from "./aviation/farmGround";
-import type {Guidance} from "./navigation";
-import {localOffset,type Point,type Pose} from "./plan";
+import type {Driver,Guidance} from "./navigation";
+import {localOffset,type Point} from "./plan";
 import {orchardJunction} from "./junctions";
 
-type Driver=Pick<Pose,"x"|"z"|"heading">;
 const farm=yards[0];
 export const southport={x:orchardJunction.x,z:orchardJunction.z+localOffset,heading:Math.PI,name:visitorBay.name};
 const inbound={x:southport.x,z:orchardJunction.z-localOffset,heading:0};

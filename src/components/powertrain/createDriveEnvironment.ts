@@ -16,6 +16,8 @@ import { unitsPerMetre as scale, vehicleLayout, type RoadLayout } from "./layout
 import type { VehicleModel } from "./vehicles";
 import { roadBeams } from "./roadBeams";
 import { contactShape } from "../../city/fleet/footprint";
+import { roadBodies } from "../../city/fleet/specs";
+import { bodyOffset } from "../../city/parked";
 import { walkingCamera, type StreetSession } from "../../city/walk";
 import { roadVelocity, type RoadFrame } from "../../city/roadFrame";
 import { service } from "../../city/coffee";
@@ -40,6 +42,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     window.dispatchEvent(new CustomEvent("engine:drive-input",{detail:{emptyTank}}));
   }
   const {samples,radius,waterRadius}=contactShape(model);
+  const body={...roadBodies[model],offset:bodyOffset(model)};
   let city: ReturnType<typeof createCity> | undefined;
   const sky = new T.HemisphereLight("#f4f8ff", "#b0bad1", 1.45);
   const sun = new T.DirectionalLight("#fff1da", 2.35);
@@ -104,7 +107,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       if(session.guidance.state.instruction==="Arrived") {
         if(city.seconds>=arrivedUntil) session.guidance=undefined;
       } else {
-        session.guidance.update(driver);
+        session.guidance.update({...driver,body,speed:state.vehicleSpeed});
         arrivedUntil=city.seconds+6;
       }
     }
