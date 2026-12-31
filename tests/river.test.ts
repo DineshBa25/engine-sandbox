@@ -83,6 +83,60 @@ test("the river wall hides crews from the fields and a high camera restores the 
   assert.equal(root.visible,true);
 });
 
+test("narrow views and the mirror keep each shell's original kit, stroke and wake",()=>{
+  const world=new T.Group(),all=new T.Group(),view=cityView(world);
+  const move=riverTraffic(world,view),full=riverTraffic(all);
+  const fleet=(g:T.Group)=>g.getObjectByName("Alder scullers")!.children as T.InstancedMesh[];
+  const [doubles,fours,shirts,,,,,foam]=fleet(world);
+  function overhead(i:number,t:number){
+    const {x,z}=row(crews[i],t);
+    const camera=new T.PerspectiveCamera(8,1,.1,120);
+    camera.position.set(x,40,z);
+    camera.rotation.x=-Math.PI/2;
+    return camera;
+  }
+  for(const time of [2,41,78,106]){
+    const i=time%crews.length,j=(i+Math.floor(crews.length/2))%crews.length;
+    view.prepare(overhead(i,time),overhead(j,time));
+    move(time);full(time);
+    assert.ok(doubles.count+fours.count>=2 && doubles.count+fours.count<crews.length);
+    assert.equal(foam.count,5*(doubles.count+fours.count));
+    assert.equal(shirts.count,doubles.count*2+fours.count*4);
+    for(const index of [i,j]){
+      const crew=crews[index],hulls=crew.seats===2 ? doubles:fours;
+      const {x,z}=row(crew,time);
+      let slot=0;
+      for(;slot<hulls.count;slot++){
+        const m=hulls.instanceMatrix.array;
+        if(Math.hypot(m[slot*16+12]-x,m[slot*16+14]-z)<.01)break;
+      }
+      assert.ok(slot<hulls.count);
+      const paint=new T.Color();
+      hulls.getColorAt(slot,paint);
+      assert.equal(paint.getHexString(),crew.color.slice(1));
+    }
+    // Every submitted instance must match the same full-detail animation.
+    fleet(world).forEach((mesh,k)=>{
+      const expected=fleet(all)[k];
+      const matrix=new T.Matrix4(),other=new T.Matrix4();
+      for(let slot=0;slot<mesh.count;slot++){
+        mesh.getMatrixAt(slot,matrix);
+        let index=0;
+        for(;index<expected.count;index++){
+          expected.getMatrixAt(index,other);
+          if(other.equals(matrix))break;
+        }
+        assert.ok(index<expected.count);
+        if(!expected.instanceColor)continue;
+        const a=new T.Color(),b=new T.Color();
+        mesh.getColorAt(slot,a);
+        expected.getColorAt(index,b);
+        assert.ok(a.equals(b));
+      }
+    });
+  }
+});
+
 test("drive to the river walk, track and switch crews, then restore the pedestrian camera",()=>{
   const brush=new Proxy({},{get:()=>()=>brush});
   const handlers={addEventListener(){},removeEventListener(){}};

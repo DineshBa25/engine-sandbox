@@ -16,13 +16,20 @@ function disturbedWater() {
   return b.finish();
 }
 
+// The last wake sample is at most 13.32 m astern along the path.
+// Allow for stroke modulation, the foam strip and the turn at the wall.
+const reach=18;
+
 // At the far bank even the caps stay below -0.7 m, while both side
 // walls reach street level. Similar triangles give a conservative test
 // for seeing over the nearer wall. The harbor end is open to the sea.
-function aboveBank(eye:T.Vector3){
+function aboveBank(eye:T.Vector3,x?:number){
   if(eye.z<harbor || eye.z>river.end || eye.y<0)return true;
   const gap=Math.max(eye.x-river.south,river.north-eye.x);
-  return gap*.7 <= (river.south-river.north)*eye.y;
+  if(gap<=0)return true;
+  const wall=eye.x<river.north ? river.north:river.south;
+  const distance=x===undefined ? river.south-river.north:Math.abs(x-wall)+reach;
+  return gap*.7 <= distance*eye.y;
 }
 
 export function riverTraffic(world:T.Group,view?:ReturnType<typeof cityView>) {
@@ -45,23 +52,28 @@ export function riverTraffic(world:T.Group,view?:ReturnType<typeof cityView>) {
   const trails=instances(root,disturbedWater(),crews.length*5,foam);
   const bounds=new T.Sphere(new T.Vector3((river.north+river.south)/2,-2,(river.end+harbor)/2),630);
   for(const child of root.children) (child as T.InstancedMesh).boundingSphere=bounds;
-  const colors=["#804127","#d28b5e","#faaf78","#975431","#dda072"];
-  const color=new T.Color();
-  let n=0;
-  const indices=[0,0];
+  const skins=["#804127","#d28b5e","#faaf78","#975431","#dda072"].map(c=>new T.Color(c));
+  const ivory=new T.Color("#fff9ec"),shorts=new T.Color("#1e3146");
+  let first=0;
   const fleet=crews.map(crew=>{
-    const type=crew.seats===2 ? 0:1;
-    const index=indices[type]++;
-    boats[type].setColorAt(index,color.set(crew.color));
-    for(let j=0;j<crew.seats;j++,n++) {
-      const skin=colors[n%colors.length];
-      shirts.setColorAt(n,color.set(crew.color));
-      heads.setColorAt(n,color.set(skin));
-      hats.setColorAt(n,color.set(j%2 ? crew.color:"#fff9ec"));
-      for(let k=0;k<8;k++) limbs.setColorAt(n*8+k,color.set(k%4<2 ? skin:"#1e3146"));
-    }
-    return {crew,type,index};
+    const team={crew,type:crew.seats===2 ? 0:1,first,shirt:new T.Color(crew.color)};
+    first+=crew.seats;
+    return team;
   });
+  // Pack each visible crew into contiguous slots. Remember the original
+  // rower indices so that a changing view never changes uniforms or faces.
+  const previous=new Int32Array(rowers).fill(-1);
+  const hulls=boats.map(b=>new Int32Array(b.count).fill(-1));
+  function kit(slot:number,index:number,shirt:T.Color,cap:T.Color){
+    if(previous[slot]===index)return false;
+    previous[slot]=index;
+    const skin=skins[index%skins.length];
+    shirts.setColorAt(slot,shirt);
+    heads.setColorAt(slot,skin);
+    hats.setColorAt(slot,cap);
+    for(let k=0;k<8;k++)limbs.setColorAt(slot*8+k,k%4<2 ? skin:shorts);
+    return true;
+  }
 
   const boat=new T.Matrix4(),local=new T.Matrix4(),body=new T.Matrix4();
   const rot=new T.Quaternion(),euler=new T.Euler(),size=new T.Vector3();
@@ -106,27 +118,53 @@ export function riverTraffic(world:T.Group,view?:ReturnType<typeof cityView>) {
     }
   }
   const course=new T.Box3(new T.Vector3(river.north,-3,harbor),new T.Vector3(river.south,0,river.end));
-  let time=0;
+  let teamX=0,time=0;
+  const overWall=(eye:T.Vector3)=>aboveBank(eye,teamX);
   function draw() {
     root.visible=!view || (view.intersects(course) && view.fromCamera(aboveBank));
     if(!root.visible)return;
-    let person=0;
+    let person=0,foamIndex=0,changed=false;
+    for(const mesh of boats)mesh.count=0;
     for(let i=0;i<fleet.length;i++) {
-      const {crew,type,index}=fleet[i];
+      const {crew,type,shirt,first}=fleet[i];
       const {x,z,heading,phase}=row(crew,time);
+      teamX=x;
+      if(view && (!view.sees(x,-2,z,reach) || !view.fromCamera(overWall)))continue;
+      const index=boats[type].count++;
+      if(hulls[type][index]!==i){
+        hulls[type][index]=i;
+        boats[type].setColorAt(index,shirt);
+        changed=true;
+      }
       const pose=stroke(phase);
       boat.makeRotationY(-heading).setPosition(x,-2+.019*Math.sin(phase+.43),z);
       boats[type].setMatrixAt(index,boat);
-      for(let j=0;j<crew.seats;j++) rig(person++,(j-(crew.seats-1)/2)*spacing,pose);
+      for(let j=0;j<crew.seats;j++){
+        if(kit(person,first+j,shirt,j%2 ? shirt:ivory))changed=true;
+        rig(person++,(j-(crew.seats-1)/2)*spacing,pose);
+      }
       // Sample the path backwards instead of attaching a rigid wake to a
       // turning shell. This also reconstructs trails after a cross-tab sync.
       for(let k=0;k<5;k++) {
         const prev=row(crew,time-(crew.seats+1+2.08*k)/crew.speed);
         local.makeRotationY(-prev.heading).scale(size.set(1,1,1+k*.47)).setPosition(prev.x,-1.971,prev.z);
-        trails.setMatrixAt(i*5+k,local);
+        trails.setMatrixAt(foamIndex++,local);
       }
     }
-    for(const mesh of root.children) (mesh as T.InstancedMesh).instanceMatrix.needsUpdate=true;
+    shirts.count=heads.count=hats.count=person;
+    blades.count=2*person;
+    limbs.count=8*person;
+    trails.count=foamIndex;
+    for(const m of root.children){
+      const mesh=m as T.InstancedMesh;
+      mesh.visible=mesh.count>0;
+      if(!mesh.visible)continue;
+      const attr=mesh.instanceMatrix;
+      attr.clearUpdateRanges();
+      attr.addUpdateRange(0,mesh.count*16);
+      attr.needsUpdate=true;
+      if(changed && mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+    }
   }
   function update(seconds:number) {
     // Positions, strokes and wake samples are absolute functions of time.
