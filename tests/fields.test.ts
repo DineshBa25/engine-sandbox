@@ -28,6 +28,8 @@ import {windpump} from "../src/city/aviation/windpump";
 import {yardPosts} from "../src/city/aviation/yardLamps";
 import {rolls,runs} from "../src/city/aviation/hayMeadow";
 import {meadowTracks} from "../src/city/aviation/meadowTracks";
+import {rainGarden} from "../src/city/aviation/kitchenYard";
+import {waterButt} from "../src/city/aviation/farmGround";
 import {millBorder} from "../src/city/aviation/farmGarden";
 import {gateOrchard,meadowGate as opening} from "../src/city/aviation/farmGround";
 import {pickingRow} from "../src/city/aviation/pickingRow";
@@ -251,6 +253,45 @@ test("meadow tracks follow both axle widths, survive a walk and never join a fas
   assert.ok(read(.91,3)>0);
   marks.dispose();
   assert.equal(marks.mask.value,null);
+});
+
+test("a measured pour waters the kitchen bed, closes the tap and leaves other barrels full",()=>{
+  const root=new T.Group(),weather=lighting(),walls=obstacles();
+  const update=rainGarden(root,weather,walls);
+  const jet=root.getObjectByName("Rainwater / flow")!,level=root.getObjectByName("Rainwater / level")!;
+  const soil=root.getObjectByName("Rainwater / damp soil")!;
+  let t=0;
+  function visit(i=0,z=1.8,onFoot=true){
+    const h=homesteads[i],p={...home.truck,x:h.x+waterButt.x,z:h.z+(waterButt.z+z)*h.side,height:h.level};
+    return update(p.x,p.z,t+=.25,onFoot ? p:undefined);
+  }
+  for(let i=0;i<homesteads.length;i++){
+    const h=homesteads[i],x=h.x+waterButt.x,z=h.z+waterButt.z*h.side;
+    assert.ok(walls.blocked(x,z,h.level,.32));
+    assert.ok(!walls.blocked(x,z+1.8*h.side,h.level,.32));
+    assert.equal(visit(i,-1),undefined);
+    assert.equal(visit(i,1.8,false),undefined);
+    assert.equal(visit(i)?.action,"Water herbs");
+  }
+  visit()?.use?.();
+  assert.equal(visit()?.action,"Close tap");
+  assert.ok(jet.visible);
+  const start=level.scale.y;
+  for(let j=0;j<120;j++)visit();
+  assert.equal(visit()?.line,"Rain barrel · 88 L");
+  assert.ok(!jet.visible && soil.visible && level.scale.y<start);
+  assert.equal(visit(1)?.line,"Rain barrel · 96 L");
+  visit()?.use?.();
+  assert.equal(visit()?.use?.(),"Tap closed");
+  visit();
+  const after=level.scale.y;
+  for(let j=0;j<24;j++)visit();
+  assert.equal(level.scale.y,after);
+  weather.front.rain.value=1;
+  for(let j=0;j<160;j++)visit();
+  assert.ok(level.scale.y>after);
+  visit(0,45);
+  assert.equal(root.getObjectByName("South Inlet / rain barrel")!.visible,false);
 });
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{
@@ -621,6 +662,9 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
       return setView(p.x,p.z,t+=.147,p);
     };
     const door=visit(0,-6.24);
+    const back=visit(waterButt.x,waterButt.z+1.8,0);
+    assert.equal(back?.action,"Water herbs");
+    assert.equal(farmHint(x+waterButt.x,z+side*(waterButt.z+1.8)),"Kitchen garden · Rain barrel");
     assert.equal(door?.action,"Open door");
     assert.ok(solids.blocked(x,z-side*4.69,y,.29));
     door?.use?.();

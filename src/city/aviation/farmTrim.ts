@@ -5,6 +5,7 @@ import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
 import {homesteads} from "./farmGround";
+import {kitchenYard} from "./kitchenYard";
 
 type V=[number,number,number];
 const trim="#fff0d6",shade="#b3a890",ridge="#374348",iron="#293636",glass="#426787";
@@ -91,6 +92,7 @@ export function farmTrim(root:T.Group,light:Lighting){
       b.span(trim,[x,2.396,-7.06],[x+k*.632,3.011,-7.06],.101);
   }
   porchLights(b);
+  kitchenYard(b);
   // Real laps around the door, above the board siding. Leave the clear
   // opening and the swept volume of the inward-swinging door intact.
   for(const side of [-1,1]){

@@ -1038,6 +1038,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Shape a hay meadow behind the workshop and carry the vehicle surface, fencing, vegetation, straw and shadows over the slope.
 - [x] Mark the tractor track, hay rolls, service loop and both equipment doors on the in-car map. Identify the meadow on foot.
 - [x] Lay cut hay over the slopes and press it down along all four wheel paths. Keep the marks when the driver gets out.
+- [x] Finish the kitchen end of the farmhouse. Route the gutter to a screened rain barrel and let visitors water the raised bed by hand.
 - [ ] Check meadow stubble, wheel contact and shutter visibility on an Android phone in motion.
 - [x] Seat the 56 hay rolls on their farm pads, finish the cut ends and rope, and preserve the visitor loop beside the two rows at Orchard Farm.
 - [x] Break up the bare field beyond the visitor loop with crop rows, field margins and windbreaks. Check the view from the hay, the farmhouse steps and the air.

@@ -1126,3 +1126,7 @@ The timber openings remain fixed. The hay rolls are solid scenery. There is no b
 ### Ridge Highway crest
 
 The Alder Heights sign marks a neighborhood. Its distance on foot is to the Juniper Lodge gate. There is no parking bay at the sign. The wide shoulders are part of a live two-way road and the slope can roll a stopped vehicle backward. Engage the parking brake before leaving the vehicle.
+
+### Kitchen garden
+
+The gauge and prompt show the water available above the tap. The barrels start with 96 litres each when the city is loaded. The soil darkens after watering and dries over time. The plants have no growth or harvest cycle. Rainfall and the collection rate are estimates.

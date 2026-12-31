@@ -4391,3 +4391,9 @@ Checked the approach from the cab, in chase view and at 320 px in Chromium, then
 Ten windrows follow the bend in the cut. The gate, grass centre, alternating tread, raised hay and in-car map share dimensions. A second pass adds pressure and folded stems where the player actually drives. The rear axle leaves a different track on cars with a narrower rear track.
 
 The first build passed 1,196 tests and a Sierra drive to the far slope. The second passed TypeScript, 63 focused tests and Android verification. With the second bundle opened in offline Chromium, the Sierra drove from the yard through the fence and shelterbelt to the far rise. It covered 57.50 m, rose from 2.93 to 5.91 m and stopped with the parking brake set. The travel monitor recorded zero blocked moves. The field and controls were emulated at 844 × 390.
+
+## Kitchen garden · 2026-12-31
+
+The blank extension at the back of the house now has two climbing gardens, framed ends, vents, shutters, window boxes, drain hardware and a rain barrel. The corner board covers the full joint at the end of the siding. A second close view caught a gap where the base of a raised bed met the grass. The timber now meets the ground along its full length.
+
+In offline Chromium an Integra driver walked around the end of the house, turned toward the barrel and opened the tap. Closing it manually stopped the stream. After the next full cycle the display read 86 L, down from 96 L across both uses. The portrait and landscape prompts stayed reachable. The farm checks passed for all eight houses, including both orientations, a dry pour and replenishment by rain.

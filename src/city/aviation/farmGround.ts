@@ -297,6 +297,7 @@ export const homesteads=yards.filter(y=>y.kind==="house").map(y=>({
   x:y.x+23,z:y.z+14*Math.sign(y.d),side:Math.sign(y.d),level:y.level,
 }));
 export type Homestead=typeof homesteads[number];
+export const waterButt={x:-3.2,z:10.44};
 export const downstairs=.64,upstairs=3.48;
 export const flight={x:1.42,width:1.42,start:-2.12,tread:.285,steps:17};
 export const riser=(upstairs-downstairs)/flight.steps;
@@ -369,6 +370,9 @@ export function farmHint(x:number,z:number,height=0){
   if(x<north && Math.abs(z+1150)>10)return;
   const nearest=homesteads.reduce((a,b)=>
     Math.hypot(a.x-x,a.z-z)<Math.hypot(b.x-x,b.z-z) ? a:b);
+  const behind=(z-nearest.z)*nearest.side;
+  if(behind>10 && Math.hypot(x-nearest.x-waterButt.x,behind-waterButt.z)<4.6)
+    return "Kitchen garden · Rain barrel";
   if(inFarmhouse(x,z)){
     const u=x-nearest.x,v=(z-nearest.z)*nearest.side;
     if(v>4.8)return "Farmhouse · Kitchen";

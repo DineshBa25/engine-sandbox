@@ -6,6 +6,7 @@ import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
 import {runs,rolls} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
+import {kitchenPlants} from "./kitchenYard";
 
 function beds(){
   const rng=seeded(183618),brush=sprays();
@@ -38,6 +39,7 @@ function beds(){
     }
     for(let i=0;i<32;i++)flowers(sign*(1.34+rng()*.29),-.08,-8.6-rng()*3.24,.46,.34+rng()*.28,i%8===2);
   }
+  kitchenPlants(brush);
   // Kitchen garden. Separate cabbage heads, two rows of corn and a herb border.
   for(let j=0;j<5;j++){
     for(let i=0;i<15;i++){

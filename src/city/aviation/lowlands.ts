@@ -22,6 +22,7 @@ import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {hayBales} from "./hayBales";
 import {meadowTracks} from "./meadowTracks";
+import {rainGarden} from "./kitchenYard";
 import {paintPlot} from "./sunflowerPlot";
 import {sunflowerWalk} from "./sunflowers";
 import {ridgeBench,ridgeSeat} from "./ridgeBench";
@@ -231,6 +232,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     yield;
   }
   const garden=gardens(area,leaves,light,marks),trim=farmTrim(area,light);
+  const water=rainGarden(area,light,solids);
   yield;
   const rooms=farmInterior(area,light,solids);
   const barn=orchardBarn(area,light,solids,lamp,view);
@@ -258,10 +260,11 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
+    const tap=water(x,z,seconds,walker);
     area.visible=(x-(north+width/2))**2+(z-(harbor+depth/2))**2<9700**2;
     if(area.visible)forest();
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return rooms(x,z,seconds,walker)??offer??field??mill??packing??service??picked??(walker && ridgeSeat(walker));
+    return rooms(x,z,seconds,walker)??offer??field??mill??tap??packing??service??picked??(walker && ridgeSeat(walker));
   };
 }
 

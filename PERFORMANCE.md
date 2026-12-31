@@ -5303,3 +5303,9 @@ A second pass groups near terrain and verge indices by position. Six isolated 10
 The near grass batch adds 9,582 triangles and reuses the leaf atlas. At 103 m from the plot centre the extra range drops out. Isolated 1000 × 562 meadow, gate and workshop views took 487, 540 and 601 ms before the cut and 451, 764 and 625 ms afterward, alternating builds over ten software readbacks per view. GPU process CPU time rose most at the gate, from 720 to 895 ms. Check that angle in motion on a phone. The extra draw count was zero in all three views.
 
 Once the first wheel enters the parcel, its 1200 × 720 RGBA8 map occupies 3,456,000 bytes on the CPU and about as much on the GPU. The 844 × 390 Sierra run at the same start used 891 draws and 1,127,524 triangles in chase and 808 draws and 1,668,338 triangles with the mirrors, both before and after adding the interactive effect. At the first crest both versions used 883 draws and 1,050,724 triangles. Inputs and screenshots came from offline Chromium running the web bundle in each signed Android package.
+
+## Kitchen wall and rain barrel · 2026-12-31
+
+Fixed camera looking from the meadow at the end of the kitchen, 1000 × 562, farm layer only. The new wall fittings and vines took 41 draws and 221,560 triangles to 43 and 225,036. Both used 12 textures. Opening the tap in the close view added two draws and 24 triangles for water and soil. The moving pieces are shared across the district and stop drawing beyond 32 m.
+
+In Chromium using the Android bundle of build 1798704317, the 844 × 390 view of the tap running used 202 draws, 1,027,287 triangles and 485.8 MB of JS heap. After automatic shutoff at 390 × 844 the scene used 168 draws, 733,479 triangles and 472.2 MB. Software WebGL took 214.9 s to reach the first drivable frame with two other city runs on the same host.
