@@ -35,7 +35,7 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
   peaks.rotateX(-Math.PI / 2);
   const pos = peaks.attributes.position;
   const colors = new Float32Array(pos.count*3);
-  const snow = new T.Color("#e3ebf1"), rock = new T.Color("#74786e"), trees = new T.Color("#455e52");
+  const rock = new T.Color("#81817c"), trees = new T.Color("#284c3e");
   const cover = new T.Color();
   const {smoothstep}=T.MathUtils;
   for (let i = 0; i < pos.count; i++) {
@@ -69,10 +69,15 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
     // Let the coastal foothills descend into the drivable valley on
     // both sides. A hard cut here made a wall at the edge of the trail.
     const valley=(1-smoothstep(Math.abs(x+1000),1750,2520))*smoothstep(z,950,1190)*(1-smoothstep(z,7100,7760));
-    const peak=h-(h+10)*Math.max(corridor,pass,shore,inlet,coast,valley);
+    const base=h-(h+10)*Math.max(corridor,pass,shore,inlet,coast,valley);
+    // Cut gullies into the high shoulders. The seeded grid, the low
+    // passes and the upper envelope of the flight corridor stay fixed.
+    const seam=Math.sin(fold/133+z/223+.56*Math.sin(z/173));
+    const cleft=Math.sin(x/93-z/155+.8*seam);
+    const peak=base-smoothstep(base,88,540)*(88*Math.abs(seam)+52*Math.abs(cleft));
     pos.setY(i,downtown ? -65:peak);
     const line=peak+.58*ribs;
-    cover.copy(trees).lerp(rock,smoothstep(line,302,488)).lerp(snow,smoothstep(line,548,673)).toArray(colors,i*3);
+    cover.copy(trees).lerp(rock,smoothstep(line,341,561)).toArray(colors,i*3);
   }
   peaks.setAttribute("color", new T.BufferAttribute(colors, 3));
   peaks.computeVertexNormals();

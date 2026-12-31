@@ -8,6 +8,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 
 - [x] Give the path through Orchard Farm's wheat a destination and extend the ground shadows to the trees at the top.
 - [x] Give the apple rows smaller fruiting shoots, forked branches, distinct leaf edges and grass along the mulch. Keep the track through the field gate clear.
+- [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.
+- [x] Give the porch trees spreading limbs and the distant hills distinct forest, rock and snow cover. Keep the ridge clear of the approach corridor.
 - [x] Connect Alder Market to the public garden with planted walks and seats for visitors carrying drinks.
 - [x] Follow both garden aisles through Market Green. Check the eight sidewalk connections for grade and clearance with the trees and fixtures in place.
 - [x] Add covered seating, working drinking water, lighting and a paved route between Airport Road and Alder Market.
