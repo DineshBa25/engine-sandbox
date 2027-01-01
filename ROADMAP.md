@@ -1160,4 +1160,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Break up the grove behind the wheat with two heights and forms of tree. Follow the drainage hollows along both edges of the visitor drive with grasses and wildflowers.
 - [x] Shape the beds along the pickets and walk. Leave room for the front steps, hinged mailbox tray, cider counter and both approaches to the gate.
 - [ ] Inspect the change from individual blooms to distant ground cover on a moving phone. Check how often Auto has to drop resolution on the final turn into the parking bay.
-- [ ] Thin the smallest leaf and petal details at a distance, keeping the full flowers by the walk. Recheck the rainy Integra approach with both camera directions and compare the working set and frame cost at 844 × 390.
+- [x] Thin the smallest leaf and petal details at a distance, keeping the full flowers by the walk. Handle changes of zoom, reflected house lots and views from opposite cameras.
+- [ ] Recheck the rainy Integra at 844 × 390 with both camera directions. Measure the working set and frame cost while driving and walking. Check the parked car’s shadow when looking away and turning back.

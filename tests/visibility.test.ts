@@ -4,6 +4,89 @@ import * as T from "three";
 import { cityView,ruralSigns } from "../src/city/visibility";
 import { scenePixelRatio } from "../src/city/resolution";
 import { windbreaks } from "../src/city/aviation/foliage";
+import {cottageFlowers,type FlowerGroup} from "../src/city/aviation/farmFlowers";
+import {farmDetail} from "../src/city/aviation/farmDetail";
+
+test("flower groups keep their outline and restore every petal on approach or zoom",()=>{
+  const world=new T.Group(),view=cityView(world),draw:(()=>void)[]=[];
+  world.scale.setScalar(3);
+  const plants:FlowerGroup[]=[],g=cottageFlowers(false,plants);
+  const plant=plants[0],p=g.attributes.position,tip=new T.Vector3();
+  for(const group of plants){
+    assert.ok(group.middle.length<group.full.length && group.far.length<group.middle.length);
+    for(const range of [group.middle,group.far]){
+      let high=-Infinity,low=Infinity;
+      for(const ix of range){
+        tip.fromBufferAttribute(p,ix);
+        assert.ok(group.box.containsPoint(tip));
+        high=Math.max(high,tip.y);
+        low=Math.min(low,tip.y);
+      }
+      assert.ok(high>=group.box.max.y-.002 && low<=group.box.min.y+.001);
+    }
+  }
+  const mesh=new T.Mesh(g);
+  world.add(mesh);
+  mesh.position.set(104,4,-640);
+  mesh.scale.z=-1;
+  farmDetail(view,draw)(mesh,mesh,0,[plant]);
+  const eye=plant.box.getCenter(new T.Vector3());
+  eye.z=-plant.box.min.z;
+  eye.add(mesh.position);
+  const camera=new T.PerspectiveCamera(72,2,.1,300);
+  const render=(distance:number,zoom=1)=>{
+    camera.position.copy(eye).add(new T.Vector3(0,0,distance)).multiplyScalar(3);
+    camera.zoom=zoom;
+    camera.updateProjectionMatrix();
+    view.prepare(camera);
+    mesh.visible=true;
+    draw[0]();
+    assert.ok(mesh.visible);
+    return g.index!.array.slice(0,g.drawRange.count);
+  };
+  assert.deepEqual(render(4),plant.full);
+  const version=g.index!.version;
+  assert.deepEqual(render(6.48),plant.full);
+  assert.equal(g.index!.version,version);
+  assert.deepEqual(render(7),plant.middle);
+  assert.deepEqual(render(6.48),plant.middle);
+  assert.deepEqual(render(14),plant.far);
+  assert.deepEqual(render(12.6),plant.far);
+  assert.deepEqual(render(16,3),plant.full);
+  assert.deepEqual(render(20),plant.far);
+  assert.deepEqual(render(2),plant.full);
+});
+
+test("driver and mirror keep opposite flower beds in one shared index buffer",()=>{
+  const world=new T.Group(),view=cityView(world),draw:(()=>void)[]=[];
+  const plants:FlowerGroup[]=[],g=cottageFlowers(false,plants);
+  const left=plants[0],right=plants.filter(p=>p.box.min.x>14)[0];
+  const mesh=new T.Mesh(g);
+  world.add(mesh);
+  farmDetail(view,draw)(mesh,mesh,0,[left,right]);
+  const front=new T.PerspectiveCamera(72,2,.1,100);
+  front.position.set(0,.68,-12.7);
+  front.rotation.y=Math.PI/2;
+  const rear=front.clone();
+  rear.rotation.y=-Math.PI/2;
+  function take(camera:T.Camera,mirror:T.Camera){
+    view.prepare(camera,mirror);
+    mesh.visible=true;
+    draw[0]();
+    const other=mesh.children[0] as T.Mesh;
+    assert.ok(mesh.visible && other.visible);
+    assert.equal(other.geometry.index,g.index);
+    assert.ok(camera.layers.test(mesh.layers) && !mirror.layers.test(mesh.layers));
+    const {start,count}=other.geometry.drawRange;
+    return [g.index!.array.slice(0,g.drawRange.count),g.index!.array.slice(start,start+count)];
+  }
+  assert.deepEqual(take(front,rear),[left.full,right.far]);
+  assert.deepEqual(take(rear,front),[right.far,left.full]);
+  front.zoom=5;
+  front.updateProjectionMatrix();
+  // The narrow lens looking the other way must not inflate the far tier.
+  assert.deepEqual(take(front,rear),[left.full,right.far]);
+});
 
 test("the farm view skips distant sign uploads, keeps the skyline and restores signs on return",()=>{
   const world=new T.Group(),station=new T.Group();

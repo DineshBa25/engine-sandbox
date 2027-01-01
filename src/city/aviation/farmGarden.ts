@@ -9,7 +9,7 @@ import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 import {roseBeds} from "./roseWalk";
-import {cottageFlowers,drainRoots,groundCover} from "./farmFlowers";
+import {cottageFlowers,drainRoots,groundCover,type FlowerGroup} from "./farmFlowers";
 import {trainRoses} from "./orchardArbor";
 import {wagonPlanting} from "./flowerWagon";
 import {headlandTrack} from "./sunflowerPlot";
@@ -482,20 +482,21 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   }
   // No two homes come within 164 m. Move one batch of individual
   // petals and leaves to the active site before either camera culls it.
-  const spikes=new T.Mesh(cottageFlowers(),flowers);
+  const pickets:FlowerGroup[]=[],channels:FlowerGroup[]=[];
+  const spikes=new T.Mesh(cottageFlowers(false,pickets),flowers);
   spikes.name="South Inlet / cottage border";
   spikes.receiveShadow=true;
   area.add(spikes);
-  detail?.(spikes,spikes,0,1);
+  detail?.(spikes,spikes,0,pickets);
   const entrance=yards[0];
   const vergeLeaves=leaves.clone();
   vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
   lightCrops(vergeLeaves,light,"verge");
   const path=plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
   detail?.(path,path,.11);
-  const drifts=plot(cottageFlowers(true),entrance.x,entrance.level,entrance.z,1,89,vergeLeaves);
+  const drifts=plot(cottageFlowers(true,channels),entrance.x,entrance.level,entrance.z,1,89,vergeLeaves);
   drifts.name="Orchard Farm / drainage flowers";
-  detail?.(drifts,drifts,0,2);
+  detail?.(drifts,drifts,0,channels);
   const border=meadowBorder();
   const cutHay=leaves.clone();
   cutHay.onBeforeCompile=leaves.onBeforeCompile;

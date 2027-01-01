@@ -13,6 +13,7 @@ export function cityView(world:T.Group) {
   const frustum=new T.Frustum(), sphere=new T.Sphere();
   const rearClip=new T.Matrix4(), rear=new T.Frustum();
   const inverse=new T.Matrix4(), eye=new T.Vector3(), rearEye=new T.Vector3();
+  let frontScale=1,rearScale=1;
   let mirrored=false;
   const pending:(()=>void)[]=[];
   let active=false, deferred=false, revision=0;
@@ -64,10 +65,26 @@ export function cityView(world:T.Group) {
       revision++;
       inverse.copy(world.matrixWorld).invert();
       eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse);
-      if(mirror)rearEye.setFromMatrixPosition(mirror.matrixWorld).applyMatrix4(inverse);
+      frontScale=lensScale(camera);
+      if(mirror){
+        rearEye.setFromMatrixPosition(mirror.matrixWorld).applyMatrix4(inverse);
+        rearScale=lensScale(mirror);
+      }
     }
     active=true;
     mirrored=!!mirror;
+  }
+
+  // Equivalent distance in the walker's 72° lens. A zoomed view keeps
+  // fine detail farther away. Preserve full detail for orthographic views.
+  function lensScale(camera:T.Camera){
+    const p=camera.projectionMatrix.elements;
+    return p[11]===0 ? 0:1/(Math.tan(Math.PI/5)*Math.abs(p[5]));
+  }
+  function detailDistance(box:T.Box3,mask:number){
+    if(deferred || !active)return 0;
+    const d=mask===mirrorBit ? Infinity:box.distanceToPoint(eye)*frontScale;
+    return mask&mirrorBit ? Math.min(d,box.distanceToPoint(rearEye)*rearScale):d;
   }
 
   // Some sight lines depend on the eye position as well as the lens.
@@ -169,7 +186,7 @@ export function cityView(world:T.Group) {
     return (front ? forwardBit:0) | (rear.intersectsBox(box) && within(box,rearClip,depth) ? mirrorBit:0);
   }
   const intersects=(box:T.Box3,depth=Infinity)=>!!boxMask(box,depth);
-  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask};
+  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask,detailDistance};
 }
 
 // A view back toward Port Alder from the fields can hit hundreds of

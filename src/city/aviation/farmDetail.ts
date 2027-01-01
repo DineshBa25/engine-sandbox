@@ -1,8 +1,9 @@
 import * as T from "three";
-import {cameraPartition,partition} from "../partition";
+import {cameraGroups,cameraPartition,partition} from "../partition";
 import type {cityView} from "../visibility";
+import type {FlowerGroup} from "./farmFlowers";
 
-export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number,cell?:number|"shared")=>void;
+export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number,cell?:number|"shared"|FlowerGroup[])=>void;
 
 // The garden, stand and occupied house use one index buffer per batch.
 // Keep one range per lens. A plant in the mirror need not also be drawn
@@ -25,6 +26,21 @@ export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):
       return box.translate(frame.position);
     };
     // The distance pass resets visibility before each camera pass.
+    const mask=(local:T.Box3)=>view.boxMask(bounds(local));
+    if(Array.isArray(cell)){
+      const groups=cell.map(({box,full})=>({box,indices:full,mask:1}));
+      const trim=cameraGroups(mesh,groups);
+      const select=(i:number,passes:number)=>{
+        const group=groups[i],{full,middle,far}=cell[i];
+        const d=view.detailDistance(bounds(group.box),passes);
+        // Leave room for walking bob and suspension travel around each
+        // threshold. The closer view wins when both see the same plant.
+        return d<(group.indices===full ? 6.7:6.1) ? full:
+          d>(group.indices===far ? 12:13.2) ? far:middle;
+      };
+      queue.push(()=>{if(frame.visible)trim(mask,select);});
+      return;
+    }
     if(cell==="shared"){
       // Only the triangle selection differs between these sites. Share
       // all vertex data, including the local coordinates used for wind.
@@ -36,7 +52,6 @@ export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):
     // Scattered hedges and bridge furniture have no spatial build order.
     const pitch=typeof cell==="number" ? cell:0;
     const trim=cameraPartition(mesh,pitch ? v=>Math.floor(v.x/pitch)+256*Math.floor(v.z/pitch):run);
-    const mask=(local:T.Box3)=>view.boxMask(bounds(local));
     queue.push(()=>{if(frame.visible)trim(mask);});
   };
 }

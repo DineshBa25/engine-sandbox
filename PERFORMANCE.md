@@ -6520,3 +6520,21 @@ The Integra was stopped at (1164.87736, −1051.18926) in night rain, facing the
 The first run used three llvmpipe threads. The repeat loaded the new build first, used two threads and ran alongside the Integra route. The browser's combined CPU time increased by a median 5.7% per pair in the repeat. Outliers affected both sets of wall times considerably. The extra work at reduced resolution merits attention, especially when the full 17,196 triangles of the front bed are still submitted from the lane. These software-rendered timings do not establish performance on Android.
 
 Median draw and triangle counts in the first run were 343 → 346 and 1,329,245 → 1,363,629 at both resolutions. Both builds recovered by sampled step 190, fell back within seven 50 ms intervals and stayed at 844 × 390 during the next 165 intervals at 33.33 ms. With collection requested, JS heap went from 499.87 → 503.32 MiB before timing and 500.49 → 504.03 MiB afterwards. This excludes GPU allocations. Times to a prepared road were 104.7 → 54.4 s in the first run and 61.9 → 84.1 s in the second in old → new order. The page loaded second was faster in both runs.
+
+### Flower detail by distance · builds 1798784933 and 1798787480
+
+This comparison isolates the flower changes before the subsequent vehicle shadow work. The same paths ran in offline Chromium with the game files from each signed APK. Counts include front and mirror views. Both runs used High on the mailbox walk and Auto on the wet drive.
+
+| View | Flower triangles | All triangles | All draws |
+| --- | ---: | ---: | ---: |
+| Sierra in the bay | 21,937 → 10,836 | 879,324 → 868,223 | 784 |
+| Across the drains | 5,147 → 3,198 | 590,714 → 588,765 | 439 |
+| Facing the house | 11,743 → 8,588 | 1,014,523 → 1,011,368 | 574 |
+| Beside the mailbox | 3,529 → 3,660 | 750,003 → 750,134 | 467 |
+| Integra chase in rain | 25,404 → 4,592 | 1,436,398 → 1,415,586 | 361 |
+| Integra driver at the start | 25,404 → 4,820 | 1,672,652 → 1,652,068 | 424 |
+| Integra driver near the bay | 22,050 → 6,658 | 1,627,670 → 1,612,278 | 418 |
+
+All 29 clumps along the fence and path use 17,196, 8,936 or 3,056 triangles across the three levels. The 24 clumps in the drains use 8,208, 4,272 or 1,536. New CPU index ranges cost about 104 KiB in total for the two reduced levels. They reuse the existing GPU index capacity and vertex attributes. The tallest point of each garden clump stayed at its original height. The maximum difference in a drain clump was 6.62 mm.
+
+A whole clump can keep slightly more of the nearby flowers in view than the previous square grid. The mailbox close-up gained 131 triangles. A direct comparison of RGB values found 390 changed pixels out of 1,316,640 with a maximum channel change of 13 out of 255. At the start of the rainy drive, 0.077% of pixels changed by more than 10 in any channel. The 81.9% reduction in flower triangles here reduced total triangles by 1.45%. Neither value measures frame rate.

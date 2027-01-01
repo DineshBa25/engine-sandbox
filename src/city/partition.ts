@@ -1,6 +1,8 @@
 import * as T from "three";
 import {mirrorBit} from "./visibility";
 
+type Cell={box:T.Box3;indices:Uint16Array|Uint32Array;mask:number};
+
 // Batch static triangles by spatial cell without adding a draw per cell. Use
 // the full triangle bounds, not the cell edges, to keep long boards intact.
 function cellsFor(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?:T.Vector3) {
@@ -21,9 +23,17 @@ function cellsFor(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?:T.Vector3) {
   }
   // Retain compact typed runs, especially for the large indexed field.
   const Indices=p.count<65535 ? Uint16Array:Uint32Array;
-  const groups=Array.from(cells.values(),({box,indices})=>({
+  return Array.from(cells.values(),({box,indices})=>({
     box:offset ? box.translate(offset):box,indices:new Indices(indices),mask:1
   }));
+}
+
+// The original range must hold all groups at full detail. Coarser views
+// reuse that allocation, including the shared part of the two lenses.
+function packed(mesh:T.Mesh,groups:Cell[]){
+  const g=mesh.geometry,p=g.attributes.position;
+  const count=g.index?.count ?? p.count;
+  const Indices=p.count<65535 ? Uint16Array:Uint32Array;
   const index=new T.BufferAttribute(new Indices(count),1);
   index.setUsage(T.DynamicDrawUsage);
   g.setIndex(index);
@@ -40,11 +50,12 @@ function cellsFor(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?:T.Vector3) {
     index.needsUpdate=true;
   }
   upload(1);
-  return {groups,index,upload};
+  return {index,upload};
 }
 
 export function partition(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?:T.Vector3) {
-  const {groups,upload}=cellsFor(mesh,cellAt,offset);
+  const groups=cellsFor(mesh,cellAt,offset);
+  const {upload}=packed(mesh,groups);
   return (visible:(box:T.Box3)=>boolean)=>{
     let dirty=false;
     for(const cell of groups){
@@ -61,7 +72,11 @@ export function partition(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?:T.Vec
 // visible to both lenses between the two exclusive runs, so each camera
 // can draw one contiguous range without submitting the opposite shoulder.
 export function cameraPartition(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?:T.Vector3){
-  const {groups,index,upload}=cellsFor(mesh,cellAt,offset);
+  return cameraGroups(mesh,cellsFor(mesh,cellAt,offset));
+}
+
+export function cameraGroups(mesh:T.Mesh,groups:Cell[]){
+  const {index,upload}=packed(mesh,groups);
   const g=mesh.geometry;
   let rear:T.Mesh|undefined;
   function reverse(){
@@ -75,15 +90,19 @@ export function cameraPartition(mesh:T.Mesh,cellAt:(v:T.Vector3)=>number,offset?
     copy.updateWorldMatrix(true,false);
     return copy;
   }
-  return (passes?:(box:T.Box3)=>number)=>{
+  return (passes?:(box:T.Box3)=>number,select?:(i:number,mask:number)=>Cell["indices"])=>{
     if(!passes){
       mesh.visible=false;
       if(rear)rear.visible=false;
       return;
     }
     let dirty=false,all=0;
-    for(const cell of groups){
-      const mask=passes(cell.box);
+    for(let i=0;i<groups.length;i++){
+      const cell=groups[i],mask=passes(cell.box);
+      if(select && mask){
+        const indices=select(i,mask);
+        if(cell.indices!==indices){cell.indices=indices;dirty=true;}
+      }
       if(cell.mask!==mask){dirty=true;cell.mask=mask;}
       all|=mask;
     }

@@ -4960,3 +4960,9 @@ A separate full circuit used the preceding signed package and a controlled clock
 Farm-Phone-1798784933.html has five pairs from the current public build and the APK. The 320 px gate view went from 320 × 524 to 463 × 759 physical scene pixels under the controlled replay. Orchard-Garden-1798784933.html adds 15 matched pairs from the two consecutive APKs. Both offline viewers passed image decoding, navigation, zoom and layout checks at 320 and 1,280 px.
 
 At 06:55 UTC on January 1, main still pointed at `d2b3197`, and the Vercel preview for dev/mobile-simulator at `e30ba5b` still showed failure. The public site returned `index-BwhhaOob.js` and `world-CjKXq6E0.js`. Build 1798784933 contains `index-BhoYrpdU.js` and `world-DG6tGt9e.js`. The scheduled release check at 18:03 UTC follows the recorded hosting limit.
+
+### Orchard Farm through the windshield and on foot · build 1798787480
+
+The flower beds now keep their full detail close to the viewer and use fewer faces in the distance. The same clump can appear in the main and rear views without two copies of its vertices. The gate walk from the Sierra reached the mailbox, left and retrieved a card and returned without a recorded contact. The rainy Integra test covered both chase and driver approaches. The TypeScript build and all 1,226 tests passed. The signed intermediate APK passed the certificate and 75-file asset checks.
+
+A separate cost appeared when the player walked away. In the 320 px portrait view of the gate at night, the engine drew 492,020 triangles for the parked Integra in the shadow pass. The next comparison checks which of these can reach the visible path.
