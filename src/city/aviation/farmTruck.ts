@@ -1,18 +1,32 @@
 import * as T from "three";
 import {RoundedBoxGeometry} from "three/addons/geometries/RoundedBoxGeometry.js";
-import type {Batch} from "./bayPavement";
+import {type Batch,surface} from "./bayPavement";
+import {model} from "../harbor/model";
+import type {Lighting} from "../lighting";
+import type {cityView} from "../visibility";
+import {farmFinishes} from "./farmFinishes";
+import {yards} from "./farmGround";
 
 // Parked orchard flatbed. Keep it in the same static batch as the nearby
 // shed. The bed carries tied-down harvest boxes clear of the barn track.
-export function farmTruck(b:Batch,x:number,y:number,z:number){
-  const red="#b54b2e",lip="#d76b42",steel="#bfb9a8",cream="#f6dcb1",iron="#343837",black="#202223",wood="#a87141";
+export function farmTruck(b:Batch,x:number,y:number,z:number,ridge=false,close=true){
+  // The two farms face opposite directions. Rotate both axes of the
+  // second flatbed so the cab faces the road and the load clears the track.
+  const facing=ridge ? -1:1;
+  const red=ridge ? "#24655f":"#b54b2e",lip=ridge ? "#428580":"#d76b42";
+  const steel="#bfb9a8",cream="#f6dcb1",iron="#343837",black="#202223",wood="#a87141";
   type P=[number,number,number];
-  const at=(u:number,h:number,v:number):P=>[x+u,y+h,z+v];
+  const at=(u:number,h:number,v:number):P=>[x+u*facing,y+h,z+v*facing];
   const box=(paint:string,u:number,h:number,v:number,w:number,t:number,d:number,r=0)=>{
-    if(r)b.addOwned(new RoundedBoxGeometry(w,t,d,1,r),paint,at(u,h,v));
+    if(!close && Math.max(w*t,w*d,t*d)<.11)return;
+    if(r && close)b.addOwned(new RoundedBoxGeometry(w,t,d,1,r),paint,at(u,h,v));
     else b.box(paint,at(u,h,v),w,t,d);
   };
   const round=(paint:string,u:number,h:number,v:number,r:number,length:number,side=true,n=12)=>{
+    if(!close){
+      if(r<.107)return;
+      n=8;
+    }
     const g=new T.CylinderGeometry(r,r,length,n);
     b.addOwned(side ? g.rotateZ(Math.PI/2):g.rotateX(Math.PI/2),paint,at(u,h,v));
   };
@@ -57,7 +71,7 @@ export function farmTruck(b:Batch,x:number,y:number,z:number){
     for(const v of [-2.808,1.631,2.836]){
       const h=.435;
       round(black,1.012*s,h,v,.522,.398,true,20);
-      b.addOwned(new T.TorusGeometry(.404,.111,6,20).rotateY(Math.PI/2),"#292b2a",at(1.123*s,h,v));
+      if(close)b.addOwned(new T.TorusGeometry(.404,.111,6,20).rotateY(Math.PI/2),"#292b2a",at(1.123*s,h,v));
       round(steel,1.221*s,h,v,.316,.061,true,18);
       round(iron,1.254*s,h,v,.249,.027,true,16);
       round("#b68f67",1.27*s,h,v,.14,.077);
@@ -73,10 +87,38 @@ export function farmTruck(b:Batch,x:number,y:number,z:number){
     for(let j=0;j<3;j++){
       const d=-.291+j*1.617;
       box("#885739",.527*s,1.544,d,1.008,.757,1.413);
-      for(let i=0;i<5;i++)box("#c18b54",.527*s,1.253+i*.154,d,1.049,.124,1.452);
+      if(close)for(let i=0;i<5;i++)box("#c18b54",.527*s,1.253+i*.154,d,1.049,.124,1.452);
       box("#304f43",.527*s,1.562,d,1.057,.822,.083);
-      box("#d7a45a",1.064*s,1.836,d-.371,.026,.131,.309);
+      box(ridge ? "#bc9bbd":"#d7a45a",1.064*s,1.836,d-.371,.026,.131,.309);
     }
   }
   box(steel,0,.595,3.851,2.227,.127,.166);
+}
+
+// At the far end of the driveway the wheel bolts, timber slats and
+// rounded edges are subpixel. Keep the load, cab and all six wheels.
+// Use the close model if either the main camera or the mirror needs it.
+export function vineyardTruck(root:T.Group,light:Lighting,view?:ReturnType<typeof cityView>){
+  const {x,z,level}=yards[3];
+  const centre=new T.Vector3(x-4.55,level+1.2,z);
+  function build(close:boolean){
+    const parts=model();
+    farmTruck(parts,centre.x,level,z,true,close);
+    const mesh=surface(root,parts);
+    mesh.name="Alder Ridge / harvest truck"+(close ? "":" at distance");
+    farmFinishes(mesh,light);
+    return mesh;
+  }
+  const close=build(true);
+  if(!view)return;
+  const far=build(false);
+  far.visible=false;
+  close.geometry.computeBoundingBox();
+  const box=close.geometry.boundingBox!;
+  const near=(eye:T.Vector3)=>centre.distanceToSquared(eye)<83**2;
+  return ()=>{
+    const visible=view.intersects(box,light.hazeDepth);
+    close.visible=visible && view.fromCamera(near);
+    far.visible=visible && !close.visible;
+  };
 }

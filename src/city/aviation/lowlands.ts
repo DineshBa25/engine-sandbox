@@ -1,3 +1,5 @@
+import {vineyardTruck} from "./farmTruck";
+import {barnBoards} from "./barnBoards";
 import {berryField} from "./blueberries";
 import {vineyard} from "./vineyard";
 import {grapeHarvest} from "./grapeHarvest";
@@ -133,13 +135,13 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const bales:T.Vector3[][]=[];
   // The camera on the ground rarely sees all three roads on both banks.
   // Keep each bank of a road together for frustum culling.
-  const farms=new Map<number,{batch:ReturnType<typeof model>;starts:number[]}>();
+  const boards=barnBoards();
+  const farms=new Map<number,ReturnType<typeof model>>();
   function group(x:number,z:number){
     const key=(x<channelX(z) ? -1:1)*(z< -800 ? 1:z<0 ? 2:3);
     let parts=farms.get(key);
-    if(!parts)farms.set(key,parts={batch:model(),starts:[]});
-    parts.starts.push(parts.batch.drawCount);
-    return parts.batch;
+    if(!parts)farms.set(key,parts=model());
+    return parts;
   }
   function* paintValley(c:Brush){
     c.scale(scale,1152/depth);c.translate(-north,-harbor);
@@ -159,7 +161,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     }
     // Windbreaks, levees and drainage. Lay down the grass and dirt under
     // the crowns before stamping the gravel tracks and crossing decks.
-    const farm=steadings(b,c,solids,lamp,trees,bales);
+    const farm=steadings(b,c,solids,lamp,trees,bales,boards);
     for(let j=1;j<grid.length;j++){
       for(let i=1;i<xs.length;i++){
         const a=grid[j-1][i],d=grid[j][i];
@@ -255,6 +257,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     solids.add(x,p.z,.43,.43,p.y+h*.48,p.y-.14);
   }
   const crop:(()=>void)[]=[];
+  const truck=vineyardTruck(area,light,view);
+  if(truck)crop.push(truck);
   const canopy=yield* vineyard(area,trees,leaves,light,solids,lamp,crop,view);
   const grapes=grapeHarvest(area,crop,view,canopy);
   const forest=windbreaks(area,leaves,trees,view,light);
@@ -292,11 +296,18 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     return Math.floor(v.x/144)+64*Math.floor(v.z/144);
   },floor.position);
   yield;
-  for(const {batch,starts} of [{batch:b,starts:[]},...farms.values()]){
+  for(const batch of [b,...farms.values()]){
     const structures=surface(area,batch);
     structures.name=batch===b ? "South Inlet / tide gate":"South Inlet / farmyards";
     farmFinishes(structures,light);
-    if(view && starts.length)crop.push(farmFraming(structures,starts,view,light));
+    boards.finish(batch,structures.geometry);
+    if(view && batch!==b){
+      // A driveway can put the truck in the mirror and its barn in
+      // front. Keep long timbers intact when they cross the tile edge.
+      const draw=cameraPartition(structures,p=>Math.floor(p.x/20)+256*Math.floor(p.z/20));
+      const visible=(box:T.Box3)=>view.boxMask(box,light.hazeDepth);
+      crop.push(()=>draw(visible));
+    }
     if(batch===b)detail?.(structures,area,0,48);
     yield;
   }
@@ -352,28 +363,5 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     if(view && !view.waitForCamera(frameFarms))frameFarms();
     return room??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
       (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
-  };
-}
-
-// Each bank is one draw, sometimes spanning over a kilometre. Bound the
-// contiguous parts of the original index buffer by parcel. Trim both ends
-// against both cameras without duplicating any geometry or splitting draws.
-function farmFraming(mesh:T.Mesh,starts:number[],view:ReturnType<typeof cityView>,light:Lighting){
-  const geometry=mesh.geometry,index=geometry.index!,p=geometry.attributes.position;
-  const pt=new T.Vector3();
-  const parcels=starts.map((first,i)=>{
-    const bounds=new T.Box3(),end=starts[i+1]??index.count;
-    for(let j=first;j<end;j++)bounds.expandByPoint(pt.fromBufferAttribute(p,index.getX(j)));
-    return {bounds,first,end};
-  });
-  return ()=>{
-    let first=index.count,last=0;
-    for(const parcel of parcels){
-      if(!view.intersects(parcel.bounds,light.hazeDepth))continue;
-      first=Math.min(first,parcel.first);
-      last=parcel.end;
-    }
-    mesh.visible=last>0;
-    geometry.setDrawRange(mesh.visible ? first:0,mesh.visible ? last-first:0);
   };
 }

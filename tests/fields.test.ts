@@ -616,6 +616,22 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     camera.rotation.x=-Math.PI/2;
     return camera;
   };
+  {
+    const {x,z,level}=yards[3],u=x-4.55;
+    const truck=farms.getObjectByName("Alder Ridge / harvest truck") as T.Mesh;
+    const small=farms.getObjectByName("Alder Ridge / harvest truck at distance") as T.Mesh;
+    const high=overhead(u,z),low=overhead(u,z);
+    high.position.y=level+116;
+    low.position.y=level+18;
+    lens.prepare(high);
+    setView(u,z);
+    assert.ok(small.visible && !truck.visible);
+    assert.ok(small.geometry.index!.count<truck.geometry.index!.count/2);
+    lens.prepare(high,low);
+    setView(u,z);
+    assert.ok(truck.visible && !small.visible);
+    assert.ok(solids.blocked(u,z+4.1,level,.23),"keep the front bumper solid on the reversed flatbed");
+  }
   const near=overhead(1153.7,-1000.2),far=overhead(3273.1,390.6);
   const ferns=farms.getObjectByName("Hay Ridge / western sword ferns") as T.InstancedMesh;
   const margin=farms.getObjectByName("Hay Ridge / woodland margin") as T.Mesh;

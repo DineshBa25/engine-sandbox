@@ -114,7 +114,17 @@ function* courtyard(c:CanvasRenderingContext2D){
   for(const [x,z] of pathLights)shade(x+23,z+14,.18,.18);
   shade(23,13,15.4,13.68);shade(20,21,8,6);
   shade(-23,-9,32,16);shade(-25,17,20,13);
+  // Draw the chassis and the six tyre patches in the same local
+  // coordinates as both parked flatbeds. Keep the front axle offset
+  // broad enough for the shorter cab at the other residential lots.
   shade(-4.55,0,2.64,8.17);
+  rectangle(-4.55,-.14,2.42,7.67,"#1c1812a1");
+  for(const d of [-2.71,1.646,2.846])for(const s of [-1,1]){
+    const x=-4.55+1.034*s;
+    oval(x,d,.71,.76,"#16180e4e");
+    oval(x,d,.493,.46,"#18130975");
+    oval(x,d,.314,.33,"#110d09b7");
+  }
   shade(38,-19,8.36,4.33);
   for(const side of [-1,1]){
     rectangle(24*side,-35,40,14.56,"#b28c46");
