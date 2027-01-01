@@ -337,63 +337,68 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         float feather=smoothstep(0.,19.,inside*(1.+.4*coarse.b));
         vec2 borderUV=fieldMetres*vec2(1.,-1.)/1350.;
         vec2 borderDx=dFdx(borderUV),borderDy=dFdy(borderUV);
-        float alley=(1.-smoothstep(24.,42.,abs(lateral)))*(1.-smoothstep(927.,1005.,fieldMetres.x));
-        vec3 sward=mix(vec3(.094,.145,.037),vec3(.222,.251,.062),.55+.61*coarse.z+.3*gravel.x);
-        diffuseColor.rgb=mix(diffuseColor.rgb,sward,alley);
-        float mainPath=abs(lateral);
-        float entry=min(abs(fieldMetres.x-${yards[0].x}.),abs(fieldMetres.x-${fork}.));
-        float drive=max(entry,-lateral);
-        // Radiused returns at both farm gates. Two pairs of worn paths
-        // converge into the sealed apron at Southport Road.
-        float corner=max(0.,6.-abs(mainPath-drive))*step(0.,lateral)*step(entry,11.);
-        float d=min(mainPath,drive)-corner*corner/24.+.24*coarse.x+.12*gravel.z;
-        float apron=1.-smoothstep(${gravelStart}.,${gravelStart+3}.,fieldMetres.x+gravel.g);
-        float radius=3.27+.43*apron;
-        float edge=d-radius;
-        float endZ=fieldMetres.x<1074. ? -960.:-1098.;
-        // Carry gravel and the two wheel paths through the bend. Blend
-        // back to the valley sheet before the next farm's access road.
-        float route=(1.-smoothstep(1500.,1575.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*
-          (1.-smoothstep(endZ,endZ+19.,fieldMetres.y))*(1.-weight);
         vec2 dx=dFdx(fieldMetres),dy=dFdy(fieldMetres);
         vec2 footprint=abs(dx)+abs(dy);
-        // Parallel seed drills stop short of the road. Leave a grassy
-        // headland and carry the two wheel paths through the break.
-        vec2 beds=fieldMetres-vec2(${headlandTrack.toFixed(4)},${verge.z.toFixed(4)});
-        float fieldEdge=abs(beds.x)-${(headlandTrack-verge.x).toFixed(4)};
-        if(fieldEdge<14. && lateral>2. && beds.y<5.){
-          float axle=abs(beds.x+.13*gravel.x);
-          float end=max(beds.y,${verge.setback}-lateral);
-          float side=max(fieldEdge,${((verge.skip+1)*rowPitch/2).toFixed(4)}-axle);
-          float vergeEdge=max(max(beds.y-.65,fieldEdge-(beds.x<0. ? 10.:0.)),6.-lateral)+.38*chips.g+.26*gravel.z;
-          float grass=1.-smoothstep(1.14,3.24,vergeEdge);
-          float tyre=1.-smoothstep(.115,.32,abs(axle-.91)+.045*chips.b);
-          vec3 seam=mix(sward,vec3(.306,.207,.096),tyre*.77);
-          float bed=1.-smoothstep(.17,.53,max(side,end)+.24*chips.g);
-          float drill=-cos(6.283*beds.x/${rowPitch}+.75*chips.r)*(1.-smoothstep(.16,.64,footprint.x));
-          vec3 loam=vec3(.139,.088,.034)*(1.-.27*drill+.55*gravel.y);
-          // Keep the yellow crop in the aerial layer once individual heads fade.
-          float nearCrop=1.-smoothstep(.11,.37,min(footprint.x,footprint.y));
-          diffuseColor.rgb=mix(diffuseColor.rgb,mix(seam,loam,bed),grass*nearCrop);
-        }
-        ${cutSurface}
-        ${berrySoil}
-        if(route>0.){
-          // Through traffic packs two pairs of paths into the crown.
-          // Lighter tracks peel off into the side road and farm drive.
-          float jitter=.17*coarse.x+.11*gravel.z+.058*chips.r;
-          float through=abs(abs(mainPath-1.64+jitter)-.81);
-          float turning=abs(abs(d-1.64)-.81);
-          float rut=min(through,turning+.19*(1.-smoothstep(0.,5.,lateral)));
-          float wear=1.-smoothstep(.054,.53,rut);
-          float width=max(footprint.x,footprint.y);
-          float beads=(1.-smoothstep(.012,.058,abs(rut-.165)))*(1.-smoothstep(.024,.15,width));
-          float rock=roadChips(fieldMetres,footprint);
-          vec3 tone=mix(vec3(.38,.309,.219),vec3(.214,.159,.107),wear);
-          tone*=1.-.24*apron+.089*beads+.21*gravel.b+.18*chips.r;
-          tone*=mix(rock,1.,.62*wear);
-          vec3 verge=mix(tone,vec3(.128,.177,.047),smoothstep(-.15,.34,edge+.16*chips.b+.12*flecks.g));
-          diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+        // The orchard road has completely blended into the valley
+        // survey by station 1575. Keep screen derivatives outside.
+        float apron=0.,route=0.;
+        if(fieldMetres.x<1575.){
+          float alley=(1.-smoothstep(24.,42.,abs(lateral)))*(1.-smoothstep(927.,1005.,fieldMetres.x));
+          vec3 sward=mix(vec3(.094,.145,.037),vec3(.222,.251,.062),.55+.61*coarse.z+.3*gravel.x);
+          diffuseColor.rgb=mix(diffuseColor.rgb,sward,alley);
+          float mainPath=abs(lateral);
+          float entry=min(abs(fieldMetres.x-${yards[0].x}.),abs(fieldMetres.x-${fork}.));
+          float drive=max(entry,-lateral);
+          // Radiused returns at both farm gates. Two pairs of worn paths
+          // converge into the sealed apron at Southport Road.
+          float corner=max(0.,6.-abs(mainPath-drive))*step(0.,lateral)*step(entry,11.);
+          float d=min(mainPath,drive)-corner*corner/24.+.24*coarse.x+.12*gravel.z;
+          apron=1.-smoothstep(${gravelStart}.,${gravelStart+3}.,fieldMetres.x+gravel.g);
+          float radius=3.27+.43*apron;
+          float edge=d-radius;
+          float endZ=fieldMetres.x<1074. ? -960.:-1098.;
+          // Carry gravel and the two wheel paths through the bend. Blend
+          // back to the valley sheet before the next farm's access road.
+          route=(1.-smoothstep(1500.,1575.,fieldMetres.x))*(1.-smoothstep(1.25,3.2,edge))*
+            (1.-smoothstep(endZ,endZ+19.,fieldMetres.y))*(1.-weight);
+          // Parallel seed drills stop short of the road. Leave a grassy
+          // headland and carry the two wheel paths through the break.
+          vec2 beds=fieldMetres-vec2(${headlandTrack.toFixed(4)},${verge.z.toFixed(4)});
+          float fieldEdge=abs(beds.x)-${(headlandTrack-verge.x).toFixed(4)};
+          if(fieldEdge<14. && lateral>2. && beds.y<5.){
+            float axle=abs(beds.x+.13*gravel.x);
+            float end=max(beds.y,${verge.setback}-lateral);
+            float side=max(fieldEdge,${((verge.skip+1)*rowPitch/2).toFixed(4)}-axle);
+            float vergeEdge=max(max(beds.y-.65,fieldEdge-(beds.x<0. ? 10.:0.)),6.-lateral)+.38*chips.g+.26*gravel.z;
+            float grass=1.-smoothstep(1.14,3.24,vergeEdge);
+            float tyre=1.-smoothstep(.115,.32,abs(axle-.91)+.045*chips.b);
+            vec3 seam=mix(sward,vec3(.306,.207,.096),tyre*.77);
+            float bed=1.-smoothstep(.17,.53,max(side,end)+.24*chips.g);
+            float drill=-cos(6.283*beds.x/${rowPitch}+.75*chips.r)*(1.-smoothstep(.16,.64,footprint.x));
+            vec3 loam=vec3(.139,.088,.034)*(1.-.27*drill+.55*gravel.y);
+            // Keep the yellow crop in the aerial layer once individual heads fade.
+            float nearCrop=1.-smoothstep(.11,.37,min(footprint.x,footprint.y));
+            diffuseColor.rgb=mix(diffuseColor.rgb,mix(seam,loam,bed),grass*nearCrop);
+          }
+          ${cutSurface}
+          ${berrySoil}
+          if(route>0.){
+            // Through traffic packs two pairs of paths into the crown.
+            // Lighter tracks peel off into the side road and farm drive.
+            float jitter=.17*coarse.x+.11*gravel.z+.058*chips.r;
+            float through=abs(abs(mainPath-1.64+jitter)-.81);
+            float turning=abs(abs(d-1.64)-.81);
+            float rut=min(through,turning+.19*(1.-smoothstep(0.,5.,lateral)));
+            float wear=1.-smoothstep(.054,.53,rut);
+            float width=max(footprint.x,footprint.y);
+            float beads=(1.-smoothstep(.012,.058,abs(rut-.165)))*(1.-smoothstep(.024,.15,width));
+            float rock=roadChips(fieldMetres,footprint);
+            vec3 tone=mix(vec3(.38,.309,.219),vec3(.214,.159,.107),wear);
+            tone*=1.-.24*apron+.089*beads+.21*gravel.b+.18*chips.r;
+            tone*=mix(rock,1.,.62*wear);
+            vec3 verge=mix(tone,vec3(.128,.177,.047),smoothstep(-.15,.34,edge+.16*chips.b+.12*flecks.g));
+            diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
+          }
         }
         ${valleySoil}
         // Keep narrow tread marks in world metres instead of magnifying
@@ -402,160 +407,162 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
         vec2 picnic=abs(fieldMetres-vec2(${picnicTable.x.toFixed(3)},${picnicTable.z.toFixed(3)}));
-        // Mown swaths follow the contour behind the machine shed. Keep
-        // edge stubble, the grass through the gate and both tractor ruts
-        // in world metres, independent of the aerial texture resolution.
-        vec2 meadow=fieldMetres-vec2(${opening.x.toFixed(3)},${opening.z.toFixed(3)});
-        if(abs(meadow.x)<55. && abs(meadow.y-24.)<35.){
-          float fuzz=.27*chips.r+.39*gravel.g+.11*flecks.b;
-          float d=meadow.y+${rake.bend}*sin(meadow.x*${rake.frequency});
-          float phase=6.2831853*d/${rake.pitch};
-          float swath=.5+.5*cos(phase+.29*gravel.r);
-          float width=abs(fract(d/${rake.pitch}+.5)-.5)*${rake.pitch};
-          float pixel=max(footprint.x,footprint.y);
-          float row=(1.-smoothstep(.125,.58,width+.62*fuzz))*(1.-smoothstep(.36,1.6,pixel));
-          // Stretched fibres run along the cut. Use gradients from the
-          // continuous field so the tips filter away in a shallow view.
-          mat2 comb=mat2(.079,.036,-.018,.52);
-          vec2 fibres=textureGrad(roughnessMap,comb*vec2(meadow.x,d),comb*dx,comb*dy).rg-.5;
-          float mulch=dot(fibres,vec2(.62,.32))+.41*flecks.b;
-          float edge=1.-smoothstep(44.,53.,abs(meadow.x));
-          float cut=edge*smoothstep(.61,1.45,meadow.y+fuzz)*(1.-smoothstep(41.,56.,meadow.y));
-          float strip=1.-smoothstep(.79,2.56,abs(meadow.y-14.5)+2.4*fuzz);
-          float dry=.16+.51*swath+.29*gravel.g+.31*chips.a+.17*coarse.b;
-          vec3 hay=mix(vec3(.135,.156,.031),vec3(.46,.329,.082),clamp(dry,0.,1.));
-          hay=mix(hay,vec3(.395,.238,.063),row*.79);
-          hay*=max(.29,1.+mulch+.16*row*sin(phase*4.)*(1.-smoothstep(.12,.56,pixel)));
-          vec3 hedge=vec3(.079,.136,.027)*(1.+.68*gravel.g+.51*chips.r);
-          diffuseColor.rgb=mix(diffuseColor.rgb,mix(hay,hedge,strip),cut);
-          float fence=smoothstep(2.79,3.39,abs(meadow.x))*(1.-smoothstep(.48,1.61,abs(meadow.y)+fuzz));
-          diffuseColor.rgb=mix(diffuseColor.rgb,hedge,fence*edge);
-          float axle=abs(meadow.x-${tractor.bend}*sin(meadow.y*${tractor.frequency}));
-          float gate=smoothstep(-10.,-5.,meadow.y)*(1.-smoothstep(17.,32.,meadow.y));
-          float wheel=abs(axle-${tractor.halfTrack});
-          float tread=1.-smoothstep(.123,.275,wheel+.21*fuzz);
-          float stagger=.11*step(0.,meadow.x)+.122*step(0.,axle-${tractor.halfTrack});
-          float groove=fract((meadow.y+.76*wheel+.023*chips.b+stagger)/.269)-.5;
-          float aa=clamp(pixel*2.3,.028,.17);
-          float line=1.-smoothstep(.137-aa,.137+aa,abs(groove));
-          float rim=1.-smoothstep(.072-aa,.072+aa,abs(groove+.203));
-          float lug=smoothstep(.004,.023,wheel)*(1.-smoothstep(.154,.191,wheel+.016*chips.r));
-          lug*=(1.-smoothstep(.031,.124,pixel))*(.69+.38*gravel.g+.35*chips.b);
-          float verge=1.-smoothstep(1.58,2.26,axle+fuzz);
-          vec3 rut=mix(vec3(.112,.163,.033),vec3(.284,.171,.077),tread);
-          rut*=1.+.59*chips.a+.43*gravel.g+(.37*rim-.63*line)*lug+.29*flecks.g;
-          diffuseColor.rgb=mix(diffuseColor.rgb,rut,.95*gate*verge);
-          // Embedded in the sloping soil, including the view in the
-          // mirrors. The mark can darken grass and uncover dry earth.
-          float press=textureLod(wheelMarks,${meadowUV},0.).r*(1.-smoothstep(.12,.52,pixel));
-          vec3 pressed=mix(diffuseColor.rgb*.47,vec3(.138,.078,.029),.38+.21*moisture);
-          diffuseColor.rgb=mix(diffuseColor.rgb,pressed,press*(.9+.18*chips.r));
-        }
-        ${shadeLookup}
-        // Grass at the headland turns to moss and fallen leaves in the
-        // shelter of the trees. Use the actual root and shrub footprints.
-        if(fieldMetres.x>909. && fieldMetres.x<1241. && abs(lateral)>6.){
-          float endRow=max(abs(fieldMetres.x-1219.)-6.,abs(lateral)-66.);
-          float hill=max(abs(lateral+82.)-9.,abs(fieldMetres.x-1075.)-153.);
-          float border=min(endRow,hill)+1.7*coarse.z+.74*gravel.r;
-          float hedge=(1.-smoothstep(-.72,5.,border))*smoothstep(6.,10.,abs(lateral));
-          float wood=smoothstep(.31,.88,contact.r+.39*chips.b+.21*flecks.r);
-          vec3 ground=mix(vec3(.089,.134,.026),vec3(.185,.099,.038),wood);
-          ground*=max(.37,1.+.89*chips.g+.85*flecks.b+.58*gravel.r);
-          diffuseColor.rgb=mix(diffuseColor.rgb,ground,hedge*.92);
-        }
-        ${pastureSoil}
-        // Widen the gravel shoulder for a pull-off just outside the
-        // berry rows. Ruts ease out of the traffic lane at both ends.
-        if(abs(fieldMetres.x-${berryBay.x.toFixed(2)})<${berryBay.taper.toFixed(2)} && lateral<0. && lateral>-11.){
-          float station=abs(fieldMetres.x-${berryBay.x.toFixed(2)});
-          float reach=1.-smoothstep(${berryBay.flat.toFixed(2)},${berryBay.taper.toFixed(2)},station);
-          float depth=3.+${berryBay.extra}*reach;
-          float grit=.14*gravel.g+.21*chips.g+.12*flecks.r;
-          float blend=(1.-smoothstep(-.18,.42,-lateral-depth+grit))*smoothstep(2.33,3.69,-lateral);
-          float lane=1.64+5.06*(1.-smoothstep(3.,${berryBay.taper.toFixed(2)},station));
-          float tires=abs(abs(lateral+lane+.27*gravel.r)-.84);
-          float press=1.-smoothstep(.062,.51,tires+.06*chips.b);
-          float tint=1.-.24*press+.21*gravel.b+.29*chips.g+.068*flecks.b;
-          vec3 stone=vec3(.329,.258,.178)*tint*roadChips(fieldMetres,footprint);
-          diffuseColor.rgb=mix(diffuseColor.rgb,stone,blend*reach*1.18/(.18+reach));
-        }
-        // Continue both tire paths from the slab into loose aggregate.
-        // Distances and the contact patch stay in metres at the threshold.
         vec2 service=yardPoint-vec2(-15.,17.);
-        if(abs(service.x-9.)<11. && abs(service.y)<7.){
-          float run=smoothstep(-.35,.67,service.x)*(1.-smoothstep(14.,19.,service.x));
-          float dust=.31*gravel.g+.109*chips.b+.105*flecks.a;
-          float shift=.08*sin(service.x*.57)-.19*smoothstep(6.,14.,service.x);
-          float margin=abs(service.y-shift)+dust;
-          float path=run*(1.-smoothstep(3.11,3.72,margin));
-          float tyre=abs(margin-.964);
-          float wear=1.-smoothstep(.082,.37,tyre);
-          float print=abs(fract(service.x*6.+tyre*2.47+dust*.4)-.5);
-          float tread=(1.-smoothstep(.03,.079,footprint.x))*(1.-smoothstep(.07,.188,tyre))*
-            (1.-smoothstep(.13,.36,print));
-          vec3 dustColor=vec3(.384,.283,.186)*(1.+.27*gravel.r+.39*chips.r-.28*wear-.37*tread);
-          diffuseColor.rgb=mix(diffuseColor.rgb,dustColor*roadChips(service,footprint),.91*path);
-          float tuft=run*smoothstep(3.29,3.86,margin)*(1.-smoothstep(4.24,5.82,margin));
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.117,.164,.043)*(1.+.45*chips.g),.77*tuft);
-        }
-        if(abs(yardPoint.x-23.)<23. && abs(yardPoint.y+16.)<19.){
-          vec2 path=abs(yardPoint-vec2(9.,-14.))-vec2(17.,4.);
-          float offset=length(max(path,vec2(0.)))-5.;
-          float grit=.116*chips.r+.083*flecks.a+.23*gravel.g;
-          float wheel=abs(offset)-.94;
-          float groove=1.-smoothstep(.105,.38,abs(wheel)+grit*.54);
-          float lug=abs(fract(yardPoint.x/.22-abs(wheel)*2.85)-.5);
-          float tread=1.-smoothstep(.066,.28,lug);
-          tread*=(1.-smoothstep(.08,.169,abs(wheel)))*(1.-smoothstep(.029,.124,footprint.x));
-          tread*=1.-smoothstep(24.,26.,yardPoint.x);
-          float loop=smoothstep(6.,13.,yardPoint.x)*(1.-smoothstep(2.38,3.49,abs(offset)+grit));
-          float pad=max(abs(millWay.x),abs(millWay.y))-1.91;
-          float spur=abs(dot(millWay-vec2(-1.17,1.),vec2(.617,.787)));
-          float pathEnd=max(spur-.74,max(millWay.y-7.1,-millWay.y));
-          float well=1.-smoothstep(-.16,.43,min(pad,pathEnd)+grit*1.36);
-          vec3 shale=vec3(.407,.298,.184)*(1.-.34*groove-.31*tread+.21*gravel.r);
-          diffuseColor.rgb=mix(diffuseColor.rgb,shale,.73*loop);
-          float channel=min(abs(yardPoint.y-(${swales[0]})),abs(yardPoint.y-(${swales[1]})));
-          float reach=smoothstep(8.,12.,yardPoint.x)*(1.-smoothstep(25.,28.,yardPoint.x));
-          float bank=reach*(1.-smoothstep(.72,1.29,channel+1.8*grit));
-          vec3 grass=mix(vec3(.094,.139,.029),vec3(.204,.218,.05),.47+chips.g);
-          diffuseColor.rgb=mix(diffuseColor.rgb,grass*(1.-.29*moisture),bank);
-          float gritLight=roadChips(yardPoint,footprint);
-          diffuseColor.rgb*=mix(1.,gritLight,max(loop,well)*(1.-bank));
-          // Let the same roots that darken the ground break up the verge.
-          // Leave the tower's concrete pad and worn approach clear.
-          float edgeGrowth=1.-smoothstep(1.74,2.35,abs(millWay.y-2.36));
-          edgeGrowth*=1.-smoothstep(18.74,19.5,abs(yardPoint.x-25.));
-          edgeGrowth*=smoothstep(.04,.39,contact.r+.24*chips.a+.16*flecks.g);
-          vec3 moss=mix(vec3(.169,.13,.055),vec3(.137,.179,.035),smoothstep(.01,.33,contact.r));
-          diffuseColor.rgb=mix(diffuseColor.rgb,moss,.89*edgeGrowth);
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.268,.206,.142),well*.93);
-        }
-        // A worn shortcut from the cider counter joins the cut aisle
-        // just before the sign. Keep the grass over its broken edges.
-        if(abs(yardPoint.x-36.)<7. && abs(yardPoint.y-7.)<19.){
-          ${pathSection}
-          float aisle=abs(yardPoint.x-39.82+.21*sin(.58*yardPoint.y));
-          float ends=abs(yardPoint.y-6.32)-15.99;
-          float grit=.21*chips.r+.16*flecks.g+.46*gravel.g;
-          // Two worn approaches join the orchard aisle. Let the grass
-          // grow back in the strip under the planks between the seats.
-          float feet=max(abs(picnic.x-1.22)-.38,picnic.y-1.12);
-          float walk=min(feet,min(shortcut,max(aisle-.39,ends)))+.92*grit;
-          float cut=1.-smoothstep(-.25,.37,max(aisle-1.21,ends-.36)+grit*.6);
-          diffuseColor.rgb*=1.+vec3(.14,.18,.01)*cut;
-          vec3 earth=vec3(.313,.214,.122)*(1.+.66*chips.a);
-          float trodden=1.-smoothstep(-.56,.48,walk);
-          diffuseColor.rgb=mix(diffuseColor.rgb,earth,trodden*(.68+.35*stones.b));
-          // Let the gravel fan out at the first picking tree, then
-          // thin to bare soil where the mower follows the trunks.
-          float fork=min(shortcut,max(aisle-.56,ends));
-          float fines=1.-smoothstep(-.27,.16,fork+.55*grit+.15*flecks.b);
-          fines*=1.-smoothstep(-8.9,-4.2,yardPoint.y)*smoothstep(37.,39.4,yardPoint.x);
-          float chipsLight=roadChips(yardPoint,footprint);
-          vec3 sand=vec3(.398,.294,.173)*(.42+.93*chipsLight+.55*coarse.x);
-          diffuseColor.rgb=mix(diffuseColor.rgb,sand,.91*fines);
+        ${shadeLookup}
+        if(fieldMetres.x<1575.){
+          // Mown swaths follow the contour behind the machine shed. Keep
+          // edge stubble, the grass through the gate and both tractor ruts
+          // in world metres, independent of the aerial texture resolution.
+          vec2 meadow=fieldMetres-vec2(${opening.x.toFixed(3)},${opening.z.toFixed(3)});
+          if(abs(meadow.x)<55. && abs(meadow.y-24.)<35.){
+            float fuzz=.27*chips.r+.39*gravel.g+.11*flecks.b;
+            float d=meadow.y+${rake.bend}*sin(meadow.x*${rake.frequency});
+            float phase=6.2831853*d/${rake.pitch};
+            float swath=.5+.5*cos(phase+.29*gravel.r);
+            float width=abs(fract(d/${rake.pitch}+.5)-.5)*${rake.pitch};
+            float pixel=max(footprint.x,footprint.y);
+            float row=(1.-smoothstep(.125,.58,width+.62*fuzz))*(1.-smoothstep(.36,1.6,pixel));
+            // Stretched fibres run along the cut. Use gradients from the
+            // continuous field so the tips filter away in a shallow view.
+            mat2 comb=mat2(.079,.036,-.018,.52);
+            vec2 fibres=textureGrad(roughnessMap,comb*vec2(meadow.x,d),comb*dx,comb*dy).rg-.5;
+            float mulch=dot(fibres,vec2(.62,.32))+.41*flecks.b;
+            float edge=1.-smoothstep(44.,53.,abs(meadow.x));
+            float cut=edge*smoothstep(.61,1.45,meadow.y+fuzz)*(1.-smoothstep(41.,56.,meadow.y));
+            float strip=1.-smoothstep(.79,2.56,abs(meadow.y-14.5)+2.4*fuzz);
+            float dry=.16+.51*swath+.29*gravel.g+.31*chips.a+.17*coarse.b;
+            vec3 hay=mix(vec3(.135,.156,.031),vec3(.46,.329,.082),clamp(dry,0.,1.));
+            hay=mix(hay,vec3(.395,.238,.063),row*.79);
+            hay*=max(.29,1.+mulch+.16*row*sin(phase*4.)*(1.-smoothstep(.12,.56,pixel)));
+            vec3 hedge=vec3(.079,.136,.027)*(1.+.68*gravel.g+.51*chips.r);
+            diffuseColor.rgb=mix(diffuseColor.rgb,mix(hay,hedge,strip),cut);
+            float fence=smoothstep(2.79,3.39,abs(meadow.x))*(1.-smoothstep(.48,1.61,abs(meadow.y)+fuzz));
+            diffuseColor.rgb=mix(diffuseColor.rgb,hedge,fence*edge);
+            float axle=abs(meadow.x-${tractor.bend}*sin(meadow.y*${tractor.frequency}));
+            float gate=smoothstep(-10.,-5.,meadow.y)*(1.-smoothstep(17.,32.,meadow.y));
+            float wheel=abs(axle-${tractor.halfTrack});
+            float tread=1.-smoothstep(.123,.275,wheel+.21*fuzz);
+            float stagger=.11*step(0.,meadow.x)+.122*step(0.,axle-${tractor.halfTrack});
+            float groove=fract((meadow.y+.76*wheel+.023*chips.b+stagger)/.269)-.5;
+            float aa=clamp(pixel*2.3,.028,.17);
+            float line=1.-smoothstep(.137-aa,.137+aa,abs(groove));
+            float rim=1.-smoothstep(.072-aa,.072+aa,abs(groove+.203));
+            float lug=smoothstep(.004,.023,wheel)*(1.-smoothstep(.154,.191,wheel+.016*chips.r));
+            lug*=(1.-smoothstep(.031,.124,pixel))*(.69+.38*gravel.g+.35*chips.b);
+            float verge=1.-smoothstep(1.58,2.26,axle+fuzz);
+            vec3 rut=mix(vec3(.112,.163,.033),vec3(.284,.171,.077),tread);
+            rut*=1.+.59*chips.a+.43*gravel.g+(.37*rim-.63*line)*lug+.29*flecks.g;
+            diffuseColor.rgb=mix(diffuseColor.rgb,rut,.95*gate*verge);
+            // Embedded in the sloping soil, including the view in the
+            // mirrors. The mark can darken grass and uncover dry earth.
+            float press=textureLod(wheelMarks,${meadowUV},0.).r*(1.-smoothstep(.12,.52,pixel));
+            vec3 pressed=mix(diffuseColor.rgb*.47,vec3(.138,.078,.029),.38+.21*moisture);
+            diffuseColor.rgb=mix(diffuseColor.rgb,pressed,press*(.9+.18*chips.r));
+          }
+          // Grass at the headland turns to moss and fallen leaves in the
+          // shelter of the trees. Use the actual root and shrub footprints.
+          if(fieldMetres.x>909. && fieldMetres.x<1241. && abs(lateral)>6.){
+            float endRow=max(abs(fieldMetres.x-1219.)-6.,abs(lateral)-66.);
+            float hill=max(abs(lateral+82.)-9.,abs(fieldMetres.x-1075.)-153.);
+            float border=min(endRow,hill)+1.7*coarse.z+.74*gravel.r;
+            float hedge=(1.-smoothstep(-.72,5.,border))*smoothstep(6.,10.,abs(lateral));
+            float wood=smoothstep(.31,.88,contact.r+.39*chips.b+.21*flecks.r);
+            vec3 ground=mix(vec3(.089,.134,.026),vec3(.185,.099,.038),wood);
+            ground*=max(.37,1.+.89*chips.g+.85*flecks.b+.58*gravel.r);
+            diffuseColor.rgb=mix(diffuseColor.rgb,ground,hedge*.92);
+          }
+          ${pastureSoil}
+          // Widen the gravel shoulder for a pull-off just outside the
+          // berry rows. Ruts ease out of the traffic lane at both ends.
+          if(abs(fieldMetres.x-${berryBay.x.toFixed(2)})<${berryBay.taper.toFixed(2)} && lateral<0. && lateral>-11.){
+            float station=abs(fieldMetres.x-${berryBay.x.toFixed(2)});
+            float reach=1.-smoothstep(${berryBay.flat.toFixed(2)},${berryBay.taper.toFixed(2)},station);
+            float depth=3.+${berryBay.extra}*reach;
+            float grit=.14*gravel.g+.21*chips.g+.12*flecks.r;
+            float blend=(1.-smoothstep(-.18,.42,-lateral-depth+grit))*smoothstep(2.33,3.69,-lateral);
+            float lane=1.64+5.06*(1.-smoothstep(3.,${berryBay.taper.toFixed(2)},station));
+            float tires=abs(abs(lateral+lane+.27*gravel.r)-.84);
+            float press=1.-smoothstep(.062,.51,tires+.06*chips.b);
+            float tint=1.-.24*press+.21*gravel.b+.29*chips.g+.068*flecks.b;
+            vec3 stone=vec3(.329,.258,.178)*tint*roadChips(fieldMetres,footprint);
+            diffuseColor.rgb=mix(diffuseColor.rgb,stone,blend*reach*1.18/(.18+reach));
+          }
+          // Continue both tire paths from the slab into loose aggregate.
+          // Distances and the contact patch stay in metres at the threshold.
+          if(abs(service.x-9.)<11. && abs(service.y)<7.){
+            float run=smoothstep(-.35,.67,service.x)*(1.-smoothstep(14.,19.,service.x));
+            float dust=.31*gravel.g+.109*chips.b+.105*flecks.a;
+            float shift=.08*sin(service.x*.57)-.19*smoothstep(6.,14.,service.x);
+            float margin=abs(service.y-shift)+dust;
+            float path=run*(1.-smoothstep(3.11,3.72,margin));
+            float tyre=abs(margin-.964);
+            float wear=1.-smoothstep(.082,.37,tyre);
+            float print=abs(fract(service.x*6.+tyre*2.47+dust*.4)-.5);
+            float tread=(1.-smoothstep(.03,.079,footprint.x))*(1.-smoothstep(.07,.188,tyre))*
+              (1.-smoothstep(.13,.36,print));
+            vec3 dustColor=vec3(.384,.283,.186)*(1.+.27*gravel.r+.39*chips.r-.28*wear-.37*tread);
+            diffuseColor.rgb=mix(diffuseColor.rgb,dustColor*roadChips(service,footprint),.91*path);
+            float tuft=run*smoothstep(3.29,3.86,margin)*(1.-smoothstep(4.24,5.82,margin));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.117,.164,.043)*(1.+.45*chips.g),.77*tuft);
+          }
+          if(abs(yardPoint.x-23.)<23. && abs(yardPoint.y+16.)<19.){
+            vec2 path=abs(yardPoint-vec2(9.,-14.))-vec2(17.,4.);
+            float offset=length(max(path,vec2(0.)))-5.;
+            float grit=.116*chips.r+.083*flecks.a+.23*gravel.g;
+            float wheel=abs(offset)-.94;
+            float groove=1.-smoothstep(.105,.38,abs(wheel)+grit*.54);
+            float lug=abs(fract(yardPoint.x/.22-abs(wheel)*2.85)-.5);
+            float tread=1.-smoothstep(.066,.28,lug);
+            tread*=(1.-smoothstep(.08,.169,abs(wheel)))*(1.-smoothstep(.029,.124,footprint.x));
+            tread*=1.-smoothstep(24.,26.,yardPoint.x);
+            float loop=smoothstep(6.,13.,yardPoint.x)*(1.-smoothstep(2.38,3.49,abs(offset)+grit));
+            float pad=max(abs(millWay.x),abs(millWay.y))-1.91;
+            float spur=abs(dot(millWay-vec2(-1.17,1.),vec2(.617,.787)));
+            float pathEnd=max(spur-.74,max(millWay.y-7.1,-millWay.y));
+            float well=1.-smoothstep(-.16,.43,min(pad,pathEnd)+grit*1.36);
+            vec3 shale=vec3(.407,.298,.184)*(1.-.34*groove-.31*tread+.21*gravel.r);
+            diffuseColor.rgb=mix(diffuseColor.rgb,shale,.73*loop);
+            float channel=min(abs(yardPoint.y-(${swales[0]})),abs(yardPoint.y-(${swales[1]})));
+            float reach=smoothstep(8.,12.,yardPoint.x)*(1.-smoothstep(25.,28.,yardPoint.x));
+            float bank=reach*(1.-smoothstep(.72,1.29,channel+1.8*grit));
+            vec3 grass=mix(vec3(.094,.139,.029),vec3(.204,.218,.05),.47+chips.g);
+            diffuseColor.rgb=mix(diffuseColor.rgb,grass*(1.-.29*moisture),bank);
+            float gritLight=roadChips(yardPoint,footprint);
+            diffuseColor.rgb*=mix(1.,gritLight,max(loop,well)*(1.-bank));
+            // Let the same roots that darken the ground break up the verge.
+            // Leave the tower's concrete pad and worn approach clear.
+            float edgeGrowth=1.-smoothstep(1.74,2.35,abs(millWay.y-2.36));
+            edgeGrowth*=1.-smoothstep(18.74,19.5,abs(yardPoint.x-25.));
+            edgeGrowth*=smoothstep(.04,.39,contact.r+.24*chips.a+.16*flecks.g);
+            vec3 moss=mix(vec3(.169,.13,.055),vec3(.137,.179,.035),smoothstep(.01,.33,contact.r));
+            diffuseColor.rgb=mix(diffuseColor.rgb,moss,.89*edgeGrowth);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.268,.206,.142),well*.93);
+          }
+          // A worn shortcut from the cider counter joins the cut aisle
+          // just before the sign. Keep the grass over its broken edges.
+          if(abs(yardPoint.x-36.)<7. && abs(yardPoint.y-7.)<19.){
+            ${pathSection}
+            float aisle=abs(yardPoint.x-39.82+.21*sin(.58*yardPoint.y));
+            float ends=abs(yardPoint.y-6.32)-15.99;
+            float grit=.21*chips.r+.16*flecks.g+.46*gravel.g;
+            // Two worn approaches join the orchard aisle. Let the grass
+            // grow back in the strip under the planks between the seats.
+            float feet=max(abs(picnic.x-1.22)-.38,picnic.y-1.12);
+            float walk=min(feet,min(shortcut,max(aisle-.39,ends)))+.92*grit;
+            float cut=1.-smoothstep(-.25,.37,max(aisle-1.21,ends-.36)+grit*.6);
+            diffuseColor.rgb*=1.+vec3(.14,.18,.01)*cut;
+            vec3 earth=vec3(.313,.214,.122)*(1.+.66*chips.a);
+            float trodden=1.-smoothstep(-.56,.48,walk);
+            diffuseColor.rgb=mix(diffuseColor.rgb,earth,trodden*(.68+.35*stones.b));
+            // Let the gravel fan out at the first picking tree, then
+            // thin to bare soil where the mower follows the trunks.
+            float fork=min(shortcut,max(aisle-.56,ends));
+            float fines=1.-smoothstep(-.27,.16,fork+.55*grit+.15*flecks.b);
+            fines*=1.-smoothstep(-8.9,-4.2,yardPoint.y)*smoothstep(37.,39.4,yardPoint.x);
+            float chipsLight=roadChips(yardPoint,footprint);
+            vec3 sand=vec3(.398,.294,.173)*(.42+.93*chipsLight+.55*coarse.x);
+            diffuseColor.rgb=mix(diffuseColor.rgb,sand,.91*fines);
+          }
         }
         // A 125 mm chalk line belongs only to the signed parking space.
         // Filter the edges in screen space so the two lines hold at an angle.
