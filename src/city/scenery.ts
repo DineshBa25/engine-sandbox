@@ -285,5 +285,5 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.visible=mesh.layers.mask!==0;
     }
   }
-  return { addresses, pine:pineCurb(), planting, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
+  return { addresses, pine:pineCurb(), planting, homes, shopDoor, market, studio, pavingTops, anchor:anchors.add, cut:roomCut(), view, shade, turfContact:contact, front, lamps, random, choose, solids, world, box, part, beam, tree, finish:buildNow(finishSteps), finishSteps, detail, parking, storefronts, salons, floodlight };
 }

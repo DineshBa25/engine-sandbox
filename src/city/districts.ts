@@ -22,6 +22,7 @@ import { isFlagship, room } from "./cafe/plan";
 import { coffeeHouse } from "./cafe/interior";
 import { fillingStation } from "./fillingStation";
 import { greens, greenSigns } from "./park/crownGreen";
+import { marinaGardens } from "./park/marina";
 import { greenBlock, residential, parkNearHomes } from "./neighborhood";
 import { hydrantMarkers } from "./architecture/frontage";
 import { centralAvenue } from "./central";
@@ -233,6 +234,7 @@ export function* buildDistricts(city: City) {
   }
   // Preserve established curbside model IDs before assigning home parking.
   parkNearHomes(city,driveways);
+  const gardenView=yield* marinaGardens(city);
   greenSigns(city);
   const library=gates.filter(g=>g.street!==centralAvenue);
   trailSigns(city,library);
@@ -246,5 +248,6 @@ export function* buildDistricts(city: City) {
     fittings(x,z,y,time);
     halls.update(x,z,y,time);
     fronts.update(x,z,y);
+    gardenView();
   },{hotel:halls.encounter,officeAt:halls.officeAt,lobbyRoofs:halls.roofs,water});
 }

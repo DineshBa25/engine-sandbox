@@ -1336,3 +1336,11 @@ From the last parking bay on Marina Way, the lawn on the town side of Southport 
 ### Crossing Southport from the parking bay
 
 Stay on the stripes and look both ways before stepping out. A vehicle that has already reached the stripes can still be crossing. The extra exit check in 1798814745 applies when the front bumper is still short of that crossing. A walker waiting on the sidewalk does not hold up the street. The through road has no pedestrian phase here.
+
+### Marina Gardens on a phone
+
+The garden is on the parking side of Southport Road. Choose South Inlet for the parking bay and Orchard Farm for the farmhouse. The beds use overlapping leaf sprays, with additional stalks and raised petals nearby. Viewed from directly above, the canopy of the small plants can look thin. The street lights use baked pools on the ground, so shadows from individual leaves do not move within those pools.
+
+The signed package passed the Android file, signature and permission checks. The driving and walking captures use Chromium with the packaged game files. Installation, sustained frame times and the appearance of the fine foliage in motion on a physical phone remain unverified.
+
+A repeated software WebGL measurement at the parking bay in 1798818070 found a 23.9% median paired slowdown facing the sign. Keep this build out of production until the view has been profiled. Earlier garden drafts and the standalone signed APK remain available for comparison.

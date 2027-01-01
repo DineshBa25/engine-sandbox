@@ -1,4 +1,5 @@
 import {greens, greenEntrance} from "./park/crownGreen";
+import {marinaBlock,marinaWalk} from "./park/marinaWalk";
 import {crownGardens,meadowGarden} from "./architecture/gardenTrees";
 import {centralAvenue,pocket} from "./central";
 import {pineAvenue} from "./junctions";
@@ -29,15 +30,20 @@ export function greenBlock(city:City,b:Block,park:boolean,homes=false) {
   residentialWalk(city,b,homes);
   if(!park) return;
   if(greens.includes(b))return greenEntrance(city,b);
-  city.pavingTops.add(x,z,inner,depth,lawnHeight);
+  if(b!==marinaBlock)city.pavingTops.add(x,z,inner,depth,lawnHeight);
   city.pavingTops.add(x,z,inner,3,.149);
   city.pavingTops.add(x,z,3,depth,.149);
   city.box("#d9c495",x,.024,z,inner,.25,3);
   for(const s of [-1,1]) {
     const v=z+s*(depth+3)/4;
     city.box("#d9c495",x,.024,v,3,.25,(depth-3)/2);
-    for(const side of [-1,1])city.part(crownGardens(x,z) || x>540 && z> -1150 && z< -1020 ? "turf":"box",
-      "#7e994e",x+side*(inner+3)/4,.004,v,(inner-3)/2,.246,(depth-3)/2);
+    for(const side of [-1,1]){
+      if(b===marinaBlock && side>0 && s<0){marinaWalk(city);continue;}
+      const u=x+side*(inner+3)/4;
+      if(b===marinaBlock)city.pavingTops.add(u,v,(inner-3)/2,(depth-3)/2,lawnHeight);
+      city.part(crownGardens(x,z) || x>540 && z> -1150 && z< -1020 ? "turf":"box",
+        "#7e994e",u,.004,v,(inner-3)/2,.246,(depth-3)/2);
+    }
   }
 }
 

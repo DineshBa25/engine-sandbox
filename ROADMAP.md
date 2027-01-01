@@ -1201,10 +1201,17 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Check the Sierra and Integra from both cameras. Stop drawing distant garages and batches completely screened by an opaque wall, including checks in the mirrors.
 - [x] Park, cross Southport on foot, sit at the bench and operate the shutters. Check five emulated screen sizes from 320 × 568 to 1280 × 720.
 - [ ] Check moving gravel and wet highlights on a physical phone. Compare with the gravel in the two driver views in the gallery.
-- [ ] Finish the lawn beside the Marina Way parking bay. Keep the sight lines across Southport, the sidewalk and the crossing open.
+- [x] Finish the lawn beside the Marina Way parking bay. Keep the sight lines across Southport, the sidewalk and the crossing open.
 
 ### Crossing to the farm after a detour through the park
 
 - [x] Reproduce a delivery van blocking the far crossing when a visitor steps off the Marina Way curb after traffic has committed to the junction.
 - [x] Hold approaching and turning vehicles before the exit stripes while they have stopping room. Keep the junction reserved and let them continue when the walker clears it.
 - [x] Sweep 411 approaches in the traffic simulation. Confirm that the van moves off again after straight and turning arrivals.
+
+### Marina Gardens on the walk to Orchard Farm
+
+- [x] Join the South Inlet parking bay to the park path, use the same grade for the paving and walking height, and light the route in rain.
+- [x] Build two cedar arbors with working benches, plant the borders and add an illustrated field guide. Check the park from both directions on foot.
+- [x] Reduce the submitted garden geometry separately for the driving and mirror cameras. Preserve nearby flowers and the resolution of the sign.
+- [ ] Check the apparent motion of fine foliage and the legibility of the guide while walking on a physical Android phone. Measure frame times at both ends of the path.

@@ -2,6 +2,7 @@ import * as T from "three";
 import { centralAvenue,centralBlocks } from "../central";
 import { dayShadow } from "../lighting";
 import { gardenSeat } from "../park/seaport";
+import { promenade, shelters } from "../park/marinaWalk";
 import type { groundShade } from "../shade";
 import { concreteFinish } from "../weather/concrete";
 import type { WeatherFront } from "../weather/conditions";
@@ -34,18 +35,25 @@ export function trailPavers(shade:ReturnType<typeof groundShade>,front:WeatherFr
     `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
       vec2 pixel=fwidth(paverLocal)+.0003;
       float sharp=1.-smoothstep(.024,.18,max(pixel.x,pixel.y));
-      bool pad=halfSize.y>1.5;
-      vec2 edge=halfSize-abs(paverLocal);
+      // Orient the joints with Marina Way's walk. Use city coordinates
+      // along the run so the incline and level stretch meet mid-brick.
+      bool alongZ=abs(site.x-${promenade.axis})<${promenade.half+.001}
+        && site.z>=${promenade.first-.001} && site.z<=${promenade.last+.001};
+      vec2 local=alongZ ? paverLocal.yx:paverLocal;
+      vec2 span=alongZ ? halfSize.yx:halfSize;
+      float run=alongZ ? site.z:site.x;
+      bool pad=span.y>1.5;
+      vec2 edge=span-abs(local);
       float rim=pad ? min(edge.x,edge.y):edge.y;
       // Staggered sandstone with a dark brick soldier course on each side.
       vec2 pitch=vec2(.48,.305);
-      vec2 grid=vec2(site.x,paverLocal.y)/pitch;
+      vec2 grid=vec2(run,local.y)/pitch;
       grid.x+=.5*mod(floor(grid.y+.5),2.);
       grid.y+=.5;
       bool trim=rim<.202;
       if(trim) {
         pitch=vec2(.135,.202);
-        grid=vec2(pad && edge.x<edge.y ? site.z:site.x,rim)/pitch;
+        grid=vec2(pad && edge.x<edge.y ? site.z:run,rim)/pitch;
       }
       vec2 cut=abs(fract(grid+.5)-.5)*pitch;
       float joint=min(cut.x,cut.y);
@@ -61,7 +69,17 @@ export function trailPavers(shade:ReturnType<typeof groundShade>,front:WeatherFr
         float sun=0.;
         vec2 along=site.z-gates;
         vec2 seat=site.xz-vec2(${gardenSeat.x.toFixed(2)},${gardenSeat.z.toFixed(2)});
-        if(abs(seat.y)<8. && abs(seat.x)<3.){
+        if(abs(site.x-${promenade.axis})<5. && site.z>${promenade.first} && site.z<${promenade.last}){
+          vec2 stool=site.x<${promenade.axis} ? vec2(${shelters[0].x},${shelters[0].z}):vec2(${shelters[1].x},${shelters[1].z});
+          vec2 p=site.xz-stool;
+          nearShade=.73*shadeRect(vec2(p.x,abs(p.y)-.883),vec2(.26,.073),.14)
+            +.22*shadeRect(p,vec2(.28,1.07),.31)
+            +.65*shadeRect(abs(paverLocal)-vec2(1.25,1.58),vec2(.185),.19);
+          sun=shadeRect(p-sunOffset*.46,vec2(.27,1.06),.096);
+          vec2 slats=paverLocal-sunOffset*2.82;
+          float beam=abs(mod(slats.y+.159,.318)-.159);
+          sun=max(sun,(1.-smoothstep(.044,.097,beam))*sharp*shadeRect(slats,vec2(1.72,1.96),.058));
+        }else if(abs(seat.y)<8. && abs(seat.x)<3.){
           // The Harbor path and the seating pad meet edge to edge.
           // Only the two feet and slats cast shadows onto these pavers.
           nearShade=.71*shadeRect(vec2(abs(seat.x)-.866,seat.y),vec2(.081,.267),.147)

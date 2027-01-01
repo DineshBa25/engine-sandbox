@@ -6823,3 +6823,23 @@ An isolated replay used an Express van already admitted to the Orchard Walk junc
 The collision test found no overlaps in either sweep. In the new run nobody waited for more than 24 consecutive ticks. This measures passage at one crossing with a single vehicle. The new check uses the lane and existing turn length when someone is on the relevant stripes. It adds no rendering resources.
 
 At the matched browser frame in the van test, the 3D buffer was 1266 × 519. Separate runs without staged traffic reached the same crossing with 108 submissions and 640,191 triangles by day and 93 submissions and 453,328 triangles at night in rain. Both walks continued to the bench and Meadow Trail entrance. These are two gameplay samples with different traffic and weather.
+
+### Marina Gardens · January 1, 2027
+
+I repeated the drive to the South Inlet bay with Android builds 1798814745 and 1798818070. Both used the default graphics setting and the same simulated gamepad inputs. Measurements include secondary passes, including the mirrors when enabled. The last column counts the new plant and sign geometry across all passes. Trees and bench hardware use the existing city batches.
+
+| Camera | 3D buffer | Draws before → after | Triangles before → after | Garden triangles |
+| --- | --- | --- | --- | --- |
+| Integra driver, day | 1223 × 565 | 928 → 932 | 2,733,784 → 2,767,191 | 15,587 |
+| Integra parked | 1223 × 565 | 386 → 389 | 1,666,848 → 1,675,969 | 3,809 |
+| Sign at 320 px width | 463 × 759 | 643 → 645 | 793,778 → 811,392 | 9,020 |
+| Path entrance | 1223 × 501 | 667 → 669 | 978,933 → 1,007,362 | 18,059 |
+| First arbor, desktop | 1280 × 654 | 902 → 904 | 1,175,125 → 1,194,618 | 10,583 |
+| Sierra parked, rain at night | 1223 × 565 | 809 → 812 | 1,001,944 → 1,011,776 | 4,520 |
+| Path entrance, rain at night | 1223 × 501 | 644 → 646 | 743,994 → 772,443 | 18,059 |
+
+The first attempt always submitted the 31,861 bed triangles together and used a separate instance batch for the sign. That hit the city's ceiling of 650 instanced meshes. The revised sign uses the same 1024 × 840 sheet as the beds. The packed normal, colour and UV attributes occupy ten bytes per vertex, in addition to the position. The 16-bit index buffer contains separate runs for the main view and mirror. Each small group drops raised flowers first and then the stones, without removing the underlying plants. At the entrance in daylight, resident geometry and texture counts went from 758 and 166 to 760 and 167. JavaScript heap samples were 578.3 and 584.6 MB. The sheet and added strip in the contact texture cost about 5.04 MiB together including mip levels.
+
+For comparison with the currently hosted farm, I also replayed the walk from the Sierra to the farmhouse in build 1798818070. At the gate the archived website build used 580 calls and 1,043,238 triangles. The new frame used 233 calls and 746,683 triangles. This comparison spans many changes, including previous work to hide distant scenery. The earlier test did not record the framebuffer dimensions, so the gallery leaves those unknown.
+
+I also compared 1798814745 and 1798818070 on foot beside the parked Sierra in daylight. Both sessions rendered 1223 × 501 pixels and used the same simulated clock. I alternated the order and discarded the first two pairs, leaving 12 pairs. The median within-pair time increase was 23.9%. The new view was faster in two pairs. Median wall times including one pixel readback were 1,648 ms and 2,332 ms. At the start of the samples, used heap after collection was 538.7 and 545.0 MiB. The two initial loads took 82.8 and 172.2 seconds in software Chromium with differing contention. These wall times include browser and test costs and don't predict hardware FPS. The increase at this angle merits isolating the plant rendering cost before promotion.

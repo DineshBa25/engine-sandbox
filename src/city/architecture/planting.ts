@@ -43,10 +43,10 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
   noise.minFilter=T.LinearMipmapLinearFilter;
   noise.generateMipmaps=noise.needsUpdate=true;
   const mat=new T.MeshStandardMaterial({map:noise,roughness:1});
-  // Pack the two residential strips into one mask, skipping the 606 m
-  // between them. Both use four texels per metre at the front walk.
-  const west=[-1492,-1350],axes=[pineAvenue,meadowRoad],split=(pineAvenue+meadowRoad)/2;
-  const density=4,w=512*density,strip=64*density,h=2*strip;
+  // Pack the two residential strips and the garden into a single
+  // four-texel-per-metre contact mask. Stay within 2048 px on mobile.
+  const west=[-1492,-1350,410],axes=[pineAvenue,meadowRoad,-1113],split=(pineAvenue+meadowRoad)/2;
+  const density=4,w=512*density,strip=64*density,h=axes.length*strip;
   const pixels=new Uint8Array(w*h);
   const contactMap=new T.DataTexture(pixels,w,h,T.RedFormat);
   contactMap.magFilter=T.LinearFilter;
@@ -54,7 +54,7 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
   contactMap.generateMipmaps=contactMap.needsUpdate=true;
   mat.addEventListener("dispose",()=>contactMap.dispose());
   function contact(x:number,z:number,width:number,depth:number,fade:number,strength=.73){
-    const row=Number(z>=split);
+    const row=z<0 ? 2:Number(z>=split);
     const u=(x-west[row])*density-.5,v=(z-axes[row])*density+strip/2-.5;
     const a=width*density/2,b=depth*density/2,r=fade*density;
     if(u-a-r<0 || u+a+r>=w-1 || v-b-r<0 || v+b+r>=strip-1)return;
@@ -74,9 +74,11 @@ export function turfMaterial(shade:ReturnType<typeof groundShade>){
       float turf=texture2D(map,site.xz*.255).r-.5;
       float clumps=texture2D(map,site.xz*.0068).r-.5;
       float blades=texture2D(map,vec2(site.x+.37*site.z,site.z*.54)).r-.5;
-      float row=step(${split.toFixed(1)},site.z);
-      vec2 local=site.xz-mix(vec2(${west[0]}.,${axes[0]}.),vec2(${west[1]}.,${axes[1]}.),row);
-      vec2 yard=local/vec2(${w/density}.,${h/density}.)+vec2(0.,.25+.5*row);
+      float row=site.z<0. ? 2.:step(${split.toFixed(1)},site.z);
+      vec2 origin=row>1. ? vec2(${west[2]}.,${axes[2]}.):
+        mix(vec2(${west[0]}.,${axes[0]}.),vec2(${west[1]}.,${axes[1]}.),row);
+      vec2 local=site.xz-origin;
+      vec2 yard=local/vec2(${w/density}.,${h/density}.)+vec2(0.,(.5+row)/${axes.length}.);
       float contact=texture2D(gardenContact,yard).r*(1.-smoothstep(31.,32.,abs(local.y)));
       float cut=sin(site.z*2.34+.24*sin(site.x*.47));
       cut*=1.-smoothstep(.2,.96,fwidth(site.z));
