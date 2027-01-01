@@ -5038,3 +5038,15 @@ TypeScript, Vite, all 1,232 tests, the package manifest, v2 and v3 signing check
 The final Sierra run covered 251.7 m from the barn to the fork, with a full stop at the Orchard Walk exit before the turn. All four braking points recorded zero end speed. No collisions or browser errors were reported. The full comparison viewer passed all 16 pairs at 320 and 1280 pixels wide. The first four compare the website and new APK. The other twelve compare Android builds 1798796423 and 1798799344.
 
 At 10:54 UTC on January 1, GitHub still showed main at `d2b3197` and dev/mobile-simulator at `e30ba5b` with the failed preview. The public city still used `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The new files are `index-BMINOGvF.js` and `world-D0pmnYyf.js`. The release check is scheduled for 18:03 UTC, after the recorded Vercel limit ends at 17:54:42 UTC. Publication is still pending.
+
+### Lavender Hill · January 1, 2027
+
+The ground between the fork on Orchard Walk and Southport Road was a nearly unbroken lawn. The new turn through the split rails leads to a gravel loop and a timber drying shed, with 2,384 lavender plants on the surrounding land. The highest sampled ground is 4.33 m above the approach. The path climbs at up to 6.5% and crosses a level landing at 2.08 m. The change leaves the adjoining road at its existing height.
+
+The first drive exposed an empty patch behind the loop, a hard-to-read sign, weeds on the driveway and light spilling across the tin roof. The walk revealed a gap under one lantern and a steep slope across the bench. The final build reverses the misplaced block of rows, moves and enlarges the sign, clears the gravel, shades the roof, seats the posts and grades the path. The cut flowers now have tapered tips, paired leaves and shadows beneath their vases.
+
+In offline Chromium, the Sierra in clear daylight and the Integra in night rain completed eight driving legs each. Each car parked by the shed, shut down, and restarted after a walk to the rack and bench. Both returned through the gate, continued toward Port Alder and stopped with no blocked movements or browser errors. The eight stop positions per car were within 3 cm of their positions in build 1798799344. Both walkers lowered and raised the rack, sat down, stood up and walked back to the car. The rendering trace showed the rack and ropes move together and return to the original height.
+
+Build 1798802810 passed TypeScript, Vite, 1,232 tests, the APK manifest and signature checks, and a byte comparison of all 75 game files including 20 GLBs. The Android signing certificate is unchanged. The 12-view offline comparison passed at 320 and 1280 px. Browser captures cover 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720 emulated viewports. Physical Android installation and sustained mobile performance remain unverified.
+
+At 11:46 UTC, GitHub still showed main at `d2b3197` and dev/mobile-simulator at `e30ba5b`. The public site returned `index-BwhhaOob.js` and `world-CjKXq6E0.js`. This build has `index-DzD5CSEi.js` and `world-B06fOQV9.js`. The Vercel release window for this checkpoint opens at 17:54:42 UTC.

@@ -1310,3 +1310,9 @@ The tall central foliage still uses textured surfaces. You can see individual fo
 Path lighting covers the first visitor aisle on each side of the drive. Rows farther out remain dark. The foliage lighting uses local shading and cannot reproduce every branch shadow. The lamp posts and bases are solid. Walk along the cut grass to pass them.
 
 The renderer now checks the eight lower sprays against each camera. It still draws all eight for a tree when part of one spray enters the picture. This keeps nearby leaves together at the edge of a turn. The distance changeover can still be visible on a long, straight view between the trees. The motion captures sample particular points on the drive. They cannot rule out a one-frame flicker on a phone.
+
+### Lavender Hill
+
+The rows use intersecting textured surfaces drawn from original flower and leaf patterns. At arm’s length, particularly looking straight down a row in rain, some stems still look flat. The drying shed has individually modeled bouquets. Its crank operates the rack, while the bottles on the counter are scenery. There is no purchase interaction here.
+
+Orchard Walk shows the turn on the dashboard map. The loop shares the entrance in both directions. Check for another vehicle before pulling back onto the road. The simulated hill and the turn have not been tested on a physical phone.

@@ -6689,3 +6689,19 @@ Whole-scene counts can also change when small differences in position bring dist
 I repeated the timing run across the rows in daylight. The submitted meshes confirmed that neither the body of the Sierra nor its shadow entered either frame. I compared 1798796423 with 1798799344 at 1223 × 501 on the same software GPU. After two warmup pairs, 24 pairs alternated the order of the tabs and waited on a WebGL readback. Median submissions went from 426 to 428 draws and 977,566 to 993,354 triangles (+1.6%). The renderer ended with 651 and 653 geometries and 82 textures each. JS heap after collection was 506.8 and 512.3 MiB.
 
 The earlier and final builds had median frame times of 1,255 ms and 1,477 ms respectively. Their middle halves spanned 1,054–2,031 ms and 1,191–2,174 ms. The median change within a pair was +6.7%, with the final build faster in 10 of 24 pairs. Timing varied substantially. A percentile bootstrap of the paired median with 10,000 resamples gave a wide range from −19.7% to +34.3%. These runs show a small, reproducible rise in geometry and a possible slowdown. Check frame times and the cost of shading the orchard on a physical phone before increasing foliage density.
+
+### Lavender Hill in Android build 1798802810
+
+Each flowering row shares a 1024 × 512 texture with the other rows. The 2,384 plants use 57,216 vertices in a single indexed batch. In each group of up to nine plants the two main sprays remain visible beyond the near range. Four additional sprays enter at 17 m and leave at 20 m of camera detail distance. The renderer selects the index ranges for the windshield and mirror separately.
+
+Compared with build 1798799344 in offline Chromium, ten stops in daylight and the corresponding ten in rain at night had a median increase of one main-view draw and 7.5 total draws. Some differences include traffic and aircraft. The largest change in total draws was 72 looking across the rows. That frame included 738 glazing, wings and control surfaces that were absent in the earlier capture. The flower section itself took three draws in that view.
+
+| Sierra in daylight | Previous total draws | New total draws | Previous triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Driver approaching the sign | 1,428 | 1,433 | 1,832,364 | 1,865,383 |
+| Parked beside the counter | 1,266 | 1,275 | 1,122,914 | 1,154,199 |
+| Walking toward the hill | 794 | 798 | 1,053,825 | 1,068,503 |
+
+A separate parked comparison alternated two warm tabs at the same coordinates and 1223 × 565 rendering resolution. After two warmup pairs, 24 pairs including pixel readback had medians of 1,036 ms and 1,211 ms on the software renderer. The median within-pair increase was 15.7%. The newer build was faster in 8 of 24 pairs. Collected JS heap rose from 511 to 522 MiB. Geometry and texture counts in these tabs rose from 671 and 58 to 680 and 60.
+
+The full route runs took 306 to 307 seconds to start under concurrent browser and test workloads. The separate parked runs took 123 seconds for the new build and 69 seconds for the old one, with different concurrent work during startup. None of those load timings isolate the cost of the change. The route clock advances without drawing intermediate frames. The paired timings use full frames and a GPU readback on software. Neither measurement predicts sustained phone FPS.

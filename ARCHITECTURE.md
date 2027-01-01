@@ -4036,3 +4036,11 @@ The strip width and mulch follow [University of Vermont orchard floor guidance](
 Each of the four low boughs has two sprays of folded leaves. `appleShoots` measures each spray from its final indexed vertices. At construction, `instancedTrees` transforms the eight boxes per tree with the same float32 data as the shader. Each has a 13 mm margin. Their union also enlarges the parent bounds.
 
 Only nearby cells test those boxes. Each camera starts showing this detail within 7.4 m of the cell and keeps it until 8.6 m. If any spray can be seen, the tree contributes all eight sprays to that camera. When the visible trees match, both lenses share a draw list. When they differ, the mirror gets a separate set of instance transforms and tints while the two views still share a single vertex and index buffer. Camera changes clear the old counts before the next render.
+
+### Lavender Hill on Orchard Walk
+
+The gap at x = 931.5 m connects to a level gravel loop around an alder. The two shoulders and the drive meet in the existing roadbed mesh. A 47 by 15 grid of heights shapes the slope beside the loop. The two middle bands along the path share their lateral height so the grade runs in the direction of travel. `fieldRise` interpolates on the same diagonals as the terrain triangles. Wheels, feet, trees, flower crowns and bench legs use that survey. The footpath and mulch live in the ground material to avoid an extra pavement layer.
+
+`lavenderLayout` supplies the planted rows to the 3D model, ground material and dashboard. Plants are 1.04 m apart with 2.28 m between rows, within [Penn State Extension’s recommended ranges](https://extension.psu.edu/agritourism-diversification-lavender-production). The field visit and farm shop at [Jardin du Soleil in Sequim](https://www.jardindusoleil.com/) informed the walk from the shed into the rows. The site layout, signs, bouquets and flower textures are original.
+
+The drying rack uses elapsed simulator time. Both ropes lengthen by the same distance the bar drops. The crank turns through the corresponding angle on a 71 mm drum. Reversing the action halfway preserves the current position. The seat at the top uses the same picnic and drink interactions as the farm’s other benches.

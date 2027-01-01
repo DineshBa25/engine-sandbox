@@ -17,6 +17,7 @@ import {highTunnels,houses} from "../src/city/aviation/highTunnels";
 import {grapeHarvest} from "../src/city/aviation/grapeHarvest";
 import {gate as ridgeGate,plot as vines,lastVine,stop as turnout,hillsidePoint} from "../src/city/aviation/vineyardLayout";
 import {farmReading} from "../src/city/aviation/farmDashboard";
+import {dryingShed,flowerBench,plotPoint} from "../src/city/aviation/lavenderLayout";
 import {orchardBasket} from "../src/city/retail/orchardBasket";
 import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
@@ -1046,6 +1047,48 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     assert.ok(Math.abs(hits[0].point.y-datum-bankRise(d))<.001);
   }
   for(let x=771;x<995;x++)clear(x,footway(x));
+  // The visitor walk climbs the same triangulated ground the wheels
+  // sample. Its two edges and the open loop must stay clear of posts.
+  for(const side of [-1,1])for(let v=1;v<=28;v++){
+    const {x,z}=plotPoint(side*8*T.MathUtils.smoothstep(v,9,24),v);
+    assert.ok(!solids.blocked(x,z,clear(x,z),1.48));
+  }
+  for(let i=0;i<=24;i++){
+    const a=i*Math.PI/24;
+    const {x,z}=plotPoint(-8*Math.cos(a),28+8*Math.sin(a));
+    assert.ok(!solids.blocked(x,z,clear(x,z),1.48));
+  }
+  for(let u=-18.35;u> -67;u-=1.43)for(const v of [21.38,22,22.68]){
+    const {x,z}=plotPoint(u,v),h=clear(x,z);
+    const hits=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0)).intersectObject(inset);
+    assert.equal(hits.length,1);
+    assert.ok(Math.abs(hits[0].point.y+.09-h)<.001,`lavender path at ${x}, ${z}`);
+    assert.equal(farmRoad(x,z),h);
+  }
+  const hilltop=plotPoint(-66.7,22);
+  const seated=setView(hilltop.x,hilltop.z,0,{...home.truck,...hilltop,height:hilltop.y+.09});
+  assert.equal(seated?.place?.stool,flowerBench);
+  assert.equal(farmReading(hilltop.x,hilltop.z),"LAVENDER HILL");
+  assert.ok(fieldRise(flowerBench.x,flowerBench.z)>1);
+  for(const v of [-1,1])
+    assert.ok(Math.abs(fieldRise(flowerBench.x,flowerBench.z+v)-flowerBench.y-.09)<.02);
+  assert.ok(solids.blocked(dryingShed.x,dryingShed.z,0,.29));
+  const counter=plotPoint(-12.3,26.5);
+  const visitShed=(t:number)=>setView(counter.x,counter.z,t,{...home.truck,...counter,height:clear(counter.x,counter.z)});
+  const action=visitShed(1);
+  assert.equal(action?.action,"Lower drying rack");
+  const bundles=farms.getObjectByName("Lavender Hill / drying rack")!;
+  const cord=farms.getObjectByName("Lavender Hill / tackle")!;
+  const lift=bundles.position.y,tie=lift+cord.scale.y;
+  action!.use!();
+  for(let n=1;n<=8;n++)visitShed(1+n*.25);
+  assert.ok(bundles.position.y<lift-.73);
+  assert.ok(Math.abs(bundles.position.y+cord.scale.y-tie)<.001);
+  const hoist=visitShed(3);
+  assert.equal(hoist?.action,"Raise drying rack");
+  hoist!.use!();
+  for(let n=1;n<=8;n++)visitShed(3+n*.25);
+  assert.equal(bundles.position.y,lift);
   for(let x=995;x<=1154;x++)clear(x,roads[0](x));
   // Check both tyre paths through the open shoulders. No second layer
   // under a turn, sudden steering kink, or hidden fence across a driveway.

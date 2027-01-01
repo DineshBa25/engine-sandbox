@@ -5,7 +5,7 @@ import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
 import {orchardEdges} from "./orchardEdges";
-import {pasture,visitorMap,frontFence} from "./farmGround";
+import {pasture,visitorMap,frontFence,flowerGate} from "./farmGround";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
@@ -564,7 +564,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
       if(s>0 && Math.abs(x-headlandTrack)<2.86)continue;
       const h=.47+rng()*.58,plant=k%9===2 ? 5:4;
       const a=rng()*3.14;
-      if(s>0 && x>1243)continue;
+      if(s>0 && (x>1243 || Math.abs(x-flowerGate)<4.86))continue;
       if(s<0 && (Math.abs(x-headlandTrack)<2.73 || Math.abs(x-berryBay.x)<berryBay.taper))continue;
       brush.tuft(plant,x-mid,fieldRise(x,z)-.225,z+1150,1.41,h*.85,a,"#f1ebc5",2);
     }

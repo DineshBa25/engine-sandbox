@@ -1,4 +1,5 @@
 import {orchardSoil} from "./orchardSoil";
+import {flowerSoil,flowerLight} from "./lavenderSoil";
 import {roseShade} from "./roseShade";
 import {lightField} from "./fieldLighting";
 import {grassLight} from "./berryStop";
@@ -695,6 +696,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           diffuseColor.rgb=mix(diffuseColor.rgb,mulch,cover);
         }
         ${orchardSoil}
+        ${flowerSoil}
         // Fade the directional part with cloud and the setting sun.
         // Contact at roots and foundations survives the transition.
         float sunlight=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));
@@ -726,6 +728,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
         ${grassLight}
+        ${flowerLight}
         ${ridgeLights}
         ${dairyGlow(pastureSurface,"fieldNight")}
         vec3 orchardPoint=vec3(yardPoint.x,-.09,yardPoint.y);

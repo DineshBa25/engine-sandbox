@@ -35,6 +35,8 @@ export function bridgeRise(along:number){
 }
 export const bridgeEdge=(along:number)=>bridge.rail+Math.max(0,Math.abs(along)-bridge.span)*.05;
 export const fork=995,approachRun=60;
+// Centre of the 9 m opening between the ends of the south fence runs.
+export const flowerGate=931.5;
 export const forkSlope=(roads[0](fork+.01)-roads[0](fork-.01))/.02;
 // Road, station, driveway length and farm type. A negative driveway
 // leads towards the sea. Keep the centre of the approach free of roofs.
@@ -164,6 +166,30 @@ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
 // The return track sheds water toward two grass channels in the loop.
 // Use the existing roadbed stations with closer transverse samples here.
 const yard=yards[0],pitch=dx/8;
+// Roll the flower field up from the south approach. Share the gravel
+// mesh's actual X stations. Retain the level boundary at every join
+// and the original verge, entrance court and farm vehicle tracks.
+const flowerWest=north+14*pitch,flowerEast=north+60*pitch;
+const flowerFront=harbor+19.5*dz,flowerStep=dz/4,flowerBack=harbor+23*dz;
+const banks=Array.from({length:47},(_,i)=>Float32Array.from({length:15},(_,j)=>{
+  const crest=.5-.092*Math.cos(i*.195);
+  const a=i/46,b=j/14;
+  const ridge=smooth(a,0,.39)*(1-smooth(a,.53,1));
+  const cross=smooth(b,0,crest)*(1-smooth(b,crest,1));
+  // The path traverses the slope between bands 2 and 4. Grade this
+  // strip lengthwise and give the bench a level landing at the crest.
+  const path=Math.min(j,2)*1.04;
+  const slope=cross*(3.95+.46*Math.sin(i*.22+.27*j));
+  return ridge*T.MathUtils.lerp(path,slope,smooth(j,4,7));
+}));
+function flowerRise(x:number,z:number){
+  const a=(x-flowerWest)/pitch,b=(z-flowerFront)/flowerStep;
+  const i=Math.min(45,Math.floor(a)),j=Math.min(13,Math.floor(b));
+  const left=banks[i],right=banks[i+1],u=a-i,v=b-j;
+  // roadbed.connect joins the low-left and high-right samples.
+  return u>=v ? (1-u)*left[j]+(u-v)*right[j]+v*right[j+1]:
+    (1-v)*left[j]+(v-u)*left[j+1]+u*right[j+1];
+}
 const startRow=Math.floor((yard.x+5-north)/pitch),endRow=Math.ceil((yard.x+30-north)/pitch);
 const bankStart=yard.z-27,bankPitch=.5;
 const sections=Array.from({length:41},(_,i)=>bankStart+i*bankPitch);
@@ -243,6 +269,7 @@ for(let j=0;j<=bands;j++)for(let i=0;i<=runs;i++){
 
 export function fieldRise(x:number,z:number){
   if(x<=north || x>=south || z<=harbor || z>=west)return 0;
+  if(x>flowerWest && x<flowerEast && z>flowerFront && z<flowerBack)return flowerRise(x,z);
   const a=(x-north)/dx,b=(z-harbor)/dz;
   if(a>=hill.lo && a<=hill.hi && b>=hill.first && b<=hill.last)
     return sample(incline,runs,bands,(a-hill.lo)*hill.sx,(b-hill.first)*hill.sz);
@@ -402,7 +429,7 @@ export function valleyFloor(){
 // 90 mm. A 4 percent crown drains both lanes into grass-lined swales.
 // The through road keeps its crown. At each turn the shoulder opens
 // into a level throat before the side road develops its own crossfall.
-const throats=[fork,yards[0].x];
+const throats=[fork,yards[0].x,flowerGate];
 function bed(x:number,lateral:number){
   const d=Math.abs(lateral);
   const outer=1-smooth(x,1177,1204);
@@ -412,7 +439,12 @@ function bed(x:number,lateral:number){
   const apron=.09*(1-smooth(d,3.7,4.65));
   const lift=outer*(apron*paved+(gravel+.09)*(1-paved));
   if(lateral<=3.25 || lateral>=57)return lift;
-  const offset=Math.min(Math.abs(x-throats[0]),Math.abs(x-throats[1]));
+  if(Math.abs(x-flowerGate)<10 && lateral<15){
+    const gap=Math.abs(x-flowerGate),r=2.77+Math.max(0,8-lateral)**2/6.5;
+    return T.MathUtils.lerp(lift,.09,smooth(lateral,3.25,4.65)*
+      (1-smooth(gap,r,r+1.26))*(1-smooth(lateral,9,15)));
+  }
+  const offset=Math.min(Math.abs(x-fork),Math.abs(x-yards[0].x));
   if(offset>=10)return lift;
   const width=3.25+Math.max(0,10-lateral)**2/13.5;
   const throat=smooth(lateral,3.25,4.65)*(1-smooth(offset,width,width+1.37));
@@ -442,12 +474,15 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
     const zs=[lo,hi,...section.map(d=>center+d)];
     const inYard=!gate && x>=north+startRow*pitch-.001 && x<=north+endRow*pitch+.001;
     if(inYard)zs.push(...sections);
+    const flowers=!gate && x>flowerWest-.001 && x<flowerEast+.001;
+    if(flowers)for(let j=0;j<14;j++)zs.push(flowerFront+j*flowerStep);
     if(!gate && throats.some(t=>Math.abs(t-x)<12)){
       for(const d of [10,16,23,30,34,40,48,53,57])zs.push(center+d);
     }
     // Keep the field samples beyond both ditches, including every
     // original vertex at the far end of the cut.
     for(let z=lo+dz;z<hi-.01;z+=dz){
+      if(flowers && z>=flowerFront)continue;
       if(inYard && z>=bankStart && z<=sections[sections.length-1])continue;
       if(i===stations.length-1 || Math.abs(z-center)>9 && zs.every(v=>Math.abs(z-v)>.05))zs.push(z);
     }
@@ -675,6 +710,8 @@ export function farmHint(x:number,z:number,height=0){
   if(Math.abs(x-visitorMap.x)<3.1 && Math.abs(z-visitorMap.z)<1.7)
     return x<visitorMap.x ? "Orchard Farm · Parking":"Orchard Farm · Map";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
+  if(x>814 && x<974 && z>footway(x)+6 && z< -1049)
+    return Math.hypot(x-916,z+1092)<4 ? "Lavender Hill · Flower stand":"Orchard Farm · Lavender Hill";
   if(x>=pasture.start && x<=pasture.end){
     const d=z-orchardLane(x);
     if(d>=5 && d<pasture.back+1)return Math.abs(x-pasture.tank)<3 && d<14 ?

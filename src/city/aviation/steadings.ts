@@ -243,11 +243,13 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     // Delineators face the oncoming driver. Leave gaps at both turns.
     for(let x=764;x<1180;x+=24)for(const side of [-1,1]){
       if(side>0 && (Math.abs(x-995)<13 || Math.abs(x-1154)<13))continue;
-      const z=orchardLane(x)+4.1*side,y=fieldRise(x,z);
-      b.box("#e9e6cc",[x,y+.39,z],.075,1.01,.125);
-      b.box("#233438",[x,y+.735,z],.086,.22,.13);
-      b.box("#f8c776",[x-.048*side,y+.756,z],.02,.095,.085);
-      lamp(-z,x-side*.064,y+.756,"#ffd887",.31);
+      // Leave the turn into the flower field clear across the full gap.
+      const u=side>0 && x===932 ? 924:x;
+      const z=orchardLane(u)+4.1*side,y=fieldRise(u,z);
+      b.box("#e9e6cc",[u,y+.39,z],.075,1.01,.125);
+      b.box("#233438",[u,y+.735,z],.086,.22,.13);
+      b.box("#f8c776",[u-.048*side,y+.756,z],.02,.095,.085);
+      lamp(-z,u-side*.064,y+.756,"#ffd887",.31);
     }
     // Orchard blocks follow the hillside. Leave the approaches to each
     // steading and the planted bank of the canal unobstructed.

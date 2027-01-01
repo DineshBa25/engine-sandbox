@@ -1175,3 +1175,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Light the two grass aisles and the lower trunks beside the work lamps. Keep the lantern bases and the mower lanes clear of one another.
 - [x] Inspect the trees from the moving Sierra between the wheat and Orchard Walk. Keep close apple shoots out of the mirror when they can only be seen ahead, and vice versa.
 - [ ] Revisit the view across Orchard Walk from the stop by the mailbox. Check how well the cut hay and the far bank stand out from one another on small screens and at sunset.
+
+### Orchard Walk toward Southport Road
+
+- [x] Turn the blank ground beside the orchard into Lavender Hill. Keep the shed, dashboard map, entrance, drivable loop and path on one terrain survey.
+- [x] Operate the drying rack from the counter and reach the bench on foot. Check the signs, plants, path and shoulder under daylight and rain at night.
+- [ ] Check the same turn from Southport Road on a physical Android phone. Inspect texture edges in motion and measure sustained frame time before increasing the planting density.
+- [ ] Follow the remaining open ground between the lavender and the city limits from both directions. Preserve views of the skyline and the usable shoulders.

@@ -51,6 +51,9 @@ import {ridgeBench,ridgeSeat} from "./ridgeBench";
 import {pastureOak,oakSeat} from "./pastureOak";
 import {fieldGate} from "./fieldGate";
 import {windpump} from "./windpump";
+import {lavender} from "./lavender";
+import {flowerSeat,flowerTrees,flowerWalk} from "./flowerWalk";
+import {flowerStand} from "./flowerStand";
 import type {RoadUser} from "../fleet/footprint";
 import {bottomland,roads,channelX,valleyFloor,fieldRise,footway,canal,crossLanes,fieldLanes} from "./farmGround";
 import {gardenMail} from "./farmMail";
@@ -264,6 +267,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   if(truck)crop.push(truck);
   const canopy=yield* vineyard(area,trees,leaves,light,solids,lamp,crop,view);
   const grapes=grapeHarvest(area,crop,view,canopy);
+  flowerTrees(trees,solids);
   const forest=windbreaks(area,leaves,trees,view,light);
   const shrubs=yield* berryField(area,solids,light,view);
   if(shrubs)crop.push(shrubs);
@@ -272,6 +276,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   if(edge)crop.push(edge);
   yield;
   const detail=view && farmDetail(view,crop);
+  const flowers=yield* lavender(area,light,wind,view);
+  if(flowers)crop.push(flowers);
   const harvest=yield* highTunnels(area,solids,light,crop,view);
   driveBorders(area,leaves,crop,view);
   const trough=pastureFence(area,solids,light,crop,view);
@@ -340,6 +346,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const stand=appleStand(area,light,solids,lamp,detail);
   const picking=pickingRow(area,leaves,light,view,detail);
   const table=orchardTable(area,solids,light,lamp,detail);
+  const trail=flowerWalk(area,light,solids,leaves,lamp,detail);
+  const rack=flowerStand(area,light,solids,detail);
   const drips=orchardDrips(area,light);
   const gate=fieldGate(area,solids,lamp,light,slide);
   const pump=windpump(area,light,solids,lamp,detail);
@@ -357,6 +365,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const packing=barn(x,z,seconds,walker,driver);
     const service=shop(x,z,seconds,walker,driver);
     const picked=picking(x,z,seconds,walker);
+    trail(x,z);
+    const lavenderStop=rack(x,z,seconds,walker);
     const tomato=harvest(walker);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
@@ -373,6 +383,6 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
     return room??post??map??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
-      (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
+      lavenderStop??(walker && (flowerSeat(walker)??tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }
