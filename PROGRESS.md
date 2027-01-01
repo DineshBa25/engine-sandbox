@@ -5194,3 +5194,5 @@ In a side view the window bars ended in open air, about 29 cm from the pane. Eac
 Android build 1798842250 has the same signer as build 1798839308. All 76 files in its web payload matched the production build, including all 20 vehicle models. The Android manifest requested no permissions.
 
 All 1,243 tests passed. In Chromium touch emulation a visitor walked from the parked Integra in night rain, opened the door, entered the hall, walked out and closed it. The first chair lit the lantern, the second put it out, and both returned the visitor to the original standing position. The walk continued down the steps to the path.
+
+The daylight visitor walked from the Sierra through the hall and used both chairs. Both visits returned to the path without a reset. Chromium covered 320 × 568, 390 × 844, 844 × 390, 1,024 × 768 and 1,280 × 720 CSS pixels. The offline comparison has 14 before-and-after pairs and two more pairs at the lantern. Page controls and full-size image loading passed offline at 320 and 1,280 px. Android installation, battery use and sustained frame rate still need a physical device.

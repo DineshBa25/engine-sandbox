@@ -6973,3 +6973,7 @@ Chromium rendered selected frames from builds 1798839308 and 1798842250 at DPR 2
 | Close to the door in night rain | 107 → 107 | 389,176 → 393,780 | 65 → 66 |
 
 In the night rain captures the table patch at (475, 658) averaged 13.8% gray with the lantern off and 58.1% with it on. A sample on the distant barn at (816, 322) stayed at 12.2%. Both rectangles were 32 × 24 image pixels in the 1,688 × 780 screenshot. This measures the displayed image. It cannot establish illuminance in lux.
+
+A separate stationary test walked straight to the porch without the intermediate captures. Both cameras reached the same point at the top of the stairs and used a 1,688 × 692 drawing buffer. Across 24 pairs after two warm-up pairs, each frame submitted 206 draws. Triangles went from 651,986 to 658,126, resident textures from 51 to 52, and JavaScript heap after collection from 546.3 to 552.1 MiB.
+
+The test alternated which build went first and read back a pixel after every frame. The new build took less time in 13 of those pairs. The median within-pair difference was −3.6%. The separate medians were 2,221 and 2,266 ms. Frames ranged from 1,401 to 4,944 ms under software WebGL. The variation rules out a reliable speed claim. The first controlled driving step took 220 and 76 seconds respectively. The first page loaded while other checks were active. Both pages were warm and the other checks had finished before frame timing began.
