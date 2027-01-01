@@ -4885,3 +4885,15 @@ On foot, the original Orchard Farm entrance is 1,465 m from the new rose path. T
 This replay used the files checked against Android build 1798772577 in offline Chromium. The new APK includes the full garden checkpoint plus the directory change in `2ab74d0`. The package retained the signing certificate. Alignment, v2 and v3 signatures, the manifest and all 75 web files passed verification. The APK is 13,282,148 bytes and its SHA-256 is `675a25389b2db02d497ac8e92301747fab1ecba408ff6d127f7243d4a48a746e`. Its city scripts are `index-CqSGeE1Y.js` and `world-DTf6Vcbs.js`. At 03:05 UTC on January 1 the public site and GitHub branches were unchanged.
 
 TypeScript, the Vite production build and all 1,219 tests passed on this revision, including the straight walk from the directory stop to the bench. The release check for the earlier canal work remains separate from this local Android build.
+
+### Driving past the packing house · January 1, 2027
+
+A replay of 1798772577 put the entire chase view inside the packing-house wall 19 m before the parking space, in both the Sierra by day and the Integra in night rain. With the shed walls, sliding leaves and shutter in the camera grid, the same positions show the approach. The gate, flower box and red apple on the visitor sign are visible from the cab. Walk to the parking side of the sign to read the farm map. Both faces share one texture.
+
+The service track crossed the white pickets and ran under the parked flatbed. The track now rounds the flower wagon. Shortening the fence wing and moving the tree and lawn edge reopened the house side. The Sierra passed through the original fence line, rounded the workshop bend and drove back between the loaded truck and the wagon. Five successive gamepad legs in the road checkpoint recorded no contacts. The return ended at rest at (1153.22, −1068.12) without changing the spawn or resetting the vehicle.
+
+The signed build is 1798774557. APK Signature Schemes v2 and v3 verified with the same certificate as the previous update. All 75 web files, including 20 GLBs, matched the production build. Its entry and city assets are `index-Cao9hG49.js` and `world-Die9eKQD.js`. The Vercel retry window recorded above remains in effect.
+
+Repeating the same service turn in the previous APK stopped the Sierra at the fence with two recorded contacts. The two starting lines differed by under 7 mm at the stop before the fence. In separate visits using the final game assets, the Sierra in clear daylight and Integra in night rain drove to the visitor space, parked, shut down, walked to both sides of the sign and poured and tasted cider. Both returned to the vehicle, restarted and drove past the gate. All six driving legs recorded zero contacts. The checks used offline Chromium with an emulated gamepad and touch, including 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720.
+
+TypeScript, the production build and all 1,219 tests passed. The offline comparison includes 18 pairs of captures and passed the slider, zoom and layout checks at 320 and 1280 pixels. The public city still returned `index-BwhhaOob.js` and `world-CjKXq6E0.js` at 03:44 UTC.

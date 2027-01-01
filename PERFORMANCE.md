@@ -6343,3 +6343,34 @@ A local experiment at the same hall switch compared the packaged renderer, drawi
 | Plain dry glass | 1,073 ms | 1.158 | 10 of 24 |
 
 The difference between the individual medians for the wall order was only 9 ms. Check multiple views, particularly the west windows and the stairs, before changing draw priority. The package retains the existing render order and rain glass.
+
+### Orchard Farm entrance · Android build 1798774557
+
+Offline Chromium with software WebGL, controlled clock and emulated touch. The baseline uses the game files from 1798772577. The daylight replay used files extracted from the signed update. The night replay used the same Vite output, checked byte for byte against the APK. The replay begins 19 m before the visitor bay, facing the house, with the Sierra by day and the Integra in night rain. The cab captures include a mirror refresh. Each row counts WebGL triangle submissions in one frame, including shadow and mirror passes. In the mirror column only the 512 × 224 rear target is counted.
+
+| View | Draw calls | Triangles | Mirror triangles | Geometries after | Textures after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sierra, chase by barn | 789 → 798 | 899,195 → 959,475 | — | 407 | 31 | 502.7 MiB |
+| Sierra, cab by barn | 986 → 988 | 1,825,457 → 1,787,258 | 950,278 → 912,931 | 620 | 85 | 508.4 MiB |
+| Sierra, chase at turn | 781 → 782 | 869,277 → 881,379 | — | 620 | 85 | 505.0 MiB |
+| Sierra, cab at turn | 988 → 986 | 1,795,899 → 1,754,023 | 953,464 → 924,954 | 623 | 86 | 506.0 MiB |
+| Sierra, 320 × 568 chase | 766 → 767 | 686,175 → 698,321 | — | 623 | 86 | 506.9 MiB |
+| Sierra, 1024 × 768 chase | 772 → 772 | 791,946 → 804,004 | — | 623 | 86 | 509.6 MiB |
+| Sierra, 390 × 844 walk | 592 → 629 | 592,108 → 668,833 | — | 708 | 86 | 522.2 MiB |
+| Sierra, 1280 × 720 walk | 758 → 713 | 784,268 → 768,057 | — | 708 | 86 | 518.4 MiB |
+| Integra, chase by barn | 348 → 357 | 1,345,682 → 1,397,416 | — | 182 | 33 | 811.6 MiB |
+| Integra, cab by barn | 416 → 416 | 1,670,785 → 1,632,338 | 423,864 → 387,577 | 244 | 48 | 508.7 MiB |
+| Integra, chase at turn | 342 → 343 | 1,312,923 → 1,324,905 | — | 245 | 48 | 512.7 MiB |
+| Integra, cab at turn | 415 → 415 | 1,637,641 → 1,596,637 | 426,794 → 398,828 | 247 | 49 | 504.6 MiB |
+| Integra, 320 × 568 chase | 328 → 328 | 1,173,645 → 1,185,363 | — | 247 | 49 | 506.0 MiB |
+| Integra, 1024 × 768 chase | 334 → 335 | 1,261,874 → 1,274,360 | — | 247 | 49 | 505.3 MiB |
+| Integra, 390 × 844 walk | 290 → 303 | 1,119,073 → 1,182,254 | — | 447 | 49 | 512.8 MiB |
+| Integra, 1280 × 720 walk | 338 → 340 | 1,286,323 → 1,293,020 | — | 447 | 49 | 512.8 MiB |
+
+The former barn view was an opaque wall. Recovering the chase view adds nine calls in each frame. At the turn, the new track and landscaping add one chase draw and about 1.4% more triangles by day and 0.9% in rain. In the driver view both complete frames at the turn save more than 41,000 triangles. The number of resident textures in each cab stays the same. A few additional geometries share the original vertex data.
+
+On foot, both stops moved with the post. The wider portrait field of view keeps the two-sided display in frame. It also admits more scenery. At 390 × 844, daytime submissions rose 13% in the walk up to the parking face. The 1280 × 720 shot of the same post needed 2.1% fewer triangles. Recheck portrait frame times on mobile before changing the close view or the background.
+
+First load to a drivable state in the final replays took 177.0 s by day and 176.8 s at night, with the suite and other browser jobs sharing four CPU cores. These times include offline routing and shader initialization. The initial rainy view read 811.6 MiB of JavaScript heap. The next reading was 508.7 MiB without forcing collection. The readings exclude native and GPU memory.
+
+At the last stop after restarting the Sierra, the clock-controlled harness measured a median of 986 ms in chase and 2,114 ms in the cab at 844 × 390. Each sample advances three simulation steps, submits one measured image and reads a pixel back synchronously. The cab also renders the rear target. Eight samples per camera after two warmups ranged from 647 to 2,064 ms and 1,212 to 3,031 ms respectively. These are software-renderer harness times, including waits for the GPU process. They cannot establish a hardware frame rate.

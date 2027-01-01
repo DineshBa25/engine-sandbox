@@ -1250,3 +1250,9 @@ The earlier night delay occurred while turning toward the windows with the light
 The rose walk is at the seven level houses, including the one opposite Alder Ridge Vineyard. The back of the original Orchard Farm is a fenced slope. Its rain barrel still waters the kitchen herbs. The pergola shadow approximates gaps in the foliage, and the glass shader simulates rain on the panes without tracing individual drops from the roof.
 
 Use build 1798772577 or later to reach the garden directly from **Walk → Buildings → Rose Walk**. In 60 paired stationary renders of the day hall, the median time ratio for the garden build versus 1798767962 was 1.101. The earlier vineyard climb also needs review before a web release. The captures used Chromium emulation. A physical Android check remains open.
+
+### Orchard Farm visitor loop
+
+The map is a schematic seen from the parking space. Turn around to follow the dotted walk past the cider stand. The east service track is wide enough to pass the fence in the Sierra. The loop is a slow single-file farm track. The parked flatbed stays on the packing-house side.
+
+The chase camera shortens near marked buildings and can look steeply down at the roof when very close to a wall. The first frame in the old approach showed only a wall. Restoring the sightline brings the yard and vehicle back into that frame, so its triangle count rises. The phone layouts here use Chromium with simulated input. Installation over an existing save, thermal behavior and sustained frame rates still need a physical Android device.
