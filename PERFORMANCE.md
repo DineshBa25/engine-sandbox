@@ -6795,3 +6795,17 @@ For a direct check on the softness of the road, I measured the mean absolute dif
 | Walking through the meadow | 700, 600 | 178 × 110 | 3.43 | 4.64 |
 
 At the meadow bend the 3D buffer stayed at 1223 × 501. The main and shadow passes went from 813,820 triangles to 801,664 in the same 133 calls. With the hive open they went from 1,018,839 to 957,359 triangles and from 618 to 616 calls.
+
+#### Three builds at the orchard bend
+
+The Sierra was stationary at (820.129, −1147.318), facing Southport at 0.17841 radians in daylight with a 1223 × 565 buffer. Three Chromium pages ran a simulated step, rendered the scene and read one pixel back from WebGL. After two warmups I cycled through the six possible measurement orders five times. Each row lists the individual median over the same 30 groups. The last columns show retained resources after the run and JS heap after collection before timing.
+
+| Android files | Median ms | Calls | Triangles | Geometries | Textures | JS MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| 1798804335 before the trail | 1,489 | 1,040 | 1,245,686 | 547 | 71 | 522.5 |
+| 1798808892 with Meadow Trail | 1,464 | 1,046 | 1,263,535 | 553 | 72 | 527.5 |
+| 1798812427 with gravel and occlusion | 1,497 | 1,026 | 1,198,283 | 539 | 71 | 534.1 |
+
+The new version took less time than 1798808892 in 16 of 30 groups. Dividing the new elapsed time by the previous time within each group gave a median change of −6.0%, with the middle half spanning −15.4% to +21.8%. The corresponding median change in GPU process CPU time was −7.4%. Against 1798804335 the new version took less time in 15 groups, with a median change of −0.2% and a middle half from −16.7% to +27.9%.
+
+The geometry reduction was consistent. The individual median times and the median paired change disagree in direction. The scatter is too large to establish a speed gain. Page startup took 114, 67 and 63 seconds in launch order. The first launch shared the machine with the walk. All three used the same four-core cloud host and software WebGL. Hardware frame rate, thermal behaviour and memory pressure remain open.
