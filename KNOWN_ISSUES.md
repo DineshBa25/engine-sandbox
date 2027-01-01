@@ -1272,3 +1272,9 @@ The pools of light reach the paving, pickets, flowers and ground. The long horiz
 Auto measures the time between browser callbacks. A stable 30 FPS cadence can hide the actual cost of extra pixels, so the road renderer may briefly slow down before it reduces the resolution. The controlled replay exercises this response. Physical phone frame pacing, heat and battery use still need measurement.
 
 Postcards stay in the current game session. A player can leave and collect a card at each farmhouse. There is no mail carrier or offline delivery. The roadside mailbox at the entrance to Orchard Walk is separate from the working one at the farmhouse gate.
+
+### Farm flowers and windbreak
+
+The individual blooms draw within 82 m of a house and 89 m of the Orchard Farm yard. At the edge of these ranges, a cluster of tall flowers can disappear together. The low planting and ground colour continue farther out. The small bedding stones have visual footprints only. The gateposts, mailbox and tree trunks still have collisions.
+
+The custom windbreak covers the row beyond the Orchard Farm wheat field. Other farms share the cottage border and retain their own tree lines. The tree-height check covers the Port Alder approach slope. It does not simulate wind or growth.

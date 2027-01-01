@@ -9,6 +9,7 @@ import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 import {roseBeds} from "./roseWalk";
+import {cottageFlowers,drainRoots,groundCover} from "./farmFlowers";
 import {trainRoses} from "./orchardArbor";
 import {wagonPlanting} from "./flowerWagon";
 import {headlandTrack} from "./sunflowerPlot";
@@ -53,6 +54,7 @@ export function frontBeds(tuft:ReturnType<typeof sprays>["tuft"],rng=seeded(1836
 function beds(){
   const rng=seeded(183618),brush=sprays();
   frontBeds(brush.tuft,rng);
+  groundCover(brush.tuft);
   kitchenPlants(brush);
   // Kitchen garden. Separate cabbage heads, two rows of corn and a herb border.
   for(let j=0;j<5;j++){
@@ -259,6 +261,15 @@ function drivePlanting(){
     for(const sign of [-1,1])
       brush.card(flower ? 5:4,x,y,z,.78*h,h,angle+.785*sign,tint,.11*h*sign,2.21);
   });
+  const ditch=seeded(2472);
+  for(const plant of drainRoots){
+    for(let i=0;i<12;i++){
+      const u=plant.x+(ditch()-.5)*1.28,v=plant.z+(ditch()-.5)*.86;
+      const h=.24+.3*ditch();
+      const y=fieldRise(yard.x+u,yard.z+v)-yard.level-.127;
+      brush.tuft(4,u,y,v,.25+.61*h,h,i*2.4,i%3 ? "#abcfb0":"#e2da8a",2);
+    }
+  }
   for(const {x,z} of pickingTrees.slice(1)){
     // Ragged ribbons between the mulch rings leave a mown aisle on
     // either side. The cut ends at the cross path to the sunflower gate.
@@ -469,12 +480,22 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
     const bed=plot(local ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260,flowers);
     detail?.(bed,bed,.11,local ? 0:"shared");
   }
+  // No two homes come within 164 m. Move one batch of individual
+  // petals and leaves to the active site before either camera culls it.
+  const spikes=new T.Mesh(cottageFlowers(),flowers);
+  spikes.name="South Inlet / cottage border";
+  spikes.receiveShadow=true;
+  area.add(spikes);
+  detail?.(spikes,spikes,0,1);
   const entrance=yards[0];
   const vergeLeaves=leaves.clone();
   vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
   lightCrops(vergeLeaves,light,"verge");
   const path=plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
   detail?.(path,path,.11);
+  const drifts=plot(cottageFlowers(true),entrance.x,entrance.level,entrance.z,1,89,vergeLeaves);
+  drifts.name="Orchard Farm / drainage flowers";
+  detail?.(drifts,drifts,0,2);
   const border=meadowBorder();
   const cutHay=leaves.clone();
   cutHay.onBeforeCompile=leaves.onBeforeCompile;
@@ -566,6 +587,12 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   detail?.(clover,clover,.12,8);
   return (x:number,z:number)=>{
     for(const p of patches)p.mesh.visible=(x-p.x)**2+(z-p.z)**2<p.range**2;
+    const site=homesteads.find(h=>(x-h.x)**2+(z-h.z)**2<82**2);
+    spikes.visible=!!site;
+    if(site){
+      spikes.position.set(site.x,site.level,site.z);
+      spikes.scale.z=site.side;
+    }
     const near=(x-opening.x)**2+(z-opening.z-21)**2<103**2;
     border.geometry.setDrawRange(0,near ? Infinity:border.baseCount);
   };

@@ -10,7 +10,8 @@ import {downstairs,fieldRise,homesteads,porchSteps,frontFence,frontPier} from ".
 import {mailboxShell} from "./farmMail";
 import {lightPost,picket} from "./gardenGate";
 import {kitchenYard} from "./kitchenYard";
-import {pathStones} from "./kitchenWalk";
+import {pathStones,slate} from "./kitchenWalk";
+import {fieldstones} from "./farmFlowers";
 import {hasWalk,roseWalk} from "./roseWalk";
 import type {FarmDetail} from "./farmDetail";
 
@@ -180,6 +181,10 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     }
   }
   mailboxShell(b);
+  for(const {x,z,r,h,d,tilt,tone} of fieldstones){
+    const pebble=new T.DodecahedronGeometry(1).rotateX(tilt*2).rotateZ(tone*5).scale(r,h,d);
+    b.addOwned(pebble,slate[Math.floor(tone*slate.length)],[x,-.076,z]);
+  }
   const start=b.vertices;
   pathStones(b);
   const end=b.vertices,meadowCount=b.drawCount;

@@ -1,5 +1,6 @@
 import type {barnBoards} from "./barnBoards";
 import * as T from "three";
+import {strip} from "../../aircraft/flight";
 import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
@@ -25,9 +26,10 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     return yards.every(y=>Math.abs(x-y.x)>86 || Math.abs(z-y.z)>70 &&
       (Math.abs(x-y.x)>14 || (z-y.z)*(z-y.z+y.d)>0));
   }
-  function tree(x:number,z:number,h:number,row?:"apple"|"shelter"){
+  function tree(x:number,z:number,h:number,row?:"apple"|"shelter"|"fir"|"alder"){
     const apple=row==="apple";
-    const r=h*(apple ? .43+rng()*.093:.224+rng()*.238);
+    const fir=row==="fir";
+    const r=h*(apple ? .43+rng()*.093:fir ? .186+rng()*.075:.224+rng()*.238);
     c.fillStyle="#1a2b2386";
     c.beginPath();c.ellipse(x+h*.27,z-h*.19,r*1.62,r*1.16,-.62,0,Math.PI*2);c.fill();
     const palette=apple ? appleLeaf:leaf;
@@ -35,10 +37,10 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     const y=fieldRise(x,z);
     const turn=rng()*Math.PI*2;
     if(x<998 && Math.abs(z-footway(x))<9 || roads.some(road=>Math.abs(z-road(x))<7))return;
-    const alder=!row && Math.abs(x-yards[0].x)<72 && Math.abs(z-yards[0].z)<55;
-    trees.push({x,z,y,r,h,tint,turn,apple,alder,shelter:row==="shelter"});
+    const alder=row==="alder" || !row && Math.abs(x-yards[0].x)<72 && Math.abs(z-yards[0].z)<55;
+    trees.push({x,z,y,r,h,tint,turn,apple,alder,fir,shelter:row==="shelter"});
     solids.add(x,z,.22*r,.22*r,y+h);
-    solids.add(x,z,1.45*r,1.45*r,y+h,y+h*.36);
+    solids.add(x,z,1.45*r,1.45*r,y+h,y+h*(fir ? .14:.36));
   }
   function barn(b:Batch,x:number,z:number,l:number,w:number,h:number,tin:string,wall:string,y=0){
     const peak=y+h+Math.min(5,w*.19);
@@ -284,7 +286,14 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     for(let i=0;i<21;i++){
       const u=ridge.x+ridge.length+4.6+i%2*4.3+belt()*1.9;
       const v=ridge.z-5+4.2*i+belt()*1.32;
-      tree(u,v,7.8+belt()*5.4);
+      // The outer row is mostly fir. Keep a few young firs among the
+      // broadleaf trees on the field side and gaps in the high canopy.
+      const fir=i%2===1 && i!==7 || i===2 || i===12 || i===18;
+      const h=fir ? 12.45+2.92*Math.sin(.71*i)+4.1*belt():7.8+5.4*belt();
+      // Keep the highest needles below the 1 in 50 approach surface.
+      // Allow six metres for the runway-facing edge of the crown.
+      const ceiling=(u-strip.start-6)/50-fieldRise(u,v)-.35;
+      tree(u,v,Math.min(h,ceiling),fir ? "fir":"alder");
     }
     for(const side of [-1,1])for(let i=0;i<6;i++){
       const x=758.7+Math.sin(i*2.1+side),z=-1150+side*(15.5+i*5.98);

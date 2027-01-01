@@ -279,13 +279,50 @@ function youngCedar(brush:ReturnType<typeof sprays>){
   return {skyline,orchard};
 }
 
-export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean;alder?:boolean;shelter?:boolean};
+// A young Douglas-fir on the crest. Radius and height scale separately.
+// The lower boughs sweep down, the new growth points back toward the sky.
+function ridgeFir(brush:ReturnType<typeof sprays>){
+  const rng=seeded(8129);
+  brush.limb(0,0,-.035,.062,.124,.076,8);
+  brush.limb(0,0,.062,.436,.076,.052,8);
+  brush.limb(0,0,.436,.984,.052,.003,6);
+  const shoots=Array.from({length:49},(_,i)=>{
+    const t=i/49,a=i*2.4+.42*rng(),c=Math.cos(a),s=Math.sin(a);
+    const h=.217+.686*t,reach=(1.12-.94*t)*(.81+.21*rng());
+    const end=h-.068+.105*t+.021*rng();
+    const w=.78*reach+.057;
+    // Dark overlapping sprays reach from the stem to the branch tips.
+    brush.card(0,.54*reach*c,end-.044,.54*reach*s,w,.15-.052*t,a+1.57,
+      i%3 ? "#70ada9":"#87bbbd",.855*reach,.26);
+    return {h,end,reach,a,c,s,w};
+  });
+  for(let i=0;i<3;i++)brush.card(0,0,.167,0,1.28,.833,i*1.047,"#538d91",0,.07);
+  brush.tuft(8,0,.888,0,.25,.112,.54,"#a1d1b5");
+  const skyline=brush.indexCount;
+  for(const [i,{end,reach,a,c,s,w}] of shoots.entries()){
+    for(const sign of [-1,1]){
+      const u=.85*reach*c-.18*w*s*sign,v=.85*reach*s+.18*w*c*sign;
+      brush.card(8,u,end-.042,v,.59*w,.074+.015*reach,a+1.57+sign*.32,
+        (i+sign)%3 ? "#86c1b2":"#aed7be",-.39*reach,.46);
+    }
+  }
+  const orchard=brush.indexCount;
+  for(const {h,end,reach,c,s} of shoots){
+    const bend=new T.Vector3(.64*reach*c,end-.014,.64*reach*s);
+    brush.bough(new T.Vector3(0,h,0),bend,.018*reach,.007,4);
+    brush.bough(bend,new T.Vector3(reach*c,end+.016,reach*s),.008,.002,4);
+  }
+  return {skyline,orchard};
+}
+
+export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean;alder?:boolean;shelter?:boolean;fir?:boolean};
 type View=ReturnType<typeof cityView>;
-type Form="tall"|"apple"|"alder"|"cedar";
+type Form="tall"|"apple"|"alder"|"cedar"|"fir";
 export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View,light?:Lighting){
-  const groups:Record<Form,Tree[]>={tall:[],apple:[],alder:[],cedar:[]};
+  const groups:Record<Form,Tree[]>={tall:[],apple:[],alder:[],cedar:[],fir:[]};
   for(const tree of trees){
-    if(tree.shelter)groups[tree.h<7 ? "cedar":"alder"].push(tree);
+    if(tree.fir)groups.fir.push(tree);
+    else if(tree.shelter)groups[tree.h<7 ? "cedar":"alder"].push(tree);
     else groups[tree.apple ? "apple":tree.alder ? "alder":"tall"].push(tree);
   }
   const groves=(Object.keys(groups) as Form[]).map(kind=>instancedTrees(root,mat,groups[kind],kind,view));
@@ -302,6 +339,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
   let ranges:ReturnType<typeof appleCrown>|undefined;
   if(kind==="alder")ranges=pastureAlder(brush);
   else if(kind==="cedar")ranges=youngCedar(brush);
+  else if(kind==="fir")ranges=ridgeFir(brush);
   else if(kind==="apple")ranges=appleCrown(brush);
   else{
     for(let i=0;i<3;i++)brush.card(7,0,-.037,0,.2,.72,i*1.047,"#6f513b",0,.28);
@@ -340,7 +378,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
       bounds.union(box.copy(geometry.boundingBox!).applyMatrix4(matrix));
       grove.setMatrixAt(cursor,matrix);
       paint.set(tint);
-      if(kind==="alder")paint.multiplyScalar(.68).addScalar(.29);
+      if(kind==="alder" || kind==="fir")paint.multiplyScalar(.68).addScalar(.29);
       grove.setColorAt(cursor++,paint);
     }
     return {start,rearStart:-1,passes:0,bounds:bounds.expandByScalar(.11),count:cell.length,
@@ -349,7 +387,8 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
   });
   // Three must retain the full bounds after the first camera narrows the batch.
   grove.computeBoundingSphere();
-  grove.name=kind==="cedar" ? "Hay Ridge / young cedars":kind==="apple" ? "South Inlet / apple rows":
+  grove.name=kind==="fir" ? "Orchard Farm / Douglas-firs":
+    kind==="cedar" ? "Hay Ridge / young cedars":kind==="apple" ? "South Inlet / apple rows":
     kind==="alder" ? "Orchard Farm / red alders":"Canal trees and windbreaks";
   grove.receiveShadow=true;
   root.add(grove);
@@ -394,7 +433,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
   // Omit only the fine forks within the sprays once they are subpixel.
   // The alder roots and each branch supporting a tier remain to 380 m.
   const close=kind==="apple" ? 204:kind==="cedar" ? 13:22;
-  const far=kind==="apple" ? 700:380;
+  const far=kind==="apple" ? 700:kind==="fir" ? 91:380;
   let bounds:T.Box3,nearest=Infinity;
   function nearTree(eye:T.Vector3){
     nearest=Math.min(nearest,bounds.distanceToPoint(eye));

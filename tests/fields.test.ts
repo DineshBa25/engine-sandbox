@@ -4,7 +4,7 @@ import * as T from "three";
 import {fieldSurface} from "../src/aircraft/airfield";
 import {strip} from "../src/aircraft/flight";
 import {bottomland,buildLowlands,channelX,coastalView} from "../src/city/aviation/lowlands";
-import {bankRise,bridge,canalStation,frontPier,onGravel} from "../src/city/aviation/farmGround";
+import {bankRise,bridge,canalStation,frontPier,onGravel,swales} from "../src/city/aviation/farmGround";
 import {approachSlab,datum} from "../src/city/aviation/canalDeck";
 import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
@@ -29,6 +29,7 @@ import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
 import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign,gardenBox} from "../src/city/aviation/farmGround";
 import {gardenMail} from "../src/city/aviation/farmMail";
+import {cottageFlowers,drainRoots,fieldstones,flowerRoots} from "../src/city/aviation/farmFlowers";
 import {orchardRails} from "../src/city/aviation/orchardRails";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
@@ -247,6 +248,9 @@ test("Orchard Farm grounds the picket and field borders and leaves both gates cl
   frontBeds((_tile,x,y,z)=>{
     if(y<.15)assert.ok(root(house.x+x,house.z+z)>0,"front border");
   });
+  for(const p of flowerRoots)assert.ok(root(house.x+p.x,house.z+p.z)>0);
+  for(const p of fieldstones)assert.ok(root(house.x+p.x,house.z+p.z)>0);
+  for(const p of drainRoots)assert.ok(root(yards[0].x+p.x,yards[0].z+p.z)>0);
   fenceGrass((x,z)=>assert.ok(root(x,z)>0,"meadow edge"));
   for(const side of [-.5,0,.5]){
     assert.equal(root(house.x+side,house.z-12.1),0);
@@ -254,6 +258,32 @@ test("Orchard Farm grounds the picket and field borders and leaves both gates cl
   }
   assert.ok(root(house.x+waterButt.x,house.z+waterButt.z)>0);
   map.dispose();
+});
+
+test("the blooms clear the path, mailbox, cider counter and driving lanes",()=>{
+  const house=homesteads[0];
+  for(const {x,z,r,d,h} of fieldstones){
+    assert.ok(Math.abs(x)-r>1.02 && h<.18);
+    assert.ok(Math.abs(x-gardenBox.x)-r>.45);
+    assert.ok(Math.abs(house.x+x-stand.x)-r>1.83 || house.z+z-d-stand.z>.62);
+  }
+  const border=cottageFlowers(),p=border.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),z=p.getZ(i);
+    assert.ok(Math.abs(x)>1.02);
+    assert.ok(Math.abs(x-gardenBox.x)>.25 || Math.abs(z-gardenBox.z)>.34);
+    assert.ok(Math.abs(house.x+x-stand.x)>1.83 || house.z+z-stand.z>.62);
+  }
+  const rain=cottageFlowers(true),q=rain.attributes.position,yard=yards[0];
+  let roots=0;
+  for(let i=0;i<q.count;i++){
+    const x=q.getX(i),z=q.getZ(i);
+    const y=q.getY(i)+yard.level-fieldRise(x+yard.x,z+yard.z);
+    assert.ok(swales.some(line=>Math.abs(z-line)<.8));
+    if(y<-.09)roots++;
+  }
+  assert.ok(roots>=drainRoots.length*3);
+  border.dispose();rain.dispose();
 });
 
 test("the wheat verge leaves walking room from the visitor loop to the mill brake",()=>{
@@ -639,6 +669,19 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   const canopy=root.getObjectByName("Alder Ridge / Table grapes") as T.Mesh;
   const blades=root.getObjectByName("Alder Ridge / fruiting shoots") as T.InstancedMesh;
+  const firs=root.getObjectByName("Orchard Farm / Douglas-firs") as T.InstancedMesh;
+  const matrix=new T.Matrix4();
+  const crown=new T.Box3();
+  assert.ok(firs.count>0);
+  for(let i=0;i<firs.count;i++){
+    firs.getMatrixAt(i,matrix);
+    crown.copy(firs.geometry.boundingBox!).applyMatrix4(matrix);
+    assert.ok(crown.max.y<(crown.min.x-strip.start)/50,"the visible leader clears runway 36");
+    const [x,y,z]=matrix.elements.slice(12,15);
+    assert.ok(x>ridge.x+ridge.length+4);
+    assert.ok(Math.abs(y+.08-fieldRise(x,z))<.001);
+    assert.ok(solids.blocked(x,z,y+.8,.25));
+  }
   const leafMaterial=blades.material as T.MeshLambertMaterial;
   assert.ok(leafMaterial.map);
   assert.equal(leafMaterial.map,(canopy.material as T.MeshLambertMaterial).map);
@@ -753,6 +796,8 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     front.position.y=rear.position.y=a.level+15;
     lens.prepare(front,rear);
     setView(a.x,a.z);
+    const blooms=root.getObjectByName("South Inlet / cottage border") as T.Mesh;
+    assert.ok(blooms.visible && blooms.position.x===a.x && blooms.scale.z===a.side);
     for(const name of ["South Inlet / porch and dormers","South Inlet / garden"]){
       const at=(x:number)=>farms.children.find(m=>m.name===name && m.position.x===x) as T.Mesh;
       const local=at(a.x),other=at(b.x);

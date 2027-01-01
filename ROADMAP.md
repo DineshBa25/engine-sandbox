@@ -1157,4 +1157,6 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Recover detail when a phone settles at a 30 FPS cadence after slowing down. Limit the additional pixels, roll back when rendering falls behind and respect the cooldown through rotation.
 - [x] Give the mailbox beside each farmhouse gate a hollow shell, hinged tray, pickup flag and illustrated postcard. Leave the entrance to the garden clear and allow the visitor to look away.
 - [ ] Measure frame pacing, power and temperature on Android during a continuous drive into South Inlet. Compare Auto and High through the windshield and at the gate.
-- [ ] Revisit the long grass verges and distant tree rows from the visitor lane. Check for repeating silhouettes and gaps in ground cover at the gravel edges.
+- [x] Break up the grove behind the wheat with two heights and forms of tree. Follow the drainage hollows along both edges of the visitor drive with grasses and wildflowers.
+- [x] Shape the beds along the pickets and walk. Leave room for the front steps, hinged mailbox tray, cider counter and both approaches to the gate.
+- [ ] Inspect the change from individual blooms to distant ground cover on a moving phone. Check how often Auto has to drop resolution on the final turn into the parking bay.

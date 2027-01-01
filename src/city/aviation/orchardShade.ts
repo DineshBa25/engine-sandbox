@@ -11,6 +11,7 @@ import {windmill,yards,waterButt,frontPier,gardenBox,overlook,pickingBoard,picni
 import {bars,orchardRails} from "./orchardRails";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
+import {drainRoots,fieldstones,flowerRoots} from "./farmFlowers";
 import {yardPosts} from "./yardLamps";
 import {dayShadow} from "../lighting";
 import {meadowHedge,runs,rolls,roadsideHay} from "./hayMeadow";
@@ -134,10 +135,10 @@ export function orchardShade(trees:Tree[]){
     stamp(mid,z,1.63,.56,.48,0,true);
     for(const y of [.38,.74,1.11])stamp(mid+dayShadow.x*y,z+dayShadow.y*y,1.59,.29,.86,1,true);
   }
-  for(const {x,z,r,h,apple,turn} of trees){
+  for(const {x,z,r,h,apple,turn,fir} of trees){
     if(x>2000 ? x<ridgeX || x>=ridgeX+depth/scale || z<ridgeZ || z>=ridgeZ+ridgeWidth:
       x<baseX || x>=baseX+orchardWidth || z<baseZ || z>=baseZ+depth/scale)continue;
-    const reach=h*.61;
+    const reach=h*(fir ? .26:.61);
     stamp(x,z,r*.98,r*.95,.32,0);
     stamp(x,z,1.13,1.13,.87,0);
     stamp(x,z,.54,.54,1,0);
@@ -145,6 +146,16 @@ export function orchardShade(trees:Tree[]){
     for(let i=1;i<9;i++){
       const d=i*reach/9;
       stamp(x+d*dayShadow.x,z+d*dayShadow.y,.34,.34,.72,1);
+    }
+    if(fir){
+      // Project the narrowing tiers down the slope, from the first
+      // drooping branches through the short sprays at the leader.
+      for(let i=0;i<=17;i++){
+        const t=i/17,d=h*(.16+.83*t);
+        const radius=r*(1-.86*t)*(.91+.09*Math.sin(turn+i*2.4));
+        stamp(x+d*dayShadow.x,z+d*dayShadow.y,radius,.98*radius,.84,1);
+      }
+      continue;
     }
     if(apple){
       const c=r*Math.cos(turn),s=r*Math.sin(turn);
@@ -200,6 +211,12 @@ export function orchardShade(trees:Tree[]){
   frontBeds((_tile,u,y,v,_w,h)=>{
     if(y<.15)stalk(x+23+u,z+14+v,h);
   });
+  for(const p of flowerRoots)stalk(x+23+p.x,z+14+p.z,p.h);
+  // Even a small pebble halfway between four samples must touch the map.
+  const halfDiagonal=Math.SQRT1_2/scale;
+  for(const p of fieldstones){
+    stamp(x+23+p.x,z+14+p.z,p.r+halfDiagonal,p.d+halfDiagonal,p.h<.08 ? .45:.84,0);
+  }
   const mill=windmill;
   for(const {base,bulb} of yardPosts){
     const a=mill.x+base.x,b=mill.z+base.z;
@@ -232,6 +249,7 @@ export function orchardShade(trees:Tree[]){
   }
   millBorder(roots);
   swalePlants(roots);
+  for(const p of drainRoots)roots(p.x,p.z,p.h);
   pathPlants(roots);
   for(const s of [-1,1]){
     const v=z+arbor.z+s*arbor.half;

@@ -645,6 +645,24 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           vec3 border=textureGrad(borderGrass,borderUV,borderDx,borderDy).rgb;
           diffuseColor.rgb=mix(border,diffuseColor.rgb,max(route,feather));
         }
+        // Work directly in the mirrored yard frame so mulch sits on
+        // the grass surface, with no overlapping ground cards.
+        vec2 bed=local-vec2(23.,14.);
+        if(weight>.98 && abs(bed.x)<16.6 && abs(bed.y+11.)<3.4){
+          float along=abs(bed.x);
+          float walk=max(abs(along-1.55)-.51,abs(bed.y+10.24)-1.87);
+          float edge=-13.263+.097*cos(bed.x*1.67)+.044*cos(bed.x*3.31);
+          float row=max(max(edge-bed.y,bed.y+11.72),max(-10.14-bed.x,bed.x-15.8));
+          row=max(row,max(1.46-along,1.86-abs(bed.x-6.)));
+          // Round the end beneath the post without carrying the soil
+          // out across the standing room in front of the mailbox.
+          row=max(row,min(.67-abs(bed.x+1.98),-13.-bed.y));
+          float bark=min(row,walk)+.19*chips.g+.094*flecks.a;
+          float cover=1.-smoothstep(-.098,.074,bark);
+          vec3 mulch=vec3(.135,.073,.031)*max(.29,1.+1.66*chips.r+1.51*flecks.a+.61*gravel.g);
+          mulch*=roadChips(bed*vec2(.72,1.45),footprint)*(1.-.32*moisture);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mulch,cover);
+        }
         // Alternate the lay of the grass on the two passes between
         // rows. Leave the headlands, field gate and drive untouched.
         if(abs(yardPoint.x)<60. && abs(yardPoint.y+35.)<63.){
