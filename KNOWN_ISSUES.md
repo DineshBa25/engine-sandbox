@@ -1232,3 +1232,5 @@ The second optimization reduced median full-frame time slightly compared with th
 ### Storage barns at Alder Ridge
 
 The gates on the gravel drive are open. The hay barn and shed at the top are solid buildings. Their sliding door handles and tracks are exterior details. The green flatbed is parked scenery. To use a working barn door, return to the packing shed at Orchard Farm. The painted contact shadows under the parked trucks stay in place as the sun moves.
+
+The porch and garden visibility pass saves the most work as the car passes a house. Both models remain in full view at the gate. The camera change does not address the earlier uphill frame time increase. The first heap sample on the optimized drive reached 803 MiB, then dropped below 500 MiB with the Sierra farther up the drive. The cause of this transient peak is unconfirmed. Check startup and heap pressure on an Android device before rollout.

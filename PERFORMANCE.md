@@ -6169,3 +6169,47 @@ The complete drive follows the same turn into the farm. Both replays stopped at 
 | Looking at the flatbed, 390 × 844 | 25 → 25 | 97,564 → 103,984 | 146 | 660 | 494.1 MiB |
 | Siding, 320 × 568 | 126 → 124 | 311,807 → 308,510 | 146 | 662 | 501.7 MiB |
 | Cab on the way out, 844 × 390 | 638 → 636 | 858,441 → 874,129 | 150 | 734 | 503.1 MiB |
+
+### Farmhouse camera visibility · 2027-01-01
+
+At the turn in the drive, both the windshield and the rear feed submitted all 20,897 triangles of the porch and 12,076 triangles of the garden. The far edge of the plant and path bounds can reach the mirror while most of the scene is ahead of the car.
+
+I compared seventeen fixed captures of the lowlands at 844 × 390 with and without independent camera ranges for the shared porch and garden meshes. All RGB pixels matched and all the captures took fewer triangles, with the same number of draws or one fewer. Splitting indoor furniture as well changed a few pixels in the hallway, so the interior draw order stayed unchanged.
+
+| Isolated view | Triangles in 1798764958 scenery | With camera ranges | Reduction |
+| --- | ---: | ---: | ---: |
+| Looking back at the gate | 146,998 | 114,121 | 22.4% |
+| Turn toward the house, front | 98,121 | 89,789 | 8.5% |
+| Same position, rear | 155,787 | 127,038 | 18.5% |
+| Gable, day or night | 184,647 | 153,210 | 17.0% |
+| Barn doors | 227,817 | 197,244 | 13.4% |
+| Inside, looking toward the porch | 235,386 | 227,833 | 3.2% |
+
+The shared vertex arrays and textures stay the same. Each of the seven plots now has two independent index buffers and visibility bounds for groups of triangles. The separate mirror range reuses each mesh's index buffer. The triangle savings alone do not measure the cost of updating these buffers.
+
+### Farmyard gameplay in 1798766243
+
+The same Sierra approach with the optimized porch and garden meshes ran in Chromium against the signed APK's web bundle. The browser emulated touch at 844 × 390, 1024 × 768, 390 × 844 and 320 × 568. It reached the initial pose in 87.4 s during concurrent tests. Heap readings were 803.2 MiB at the entrance and 498.3 MiB at the next stop. These are individual readings without forced garbage collection.
+
+At the barn turn, the porch and garden went from 32,973 triangles in each lens to 24,833 in the front and 3,840 behind. The two ranges together saved 37,273 triangles. The first farmyard version kept the full models in both lenses there. The counts below include the rest of the simulator. Small differences in view angle, moving traffic and people can affect the totals.
+
+| View | Draw calls, 1798764958 → 1798766243 | Triangles before → after | Textures after | Geometries after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Approach, driver | 622 → 621 | 759,758 → 747,978 | 29 | 400 | 499.4 MiB |
+| Barn turn, driver | 627 → 627 | 841,427 → 804,154 | 29 | 407 | 500.4 MiB |
+| Parked, chase | 740 → 740 | 602,882 → 588,993 | 29 | 407 | 505.9 MiB |
+| Barn from the loop, 1024 × 768 | 482 → 482 | 943,741 → 917,116 | 149 | 669 | 521.1 MiB |
+| Flatbed, 390 × 844 | 25 → 26 | 103,984 → 71,267 | 149 | 669 | 516.3 MiB |
+| Siding, 320 × 568 | 124 → 123 | 308,510 → 275,665 | 150 | 670 | 518.4 MiB |
+| Return toward the road, driver | 636 → 635 | 874,129 → 840,092 | 153 | 738 | 507.4 MiB |
+
+On return, the rear feed retained 31,629 porch and garden triangles. The house and wheat remained visible in the mirrors. The forward pass only needed 288. An additional timing probe at the exit referenced a frame counter outside its script scope. The drive and captures had already finished. No exit timing is reported.
+
+I repeated the timing test separately at the recorded barn turn using the driver camera. The two APKs used the identical saved position, heading, engine and brake state. The controlled clock advanced by 125 ms to request a mirror refresh on every frame. The counter confirmed a mirror render in all samples. After four warm-up pairs, sixteen pairs alternated their order. The software WebGL measurement includes one pixel readback.
+
+| Version | Median | Middle half | Draw calls | Triangles |
+| --- | ---: | ---: | ---: | ---: |
+| 1798764958 | 1,501.0 ms | 1,387–1,899 ms | 630 | 845,279 |
+| 1798766243 | 1,531.3 ms | 1,291–1,702 ms | 630 | 808,006 |
+
+The second version was faster in 9 of 16 pairs but 2.0% slower by the ratio of medians. The test confirms the geometry savings with the mirrors active. It does not establish a frame time improvement or device performance.
