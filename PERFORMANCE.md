@@ -6582,3 +6582,23 @@ Offline Chromium ran both APKs' game files with two llvmpipe threads. The Integr
 The strongest saving was on foot looking at the visitor sign with the car behind the player. Turning back to the Integra restored all 492,020 shadow triangles in both versions. The timing change for the chase camera at reduced resolution was mixed. There is no demonstrated speedup at that setting. Software rendering has considerable timing variance and these results cannot establish Android frame rates.
 
 The new page loaded first in 98.4 s and the older one second in 53.4 s. With JS collection requested, the old and new heap readings were 503.28 and 503.55 MiB before the driving samples and 504.05 and 504.23 MiB after them. GPU allocations are excluded. Both builds recovered at sampled step 190, fell back within seven 50 ms intervals and held at 844 × 390 over the following 165 intervals at 33.3 ms.
+
+### Orchard Farm after a change of display size · January 1, 2027
+
+Two runs with the Sierra in daylight and the Integra in night rain compared 1798788343 and 1798791914. Chromium ran the packaged game offline with touch emulation, DPR 2 and Auto. This exercise used controlled timestamps and sampled renders. The 50 ms pressure and 33.33 ms recovery intervals are inputs. They give no estimate of Android frame rate.
+
+| Walking view | Earlier buffer | Updated buffer | Calls in each build, day / rain | Triangles in each build, day / rain |
+| --- | --- | --- | --- | --- |
+| 320 × 568 phone | 463 × 759 | 463 × 759 | 70 / 47 | 265,047 / 215,243 |
+| 1280 × 720 desktop | 1280 × 654 | 1280 × 654 | 131 / 102 | 621,931 / 424,129 |
+| 1024 × 768 tablet | 1024 × 702 | 1024 × 702 | 100 / 73 | 436,241 / 290,258 |
+| 844 × 390 phone, back at gate | 844 × 346 | 1223 × 501 | 149 / 119 | 704,029 / 470,470 |
+| 844 × 390 walkway | 844 × 346 | 1223 × 501 | 143 / 112 | 681,697 / 451,334 |
+
+At the gate this raises the number of pixels drawn from 292,024 to 612,723. It retains 706 geometries and 91 textures by day and 284 geometries and 60 textures at night. Sampled JS heap there went from 518 to 519 MiB by day and 519 to 522 MiB in rain. The view from the mailbox adds 144 triangles for the sign trim, leaving the 470 and 153 calls unchanged. The earlier release eventually reached 1266 × 519 at the front door. Holding the recovered step throughout the walk kept the new view at 1223 × 501 at the door. Both cars fell back to 844 × 390 after 15 deliberately late intervals on departure.
+
+The loaded test computer took 157.6 s and 157.0 s respectively to start the game under simultaneous software rendering. The previous runs took 244.4 s and 206.8 s under different background work. These are elapsed times for these runs only. Neither hardware startup speed nor an improvement in loading follows from them.
+
+At the same reading position by the Integra in rain, 1798788343 and 1798792853 alternated order in two sets of paired samples. After two warm-up pairs, 16 pairs per size measured one complete rendered view with two additional simulation ticks, a WebGL pixel readback and the time to submit and finish that work. At 844 × 346 the medians were 650 and 560 ms, a median paired change of −12.2%. Calls went from 120 to 112 and median triangles from 469,548 to 393,548. At 1266 × 519 the medians were 975 and 998 ms, a median paired change of +2.1%. Calls went from 118 to 111 and triangles from 465,180 to 394,174. The closer framing changes what is visible. The new build was faster in 11 of 16 pairs at the lower setting and 7 of 16 at the higher one. Individual times varied substantially. Both heaps were about 507–508 MiB after collection.
+
+The measured clearance from the projected board face to the directions panel was 11.9 layout pixels at 568 × 320, 10.2 at 667 × 375, 79.6 at 844 × 390 and 58.7 at 320 × 568. The 1024 × 768 initial prompt sat 5.2 pixels below the panel. These checks used one reading position. The walking pad can cover a small corner of the decorative planting at the shortest size.

@@ -1286,3 +1286,9 @@ At 844 × 390, repeated rainy views toward the visitor bay took about 10–12% l
 In the 1798788343 replay Auto held 463 × 759 over a 320 × 524 walking area at the gate. Resizing the same window through desktop and tablet sizes removed the extra resolution. When the test returned to phone landscape the next few shots, including the one by the lantern, used 844 × 346 until the view settled again. In motion, on a slower device or after a change of display size, the path and distant lettering can still look soft.
 
 The parked car optimisation affects the directional shadow pass on foot. It cannot save work on a visible car in the driving view. It keeps uncertain casters, including dynamic wiper geometry. The margin assumes the current road sun and PCF radius. If the light size, filter or bias changes, check the edge of the cast shadow again at low sun.
+
+### Reading the Orchard Farm map
+
+The guide is a diagram for visitors standing on the parking side. The marked walks assume the car is inside the visitor stripes. Parking across the end of the bay, an open door, or another obstruction can require walking around it. The path is printed on the board and disappears when you turn away. It does not steer the walker. Leave a couple of paces in front of the planter to see the entire board.
+
+Auto can intentionally drop to one drawing pixel per layout pixel. Fast changes of window size have a three-second grace period for a previously successful step. Devices under continuing pressure, paused views and long stays on a larger display still require fresh timing samples. Fine lettering at a distance can remain soft, particularly in rain. Physical Android frame pacing, screen glare and thermal throttling remain unmeasured.

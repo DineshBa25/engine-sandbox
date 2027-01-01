@@ -62,6 +62,7 @@ export type Encounter = Point & {
   fruit?:import("./inside/shopping").Purchase;
   pick?:()=>boolean;
   pickHeight?:number;
+  readingMap?:true;
   tray?:Point & {height:number};
   place?:import("./cafe/plan").Place;
   use?:()=>string;

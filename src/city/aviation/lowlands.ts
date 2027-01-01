@@ -318,7 +318,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const oak=pastureOak(area,leaves,verge,solids,detail);
   area.add(orchardJunction(verge,solids,city));
   area.add(entranceBoards(verge,solids,lamp,light));
-  area.add(visitorBoard(verge,solids,lamp,light));
+  const guide=visitorBoard(verge,solids,lamp,light);
+  area.add(guide.mesh);
   const rails=surface(area,verge);
   rails.name="Orchard Walk / post and rail";
   farmFinishes(rails,light);
@@ -364,9 +365,10 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     // either lens. Driving and flight can supply a camera immediately.
     const room=rooms(x,z,seconds,walker);
     const post=mailbox(x,z,seconds,walker);
+    const map=guide.visit(walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return room??post??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
+    return room??post??map??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
       (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

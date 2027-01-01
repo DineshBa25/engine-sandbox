@@ -206,6 +206,15 @@
     gap:6px; font-size:12px; line-height:1.35; overflow-wrap:anywhere;
   }
   .walk-prompt button { min-height:40px; }
+  /* On short landscape phones keep the directions beside the guide,
+     clear of the illustrated destinations along its bottom edge. */
+  @media (orientation:landscape) and (max-height:480px) {
+    .on-foot:has(.walk-pad) .walk-prompt[data-reading-map] {
+      flex-direction:column; align-items:stretch; width:clamp(98px,18vw,126px);
+      text-align:center; padding:7px 5px;
+    }
+    .walk-prompt[data-reading-map] button { min-height:44px; padding-inline:4px; }
+  }
   /* Keep all four directions together when an answer gets longer.
      The close control shares the row of choices to leave room for text. */
   .on-foot:has(.walk-pad):has(.local-chat) {

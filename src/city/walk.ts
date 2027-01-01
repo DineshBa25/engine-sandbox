@@ -239,7 +239,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   const terrace=terraceLens(session,camera);
   const rail=railCamera(session,camera);
   const park=fetchCamera(session,camera);
-  let lookPitch=0,lookYaw=0,manualLook=false,still=0;
+  let lookPitch=0,lookYaw=0,manualLook=false,still=0,readingMap=0;
   let replyUntil=0, bob=0;
   let dropOff:(()=>void)|undefined, lastHeading=0;
   let rooms:World["rooms"]|undefined;
@@ -342,7 +342,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     return true;
   }
   function exit() {
-    lookPitch=lookYaw=still=0;
+    lookPitch=lookYaw=still=readingMap=0;
     manualLook=false;
     (session.explore.room?.address??session.explore.preview)?.entrance?.set(false);
     (session.explore.room?.address??session.explore.preview)?.patio?.set(false);
@@ -715,6 +715,10 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     const desk=session.seat?.desk;
     const timepiece=session.seat?.watch;
     const horizontal=session.seat?.minHorizontalFov;
+    const byMap=Math.abs(p.x-visitorMap.x)<4 && Math.abs(p.z-visitorMap.z)<1.7;
+    const reading=byMap && session.encounter?.readingMap &&
+      still>.2 && !manualLook && !session.lookDrag && Math.abs(p.pitch)<.11;
+    readingMap=byMap ? T.MathUtils.damp(readingMap,reading ? 1:0,8,dt):0;
     const fov=session.seat?.pool ? poolLens(camera.aspect):
       session.seat?.golf ? puttingLens(camera.aspect):
       session.seat?.race ? raceLens(camera.aspect):
@@ -723,7 +727,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       desk ? Math.max(desk.viewing ? 64:43,2*Math.atan(.505/camera.aspect)*180/Math.PI):
       session.seat?.remote ? Math.min(132,Math.max(51,2*Math.atan(.77/camera.aspect)*180/Math.PI)):
       Math.abs(p.z-guidePanel.z)<2 ? guideLens(p,camera.aspect):
-      Math.abs(p.x-visitorMap.x)<4 && Math.abs(p.z-visitorMap.z)<1.7 ? visitorLens(p,camera.aspect):
+      byMap ? visitorLens(p,camera.aspect,readingMap):
       streetLens(p,camera.aspect);
     if (Math.abs(camera.fov-fov)>.01) {
       camera.fov=fov;

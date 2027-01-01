@@ -26,6 +26,9 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
   // Remember the scale reached under load. A phone pacing at 30 Hz
   // cannot tell us how much of each frame the GPU actually needed.
   let recoveryBase:number|undefined;
+  // A rotation can briefly report a viewport too big for phone detail.
+  // Keep the scale off the large surface while the layout settles.
+  let phoneStep:{ratio:number;until:number;late:number}|undefined;
 
   function invalidate() {
     lastCovered=undefined;
@@ -53,7 +56,7 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     drawAt(scale,resized);
     reset();
   }
-  function resize(w:number,h:number,density:number,city:boolean) {
+  function resize(w:number,h:number,density:number,city:boolean,now=last) {
     const resized=width!==w || height!==h;
     if(!resized && dpr===density && inCity===city)return;
     const continuing=city && inCity;
@@ -66,8 +69,20 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     mode=next;
     // Retain a successful step across rotation only within the new
     // pixel budget. Never carry a phone boost over to a large display.
-    const base=maintain ? recoveryBase:undefined;
-    const current=base===undefined ? scale:Math.max(base,Math.min(roadLimit,scale));
+    let base=maintain ? recoveryBase:undefined;
+    let current=base===undefined ? scale:Math.max(base,Math.min(roadLimit,scale));
+    if(!maintain || maximum<=1 || now===undefined || retry>now ||
+        last!==undefined && (now<last || now-last>1000))phoneStep=undefined;
+    else if(base===1 && current===1 && !late && last!==undefined){
+      phoneStep={ratio:scale,until:now+3000,late:0};
+    }else if(phoneStep){
+      if(now>phoneStep.until)phoneStep=undefined;
+      else if(roadLimit>1){
+        current=Math.min(phoneStep.ratio,roadLimit);
+        base=1;
+        phoneStep=undefined;
+      }
+    }
     const limit=city && mode==="Performance" ? 1 : maintain ? current : maximum;
     const chosen=Math.min(limit,maximum);
     const cooldown=maintain ? retry:0;
@@ -111,7 +126,15 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     if(!inCity)return;
     if(mode!==cityQuality()) {
       mode=cityQuality();
+      phoneStep=undefined;
       apply(mode==="Performance" ? Math.min(1,maximum) : maximum);
+    }
+    if(phoneStep){
+      if(now===undefined || now>phoneStep.until)phoneStep=undefined;
+      else if(last!==undefined){
+        phoneStep.late=Math.max(0,phoneStep.late+(now-last>34 ? 1:-1));
+        if(now<=last || now-last>1000 || phoneStep.late>=5)phoneStep=undefined;
+      }
     }
     if(mode!=="Auto" || maximum<=1)return;
     if(now===undefined) {

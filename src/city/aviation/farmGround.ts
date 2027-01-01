@@ -520,13 +520,19 @@ export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
 // The box of flowers sits outside the chalk and the turning envelope.
 export const visitorMap={x:visitorBay.x-3.56,z:visitorBay.z+3.05,level:visitorBay.height,post:1.18};
-export function visitorLens(p:{x:number;z:number;heading:number},aspect:number){
+export function visitorLens(p:{x:number;z:number;heading:number},aspect:number,reading=0){
   const dx=p.x-visitorMap.x,dz=p.z-visitorMap.z;
-  if(Math.abs(dx)>=4 || Math.abs(dz)>=1.7 || aspect>=1.2)return 72;
+  if(Math.abs(dx)>=4 || Math.abs(dz)>=1.7)return 72;
   const look=smooth(Math.cos(p.heading)*Math.sign(dx),.61,.96);
   const weight=look*(1-smooth(Math.abs(dz),.2,1.7))*(1-smooth(Math.abs(dx),2.6,4));
-  const fov=2*Math.atan(1.43/(aspect*Math.max(1.18,Math.abs(dx)-.1)))*180/Math.PI;
-  return 72+weight*T.MathUtils.clamp(fov-72,0,51);
+  const depth=Math.max(1.18,Math.abs(dx)-.1);
+  const wide=2*Math.atan(1.43/(aspect*depth))*180/Math.PI;
+  const passing=aspect>=1.2 ? 72:Math.max(72,wide);
+  // Let the board fill at most 56% of the height when stopped. Keep
+  // room for the walking controls and both edges on portrait screens.
+  const close=2*Math.atan(Math.max(.97,1.34/aspect)/depth)*180/Math.PI;
+  const fov=T.MathUtils.lerp(passing,Math.max(53,close),dx>0 ? reading:0);
+  return 72+weight*T.MathUtils.clamp(fov-72,-19,51);
 }
 export const onFarmland=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
 

@@ -38,6 +38,8 @@ import {garageCamera} from "../src/city/parking/camera";
 import {roadBodies} from "../src/city/fleet/specs";
 import {wagon} from "../src/city/aviation/flowerWagon";
 import {serviceLoop,visitorLens,visitorMap,workshop} from "../src/city/aviation/farmGround";
+import {applePath,millPath} from "../src/city/aviation/yardMap";
+import {overlapsBody} from "../src/city/parked";
 import {track,sweep} from "../src/city/aviation/workshopFrame";
 import {roadSurface} from "../src/city/roadSurface";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
@@ -1021,6 +1023,41 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const {x:mx,z:mz,level:my}=visitorMap;
   assert.ok(solids.blocked(mx,mz,my,.2));
   assert.ok(!solids.blocked(mx,visitorBay.z,my,1.65));
+  const reader={x:mx+1.96,z:mz,height:my,heading:0,pitch:0,bank:0};
+  const read=(p=reader)=>setView(p.x,p.z,60,p);
+  const ink=(board as T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>).material.map!;
+  const stamp=ink.version;
+  assert.equal(read()?.readingMap,true);
+  assert.equal(read()?.action,"Find apples");
+  assert.equal(read()?.action,"Find apples");
+  assert.equal(ink.version,stamp);
+  const fov=visitorLens(reader,844/346,1);
+  assert.ok(fov>=53 && fov<60 && visitorLens(reader,320/524,1)>90);
+  assert.match(read()!.use!(),/arch/);
+  assert.equal(read()?.action,"Find mill");
+  assert.equal(ink.version,stamp+1);
+  assert.match(read()!.use!(),/wheat/);
+  assert.equal(read()?.action,"All paths");
+  read({ ...reader,heading:Math.PI });
+  assert.equal(read()?.action,"Find apples");
+  assert.equal(ink.version,stamp+3);
+  assert.notEqual(read({...reader,x:mx-2,heading:Math.PI})?.action,"Find apples");
+  for(const trail of [applePath,millPath]){
+    let a=reader.x,b=reader.z;
+    for(const [u,v] of trail.slice(1)){
+      const x=yards[0].x+u,z=yards[0].z+v;
+      const n=Math.ceil(Math.hypot(x-a,z-b)*8);
+      for(let k=1;k<=n;k++){
+        const i=a+(x-a)*k/n,j=b+(z-b)*k/n;
+        assert.ok(!solids.blocked(i,j,my,.37),`visitor path blocked at ${i}, ${j}`);
+        for(const car of ["integra","sierra"] as const)
+          assert.ok(!overlapsBody(car,{...home.truck,...visitorBay},i,j,undefined,.39),`path crosses ${car}`);
+      }
+      a=x;b=z;
+    }
+    const expected=trail===applePath ? "Pick apple":"Stop windmill";
+    assert.equal(read({...reader,x:a,z:b,heading:Math.PI})?.action,expected);
+  }
   for(const side of [-1,1]){
     const eye=new T.Vector3(mx+side*2.3,my+1.7,mz),heading=side<0 ? Math.PI:0;
     const [hit]=new T.Raycaster(eye,new T.Vector3(-side,0,0)).intersectObject(board);

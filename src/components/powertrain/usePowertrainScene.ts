@@ -288,7 +288,7 @@ export function usePowertrainScene({
     const sizeBuffer = () => {
       const width = Math.max(mount.clientWidth, 1);
       const height = Math.max(mount.clientHeight, 1);
-      resolution.resize(width,height,window.devicePixelRatio,sceneModeRef.current==="drive");
+      resolution.resize(width,height,window.devicePixelRatio,sceneModeRef.current==="drive",performance.now());
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
     };

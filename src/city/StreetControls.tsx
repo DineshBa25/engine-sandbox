@@ -405,7 +405,8 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         !drinkFirst && !street.brewing && !reach && encounter?.fob ?
         encounter.atelier ? <PaintPanel fob={encounter.fob} controls={encounter.atelier} street={street}/> :
         <GalleryKeys fob={encounter.fob} action={encounter.action} street={street}/> :
-        (encounter || reply || carrying || reach) && <div className="street-chat walk-prompt" data-brake={street.seat?.race && button==="Brake now" || undefined}>
+        (encounter || reply || carrying || reach) && <div className="street-chat walk-prompt"
+          data-reading-map={encounter?.readingMap} data-brake={street.seat?.race && button==="Brake now" || undefined}>
         <div>
           <strong>{reach ? latchLabels[reach]:reply ? street.speaker : drinkFirst ? street.shop : encounter?.name}</strong>
           <span>{reach ? blocked ?? vehicles[model].name:

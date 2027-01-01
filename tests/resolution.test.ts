@@ -73,6 +73,46 @@ test("road Auto recovers after a slow stretch on a capped phone and limits the e
   assert.equal(aircraft.scale(),1);
 });
 
+test("a brief oversized layout keeps phone detail ready without boosting the large canvas",()=>{
+  const {view,frames,scale}=probe(2,"road");
+  frames(122,50);
+  frames(175,33);
+  assert.equal(scale(),1.5);
+  view.resize(1280,654,2,true);
+  frames(8,33);
+  assert.equal(scale(),1);
+  view.resize(1024,702,2,true);
+  frames(8,33);
+  assert.equal(scale(),1);
+  view.resize(844,390,2,true);
+  assert.equal(scale(),Math.sqrt(960*720/(844*390)));
+  frames(6,45);
+  assert.equal(scale(),1);
+  view.resize(1280,654,2,true);
+  frames(8,33);
+  view.resize(320,524,2,true);
+  frames(200,33);
+  assert.equal(scale(),1,"rolling back still starts the full cooldown");
+});
+
+test("a pause, sustained pressure or a settled large layout cancels the previous phone scale",()=>{
+  for(const kind of ["pause","pressure","settled","display","quality"]){
+    const {view,frames,scale}=probe(2,"road");
+    frames(122,50);
+    frames(175,33);
+    assert.equal(scale(),1.5);
+    view.resize(1280,654,2,true);
+    frames(3,33);
+    if(kind==="pause")view.frame(undefined);
+    if(kind==="pressure")frames(6,44);
+    if(kind==="settled")frames(94,33);
+    if(kind==="display")view.resize(1280,654,1,true);
+    if(kind==="quality"){setCityQuality("Performance");frames(2,33);}
+    view.resize(320,524,2,true);
+    assert.equal(scale(),1,kind);
+  }
+});
+
 test("an over-budget road trial rolls back without bouncing through a rotation or a pause",()=>{
   const {view,frames,scale}=probe(2,"road");
   frames(122,50);
