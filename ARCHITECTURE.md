@@ -4030,3 +4030,9 @@ The terrain material uses the actual first tree in each row to end the mulch sho
 Each side of the drive has six shielded lanterns, staggered along the edges of the first grass aisle. `orchardLights` shares the placement between posts, collisions, glow and the surface shaders. The light fades before the next fixture on the same side takes over. Trees, ground cover, fruit, timber and wet grass share the same warm falloff. The two picking station lamps now also reach the instanced trees.
 
 The strip width and mulch follow [University of Vermont orchard floor guidance](https://www.uvm.edu/~orchard/fruit/treefruit/tf_horticulture/AppleHortBasics/groundcovermanagement.html). The lower shoots use the alternate arrangement and size range in [NC State Extension’s apple description](https://plants.ces.ncsu.edu/plants/malus-domestica/). The hood, warm colour and limited coverage draw on [DarkSky and IES guidance](https://darksky.org/app/uploads/2023/09/Five-Lighting-Principles-5.5x8.5inch-08-2023.pdf).
+
+### Apple branches in the windshield and mirror
+
+Each of the four low boughs has two sprays of folded leaves. `appleShoots` measures each spray from its final indexed vertices. At construction, `instancedTrees` transforms the eight boxes per tree with the same float32 data as the shader. Each has a 13 mm margin. Their union also enlarges the parent bounds.
+
+Only nearby cells test those boxes. Each camera starts showing this detail within 7.4 m of the cell and keeps it until 8.6 m. If any spray can be seen, the tree contributes all eight sprays to that camera. When the visible trees match, both lenses share a draw list. When they differ, the mirror gets a separate set of instance transforms and tints while the two views still share a single vertex and index buffer. Camera changes clear the old counts before the next render.

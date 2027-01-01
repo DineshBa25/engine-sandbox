@@ -67,6 +67,7 @@ export function appleCrown(brush:ReturnType<typeof sprays>){
 // the parent crown puts the takeoff of each shoot on its actual branch.
 export function appleShoots(brush:ReturnType<typeof sprays>){
   const r=seeded(68061);
+  const starts:number[]=[];
   const greens=["#62963e","#649054","#96b545","#5e843b","#bed665","#759744","#427249"]
     .map(color=>new T.Color(color));
   const metres=(p:T.Vector3)=>new T.Vector3(2*p.x,4*p.y,2*p.z);
@@ -85,6 +86,7 @@ export function appleShoots(brush:ReturnType<typeof sprays>){
     const reach=metres(tip).sub(metres(elbow));
     const yaw=Math.atan2(reach.z,reach.x);
     for(const sign of [-1,1]){
+      starts.push(brush.indexCount);
       const branch=sign>0 ? tip:fork;
       const a=metres(elbow).lerp(metres(branch),.67+.29*r());
       const b=a.clone().add(new T.Vector3(.33*Math.cos(yaw),-.13-.16*r(),.33*Math.sin(yaw)));
@@ -100,5 +102,15 @@ export function appleShoots(brush:ReturnType<typeof sprays>){
       leaves(start,spur,angle+1.31,4);
     }
   }
-  return brush.finish().scale(.5,.25,.5);
+  const geometry=brush.finish().scale(.5,.25,.5);
+  // A camera under the crown can miss every lower shoot even while
+  // the top of the tree fills the upper half of the windscreen.
+  const indices=geometry.index!.array,point=new T.Vector3();
+  const boxes=starts.map((start,i)=>{
+    const box=new T.Box3(),end=starts[i+1] ?? indices.length;
+    for(let j=start;j<end;j++)
+      box.expandByPoint(point.fromBufferAttribute(geometry.attributes.position,indices[j]));
+    return box;
+  });
+  return {geometry,boxes};
 }

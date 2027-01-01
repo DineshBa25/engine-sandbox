@@ -162,6 +162,14 @@ test("apple rows keep their tint across skipped frames, walk turns and mirror vi
   view.prepare(front,back);
   draw();
   const reverse=world.children[1] as T.InstancedMesh;
+  const forwardTips=trees.getObjectByName(trees.name+" / lower shoots") as T.InstancedMesh;
+  const rearTips=trees.getObjectByName(forwardTips.name+" / mirror") as T.InstancedMesh;
+  assert.equal(forwardTips.count,1);
+  assert.equal(rearTips.count,1);
+  assert.equal(forwardTips.instanceMatrix.array[14],4);
+  assert.equal(rearTips.instanceMatrix.array[14],16.5);
+  assert.ok(front.layers.test(forwardTips.layers) && !back.layers.test(forwardTips.layers));
+  assert.ok(!front.layers.test(rearTips.layers) && back.layers.test(rearTips.layers));
   assert.equal(trees.geometry,reverse.geometry);
   assert.equal(trees.count,1);
   assert.equal(reverse.count,1);
@@ -181,10 +189,12 @@ test("apple rows keep their tint across skipped frames, walk turns and mirror vi
   view.prepare(front);
   draw();
   assert.ok(!reverse.visible && reverse.count===0);
+  assert.ok(!rearTips.visible && rearTips.count===0);
   view.defer();
   draw();
   view.prepare(front,back);
   assert.ok(reverse.visible);
+  assert.ok(!rearTips.visible && back.layers.test(forwardTips.layers));
   assert.equal(reverse.instanceMatrix.array[14],4);
   assert.equal(reverse.instanceColor!.array[0],1);
   // A camera-free frame has to restore every tree, with pending updates
@@ -222,6 +232,9 @@ test("the orchard restores the hidden fork detail on approach and stays out of t
   update(-315);
   assert.ok(shoots.visible && driver.layers.test(shoots.layers) && !rear.layers.test(shoots.layers));
   driver.position.z=rear.position.z=-320;
+  // The shared shoot batch is above a low camera's narrow view.
+  // Raise both lenses into the band of leaves to see both sides.
+  driver.position.y=rear.position.y=1.55;
   view.prepare(driver,rear);
   draw();
   assert.ok(shoots.visible && driver.layers.test(shoots.layers) && rear.layers.test(shoots.layers));

@@ -326,6 +326,10 @@ function ridgeFir(brush:ReturnType<typeof sprays>){
 export type Tree={x:number;z:number;y:number;r:number;h:number;turn:number;tint:string;apple?:boolean;alder?:boolean;shelter?:boolean;fir?:boolean};
 type View=ReturnType<typeof cityView>;
 type Form="tall"|"apple"|"alder"|"cedar"|"fir";
+type TreeRun={
+  passes:number;start:number;rearStart:number;count:number;
+  transforms:T.TypedArray;colors:T.TypedArray;
+};
 export function windbreaks(root:T.Group,mat:T.Material,trees:Tree[],view?:View,light?:Lighting){
   const groups:Record<Form,Tree[]>={tall:[],apple:[],alder:[],cedar:[],fir:[]};
   for(const tree of trees){
@@ -387,10 +391,10 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
   geometry.computeBoundingBox();
   const tips=kind==="apple" && view ? appleShoots(sprays(new T.Color("#997657"))):undefined;
   if(tips){
-    tips.computeBoundingBox();
-    geometry.boundingBox!.union(tips.boundingBox!);
-    geometry.boundingSphere!.union(tips.boundingSphere!);
+    for(const box of tips.boxes)geometry.boundingBox!.union(box);
+    geometry.boundingSphere!.union(tips.geometry.boundingSphere!);
   }
+  const branches:(TreeRun&{boxes:T.Box3[]})[]=[];
   const matrix=new T.Matrix4(),scale=new T.Vector3(),paint=new T.Color();
   const box=new T.Box3();
   let cursor=0;
@@ -404,9 +408,18 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
       if(kind==="alder" || kind==="fir")paint.multiplyScalar(.68).addScalar(.29);
       grove.setColorAt(cursor++,paint);
     }
-    return {start,rearStart:-1,tipStart:-1,passes:0,tipPasses:0,bounds:bounds.expandByScalar(.11),count:cell.length,
-      transforms:grove.instanceMatrix.array.slice(start*16,cursor*16),
-      colors:grove.instanceColor!.array.slice(start*3,cursor*3)};
+    const transforms=grove.instanceMatrix.array.slice(start*16,cursor*16);
+    const colors=grove.instanceColor!.array.slice(start*3,cursor*3);
+    if(tips)for(let i=0;i<cell.length;i++){
+      // Use the float32 transform that the shader receives. Keep the
+      // padded boxes in city metres even if the world root moves.
+      matrix.fromArray(transforms,16*i);
+      const boxes=tips.boxes.map(b=>b.clone().applyMatrix4(matrix).expandByScalar(.013));
+      branches.push({boxes,start:-1,rearStart:-1,count:1,passes:0,
+        transforms:transforms.subarray(16*i,16*i+16),colors:colors.subarray(3*i,3*i+3)});
+    }
+    return {start,rearStart:-1,passes:0,tipPasses:0,bounds:bounds.expandByScalar(.11),
+      first:start,count:cell.length,transforms,colors};
   });
   // Three must retain the full bounds after the first camera narrows the batch.
   grove.computeBoundingSphere();
@@ -420,7 +433,7 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
   // only ahead. Keep one copy of the geometry and one detail decision.
   grove.instanceMatrix.setUsage(T.DynamicDrawUsage);
   grove.instanceColor!.setUsage(T.DynamicDrawUsage);
-  let rear:T.InstancedMesh|undefined;
+  let rear:T.InstancedMesh|undefined,rearShoots:T.InstancedMesh|undefined;
   function extraTrees(parent:T.Object3D,shape:T.BufferGeometry,name:string){
     const mesh=new T.InstancedMesh(shape,mat,trees.length);
     mesh.name=grove.name+name;
@@ -432,12 +445,11 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
     parent.add(mesh);
     return mesh;
   }
-  const shoots=tips && extraTrees(grove,tips," / lower shoots");
-  function pack(mesh:T.InstancedMesh,mask:number,slot:"start"|"rearStart"|"tipStart"){
+  const shoots=tips && extraTrees(grove,tips.geometry," / lower shoots");
+  function pack(mesh:T.InstancedMesh,mask:number,slot:"start"|"rearStart",runs:TreeRun[]){
     let count=0,first=Infinity,end=0;
-    for(const packet of packets){
-      const passes=slot==="tipStart" ? packet.tipPasses:packet.passes;
-      if(!(passes&mask)){
+    for(const packet of runs){
+      if(!(packet.passes&mask)){
         packet[slot]=-1;
         continue;
       }
@@ -464,8 +476,11 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
     nearest=Math.min(nearest,bounds.distanceToPoint(eye));
     return nearest<close;
   }
+  const near=(packet:typeof packets[number],pass:number)=>pass && view.detailDistance(packet.bounds,pass)<
+    (packet.tipPasses&pass ? 8.6:7.4) ? pass:0;
   return (depth?:number)=>{
     let mask=0,tipMask=0;
+    let different=false;
     nearest=Infinity;
     let full=!ranges;
     for(const packet of packets){
@@ -474,10 +489,19 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
         // Only nearby crowns carry the folded leaves. Test each lens
         // separately so the view over the bonnet cannot lose a branch
         // as the mirror appears or disappears during a camera change.
-        const near=(pass:number)=>pass && view.detailDistance(packet.bounds,pass)<
-          (packet.tipPasses&pass ? 8.6:7.4) ? pass:0;
-        packet.tipPasses=near(passes&~mirrorBit)|near(passes&mirrorBit);
-        tipMask|=packet.tipPasses;
+        const eligible=near(packet,passes&~mirrorBit)|near(packet,passes&mirrorBit);
+        if(eligible || packet.tipPasses)for(let i=packet.first;i<packet.first+packet.count;i++){
+          const branch=branches[i];
+          let lenses=0;
+          if(eligible)for(const box of branch.boxes){
+            lenses|=view.boxMask(box,depth)&eligible;
+            if(lenses===eligible)break;
+          }
+          branch.passes=lenses;
+          if(lenses && (lenses===mirrorBit || !(lenses&mirrorBit)))different=true;
+          tipMask|=lenses;
+        }
+        packet.tipPasses=eligible;
       }
       if(!passes)continue;
       mask|=passes;
@@ -487,9 +511,18 @@ function instancedTrees(root:T.Group,mat:T.Material,trees:Tree[],kind:Form,view?
       }
     }
     const split=(mask&mirrorBit)!==0 && mask!==mirrorBit;
-    pack(grove,split ? mask&~mirrorBit:mask,"start");
-    if(shoots)pack(shoots,tipMask,"tipStart");
-    if(split)pack(rear??=extraTrees(root,geometry," / mirror"),mirrorBit,"rearStart");
+    pack(grove,split ? mask&~mirrorBit:mask,"start",packets);
+    if(shoots){
+      const splitTips=different && !!(tipMask&mirrorBit) && tipMask!==mirrorBit;
+      pack(shoots,splitTips ? tipMask&~mirrorBit:tipMask,"start",branches);
+      if(splitTips)pack(rearShoots??=extraTrees(grove,shoots.geometry," / lower shoots / mirror"),
+        mirrorBit,"rearStart",branches);
+      else if(rearShoots){
+        rearShoots.visible=false;
+        rearShoots.count=0;
+      }
+    }
+    if(split)pack(rear??=extraTrees(root,geometry," / mirror"),mirrorBit,"rearStart",packets);
     else if(rear){
       rear.visible=false;
       rear.count=0;

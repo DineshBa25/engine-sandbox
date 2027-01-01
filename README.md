@@ -98,6 +98,8 @@ To drive to the front garden, open **Map → City → Directions** and select **
 
 Walk up to the parking side of the sign. The red dot on the map shows where you are. The dotted path leads to the house on the left and the cider stand, apple trees and sunflower gate behind you. For a slow drive around the yard, follow the gravel between the white fence and the flower wagon. Come back past the parked flatbed.
 
+For the **orchard walk**, take the gravel drive back toward the stone entrance posts. Look for the ladders and wooden bins where the apple rows meet the drive. Walk up to a low red apple beside a ladder, stop within reach and choose **Pick apple**. Carry the basket past the first line of trunks and turn onto the mown grass between the rows. At night, follow the low lanterns toward the red packing house.
+
 To leave, drive forward around the gravel loop. Stop between the wooden gates and the main road. Follow the green **Port Alder** arrow to the left and stay on the winding road past the next junction. The blue Port Alder sign points back to Marina Way. Stop at the white line by the octagon and look for people crossing. Check both directions for moving traffic and watch for vehicles turning left from Marina Way.
 
 By the garden you'll find the red and cream awning of the apple stand. Walk up to the barrel between the Orin and Honeycrisp crates. Choose **Pour cider** and watch the tap open. Stay near the counter for two seconds to collect your cup. You can sip it there or take it with you. Follow the sandstone path beside the parking space and turn through the white pickets to reach the porch.

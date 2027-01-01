@@ -1173,4 +1173,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [ ] Check the first leaf silhouettes under physical phone motion, especially when turning back toward the barn. Revisit the higher, still flat foliage behind the picking row.
 - [x] Extend the mulch around the real row ends. Follow the cut grass from the picking ladder to the headland and check both low branches and the taller canopy in daylight and rain.
 - [x] Light the two grass aisles and the lower trunks beside the work lamps. Keep the lantern bases and the mower lanes clear of one another.
-- [ ] Inspect the tree silhouettes from the moving Sierra as the gravel rejoins Orchard Walk. Check whether the mirrors are drawing folded leaves that only belong in the view ahead.
+- [x] Inspect the trees from the moving Sierra between the wheat and Orchard Walk. Keep close apple shoots out of the mirror when they can only be seen ahead, and vice versa.
+- [ ] Revisit the view across Orchard Walk from the stop by the mailbox. Check how well the cut hay and the far bank stand out from one another on small screens and at sunset.

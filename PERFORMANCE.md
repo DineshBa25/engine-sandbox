@@ -6661,3 +6661,31 @@ The daytime aisle sample used 523.4 and 524.2 MiB of JavaScript heap. The rain s
 A separate paired test started from the parked Sierra and walked toward the barn. Chromium used a 1223 × 501 buffer and waited for WebGL readback after each frame. With two warmup pairs and 16 measured pairs in alternating order, median software frame time rose from 1,114 to 1,325 ms. The median of the paired changes was +14.1%. Median submissions rose from 252 to 263 draws and from 869,663 to 961,363 triangles. After collection the tabs held 506.4 and 511.0 MiB of JS heap. The renderer reported 692 and 696 geometries and 59 and 60 textures.
 
 This comparison includes a difference at the edge of the view. In the two frames used to inspect submissions, the parked truck and its shadow accounted for 4,814 and 76,706 triangles respectively. Their difference accounted for 71,892 of the 92,006 additional triangles. The shoots added 11,232 and the ground cover 6,840. These samples cannot isolate the farm’s effect on frame time. The tabs took 71.8 and 153.5 seconds to reach driving input, with the latter sharing the CPU with the test suite. Neither readback nor startup here predicts phone performance.
+
+### Separating close branches by camera · Android build 1798799344
+
+The 844 × 390 Integra run at night in rain used the same 1223 × 565 windshield and 512 × 224 mirror as 1798798499. Each tree contributes 1,872 triangles for leaves and twigs under the main crown. The old lists had ten such trees in each pass. The new lists had two in each. The change from 1,548,770 to 1,518,818 triangles matches the 29,952 saved across both lenses. Draws stayed at 370, with 219 geometries and 42 textures. Heap samples were 522.0 and 521.4 MiB.
+
+From the aisle at night, the number of nearby trees receiving the extra leaves fell from eight to five, saving 5,616 triangles. The two samples had 296 draws each, with 390 geometries and 63 textures. At the ladder, by the fruit and after picking, all five sets remained visible with unchanged totals. These measurements count WebGL submissions from the game, including the shadow and mirror passes.
+
+### Public farm and the signed Android game on the same phone route
+
+I checked the public HTML, entry and city script against the local copy on January 1 at 10:35 UTC. The public scripts were `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The APK used `index-BMINOGvF.js` and `world-D0pmnYyf.js`. Both replays started with a slow clock, then switched to 30 Hz with Auto and device pixel ratio 2. The recorded approach inputs, speeds and stopping position matched exactly. The public game predates picking apples. The APK walk included that action and the basket.
+
+| View | WebGL buffer, site → APK | All draws | Triangles | Geometries | Textures |
+| --- | --- | --- | --- | --- | --- |
+| Sierra on gravel | 844 × 390 → 1223 × 565 | 744 → 760 | 578,635 → 633,764 | 367 → 382 | 21 → 23 |
+| Grass aisle | 844 × 346 → 1223 × 501 | 538 → 542 | 1,082,262 → 1,083,052 | 689 → 640 | 154 → 86 |
+| Aisle on a 320 px phone | 320 × 524 → 463 × 759 | 80 → 85 | 401,206 → 301,662 | 689 → 640 | 154 → 86 |
+
+Startup to driving input took 90.8 and 101.7 seconds on shared software rendering. The landscape aisle used 467.0 and 519.3 MiB of JS heap. These snapshots include different vehicle and world assets in memory. The resolution recovery comes from the earlier Auto work in the release queue. The new branches and mulch use that resolution. After a change from desktop size back to the 844 px phone, both Android versions briefly used 844 × 346 and then reached 1266 × 519 while walking.
+
+In the desktop Sierra at 20 mph, two replays had the same position and speed beside the picking ladder. The camera over the bonnet went from 13 sets of folded leaves to four. The mirror went from 13 to five. The result was 1,194,280 triangles instead of 1,226,104, a saving of 31,824.
+
+Whole-scene counts can also change when small differences in position bring distant objects into the view. In the portrait close-up by the picking ladder, the new leaf selection saved 1,872 triangles but total geometry increased by 21,547. The submission log included 23,136 extra triangles on the Alder Eye alone.
+
+### Rechecking frame cost away from the parked truck
+
+I repeated the timing run across the rows in daylight. The submitted meshes confirmed that neither the body of the Sierra nor its shadow entered either frame. I compared 1798796423 with 1798799344 at 1223 × 501 on the same software GPU. After two warmup pairs, 24 pairs alternated the order of the tabs and waited on a WebGL readback. Median submissions went from 426 to 428 draws and 977,566 to 993,354 triangles (+1.6%). The renderer ended with 651 and 653 geometries and 82 textures each. JS heap after collection was 506.8 and 512.3 MiB.
+
+The earlier and final builds had median frame times of 1,255 ms and 1,477 ms respectively. Their middle halves spanned 1,054–2,031 ms and 1,191–2,174 ms. The median change within a pair was +6.7%, with the final build faster in 10 of 24 pairs. Timing varied substantially. A percentile bootstrap of the paired median with 10,000 resamples gave a wide range from −19.7% to +34.3%. These runs show a small, reproducible rise in geometry and a possible slowdown. Check frame times and the cost of shading the orchard on a physical phone before increasing foliage density.
