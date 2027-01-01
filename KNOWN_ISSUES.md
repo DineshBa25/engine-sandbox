@@ -1222,3 +1222,9 @@ The grape rows use leaf panels at road distance. Within 7 m of either camera, in
 Build 1798760956 changes distance filtering on the road and in the rows. Small differences are most visible along distant trellises in the downhill view. In the sunset comparison, opening the graphics panel released the simulated brake until the gamepad was centred again. The pickup rolled back slightly on the incline. The two sunset frames at each stop therefore have a small position difference.
 
 At the same mid-climb Sierra stop, the median 1280 × 720 frame with readback on software WebGL took 49.5% longer than the original hill. A repeat with the build loading order reversed measured an 8.7% increase. Isolated scenery was slower in most pairs at both the overlook and road height. The size of the regression on a phone is unknown. Keep the vineyard out of the scheduled production rollout until the cause is understood and addressed.
+
+### Looking into the vineyard at walking height
+
+In build 1798763495 the folded leaves use the new leaf pattern. Parts of the underlying vine curtain can still soften when a leaf fills much of the 390 × 844 view. At the default walking angle the prompt can appear before the player looks down at the fruit. The mid-climb and picking measurements in PERFORMANCE.md come from software WebGL. The package signature and contents have been checked. Installation, thermal behaviour and sustained frame times on a physical Android device still need verification.
+
+The second optimization reduced median full-frame time slightly compared with the previous vineyard. Total time still exceeded the pre-vineyard scene in 15 of 24 pairs in the latest Sierra comparison. The APK is available for local testing. The scheduled deployment check still targets the earlier canal revision.

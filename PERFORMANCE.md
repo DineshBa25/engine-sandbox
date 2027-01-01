@@ -6097,3 +6097,49 @@ For the scenery comparison the two lowland scenes shared one browser page at 844
 | Road height, full scenery | 199.1 ms | 269.9 ms | 11 of 14 |
 
 At the fixed overlook the ground medians were within 1 ms. The full scenery increased from 12 draws and 74,195 triangles to 19 draws and 97,225 triangles. The ground difference was larger at road height, where the new uphill view fills more of the image with soil. Measure the number of overlapping flower, canopy and leaf layers in each view and test the cost of grading and shading the visible area separately. These observations come from software rendering. Physical Android performance remains unmeasured.
+
+### Projectors and field overdraw · January 1, 2027
+
+At 844 × 390 the isolated road camera pointed up Alder Ridge with an eye height of 3.36 m. An additive pass counted screen samples before alpha rejection, with depth testing off. The counts include transparent texels and obscured surfaces. These totals describe projected coverage, including repeated samples at each pixel.
+
+| Layer | Original samples | After trimming | Peak layers before and after |
+| --- | ---: | ---: | ---: |
+| Grape curtains | 164,943 | 58,566 | 36 → 16 |
+| Mustard | 122,506 | 85,111 | 17 → 17 |
+| Valley floor | 285,701 | 247,994 | 8 → 4 |
+
+The floor still covered the same 242,876 pixels. At least one grape panel covered 14,715 pixels compared with 14,752 previously. The equivalent figures for mustard were 26,467 and 27,410. These totals do not establish identical foliage coverage after the alpha test.
+
+In a separate timing pass two mapped projectors and two rear spots illuminated the isolated scenery. The projectors used a uniform test image. Each median covers 11 pairs after two warm-ups, with alternating order, shuffled views and a pixel readback. These observations compare the prior vineyard with the lighting and panel optimizations before the final artwork.
+
+| Isolated camera | Earlier | Optimized |
+| --- | ---: | ---: |
+| Road, day | 278.4 ms | 217.7 ms |
+| Road, night | 259.9 ms | 183.5 ms |
+| Overlook | 244.6 ms | 205.4 ms |
+| Driver height | 262.2 ms | 188.1 ms |
+
+### Signed build 1798763495 · gameplay
+
+Offline Chromium rendered the packaged web files with software WebGL. Both drives ran under a controlled clock with WebGL draws at stops. A probe recorded rendering passes, geometry and texture counts, and JavaScript heap in those views. The test runner used touch emulation and simulated controller input. During concurrent startup, the Sierra took 164.4 s and the Integra took 191.1 s from navigation to the first simulated pose. This includes test initialization on a shared software renderer. A physical phone load time and sustained driving frame rate remain unknown.
+
+| View | Draw calls | Triangles before | Triangles now | Textures now |
+| --- | ---: | ---: | ---: | ---: |
+| Sierra looking uphill from the cab | 1,029 | 1,389,362 | 1,389,362 | 151 |
+| First bunch at 390 × 844 | 532 | 774,329 | 773,449 | 152 |
+| Two bunches at 320 × 568 | 198 | 257,592 | 256,064 | 153 |
+| Rainy downhill from the Integra | 687 | 1,585,137 | 1,585,137 | 154 |
+
+The preceding build was 1798760956. Draw and texture counts in the table were unchanged in all four comparisons. Daytime captures reached 686 geometries, 153 textures and 544,519,229 bytes of used JavaScript heap. The wet return reached 520 geometries, 154 textures and 542,937,809 bytes. Each figure is the maximum observed for that measure.
+
+The 1280 × 720 comparison used a stopped Sierra facing uphill in three separate Chromium pages on the same software renderer. A saved road position was applied to each hill. The two vineyard builds reached identical coordinates. The original hill placed the stopped vehicle roughly 11 mm away horizontally and at a different pitch. All pages used the same clock increment and readback. The test cycled through all six page orders four times after six warm-up rounds, after both drives and the automated suite ended.
+
+| Build | Median frame | Middle 50% | Median draws | Median triangles |
+| --- | ---: | ---: | ---: | ---: |
+| 1798757457, original hill | 1,303.0 ms | 1,051–1,798 ms | 734 | 587,289 |
+| 1798760956, first optimization | 1,679.2 ms | 1,283–2,375 ms | 740 | 608,112 |
+| 1798763495, revised vineyard | 1,622.4 ms | 1,137–1,938 ms | 740 | 608,112 |
+
+The revised vineyard was faster than the previous one in 13 of 24 pairs. Its median fell by 3.4%, with a median paired change of −10.8%. Compared with the original hill, only 9 of 24 pairs were faster. The median increased by 24.5%, with a median paired change of +13.1%. The timing distributions overlap substantially. This run does not establish that the vineyard fits the original frame budget.
+
+The final artwork was also tested directly against 1798760956 in the isolated two-projector setup, with 11 measured pairs after two warm-ups. In this repeat, the road median went from 325.1 to 338.5 ms, the night road from 257.9 to 228.2 ms, the overlook from 188.2 to 195.8 ms and the driver's eye height from 268.7 to 221.6 ms. The new build was faster in 6, 7, 7 and 10 of 11 pairs respectively. The mixed results at road height and at the overlook are another reason to keep the isolated timings separate from a complete drive.

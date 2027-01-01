@@ -4805,3 +4805,17 @@ All 22 pairs in `Alder-Ridge-Drive.html` passed the offline slider and zoom chec
 At 00:02 UTC on January 1, 2027 the site still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197`. The preview of `e30ba5b` still showed a deployment failure. The January 1 release check continues to target the earlier canal checkpoint pending investigation of the measured frame cost on Alder Ridge.
 
 The follow-up used 13 paired chase frames per selection after warmup and 14 paired scenery frames per selection. The median chase time increased by 8.7% in this session. Scenery took longer in 12 of 14 pairs at the fixed overlook and 11 of 14 at road height. PERFORMANCE.md records the camera positions, exclusions and timings. At 00:15 UTC on January 1, the public city still served the previous entry and world files. The scheduled release check retains the canal checkpoint.
+
+### Alder Ridge leaves and fruit · January 1, 2027
+
+The earlier close view showed flat star shapes over the grapes. The replacement has branching veins, irregular teeth and varied colour across the folds. The berries have pale shoulders above the shaded part of the bunch. The reference for leaf shape was [Vitis from the University of Wisconsin](https://store.botany.wisc.edu/botany_130/trees/Vitis.html). The open area below the leaves follows [Penn State's notes on fruit exposure](https://extension.psu.edu/grapevine-fruit-zone-leaf-removal).
+
+At the same isolated picking camera the change kept 44 draws and 14 textures and reduced the triangle count from 296,865 to 294,049. The slope test checks all 59,458 ground triangles and verifies that the close shoots and the distant rows use the same texture.
+
+All 1,215 automated tests, TypeScript and the production build passed on the vineyard changes in `b316b0e`. Build 1798763495 includes `index-iMRTA2s1.js` and `world-BtSsuDAM.js`. The APK passed alignment, v2 and v3 verification, a signing certificate comparison with 1798760956, and a byte comparison of the 75 packaged files including 20 vehicle models. The 13,278,052-byte package has SHA-256 `39a76b924762c09197960e3ddbce04184d9fa1fa791cbb0719459f9ca2896db8`.
+
+In offline Chromium the Sierra travelled approximately 381 m uphill from the bridge, parked at the sign, and stopped its engine. The player walked to rows 56 and 55, picked a bunch from each, returned, restarted and continued past the gate. The Integra covered about 490 m downhill in rain at night. Neither run reported blocked travel or browser errors. Each began at a saved approach pose. Stops used 844 × 390, 390 × 844, 320 × 568 and 1024 × 768 emulated viewports. A separate desktop run used 1280 × 720.
+
+The offline comparison gallery `Alder-Vineyard.html` passed all 16 slider, zoom and image-pair checks at both 320 and 1280 px. Its first pair compares the original hill and today's vineyard. The close-up and harvest pairs compare the previous vineyard with today's leaves. The westbound night and uphill day drives use the same starting positions as their respective earlier runs.
+
+The desktop median remained 24.5% above the original hill. Keep the website rollout on the verified canal snapshot until the full driving view recovers. GitHub's main tip remained `d2b3197` and its development tip remained `e30ba5b` during this check. The public city still returned `index-BwhhaOob.js` and `world-CjKXq6E0.js`.

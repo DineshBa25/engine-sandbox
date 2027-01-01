@@ -24,7 +24,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Pull off at Alder Ridge, walk between the grape rows, fill the basket and drive back onto Orchard Walk.
 - [x] Filter vine arms and trunks independently in both cameras, trim transparent leaf edges and verify the aisle and fruit at walking height.
 - [x] Compare the parked Sierra with and without the vineyard and valley floor. Repeat in isolated scenery from above the hill and at the same height above each road.
-- [ ] Reduce the cost of drawing the hillside crops from the overlook and the ground at road height. Repeat the paired Sierra measurements before release. Preserve the detail visible when picking grapes.
+- [x] Reduce overlapping panels on the hill, skip the underside of the soil and repeat the paired Sierra measurements. Share the new veined leaf designs between close and distant views.
+- [ ] Bring the complete uphill view back within the original frame budget. Compare the soil, vehicle shadow pass, foliage and buildings at the same stop before rolling out the vineyard.
+- [ ] Bring individual leaves up to eye height on the outside row. Check the curtain at a picking distance in portrait and landscape, with the fruit visible below.
 - [ ] Follow the Sierra into the hilltop farmyard. Check the barn doors, porch, garden paths and turning loop at walking height. Look for repeating walls and bare ground from the kitchen and in the mirrors.
 - [ ] Profile the bridge deck, canal water and field shading at the Sierra stop. Keep the view through the rails and measure the cost on Android before changing the default resolution.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.
