@@ -1242,3 +1242,7 @@ The centered view now follows the selected bunch when the walker pauses facing i
 The trellis still has a textured layer behind the new individual leaves. A leaf can look soft when very close, especially at 1× resolution. On high-density screens, Driving controls → City graphics → High helps the edges of the leaves, wires and posts. Sustaining that setting can cost more power and frame time. The phone comparisons used Chromium emulation. The Android package still needs testing on physical hardware.
 
 The 24-round desktop comparison in PERFORMANCE.md still places the current uphill median 18.2% above the original hill. The measurements are noisy and the isolated soil change preserved all 16 tested views. Keep the release check on the pre-vineyard canal checkpoint while investigating the complete scene.
+
+### First view from the hall at night
+
+On the night walk across the road from the vineyard, the first capture facing the hall switch took 42.4 s on software WebGL. The previous frame faced the staircase with the interior lamps on. Both the view and lamp state changed, so the test cannot isolate the cause. The texture count rose from 19 to 144 at that stop. Check the two changes separately on a cold load before attributing the delay to the switch.

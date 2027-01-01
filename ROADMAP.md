@@ -32,7 +32,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Follow the chosen bunch after the walker stops, hand the camera back on a swipe and pick from two different rows. Compare High and Performance at the same three stops on an emulated high-density phone.
 - [x] Turn into the hilltop farmyard with the Sierra. Check the porch path and barn on foot. Inspect the new siding, overhangs and harvest truck, then drive out along the turning loop.
 - [x] Skip garden and porch triangles outside each driving camera while preserving the views near the house and in the mirrors.
-- [ ] Walk into the hilltop kitchen and inspect the garden through the rear windows. Check the drive, the porch lights and the parked truck in night rain.
+- [x] Walk into the hilltop kitchen and inspect the garden through the rear windows. Check the drive, the porch lights and the parked truck in night rain.
+- [ ] Isolate the first expensive view from the hall toward the windows. Separate turning the camera from changing the lights and check whether an extra part of the city becomes visible through the opening.
 - [ ] Profile the bridge deck, canal water and field shading at the Sierra stop. Keep the view through the rails and measure the cost on Android before changing the default resolution.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.
 - [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.

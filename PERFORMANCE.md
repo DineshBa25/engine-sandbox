@@ -6268,3 +6268,19 @@ I opened all three builds in desktop Chromium at 1280 × 720, held the brake wit
 | New vines and soil change, 1798767962 | 1,446.7 ms | 1,138–1,786 ms | 5,625 ms | 741 | 613,196 |
 
 The new build took 18.2% longer by the ratio of medians against the original hill and was faster in 7 of 24 pairs. Relative to 1798766243 the median was 9.3% higher. It was faster in 11 of 24 pairs, with a median paired time change of +6.5%. The latter comparison adds only 464 triangles at the median with no additional draw calls. The differences vary considerably across rounds. This experiment cannot assign the difference to a specific part of the rendering work. It also cannot establish device FPS. The uphill regression remains open.
+
+### Night walk at the hilltop farmhouse · 1798767962
+
+The separate Sierra test used the signed game files and the same gated drive in rain. The first pose took 85.7 s in software Chromium. The first presented stop took 23.9 s to render and capture. Across 19 views, sampled JS heap reached 726.2 MiB at the entrance and fell to 503.9 MiB at the exit. The renderer reached 741 geometries and 147 textures.
+
+| View | Draw calls | Triangles | Textures | Geometries |
+| --- | ---: | ---: | ---: | ---: |
+| Toward the barn and porch | 742 | 649,962 | 16 | 376 |
+| Front walk | 387 | 424,881 | 19 | 380 |
+| Hall looking upstairs, lamps on | 38 | 149,377 | 19 | 380 |
+| Hall switch facing the windows, lamps off | 441 | 552,077 | 144 | 660 |
+| Garden from the kitchen | 34 | 99,826 | 144 | 664 |
+| Preserves shelf, 320 × 568 | 80 | 223,485 | 145 | 672 |
+| Sierra and flatbed from the front walk | 1,153 | 1,054,373 | 147 | 672 |
+
+The first view of the switch took 42.4 s including the screenshot. The two hall frames have different viewing directions as well as different lighting. The later garden frame retained the textures but used fewer draws. Separate the effect of the window view from the lamp state in a repeat test.
