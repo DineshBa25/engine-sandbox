@@ -223,6 +223,8 @@ export function usePowertrainScene({
     if(!test) paintwork(body,paint);
     assembly.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
+      // A camera-facing halo has no opaque surface in the sun pass.
+      if (object.material.blending===THREE.AdditiveBlending) return;
       object.castShadow = true;
       object.receiveShadow = true;
     });

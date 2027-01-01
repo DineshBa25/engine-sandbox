@@ -6,6 +6,7 @@ import { lampSplit } from "./hatch";
 
 // Stations run across the bumper and continue along the fender past u=1.
 type Station = [u:number,bottom:number,top:number];
+export const jewelEyes=Array.from({length:4},(_,i)=>({u:.535+.078*i,y:.695+.005*i}));
 function optics({detail,m}:Body,back:boolean,s:number,hatch:Body) {
   const signal=s>0 ? m.leftSignal:m.rightSignal;
   const at=(u:number,y:number,d:number):Point=>{
@@ -41,13 +42,16 @@ function optics({detail,m}:Body,back:boolean,s:number,hatch:Body) {
     band(m.led,.017,[[.48,.728,.732],[.78,.735,.743],[.875,.733,.741],[.974,.668,.681],
       [1,.685,.696],[1.107,.78,.785]]);
     // Jewel-eye lenses: four individual recessed reflector cups and a curved optic.
-    for (let i=0;i<4;i++) {
-      const a=.535+.078*i, y=.695+.005*i;
+    for (const {u:a,y} of jewelEyes) {
       band(m.black,.013,[[a,y-.023,y+.023],[a+.072,y-.023,y+.023]]);
       band(m.reflector,.016,[[a+.005,y-.019,y+.02],[a+.066,y-.019,y+.02]]);
       surface(detail,m.chrome,samples(-1,1,12,t=>samples(-1,1,8,v=>
         at(a+.036+.027*t,y+.016*v,.018+.009*(1-t*t)*(1-v*v)))));
-      band(m.projector,.027,[[a+.025,y-.007,y+.006],[a+.042,y-.007,y+.006]]);
+      // Keep a chrome rim around a gently crowned lens. Even at its
+      // edge the lens sits ahead of the cup, including at the centre
+      // where the previous flat patch and reflector shared a depth.
+      surface(detail,m.projector,samples(-1,1,8,t=>samples(-1,1,4,v=>
+        at(a+.036+.023*t,y+.013*v*(1.-.26*t**4),.030+.003*(1-t*t)*(1-v*v)))));
     }
     band(m.trim,.009,[[.512,.198,.31],[.62,.205,.264],[.899,.234,.319],[.93,.251,.311]]);
     band(m.seal,.013,[[.889,.232,.338],[.918,.232,.426],[.933,.233,.444],[.949,.238,.439],[.985,.251,.258]]);

@@ -11,6 +11,7 @@ import { installBay } from "./integra/bay";
 import { driverCamera } from "./driverCamera";
 import { transaxle, exhaustRoute } from "./integra/transaxle";
 import { rearLights, updateLights, type Indicators } from "./roadLights";
+import { lensGlow } from "./lensGlow";
 import {
   clamp,
   createBeltSpan,
@@ -1006,6 +1007,7 @@ export function engineAssembly(
   }
   const vehicle = integra ? installIntegra() : installPickup();
   const { body, shell, detail, tailLightMaterial } = vehicle;
+  const glow = lensGlow(detail,integra);
   const driver=seatedDriver(integra ? "integra":"sierra");
   detail.add(driver);
   shell.forEach(material => registerCutawayMaterial(material, 0.1));
@@ -1072,6 +1074,7 @@ export function engineAssembly(
     // releases Drive Mode, rather than remaining stuck at their last value.
     rearLights(tailLightMaterial,vehicle.lamps.stopLamp,state.brake>2,beam,ambient);
     updateLights(vehicle.lamps,signals,state.transmission==="R",beam,ambient);
+    glow(driving ? ambient:0,vehicle.lamps,tailLightMaterial);
     // Do not draw the cutaway (including its shadow pass) through a shut hood.
     const exposed=!driving || appliedCutaway || !body.visible || !!bay?.visible;
     engine.visible=exposed;

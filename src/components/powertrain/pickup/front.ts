@@ -3,6 +3,8 @@ import { badge } from "./badges";
 import { box, nose, sides } from "./parts";
 import type { Body } from "./parts";
 
+export const projectorCenters=[3.54,3.99];
+
 export function fascia({ skin, detail, m }: Body) {
   // Negative X is the nose. All depth offsets measure outward from the hood.
   function trim(mat: T.Material, offset: number, y: number, z: number,
@@ -40,7 +42,7 @@ export function fascia({ skin, detail, m }: Body) {
     trim(m.led, 0.35, 0.82, 3.96 * sign, 0.085, 0.11, 0.91);
     const signal=sign>0 ? m.leftSignal:m.rightSignal;
     trim(signal, 0.348, 1.83, z, 0.073, 0.064, 0.98);
-    for (const center of [3.54, 3.99]) {
+    for (const center of projectorCenters) {
       trim(m.steel, 0.342, 1.47, center * sign, 0.08, 0.37, 0.4);
       trim(m.projector, 0.385, 1.46, center * sign, 0.054, 0.168, 0.29);
     }
