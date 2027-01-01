@@ -4130,3 +4130,11 @@ The two lenses, tail lens, badges and dashboard share an atlas. Their colours us
 ### Walking around the Glasshouse
 
 The room becomes eligible 136 m from the house so that a visitor can see in through the windows. Its two vanity mirrors share a reflector restricted to layer 12. The house keeps suite furnishings behind the observer available to that reflector. The outdoor scene can use the final walking camera even while the room is eligible. Finishing the deferred view with that camera lets the field batches test the actual eye distance before uploading their instances. The plants, pickable fruit and nearby canopy retain their original meshes.
+
+### Orchard Farm entrance
+
+The sash bars in `farmWalls.ts` share the depth of the pane they divide. The upper and lower sashes sit 53 mm apart. The exterior shader blends a sky and treeline tint with the view into the room. The inward face keeps its low opacity. The near and far models use the same six-over-six divisions.
+
+The [National Park Service porch guide](https://www.nps.gov/orgs/1739/upload/preservation-brief-45-wood-porches.pdf) informed the beam, curved brackets and beadboard ceiling. The [guide to leaded glass](https://www.nps.gov/orgs/1739/upload/preservation-brief-33-stained-leaded-glass.pdf) informed the apple panel. Its original design uses one 960 × 1,090 RGBA texture. The glass and stops turn with the same hinge as the door collision. Only the nearest house uses that hinge. When it moves to a different plot, the ordinary divided door becomes visible in place of the apple panel.
+
+The porch index starts with the Orchard chairs, continues through the shared building, then ends with the other farms' level garden path. Orchard takes the first two sections. Other farms take the last two. The chairs follow the proportions of a [low Adirondack chair](https://www.polywood.com/products/classic-adirondack-chair-ad4030). Both seats share one lantern switch per world. Its shader uses the lamp centre in house coordinates to light the table, woodwork and decking within the porch batch.

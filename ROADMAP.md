@@ -1245,3 +1245,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Carry the roadside apple emblem onto the barn, fit the sliding leaves with framed glass and give the hangers a clear run beneath a rain hood.
 - [x] Connect the turning inspection rollers, fruit, shadows and run lamp to one control at standing height.
 - [ ] Compare the edges of the glass, battens and the moving steel sleeves on physical Android hardware at the automatic resolution and on High.
+
+### Orchard Farm porch
+
+- [x] Fit the sash bars to the two planes of glass and connect the posts to the beam under the roof.
+- [x] Add a distinct glazed entrance and two working seats with a shared light. Keep the steps, bench and hall accessible.
+- [ ] Check the glass at grazing angles on Android. Compare the view from the two chairs at night with Auto and High graphics.

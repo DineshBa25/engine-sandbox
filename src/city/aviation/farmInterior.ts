@@ -9,6 +9,7 @@ import {CityLayer} from "../cityLayer";
 import {finishAt} from "./farmhouse";
 import {farmFinishes} from "./farmFinishes";
 import {farmGlass} from "./farmGlass";
+import {orchardGlass} from "./orchardGlass";
 import {envelope,hinge,panelDoor,type Barrier} from "./farmWalls";
 import {deskX,furnish} from "./farmRooms";
 import {roomFinish} from "./farmLighting";
@@ -68,8 +69,8 @@ function activity(state:Cottage,p:Walker):Encounter|undefined{
     return seat(-3.71,-.14,0,"Dining table","Sit at table",-4.215,.087,1.425);
 }
 
-// The eight plots are hundreds of metres apart. One room set, one door
-// pivot and one glazing mesh serve the nearest plot. State belongs to
+// The eight plots are hundreds of metres apart. One room set and
+// one hinged pivot serve the nearest plot. State belongs to
 // each address, independent of which way the house faces.
 export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,detail?:FarmDetail){
   const room=new CityLayer(),pivot=new T.Group();
@@ -77,11 +78,13 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
   root.add(room);room.add(pivot);
   pivot.name="Farmhouse front door";
   pivot.position.set(hinge.x,0,hinge.z);
-  farmFinishes(surface(pivot,panelDoor()),light,pivot.matrix);
+  const plain=surface(pivot,panelDoor()),orchard=surface(pivot,panelDoor(true));
+  farmFinishes(plain,light,pivot.matrix);
+  farmFinishes(orchard,light,pivot.matrix);
   const pane=farmGlass(light);
   const doorGlass=new T.Mesh(new T.BoxGeometry(.979,1.102,.012),pane);
   doorGlass.position.set(hinge.length*.5,2.175,0);
-  pivot.add(doorGlass);
+  plain.add(doorGlass);
   const walls=model(),glass=model(),blocks:Barrier[]=[];
   let built=false;
   const stop=(...s:Barrier)=>blocks.push(s);
@@ -106,6 +109,7 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
   room.add(new T.Mesh(glass.finish(),pane));
   furnish(walls,stop);
   const finish=roomFinish(walls,light);
+  orchard.add(orchardGlass(light,finish.power));
   finish.mesh.name="Farmhouse / walls and furnishings";
   room.add(finish.mesh);
   detail?.(finish.mesh,room);
@@ -131,6 +135,8 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
     room.visible=!!active;
     if(!active)return;
     const {h}=active;
+    orchard.visible=h===homesteads[0];
+    plain.visible=!orchard.visible;
     for(const shell of shells.values())shell.near.visible=shell.near===active.near;
     room.position.set(h.x,h.level,h.z);
     room.scale.z=h.side;

@@ -6,6 +6,8 @@ import {dairyGlow} from "./pastureLayout";
 import {pathGlow,slate} from "./kitchenWalk";
 import {arborLight,standSite} from "./orchardArbor";
 import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
+import {beadboard} from "./porchRoof";
+import {flame,shadeColor,separation} from "./porchChairs";
 import {gateGlass,gardenLight,postShadow} from "./gardenGate";
 import {entranceLight} from "./yardLamps";
 import {yards,orchardEntry} from "./farmGround";
@@ -48,7 +50,7 @@ for(const [n,group] of [
   ["#ffd688"], // glass lanterns
   [sconceGlass],[pendantGlass],
   ["#374348"], // cross gables, seams run across the house
-  [gateGlass]
+  [gateGlass],[beadboard],[shadeColor]
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
@@ -58,7 +60,7 @@ for(const [n,group] of [
 // A hinged door receives light in the same frame as the fixed cladding.
 const fixedFrame=new T.Matrix4();
 export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,light:Lighting,
-  porch?:"fixed"|"stand"|T.Matrix4){
+  porch?:"fixed"|"stand"|T.Matrix4,lantern={value:-1}){
   const {geometry:g,material:m}=mesh;
   const color=g.attributes.color;
   const roles=new Uint8Array(color.count);
@@ -74,6 +76,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
     s.uniforms.farmPhase=light.sky.phase;
     s.uniforms.farmCover=light.sky.cloud;
     s.uniforms.farmWet=light.front.wet;
+    s.uniforms.tableLamp=lantern;
     s.vertexShader="varying float vPlotSide; uniform bool hasPorch; uniform mat4 porchFrame; attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
       .replace("#include <begin_vertex>",`#include <begin_vertex>
         vFinish=vec4(position,finishId);
@@ -87,7 +90,8 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       varying vec2 vWall;
       varying float vPlotSide;
       uniform bool hasPorch,atStand;
-      uniform float farmNight,farmPhase,farmCover,farmWet;
+      uniform float farmNight,farmPhase,farmCover,farmWet,tableLamp;
+      const vec3 mantel=vec3(${flame.x},${flame.y},${flame.z});
       ${gardenLight}
       ${postShadow}
       ${pathGlow}
@@ -165,6 +169,16 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           diffuseColor.rgb*=1.-.26*joint(grainLine,.12);
         }else if(style<10.5){
           lighted=farmNight;
+        }else if(style>15.5){
+          vec3 d=vFinish.xyz-mantel;
+          float core=1.-smoothstep(.012,.086,abs(d.y+.023));
+          diffuseColor.rgb*=.65+.17*core;
+          lighted=max(0.,tableLamp)*(.91+1.82*core);
+        }else if(style>14.5){
+          float board=vFinish.x/.105;
+          float edge=min(vFinish.z+6.9,-4.93-vFinish.z);
+          diffuseColor.rgb*=(1.-.37*joint(board,.066)+.23*joint(board-.106,.057))
+            *(.74+.26*smoothstep(.0,.24,edge));
         }else if(style>13.5){
           vec3 d=vec3(abs(vFinish.x),vFinish.yz)-gardenBulb;
           float u=abs(d.x)>abs(d.z) ? d.z:d.x;
@@ -213,6 +227,13 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
         float cover=(1.-smoothstep(3.02,3.71,p.y))*(1.-smoothstep(6.44,7.23,p.x));
         diffuseColor.rgb*=1.-cover*(.09+overhang*(.12+.23*day));
         if(p.y<.68){
+          if(tableLamp>=0.){
+            vec2 f=vFinish.xz-mantel.xz;
+            float base=length(f)-.17;
+            vec2 seat=abs(vec2(abs(f.x)-${separation},f.y-.041));
+            float chair=length(max(seat-vec2(.251,.223),0.));
+            diffuseColor.rgb*=.39+.61*smoothstep(.0,.316,min(chair,base));
+          }
           float seam=length(max(vec2(p.x-.79,p.z-4.93),vec2(0.)));
           float post=length(vec2(abs(p.x-1.35),p.z-7.06));
           diffuseColor.rgb*=.55+.45*smoothstep(.024,.37,min(seam,post-.15));
@@ -234,6 +255,13 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       if(tableLamp>0. && style<15.5 && vFinish.y<2.9 && vFinish.z< -4.7){
+         vec3 d=vFinish.xyz-mantel;
+         float r=dot(d,d);
+         float shield=smoothstep(-.28,-.12,d.y)+smoothstep(.14,.28,d.y);
+         float glow=(1.-.79*shield)*(1.-smoothstep(1.4,3.9,r))/(.057+r);
+         totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.55,.205)*.71*glow;
+       }
        if(atGate && farmNight>.001 && style<13.5){
          float shade=smoothstep(.09,.62,length(vec2(abs(approach.x),approach.z)-gardenBulb.xz));
          vec3 spill=diffuseColor.rgb*gardenPool(approach)*(.143+1.02*shade);
@@ -305,7 +333,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
        // Project the two wall lights and the pendant onto the exterior
        // cladding, trim and boards only. The indoor circuit is independent.
        if(hasPorch && farmNight>.001 && vFinish.z< -4.64 && vFinish.z> -11. &&
-          vFinish.y<3.4 && abs(vFinish.x)<4. && style<10.5){
+          vFinish.y<3.4 && abs(vFinish.x)<4. && (style<10.5 || style==15.)){
          vec3 d=vec3(abs(vFinish.x)-${sconceX},vFinish.y-2.35,vFinish.z+5.108);
          float pair=(1.-smoothstep(.12,.61,d.y))/(.145+dot(d,d));
          vec3 drop=vFinish.xyz-vec3(0.,2.756,-6.87);

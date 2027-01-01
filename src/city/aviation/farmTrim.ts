@@ -4,6 +4,9 @@ import type {Lighting} from "../lighting";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
+import {porchRoof} from "./porchRoof";
+import {porchChairs,porchVisit} from "./porchChairs";
+import type {obstacles,Pose} from "../plan";
 import {basket,porchPot,potWall,stairPot} from "./porchPots";
 import {frontGables} from "./farmGables";
 import {downstairs,fieldRise,homesteads,porchSteps,frontFence,frontPier} from "./farmGround";
@@ -40,8 +43,11 @@ function frontWalk(b:ReturnType<typeof model>){
 
 // A single near model is shared by the eight homesteads. All offsets are
 // measured from the main block, with negative local Z toward the road.
-export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
-  const b=model();
+export function farmTrim(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,detail?:FarmDetail){
+  const b=model(),seating=porchVisit();
+  // Orchard-only index prefix, common house, level-garden suffix.
+  porchChairs(b,solids);
+  const common=b.drawCount;
   const block=(tone:string,x:number,y:number,z:number,l:number,h:number,w:number)=>
     b.box(tone,[x,y,z],l,h,w);
   frontGables(b);
@@ -91,19 +97,20 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
       block(trim,x,h+.945,-4.95,1.57,.11,.24);
       block(shade,x,h-.928,-4.95,1.48,.109,.31);
       for(const s of [-1,1]){
-        block(trim,x,h+s*.398,-4.97,1.13,.037,.057);
-        block("#a09679",x+.878*s,h-.73,-4.928,.308,.067,.038);
-        block("#9c9d87",x+.878*s,h+.73,-4.928,.308,.067,.038);
+        const leaf=x+.85*s;
+        for(const k of [-1,1]){
+          block("#395b4b",leaf+k*.135,h,-4.917,.043,1.845,.031);
+          block("#55705c",leaf,h+k*.861,-4.927,.314,.101,.03);
+          block("#1f2e29",leaf-s*.026,h+k*.753,-4.941,.293,.037,.027);
+          block("#8b703d",leaf-s*.034,h+k*.753,-4.957,.017,.02,.007);
+        }
+        block("#446855",leaf,h,-4.93,.316,.079,.033);
       }
+      block(trim,x,h-.909,-5.018,1.525,.052,.211);
+      block("#eadbc0",x,h+.869,-4.964,1.435,.051,.105);
     }
   }
-  for(const x of [-6.72,-3.95,-1.35,1.35,3.95,6.72]){
-    block(trim,x,1.016,-7.06,.426,.108,.44);
-    block(trim,x,2.942,-7.06,.454,.126,.45);
-    block(shade,x,2.828,-7.06,.323,.082,.323);
-    for(const k of [-1,1])if(Math.abs(x+k*.67)<6.95)
-      b.span(trim,[x,2.396,-7.06],[x+k*.632,3.011,-7.06],.101);
-  }
+  porchRoof(b);
   porchLights(b);
   kitchenYard(b);
   // Real laps around the door, above the board siding. Leave the clear
@@ -190,7 +197,9 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
   const end=b.vertices,meadowCount=b.drawCount;
   roseWalk(b);
   const template=surface(new T.Group(),b),items:T.Mesh[]=[];
-  farmFinishes(template,light,"fixed");
+  farmFinishes(template,light,"fixed",seating.lamp);
+  const indices=template.geometry.index!.array;
+  template.geometry.setIndex(new T.BufferAttribute(indices.subarray(common),1));
   for(const h of homesteads){
     const {x,z,side,level}=h;
     let geometry=template.geometry;
@@ -199,7 +208,7 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     // level. Share the static attributes and keep a single draw.
     if(!hasWalk(h)){
       const positions=geometry.getAttribute("position").clone();
-      const meadow=geometry.index!.array.slice(0,meadowCount);
+      const meadow=indices.slice(0,meadowCount);
       geometry=new T.BufferGeometry().setIndex(new T.BufferAttribute(meadow,1));
       for(const [name,data] of Object.entries(template.geometry.attributes))
         geometry.setAttribute(name,name==="position" ? positions:data);
@@ -216,7 +225,8 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     detail?.(item,item,0,h===homesteads[0] ? 0:"shared");
     items.push(item);root.add(item);
   }
-  return (x:number,z:number)=>{
+  return (x:number,z:number,p?:Pose)=>{
     for(const m of items)m.visible=(x-m.position.x)**2+(z-m.position.z)**2<560**2;
+    return seating.update(x,z,p);
   };
 }

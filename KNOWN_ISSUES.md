@@ -1366,3 +1366,7 @@ The light patterns and the response of the road are visual approximations. Scree
 ### Distant crops in the walking view
 
 Walking near the Glasshouse previously made detail batches in South Inlet ignore the eye position. Build 1798832686 restores camera filtering. The reduction in submitted geometry was measured at the Alder Heights stop. Actual improvement in frame pacing or Auto resolution on Android remains unmeasured.
+
+### Farmhouse glass and seating
+
+Daylight on the outer window panes uses a sky and tree tint. Cars and people passing the house do not appear in that reflection. The table lantern lights nearby porch furniture and boards. It does not cast moving shadows or light objects inside the house. The switch keeps its setting during the visit and resets on a new world load. Test the chair prompts, glass and stair edges on a physical Android phone.

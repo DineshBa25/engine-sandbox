@@ -6956,3 +6956,20 @@ Chromium compared Android builds 1798835934 and 1798839308 at 844 × 390 CSS pix
 With both driving tests closed, a stationary walk view used a 1,688 × 692 drawing buffer. Two runs reversed the order of the builds and alternated the order of each pair. Each run dropped two warm-up pairs. The first 14 pairs had a median within-pair change of +7.5% for a frame with pixel readback. The second 36 matched the same X, Z and orientation and gave +3.0%. The centreline grade moved eye height by less than 1 mm. The median change across all 50 pairs was +3.6%, with the new build quicker in 22 pairs. The separate frame medians were 1,596 and 1,811 ms. Individual samples varied from 907 to 3,343 ms.
 
 In the second run the JavaScript heap after collection was 545.9 → 546.8 MiB. The visible apple and parking faces put the entrance texture into this view. The first controlled driving step took 66 to 108 seconds in these runs, with the first build loaded taking longer in both orders. The software renderer and automation overhead limit what these measurements say about a phone. Check frame pacing, heat and memory on Android.
+
+### Orchard Farm porch · January 1, 2027
+
+The porch shares its material and index storage across the eight sites. The two chairs, table and lamp add geometry at Orchard only. The new panel uses a 960 × 1,090 texture, 3.99 MiB before mipmaps at four bytes per pixel. A single pass draws both sides of the glass. The window tint and the lantern glow add no camera or shadow pass.
+
+Chromium rendered selected frames from builds 1798839308 and 1798842250 at DPR 2 under a controlled clock. The views below match the walking direction, starting point and input sequence. The totals include all passes. The narrow portrait capture used 640 × 1,048 scene pixels. The landscape views used 1,688 × 692.
+
+| View on foot | Draws | Triangles | Textures |
+| --- | ---: | ---: | ---: |
+| Gate in daylight, 320 × 568 | 64 → 64 | 220,318 → 227,850 | 56 → 57 |
+| House from the apple stand, 844 × 390 | 226 → 226 | 721,614 → 736,010 | 56 → 57 |
+| Porch in daylight | 207 → 207 | 652,050 → 658,190 | 56 → 57 |
+| Looking toward the chairs | 446 → 446 | 1,156,223 → 1,167,355 | 91 → 92 |
+| Porch in night rain | 178 → 178 | 439,253 → 445,105 | 55 → 56 |
+| Close to the door in night rain | 107 → 107 | 389,176 → 393,780 | 65 → 66 |
+
+In the night rain captures the table patch at (475, 658) averaged 13.8% gray with the lantern off and 58.1% with it on. A sample on the distant barn at (816, 322) stayed at 12.2%. Both rectangles were 32 × 24 image pixels in the 1,688 × 780 screenshot. This measures the displayed image. It cannot establish illuminance in lux.

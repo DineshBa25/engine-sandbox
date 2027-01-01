@@ -79,10 +79,28 @@ export function envelope(palette:string[],far:boolean,inside?:Batch,glass?:Batch
           piece(inside,ivory,u,mid+s*(h/2+.057),inner+dir*.027,w+.21,.127,s===1 ? .236:.374);
         }
       }
-      piece(b,ivory,u,mid,offset+(far ? .021:-.034)*dir,w,.07,.085);
-      piece(b,ivory,u,mid,offset+(far ? .013:-.046)*dir,.048,h,.058);
-      if(far)piece(b,"#48697c",u,mid,offset,w+.035,h+.036,.042);
-      else if(glass)piece(glass,"#bfdadf",u,mid,offset-.121*dir,w+.014,h+.014,.005);
+      // Upper sash runs outside the lower one. Seat the divisions in
+      // the glass, including when seen obliquely from the hallway.
+      piece(b,ivory,u,mid,offset+(far ? .021:-.069)*dir,w,.074,.117);
+      if(far){
+        piece(b,"#48697c",u,mid,offset,w+.035,h+.036,.042);
+        for(const k of [-1,1]){
+          piece(b,ivory,u+k*w/6,mid,offset+.04*dir,.031,h,.027);
+          piece(b,ivory,u,mid+k*h/4,offset+.05*dir,w,.029,.028);
+        }
+      }else{
+        for(const k of [-1,1]){
+          const d=offset-dir*(k>0 ? .042:.095),y=mid+k*h*.25;
+          const span=h*.5-.074;
+          piece(b,ivory,u,mid+k*(h-.043)*.5,d,w,.047,.049);
+          for(const sign of [-1,1]){
+            piece(b,ivory,u+sign*(w-.051)*.5,y,d,.055,span,.048);
+            piece(b,ivory,u+sign*w/6,y,d,.028,span,.035);
+          }
+          piece(b,ivory,u,y,d,w-.1,.026,.039);
+          if(glass)piece(glass,"#bfdadf",u,y,d,w-.066,span+.011,.005);
+        }
+      }
     }
     if(!far)panel(x,hi,base,cap);
     solid(through,hi);
@@ -131,7 +149,7 @@ export function envelope(palette:string[],far:boolean,inside?:Batch,glass?:Batch
 }
 
 export const hinge={x:-.686,z:-4.694,length:1.372};
-export function panelDoor(){
+export function panelDoor(orchard=false){
   const b=model(),x=hinge.length/2;
   const deep="#17443b",green="#2d5e50";
   b.box(deep,[x,1.146,0],1.362,.991,.081);
@@ -140,8 +158,18 @@ export function panelDoor(){
     // Meet the upper and lower rails without painting one face over
     // the other at the corners of the glazing.
     b.box(deep,[x+.581*i,2.187,0],.205,1.091,.081);
-    b.box(ivory,[x+i*.159,2.187,0],.031,1.091,.06);
-    b.box(ivory,[x,2.179+i*.174,0],.998,.026,.056);
+    if(orchard){
+      // Beaded stops on both faces of the glass and a small brass fillet.
+      for(const s of [-1,1]){
+        b.box("#508275",[x+i*.487,2.187,s*.038],.05,1.153,.039);
+        b.box("#508275",[x,2.187+i*.551,s*.038],.926,.051,.039);
+        b.box("#dab063",[x+i*.499,2.187,s*.057],.014,1.125,.012);
+        b.box("#dab063",[x,2.187+i*.562,s*.057],.988,.015,.012);
+      }
+    }else{
+      b.box(ivory,[x+i*.159,2.187,0],.031,1.091,.06);
+      b.box(ivory,[x,2.179+i*.174,0],.998,.026,.056);
+    }
     b.box(green,[x+.29*i,1.126,0],.51,.788,.107);
     b.box("#0e302c",[x+.29*i,1.126,0],.426,.694,.115);
     b.box(green,[x+.29*i,1.126,0],.39,.656,.127);

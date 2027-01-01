@@ -1,6 +1,7 @@
 import * as T from "three";
 import {downstairs,homesteads,porchSteps,upstairs,frontFence,frontPier} from "./farmGround";
 import {potWall,stairPot} from "./porchPots";
+import {columns} from "./porchRoof";
 import type {Encounter} from "../sidewalks";
 import type {Point,obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
@@ -78,7 +79,7 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
   // Full-length veranda, stairs, hanging lantern and low railings.
   box("#513b29",0,.314,-6.02,13.86,.548,2.5);
   slope(0,3.85,-4.71,14.52,2.93,.81,-1);
-  for(const a of [-6.72,-3.95,-1.35,1.35,3.95,6.72]){
+  for(const a of columns){
     box(trim,a,1.85,-7.06,.2,2.61,.2);
     box(stone,a,.81,-7.06,.36,.45,.36);
   }

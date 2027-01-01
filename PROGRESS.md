@@ -5186,3 +5186,11 @@ The visible gravel used to finish 90 mm below the suspension surface as the driv
 TypeScript and the web build passed. All 1,243 tests passed during development. After the junction sign moved, all 20 field tests passed again, including the exit sightline. Android build 1798839308 uses the previous signing certificate and requests no permissions. All 76 game files matched the web build, including 20 GLBs. The APK SHA-256 is `6221099c632b3f8f254b9d44034661b991daf3c6d62f69788bd1d3ad3a9a54c1`.
 
 Chromium touch emulation drove the packaged Sierra in daylight and the Integra in night rain for 121 m from Orchard Walk through the gate to the visitor bay. They stopped within 14 cm of the target, with no blocked-travel events or resets. Both engines shut down and both drivers stepped out. The sign cleared the truck in chase view, and the parking arrow was visible before the bend through both windscreens. The on-foot check covered 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720 CSS pixels. Physical Android installation and frame pacing remain unverified.
+
+### Walking up to Orchard Farm · January 1, 2027
+
+In a side view the window bars ended in open air, about 29 cm from the pane. Each window now has two glazed sashes with their own divisions. The posts meet a continuous beam under a paneled porch ceiling. Orchard has an apple in leaded glass above the brass knocker. The opening looks through to the hall clock. Two slatted chairs share a switchable lantern opposite the bench.
+
+Android build 1798842250 has the same signer as build 1798839308. All 76 files in its web payload matched the production build, including all 20 vehicle models. The Android manifest requested no permissions.
+
+All 1,243 tests passed. In Chromium touch emulation a visitor walked from the parked Integra in night rain, opened the door, entered the hall, walked out and closed it. The first chair lit the lantern, the second put it out, and both returned the visitor to the original standing position. The walk continued down the steps to the path.

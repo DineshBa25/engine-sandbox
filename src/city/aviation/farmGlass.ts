@@ -1,21 +1,25 @@
 import * as T from "three";
 import type {Lighting} from "../lighting";
 
-// Measure across each sash in local metres. A bead stays on its pane
-// when the camera moves, the plot faces south or the front door swings.
+// Keep water fixed to the local sash even on a mirrored plot. Only
+// exterior faces get the bright sky, leaving the view out clear.
 export function farmGlass({front,lamps}:Lighting){
   const glass=new T.MeshBasicMaterial({color:"#9fc5d0",transparent:true,opacity:.139,depthWrite:false});
   glass.customProgramCacheKey=()=>"farmhouse-glass";
   glass.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{shower:front.rain,moisture:front.wet,elapsed:front.clock,evening:lamps});
-    s.vertexShader="varying vec3 pane;\n"+s.vertexShader.replace("#include <begin_vertex>",`
+    s.vertexShader="varying vec3 pane; varying vec4 ray;\n"+s.vertexShader.replace("#include <begin_vertex>",`
       #include <begin_vertex>
       pane.xy=abs(normal.x)>.5 ? position.zy:position.xy;
-      // The door and the ground floor under the veranda stay sheltered.
       pane.z=position.y<.6 || (position.z< -4.62 && position.y<3.4) ? 0.:1.;
+      vec3 view=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;
+      vec3 axis=normalize(mat3(modelMatrix)*normal);
+      bool outside=position.y>.6 && dot(normal.xz,sign(position.xz))>.5;
+      ray=vec4(reflect(view,axis),outside ? abs(dot(view,axis)):-1.);
     `);
     s.fragmentShader=`
       varying vec3 pane;
+      varying vec4 ray;
       uniform float shower,moisture,elapsed,evening;
       vec3 grain(vec2 cell){
         vec3 p=fract(cell.xyx*vec3(.1031,.11369,.13787));
@@ -54,6 +58,19 @@ export function farmGlass({front,lamps}:Lighting){
     `+s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
       vec2 footprint=fwidth(pane.xy);
       float pixel=max(footprint.x,footprint.y);
+      // A landscape tint, not a second scene render. The pale sky
+      // retreats under the eave and gives way to the lamps after dusk.
+      if(ray.w>=0.){
+        vec3 d=normalize(ray.xyz);
+        float u=d.x+d.z;
+        float horizon=.04+.058*sin(13.*u)+.026*sin(42.*u);
+        float sky=smoothstep(horizon-.026,horizon+.035,d.y);
+        float sun=(1.-evening)*(.69+.31*pane.z);
+        vec3 tint=mix(vec3(.019,.049,.038),vec3(.18,.31,.425),sky);
+        float edge=pow(max(0.,1.-ray.w/length(ray.xyz)),2.);
+        diffuseColor.rgb=mix(vec3(.023,.047,.085),tint,sun);
+        diffuseColor.a+=sun*(.21+.16*sky)+.35*edge;
+      }
       float exposure=pane.z*(1.-smoothstep(.009,.024,pixel));
       if(moisture>0. && exposure>0.){
         vec3 water=showerGlass(pane.xy,pixel)*exposure;

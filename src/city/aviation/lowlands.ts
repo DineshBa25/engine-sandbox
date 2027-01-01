@@ -347,7 +347,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // Group bin slats, ladder rungs and fence rails by location.
   detail?.(rails,area,0,5);
   binApples(area,rails.material,detail);
-  const garden=gardens(area,leaves,light,marks,detail),trim=farmTrim(area,light,detail);
+  const garden=gardens(area,leaves,light,marks,detail),trim=farmTrim(area,light,solids,detail);
   const mailbox=gardenMail(area,light,solids);
   const water=rainGarden(area,light,solids);
   yield;
@@ -378,7 +378,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // 3D details and lamps fall out of view over the sea.
   return (x:number,z:number,seconds=0,walker?:Pose,order?:Service,driver?:RoadUser)=>{
     wind.value.set(light.front.wind.x,light.front.wind.z);
-    garden(x,z);trim(x,z);walk(x,z,seconds);bench(x,z);oak(x,z);table(x,z);drips(x,z);
+    const chair=trim(x,z,walker);
+    garden(x,z);walk(x,z,seconds);bench(x,z);oak(x,z);table(x,z);drips(x,z);
     const packing=barn(x,z,seconds,walker,driver);
     const service=shop(x,z,seconds,walker,driver);
     const picked=picking(x,z,seconds,walker);
@@ -401,7 +402,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const map=guide.visit(walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return room??cab??post??map??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
+    return room??chair??cab??post??map??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
       hive??lavenderStop??(walker && (flowerSeat(walker)??tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

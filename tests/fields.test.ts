@@ -35,6 +35,7 @@ import {orchardTractor} from "../src/city/aviation/orchardTractor";
 import {frontAxle,rearAxle,track as halfTrack,tractorPoint,tractorLocal,tractorSite} from "../src/city/aviation/tractorSite";
 import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign,gardenBox} from "../src/city/aviation/farmGround";
 import {gardenMail} from "../src/city/aviation/farmMail";
+import {porchTable,separation} from "../src/city/aviation/porchChairs";
 import {cottageFlowers,drainRoots,fieldstones,flowerRoots} from "../src/city/aviation/farmFlowers";
 import {orchardRails} from "../src/city/aviation/orchardRails";
 import {bins,tripods} from "../src/city/aviation/harvestLane";
@@ -1831,6 +1832,9 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   assert.equal(setView(visitorBay.x,visitorBay.z,2),undefined);
   const life=sidewalks(scenery(new T.Group()));
+  const insetGlass=farms.getObjectByName("Orchard Farm / apple glass")!;
+  const pivot=farms.getObjectByName("Farmhouse front door")!;
+  assert.equal(insetGlass.parent?.parent,pivot);
   let t=0;
   for(const {x,z,side,level} of homesteads){
     let y=level;
@@ -1852,7 +1856,27 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
       const p={...spot,x:x+u,z:z+v*side,height:level+h};
       return setView(p.x,p.z,t+=.147,p);
     };
+    for(let a=0;a>-5.7;a-=.07)clear(x+a,z-6.219*side);
+    for(const s of [1,-1]){
+      const a=porchTable.x+s*separation;
+      const chairs=visit(a,-6.219);
+      if(x!==gate.x){
+        assert.notEqual(chairs?.action,"Sit in chair");
+        clear(x+a,z+side*porchTable.z);
+        continue;
+      }
+      assert.equal(chairs?.action,"Sit in chair");
+      const place=chairs!.place!;
+      assert.ok(solids.blocked(place.stool.x,place.stool.z,level+downstairs,.29));
+      assert.equal(place.service?.().action,s>0 ? "Lantern on":"Lantern off");
+      place.service?.().use();
+      const {cup}=place;
+      const ray=new T.Raycaster(new T.Vector3(cup.x,cup.y+.2,cup.z),new T.Vector3(0,-1,0));
+      assert.ok(Math.abs(ray.intersectObject(walk)[0].point.y-cup.y)<.001);
+    }
     const door=visit(0,-6.24);
+    assert.equal(insetGlass.parent!.visible,x===gate.x);
+    const closed=insetGlass.getWorldPosition(new T.Vector3());
     // Walk to the tap in both orientations, including the inside of
     // the bend past the climbing plants and the two near lanterns.
     for(const p of kitchenWalk){
@@ -1881,6 +1905,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     assert.ok(solids.blocked(x,z-side*4.69,y,.29));
     door?.use?.();
     for(let n=0;n<5;n++)visit(0,-6.24);
+    assert.ok(Math.abs(insetGlass.getWorldPosition(new T.Vector3()).distanceTo(closed)-.686*Math.SQRT2)<.001);
     for(let d=-6.24;d<-2.9;d+=.11)clear(x,z+d*side);
     assert.equal(visit(-.46,-2.08)?.action,"Lights off");
     assert.equal(visit(-1.57,8.13)?.action,"Brew coffee");
