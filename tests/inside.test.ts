@@ -21,6 +21,8 @@ import {stops,line} from "../src/city/rail/line";
 import {local,type Address} from "../src/city/inside/addresses";
 import {layout,landingPoint,radius} from "../src/city/inside/layout";
 import {advance,landmarks,choices,cabins,pierHeight} from "../src/city/inside/paths";
+import {fieldRise,homesteads} from "../src/city/aviation/farmGround";
+import {roseSeat} from "../src/city/aviation/roseWalk";
 import {interiors} from "../src/city/inside/render";
 import {explore,shortcut,moveInRoom} from "../src/city/inside/visit";
 import {slide,panelOffset,homeAction,windowAction} from "../src/city/inside/residence";
@@ -80,6 +82,21 @@ test("every rendered residential and commercial shell, including setbacks, has a
     assert.ok(Math.abs(walkingSurface(p.x,p.z,p.height)-p.height)<.39,t.name);
   }
   assert.equal(choices(all[0],all,"").length,all.length+landmarks.length);
+});
+
+test("the Rose Walk directory stop faces the path to the bench and keeps Orchard Farm separate",()=>{
+  const [orchard,ridge]=homesteads;
+  const [garden]=choices(orchard,all," rose walk ");
+  const p={...garden.entry},forward=new Set(["w"]);
+  assert.equal(choices(orchard,all,"alder ridge farm")[0],garden);
+  assert.equal(choices(orchard,all,"orchard farm")[0].entry.x,orchard.x);
+  assert.equal(p.height,ridge.level);
+  assert.ok(!blocked(p) && !roseSeat(ridge,p));
+  for(let step=0;step<34;step++){
+    advance(p,forward,.1,fieldRise);
+    assert.ok(!blocked(p));
+  }
+  assert.equal(roseSeat(ridge,p)?.action,"Sit in garden");
 });
 
 function reachesSidewalk(a:Address){

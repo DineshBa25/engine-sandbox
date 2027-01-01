@@ -3,7 +3,7 @@ import {atStadium,gate,pitch} from "../ballpark/shootout";
 import {ramp,surveyCabins} from "../highlands/landing/quays";
 import {jetty} from "../highlands/landing/cruise";
 import {lodge,groundAt} from "../highlands/route";
-import {homesteads} from "../aviation/farmGround";
+import {homesteads,waterButt} from "../aviation/farmGround";
 import {forecourt} from "../crown/visit";
 import {entrance} from "../motors/lot";
 import {garageStops,terraceStops} from "../parking/sites";
@@ -38,7 +38,7 @@ export function stadiumHeight(x:number,z:number){
 
 export type Trip={name:string;entry:Pose;address?:Address};
 const jettyStep=approach(jetty.x-9,jetty.z+.94,-Math.PI/2,jetty.y);
-const orchard=homesteads[0];
+const [orchard,ridge]=homesteads;
 export const landmarks:Trip[]=[
   {name:"The Glasshouse",entry:approach(lodge.x-10,lodge.z+1.9,-Math.PI/2,groundAt(lodge.x,lodge.z))},
   {name:"Lake Alder / Cabin shuttle",entry:jettyStep},
@@ -46,6 +46,9 @@ export const landmarks:Trip[]=[
   {name:"Crown Center / Observation lift",entry:approach(forecourt.x,forecourt.z,0)},
   {name:"Alder Motors / Showroom",entry:approach(entrance.x,entrance.z+2,0)},
   {name:"Orchard Farm / South Inlet",entry:approach(orchard.x,orchard.z-17,Math.PI,orchard.level)},
+  // Stand on the flagstones just beyond the tap, looking down the path.
+  {name:"Alder Ridge Farm / Rose Walk",entry:approach(ridge.x+waterButt.x,
+    ridge.z+(waterButt.z+1.82)*ridge.side,ridge.side<0 ? 0:Math.PI,ridge.level)},
   ...stops.map(s=>({name:s.name+" station",entry:approach(s.x,s.z+4.32,0)})),
   ...[...garageStops,...terraceStops].map(s=>({name:s.name+" / Parking",
     entry:{...s,height:groundAt(s.x,s.z),pitch:0,bank:0}})),
