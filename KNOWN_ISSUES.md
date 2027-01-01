@@ -1332,3 +1332,7 @@ On the cloud renderer, the parked Sierra view toward Southport took 9.7% more ti
 The lights pick out individual stones close to the camera. Farther away they merge into the road colour. The small chips affect shading, while the tyre contact surface follows the underlying road crown. Check for shimmer along the margins on a moving phone. The new ten-view comparison is about 35 MiB. Its actual-size control shows the recorded pixels.
 
 From the last parking bay on Marina Way, the lawn on the town side of Southport still looks bare beside the farm. Keep the path to the ramp and the view of crossing traffic clear when planting this corner.
+
+### Crossing Southport from the parking bay
+
+Stay on the stripes and look both ways before stepping out. A vehicle that has already reached the stripes can still be crossing. The extra exit check in 1798814745 applies when the front bumper is still short of that crossing. A walker waiting on the sidewalk does not hold up the street. The through road has no pedestrian phase here.

@@ -18,7 +18,7 @@ import {weatherFront} from "../src/city/weather/conditions";
 import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater,meadowRoad} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
-import {bodies,modelFor,parkedId} from "../src/city/fleet/specs";
+import {bodies,modelFor,parkedId,roadModel} from "../src/city/fleet/specs";
 import {centralAvenue,centralBlocks,atTrailSeat,trailSeat,occupiedCrossing} from "../src/city/central";
 import {pedestrianBrake} from "../src/components/powertrain/pedestrianBrake";
 import {integraLayout,unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
@@ -293,6 +293,38 @@ test("The marked route intersections have two clear curb ramps and a level landi
         assert.ok(Math.abs(height(a,.6)-.048)<1e-6);
       }
     }
+  }
+});
+
+test("traffic already inside Southport yields before the far Orchard Walk stripes and then leaves",()=>{
+  const node=orchardJunction;
+  const exit=node.exits.find(e=>e.dz===1)!;
+  for(const straight of [true,false]){
+    const flow=cityTraffic();
+    const van=flow.cars.find(c=>roadModel(c)==="express")!;
+    const lane=reverseLane(node.exits.find(e=>straight ? e.dz===-1:e.dx===-1)!);
+    flow.cars.splice(0,flow.cars.length,van);
+    Object.assign(van,{lane,next:exit,distance:lane.length-9,admitted:true,speed:straight ? 8.2:4.5,cruise:9});
+    locate(van);
+    const walker={x:node.x-halfRoad+.01,z:node.z+9.93};
+    let stopped=false;
+    for(let k=0;k<300;k++){
+      const x=walker.x+2.35/30;
+      if(!touchesCar(van,x,walker.z,.29))walker.x=x;
+      flow.step(1/30,k/30,undefined,walker);
+      assert.ok(!touchesCar(van,walker.x,walker.z,.29));
+      if(occupiedCrossing(walker)===exit){
+        assert.equal(van.lane,lane);
+        if(van.speed<.02){
+          stopped=true;
+          for(let u=-halfRoad;u<=halfRoad;u+=.25)
+            assert.ok(!touchesCar(van,node.x+u,walker.z,.29));
+        }
+      }
+    }
+    assert.ok(stopped && walker.x>node.x+halfRoad);
+    assert.equal(van.lane,exit);
+    assert.ok(van.speed>2);
   }
 });
 

@@ -6809,3 +6809,17 @@ The Sierra was stationary at (820.129, −1147.318), facing Southport at 0.17841
 The new version took less time than 1798808892 in 16 of 30 groups. Dividing the new elapsed time by the previous time within each group gave a median change of −6.0%, with the middle half spanning −15.4% to +21.8%. The corresponding median change in GPU process CPU time was −7.4%. Against 1798804335 the new version took less time in 15 groups, with a median change of −0.2% and a middle half from −16.7% to +27.9%.
 
 The geometry reduction was consistent. The individual median times and the median paired change disagree in direction. The scatter is too large to establish a speed gain. Page startup took 114, 67 and 63 seconds in launch order. The first launch shared the machine with the walk. All three used the same four-core cloud host and software WebGL. Hardware frame rate, thermal behaviour and memory pressure remain open.
+
+### Southport exit crossing · Android build 1798814745
+
+An isolated replay used an Express van already admitted to the Orchard Walk junction, a person entering from the Marina Way side at 2.35 m/s and 30 simulation steps per second. In 137 starting positions each, I varied the distance along the two through paths and the right turn from town. For the through runs the van started between 24 m before and 10 m beyond the centre at 8.2 m/s. Turning runs began between 21 m before and 3.48 m past the reference station on the arc at 4.5 m/s. The walker aimed along z = −1140.07 m. A blocked run counted more than 145 consecutive ticks with no forward step.
+
+| Van path | Blocked before | Blocked after |
+|---|---:|---:|
+| Toward the occupied exit | 13 | 0 |
+| Turn from Marina Way | 27 | 0 |
+| Opposite through lane | 0 | 0 |
+
+The collision test found no overlaps in either sweep. In the new run nobody waited for more than 24 consecutive ticks. This measures passage at one crossing with a single vehicle. The new check uses the lane and existing turn length when someone is on the relevant stripes. It adds no rendering resources.
+
+At the matched browser frame in the van test, the 3D buffer was 1266 × 519. Separate runs without staged traffic reached the same crossing with 108 submissions and 640,191 triangles by day and 93 submissions and 453,328 triangles at night in rain. Both walks continued to the bench and Meadow Trail entrance. These are two gameplay samples with different traffic and weather.

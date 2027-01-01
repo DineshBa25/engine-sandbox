@@ -589,11 +589,19 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         }
         car.blockedByPlayer=false;
         if(walking && car.admitted && (reverse[lane.index]===walking.index || next===walking)){
-          // A through car may have reserved its path at braking distance.
-          // Hold it before the stripes while the front is still upstream.
-          // Once committed, playerGap below protects the actual walker.
+          // A person can enter after the driver has reserved a route.
+          // Prefer the approach line while the near crossing is clear.
           const front=remaining-nose(car);
           if(front>=crossingCenter+crossingDepth/2)gap=Math.min(gap,Math.max(0,front-stopBar));
+          else if(next===walking){
+            // The entrance may already be behind us. Follow the same
+            // turn arc as the wheels to the inner edge of the exit
+            // crossing. Yield there before the walker reaches our lane.
+            // A nose already over the stripes still uses playerGap.
+            const exit=front-tangent+turnLength(lane,next,!!car.bus)-laneStart;
+            const stripe=exit+crossingCenter-crossingDepth/2;
+            if(stripe>=0)gap=Math.min(gap,Math.max(0,stripe-1.25));
+          }
         }
         if(driver && car.admitted && sign<0 && remaining>0) {
           const room=leftTurnGap(car,driver,grip);
