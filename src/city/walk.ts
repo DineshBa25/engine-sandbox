@@ -239,7 +239,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   const terrace=terraceLens(session,camera);
   const rail=railCamera(session,camera);
   const park=fetchCamera(session,camera);
-  let trayPitch=0,trayYaw=0,manualLook=false;
+  let lookPitch=0,lookYaw=0,manualLook=false,still=0;
   let replyUntil=0, bob=0;
   let dropOff:(()=>void)|undefined, lastHeading=0;
   let rooms:World["rooms"]|undefined;
@@ -255,6 +255,13 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
   }
   function start(e:PointerEvent) {
     if (!session.pose || session.walkBlocked || session.fetch || session.seat?.desk?.viewing || session.seat?.watch) return;
+    if(session.encounter?.pickHeight!==undefined){
+      // Hand the current view to the drag without springing back up.
+      session.pose.pitch+=lookPitch;
+      session.pose.heading+=lookYaw;
+      manualLook=true;
+      lookPitch=lookYaw=0;
+    }
     session.lookDrag={x:e.clientX,y:e.clientY,id:e.pointerId};
     canvas.setPointerCapture(e.pointerId);
     aimCue(e);
@@ -335,7 +342,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     return true;
   }
   function exit() {
-    trayPitch=trayYaw=0;
+    lookPitch=lookYaw=still=0;
     manualLook=false;
     (session.explore.room?.address??session.explore.preview)?.entrance?.set(false);
     (session.explore.room?.address??session.explore.preview)?.patio?.set(false);
@@ -722,12 +729,15 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       camera.updateProjectionMatrix();
     }
     camera.position.set(p.x*scale,vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius+scale*eyeLevel,p.z*scale);
-    // Glance down at the serving tray without changing the walker’s
-    // bearing. A drag or a step gives the view back immediately.
+    // Glance down only after stopping in front of a low bunch. Walk
+    // past it or aim the camera by hand without following each vine.
+    const crop=session.encounter?.pickHeight;
+    const moving=f || r || down("arrowleft") || down("arrowright");
+    still=crop===undefined || moving || session.lookDrag ? 0:still+dt;
     const tray=session.encounter?.tray;
-    if(!tray)manualLook=false;
-    else if(session.lookDrag || f || r || down("arrowleft") || down("arrowright"))manualLook=true;
-    if(tray || trayPitch || trayYaw) {
+    if(!tray && crop===undefined)manualLook=false;
+    else if(session.lookDrag || tray && moving)manualLook=true;
+    if(tray || still>.2 || lookPitch || lookYaw) {
       let pitch=0,yaw=0;
       if(tray && !manualLook) {
         const dx=p.x-tray.x,dz=p.z-tray.z;
@@ -738,12 +748,20 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
         const below=.105-.052*T.MathUtils.smoothstep(camera.aspect,.77,1.6);
         const offset=Math.atan(2*below*Math.tan(fov*Math.PI/360));
         pitch=Math.atan2(tray.height-eyeLevel,Math.hypot(dx,dz))+offset-p.pitch;
+      } else if(still>.2 && !manualLook && Math.abs(p.pitch)<.11 && crop!==undefined){
+        const dx=p.x-session.encounter!.x,dz=p.z-session.encounter!.z;
+        const angle=Math.atan2(dz,dx)-p.heading;
+        const turn=Math.atan2(Math.sin(angle),Math.cos(angle));
+        if(Math.abs(turn)<.52){
+          yaw=turn;
+          pitch=Math.max(-1.1,Math.atan2(crop-eyeLevel,Math.hypot(dx,dz))+.061)-p.pitch;
+        }
       }
-      trayPitch=T.MathUtils.damp(trayPitch,pitch,9,dt);
-      trayYaw=T.MathUtils.damp(trayYaw,yaw,9,dt);
-      if(Math.abs(trayPitch)+Math.abs(trayYaw)<.001)trayPitch=trayYaw=0;
+      lookPitch=T.MathUtils.damp(lookPitch,pitch,9,dt);
+      lookYaw=T.MathUtils.damp(lookYaw,yaw,9,dt);
+      if(Math.abs(lookPitch)+Math.abs(lookYaw)<.001)lookPitch=lookYaw=0;
     }
-    camera.rotation.set(p.pitch+trayPitch,Math.PI/2-p.heading-trayYaw,0,"YXZ");
+    camera.rotation.set(p.pitch+lookPitch,Math.PI/2-p.heading-lookYaw,0,"YXZ");
     if(session.seat?.pool)lookDown(camera,p.height);
     if(session.seat?.golf)overGreen(camera);
     if(session.seat?.race)raceCamera(camera,p.height);

@@ -11,9 +11,10 @@ import {fieldRise} from "./farmGround";
 import {sprays,type Tree} from "./foliage";
 import {endPost,fruitingWire,hillsidePoint,plot,rowStations,signPoint,splitRails,railGap,gate} from "./vineyardLayout";
 import type {Lamp} from "./bayLights";
-import {vineyardPaint} from "./vineyardPaint";
+import {numberStrip,vineyardPaint} from "./vineyardPaint";
 
 type Point=ReturnType<typeof hillsidePoint>;
+type V=[number,number,number];
 type Solids=ReturnType<typeof obstacles>;
 type Sheet=ReturnType<typeof panels>;
 
@@ -38,7 +39,8 @@ function panels(){
       const tone=tint*(tile>2 ? 1:.63+.37*t);
       colors.push(tone,tone,tone);
       normals.push(.12,.992,0);
-      if(high || !lean)canopy.push(0,0,0,0);
+      if(high && tile<2 && lean)canopy.push(lean,-1,0,0);
+      else if(high || !lean)canopy.push(0,0,0,0);
       else canopy.push(lean*(1-t),h*(1-t),inside,rows);
     }
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
@@ -50,10 +52,62 @@ function panels(){
     g.computeBoundingSphere();
     return g;
   }
-  return {strip,finish};
+  function number(p:Point,side:number,row:number){
+    const {x,y,w,h}=numberStrip;
+    const cells=[0,1+Math.floor(row/10),1+row%10,11];
+    for(const [i,cell] of cells.entries()){
+      const start=positions.length/3;
+      for(const high of [0,1])for(const right of [0,1]){
+        positions.push(p.x+side*(2-i-right)*.084,p.y+1.52+high*.145,p.z-side*.091);
+        normals.push(0,.87,-side*.493);
+        colors.push(1,1,1);
+        uv.push((x+w*(cell+right))/1024,1-(y+h*(1-high))/512);
+        canopy.push(0,0,0,0);
+      }
+      indices.push(start,start+1,start+2,start+2,start+1,start+3);
+    }
+  }
+  return {strip,number,finish};
 }
 
-function trellis(index:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,solids:Solids,rng:()=>number){
+// The stock narrows at the bend and knots just below the two arms.
+  // Six facets per ring plus a small cut end at the top.
+function stock(wood:Batch,base:V,knee:V,fork:V){
+  const phase=base[2]*63;
+  function ring([x,y,z]:V,r:number,twist:number){
+    return Array.from({length:6},(_,j):V=>{
+      const a=phase+j*Math.PI/3+twist;
+      return [x+r*Math.cos(a),y,z+r*Math.sin(a)];
+    });
+  }
+  const root=ring(base,.061,0),joint=ring(knee,.032,.35),head=ring(fork,.042,.61);
+  const bark=["#69452d","#573826","#896241","#705035","#65432b","#7c5133"];
+  for(const [a,b] of [[root,joint],[joint,head]])for(let j=0;j<6;j++){
+    const k=(j+1)%6;
+    wood.faces(bark[j],[a[j],b[j],b[k],a[j],b[k],a[k]]);
+  }
+  for(let j=1;j<5;j++)wood.faces("#997151",[head[0],head[j+1],head[j]]);
+}
+
+// Keep cut grass within the strip under each wire. Let the upper
+// leaves catch the breeze while the bases remain down in the mulch.
+function underVines(grass:ReturnType<typeof sprays>,x:number,rng:()=>number){
+  const front=hillsidePoint(x,plot.front).z;
+  for(let i=0;i<plot.sections*4;i++){
+    const root=front+(i+.5)*plot.span/4;
+    for(const s of [-1,1]){
+      const u=x+s*(.31+.19*rng()),v=root+(rng()-.5)*1.15;
+      const h=.17+.19*rng(),y=fieldRise(u,v)-.15;
+      grass.tuft(rng()<.18 ? 5:4,u,y,v,h*2.02,h,rng()*Math.PI,i%3 ? "#b1b881":"#c9ae78",2);
+      if(rng()<.61){
+        const a=x+s*(.072+.079*rng()),b=root+.19*rng()-.09;
+        grass.tuft(4,a,fieldRise(a,b)-.148,b,.38,.207,rng()*Math.PI,"#acb47a",2);
+      }
+    }
+  }
+}
+
+function trellis(index:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,labels:Sheet,solids:Solids,rng:()=>number){
   const x=rowStations[index];
   const west=index<plot.skip ? index:index-plot.skip;
   const east=(index<plot.skip ? plot.skip:rowStations.length)-index-1;
@@ -69,11 +123,17 @@ function trellis(index:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,sol
       if(end){
         const s=i===0 ? 1:-1;
         const foot=hillsidePoint(x,plot.front+i*plot.span/2+s*1.28);
-        frame.span("#96734a",[x,p.y+1.37,p.z],[x,foot.y+.08,foot.z],.062);
+        frame.span("#96734a",[x,p.y+1.37,p.z],[x,foot.y-.11,foot.z],.062);
         frame.box("#e3c183",[x,p.y+2.03,p.z],.14,.034,.14);
+        ties.box("#314a41",[x,p.y+1.592,p.z-s*.078],.348,.157,.022);
+        labels.number(p,s,index+1);
+        for(const h of [fruitingWire,1.34,1.86]){
+          ties.box("#6a7064",[x,p.y+h,p.z],.146,.038,.146);
+          ties.box("#a2a297",[x,p.y+h,p.z-s*.08],.028,.022,.025);
+        }
         // Cross the row end so the canopy has depth when viewed along it.
-        leaves.strip({x:x-.42,y:p.y+.71,z:p.z+s*.17},
-          {x:x+.42,y:p.y+.71,z:p.z+s*.17},1.1,0,.88);
+        leaves.strip({x:x-.24,y:p.y+.74,z:p.z+s*.21},
+          {x:x+.24,y:p.y+.74,z:p.z+s*.21},1.02,0,.72);
       }
     }
     if(i){
@@ -83,8 +143,7 @@ function trellis(index:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,sol
         const z=a.z+t*(p.z-a.z),y=a.y+t*(p.y-a.y);
         const knee:[number,number,number]=[x+.045*Math.cos(z*8),y+.42,z+.084*Math.sin(z*3)];
         const fork:[number,number,number]=[x,y+.78,z];
-        wood.span("#5c351f",[x,y-.14,z],knee,.068);
-        wood.span("#734426",knee,fork,.054);
+        stock(wood,[x,y-.14,z],knee,fork);
         for(const s of [-1,1]){
           const h=y+.81+s*(p.y-a.y)*.247+.043*Math.cos(z*9+s);
           ties.span("#633821",fork,[x+s*.04,h,z+s*.885],.033);
@@ -210,10 +269,11 @@ function verge(brush:ReturnType<typeof sprays>,trees:Tree[],solids:Solids,rng:()
   }
 }
 
-export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighting,solids:Solids,lamp:Lamp,
+export function* vineyard(area:T.Group,trees:Tree[],leaf:T.MeshLambertMaterial,light:Lighting,solids:Solids,lamp:Lamp,
     queue:(()=>void)[],view?:ReturnType<typeof cityView>){
   const rng=seeded(67302),frame=model(),wood=model(),ties=model();
-  const vines=panels(),flowers=panels(),brush=sprays();
+  const vines=panels(),flowers=panels(),labels=panels(),brush=sprays();
+  const grass=sprays(),seed=seeded(62354);
   const map=yield* vineyardPaint();
   map.anisotropy=4;
   const finish=new T.MeshLambertMaterial({vertexColors:true,map,alphaTest:.39,side:T.DoubleSide});
@@ -228,7 +288,8 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
           totalEmissiveRadiance+=ridgeNight*diffuseColor.rgb*vec3(.92,.74,.48);`);
   };
   for(const i of rowStations.keys()){
-    trellis(i,frame,wood,ties,vines,solids,rng);
+    trellis(i,frame,wood,ties,vines,labels,solids,rng);
+    underVines(grass,rowStations[i],seed);
     if(i%12===11)yield;
   }
   signs(frame,vines,solids,lamp);
@@ -266,19 +327,41 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
       Math.min(light.hazeDepth,depth));
     queue.push(()=>frame(view.sees(2500,10,-1080,190) ? visible:undefined));
   }
-  const timber=surface(area,frame);
-  timber.material.onBeforeCompile=shader=>{
+  const timber=surface(area,frame),trunks=surface(area,wood),wire=surface(area,ties);
+  // Weathered grain comes from the bark in the lower right of the tree
+  // sheet. Mirror at the tile edges. Filter it out on distant timbers.
+  const boards=timber.material;
+  boards.side=T.FrontSide;
+  boards.onBeforeCompile=shader=>{
     shader.uniforms.ridgeNight=light.lamps;
-    shader.fragmentShader="uniform float ridgeNight;\n"+shader.fragmentShader
+    shader.uniforms.bark={value:leaf.map};
+    shader.vertexShader="varying vec2 grainUV;\n"+shader.vertexShader.replace("#include <begin_vertex>",
+      `#include <begin_vertex>
+        grainUV=vec2(position.x+position.z,position.y)*vec2(1.7,.47);`);
+    shader.fragmentShader="uniform float ridgeNight;uniform sampler2D bark;varying vec2 grainUV;\n"+lightField(shader.fragmentShader)
       .replace("#include <color_fragment>",`#include <color_fragment>
+        vec2 dx=dFdx(grainUV)*.237,dy=dFdy(grainUV)*.237;
+        float detail=1.-smoothstep(.012,.045,max(length(dx),length(dy)));
+        if(detail>0. && vColor.r>vColor.g*1.55 && vColor.r<.99){
+          vec2 fibre=abs(fract(grainUV*.5)*2.-1.);
+          vec2 sampleUV=vec2(.757,.007)+.236*fibre;
+          float marks=textureGrad(bark,sampleUV,dx,dy).g;
+          diffuseColor.rgb*=1.+.92*detail*(marks-.65);
+        }
         if(vColor.r>.999 && abs(vColor.g-.6724)<.004)
           totalEmissiveRadiance+=diffuseColor.rgb*ridgeNight*3.;`);
   };
+  for(const part of [trunks,wire]){
+    part.material.dispose();
+    part.material=boards;
+  }
   draw(timber,"Trellis posts and rails",186);
   // The wires are 9 mm wide, the arms 33 mm. The trunks are twice as
   // thick and remain visible from the opposite side of the road.
-  draw(surface(area,wood),"Vine trunks",45);
-  draw(surface(area,ties),"Wires and cordons",21);
+  draw(trunks,"Vine trunks",45);
+  draw(wire,"Wires and cordons",21);
+  draw(new T.Mesh(labels.finish(),finish),"Row numbers",21);
+  draw(new T.Mesh(grass.finish(),leaf),"Vine ground cover",12);
   draw(new T.Mesh(vines.finish(),finish),"Table grapes",186);
   draw(new T.Mesh(flowers.finish(),finish),"Mustard flowers",78);
   draw(new T.Mesh(brush.finish(),leaf),"Gravel verge",69);

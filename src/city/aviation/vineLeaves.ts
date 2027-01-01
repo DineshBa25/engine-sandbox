@@ -10,7 +10,7 @@ const tile=60,start=16,top=190;
 export function bladeUV(i:number,x:number,y:number):Point{
   return [(start+tile*(i+x))/1024,1-(top+tile*y)/512];
 }
-export const stemUV:Point=[32/1024,1-472/512];
+export const stemUV:Point=[0,0];
 
 const greens=[
   ["#243c20","#49712b"],["#314922","#537e39"],["#3d602b","#799533"],["#456924","#92aa42"],
@@ -73,7 +73,6 @@ export function leaves(c:Brush){
     pen.restore();
   }
   c.drawImage(page,start,top,tile*greens.length,tile);
-  c.fillStyle="#ffffff";c.fillRect(15,455,34,34);
   return (p:Brush,i:number,x:number,y:number,width:number,a:number)=>{
     p.save();p.translate(x,y);p.rotate(a);
     p.drawImage(page,i*128,0,128,128,-width/2,-width*31/128,width,width);

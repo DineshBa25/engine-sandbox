@@ -122,7 +122,19 @@ test("grower aisles stay open in rain and picking leaves the right vine bare",()
   assert.equal(grapes({...guest,heading:Math.PI}),undefined);
   const bunch=grapes(guest)!;
   assert.equal(bunch.action,"Pick grapes");
+  assert.equal(bunch.line,"Row 56 · Table grapes");
+  const clusters=root.getObjectByName("Alder Ridge / ripe bunches") as T.InstancedMesh;
+  const target=new T.Vector3(bunch.x,bunch.pickHeight,bunch.z),matrix=new T.Matrix4();
+  const atTarget=()=>{
+    for(let i=0;i<clusters.count;i++){
+      clusters.getMatrixAt(i,matrix);
+      if(target.distanceTo(new T.Vector3().setFromMatrixPosition(matrix))<.001)return true;
+    }
+    return false;
+  };
+  assert.ok(atTarget(),"the walking camera aims at the displayed fruit");
   assert.ok(bunch.pick!());
+  assert.ok(!atTarget(),"the exact bunch disappears after picking");
   assert.equal(bunch.pick!(),false);
   grapes();
   assert.equal(grapes(guest),undefined);
@@ -533,6 +545,9 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(leafMaterial.map);
   assert.equal(leafMaterial.map,(canopy.material as T.MeshLambertMaterial).map);
   assert.equal(blades.geometry.attributes.uv.count,blades.geometry.attributes.position.count);
+  const numbers=root.getObjectByName("Alder Ridge / Row numbers") as T.Mesh;
+  assert.equal(numbers.material,canopy.material);
+  assert.equal(numbers.geometry.attributes.position.count,(vines.rows-vines.breaks)*2*4*4);
   const [north,south,sea,hill]=bottomland;
   for(const x of [north-.1,north+.1,south-.1,south+.1]){
     for(const z of [sea+.3,-17.3,hill-.1,hill+.1]){

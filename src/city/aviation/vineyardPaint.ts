@@ -4,6 +4,28 @@ import {seeded} from "../plan";
 
 type Brush=CanvasRenderingContext2D;
 
+// Fit both edges and the ten enamel digits below the second row of leaves.
+export const numberStrip={x:64,y:445,w:36,h:56};
+function rowNumbers(c:Brush){
+  const {x,y,w,h}=numberStrip;
+  c.save();c.translate(x,y);
+  c.fillStyle="#f3ebc8";c.fillRect(-2,-2,w*12+4,h+4);
+  c.fillStyle="#254a43";
+  for(const v of [2,h-5])c.fillRect(3,v,w*12-6,3);
+  for(const u of [3,w*12-6]){
+    c.fillRect(u,2,3,h-4);
+    c.fillRect(u===3 ? 11:u-10,26,5,5);
+  }
+  c.textAlign="center";c.textBaseline="middle";c.font="bold 45px sans-serif";
+  for(let i=0;i<10;i++)c.fillText(String(i),(i+1.5)*w,h*.54,32);
+  c.fillStyle="#61354e";
+  for(let j=0;j<3;j++)for(let i=0;i<3-j;i++){
+    c.beginPath();c.arc(11*w+5+6*i+j*3,23+j*6,2.9,0,Math.PI*2);c.fill();
+  }
+  c.fillStyle="#56793a";c.beginPath();c.ellipse(11*w+14,17,6,2.7,-.45,0,Math.PI*2);c.fill();
+  c.restore();
+}
+
 // Two 12 ft stretches of trained table grapes. Leave gaps below the
 // fruiting wire and between shoots so that the next row shows through.
 function* vine(c:Brush,rng:()=>number,leaf:ReturnType<typeof leaves>){
@@ -95,5 +117,6 @@ export function* vineyardPaint(){
     mustard(c,seeded(304119687));c.restore();yield;
     c.save();c.translate(768,0);warning(c);c.restore();
     c.save();c.translate(512,256);board(c);c.restore();
+    rowNumbers(c);
   });
 }

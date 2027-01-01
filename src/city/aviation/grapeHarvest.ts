@@ -5,6 +5,7 @@ import type {Encounter} from "../sidewalks";
 import type {cityView} from "../visibility";
 import {instances,model} from "../harbor/model";
 import {grapes} from "../retail/grapes";
+import {lightField} from "./fieldLighting";
 import {fruitingWire,lastVine,plot,rowStations,hillsidePoint} from "./vineyardLayout";
 
 // Attach the canes to the fruiting wire and train them up the trellis.
@@ -20,28 +21,44 @@ function shoot(){
   m.span("#674326",wire,fork,.016);
   m.span("#837435",fork,[-.038,.087,0],.007);
   const rim=[[0,0],[.5,0],[1,0],[1,.5],[1,1],[.5,1],[0,1],[0,.5]];
-  for(let j=0;j<4;j++){
-    const along=(j-1.5)*.41;
+  // Leave a hand's width either side of the bunch. Higher up, the
+  // alternating blades and their side shoots reach over the top wire.
+  for(let j=0;j<6;j++){
+    const along=(j-2.5)*.292;
     let node:V=[-.147,.085+.021*Math.sin(j*5),along];
     m.span("#6f4429",wire,node,.012);
-    for(let k=0;k<4;k++){
-      const i=j*4+k;
-      const v=along+.036*Math.sin(5.42*i),h=.214+.21*k+.083*Math.sin(i*2.28);
-      const elbow:V=[-.056+.10*h,h-.071,v];
+    for(let k=0;k<6;k++){
+      const i=j*6+k;
+      const sign=(j+k)%2 ? -1:1;
+      const v=along+.052*Math.sin(5.42*i);
+      const h=.215+.196*k+.072*Math.sin(i*2.28)+.043*Math.cos(j*2.7);
+      const elbow:V=[-.094+.162*h,h-.071,v];
       m.span(k===0 ? "#714824":"#87923f",node,elbow,k===0 ? .009:.006);
       node=elbow;
-      const u=.099+.061*Math.sin(2.6*i),w=.216+.044*Math.sin(i*1.526);
-      const rotate=1.16*Math.sin(i*2.32),c=Math.cos(rotate),s=Math.sin(rotate);
-      const lean=.26*Math.cos(i*1.892);
+      const u=.083+.072*h+.076*Math.sin(2.6*i);
+      const w=.234+.043*Math.sin(i*1.526)-(k===5 ? .059:0);
+      const rotate=sign*(.64+.62*Math.sin(i*2.32)),c=Math.cos(rotate),s=Math.sin(rotate);
+      const lean=.48*Math.cos(i*1.892);
+      const centre=k<3 && Math.abs(along)<.2 ? Math.sign(along)*(.248+.022*k):v+.072*sign;
       function blade(x:number,y:number):V{
         const a=x-.5,b=y-31/128;
-        const fold=.49*Math.abs(a)+lean*a+.39*b-.15*b*b;
-        return [u+w*fold,h+w*(s*a-c*b),v+w*(c*a+s*b)];
+        const fold=.38*Math.abs(a)+lean*a+(.47+.29*Math.sin(4*i))*b-.36*b*b;
+        return [u+w*fold,h+w*(s*a-c*b),centre+w*(c*a+s*b)];
       }
       m.span("#9c983e",elbow,blade(.5,31/128),.0045);
+      if(k===4 && j%2===0){
+        // A tendril emerges opposite a leaf, then hooks back on itself.
+        let tip=elbow;
+        for(let t=0;t<=9;t++){
+          const a=t*.63,r=.051-.0032*t;
+          const next:V=[u+.04+.005*t,h+.067-r*Math.cos(a),v+r*Math.sin(a)];
+          m.span("#a6b356",tip,next,.0032);
+          tip=next;
+        }
+      }
       stems();
-      const tile=2+(i*5+j)%6;
-      const colour=i%3===0 ? "#eff4cf":"#ffffed";
+      const tile=k===5 ? (j%2 ? 5:7):2+(i*5+j)%6;
+      const colour=k<2 ? "#d2dfcf":i%3===0 ? "#eff4cf":"#ffffed";
       for(let t=0;t<rim.length;t++){
         const [a,b]=rim[t],[x,y]=rim[(t+1)%rim.length];
         m.faces(colour,[blade(.5,.5),blade(a,b),blade(x,y)]);
@@ -67,7 +84,7 @@ export function grapeHarvest(area:T.Group,queue:(()=>void)[],view?:ReturnType<ty
       const lo=hillsidePoint(x,section),hi=hillsidePoint(x,section+half);
       const f=(plot.front+d-section)/half,z=lo.z+f*half;
       const wire=lo.y+f*(hi.y-lo.y)+fruitingWire;
-      const size=.93+.12*Math.cos(i*5+r);
+      const size=1+.081*Math.cos(i*5+r);
       const tint=hues[(i+r)%hues.length];
       const a=x+side*rootX*size,y=wire-rootY*size;
       const m=new T.Matrix4().makeScale(size*side,size,size*side).setPosition(a,y,z);
@@ -80,6 +97,22 @@ export function grapeHarvest(area:T.Group,queue:(()=>void)[],view?:ReturnType<ty
   const fruit=instances(area,grapes(),colours.size,finish);
   fruit.name="Alder Ridge / ripe bunches";
   const blades=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:canopy??null,alphaTest:.4});
+  blades.onBeforeCompile=shader=>{
+    // Thin leaves transmit skylight. Keep each fold, but light both
+    // faces with a little sky even on the shaded side of the trellis.
+    // A subpixel cane with constant UVs can get a bad mip sample along
+    // its edge. Keep sampling in uniform control flow, then let the stem
+    // use only its own vertex paint. All leaves are in the upper half.
+    shader.fragmentShader=lightField(shader.fragmentShader)
+      .replace("#include <map_fragment>",`#include <map_fragment>
+        #ifdef USE_MAP
+          if(vMapUv.y<.25)diffuseColor=vec4(diffuse,opacity);
+        #endif`)
+      .replace("#include <normal_fragment_begin>",
+      `#include <normal_fragment_begin>
+        vec3 sky=viewMatrix[1].xyz;
+        normal=normalize(normal+.72*sky);`);
+  };
   const leaves=instances(area,shoot(),colours.size,blades);
   leaves.name="Alder Ridge / fruiting shoots";
   if(view){
@@ -130,7 +163,7 @@ export function grapeHarvest(area:T.Group,queue:(()=>void)[],view?:ReturnType<ty
     }
     if(!match)return;
     const f=match,name="Alder Ridge";
-    return {x:f.x,z:f.z,name,line:"Row "+number+" · Table grapes",
+    return {x:f.x,z:f.z,pickHeight:f.y,name,line:"Row "+number+" · Table grapes",
       action:"Pick grapes",reply:"Grapes in your basket.",
       fruit:{item:["Table grapes","#412452","#744783","grapes",0],market:name,picked:{size:f.size,tint:f.tint}},
       pick(){

@@ -35,6 +35,12 @@ export function ridgeShade(stamp:Stamp){
   for(const x of rowStations){
     const {z}=hillsidePoint(x,plot.front);
     post(x,z,2.);
+    post(x,z+endPost-plot.front,2.);
+    for(let i=0;i<plot.sections*4;i++){
+      const root=z+(i+.5)*plot.span/4;
+      stamp(x,root,.38,.4,.91,0);
+      stamp(x+dayShadow.x*.47,root+dayShadow.y*.47,.32,.35,.52,1);
+    }
     for(let i=0;i<84;i++)stamp(x+dayShadow.x*1.45,z+.61*i+dayShadow.y*1.45,.69,.75,.64,1);
   }
   for(const s of [-1,1]){
