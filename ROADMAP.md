@@ -1151,3 +1151,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Finish the back of the picket fence and light the two posts, path and flower beds after dark. Keep the hall switch independent.
 - [x] Compare the entrance from the road and on foot in daylight and night rain, including a 320 px viewport.
 - [ ] Check the same path on a phone in motion. Inspect the distant fence rails and the highlights on the stones as the view turns back toward the visitor bay.
+
+### Orchard Farm through a phone camera
+
+- [x] Recover detail when a phone settles at a 30 FPS cadence after slowing down. Limit the additional pixels, roll back when rendering falls behind and respect the cooldown through rotation.
+- [x] Give the mailbox beside each farmhouse gate a hollow shell, hinged tray, pickup flag and illustrated postcard. Leave the entrance to the garden clear and allow the visitor to look away.
+- [ ] Measure frame pacing, power and temperature on Android during a continuous drive into South Inlet. Compare Auto and High through the windshield and at the gate.
+- [ ] Revisit the long grass verges and distant tree rows from the visitor lane. Check for repeating silhouettes and gaps in ground cover at the gravel edges.

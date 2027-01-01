@@ -557,6 +557,8 @@ export const farmLoop:XZ[]=[[0,-58],[0,-16],[0,-5],[10,-5],[22,-5],[26,-5],
 export const serviceLoop:XZ[]=[[0,-59],[0,-29],[-.72,-12],[-.72,8.6],[-.72,12],[2.35,14],[6.95,14],[10,11.1],[10,6],[10,-12],[8,-18],[0,-29]];
 // The opening, timber piers, lights and their spill share the house frame.
 export const frontPier={offset:1.6,z:-12.1,glass:1.585,top:1.893};
+// Local to the house, separate from the roadside box at the lane entrance.
+export const gardenBox={x:-2.02,z:-12.666,hinge:1.066,depth:.31,radius:.19,rise:.207};
 export const frontFence=(side:number)=>{
   const bays=side<0 ? 3:5;
   return {bays,length:bays*2.85,mid:side*(frontPier.offset+bays*1.425),tree:side<0 ? -9.43:11.5};

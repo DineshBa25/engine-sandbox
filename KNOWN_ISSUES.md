@@ -1266,3 +1266,9 @@ Projector spacing follows the car models. Beam shape and brightness are visual a
 ### Farmhouse gate lighting
 
 The pools of light reach the paving, pickets, flowers and ground. The long horizontal rails belong to the distant fence model and receive only the general scene lighting. The lanterns do not cast moving shadows of people or vehicles. The caps and bases share a simplified 31 cm square collision column at each post. Check the edges of wet stones in motion on Android hardware, especially at grazing angles.
+
+### Auto resolution on phones and farm post
+
+Auto measures the time between browser callbacks. A stable 30 FPS cadence can hide the actual cost of extra pixels, so the road renderer may briefly slow down before it reduces the resolution. The controlled replay exercises this response. Physical phone frame pacing, heat and battery use still need measurement.
+
+Postcards stay in the current game session. A player can leave and collect a card at each farmhouse. There is no mail carrier or offline delivery. The roadside mailbox at the entrance to Orchard Walk is separate from the working one at the farmhouse gate.

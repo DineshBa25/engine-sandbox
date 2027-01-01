@@ -27,7 +27,8 @@ import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ,verge,vergeRows} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
-import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign} from "../src/city/aviation/farmGround";
+import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign,gardenBox} from "../src/city/aviation/farmGround";
+import {gardenMail} from "../src/city/aviation/farmMail";
 import {orchardRails} from "../src/city/aviation/orchardRails";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
@@ -572,6 +573,48 @@ test("the field hides only buried mountain cells and the shoreline stays intact"
   draw();
   assert.equal(land.drawRange.count,land.index!.count);
   assert.equal(rear.visible,false);
+});
+
+test("mailbox tray clears the visitor, posts and retrieves a card separately on each side of the road",()=>{
+  const root=new T.Group(),solids=obstacles(),post=gardenMail(root,lighting(),solids);
+  let time=0;
+  for(const i of [0,1]){
+    const {x,z,side,level}=homesteads[i];
+    const u=x+gardenBox.x,v=z+side*gardenBox.z;
+    const p={...home.truck,x:u,z:v-side*.86,height:level};
+    const tick=(n=1)=>{
+      for(let k=1;k<n;k++)post(p.x,p.z,time+=.05,p);
+      return post(p.x,p.z,time+=.05,p);
+    };
+    const frame=root.children[i];
+    const door=frame.getObjectByName("Farmhouse / mailbox door")!;
+    const flag=frame.getObjectByName("Farmhouse / pickup flag")!;
+    const card=frame.getObjectByName("Farmhouse / valley postcard")!;
+    assert.ok(solids.blocked(u,v,level,.12));
+    assert.equal(solids.blocked(u,v-.61*side,level,.1),false);
+    assert.ok((flag.position.x-gardenBox.x)*side<0);
+    assert.match(tick()?.use?.()??"",/Step back/);
+    p.z=v-side*1.32;
+    assert.equal(tick()?.action,"Open mailbox");
+    tick()?.use?.();
+    assert.equal(tick(11)?.action,"Leave postcard");
+    assert.equal(door.rotation.x,-Math.PI/2);
+    assert.ok(solids.blocked(u,v-side*.61,level,.1));
+    assert.ok(!solids.blocked(p.x,p.z,level,.29));
+    tick()?.use?.();
+    tick(3);
+    assert.ok(card.visible && card.position.z<door.position.z);
+    tick(21);
+    assert.equal(flag.rotation.x,0);
+    assert.ok(!card.visible && !door.rotation.x);
+    tick()?.use?.();
+    assert.equal(tick(22)?.action,"Take postcard");
+    assert.ok(card.visible && card.position.z<door.position.z);
+    tick()?.use?.();
+    tick(12);
+    assert.equal(flag.rotation.x,Math.PI/2);
+    assert.equal(solids.blocked(u,v-side*.61,level,.1),false);
+  }
 });
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{

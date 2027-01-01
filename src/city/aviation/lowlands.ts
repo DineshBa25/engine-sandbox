@@ -52,6 +52,7 @@ import {fieldGate} from "./fieldGate";
 import {windpump} from "./windpump";
 import type {RoadUser} from "../fleet/footprint";
 import {bottomland,roads,channelX,valleyFloor,fieldRise,footway,canal,crossLanes,fieldLanes} from "./farmGround";
+import {gardenMail} from "./farmMail";
 export {bottomland,channelX} from "./farmGround";
 
 type P=[number,number];
@@ -323,6 +324,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   farmFinishes(rails,light);
   detail?.(rails,area);
   const garden=gardens(area,leaves,light,marks,detail),trim=farmTrim(area,light,detail);
+  const mailbox=gardenMail(area,light,solids);
   const water=rainGarden(area,light,solids);
   yield;
   const rooms=farmInterior(area,light,solids,detail);
@@ -361,9 +363,10 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     // Move the shared furnishings into the active shell before checking
     // either lens. Driving and flight can supply a camera immediately.
     const room=rooms(x,z,seconds,walker);
+    const post=mailbox(x,z,seconds,walker);
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
-    return room??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
+    return room??post??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
       (walker && (tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

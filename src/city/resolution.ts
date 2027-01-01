@@ -2,6 +2,8 @@ import type { WebGLRenderer } from "three";
 import type {Pose} from "./plan";
 import {cityQuality} from "./quality";
 
+const phonePixels=960*720;
+
 // Cap supersampling in the live city at a full-HD frame. Keep the canvas
 // at least CSS resolution and leave the inspection studios at up to 2x.
 export function scenePixelRatio(width:number,height:number,dpr:number,inCity:boolean) {
@@ -11,7 +13,8 @@ export function scenePixelRatio(width:number,height:number,dpr:number,inCity:boo
 
 /** Measure unscaled frame intervals, independent of simulation speed. Only
  * city supersampling changes. A resize or pause breaks a sampling window. */
-export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSize">, onResize?:()=>void) {
+export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSize">, onResize?:()=>void,
+  profile:"flight"|"road"="flight") {
   let width=0, height=0, dpr=0, inCity=false;
   let mode=cityQuality(), maximum=1, scale=1, displayed=1;
   let study:(Pose & {since:number; count:number; budget:number; late:number})|undefined;
@@ -19,6 +22,10 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
   let last:number|undefined;
   let lastCovered:number|undefined;
   let warmup=12, frames=0, slow=0, fast=0, headroom=0;
+  let roadLimit=1,steady=0,late=0;
+  // Remember the scale reached under load. A phone pacing at 30 Hz
+  // cannot tell us how much of each frame the GPU actually needed.
+  let recoveryBase:number|undefined;
 
   function invalidate() {
     lastCovered=undefined;
@@ -26,7 +33,7 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
   function reset() {
     last=undefined;
     warmup=12;
-    frames=slow=fast=headroom=0;
+    frames=slow=fast=headroom=steady=late=0;
   }
   function drawAt(next:number,resized=false) {
     if(resized || next!==displayed) {
@@ -37,10 +44,11 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
       onResize?.();
     }
   }
-  function apply(next:number, resized=false) {
+  function apply(next:number, resized=false, base?:number) {
     invalidate();
     study=undefined;
     retry=0;
+    recoveryBase=base;
     scale=next;
     drawAt(scale,resized);
     reset();
@@ -51,18 +59,26 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     const continuing=city && inCity;
     width=w; height=h; dpr=density; inCity=city;
     maximum=scenePixelRatio(w,h,dpr,city);
+    const limitByArea=Math.min(maximum,Math.sqrt(phonePixels/(w*h)));
+    roadLimit=profile==="road" && limitByArea>=1.2 ? limitByArea : 1;
     const next=cityQuality();
     const maintain=continuing && mode===next && next==="Auto";
     mode=next;
-    const limit=city && mode==="Performance" ? 1 : maintain ? scale : maximum;
-    apply(Math.min(limit,maximum),resized);
+    // Retain a successful step across rotation only within the new
+    // pixel budget. Never carry a phone boost over to a large display.
+    const base=maintain ? recoveryBase:undefined;
+    const current=base===undefined ? scale:Math.max(base,Math.min(roadLimit,scale));
+    const limit=city && mode==="Performance" ? 1 : maintain ? current : maximum;
+    const chosen=Math.min(limit,maximum);
+    const cooldown=maintain ? retry:0;
+    apply(chosen,resized,base!==undefined && chosen>base ? base:undefined);
+    retry=cooldown;
   }
 
-  // Auto can stay at 1x indefinitely on a capped phone. While a walker
-  // studies one view, try a half step within a sub-HD pixel budget. Keep
-  // the moving scale separate so the first input can restore it at once.
+  // A walker studying a still view can try extra detail even at lower
+  // rates. Keep this separate from the sustainable moving scale.
   function standing(now:number,dt:number,p?:Pose) {
-    const limit=Math.min(1.5,maximum,Math.sqrt(960*720/(width*height)));
+    const limit=Math.min(1.5,maximum,Math.sqrt(phonePixels/(width*height)));
     if(!p || scale!==1 || limit<1.2 || now<retry) {
       study=undefined;
       drawAt(scale);
@@ -104,7 +120,10 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
       drawAt(scale);
       return;
     }
-    const dt=last===undefined ? 0 : now-last;
+    // The first timestamp after a buffer change is a new anchor. Keep
+    // a failed trial's cooldown across this frame and ordinary rotation.
+    if(last===undefined) { last=now; return; }
+    const dt=now-last;
     last=now;
     if(dt<=0 || dt>1000) {
       reset();
@@ -115,6 +134,17 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
       return;
     }
     if(walker || study)standing(now,dt,walker);
+    if(recoveryBase!==undefined) {
+      // Keep watching through warmup. Ignore a single upload stall, but
+      // undo the last step promptly when the higher density costs frames.
+      late=Math.max(0,late+(dt>34 ? 1:-1));
+      if(late>=5) {
+        const lower=scale>recoveryBase+.5 ? recoveryBase+.5:recoveryBase;
+        apply(lower,false,lower>recoveryBase ? recoveryBase:undefined);
+        retry=now+30000;
+        return;
+      }
+    }
     if(warmup) { warmup--; return; }
     // Demand sustained pressure before shedding detail. Restoring it takes
     // three good windows so a brief lull in traffic cannot cause flicker.
@@ -122,8 +152,14 @@ export function sceneResolution(renderer:Pick<WebGLRenderer,"setDrawingBufferSiz
     if(dt<22)fast++;
     if(++frames<48)return;
     headroom=fast>=42 ? headroom+1 : 0;
+    // Three windows with at least 46 of 48 frames inside 34 ms qualify
+    // for a bounded trial, even if the display never reports a 16 ms frame.
+    steady=slow<=2 ? steady+1 : 0;
     if(slow>=30 && scale>1)apply(Math.max(1,scale-.5));
     else if(headroom>=3 && scale<maximum)apply(Math.min(maximum,scale+.5));
+    else if(steady>=3 && now>=retry && roadLimit-scale>=.15) {
+      apply(Math.min(roadLimit,scale+.5),false,recoveryBase??scale);
+    }
     frames=slow=fast=0;
   }
 

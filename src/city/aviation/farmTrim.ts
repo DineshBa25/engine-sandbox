@@ -7,6 +7,7 @@ import {porchLights} from "./porchLights";
 import {basket,porchPot,potWall,stairPot} from "./porchPots";
 import {frontGables} from "./farmGables";
 import {downstairs,fieldRise,homesteads,porchSteps,frontFence,frontPier} from "./farmGround";
+import {mailboxShell} from "./farmMail";
 import {lightPost,picket} from "./gardenGate";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
@@ -178,31 +179,7 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
       if(j<13)for(const h of [.38,.89])block("#a68a61",x(d+1.5),h,-57.43,3.04,.116,.114);
     }
   }
-  // Roadside mailbox. Both rolled edges and the carrier flag can be
-  // seen from the porch. The hinge and pull face the visitor drive.
-  const brass="#d7a756",enamel="#4e7673";
-  block("#77492c",-1.97,.232,-12.636,.14,1.56,.15);
-  block("#9d6941",-1.97,.991,-12.63,.181,.083,.652);
-  b.span("#93623c",[-1.97,.694,-12.663],[-1.97,.986,-12.89],.08);
-  block(iron,-1.97,1.041,-12.626,.448,.033,.612);
-  block("#30545b",-1.97,1.183,-12.626,.421,.27,.591);
-  b.addOwned(new T.CylinderGeometry(.216,.216,.59,12,1,false,-Math.PI/2,Math.PI).rotateX(-Math.PI/2),
-    "#375e63",[-1.97,1.299,-12.626]);
-  for(const s of [-1,1]){
-    const end=-12.626+.292*s;
-    b.addOwned(new T.TorusGeometry(.216,.013,4,14,Math.PI),enamel,[-1.97,1.299,end]);
-    for(const k of [-1,1])block(enamel,-1.97+k*.216,1.179,end,.026,.25,.026);
-    b.addOwned(new T.CylinderGeometry(.039,.039,.044,10).rotateZ(Math.PI/2),
-      brass,[-1.97+s*.232,1.194,-12.746]);
-  }
-  b.addOwned(new T.CylinderGeometry(.025,.025,.271,8).rotateZ(Math.PI/2),brass,[-1.97,1.071,-12.941]);
-  block(iron,-1.97,1.42,-12.939,.069,.115,.036);
-  block(brass,-1.97,1.446,-12.968,.158,.03,.057);
-  // Enamel stamp on the closed end facing the garden.
-  block("#ebd7ab",-1.97,1.348,-12.319,.197,.125,.011);
-  for(const s of [-1,1])b.span(iron,[-1.97+s*.094,1.406,-12.311],[-1.97,1.335,-12.311],.009);
-  block("#c03c1a",-1.736,1.415,-12.746,.044,.487,.048);
-  block("#ee5f37",-1.732,1.635,-12.685,.053,.12,.176);
+  mailboxShell(b);
   const start=b.vertices;
   pathStones(b);
   const end=b.vertices,meadowCount=b.drawCount;

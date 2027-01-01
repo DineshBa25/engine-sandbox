@@ -730,8 +730,8 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       camera.updateProjectionMatrix();
     }
     camera.position.set(p.x*scale,vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius+scale*eyeLevel,p.z*scale);
-    // Glance down only after stopping in front of a low bunch. Walk
-    // past it or aim the camera by hand without following each vine.
+    // Glance down only after stopping in front of a low target such as
+    // a bunch of grapes or a mailbox. Walking by or dragging stays free.
     const crop=session.encounter?.pickHeight;
     const moving=f || r || down("arrowleft") || down("arrowright");
     still=crop===undefined || moving || session.lookDrag ? 0:still+dt;

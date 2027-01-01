@@ -105,7 +105,7 @@ export function usePowertrainScene({
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({logarithmicDepthBuffer:true, antialias: true, alpha: true });
     const parkedImage = studioRedraw(camera);
-    const resolution = sceneResolution(renderer,parkedImage.invalidate);
+    const resolution = sceneResolution(renderer,parkedImage.invalidate,"road");
     const restored = () => {
       parkedImage.invalidate();
       resolution.invalidate();

@@ -3956,3 +3956,19 @@ Eleven courses of bevelled sandstone and 44 edge bricks fit the existing walk be
 The trim batch carries the fixtures and stonework. The verge and flower beds share a shader program with a uniform that selects the coordinate frame. The lights follow the outdoor dusk control independently of the hall switch. They use local shading on nearby materials and add no scene lights or shadow passes.
 
 The [Belgard modular paving guide](https://www.belgard.com/product/avalon-slate/) informed the staggered stone sizes and contrasting border. The hoods and downward falloff follow [DarkSky and IES guidance on outdoor light](https://darksky.org/app/uploads/2023/09/Five-Lighting-Principles-5.5x8.5inchbleed-08-2023.pdf#page=1).
+
+### Recovering road detail on a capped display
+
+The road renderer opts into a second recovery path in `sceneResolution`. After a slow stretch the fast path still restores detail at 42 of 48 intervals below 22 ms for three successive windows. A display paced at 30 FPS can never report those intervals. On that display, three windows with at least 46 of 48 intervals at or below 34 ms now allow a step of up to 0.5 in pixel ratio. The extra detail is limited to the screen density, 2× and 691,200 pixels. The limit only applies to this recovery path. A phone that already sustains full resolution retains it.
+
+The controller remembers the previous moving scale. Each late interval counts one against the trial and an on-time interval cancels one. At five outstanding late frames it rolls back one step and waits 30 seconds before another bounded trial. The early check also covers the normal warmup period. Rotating the device preserves the cooldown and recomputes the pixel limit. The walker can still study a stationary view independently. The aircraft, inspection studio and manual settings keep their existing resolution rules.
+
+The [Android frame pacing guidance](https://developer.android.com/games/sdk/frame-pacing) explains why presentation cadence alone cannot show available rendering time. [Epic's dynamic resolution guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/dynamic-resolution-in-unreal-engine) discusses spacing changes to avoid oscillation. Our controller times animation callbacks and tests a limited increase in resolution. It has no GPU time query.
+
+### Farmhouse mailboxes
+
+Each farmhouse has a separate outgoing card and pickup flag. The hollow rolled shell, post, trim and painted fruit belong to the porch batch. The door, flag and postcard each share geometry across the eight sites. The house transform mirrors the opening toward the lane. The signal changes sides too, keeping it on the right when facing the hatch. The moving parts pass their own local matrices into the existing gate lighting.
+
+The 1.066 m hinge height follows [USPS mailbox height guidance](https://www.usps.com/manage/mailboxes.htm). The right-hand red signal and its use for outgoing mail follow [USPS-STD-7C, sections 3.7 and 3.9](https://about.usps.com/publications/engineering-standards-specifications/spusps-std-7c.pdf#page=6). The valley illustration uses coloured geometry.
+
+The door requires room to swing toward the visitor. The collision grid reserves that space from the start of opening through the end of closing. The postcard slides back before the tray folds up. Walking away closes the box and leaves the flag in the appropriate position. Returning to a loaded property restores its contents. Views on foot use the existing glance toward a low object when the visitor stops facing it. A drag takes over immediately.

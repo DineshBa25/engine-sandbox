@@ -8,9 +8,9 @@ afterEach(()=>{
   Reflect.deleteProperty(globalThis,"localStorage");
 });
 
-function probe(dpr=2) {
+function probe(dpr=2,profile:"flight"|"road"="flight") {
   const writes:number[][]=[];
-  const view=sceneResolution({setDrawingBufferSize(w,h,ratio){writes.push([w,h,ratio]);}});
+  const view=sceneResolution({setDrawingBufferSize(w,h,ratio){writes.push([w,h,ratio]);}},undefined,profile);
   let time=0;
   const frames=(n:number,ms:number)=>{
     for(let i=0;i<n;i++)view.frame(time+=ms);
@@ -48,6 +48,49 @@ test("Auto steps down under sustained pressure, never below layout pixels, and r
   frames(157,16);
   assert.equal(scale(),2);
   assert.deepEqual(writes.map(w=>w[2]),[2,1.5,1,1.5,2]);
+});
+
+test("road Auto recovers after a slow stretch on a capped phone and limits the extra pixels on rotation",()=>{
+  const {view,frames,scale,writes}=probe(2,"road");
+  view.resize(320,524,2,true);
+  frames(122,50);
+  assert.equal(scale(),1);
+  frames(156,1000/30);
+  assert.equal(scale(),1);
+  frames(1,1000/30);
+  assert.equal(scale(),1.5);
+  frames(157,1000/30);
+  assert.equal(scale(),2);
+  view.resize(844,390,2,true);
+  assert.equal(scale(),Math.sqrt(960*720/(844*390)));
+  view.resize(1280,720,2,true);
+  frames(360,33);
+  assert.equal(scale(),1);
+  assert.equal(writes.length,8);
+  const aircraft=probe();
+  aircraft.frames(122,50);
+  aircraft.frames(400,1000/30);
+  assert.equal(aircraft.scale(),1);
+});
+
+test("an over-budget road trial rolls back without bouncing through a rotation or a pause",()=>{
+  const {view,frames,scale}=probe(2,"road");
+  frames(122,50);
+  frames(157,33);
+  assert.equal(scale(),1.5);
+  frames(2,100);
+  frames(5,33);
+  frames(5,45);
+  assert.equal(scale(),1);
+  view.frame(undefined,true);
+  view.resize(844,390,2,true);
+  frames(880,33);
+  assert.equal(scale(),1);
+  frames(80,33);
+  assert.ok(scale()>1.4);
+  setCityQuality("Performance");
+  frames(400,33);
+  assert.equal(scale(),1);
 });
 
 test("Auto ignores warmup, isolated spikes, paused samples and long gaps",()=>{
