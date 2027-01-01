@@ -6409,3 +6409,35 @@ Two pages in one Chromium process ran the Integra in rain at the same point on t
 | Driver with mirror | 2,379 → 2,271 | −7.2% | 7 of 12 | 1,742–3,043 |
 
 The software renderer had substantial timing variation, especially with the mirror active. The run found no consistent slowdown. The first page reached the road in 89.4 seconds and the second in 51.3 seconds. The second could reuse compiler caches, so those times do not establish a load time improvement. Both frame and load measurements require a hardware follow-up.
+
+### At the garden gate · January 1, 2027
+
+Compared 1798776713 with 1798779300 on the same approach and walk at Orchard Farm. All 46 matched views had the same draw and texture counts before and after. The largest increase in submitted triangles was 0.42%. The final daytime return to the car retained 719 geometries against 715 before. The other 45 geometry counts matched.
+
+| View | Draw calls | Triangles before → after | Geometries | Textures | JS heap MiB before → after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Night rain, Integra driver | 414 | 1,597,197 → 1,599,021 | 247 | 49 | 510.5 → 508.9 |
+| Night rain, gate at 844 × 390 | 244 | 975,105 → 976,779 | 338 | 55 | 510.3 → 508.2 |
+| Night rain, gate at 320 × 568 | 171 | 677,928 → 679,314 | 338 | 55 | 510.2 → 508.4 |
+| Day, Sierra driver | 988 | 1,754,343 → 1,756,263 | 623 | 86 | 506.1 → 505.6 |
+| Day, gate at 844 × 390 | 502 | 951,355 → 952,933 | 709 | 88 | 509.8 → 509.6 |
+
+In the 844 × 390 night rain captures the mean sRGB luma of a 46 × 56 px patch at (413, 308) on the walk went from 33.1 to 66.3 out of 255. Flowers at (371, 278), 13 × 28 px, went from 20.2 to 49.1. The 25 × 14 px roof sample at (407, 145) stayed at 44.7. These are image values, not calibrated illumination measurements.
+
+The first rainy approach sampled 730.6 MiB of JS heap against 508.1 MiB before. All subsequent rainy views of the new build ranged from 503.4 to 518.7 MiB. The initial peak needs a check on device. Elapsed time from page launch to the prepared road increased from 87.8 to 191.0 s for night rain and from 92.0 to 179.7 s for daylight. The new runs shared the software renderer host with other browser work and the full test suite, so load time needs an isolated comparison.
+
+The separate comparison against the website's game code used archived 1798735702 and current 1798779300. It includes all intervening changes. The new build submitted between 8.0% and 21.3% fewer triangles at the six daylight stops. In the 320 × 568 gate view the count went from 613,689 to 482,705 at 414 draw calls. Renderer geometry counts fell from 755 to 709. Texture counts rose from 61 to 88 here and fell from 157 to 88 when looking toward the barn. The gate sample used 509.8 MiB of JS heap compared with 455.8 MiB earlier. The APK run included the drive into the yard, while the older run started at the parked position.
+
+On the emulated device with pixel ratio two, the game rendered the portrait gate view at 320 × 524 pixels on Performance and 640 × 1048 on High. In landscape the two buffers measured 844 × 346 and 1688 × 692. The parked view used 320 × 568 and 640 × 1136. The extra resolution is most evident on the edges of window frames, thin leaves and individual fence boards. The phone test used the existing user choice in Driving controls. The default remains Auto.
+
+#### Repeated frames in rain
+
+Two offline Chromium pages used the same saved parking position, Integra and walk to the gate. The camera stopped at (1177.25, −1049.01) in night rain at 844 × 390. This shorter visit had a different set of resident objects from the full drive. It submitted another 1,674 triangles on the new build with matching draw counts. Timings include a controlled simulation advance, one full render and a synchronous pixel readback on llvmpipe. Each series alternated page order and discarded two warmup pairs.
+
+| Run | Pairs | Median ms before → after | Median time change within pairs | Faster on 1798779300 |
+| --- | ---: | ---: | ---: | ---: |
+| Other replays active | 10 | 2,163 → 2,064 | +3.2% | 5 |
+| New build loaded first, other replays active | 14 | 1,688 → 1,889 | +13.2% | 4 |
+| After other replays finished | 32 | 1,131 → 925 | −13.7% | 23 |
+
+The first run sampled 508.6 → 811.9 MiB median JS heap. The next two runs requested garbage collection before and after the samples. Final heap after collection was 501.95 → 502.66 MiB and 502.14 → 502.69 MiB respectively. The earlier large difference did not persist. These readings exclude GPU memory. Time to the prepared road in seconds was 96.4 → 94.9, 99.7 → 122.5 and 148.6 → 58.6. Other replays were still active when the first page of the last pair loaded. Timing varied substantially. A physical device is needed to assess startup and sustained frame rates.

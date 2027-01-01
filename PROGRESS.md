@@ -4909,3 +4909,25 @@ At Southport the Integra drove from x = 756.40 m to 763.69 m, across the seam at
 All 1,220 tests passed, including ten focused beam checks. The final change to the size and shadow handling of the lens glow was checked by TypeScript, a production build and the browser runs. Android build 1798776713 retains the previous signing certificate. Its alignment, v2 and v3 signatures, manifest and 75 bundled files passed verification. It requests no Android permissions. The APK is 13,290,340 bytes with SHA-256 `12756b75e04d9dd8859767e92e9a07357704b3ca2ade061114613cc02e499bbc`. The entry and city assets are `index-BG12gJN6.js` and `world-CBWJAlff.js`. Physical Android testing remains open.
 
 At 04:34 UTC GitHub main was still at `d2b3197`, the development preview of `e30ba5b` still showed Vercel failure and the public site returned `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The web rollout is pending the existing hosting window.
+
+### Between the gate and the porch · January 1, 2027
+
+At night it was easy to see the lit front door from the cider stand but hard to tell where the path started. Two hooded lanterns now pick out the flower borders and the opening by the mailbox. The solid pickets have finished back faces. Staggered sandstone with brick edges leads up to the first step. Each lantern catches the rain on the walk separately.
+
+Compared builds 1798776713 and 1798779300 in offline Chromium at /?city. The Integra arrived in night rain and the Sierra in sunshine. Each drive started at x = 1155 m in the farm lane. Both cars parked near x = 1173.9 m, shut down and stayed there during the walk. In each run the visitor went through the opening, climbed from 2.926 m to 3.566 m, opened the front door, turned the hall lamps off and on, went back outside and closed the door. Both cars restarted and drove past x = 1181.8 m with zero contacts or browser errors.
+
+The replays used a controlled clock, an emulated gamepad, walking keys, screen taps and selected renders. Screen sizes included 320 × 568, 390 × 844, 844 × 390, 1024 × 690, 1024 × 768 and 1280 × 720. The 16 comparisons in Garden-Gate-1798779300.html passed offline layout, slider and actual-size checks at 320 and 1280 px. This was browser emulation. Physical phone testing is outstanding.
+
+TypeScript, the production build and 1,220 tests passed. Geometry checks cover both posts and the walking surface up to the stairs. The Android package keeps the prior signing certificate, passed alignment and v2 and v3 signature verification and requests no permissions. All 75 web files including 20 GLBs matched the build. Its entry is `index-BUjgVaQX.js` and the city is `world--5hZ7sFz.js`.
+
+At 05:09 UTC GitHub main still pointed at `d2b3197` and the Vercel preview for `e30ba5b` showed failure. The public city still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The next rollout check is scheduled for January 1 at 18:03 UTC after the recorded hosting limit.
+
+The six daylight views in Orchard-Website-and-APK-1798779300.html compare a walk in archived build 1798735702 with this release. The archived entry and world files matched those served by the public site byte for byte on January 1. Both replays used local files. The earlier run began in the parked Sierra at the same position reached in the new drive and followed the same walking inputs. All six comparisons passed offline checks at 320 and 1280 px.
+
+In a separate run with an emulated device pixel ratio of two, the driver used Driving controls to select High, walked to the gate, turned the phone to landscape and walked back to the truck. Repeating that sequence with Performance reached the same position and angle. The two settings gave visibly different results on the narrow railings, foliage, stone edges and porch windows. Orchard-Phone-Detail-1798779300.html contains all three matched pairs. Its controls and actual-size view passed at 320 and 1280 px.
+
+### Harbor Drive in the Sierra · build 1798776713
+
+A separate replay of the preceding signed build finished the daylight circuit with active traffic. It used one Chromium session with gamepad inputs, walking keys and taps. The clock advanced in controlled steps. The recorded legs covered 9.538 km, excluding parking, the 138 m lodge turnaround and walking.
+
+The Sierra drove from Pine Hills through Crown Center, stopped the engine at Alder Fuel and took on 3.034 L. The visitor parked by the library, crossed to the pier, ordered chowder at Salt & Fin and returned via the other crossing. After the restart the driver joined Ridge Highway, turned at the lodge and selected directions back to Pine Hills. The navigation read Arrived at (−1163.22, 393.39) and the final engine state was off. No contacts, resets, relocations or browser errors were recorded. Harbor-Drive-Sierra-1798776713.html shows 16 selected frames. This run does not cover the newer garden build or other weather.
