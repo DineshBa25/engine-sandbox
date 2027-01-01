@@ -2,6 +2,7 @@ import {SceneShader} from "../SceneShader";
 import * as T from "three";
 import { timeOfDay, times, type TimeOfDay } from "./timeOfDay";
 import { weather, weatherFront } from "./weather/conditions";
+import { roadVisibility } from "./roadLens";
 
 // One continuous exposure curve for the city, even if the user switches
 // between the three stops halfway through a transition.
@@ -98,9 +99,16 @@ export function lighting() {
     return phase.value!==times.indexOf(timeOfDay()) ||
       front.rain.value!==Number(condition==="Rain") || front.fog.value!==Number(condition==="Fog");
   }
+  function roadLens(camera:T.Camera,scale:number) {
+    if(!(camera instanceof T.PerspectiveCamera))return;
+    const far=roadVisibility(density,cloud.value)*scale;
+    if(camera.far===far)return;
+    camera.far=far;
+    camera.updateProjectionMatrix();
+  }
   // Once the foreground contributes under one part in a thousand, haze
   // covers a static tile. Keep all geometry during clear weather.
-  return {sky,step,illuminate,lamps,front,transitioning,get daylight(){return daylight;},
+  return {sky,step,illuminate,lamps,front,transitioning,roadLens,get daylight(){return daylight;},
     get hazeDepth(){return density>.00051 ? 2.65/density:Infinity;}};
 }
 export type Lighting=ReturnType<typeof lighting>;
@@ -114,6 +122,8 @@ export function skyDome({sky}:Lighting) {
       void main(){
         ray=position;
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        // A short weather range still needs the sky behind the visible ground.
+        gl_Position.z=min(gl_Position.z,gl_Position.w);
       }`,
     fragmentShader:`
       varying vec3 ray;

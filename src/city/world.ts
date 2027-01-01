@@ -232,8 +232,6 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     // Both driver cameras are ready. Walking still needs a simulation step
     // to determine the final camera position.
     walkView=walker;
-    if(walkView)city.view.defer();
-    else city.view.prepare(camera,events.mirror);
     traffic.publish(vehiclePose,snapshot,capture,events.jet);
     const now=performance.now()/1000;
     // Bound catch-up after a slow frame. Five back-to-back city steps could
@@ -260,6 +258,13 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     outside.visible=vehicle!=="truck" || !enclosed(garage,p);
     const covered=garageCover(garage,p.height);
     light.step(timeOfDay(),dt,seconds+dt,p.height,covered);
+    // Project both lenses against this frame's weather before testing cells.
+    if(vehicle==="truck"){
+      light.roadLens(camera,world.scale.x);
+      if(events.mirror)light.roadLens(events.mirror,world.scale.x);
+    }
+    if(walkView)city.view.defer();
+    else city.view.prepare(camera,events.mirror);
     syncCar?.(road,dt,light.front,light.lamps.value);
     previous=now;
     if (!lastDriver || Math.hypot(lastDriver.x-driver.x,lastDriver.z-driver.z)>9) flow.clearSpawn(driver);

@@ -50,6 +50,38 @@ test("paused cameras finish light and weather transitions, then rest while pavem
   }
 });
 
+test("road and reversing cameras clip behind the overcast horizon and reopen as it clears",()=>{
+  const original=weather();
+  try {
+    setWeather("Clear");
+    const light=lighting(),driver=new T.PerspectiveCamera(58,2,.55),mirror=new T.PerspectiveCamera(64,1,.4);
+    function advance(dt:number) {
+      light.step("Night",dt);
+      for(const eye of [driver,mirror])light.roadLens(eye,unitsPerMetre);
+      assert.equal(driver.far,mirror.far);
+      return driver.far/unitsPerMetre;
+    }
+    assert.equal(advance(2),14000);
+    const full=driver.projectionMatrix.clone();
+    setWeather("Rain");
+    assert.equal(advance(1),14000);
+    const transition=advance(.25),rain=advance(1);
+    assert.ok(14000>transition && transition>rain && rain>1200 && rain<1250);
+    setWeather("Fog");
+    const fog=advance(2);
+    assert.ok(fog>light.hazeDepth && fog<420);
+    for(const eye of [driver,mirror]){
+      const depth=(z:number)=>new T.Vector3(0,0,-z*unitsPerMetre).project(eye).z;
+      assert.ok(depth(400)<1 && depth(425)>1);
+    }
+    setWeather("Clear");
+    assert.equal(advance(2),14000);
+    assert.ok(full.equals(driver.projectionMatrix));
+    assert.equal(mirror.near,.4);
+    assert.equal(driver.near,.55);
+  } finally {setWeather(original);}
+});
+
 test("a change in the other simulator tab updates one scene without writing it back",()=>{
   const events=new EventTarget();
   let value="Night",writes=0,updates=0;

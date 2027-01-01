@@ -1,3 +1,4 @@
+import { roadRange } from "../../city/roadLens";
 import {sierraV8,l84} from "../../sierraEngine";
 import { useVehicleTuning } from "../../controls/TuningPanel";
 import { graphicsPaused } from "../graphics";
@@ -392,7 +393,7 @@ export function usePowertrainScene({
       driveEnvironment.setVisible(driving);
       showroom.setVisible(!driving);
       camera.near = driving ? 0.55 : 0.1;
-      camera.far = driving ? 14000 * unitsPerMetre : 1000;
+      camera.far = driving ? roadRange * unitsPerMetre : 1000;
       orbit.maxPolarAngle = driving ? Math.PI / 2 : Math.PI;
       orbit.zoomToCursor = !driving;
       if (driving) {

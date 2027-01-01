@@ -1,3 +1,4 @@
+import { roadRange } from "../../../city/roadLens";
 import * as T from "three";
 import { unitsPerMetre } from "../layout";
 import { observe, reverseLens, type Surroundings } from "./assistance";
@@ -102,7 +103,7 @@ export function rearView(car:DriverCar) {
   ] : sierra ? [-1.899,4.48,1.12] : [-.149,1.238,.213];
   const target=new T.WebGLRenderTarget(512,224);
   target.texture.colorSpace=T.SRGBColorSpace;
-  const rear=new T.PerspectiveCamera(reverseLens.fov,target.width/target.height,.4,14000*unitsPerMetre);
+  const rear=new T.PerspectiveCamera(reverseLens.fov,target.width/target.height,.4,roadRange*unitsPerMetre);
   const glass=new T.MeshBasicMaterial({map:target.texture,side:T.DoubleSide});
   const mirrors=mirrorCrops(car);
   const center=new T.Mesh(new T.PlaneGeometry(w,w*.246),glass);
