@@ -3872,3 +3872,9 @@ The downhill warning rounds the measured grade to 10%. The reference is the [FHW
 The 56 rows in `vineyardLayout.ts` use 10 ft spacing and four 6 ft planting intervals between trellis posts. [Oregon State University Extension, Growing table grapes](https://extension.oregonstate.edu/catalog/ec-1639-growing-table-grapes) describes typical single canopy spacing and the dependence of in-row distance on cultivar. The service aisle takes the space of four additional rows. The parking area, driver map, row collisions, plant geometry and soil use the same plot coordinates. The orchard shadow map reserves a rotated 90 × 304 m strip for the new road at three samples per metre.
 
 `grapeHarvest.ts` keeps each bunch attached to a particular side of a row. Selection checks the walker's elevation, reach, aim and side. Picking removes only that bunch, leaving its stem and leaves. The vineyard, mixed picking basket and picnic animation share the same grape geometry and fruit colour. The basket shares a material with the tomatoes.
+
+### Vineyard visibility
+
+Both driving cameras test sections two rows wide and one trellis span long. Each camera retains the whole triangle if its group crosses the view boundary. The 9 mm wires and 33 mm vine arms share a 21 m range. Trunks reach 45 m, while the posts and leaf curtains reach 186 m. The original fruiting shoots and bunches still appear within 7 m. The ground mesh uses smaller visibility cells along the hill as well as around the orchard.
+
+The two leaf tiles use the upper 176 units of their 244-unit painted span. Moving the bottom vertices up the original slope by 68/244 and interpolating the endpoint tint keeps the same projection on each side. The field shader skips the vineyard bed pattern through the inner 6.2 m of the road. The parking taper starts at the edge of that band.

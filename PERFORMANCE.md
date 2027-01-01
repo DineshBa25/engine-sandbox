@@ -6032,3 +6032,32 @@ Across the 17 captures per drive, the highest sampled JS heap changed from 523.5
 With other jobs using the same software renderer, the time from navigation through the initial simulated driving frame was 97.7 → 119.4 s by day and 116.8 → 154.2 s at night. The new sunset run loaded in 96.7 s. This test includes local file interception, browser startup work and simulation initialization. Different concurrent jobs limit the comparison.
 
 The first 1280 × 720 comparison held the Sierra at the mid-climb stop. It alternated render order for four warm-up pairs and 18 measured pairs. Median end-to-end frame time went from 1204 to 1538 ms (+27.7%). The median change within each pair was +18.5%. Draw calls increased from 733 to 739 and triangles from 587,235 to 619,270. The measurements varied considerably on this shared software WebGL renderer, including one frame over six seconds. Investigate the cost of the vine supports, layered alpha-tested vegetation and field shading before promotion. These numbers cannot predict mobile frame rate.
+
+### Filtering the vineyard by distance
+
+The follow-up compares 1798759471 with 1798760956. Eleven isolated scenery views used matching positions, lens settings and lighting. Each submitted fewer triangles. In the closest look at a grape cluster, 0.005% of pixels changed by more than 10 out of 255 in any colour channel. In the aisle it was 0.022% and looking down the hill it was 0.939%. Distant trunks and their small branches account for some visible differences. Sampling the two sides of a leaf can also differ near a clipped edge.
+
+| View | Calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Scenery only, uphill | 19 → 20 | 125,937 → 111,986 |
+| Scenery only, downhill | 41 → 42 | 280,880 → 262,902 |
+| Sierra, chase mid-climb | 741 → 741 | 630,720 → 616,933 |
+| Sierra, driver mid-climb | 1,027 → 1,029 | 1,419,560 → 1,389,362 |
+| Sierra, crest on 320 × 568 | 733 → 733 | 563,615 → 558,004 |
+| Integra, driver mid-descent | 685 → 687 | 1,613,486 → 1,585,137 |
+| Integra, chase mid-descent | 706 → 707 | 1,532,444 → 1,516,938 |
+
+The rainy drive peaked at 154 textures, 520 geometries and 543.7 MB of sampled JS heap, compared with 154, 518 and 542.7 MB. Both touch runs shared the machine with other work. The initial frame took 144.9 s by day and 162.6 s at night on software WebGL. The optimized Sierra took a different route after the crest, stopped for grapes and continued as far as the road beyond the driveway.
+
+The repeat desktop timing test compared the original hill (1798757457) and the filtered vineyard (1798760956). It held the brake from the same saved X, Z and heading. The ground and camera pitch differ between builds. At 1280 × 720 in Chromium, the harness alternated the order of each pair and waited for a pixel readback. After four warm-up pairs it collected 26 pairs. An output formatting error occurred after saving the samples when the CPU column was added. A separate pass verified all 52 saved frames, the stopped poses and the rendering counts before computing the medians.
+
+| Measurement | Original hill | Filtered vineyard |
+| --- | ---: | ---: |
+| Median frame with readback | 897.4 ms | 1,341.2 ms |
+| Middle 50% | 729–1,081 ms | 1,086–1,675 ms |
+| Browser process CPU time per frame | 3,410 ms | 5,035 ms |
+| Draw calls | 734 | 740 |
+| Triangles | 587,291 | 608,114 |
+| Time to first driving frame | 97.7 s | 81.9 s |
+
+The median frame cost increased 49.5%. The median of the within-pair percentage changes was +50.6%. The two desktop runs used different host loads and each measured against the pre-vineyard version. The geometry savings alone do not establish a frame time improvement. Profile the terrain and overlapping leaves separately before release. Physical phone performance is unknown.

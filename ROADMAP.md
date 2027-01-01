@@ -22,6 +22,8 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Split the reeds and stone banks into sections for the main and mirror cameras. Preserve the existing close geometry and wind motion.
 - [x] Follow the gravel beyond Orchard Bridge to the next farmhouse. Grade the climb and check tyre heights, field edges and driveway sight lines in both directions.
 - [x] Pull off at Alder Ridge, walk between the grape rows, fill the basket and drive back onto Orchard Walk.
+- [x] Filter vine arms and trunks independently in both cameras, trim transparent leaf edges and verify the aisle and fruit at walking height.
+- [ ] Resolve the stationary Sierra frame cost at Alder Ridge. Compare terrain, foliage and vehicle passes at the same pose. Repeat the old hill and updated hill timings before release.
 - [ ] Follow the Sierra into the hilltop farmyard. Check the barn doors, porch, garden paths and turning loop at walking height. Look for repeating walls and bare ground from the kitchen and in the mirrors.
 - [ ] Profile the bridge deck, canal water and field shading at the Sierra stop. Keep the view through the rails and measure the cost on Android before changing the default resolution.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.

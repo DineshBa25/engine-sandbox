@@ -24,11 +24,15 @@ function panels(){
     const left=tile<2 ? 0:tile===3 ? 768:512;
     const width=tile<2 || tile===4 ? 512:256;
     const base=tile===1 || tile===4 ? 256:0;
+    // The vine texture ends above the timber. Trim empty fragments off
+    // both curtains without shifting their colour, outline or inclination.
+    const bottom=tile<2 ? 182:250;
     for(const high of [false,true])for(const p of [a,b]){
-      positions.push(p.x+(high ? lean:0),p.y+(high ? h:0),p.z);
-      const u=left+(p===a ? 6:width-6),v=base+(high ? 6:250);
+      const t=high ? 1:(250-bottom)/244;
+      positions.push(p.x+lean*t,p.y+h*t,p.z);
+      const u=left+(p===a ? 6:width-6),v=base+(high ? 6:bottom);
       uv.push(u/1024,1-v/512);
-      const tone=tint*(high || tile>2 ? 1:.63);
+      const tone=tint*(tile>2 ? 1:.63+.37*t);
       colors.push(tone,tone,tone);
       normals.push(.12,.992,0);
     }
@@ -44,7 +48,7 @@ function panels(){
   return {strip,finish};
 }
 
-function trellis(x:number,frame:Batch,wood:Batch,leaves:Sheet,solids:Solids,rng:()=>number){
+function trellis(x:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,solids:Solids,rng:()=>number){
   let a=hillsidePoint(x,plot.front);
   const tip=hillsidePoint(x,endPost);
   solids.add(x,(a.z+tip.z)*.5,.62,tip.z-a.z+.2,Math.max(a.y,tip.y)+4,Math.min(a.y,tip.y)-4);
@@ -75,10 +79,10 @@ function trellis(x:number,frame:Batch,wood:Batch,leaves:Sheet,solids:Solids,rng:
         wood.span("#734426",knee,fork,.054);
         for(const s of [-1,1]){
           const h=y+.81+s*(p.y-a.y)*.247+.043*Math.cos(z*9+s);
-          wood.span("#633821",fork,[x+s*.04,h,z+s*.885],.033);
+          ties.span("#633821",fork,[x+s*.04,h,z+s*.885],.033);
         }
       }
-      wood.span("#48402d",[x,a.y+.801,a.z],[x,p.y+.801,p.z],.009);
+      ties.span("#48402d",[x,a.y+.801,a.z],[x,p.y+.801,p.z],.009);
       const h=1.77+.23*rng();
       const t=rng()<.5 ? 0:1;
       leaves.strip(a,p,h,t,1.02,-.29);
@@ -199,7 +203,8 @@ function verge(brush:ReturnType<typeof sprays>,trees:Tree[],solids:Solids,rng:()
 
 export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighting,solids:Solids,lamp:Lamp,
     queue:(()=>void)[],view?:ReturnType<typeof cityView>){
-  const rng=seeded(67302),frame=model(),wood=model(),vines=panels(),flowers=panels(),brush=sprays();
+  const rng=seeded(67302),frame=model(),wood=model(),ties=model();
+  const vines=panels(),flowers=panels(),brush=sprays();
   const map=yield* vineyardPaint();
   map.anisotropy=4;
   const finish=new T.MeshLambertMaterial({vertexColors:true,map,alphaTest:.39,side:T.DoubleSide});
@@ -212,7 +217,7 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
           totalEmissiveRadiance+=ridgeNight*diffuseColor.rgb*vec3(.92,.74,.48);`);
   };
   for(const [i,x] of rowStations.entries()){
-    trellis(x,frame,wood,vines,solids,rng);
+    trellis(x,frame,wood,ties,vines,solids,rng);
     if(i%12===11)yield;
   }
   signs(frame,vines,solids,lamp);
@@ -243,7 +248,7 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
     mesh.name="Alder Ridge / "+name;
     if(mesh.parent!==area)area.add(mesh);
     if(!view)return;
-    const frame=cameraPartition(mesh,p=>Math.floor(p.x/13)+256*Math.floor(p.z/14));
+    const frame=cameraPartition(mesh,p=>Math.floor(p.x/(2*plot.spacing))+512*Math.floor(p.z/plot.span));
     const bounds=new T.Box3();
     const visible=(box:T.Box3)=>view.boxMask(mesh.material===leaf ? bounds.copy(box).expandByScalar(.08):box,
       Math.min(light.hazeDepth,depth));
@@ -258,7 +263,10 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
           totalEmissiveRadiance+=diffuseColor.rgb*ridgeNight*3.;`);
   };
   draw(timber,"Trellis posts and rails",186);
-  draw(surface(area,wood),"Trunks and cordons",51);
+  // The wires are 9 mm wide, the arms 33 mm. The trunks are twice as
+  // thick and remain visible from the opposite side of the road.
+  draw(surface(area,wood),"Vine trunks",45);
+  draw(surface(area,ties),"Wires and cordons",21);
   draw(new T.Mesh(vines.finish(),finish),"Table grapes",186);
   draw(new T.Mesh(flowers.finish(),finish),"Mustard flowers",78);
   draw(new T.Mesh(brush.finish(),leaf),"Gravel verge",69);

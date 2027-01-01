@@ -286,7 +286,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   // both sides of a turn even when only one shoulder is in the lens.
   floor.name="South Inlet / valley floor";
   const frameSoil=view && cameraPartition(floor,v=>{
-    if(v.x+floor.position.x<1310 && v.z+floor.position.z< -860)
+    const x=v.x+floor.position.x;
+    if((x<1310 || x>2310 && x<2670) && v.z+floor.position.z< -860)
       return 100000+Math.floor(v.x/32)+128*Math.floor(v.z/32);
     return Math.floor(v.x/144)+64*Math.floor(v.z/144);
   },floor.position);

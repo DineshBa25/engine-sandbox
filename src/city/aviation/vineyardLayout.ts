@@ -52,17 +52,17 @@ export function ridgeShade(stamp:Stamp){
 // itself, independent of the camera's range to the 3D canopy.
 const axis=rowX(plot.skip+(plot.breaks-1)/2);
 export const vineyardSoil=`
-  if(fieldMetres.x>2366. && fieldMetres.x<2648. && abs(lateral)<91.){
+  if(fieldMetres.x>2366. && fieldMetres.x<2648. && abs(lateral)>3.1 && abs(lateral)<91.){
     float d=lateral;
     float pixelWidth=max(footprint.x,footprint.y);
     float fuzz=gravel.g*.4+chips.a*.18+flecks.b*.06;
     float line=fieldMetres.x;
-    float distanceToRow=abs(mod(line-${plot.start}.+${plot.spacing/2},${plot.spacing})-${plot.spacing/2});
-    float drive=abs(line-${axis.toFixed(5)});
     float parcel=max(max(2382.-line,line-2625.),max(-81.-d,d-78.));
     float edge=1.-smoothstep(-4.,10.,parcel+fuzz);
     vec3 sod=vec3(.139,.175,.051)*(1.+.46*gravel.r+.34*coarse.b);
     if(d>0.){
+      float distanceToRow=abs(mod(line-${plot.start}.+${plot.spacing/2},${plot.spacing})-${plot.spacing/2});
+      float drive=abs(line-${axis.toFixed(5)});
       float limits=max(max(${plot.start}.-line,line-${lastVine.toFixed(4)}),
         ${((plot.breaks+1)*plot.spacing/2).toFixed(4)}-drive);
       float bounds=max(limits-1.34,max(${plot.front}-d,d-${endPost.toFixed(4)}));

@@ -1218,3 +1218,7 @@ Build 1798757457 keeps both banks but changes which triangles each camera submit
 ### Alder Ridge Vineyard
 
 The grape rows use leaf panels at road distance. Within 7 m of either camera, individual bunches and folded leaves appear around the canes. This change can be visible when walking down an aisle. The small stems, flowers and canopy disappear at different ranges. The fields seen from high above use the underlying soil patterns. The vineyard harvest lasts for the current visit to the loaded world. Reloading restores the crop. The pick action accepts fruit only on the side of the trellis facing the walker.
+
+Build 1798760956 changes distance filtering on the road and in the rows. Small differences are most visible along distant trellises in the downhill view. In the sunset comparison, opening the graphics panel released the simulated brake until the gamepad was centred again. The pickup rolled back slightly on the incline. The two sunset frames at each stop therefore have a small position difference.
+
+At the same mid-climb Sierra stop, the median 1280 × 720 frame with readback on software WebGL took 49.5% longer than the original hill. Fewer submitted triangles alone have not resolved the timing regression. Keep the vineyard out of the scheduled production rollout until the cause is understood and addressed.

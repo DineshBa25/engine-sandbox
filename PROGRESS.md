@@ -4793,3 +4793,13 @@ On a separate 157 m drive, the Sierra pulled into the bay. The driver stopped th
 All 1,215 tests passed. TypeScript, Vite, alignment, APK v2 and v3 signatures and comparison with the previous signing certificate passed. The signed package `Engine-Sandbox-Alder-Ridge-1798759471.apk` contains the 75 verified web files including all 20 GLBs. SHA-256 `325a9ae32ec6bb6afd5d2b195c51ddbee876af8f669ef2c3db4e5fbecaac2365`. The game checks used Chromium and software WebGL against the packaged files with controlled frame steps. Physical Android installation and frame rate remain unverified.
 
 The 21 comparisons in `Alder-Ridge.html` passed offline checks at widths of 320 and 1280 pixels, including the slider and actual-size view. At 23:43 UTC on December 31 the public site still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197` and the preview for `e30ba5b` still showed the Vercel failure. Build 1798759471 uses `index-hqyjrnag.js` and `world-iezj9Krx.js`. The next release check remains scheduled after the hosting cooldown.
+
+### Alder Ridge visibility and driving
+
+On the optimized build, the Sierra covered 381 m from the bridge approach to the turnout and back onto the road beyond the gate. The truck stopped out of the travel lane, the dashboard read Vineyard and the player walked to rows 56 and 55. The 320 × 568 basket view showed both bunches. The player walked back to the pickup, restarted and drove on. The Integra completed the 490 m rainy return. There were no blocked-travel events or browser errors. The two runs used the updated package locally, gamepad steering and emulated touch input.
+
+The second run of all 1,215 tests passed. Build 1798760956 passed alignment, v2 and v3 signatures, certificate continuity and matching all 75 packaged web files. The APK is 13,273,956 bytes with SHA-256 `aee796edd2d6e5eb88bdb38d1e5943229b19c6fe6a01629518548319af1b735a`. The optimized build uses `index-Cl31Q0KD.js` and `world-6120ftwP.js`. Physical Android testing remains open.
+
+All 22 pairs in `Alder-Ridge-Drive.html` passed the offline slider and zoom checks at 320 and 1280 pixels. The first eight pairs show the two drives and the next six isolate scenery. The three pairs at the stop use the updated package. The five sunset pairs use 1798759471 and compare the resolution settings and picking up close.
+
+At 00:02 UTC on January 1, 2027 the site still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197`. The preview of `e30ba5b` still showed a deployment failure. The January 1 release check continues to target the earlier canal checkpoint pending investigation of the measured frame cost on Alder Ridge.
