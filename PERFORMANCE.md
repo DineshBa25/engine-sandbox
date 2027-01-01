@@ -6143,3 +6143,29 @@ The 1280 × 720 comparison used a stopped Sierra facing uphill in three separate
 The revised vineyard was faster than the previous one in 13 of 24 pairs. Its median fell by 3.4%, with a median paired change of −10.8%. Compared with the original hill, only 9 of 24 pairs were faster. The median increased by 24.5%, with a median paired change of +13.1%. The timing distributions overlap substantially. This run does not establish that the vineyard fits the original frame budget.
 
 The final artwork was also tested directly against 1798760956 in the isolated two-projector setup, with 11 measured pairs after two warm-ups. In this repeat, the road median went from 325.1 to 338.5 ms, the night road from 257.9 to 228.2 ms, the overlook from 188.2 to 195.8 ms and the driver's eye height from 268.7 to 221.6 ms. The new build was faster in 6, 7, 7 and 10 of 11 pairs respectively. The mixed results at road height and at the overlook are another reason to keep the isolated timings separate from a complete drive.
+
+### Alder Ridge storage barns and harvest truck · 2027-01-01
+
+Compared the same 17 isolated views of the lowlands with the full green flatbed at all distances and with the smaller model beyond 83 m. No RGB pixels changed in those captures. The distant truck took 1,668 triangles instead of 8,232. The daytime road scene fell from 108,550 to 101,986 triangles with one additional draw. The barn gable view retained 184,647 triangles in both cases. These are two variants of the new truck. With the previous rectangular cab and the original siding that gable view took 173,911 triangles.
+
+The Sierra comparisons below use the web bundles from APKs 1798763495 and 1798764958 in offline Chromium with a controlled simulation clock. The input replay emulated touch and gamepad controls. A rendering probe counted the WebGL submissions at each stop. The first two approaches took 153.4 and 159.7 seconds respectively to reach the first simulated pose during concurrent loading and tests on this host.
+
+| Arrival at 844 × 390 | Calls before → after | Triangles before → after | Textures after | Geometries after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Between gate posts | 738 → 739 | 571,774 → 573,754 | 16 | 367 | 501.9 MiB |
+| Looking up the drive from the cab | 621 → 622 | 753,948 → 759,758 | 29 | 400 | 501.8 MiB |
+| End of the wheat, chase camera | 738 → 739 | 609,678 → 618,174 | 29 | 405 | 496.4 MiB |
+| Same stop, including mirrors | 626 → 627 | 832,698 → 841,427 | 29 | 405 | 497.6 MiB |
+| Parked at the house | 740 → 740 | 602,733 → 602,882 | 29 | 405 | 492.1 MiB |
+
+For a separate timing pass, both versions started with the same Sierra pose at the end of the wheat. The engine was running and the brake held, using the 844 × 390 chase view. After four warm-up pairs I timed 20 pairs, alternating the order of the versions. Software WebGL frame time including one pixel readback went from 861.0 ms (middle half 650–1,174) to 871.9 ms (767–1,272). The newer version was faster in 9 pairs. The 1.3% increase in the median is small relative to the variation. These measurements cannot predict phone frame rates or resolve the earlier desktop slowdown on the vineyard climb.
+
+The complete drive follows the same turn into the farm. Both replays stopped at the same eight marks. The largest gap between corresponding recorded vehicle positions was under 5 mm. The walking cameras and traffic can differ slightly, so the figures below include changes outside the barn and truck. Renderer memory counts accumulate as new views open.
+
+| Location and viewport | Calls before → after | Triangles before → after | Textures after | Geometries after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Garden path, 844 × 390 | 385 → 385 | 397,208 → 396,397 | 19 | 380 | 501.4 MiB |
+| Barn from the loop, 1024 × 768 | 481 → 482 | 923,695 → 943,741 | 146 | 660 | 492.7 MiB |
+| Looking at the flatbed, 390 × 844 | 25 → 25 | 97,564 → 103,984 | 146 | 660 | 494.1 MiB |
+| Siding, 320 × 568 | 126 → 124 | 311,807 → 308,510 | 146 | 662 | 501.7 MiB |
+| Cab on the way out, 844 × 390 | 638 → 636 | 858,441 → 874,129 | 150 | 734 | 503.1 MiB |

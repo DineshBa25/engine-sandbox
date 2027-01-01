@@ -1228,3 +1228,7 @@ At the same mid-climb Sierra stop, the median 1280 × 720 frame with readback on
 In build 1798763495 the folded leaves use the new leaf pattern. Parts of the underlying vine curtain can still soften when a leaf fills much of the 390 × 844 view. At the default walking angle the prompt can appear before the player looks down at the fruit. The mid-climb and picking measurements in PERFORMANCE.md come from software WebGL. The package signature and contents have been checked. Installation, thermal behaviour and sustained frame times on a physical Android device still need verification.
 
 The second optimization reduced median full-frame time slightly compared with the previous vineyard. Total time still exceeded the pre-vineyard scene in 15 of 24 pairs in the latest Sierra comparison. The APK is available for local testing. The scheduled deployment check still targets the earlier canal revision.
+
+### Storage barns at Alder Ridge
+
+The gates on the gravel drive are open. The hay barn and shed at the top are solid buildings. Their sliding door handles and tracks are exterior details. The green flatbed is parked scenery. To use a working barn door, return to the packing shed at Orchard Farm. The painted contact shadows under the parked trucks stay in place as the sun moves.

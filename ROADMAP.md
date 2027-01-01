@@ -27,7 +27,9 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Reduce overlapping panels on the hill, skip the underside of the soil and repeat the paired Sierra measurements. Share the new veined leaf designs between close and distant views.
 - [ ] Bring the complete uphill view back within the original frame budget. Compare the soil, vehicle shadow pass, foliage and buildings at the same stop before rolling out the vineyard.
 - [ ] Bring individual leaves up to eye height on the outside row. Check the curtain at a picking distance in portrait and landscape, with the fruit visible below.
-- [ ] Follow the Sierra into the hilltop farmyard. Check the barn doors, porch, garden paths and turning loop at walking height. Look for repeating walls and bare ground from the kitchen and in the mirrors.
+- [x] Turn into the hilltop farmyard with the Sierra. Check the porch path and barn on foot. Inspect the new siding, overhangs and harvest truck, then drive out along the turning loop.
+- [ ] Skip garden and porch triangles outside each driving camera while preserving the views near the house and in the mirrors.
+- [ ] Walk into the hilltop kitchen and inspect the garden through the rear windows. Check the drive, the porch lights and the parked truck in night rain.
 - [ ] Profile the bridge deck, canal water and field shading at the Sierra stop. Keep the view through the rails and measure the cost on Android before changing the default resolution.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.
 - [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.
