@@ -6883,3 +6883,18 @@ I reran the test at the Sierra parking bay in a single Chromium process with the
 | 1798822009, garden and grouped companion | 1,891 ms | 647 | 1,375,965 | 548.4 MiB | 306.3 s |
 
 The median of the paired changes was 15.8% faster than 1798820595, with 13 faster samples out of 18. The new view was still 12.1% slower than the original lawn by the same measure. These are software WebGL results. In the matched still images, both garden versions sent 1,378,427 triangles. Draws fell from 998 to 647, resident geometries from 969 to 839 and texture count stayed at 162. Of the 1,316,640 pixels in the 1688 × 780 screenshots, 249 differed. The normalized RMS difference was 0.0001074. The comparison includes the game HUD, traffic and weather.
+
+### Orchard Farm equipment strip · build 1798827816
+
+I replayed the walk from the parked Sierra in the previous and current Android game files. In the opening view toward the windmill the count rose from 101 draws and 409,123 triangles to 103 draws and 425,733 triangles. Beside the flowers it rose from 79 draws and 301,363 triangles to 81 draws and 317,973 triangles. Both pairs used 1,266 × 519 scene pixels on an emulated 844 × 390 phone. The second pair had 35 and 36 resident textures.
+
+The body adds 16,540 triangles up close. The instrument panel, three lenses and two badges share 70 triangles and a 1,024 × 512 canvas. The gravel uses the existing surface shader with a switch for the beams. All the tread and controls stay in one indexed mesh with a shorter draw range outside the yard. The world script grew by 16,047 uncompressed bytes.
+
+In a separate comparison, both pages faced the tractor from beside the visitor bay. They used the same 1,266 × 519 buffer. After the other driving sessions ended, the test alternated which build ran first. It discarded two warm-up pairs and recorded 14 pairs with a one-pixel readback on the cloud software renderer. The single load times include other browser work and the initial construction of the city.
+
+| Build | Median frame with readback | Draw calls | Triangles | JS heap after GC | Initial load |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1798822009 | 1,487 ms | 96 | 395,059 | 543.5 MiB | 116.2 s |
+| 1798827816 | 1,354 ms | 98 | 411,669 | 543.7 MiB | 158.1 s |
+
+The newer build finished first in seven pairs. Its median within-pair time change was 6.2% slower. The individual times spanned 602 to 5,855 ms across both builds. The two summaries disagree on direction and the spread is too large to infer a change in frame rate. The attached CSV includes both warm-up pairs. Android hardware measurements are still needed.

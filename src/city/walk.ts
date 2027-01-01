@@ -711,7 +711,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
     }
     const deck=p.height || deckHeight(p.x,p.z);
     if(atStreetLevel(deck) && !session.seat) session.crossing=city.crossing?.(p,city.seconds);
-    const eyeLevel=session.seat ? 1.424+p.height:1.77+deck+.023*Math.sin(bob);
+    const eyeLevel=session.seat ? (session.seat.eyeHeight??1.424)+p.height:1.77+deck+.023*Math.sin(bob);
     const desk=session.seat?.desk;
     const timepiece=session.seat?.watch;
     const horizontal=session.seat?.minHorizontalFov;

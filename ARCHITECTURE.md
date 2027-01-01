@@ -4094,3 +4094,11 @@ The planting scheme draws on [Oregon State University Extension's guide to nativ
 ### Parked vehicles in the road view
 
 The parked companion is a fixed assembly attached to a moving parent. The drive environment requests the grouped version from `buildParkedPlane`. At build time it transforms the visible opaque parts into the parent’s coordinates and uses `mergeParts` to combine compatible triangle lists. Each group shares its material, attributes, shadow flags, layer mask and rendering order. Glass still sorts separately. Parts with children, reflected transforms, partial draw ranges or animated geometry stay independent. The camera, position updates and 1.5 km visibility rule still apply to the parent. The original separate assembly and the interactive flight model use their existing paths.
+
+### Orchard Farm utility tractor
+
+The red and gray utility tractor is an original model. The [8N dimensions published by TractorData](https://tractordata.com/farm-tractors/000/2/2/223-ford-8n-dimensions.html) supply the 70 in wheelbase and a reference for the overall envelope. The [Ford Fordson Collectors Association](https://fordtractorcollectors.com/need-help/faqs/) describes the side distributor, steering linkage, paint and radius rods. The Alder name, instruments, casting shapes and lighting are interpretations.
+
+The tractor sits on the flat strip between two planted drains. Its front points down local −X. `tractorSite.ts` supplies the same yaw, wheel centres and ground reference to the model, collision checks and gravel shader. Three rotated contact regions let a visitor approach a footboard without going through a rear wheel. The normal seat system keeps the return pose and the selected road vehicle. The elevated pan uses a per-seat eye height above the walking surface.
+
+The two lenses, tail lens, badges and dashboard share an atlas. Their colours use a dynamic buffer because city setup compacts static colours before the first upload. Turning on the lamps updates the panel, lenses and a boolean in the existing soil material. Two spreading lobes illuminate the gravel. The reflected view direction controls the glint when wet. Tyre contact stays dark as cloud cover reduces the cast shadow.

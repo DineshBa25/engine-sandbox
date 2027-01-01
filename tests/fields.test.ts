@@ -30,6 +30,9 @@ import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ,verge,vergeRows} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
 import {orderAt,service} from "../src/city/coffee";
+import {packCityShading} from "../src/city/packedShading";
+import {orchardTractor} from "../src/city/aviation/orchardTractor";
+import {frontAxle,rearAxle,track as halfTrack,tractorPoint,tractorLocal,tractorSite} from "../src/city/aviation/tractorSite";
 import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign,gardenBox} from "../src/city/aviation/farmGround";
 import {gardenMail} from "../src/city/aviation/farmMail";
 import {cottageFlowers,drainRoots,fieldstones,flowerRoots} from "../src/city/aviation/farmFlowers";
@@ -696,6 +699,54 @@ test("mailbox tray clears the visitor, posts and retrieves a card separately on 
     assert.equal(flag.rotation.x,Math.PI/2);
     assert.equal(solids.blocked(u,v-side*.61,level,.1),false);
   }
+});
+
+test("the parked tractor rests on four tyres and can be boarded from either footboard",()=>{
+  const ctx=new Proxy({}, {get:()=>()=>ctx});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>ctx})}});
+  const root=new T.Group(),solids=obstacles();
+  const tractor=orchardTractor(root,lighting(),solids);
+  packCityShading(root);
+  const {x,y,z}=tractorSite;
+  const glass=root.getObjectByName("Orchard Farm / tractor instruments and lenses") as T.Mesh;
+  const tint=glass.geometry.attributes.color;
+  const body=root.children[0].children[0] as T.Mesh;
+  const wheels=body.geometry.attributes.position;
+  const pads=new Set<string>();
+  for(let i=0;i<wheels.count;i++){
+    if(wheels.getY(i)>.012)continue;
+    const u=wheels.getX(i),v=wheels.getZ(i);
+    const spot=tractorPoint(u,v);
+    assert.ok(Math.abs(y+wheels.getY(i)-fieldRise(spot.x,spot.z)+.09)<.013);
+    assert.ok(Math.abs(Math.abs(v)-halfTrack)<.17);
+    assert.ok(Math.abs(u-(u>0 ? rearAxle:frontAxle))<.26);
+    pads.add([Math.sign(u),Math.sign(v)].join());
+  }
+  assert.equal(pads.size,4);
+  assert.ok(solids.blocked(x,z,y+.09,.29));
+  for(const side of [-1,1]){
+    const p={...home.truck,...tractorPoint(.31,side*1.33),height:y+.09};
+    assert.ok(!solids.blocked(p.x,p.z,p.height,.29));
+    const prompt=tractor.visit(p.x,p.z,p);
+    assert.equal(prompt?.action,"Climb on");
+    const seat=prompt!.place!;
+    const eye=tractorLocal(seat.stool.x,seat.stool.z);
+    assert.ok(eye.x>.85 && Math.abs(eye.z)<.001);
+    assert.equal(seat.service!().action,side<0 ? "Lights on":"Lights off");
+    const before=tint.getX(0);
+    seat.service!().use();
+    tractor.visit(p.x,p.z,p);
+    assert.equal(tractor.lights.value,side<0);
+    assert.ok(tint.getX(0)>0 && (tint.getX(0)-before)*side<0);
+    assert.equal(tractor.visit(x,z,{...p,height:p.height+1.2}),undefined);
+  }
+  const full=body.geometry.drawRange.count;
+  tractor.visit(x+100,z);
+  assert.ok(body.geometry.drawRange.count>0 && body.geometry.drawRange.count<full);
+  tractor.visit(x+201,z);
+  assert.equal(root.children[0].visible,false);
+  tractor.visit(x,z);
+  assert.equal(body.geometry.drawRange.count,full);
 });
 
 test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()=>{

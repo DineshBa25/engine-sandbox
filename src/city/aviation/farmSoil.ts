@@ -1,3 +1,4 @@
+import {tractorBeams,tractorShade} from "./tractorSite";
 import {orchardSoil} from "./orchardSoil";
 import {roadStone,stoneFinish,crushedStone} from "./roadStone";
 import {flowerSoil,flowerLight} from "./lavenderSoil";
@@ -204,7 +205,7 @@ function grit(){
 }
 
 export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,light:Lighting,trees:Tree[],
-  slide:{value:number},marks:MeadowTracks,meadow?:T.Texture){
+  slide:{value:number},marks:MeadowTracks,lights:{value:boolean},meadow?:T.Texture){
   const p=land.attributes.position;
   const frame=new T.BufferAttribute(new Float32Array(p.count*3),3);
   const sites=yards.filter(site=>site.kind==="house");
@@ -239,6 +240,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.uniforms.groveTime=light.sky.phase;
     shader.uniforms.groveCloud=light.sky.cloud;
     shader.uniforms.gateSlide=slide;
+    shader.uniforms.tractorLights=lights;
     shader.uniforms.fieldNight=light.lamps;
     shader.uniforms.moisture=light.front.wet;
     shader.uniforms.borderGrass={value:meadow??mat.map};
@@ -257,6 +259,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       uniform sampler2D borderGrass, groveMap, wheelMarks, aggregateMap;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform float canalClock;
+      uniform bool tractorLights;
       uniform vec3 riverSky;
       uniform vec4 groveFrame;
       varying vec3 vYard,vEyeRay;
@@ -732,9 +735,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           float shade=min(max(rail,frame),signBoard);
           contact.g=max(contact.g,.69*(1.-smoothstep(-.05,.074,shade)));
         }
+        ${tractorShade}
         float patches=clamp(.91+.63*gravel.g+.33*stones.r,.26,1.);
         diffuseColor.rgb*=1.-vec3(.68,.65,.56)*contact.r;
         diffuseColor.rgb*=1.-vec3(.78,.72,.56)*contact.g*patches*sunlight;
+        ${tractorBeams}
         ${grassLight}
         ${flowerLight}
         ${meadowLight}

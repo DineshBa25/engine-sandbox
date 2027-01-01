@@ -22,6 +22,7 @@ export type Place={
   picnic?:boolean;
   basket?:Point & {y:number};
   minHorizontalFov?:number;
+  eyeHeight?:number;
   race?:boolean;
   desk?:import("../highlands/desk").EstateDesk;
   pool?:import("../highlands/billiards/match").Match;

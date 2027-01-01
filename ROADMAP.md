@@ -1219,3 +1219,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Profile the runway sightline from the Marina Way parking bay and group the parked companion’s fixed geometry. Retain the original triangles, textured surfaces, glass and shadows.
 - [x] Replay a slow interval followed by steady 30 Hz input on a high-density emulated screen. Compare the scene resolution on arrival at the gate and immediately after rotating the phone.
+
+### Orchard Farm equipment strip
+
+- [x] Fill the empty space between the planted drains with a period utility tractor. Leave the road, parking bay and footpaths open.
+- [x] Check all four tyre contacts and both footboards. Keep the selected car and the place where the visitor stepped up.
+- [x] Keep the gauge faces legible behind the steering wheel and give the headlamps separate pools on the gravel.
+- [ ] Check the instrument lettering, tread edges and rain reflections in motion on an Android phone. Compare Auto with High while walking from the windmill to the packing house.

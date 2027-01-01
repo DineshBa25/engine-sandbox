@@ -1331,7 +1331,7 @@ On the cloud renderer, the parked Sierra view toward Southport took 9.7% more ti
 
 The lights pick out individual stones close to the camera. Farther away they merge into the road colour. The small chips affect shading, while the tyre contact surface follows the underlying road crown. Check for shimmer along the margins on a moving phone. The new ten-view comparison is about 35 MiB. Its actual-size control shows the recorded pixels.
 
-From the last parking bay on Marina Way, the lawn on the town side of Southport still looks bare beside the farm. Keep the path to the ramp and the view of crossing traffic clear when planting this corner.
+Marina Gardens now occupies the lawn beside the last parking bay. Use the curb ramp at Southport to continue to the farm.
 
 ### Crossing Southport from the parking bay
 
@@ -1350,3 +1350,7 @@ The phone replay used a controlled 50 ms to 33.3 ms transition, a device pixel r
 The guide and plant revision reduced the paired median time at the parking bay, with a wide spread and some extra cost relative to the empty lawn. The next profile includes the parked companion, visible in this direction from Marina Way.
 
 In build 1798822009 the populated garden at the Sierra bay took 12.1% longer than the original lawn in the median paired software WebGL sample. Grouping the companion cut 351 draws from this view but used about 3.25 MiB more geometry storage. The phone check at the farmhouse still recovered a 640 × 1048 scene on the 320 px layout. Android installation, hardware frame times and thermal behaviour need physical verification.
+
+### Orchard Farm tractor
+
+The tractor is a parked exhibit. Choose **Walk** at Orchard Farm, turn away from the house and cross the gravel toward the windmill. Stand beside the tractor to **Climb on**. Switch on the lights and choose **Stand up** to see them from outside. The switch holds its state during the visit. The engine stays off and the gauges show resting values. The light pools are local to the yard surface. They do not cast new dynamic shadows through passing vehicles.
