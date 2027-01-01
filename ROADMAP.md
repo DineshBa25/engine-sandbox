@@ -1216,3 +1216,6 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Reduce the submitted garden geometry separately for the driving and mirror cameras. Preserve nearby flowers and the resolution of the sign.
 - [x] Separate the opaque guide from the leaf cutouts, keep its oblique lettering sharp and check that both faces are visible in the mirror.
 - [ ] Check the apparent motion of fine foliage and the legibility of the guide while walking on a physical Android phone. Measure frame times at both ends of the path.
+
+- [x] Profile the runway sightline from the Marina Way parking bay and group the parked companion’s fixed geometry. Retain the original triangles, textured surfaces, glass and shadows.
+- [x] Replay a slow interval followed by steady 30 Hz input on a high-density emulated screen. Compare the scene resolution on arrival at the gate and immediately after rotating the phone.

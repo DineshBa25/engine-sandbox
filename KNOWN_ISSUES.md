@@ -1348,3 +1348,5 @@ A repeated software WebGL measurement at the parking bay in 1798818070 found a 2
 The phone replay used a controlled 50 ms to 33.3 ms transition, a device pixel ratio of 2 and Auto graphics. In build 1798820595 the farmhouse recovered sharply on arrival and stayed sharp after rotation. A device that remains under load may run at lower resolution. Check the gate on physical hardware before claiming sustained performance.
 
 The guide and plant revision reduced the paired median time at the parking bay, with a wide spread and some extra cost relative to the empty lawn. The next profile includes the parked companion, visible in this direction from Marina Way.
+
+In build 1798822009 the populated garden at the Sierra bay took 12.1% longer than the original lawn in the median paired software WebGL sample. Grouping the companion cut 351 draws from this view but used about 3.25 MiB more geometry storage. The phone check at the farmhouse still recovered a 640 × 1048 scene on the 320 px layout. Android installation, hardware frame times and thermal behaviour need physical verification.

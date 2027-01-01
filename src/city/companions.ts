@@ -11,13 +11,55 @@ import { isTestDrive, selectedVehicle, type VehicleModel } from "../components/p
 import { fleetModels } from "./fleet/catalog";
 import { paintwork } from "./fleet/controls";
 import { seatedDriver } from "./fleet/driver";
+import { mergeParts } from "./fleet/geometry";
 import { corner, type RoadFrame } from "./roadFrame";
 import { automaticWipers } from "../components/powertrain/wipers";
 import type { WeatherFront } from "./weather/conditions";
 
-export function* buildParkedPlane() {
+// From Marina Way the runway can occupy a few pixels, but the road view
+// still submitted over 400 pieces of the companion. Its pose changes as
+// one unit. Bake only opaque fixed parts, keeping the exact material,
+// normals, upholstery UVs and shadow flags. Leave glass sorted separately.
+function* groupParkedParts(root:T.Group){
+  root.updateMatrixWorld(true);
+  const inverse=root.matrixWorld.clone().invert();
+  const groups=new Map<string,T.Mesh[]>();
+  root.traverseVisible(part=>{
+    if(!(part instanceof T.Mesh) || part.children.length || part instanceof T.InstancedMesh ||
+       part instanceof T.SkinnedMesh || part.morphTargetInfluences || part.matrixWorld.determinant()<=0)return;
+    const {material,geometry}=part;
+    if(Array.isArray(material) || material.transparent || !material.depthWrite ||
+       geometry.drawRange.start || geometry.drawRange.count!==Infinity)return;
+    const key=[material.id,part.castShadow,part.receiveShadow,part.layers.mask,part.renderOrder,
+      Object.keys(geometry.attributes).sort().join(",")].join("/");
+    let parts=groups.get(key);
+    if(!parts)groups.set(key,parts=[]);
+    parts.push(part);
+  });
+  const transform=new T.Matrix4();
+  let work=0;
+  for(const parts of groups.values()){
+    if(parts.length<2)continue;
+    const first=parts[0];
+    const geometry=mergeParts(parts.map(part=>part.geometry.clone()
+      .applyMatrix4(transform.multiplyMatrices(inverse,part.matrixWorld))));
+    const mesh=new T.Mesh(geometry,first.material);
+    mesh.name="Port Alder / parked companion";
+    mesh.castShadow=first.castShadow;
+    mesh.receiveShadow=first.receiveShadow;
+    mesh.layers.mask=first.layers.mask;
+    mesh.renderOrder=first.renderOrder;
+    for(const part of parts)part.removeFromParent();
+    root.add(mesh);
+    work+=geometry.attributes.position.count;
+    if(work>=12000){work=0;yield;}
+  }
+}
+
+export function* buildParkedPlane(parts:"separate"|"grouped"="separate") {
   const craft = yield* buildAirframe("parked");
   craft.update(newFlight(),engineDisplay("chase",newInspection()),false);
+  if(parts==="grouped")yield* groupParkedParts(craft.plane);
   return craft.plane;
 }
 

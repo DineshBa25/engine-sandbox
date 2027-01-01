@@ -6869,3 +6869,17 @@ I also reproduced the soft edges at the farmhouse on the archived public game, A
 | Stationary for 350 more ticks | 1266 × 519 | 1298 × 532 |
 
 The new portrait view rendered four times as many scene pixels while retaining the same CSS layout. Waiting at the gate did make the older landscape view sharper. The difference was largest on arrival. This measures the response of the graphics setting under simulated load. It does not establish the frame rate on a real phone.
+
+### Marina Way sightline across the airfield · January 1, 2027
+
+At the garden sign the road scene submitted 413 draws for a 95,388-triangle companion on the runway. No eligible solid commercial facade hid its entire bounds, so the model must remain visible. Grouping the fixed opaque parts cut the visible mesh count from 405 to 54. Both versions contain 155,043 vertices counting repeated shapes, 92,780 triangles casting shadows and 2,608 transparent triangles. Transforming shared shapes into the parent’s frame increases unique attribute and index storage from 1,816,976 to 5,227,512 bytes.
+
+I reran the test at the Sierra parking bay in a single Chromium process with the same simulated input. The three builds alternated in all six orders three times after two warm-up rounds. The initial load measurements include other tests running at the same time. The timed rounds began after the test suite and road sessions finished.
+
+| Build | Median time with readback | Median calls | Median triangles | JS heap after GC | Load |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1798814745, lawn | 1,710 ms | 995 | 1,350,384 | 537.9 MiB | 232.7 s |
+| 1798820595, garden | 2,317 ms | 998 | 1,375,641 | 546.4 MiB | 158.9 s |
+| 1798822009, garden and grouped companion | 1,891 ms | 647 | 1,375,965 | 548.4 MiB | 306.3 s |
+
+The median of the paired changes was 15.8% faster than 1798820595, with 13 faster samples out of 18. The new view was still 12.1% slower than the original lawn by the same measure. These are software WebGL results. In the matched still images, both garden versions sent 1,378,427 triangles. Draws fell from 998 to 647, resident geometries from 969 to 839 and texture count stayed at 162. Of the 1,316,640 pixels in the 1688 × 780 screenshots, 249 differed. The normalized RMS difference was 0.0001074. The comparison includes the game HUD, traffic and weather.

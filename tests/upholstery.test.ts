@@ -120,3 +120,35 @@ test("the parked Skyhawk matches the closed aircraft and omits the inspection en
   full.update(state,engineDisplay("engine",newInspection()),false);
   assert.ok(visible(full.engine).length>100);
 });
+
+test("the city groups fixed parts without losing surfaces, texture coordinates or individually sorted glass",()=>{
+  installCanvas();
+  function inspect(mode:"grouped"|"separate"){
+    const root=buildNow(buildParkedPlane)(mode);
+    root.position.set(17,4,-13);
+    root.rotation.set(.19,1.2,-.06,"YZX");
+    root.updateMatrixWorld(true);
+    const totals=new Map<string,number>();
+    const box=new T.Box3(),v=new T.Vector3();
+    const glass:number[]=[];
+    let meshes=0;
+    root.traverseVisible(part=>{
+      if(!(part instanceof T.Mesh))return;
+      meshes++;
+      const {geometry:g,material:m}=part;
+      const key=[m.type,m.color.getHex(),m.metalness,m.roughness,m.opacity,part.castShadow,part.receiveShadow,
+        !!m.map,!!m.bumpMap,!!g.attributes.normal,!!g.attributes.uv].join("/");
+      const count=g.index?.count??g.attributes.position.count;
+      totals.set(key,(totals.get(key)??0)+count);
+      if(m.transparent)glass.push(count,...part.matrixWorld.elements);
+      const xyz=g.attributes.position;
+      for(let i=0;i<xyz.count;i++)box.expandByPoint(v.fromBufferAttribute(xyz,i).applyMatrix4(part.matrixWorld));
+    });
+    return {totals,glass,box,meshes};
+  }
+  const before=inspect("separate"),after=inspect("grouped");
+  assert.ok(after.meshes<before.meshes/5);
+  assert.deepEqual(after.totals,before.totals);
+  assert.deepEqual(after.glass,before.glass);
+  assert.ok(after.box.min.distanceTo(before.box.min)<1e-5 && after.box.max.distanceTo(before.box.max)<1e-5);
+});

@@ -63,7 +63,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
       import("../../city/world"), import("../../city/companions")
     ]));
     yield "parked aircraft";
-    const plane = yield* buildParkedPlane();
+    const plane = yield* buildParkedPlane("grouped");
     city = yield* buildCity("truck",plane);
     city.garages.checkOut(model,paint);
     city.world.scale.setScalar(scale);
