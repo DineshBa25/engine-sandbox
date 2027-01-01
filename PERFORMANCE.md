@@ -6479,3 +6479,44 @@ Each timing includes a full render and synchronous pixel readback, alternating b
 | Both 844 × 390 after rollback | 14 | 1,700 → 1,641 | +0.5% | 7 |
 
 The earlier scene submitted 341 draws and 1,327,685 triangles, the new scene 343 draws and 1,329,245 triangles at both resolutions. At equal resolution the direction of the difference varied. The median of the per-pair ratios need not equal the ratio of the two medians. With garbage collection requested, JS heap before timing was 499.45 → 499.78 MiB and after timing was 500.06 → 500.47 MiB. This excludes GPU allocations. Time to the prepared road on this run was 77.6 → 65.0 s. The recovery steps limit additional work to small screens that are keeping pace.
+
+## Orchard Farm beds, drive and windbreak · Android 1798784933
+
+Offline Chromium on Mesa llvmpipe, emulated touch and DPR 2. Compared game files extracted from signed builds 1798782099 and 1798784933. The garden walk used High. Both drives used Auto with 135 intervals at 50 ms followed by 165 at 33.33 ms before driving. Controlled steps advanced the simulation between rendered captures. All 22 recorded buffer checks on each drive matched the earlier APK, including the final rollback under load. The default viewport was 844 × 390. Counts include the passes for mirrors and shadows where present.
+
+| Scene and viewport | Draws | Triangles | Change | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| High · parked Sierra | 781 → 784 | 847,259 → 879,324 | +3.78% | 392 → 395 | 24 |
+| High · grassy drain | 437 → 439 | 580,239 → 590,714 | +1.81% | 413 → 416 | 31 |
+| High · front path | 573 → 574 | 1,000,272 → 1,014,523 | +1.42% | 688 → 691 | 58 |
+| High · mailbox · 390 × 844 | 466 → 467 | 745,610 → 750,003 | +0.59% | 692 → 695 | 87 |
+| Day · Sierra driver | 1,062 → 1,065 | 1,803,118 → 1,836,061 | +1.83% | 695 → 698 | 89 |
+| Day · entrance · 320 × 568 | 411 → 412 | 473,585 → 479,051 | +1.15% | 703 → 706 | 91 |
+| Day · entrance · 1,280 × 720 | 472 → 473 | 825,077 → 835,937 | +1.32% | 703 → 706 | 91 |
+| Day · entrance · 1,024 × 768 | 441 → 442 | 640,003 → 649,843 | +1.54% | 703 → 706 | 91 |
+| Day · looking back down the steps | 450 → 453 | 632,229 → 662,011 | +4.71% | 715 → 716 | 92 |
+| Day · farmhouse hall | 111 | 396,452 → 396,368 | -0.02% | 715 → 716 | 92 |
+| Night rain · Integra driver | 415 → 418 | 1,595,876 → 1,627,670 | +1.99% | 251 → 254 | 49 |
+| Night rain · parked Integra | 340 → 343 | 1,287,301 → 1,315,782 | +2.21% | 251 → 254 | 49 |
+| Night rain · lantern | 208 → 210 | 1,072,848 → 1,083,822 | +1.02% | 368 → 371 | 60 |
+| Night rain · hall | 93 | 290,575 → 290,491 | -0.03% | 372 → 375 | 61 |
+
+The nine High views, 23 daytime frames and 23 rainy frames used the same texture count in each pair. The largest change was three extra draws. At the fence, individual plants use 17,196 triangles for the full bed. Another 8,208 cover both drains. The renderer selects visible pieces for each view. Looking into the hall submitted neither flower mesh. The highest sampled JS heap in the High, day and night frames changed from 512.1 to 510.3, 529.6 to 517.9 and 517.0 to 520.4 MiB respectively. These samples depend on garbage collection.
+
+### Comparing the public version
+
+The public site's entry, world, navigation and traffic files matched a saved copy byte for byte on January 1 at 06:33 UTC. With the same replay at the visitor sign the public build stayed at 844 × 390. The road renderer in both recent APKs recovered to 1,223 × 565. The latter supplies 2.10 times as many scene pixels at this size. The public Sierra driver view submitted 1,174 draws and 2,039,678 triangles against 1,065 draws and 1,836,061 triangles in the new APK. That comparison includes earlier improvements to rendering, visibility and the landscape. It cannot isolate the effect of this garden update.
+
+### Repeated frames along the gravel drive
+
+The Integra was stopped at (1164.87736, −1051.18926) in night rain, facing the visitor bay. Each measured frame ended in synchronous pixel readback. Each pair alternated which release drew first, with two warmup pairs excluded per condition. The paired change is the median of the individual ratios. The average change compares the two arithmetic means.
+
+| 3D view | Pairs | Median ms before → after | Median paired change | Average change | New build faster |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1,223 × 565 | 14 | 1,527 → 1,692 | −2.8% | −2.3% | 7 |
+| 844 × 390 | 14 | 1,082 → 1,369 | +33.1% | +11.9% | 5 |
+| 844 × 390 repeat | 32 | 1,861 → 1,898 | +1.5% | +10.0% | 15 |
+
+The first run used three llvmpipe threads. The repeat loaded the new build first, used two threads and ran alongside the Integra route. The browser's combined CPU time increased by a median 5.7% per pair in the repeat. Outliers affected both sets of wall times considerably. The extra work at reduced resolution merits attention, especially when the full 17,196 triangles of the front bed are still submitted from the lane. These software-rendered timings do not establish performance on Android.
+
+Median draw and triangle counts in the first run were 343 → 346 and 1,329,245 → 1,363,629 at both resolutions. Both builds recovered by sampled step 190, fell back within seven 50 ms intervals and stayed at 844 × 390 during the next 165 intervals at 33.33 ms. With collection requested, JS heap went from 499.87 → 503.32 MiB before timing and 500.49 → 504.03 MiB afterwards. This excludes GPU allocations. Times to a prepared road were 104.7 → 54.4 s in the first run and 61.9 → 84.1 s in the second in old → new order. The page loaded second was faster in both runs.

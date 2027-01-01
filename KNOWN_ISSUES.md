@@ -1278,3 +1278,5 @@ Postcards stay in the current game session. A player can leave and collect a car
 The individual blooms draw within 82 m of a house and 89 m of the Orchard Farm yard. At the edge of these ranges, a cluster of tall flowers can disappear together. The low planting and ground colour continue farther out. The small bedding stones have visual footprints only. The gateposts, mailbox and tree trunks still have collisions.
 
 The custom windbreak covers the row beyond the Orchard Farm wheat field. Other farms share the cottage border and retain their own tree lines. The tree-height check covers the Port Alder approach slope. It does not simulate wind or growth.
+
+At 844 × 390, repeated rainy views toward the visitor bay took about 10–12% longer on average with the garden update in software rendering. Median changes varied considerably between runs. Individual flowers can still use the near geometry when they cover only a few pixels. Preserve the folded petals in walking views when reducing that cost.
