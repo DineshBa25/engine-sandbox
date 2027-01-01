@@ -1065,6 +1065,10 @@ The right-turn clearance check uses the player’s current position, vehicle sha
 
 A software render of just the farm takes longer on the driveway and above the house after planting the rows. The camera filter reduces submitted triangles but the remaining leaves still cover a large fraction of the screen. See PERFORMANCE.md for the five matched views. Physical Android frame times remain unmeasured.
 
+### Orchard Farm driveway
+
+The channels beside the driveway darken in the rain. They have a fixed shape and do not simulate water flow or erosion. The tyre marks on this road are part of the gravel surface. Only the hay meadow records new tracks as you drive. The grass outside the drive retains the valley's 90 mm allowance for vegetation.
+
 ### Orchard Farm packing house
 
 The fruit line is a demonstration. The hopper recirculates fruit, and taking a sample leaves the supply unchanged. The shaft and fruit speeds are coupled, with a scripted drop into the bin. The simulation does not model jams or grade fruit. The orchard flatbed is a parked scenery vehicle. The rollers and doors return to their initial state if you reload the city. The Android package needs installation and sustained frame pacing checks on a physical device.

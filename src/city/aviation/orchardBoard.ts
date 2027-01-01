@@ -15,6 +15,56 @@ export function orchardApple(c:CanvasRenderingContext2D){
   c.fillStyle="#ffae72";c.beginPath();c.ellipse(44,-17,6,15,-.62,0,Math.PI*2);c.fill();
 }
 
+// Board centre and bulb height in packing house coordinates.
+export const applePanel={x:13.12,y:3.05,z:-8.093,bulb:1.911};
+
+// Painted on the approach side of the packing house. Use broad lettering
+// and a pair of apples so the silhouette still reads from the gate.
+export function paintFruit(c:CanvasRenderingContext2D){
+  const cream="#fff1c5",ink="#19443a",honey="#f4bc5f";
+  c.fillStyle=cream;c.fillRect(0,0,1024,720);
+  c.strokeStyle=ink;c.lineWidth=12;c.strokeRect(18,18,988,684);
+  c.lineWidth=3;c.strokeStyle="#ae592b";c.strokeRect(33,33,958,654);
+  c.fillStyle=ink;c.beginPath();c.arc(512,321,269,Math.PI,2*Math.PI);c.fill();
+  c.fillRect(243,319,538,30);
+  c.fillStyle=honey;c.beginPath();c.arc(512,321,235,Math.PI,2*Math.PI);c.fill();
+  for(const s of [-1,1]){
+    c.save();c.translate(512+108*s,219);
+    c.rotate(s*.26);c.scale(1.58,1.58);orchardApple(c);c.restore();
+    for(let i=0;i<3;i++){
+      c.fillStyle=i===1 ? "#b85e32":ink;
+      c.beginPath();
+      c.ellipse(512+s*(374-12*i),161+62*i,64-7*i,12,s*(.39-.23*i),0,Math.PI*2);c.fill();
+    }
+  }
+  c.fillStyle=ink;c.fillRect(61,342,902,202);
+  c.fillStyle=honey;c.fillRect(68,352,888,4);c.fillRect(68,530,888,4);
+  c.fillStyle=cream;c.font="bold 183px Georgia,serif";c.textAlign="center";
+  c.fillText("APPLES",512,507,851);
+  c.fillStyle=ink;c.font="bold 79px Georgia,serif";c.fillText("PORT ALDER",512,642,623);
+  c.fillStyle="#b85e32";c.fillRect(71,609,112,8);c.fillRect(841,609,112,8);
+  // Narrow joints through the paint, with irregular wear on the grain.
+  const rng=seeded(23981);
+  for(let i=1;i<10;i++){
+    c.fillStyle="#572a1c70";c.fillRect(i*102.4-1,0,2,720);
+    c.fillStyle="#fff3c862";c.fillRect(i*102.4+1,0,2,720);
+  }
+  for(let i=0;i<800;i++){
+    c.fillStyle=i%3 ? "#ffd7a519":"#572d1520";
+    c.fillRect(1024*rng(),720*rng(),1+rng()*2,2+rng()**4*105);
+  }
+}
+
+export function paintTurn(c:CanvasRenderingContext2D){
+  c.fillStyle="#123e34";c.fillRect(0,0,1024,320);
+  c.strokeStyle="#edba62";c.lineWidth=8;c.strokeRect(13,13,998,294);
+  c.fillStyle="#ffcf6a";c.beginPath();c.moveTo(42,160);c.lineTo(151,57);
+  c.lineTo(151,125);c.lineTo(246,125);c.lineTo(246,195);
+  c.lineTo(151,195);c.lineTo(151,263);c.closePath();c.fill();
+  c.fillStyle="#fffae4";c.textAlign="center";c.font="bold 197px sans-serif";
+  c.fillText("Parking",620,221,681);
+}
+
 // Two enamel faces on one cedar frame. The road changes name at
 // Southport. A driver coming back sees the continuation into town.
 export function paintBoard(c:CanvasRenderingContext2D,city:boolean,caption?:string,arrow?:"left"|"right"|"ahead"){

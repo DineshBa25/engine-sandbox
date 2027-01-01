@@ -5176,3 +5176,11 @@ The control box was below the standing camera at 844 × 390. A pedestal now brin
 Chromium ran the signed game files in daylight with the Sierra and in night rain with the Integra. Both visits used the sliding doors, started the rollers, took an apple and stopped the machine. During a daylight visit at 844 × 390 the sampled apple advanced 35.45 cm between captures. The roller angle changed and the run lamp was lit. Two more captures after stopping had identical shaft angles and apple coordinates, and the lamp was off. The visit included 320 × 568, 390 × 844, 1024 × 768 and 1280 × 720 touch emulation.
 
 TypeScript, the production build and all 1,243 tests passed. Android build 1798835934 has the previous signing certificate. Its 76 game files matched the web build byte for byte. The APK SHA-256 is `e25f350f323c1b13394b36dba94c3d7d398f471d436c9535fa4789d085c372b3`. Physical phone installation and frame pacing remain open.
+
+### Orchard Farm from the driver's seat · January 1, 2027
+
+The Sierra's chase camera showed the back of the road sign over the cab. At the other end of the drive the driver could see the visitor board only after beginning the turn. The double arrow now faces the exit lane across Orchard Walk. An advance arrow beside the packing house points into the parking lane. A shaded lamp lights the new apple panel on the barn. Roses and ground cover follow the sills and the low shoulders.
+
+The visible gravel used to finish 90 mm below the suspension surface as the drive approached the yard. A comparison of 6,069 downward rays before and after the change found that the maximum difference fell below 0.01 mm. The centre of the drive crests 0.585 m above the yard. Checking the next bend separately exposed another gap at the inside wheel. The finished gravel now follows that curve into the chalk bay.
+
+TypeScript and the web build passed. All 1,243 tests passed during development. After the junction sign moved, all 20 field tests passed again, including the exit sightline. Android build 1798839308 uses the previous signing certificate and requests no permissions. All 76 game files matched the web build, including 20 GLBs. The APK SHA-256 is `6221099c632b3f8f254b9d44034661b991daf3c6d62f69788bd1d3ad3a9a54c1`.

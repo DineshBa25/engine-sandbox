@@ -6938,3 +6938,7 @@ These are full-frame WebGL submissions for builds 1798832686 and 1798835934 at 8
 | Standing at the running conveyor, rain | 115 → 116 | 369,329 → 377,901 | 59 → 59 |
 
 The wider sign uses 2,048 × 256 texels in place of 1,536 × 256. It adds 512 KiB before mipmaps at four bytes per texel. The extra equipment draw contains all 82 roller instances and stays out of the closed front view. The equipment room still becomes visible through a side window or the first gap in the sliding doors.
+
+### Orchard Farm from Orchard Walk · January 1, 2027
+
+The driveway uses the valley's indexed terrain. Its new samples stop at the edges of the drive. The sign faces reuse the entrance draw and the grass and roses join the existing garden mesh. The 896 × 1,120 sign sheet grew to 896 × 2,030, which adds 3.11 MiB of uncompressed RGBA before mipmaps.

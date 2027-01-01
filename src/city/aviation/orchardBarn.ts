@@ -14,7 +14,7 @@ import {barnFrame,barnDoor,doorX,run} from "./barnFrame";
 import {packingLine} from "./packingLine";
 import {rollers} from "./rollerDrive";
 import {throughGlass} from "./farmDetail";
-import {orchardApple} from "./orchardBoard";
+import {applePanel,orchardApple} from "./orchardBoard";
 
 // Each leaf moves past the fixed wall lights. Use the live object offset
 // so the pools remain anchored to the building while the doors travel.
@@ -74,6 +74,15 @@ function exterior(mesh:ReturnType<typeof surface>,light:Lighting){
           float wall=(1.-smoothstep(-.14,.21,side.x))*1.94/(1.+dot(side,side));
           float door=(1.-smoothstep(.0,.18,strip.x))*1.46/(1.+dot(strip,strip));
           totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.614,.311)*(wall+door)*farmNight;
+        }
+        // The same enamel hood lights the apple board and the siding
+        // either side of it. Keep the spill outside the window reveals.
+        if(!leaf && local.z< -7.985 && farmNight>.0){
+          vec2 delta=local.xy-vec2(${applePanel.x},${applePanel.y+applePanel.bulb});
+          float falloff=1.-smoothstep(6.,16.,dot(delta,delta));
+          float hood=1.-smoothstep(-.2,.19,delta.y);
+          totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.61,.29)*farmNight*
+            (3.6*hood*falloff/(1.+dot(delta,delta)));
         }
         // The six hanging lamps wash the inner siding between windows.
         if(style==2. && abs(local.z)>7.77 && abs(local.z)<7.96 && up<6. && abs(local.x)<15.8){

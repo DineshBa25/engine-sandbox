@@ -75,11 +75,15 @@ export function orchardJunction(b:Batch,solids:ReturnType<typeof obstacles>,city
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
   for(const x of [fork,yards[0].x]){
-    const z=orchardLane(x)-4.93,y=fieldRise(x,z);
-    for(const side of [-1,1])post(x+.54*side,z,y+(x===fork ? 2.86:2.29));
-    face(x,y+1.49,z,0,1,1.524,8,229,240,120);
-    face(x,y+2.17,z,0,1,2.56,6,6,500,100);
-    if(x===fork)face(x,y+2.73,z,0,1,2.56,6,118,500,100);
+    // The outbound farm lane approaches on +X. Keep the double arrow
+    // in that sight line and the backs of both panels out of the view
+    // over a pickup entering from the middle of the junction.
+    const guide=x===fork ? x:x+2.22;
+    const z=orchardLane(guide)-4.93,y=fieldRise(guide,z);
+    for(const side of [-1,1])post(guide+.54*side,z,y+(x===fork ? 2.86:2.29));
+    face(guide,y+1.49,z,0,1,1.524,8,229,240,120);
+    face(guide,y+2.17,z,0,1,2.56,6,6,500,100);
+    if(x===fork)face(guide,y+2.73,z,0,1,2.56,6,118,500,100);
     // Arriving on either side road, the driver's right is increasing X.
     const u=x+4.52,v=orchardLane(x)+9.16,h=fieldRise(u,v);
     post(u,v,h+1.98);

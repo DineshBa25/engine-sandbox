@@ -47,7 +47,7 @@ import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
 import {garageCamera} from "../src/city/parking/camera";
 import {roadBodies} from "../src/city/fleet/specs";
 import {wagon} from "../src/city/aviation/flowerWagon";
-import {serviceLoop,visitorLens,visitorMap,workshop} from "../src/city/aviation/farmGround";
+import {serviceLoop,visitorLens,visitorMap,visitorTurn,workshop} from "../src/city/aviation/farmGround";
 import {applePath,millPath} from "../src/city/aviation/yardMap";
 import {overlapsBody} from "../src/city/parked";
 import {track,sweep} from "../src/city/aviation/workshopFrame";
@@ -1320,6 +1320,12 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   const {x:drive,z:gateZ,half,bay}=orchardEntry;
   const boards=farms.getObjectByName("Orchard Walk / farm entrance")!;
+  const guides=farms.getObjectByName("Orchard Walk / junction guides")!;
+  const exitZ=orchardLane(drive)-4.93;
+  const arrow=(x:number)=>new T.Raycaster(new T.Vector3(x,fieldRise(x,exitZ)+1.49,gateZ),
+    new T.Vector3(0,0,-1)).intersectObject(guides).length;
+  assert.ok(arrow(drive+1.65),"the outbound lane faces the double arrow");
+  assert.equal(arrow(drive),0,"no sign behind a truck on the centreline");
   const centre=drive-half-bay/2;
   for(const side of [-1,1]){
     const eye=new T.Vector3(centre,fieldRise(centre,gateZ)+1.2,gateZ+side*4);
@@ -1334,6 +1340,27 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   // Check both halves of the small triangles at the crown and channels.
   // The 90 mm difference also applies on the original verge.
   const yard=yards[0];
+  // From the gate to the yard the visible aggregate is the finished
+  // road surface. Check both tyre tracks and the old drop into the turf.
+  for(const u of [-2.88,-.91,.04,.77,2.5]){
+    let last=farmRoad(yard.x+u,gateZ)!;
+    for(let j=1;j<=71;j++){
+      const x=yard.x+u,z=gateZ+j-.19,y=farmRoad(x,z)!;
+      assert.ok(Math.abs(y-last)<.052,"gentle grade through the orchard");
+      if(j%9===1){
+        const hits=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(inset);
+        assert.equal(hits.length,1);
+        assert.ok(Math.abs(hits[0].point.y-y)<.001,"wheels on the gravel");
+        assert.equal(farmFloor(x,z),y);
+      }
+      last=y;
+    }
+  }
+  assert.ok(farmRoad(yard.x,yard.z-78)!-yard.level>.5);
+  const turnEye=new T.Vector3(visitorTurn.x,visitorTurn.level+1.6,visitorTurn.z-10);
+  const [turnFace]=new T.Raycaster(turnEye,new T.Vector3(0,0,1)).intersectObject(boards);
+  assert.ok(turnFace && Math.abs(turnFace.point.z-visitorTurn.z+.098)<.001);
+  assert.ok(solids.blocked(visitorTurn.x,visitorTurn.z,turnEye.y,.17));
   assert.ok(solids.blocked(yard.x+wagon.x,yard.z+wagon.z,yard.level,.26));
   for(const course of [serviceLoop,farmLoop])for(let i=1;i<course.length;i++){
     const [x,z]=course[i-1],[a,b]=course[i],steps=Math.ceil(Math.hypot(a-x,b-z)*4);
@@ -1387,15 +1414,23 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
     assert.ok(high-yard.level>1.66);
   }
-  for(const u of [5.28,13.49,18.12,24.71,27.3,29.41]){
+  // The gravel now rounds off the west end of the southern swale.
+  for(const u of [5.28,10.42,13.49,18.12,24.71,27.3,29.41]){
     for(const v of [-26.8,-23.16,-22.4,-19.04,-18.39,-9.28,-7.57]){
       const x=yard.x+u,z=yard.z+v,road=farmRoad(x,z)!;
       const ray=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0));
       const hits=ray.intersectObject(inset);
       assert.equal(hits.length,1);
-      assert.ok(Math.abs(hits[0].point.y+.09-road)<.001);
+      if(u!==5.28 || v< -10)assert.ok(Math.abs(hits[0].point.y+.09-road)<.001);
+      else assert.ok(hits[0].point.y>road-.011,"gravel at the bend");
       assert.equal(farmFloor(x,z),road);
     }
+  }
+  for(const radius of [9.83,12.17])for(let i=0;i<=12;i++){
+    const x=yard.x+11-radius*Math.cos(i*Math.PI/24),z=yard.z-16+radius*Math.sin(i*Math.PI/24);
+    const hits=new T.Raycaster(new T.Vector3(x,10,z),new T.Vector3(0,-1,0)).intersectObject(inset);
+    assert.equal(hits.length,1);
+    assert.ok(Math.abs(hits[0].point.y-farmRoad(x,z)!)<.002,"both tracks through the turn");
   }
   assert.ok(fieldRise(yard.x+16,yard.z-23)-fieldRise(yard.x+16,yard.z-18.5)>.27);
   assert.equal(farmRoad(channelX(-616),-616),undefined);

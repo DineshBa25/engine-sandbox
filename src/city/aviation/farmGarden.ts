@@ -6,7 +6,7 @@ import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
 import {orchardEdges} from "./orchardEdges";
-import {pasture,visitorMap,frontFence,flowerGate} from "./farmGround";
+import {pasture,visitorMap,visitorTurn,packingHouse,frontFence,flowerGate,driveSurface} from "./farmGround";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
@@ -173,11 +173,47 @@ function gardenTrees(brush:ReturnType<typeof sprays>){
   }
 }
 
+// Keep the low grass rooted in the actual hollows. Short tufts on the
+// aggregate edge break up the wide view from the cab without obscuring
+// the tread marks. Leave room to carry the bins to the truck.
+function driveBanks(brush:ReturnType<typeof sprays>){
+  const yard=yards[0],rng=seeded(91217);
+  for(const side of [-1,1])for(let i=0;i<255;i++){
+    const v=-95.4+(i+rng())*.259;
+    const wave=.5+.5*Math.sin(v*.79+side*1.51);
+    if(wave+rng()<.43)continue;
+    const u=side*(3.57+.58*rng()+.09*wave);
+    const y=driveSurface(yard.x+u,yard.z+v)-yard.level;
+    const path=bins.some(b=>side*(b.x-yard.x)>0 && Math.abs(b.z-yard.z-v)<1.82) ||
+      tripods.some(t=>side===t.s && Math.abs(t.hinge.z-yard.z-v)<1.8);
+    const h=(.15+.29*wave+.19*rng())*(path ? .35:1);
+    brush.tuft(4,u,y-.043,v,.37+.22*rng(),h,1.91*i,"#cddc9b",2);
+    if(!path && i%4===1)
+      brush.tuft(5,u,y-.036,v,.41,h+.11,1.6*i,i%3 ? "#fff3b2":"#fff5ea",2);
+    const edge=side*(2.57+.64*rng());
+    brush.card(4,edge,driveSurface(yard.x+edge,yard.z+v)-yard.level-.029,v,
+      .18+.22*rng(),.091+.12*rng(),3.14*rng(),"#e3d296",.034,1.87);
+  }
+  // Roses and low mounds of leaves below the three packing room sills.
+  for(const window of [-9,0,9])for(let i=0;i<20;i++){
+    const u=packingHouse.x-yard.x+window-1.39+.146*i;
+    const v=packingHouse.z-yard.z-8.55-.51*rng();
+    const h=.72+.61*rng();
+    brush.tuft(2,u,-.14,v,1.12,h,1.67*i,"#cadb92",3);
+    brush.tuft(i%4 ? 3:5,u,-.13,v-.24,.88,h*.93,i*2.28,i%2 ? "#ffb1a5":"#fff6db",3);
+  }
+  for(let i=0;i<27;i++){
+    const u=visitorTurn.x-yard.x-1.23+i*.092,v=visitorTurn.z-yard.z-.24-rng()*.27;
+    brush.tuft(i%3 ? 2:5,u,-.12,v,.53,.47+.32*rng(),i*2.41,i%3 ? "#deeba9":"#ffe599",3);
+  }
+}
+
 // Mow a narrow shoulder and the walking route. Taller grass follows
 // the hollows, with dense clumps under the rails and between the trees.
 function drivePlanting(){
   const brush=sprays(),rng=seeded(39571),yard=yards[0];
   gardenTrees(brush);
+  driveBanks(brush);
   trainRoses(brush);
   wagonPlanting(brush);
   // Low thyme, pinks and trailing leaves under the two enamel faces.
@@ -317,11 +353,11 @@ function drivePlanting(){
         tripods.some(t=>s===t.s && Math.abs(t.hinge.z-z)<1.8))continue;
       const u=s*(4.8+.47*Math.sin(v*.49)+.27*cover());
       const h=.48+.17*Math.cos(v*.65)+.2*cover();
-      const y=fieldRise(yard.x+u,z)-yard.level;
-      brush.tuft(i%4 ? 3:2,u,y-.14,v,1.39,h,cover()*3,"#ebf2c3",3);
+      const y=driveSurface(yard.x+u,z)-yard.level;
+      brush.tuft(i%4 ? 3:2,u,y-.05,v,1.39,h,cover()*3,"#ebf2c3",3);
       for(let j=0;j<5;j++){
         const w=u+s*(cover()-.78),t=v+.89*(cover()-.5);
-        brush.tuft(5,w,y-.12,t,.49+.53*cover(),.28+cover()*.45,j*1.75,
+        brush.tuft(5,w,driveSurface(yard.x+w,yard.z+t)-yard.level-.03,t,.49+.53*cover(),.28+cover()*.45,j*1.75,
           j%2 ? "#ffe997":"#feedf6",2);
       }
     }
@@ -329,7 +365,7 @@ function drivePlanting(){
     // of loose stems, seed heads and shorter, ripe ears.
     for(let i=0;i<89;i++){
       const u=s*(3.93+.74*cover()+.27*Math.cos(i*.27)),v=-29.3-i*.151;
-      brush.tuft(6,u,-.145,v,.41,.69+.54*cover(),cover()*3,
+      brush.tuft(6,u,driveSurface(yard.x+u,yard.z+v)-yard.level-.055,v,.41,.69+.54*cover(),cover()*3,
         i%3 ? "#f2d399":"#fff0b6",2);
     }
   }

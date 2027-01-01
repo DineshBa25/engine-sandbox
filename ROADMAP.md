@@ -1234,6 +1234,12 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [ ] Check the visibility of wheel tracks through a wet windscreen on physical hardware at normal display brightness.
 - [x] Stop beside the Alder Heights sign and verify that stepping out no longer submits individual grapes and tomatoes across town. Check both vanity mirrors from within the suite.
 
+### Orchard Farm driveway
+
+- [x] Match the gravel to the suspension and walking surface from the gate through the apple rows. Check both wheel paths as they curve into the visitor bay.
+- [x] Give incoming drivers a visible parking arrow and a landmark on the packing house before the turning point.
+- [ ] Check the rise, arrow and turn in direct sunlight and rain on a physical phone. Compare the lettering on Auto and High while the car is moving.
+
 ### Orchard Farm packing house
 
 - [x] Carry the roadside apple emblem onto the barn, fit the sliding leaves with framed glass and give the hangers a clear run beneath a rain hood.

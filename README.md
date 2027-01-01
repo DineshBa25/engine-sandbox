@@ -72,6 +72,8 @@ Continue straight beyond the trees at walking speed. Look back from the far rise
 
 In **Driver** view, the light tan loop on the dashboard returns to Orchard Walk. The darker track leads to the service buildings. The two yellow bars mark the doors. Follow the double line through the gaps in the fence and hedge. Gold dots mark the hay bales. The label changes to **Hay Meadow** as you cross the fence line.
 
+For the full drive into **Orchard Farm**, turn off **Orchard Walk** between the two lanterns. Follow the wheel tracks uphill through the apple trees. Slow down as the road dips by the wheat. Look for the painted apples on the barn to your right and follow the **Parking** arrow left toward the farmhouse. Park between the chalk lines and walk around the map board to choose a trail. Fast travel to **Orchard Farm** starts you at the visitor bay.
+
 The **workshop** is the cream building with a green shutter beside the red packing house at Orchard Farm. Walk past the parked flatbed and tap **Open workshop** near the shutter. The yellow lines lead into the vehicle bay. The light switch is by the tools on the back wall. To close the shutter, move yourself and both bumpers clear of the opening.
 
 At **Orchard Farm**, choose **Walk** and look across the gravel toward the windmill. The red and gray **utility tractor** is parked between the two rows of wildflowers. Approach either footboard and choose **Climb on**. Try **Lights on**, then **Stand up** and walk around the nose to see the two beams. The tractor stays parked and your car stays in the visitor bay.

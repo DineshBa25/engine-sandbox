@@ -10,7 +10,7 @@ import type {Tree} from "./foliage";
 import {appleBoughs} from "./appleCrown";
 import {bins,binHeight,binWidth,tripods,stations} from "./harvestLane";
 import {fieldCrates,crateHeight} from "./fieldCrates";
-import {windmill,yards,waterButt,frontPier,gardenBox,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,visitorMap,mailboxPost} from "./farmGround";
+import {windmill,yards,waterButt,frontPier,gardenBox,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,visitorMap,visitorTurn,packingHouse,mailboxPost} from "./farmGround";
 import {bars,orchardRails} from "./orchardRails";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
@@ -86,6 +86,11 @@ export function orchardShade(trees:Tree[]){
   for(let y=1.52;y<2.81;y+=.24)
     stamp(visitorSign.x+y*dayShadow.x,visitorSign.z+y*dayShadow.y,.28,1.74,.79,1,true);
   stamp(visitorMap.x,visitorMap.z,.58,1.56,.96,0,true);
+  stamp(visitorTurn.x,visitorTurn.z-.14,1.67,.77,.89,0,true);
+  for(let h=1.07;h<2.26;h+=.17)
+    stamp(visitorTurn.x+h*dayShadow.x,visitorTurn.z+h*dayShadow.y,1.51,.29,.81,1,true);
+  for(const offset of [-9,0,9])
+    stamp(packingHouse.x+offset,packingHouse.z-8.88,2.13,.91,.95,0,true);
   for(let h=.89;h<2.22;h+=.19)
     stamp(visitorMap.x+h*dayShadow.x,visitorMap.z+h*dayShadow.y,.31,1.36,.76,1,true);
   stamp(mailboxPost.x,mailboxPost.z,.34,.34,.95,0);

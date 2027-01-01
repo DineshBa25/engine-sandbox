@@ -3497,6 +3497,16 @@ The [Seattle street tree guidance](https://streetsillustrated.seattle.gov/design
 
 Small fittings follow the structural instances in each static tile. At street level a tile can stop drawing the trailing instances once both cameras are more than 460 m away. Overhead and unprepared views keep them. Rowing crews use the two river banks as occluders and sample the race clock when they come back into view.
 
+### Orchard Farm driveway
+
+The 71 m between the stone gate and the yard uses one set of surveyed heights. In `farmGround.ts`, `roadbed` stitches the drive into the valley mesh at the original grid stations. Extra samples resolve the two worn tracks, the shoulders and the low grass channels. One metre sections share a diagonal with `driveSurface` so the wheel probes, walkers and plants follow the actual triangles. The mesh has a 90 mm vertical offset in the world. The driveway table stores finished world heights and compensates for that offset when writing vertices.
+
+The [FHWA gravel roads guide](https://www.fhwa.dot.gov/construction/pubs/ots15002.pdf#page=22) informed the 4% cross slope on undisturbed gravel. The crown flattens toward the courtyard. The 11 m bend takes the inside rear wheel around the end of the first drain and meets the straight tracks in the chalk bay. The ground shader draws the curve from the same centre in yard metres. It also uses the actual surface elevation under the harvest lamps when calculating wet highlights.
+
+The parking arrow points toward positive X, the driver's left when entering from Orchard Walk. The parking board and apple panel use the same texture and draw as the entrance boards. The posts and board have collision volumes. The new planting uses the existing garden mesh, leaf sheet and soil shadow map.
+
+On the way out, the double arrow faces the outbound lane across Orchard Walk, following [MUTCD section 2C.43](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/mutcd11thedition.pdf#page=220). This keeps the back of the sign clear of the pickup in the incoming chase view.
+
 ### Orchard Farm packing house
 
 The first yard's original 32 × 16 m barn now has a shared frame in `aviation/barnFrame.ts`. The [National Park Service guide to historic barns](https://www.nps.gov/orgs/1739/upload/preservation-brief-20-barns.pdf) informed the wood cladding, exposed framing, center wagon doors and diagonal bracing. The other farm buildings retain their original batches.

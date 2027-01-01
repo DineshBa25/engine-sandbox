@@ -13,7 +13,7 @@ import {pastureSoil,dairyGlow,pastureSurface} from "./pastureLayout";
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,pickingBoard} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,visitorTurn,yards,picnicTable,pickingBoard} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {berryBay,approachRun,fork,forkSlope,orchardEntry} from "./farmGround";
 import {dayShadow,type Lighting} from "../lighting";
@@ -247,11 +247,11 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.uniforms.canalClock=light.front.clock;
     shader.uniforms.riverSky=light.sky.haze;
     const survey="varying vec4 vLane,vGate;\n";
-    shader.vertexShader=survey+"attribute vec4 laneGap,accessFrame; attribute vec3 yardFrame; varying vec3 vYard,vEyeRay;\n"+shader.vertexShader.replace(
+    shader.vertexShader=survey+"attribute vec4 laneGap,accessFrame; attribute vec3 yardFrame; varying vec4 vYard; varying vec3 vEyeRay;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>",`#include <begin_vertex>
         vLane=laneGap;
         vGate=accessFrame;
-        vYard=yardFrame;
+        vYard=vec4(yardFrame,position.y-${(yards[0].level+.09).toFixed(5)});
         vEyeRay=-(modelViewMatrix*vec4(position,1.)).xyz*mat3(modelViewMatrix);`);
     shader.fragmentShader=`
       ${survey}
@@ -262,7 +262,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       uniform bool tractorLights;
       uniform vec3 riverSky;
       uniform vec4 groveFrame;
-      varying vec3 vYard,vEyeRay;
+      varying vec4 vYard;
+      varying vec3 vEyeRay;
       ${fieldLamps}
       ${yardLights}
       ${harvestLight}
@@ -479,10 +480,32 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           compact*=max(.31,1.+grit-.3*tread)*mix(chunks,1.,.45*wear);
           float grass=smoothstep(2.09,3.56,edge+gravel.g);
           vec3 strip=mix(compact,vec3(.136,.178,.038)*(1.+grit),.8*grass);
+          // A windrow of pale crushed stone breaks up the road edge.
+          // Darken the channel below it where runoff collects in the grass.
+          float lip=1.-smoothstep(.04,.53,abs(edge-2.41+.36*chips.a));
+          float channel=1.-smoothstep(.06,.69,abs(edge-4.03));
+          strip+=vec3(.068,.062,.051)*lip*chunks*(1.+flecks.a);
+          strip*=1.-(.35+.39*moisture)*channel;
           float bank=path*(1.-smoothstep(3.64,4.72,edge));
           diffuseColor.rgb=mix(diffuseColor.rgb,strip,bank);
           gravelBed=mix(gravelBed,1.-smoothstep(2.89,3.55,edge),bank);
           rutDepth=mix(rutDepth,wear,bank);
+        }
+        // The visitors' inside wheel cuts across the corner. Continue the
+        // prints around an 11 m radius before joining the parking survey.
+        if(abs(yardPoint.x-4.)<9. && abs(yardPoint.y+17.)<15.){
+          vec2 turn=yardPoint-vec2(11.,-16.);
+          float axle=length(vec2(min(0.,turn.x),max(0.,turn.y)))-11.;
+          float grit=.22*gravel.r+.15*chips.g+.074*flecks.b;
+          float track=abs(abs(axle+.061*sin(turn.y*1.78))-.93);
+          float worn=1.-smoothstep(.036,.41,track+.31*grit);
+          float edge=1.-smoothstep(1.76,2.95,abs(axle)+grit);
+          float approach=smoothstep(-32.,-26.,yardPoint.y)*(1.-smoothstep(8.,13.,yardPoint.x));
+          float lane=approach*edge;
+          vec3 stone=vec3(.397,.306,.198)*(1.-.35*worn+.23*gravel.r+.26*chips.g);
+          diffuseColor.rgb=mix(diffuseColor.rgb,stone,.72*lane);
+          gravelBed=max(gravelBed,lane);
+          rutDepth=max(rutDepth,worn*lane);
         }
         // Leave Orchard's stock fence clear. Elsewhere the paving,
         // planters and seat sit directly on the residential lawn.
@@ -745,7 +768,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         ${meadowLight}
         ${ridgeLights}
         ${dairyGlow(pastureSurface,"fieldNight")}
-        vec3 orchardPoint=vec3(yardPoint.x,-.09,yardPoint.y);
+        vec3 orchardPoint=vec3(yardPoint.x,vYard.w,yardPoint.y);
         if(fieldNight>.001 && inAppleAisle(orchardPoint)){
           vec3 p=orchardPoint,a=aisleBulb(p,0.),b=aisleBulb(p,1.);
           vec3 spill=diffuseColor.rgb*(aislePool(p-a)+aislePool(p-b));
@@ -757,10 +780,18 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           totalEmissiveRadiance+=fieldNight*tungsten*spill;
         }
         if(fieldNight>.001 && abs(yardPoint.y+62.)<15. && abs(yardPoint.x)<11.){
-          vec3 p=vec3(yardPoint.x,-.09,yardPoint.y),bulb=harvestBulb(p.x);
+          vec3 p=orchardPoint,bulb=harvestBulb(p.x);
           vec3 spill=diffuseColor.rgb*harvestPool(p-bulb);
           if(moisture>.01)spill+=moisture*wetGlint(bulb,p,normalize(vEyeRay),rock)*max(.0,.63+rock+.29*gravel.b);
           totalEmissiveRadiance+=fieldNight*tungsten*spill;
+        }
+        if(fieldNight>.001 && distance(yardPoint,vec2(${(visitorTurn.x-yards[0].x).toFixed(2)},${(visitorTurn.z-yards[0].z).toFixed(2)}))<4.){
+          vec3 bulb=vec3(${(visitorTurn.x-yards[0].x).toFixed(2)},1.974,${(visitorTurn.z-yards[0].z-.253).toFixed(3)});
+          vec3 delta=orchardPoint-bulb;
+          float fade=(1.-smoothstep(6.,16.,dot(delta,delta)))*(1.-smoothstep(-.22,.26,delta.z));
+          vec3 spill=diffuseColor.rgb*2.9/(1.+dot(delta,delta));
+          if(moisture>.01)spill+=.42*moisture*wetGlint(bulb,orchardPoint,normalize(vEyeRay),rock);
+          totalEmissiveRadiance+=tungsten*fieldNight*fade*spill;
         }
         if(fieldNight>.001 && abs(yardPoint.y+${(yards[0].z-orchardEntry.z).toFixed(2)})<5.5 && abs(yardPoint.x)<10.){
           // The verge slopes across the drive. Reflect each lamp about

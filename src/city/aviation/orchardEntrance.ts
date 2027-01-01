@@ -4,9 +4,9 @@ import type {Lighting} from "../lighting";
 import type {obstacles} from "../plan";
 import type {Lamp} from "./bayLights";
 import type {Batch} from "./bayPavement";
-import {fieldRise,mailboxPost,orchardEntry,visitorSign} from "./farmGround";
+import {fieldRise,mailboxPost,orchardEntry,packingHouse,visitorSign,visitorTurn} from "./farmGround";
 import {sandstone} from "./farmFinishes";
-import {paintBoard} from "./orchardBoard";
+import {applePanel,paintBoard,paintFruit,paintTurn} from "./orchardBoard";
 
 const {x,z,half,bay,bulb}=orchardEntry;
 const brass="#d2a150",iron="#213936",oak="#89613d",cedar="#a87143";
@@ -107,27 +107,29 @@ function fenceReturns(b:Batch,solids:Solids,lamp:Lamp){
   }
 }
 
-// Both directions on both boards share one atlas and one opaque draw.
+// The two double-sided signs and both yard panels share one opaque draw.
 // Keep the sign separate from the timber rails, even on the return trip.
 export function entranceBoards(b:Batch,solids:Solids,lamp:Lamp,light:Lighting){
   fenceReturns(b,solids,lamp);
   mailbox(b,solids);
   const captions=[["APPLES   &   CIDER"],["ORCHARD WALK","left"],["VISITORS  ·  25 m","right"],["ORCHARD WALK","ahead"]] as const;
-  const map=canvasMap(896,1120,c=>{
+  const map=canvasMap(896,2030,c=>{
     c.scale(.875,.875);
     for(const [i,[caption,arrow]] of captions.entries()){
       paintBoard(c,!!(i%2),caption,arrow);
       c.translate(0,320);
     }
+    paintTurn(c);c.translate(0,320);
+    paintFruit(c);
   });
   map.anisotropy=8;
   const points:number[]=[],uv:number[]=[],index:number[]=[];
-  function face(i:number,a:number,y:number,v:number,nx:number,nz:number,w:number){
+  function face(i:number,a:number,y:number,v:number,nx:number,nz:number,w:number,rows=1){
     const first=points.length/3;
     for(const j of [0,1])for(const k of [0,1]){
       const offset=(k-.5)*w;
-      points.push(a+nz*offset+nx*.098,y+(j-.5)*w*.3125,v-nx*offset+nz*.098);
-      uv.push(k,1-(i+.995-j*.99)*.25);
+      points.push(a+nz*offset+nx*.098,y+(j-.5)*w*.3125*rows,v-nx*offset+nz*.098);
+      uv.push(k,1-(i+.005+(1-j)*(rows-.01))/7.25);
     }
     index.push(first,first+1,first+2,first+2,first+1,first+3);
   }
@@ -153,6 +155,32 @@ export function entranceBoards(b:Batch,solids:Solids,lamp:Lamp,light:Lighting){
     face(s<0 ? 2:3,turn,y,v,s,0,3.287);
   }
   solids.add(turn,v,.23,3.35,y+.66,y-.66);
+  // Approaching from Orchard Walk, increasing X is on the driver's left.
+  // Keep the near post behind the gravel lip and the other off the barn.
+  const {x:tx,z:tz,level:foot}=visitorTurn;
+  for(const s of [-1,1]){
+    const a=tx+1.22*s;
+    b.box(oak,[a,foot+1.06,tz+.144],.163,2.33,.166);
+    b.box(iron,[a,foot+2.234,tz+.144],.193,.056,.189);
+    b.span(cedar,[a,foot+.66,tz+.145],[a-.41*s,foot+1.128,tz+.145],.093);
+    solids.add(a,tz+.144,.17,.17,foot+2.27,foot);
+  }
+  b.box(iron,[tx,foot+1.61,tz],2.874,.939,.17);
+  b.box(cedar,[tx,foot+1.095,tz],2.945,.092,.223);
+  b.box(iron,[tx,foot+2.125,tz-.124],2.963,.089,.468);
+  b.box("#ffdc96",[tx,foot+2.064,tz-.253],2.51,.05,.076);
+  solids.add(tx,tz,2.96,.42,foot+2.18,foot+1.041);
+  face(4,tx,foot+1.61,tz,0,-1,2.797);
+  // Recess a signboard between the first window and the downpipe.
+  const a=packingHouse.x+applePanel.x,hp=packingHouse.level+applePanel.y,wall=packingHouse.z+applePanel.z;
+  b.box(oak,[a,hp,wall],4.249,3.045,.16);
+  for(const s of [-1,1])b.box(iron,[a,hp+s*1.513,wall],4.31,.071,.263);
+  face(5,a,hp,wall,0,-1,4.194,2.25);
+  b.box(iron,[a,hp+2.157,wall-.31],.074,.074,.82);
+  b.span(iron,[a,hp+1.813,wall],[a,hp+2.149,wall-.51],.06);
+  b.addOwned(new T.CylinderGeometry(.072,.295,.19,12),iron,[a,hp+2.022,wall-.692]);
+  b.addOwned(new T.SphereGeometry(.107,10,6),"#ffe3a3",[a,hp+applePanel.bulb,wall-.692]);
+  lamp(-wall+.692,a,hp+applePanel.bulb,"#ffd492",.85);
   const g=new T.BufferGeometry().setIndex(index);
   g.setAttribute("position",new T.Float32BufferAttribute(points,3));
   g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
@@ -161,10 +189,15 @@ export function entranceBoards(b:Batch,solids:Solids,lamp:Lamp,light:Lighting){
     s.uniforms.night=light.lamps;
     s.fragmentShader="uniform float night;\n"+s.fragmentShader.replace("#include <map_fragment>",
       `#include <map_fragment>
-       float row=vMapUv.y*4.;
+       float row=4.-(1.-vMapUv.y)*7.25;
        float along=row>3. ? vMapUv.x:1.-vMapUv.x;
        float pool=1.-smoothstep(0.,1.2,length(vec2(along,.39*(1.-fract(row)))));
        vec3 paintLight=row>2. ? vec3(.94,.74,.49)*(.35+.65*pool):vec3(.46,.42,.32);
+       if(row<0.){
+         float t=row< -1. ? (-1.-row)/2.25:-row;
+         float r=length(vec2((vMapUv.x-.5)*1.54,t));
+         paintLight=vec3(1.,.77,.48)*(.24+.96*(1.-smoothstep(.0,1.36,r)));
+       }
        diffuseColor.rgb*=mix(vec3(1.),paintLight,night);`);
   };
   const signs=new T.Mesh(g,mat);

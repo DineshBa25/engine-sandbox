@@ -76,6 +76,7 @@ export const visitorSign={x:turn,z:roads[0](turn)+7.97,post:1.77};
 export const mailboxPost={x:orchardEntry.x+orchardEntry.half+1.07,z:orchardEntry.z-1.06};
 export const windmill={x:yards[0].x+34,z:yards[0].z-29.5,span:1.35,hub:10.05,radius:1.83};
 export const packingHouse={x:yards[0].x-23,z:yards[0].z-9,level:yards[0].level};
+export const visitorTurn={x:yards[0].x-4.89,z:yards[0].z-15.55,level:yards[0].level-.09};
 export const workshop={x:yards[0].x-25,z:yards[0].z+17,level:yards[0].level};
 export const meadowGate={x:yards[0].x-3,z:yards[0].z+28.5,half:3.22};
 // Cross-field rake passes and the S bend in the wheel marks, measured
@@ -192,13 +193,17 @@ const banks=Array.from({length:61},(_,station)=>Float32Array.from({length:15},(_
   const slope=cross*(3.95+.46*Math.sin(i*.22+.27*j));
   return rise+T.MathUtils.lerp(path,ridge*slope,smooth(j,4,7));
 }));
-function flowerRise(x:number,z:number){
-  const a=(x-flowerWest)/pitch,b=(z-flowerFront)/flowerStep;
-  const i=Math.min(banks.length-2,Math.floor(a)),j=Math.min(13,Math.floor(b));
-  const left=banks[i],right=banks[i+1],u=a-i,v=b-j;
-  // roadbed.connect joins the low-left and high-right samples.
+// Equal sections in roadbed.connect split on the low-left to high-right
+// diagonal. Walkers and tyres must follow those faces, including the ruts.
+function face(left:ArrayLike<number>,right:ArrayLike<number>,u:number,b:number){
+  const j=Math.min(left.length-2,Math.floor(b)),v=b-j;
   return u>=v ? (1-u)*left[j]+(u-v)*right[j]+v*right[j+1]:
     (1-v)*left[j]+(v-u)*left[j+1]+u*right[j+1];
+}
+function flowerRise(x:number,z:number){
+  const a=(x-flowerWest)/pitch,b=(z-flowerFront)/flowerStep;
+  const i=Math.min(banks.length-2,Math.floor(a));
+  return face(banks[i],banks[i+1],a-i,b);
 }
 const startRow=Math.floor((yard.x+5-north)/pitch),endRow=Math.ceil((yard.x+30-north)/pitch);
 const bankStart=yard.z-27,bankPitch=.5;
@@ -219,12 +224,8 @@ const levels=Array.from({length:endRow-startRow+1},(_,i)=>{
 function yardRelief(x:number,z:number){
   const a=(x-north)/pitch-startRow,b=(z-bankStart)/bankPitch;
   if(a<=0 || a>=levels.length-1 || b<=0 || b>=sections.length-1)return 0;
-  const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j;
-  const left=levels[i],right=levels[i+1];
-  // Equal section lengths in roadbed.connect split on the low-left
-  // to high-right diagonal. Interpolate the same face for feet and tyres.
-  return u>=v ? (1-u)*left[j]+(u-v)*right[j]+v*right[j+1]:
-    (1-v)*left[j]+(v-u)*left[j+1]+u*right[j+1];
+  const i=Math.floor(a);
+  return face(levels[i],levels[i+1],a-i,b);
 }
 
 // Interpolate the actual PlaneGeometry faces under tyres, roots and feet.
@@ -461,6 +462,56 @@ function bed(x:number,lateral:number){
   const crown=Math.max(0,.13-.04*offset)*smooth(lateral,4.65,34);
   return T.MathUtils.lerp(lift,.09+crown,throat*(1-smooth(lateral,40,57)));
 }
+
+// The gravel used to disappear into the recessed field halfway to the
+// packing house. Finish the drive on the terrain itself. Keep the parent
+// grid at its edges and add stations under the two worn wheel paths.
+const driveEdge=4.65;
+const driveX=[yard.x];
+for(const d of [.28,.59,.93,1.26,1.65,2.72,3.25,4.03,driveEdge])driveX.push(yard.x-d,yard.x+d);
+for(let i=Math.ceil((yard.x-driveEdge-north)/pitch);north+i*pitch<yard.x+driveEdge;i++)
+  driveX.push(north+i*pitch);
+driveX.sort((a,b)=>a-b);
+const driveZ=Array.from({length:1+Math.round(bankStart-orchardEntry.z)},(_,i)=>orchardEntry.z+i);
+const driveGrade=driveX.map(x=>Float32Array.from(driveZ,z=>{
+  const u=x-yard.x,v=z-yard.z,d=Math.abs(u);
+  const rise=.454*smooth(v,-96,-78)*(1-smooth(v,-78,-57));
+  const dip=.106*smooth(v,-57,-48)*(1-smooth(v,-48,-34));
+  // Follow the wandering prints in farmSoil. Drain the road both ways
+  // into a shallow channel beyond the 6.5 m travelled width.
+  const drift=.147*Math.sin(v*.32)+.23*Math.sin(v*.134+1.1);
+  const rut=.022*(1-smooth(Math.abs(Math.abs(u+drift)-.93),.068,.412));
+  const crown=.13-.04*d-rut;
+  const camber=(crown+rise-dip)*(1-smooth(v,-39,-27));
+  const bank=1-smooth(d,3.25,driveEdge);
+  const ditch=.075*(1-smooth(Math.abs(d-4.03),0,.62))*smooth(v,-95,-89)*(1-smooth(v,-36,-28));
+  const finished=.09*bank+camber*(1-smooth(d,2.72,driveEdge))-ditch;
+  const mouth=bed(x,z-orchardLane(x));
+  return fieldRise(x,z)-.09+T.MathUtils.lerp(mouth,finished,smooth(v,-98,-91));
+}));
+
+// Actual surface in world metres, including the low grass at the lip.
+export function driveSurface(x:number,z:number){
+  if(x<yard.x-driveEdge || x>yard.x+driveEdge || z<orchardEntry.z || z>bankStart)
+    return fieldRise(x,z)-.09;
+  let i=0;
+  while(i<driveX.length-2 && driveX[i+1]<x)i++;
+  return face(driveGrade[i],driveGrade[i+1],(x-driveX[i])/(driveX[i+1]-driveX[i]),z-orchardEntry.z);
+}
+
+// Carry the finished grade through the bend to the chalk bay. Retain
+// both drainage swales and feather to grass before the visitor map.
+function courtLift(x:number,z:number){
+  const u=x-yard.x,v=z-yard.z;
+  const drive=1-smooth(Math.abs(u),3.25,driveEdge);
+  // An 11 m radius turn into the bay. Finish the inside wheel's swept
+  // path before the first drain plants, which start at 10.84 m.
+  const radius=Math.hypot(u-11,v+16);
+  const bend=smooth(u,0,3)*(1-smooth(u,7.5,9.55))*smooth(v,-16,-13)*smooth(radius,7,8.42);
+  const parking=smooth(u,0,3)*(1-smooth(u,25,30))*smooth(v,-7.5,-7.22);
+  return .09*Math.max(drive,bend,parking)*(1-smooth(v,-3.2,-1.9));
+}
+
 function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
   const offsets=[-8,-6.5,-4.65,-3.25,-1.65,0,1.65,3.25,4.65,6.5,8];
   const vertices:number[]=[],uv:number[]=[],cells:number[]=[];
@@ -469,8 +520,10 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
   const gate=start===orchardGate[0];
   const begin=gate ? gravelStart:start;
   const edge=gate ? orchardApron.slice(1,-1):[];
-  const stations=edge.concat(Array.from({length:steps+1},(_,i)=>({x:begin+(end-begin)*i/steps,r:0})));
+  const stations=edge.concat(Array.from({length:steps+1},(_,i)=>({x:begin+(end-begin)*i/steps,r:0}))
+    .filter(p=>gate || Math.abs(p.x-yard.x)>driveEdge));
   if(!gate){
+    for(const x of driveX)stations.push({x,r:0});
     for(const x of throats)for(const d of offsets){
       if(stations.every(p=>Math.abs(p.x-x-d)>.12))stations.push({x:x+d,r:0});
     }
@@ -481,7 +534,7 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
     // The two shoulders stop at the asphalt. At the transverse joint,
     // join both shoulders to the same section as the gravel centre.
     const section=r ? [-r-1,-r,r,r+1]:lip ? [...offsets,-3.7,3.7]:offsets;
-    const zs=[lo,hi,...section.map(d=>center+d)];
+    let zs=[lo,hi,...section.map(d=>center+d)];
     const inYard=!gate && x>=north+startRow*pitch-.001 && x<=north+endRow*pitch+.001;
     if(inYard)zs.push(...sections);
     const flowers=!gate && x>flowerWest-.001 && x<flowerEast+.001;
@@ -496,10 +549,19 @@ function roadbed(start:number,end:number,lo:number,hi:number,steps:number){
       if(inYard && z>=bankStart && z<=sections[sections.length-1])continue;
       if(i===stations.length-1 || Math.abs(z-center)>9 && zs.every(v=>Math.abs(z-v)>.05))zs.push(z);
     }
+    const column=driveX.indexOf(x);
+    if(column!==-1){
+      zs=zs.filter(z=>z<orchardEntry.z || z>bankStart);
+      zs.push(...driveZ);
+    }
+    if(column!==-1 || inYard)zs.push(yard.z-7.22,yard.z-3.2,yard.z-1.9);
     zs.sort((a,b)=>a-b);
     const current=zs.map(z=>{
       const lift=r ? (Math.abs(z-center)<r+.001 ? .09:0):bed(x,z-center);
-      vertices.push(x-north-width/2,fieldRise(x,z)+lift,z-harbor-depth/2);
+      const drive=column!==-1 && z>=orchardEntry.z && z<=bankStart;
+      const court=(column!==-1 || inYard) && z>bankStart ? courtLift(x,z):0;
+      const y=drive ? driveGrade[column][z-orchardEntry.z]+.09:fieldRise(x,z)+lift+court;
+      vertices.push(x-north-width/2,y,z-harbor-depth/2);
       uv.push((x-north)/width,1-(z-harbor)/depth);
       return vertices.length/3-1;
     });
@@ -655,6 +717,10 @@ export function farmRoad(x:number,z:number,clearance=.3){
   if(x<749 || x>south-6 || z<harbor+6 || z>west-6)return;
   if(x<north && (z<orchardGate[2] || z>orchardGate[3]))return;
   if(x<1204){
+    if(z>=orchardEntry.z && z<=bankStart && Math.abs(x-yard.x)<driveEdge){
+      const grass=smooth(Math.abs(x-yard.x),3.25,driveEdge);
+      return driveSurface(x,z)+.09*grass;
+    }
     return fieldRise(x,z)+Math.max(0,bed(x,z-orchardLane(x))-.09);
   }
   for(const d of crossings){
