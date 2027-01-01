@@ -4055,6 +4055,8 @@ The ground shader rejects points outside each planting block’s mulch margin be
 
 The western Southport sidewalk ends at the edge of a level bench landing. `trailhead` and `fenceReturns` describe the adjoining slab, gap and rail spans. The slab drops 150 mm over 3.24 m from the top of the city curb to the recessed farm surface. The paving lookup and the rendered slab share a longitudinal grade. The fence, hedge, contact shadows and obstacles leave the same opening.
 
+The city plan defines `orchardGate` for the 31 m between the Southport pavement and the full valley grid. The terrain cut, rain reflections, road surface and district lookup share that rectangle. The separate parking and crossing designation on Marina Way remains narrow on the city side.
+
 Four bends in `meadowTrail.ts` set the centre of the gravel, the setbacks of plants and lamps, and the dotted line on the dashboard. The shader evaluates each cubic and its slope. Dividing the lateral distance by the secant keeps the path from narrowing around a bend. The two edges of the climb lie on the same graded triangles used by the lavender beds. The gradual ascent levels off before the seat. The original drying shed route still reaches its front.
 
 The raised ground under the alders shares the first fourteen stations of the farm road mesh. It begins four rows behind the front of the hill mesh to keep the entire walking width level across the bends. The wheel and foot samplers interpolate the same diagonal as the lane mesh. Ray checks cover the join between the wooded spur and the lavender beds.

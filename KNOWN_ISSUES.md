@@ -1323,4 +1323,6 @@ The cockpit, chase and walking captures use controlled inputs and software rende
 
 South Inlet on the city map leads to the parking bay on Marina Way. Cross Southport Road on the marked crossing and turn toward the arch beside the bench. The seven outdoor boxes are scenery. The display with green shutters opens from the path. Stepping more than nine metres away closes it. Some bees are painted into the honeycomb. Only the foreground workers move. The display does not simulate a colony.
 
-Cars queue at the stop line beside the parking bay. The bay has no reserved gap for pulling out. Wait for an opening in traffic before steering back onto Marina Way. Physical Android installation and sustained performance on this route still need checking.
+Cars queue at the stop line beside the parking bay. The bay has no reserved gap for pulling out. Wait for an opening in traffic before steering back onto Marina Way. Southport traffic has priority. Stop before the crossing and check for traffic in both directions. Physical Android installation and sustained performance on this route still need checking.
+
+On the cloud renderer, the parked Sierra view toward Southport took 9.7% more time in the median of 48 paired samples. Individual results varied widely. The comparison file keeps full-resolution PNGs and needs about 60 MiB of storage. On a phone with limited memory the individual screenshots are easier to load.

@@ -6737,3 +6737,29 @@ These paired views compare the signed game files in builds 1798804335 and 179880
 At the landscape gate in daylight, 31,800 of the 59,993 additional triangles were in the trees. Flowering grasses accounted for 12,284 and nearer lupines and poppies another 7,860. On the narrow screen the scene submitted 9,497 grass and 5,556 flower triangles. The labels and honeycomb share one 1024 × 1024 texture. The two sliding shutters and 52 foreground workers are separate from the fixed cabinet. In a close view the workers accounted for 11,856 triangles in one instanced mesh. They leave the draw list when the shutters close.
 
 The scripts advanced steering, braking, walking and weather between the captures. The 844 × 390 viewport yielded a 1223 × 565 driving buffer. It yielded 1223 × 501 while walking with the navigation bar. The 320 × 568 portrait view yielded 463 × 759 for the walk. These tests left graphics on Auto. The simulator did not reduce these sizes to fit the extra planting.
+
+### Return to Port Alder past the meadow
+
+On the return drive, all nine stops for each car were within 4 mm of their earlier positions. The following samples use the same buffer, counters and build order as the gate table. The Sierra drove in daylight and the Integra in rain after dark.
+
+| Matched view | Buffer | Draws | Triangles | Geometries | Textures | JS heap (MiB) |
+|---|---:|---:|---:|---:|---:|---:|
+| Sierra heading into town, chase | 1223 × 565 | 1,040 / 1,046 | 1,245,193 / 1,263,034 | 548 / 554 | 71 / 72 | 541 / 551 |
+| Sierra alongside the hives, driver | 1223 × 565 | 1,459 / 1,465 | 2,093,582 / 2,100,905 | 892 / 899 | 113 / 114 | 532 / 536 |
+| Integra in rain, driver | 1223 × 565 | 526 / 528 | 1,895,681 / 1,902,629 | 314 / 321 | 72 / 73 | 535 / 544 |
+
+Approaching the crossing from town, the instrumented Chromium launch in a shared four-core cloud session took 241 s in daylight and 231 s in rain to reach the first settled driving state. On the tablet follow-up with build 1798808892 the same stage took 274 s. These include software WebGL, the controlled loading ticks and competition with the other browsers and test runners. They cannot establish real loading time on Android. The new package contains 46,800,539 bytes of game files before Android compression. The map fix accounts for 45 additional bytes. Both signed APKs were 13,331,300 bytes.
+
+#### Paired timings at the gate
+
+I parked both builds at (820.129, −1147.318) facing town, with the same chase camera, Sierra, weather, vehicle state and 1223 × 565 buffer. The earlier build was 1798804335 and the new build was 1798808892. Each sample included the controlled simulation steps, one submitted frame and WebGL pixel readback. No other driving sessions or builds ran during the comparisons. I discarded two warmup pairs per run and alternated the order of the two pages. The second run also reversed launch order and which page went first on even pairs.
+
+| First page loaded | Earlier median | New median | Median of paired changes | Faster pairs for new build |
+|---|---:|---:|---:|---:|
+| Earlier build | 1,488 ms | 1,616 ms | +10.0% | 9 of 24 |
+| New build | 1,524 ms | 1,447 ms | +8.5% | 8 of 24 |
+| Combined | 1,500 ms | 1,561 ms | +9.7% | 17 of 48 |
+
+The change column divides the new time by the earlier time within each pair before taking the median. The middle half of paired changes ran from −8.3% to +26.0%. The GPU process used 8.6% more CPU time in the median pair. The page that launched first took 82 s to settle in both runs. The second page took 59 s for the new build and 67 s for the earlier one.
+
+Median work rose from 1,040 to 1,046 calls and 1,245,246 to 1,263,095 triangles. The renderer retained 547 geometries and 71 textures before, 553 and 72 afterward. After forced collection the JS heaps were about 523 MiB and 528 MiB respectively. Photographing the same scene counted 8,042 flowering grass triangles, 3,648 lupine and poppy triangles, 1,424 additional tree triangles, six label triangles and 408 shutter triangles. The added cost in software WebGL warrants profiling ground shading and distant foliage on a phone. These measurements do not predict Android FPS.

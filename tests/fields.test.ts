@@ -1053,6 +1053,8 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   // through the old fence, bend past the hive and pass the hilltop seat.
   assert.equal(farmHint(trailhead.x-2.7,trailhead.z),"Meadow Trail");
   assert.equal(farmHint(apiary.x,trailZ(apiary.x)),"Orchard Farm · Meadow Trail");
+  assert.equal(district(748,-1123),"Market Street");
+  assert.equal(district(770,-1091),"Market Street");
   assert.ok(fieldRise(800,-1079)>3);
   for(const x of [783.3,792.1,800,809.8,814.6])for(const z of [-1095.6,-1082.7,-1066.4]){
     const down=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0));
@@ -1062,6 +1064,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   for(let x=trailhead.x;x<=869;x+=.22){
     const z=trailZ(x),scale=trailScale(x),h=clear(x,z);
+    assert.equal(district(x,z),"South Inlet");
     for(const side of [-1,1]){
       const edge=z+side*.53*scale;
       assert.ok(Math.abs(clear(x,edge)-h)<.012,`cross slope at ${x}`);

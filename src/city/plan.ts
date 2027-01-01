@@ -6,6 +6,9 @@ export const streets = [-2700, -2510, -2320, -2130, -1940, -1750, -1610, -1470, 
   -1000, -890, -780, -630, -490, -350, -200, -27, 150, 340, 540, 740];
 export const harbor = -1454;
 export const southInlet={north:780,south:3760,west:770};
+// Include the orchard apron between the city and the main valley grid.
+// The terrain cut and the map use the same limits, including both verges.
+export const orchardGate:[number,number,number,number]=[749,southInlet.north,-1208,-1092];
 export const wharves=[-2380,-2120,-1380,-80,280];
 export const warehouseBay={width:25,depth:68,z:harbor-53};
 export const hasWarehouse=(x:number)=>x>=-1800;
@@ -60,7 +63,8 @@ export const home: Record<"truck" | "plane", Pose> = {
 export function district(x: number, z: number) {
   // The Marina Way curb, Southport crossing and both Orchard Walk
   // benches belong to the same stop as the farmland beyond the gate.
-  if(x>=orchardParking.x-halfRoad && x<southInlet.north && Math.abs(z+1150)<=18)return orchardParking.name;
+  if(x>=orchardParking.x-halfRoad && x<orchardGate[1] &&
+     (Math.abs(z+1150)<=18 || x>=orchardGate[0] && z>=orchardGate[2] && z<=orchardGate[3]))return orchardParking.name;
   if(x>=southInlet.north && x<=southInlet.south && z>=harbor && z<=southInlet.west)return "South Inlet";
   if(z>1268) return z>=6110 ? "Eagle Lookout":z>=4520 ? "Cedar Pass":z>=2110 ? "Ridge Highway":"Alder Heights";
   if (Math.abs(x-soundPier.x)<pier.width/2 && z<harbor+19 && z>harbor-pier.length) return soundPier.name;

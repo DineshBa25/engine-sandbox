@@ -1190,4 +1190,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Carry the crosswalk past the bench through a new opening in the hedge and rails. Match the sloped concrete, gravel, map and collision geometry.
 - [x] Connect the orchard, observation hive and Lavender Hill on foot. Shape the land behind the apiary and light the bends without narrowing the walk.
 - [x] Let a visitor slide both shutters, watch workers move across the comb and close the cabinet. Keep the view under player control.
+- [x] Keep the South Inlet label through the bend. Check the tablet map at the gate, between the red alders and at the front of the hive.
 - [ ] Walk from the crossing to the hill in sunlight on a physical Android screen. Check the legibility of the entrance, motion of fine flowering stems and comfort of the viewing angle close to the window.
+
+- [ ] Profile the Southport-facing view from the orchard on physical Android hardware. Compare ground shading and distant foliage separately. The new view took 9.7% longer in the median software-rendered pair. Preserve the path lighting, near flowers and readable lettering.

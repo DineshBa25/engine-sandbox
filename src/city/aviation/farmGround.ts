@@ -1,11 +1,11 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
-import {harbor,southInlet} from "../plan";
+import {harbor,orchardGate,southInlet} from "../plan";
 import {gravelStart,orchardApron,trailhead} from "../orchardEntry";
 
 const {north,south,west}=southInlet;
 export const bottomland:[number,number,number,number]=[north,south,harbor,west];
-export const orchardGate:[number,number,number,number]=[749,north,-1208,-1092];
+export {orchardGate};
 const width=south-north,depth=west-harbor;
 export const channelX=(z:number)=>2070+.284*(z-harbor)+95*Math.sin(z/238)+32*Math.cos(z/83);
 const alignments=[
