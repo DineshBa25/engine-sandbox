@@ -1141,4 +1141,6 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Carry the worn wheel paths through the farmyard bends and use them to break up the reflection of each lamp in the rain. Keep the bright patches on the sloping road.
 - [x] Preserve the broad low beam down the street while separating the foreground at the actual lamp heights of the Integra and Sierra.
-- [ ] Check the edge of the gravel with one axle on Southport pavement, both directions of travel and the rear camera. Compare the high beam and fog lamp controls in rain on Android hardware.
+- [x] Cross the Southport apron in Drive and Reverse. Check the pair of brake and reversing light reflections where the two surface types meet. Try high beams and fog lamps in the cab at 844 × 390 and 320 × 568 in rain.
+- [x] Align the glow with the fixed headlight and tail lamp housings and keep the Integra optics in front of the reflector cups.
+- [ ] Pause with one axle on each side of the seam. Check it in the rear camera and on an Android phone, including the transition from high beams back to low beams with fog lamps.

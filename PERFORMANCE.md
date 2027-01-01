@@ -6374,3 +6374,38 @@ On foot, both stops moved with the post. The wider portrait field of view keeps 
 First load to a drivable state in the final replays took 177.0 s by day and 176.8 s at night, with the suite and other browser jobs sharing four CPU cores. These times include offline routing and shader initialization. The initial rainy view read 811.6 MiB of JavaScript heap. The next reading was 508.7 MiB without forcing collection. The readings exclude native and GPU memory.
 
 At the last stop after restarting the Sierra, the clock-controlled harness measured a median of 986 ms in chase and 2,114 ms in the cab at 844 × 390. Each sample advances three simulation steps, submits one measured image and reads a pixel back synchronously. The cab also renders the rear target. Eight samples per camera after two warmups ranged from 647 to 2,064 ms and 1,212 to 3,031 ms respectively. These are software-renderer harness times, including waits for the GPU process. They cannot establish a hardware frame rate.
+
+### Orchard Farm wheel tracks · daylight
+
+The matched Sierra runs used the same start on the service lane in Android builds 1798774557 and 1798776713. Offline Chromium loaded the game files from each build with a draw counter and a controlled simulation clock. The new lamp glow is inactive in daylight. Counts include the passes used to display the frame, including shadows and mirrors.
+
+| Emulated viewport and view | Draw calls before → after | Triangles before → after | Geometries after | Textures after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 844 × 390, lane by the barn | 798 → 798 | 959,475 → 959,475 | 407 | 31 | 501.0 MiB |
+| 844 × 390, cab with mirrors | 988 → 986 | 1,787,258 → 1,787,394 | 620 | 85 | 505.6 MiB |
+| 1280 × 720, approaching the bay | 781 → 782 | 852,797 → 854,553 | 623 | 86 | 508.4 MiB |
+| 320 × 568, approaching the bay | 767 → 766 | 698,321 → 698,301 | 623 | 86 | 507.3 MiB |
+
+For the 1280 × 720 parking approach, I measured absolute luma differences between horizontally neighbouring pixels in two unobstructed gravel patches. The mean rose from 5.07 to 6.42 behind the pickup (201 × 85 pixels starting at 260, 570) and from 4.78 to 7.00 in the service lane (160 × 32 starting at 971, 476). These are local contrast readings in the captured image on a 0–255 scale using Rec. 709 weights. The raster resolution stayed fixed. Compare the same regions visually at actual size to see whether the extra variation reads as stone.
+
+### Paired lamps at night
+
+The Integra faced visitor parking in rain. The Sierra faced the junction in Pine Hills in clear weather. Both were stationary in Drive with the brake held. The scatter mesh submitted 32 triangles for the Integra and 20 for the Sierra in each of these 844 × 390 captures. The Sierra added one draw. The new ground reflection path also removes work from the flat street pass at the farm.
+
+| Car and view | Draw calls before → after | Triangles before → after | Geometries after | Textures after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Integra, chase | 357 → 357 | 1,397,490 → 1,398,058 | 182 | 33 | 504.8 MiB |
+| Integra, driver | 416 → 415 | 1,632,107 → 1,632,667 | 244 | 48 | 502.9 MiB |
+| Sierra, chase | 932 → 933 | 1,593,873 → 1,593,893 | 474 | 41 | 500.6 MiB |
+| Sierra, driver | 1,563 → 1,564 | 3,629,911 → 3,629,931 | 822 | 91 | 504.4 MiB |
+
+For the Integra chase view, three 12 × 8 patches across the brake reflection started at y = 304 and were centred at x = 398, 430 and 465. Mean red channel values went from 130.8, 71.8 and 113.3 to 171.6, 15.6 and 187.5. The darker valley between two brighter patches matches the separated reflections visible in the screenshot. The channel values describe the final image only.
+
+Two pages in one Chromium process ran the Integra in rain at the same point on the service lane. The order of rendering the two builds alternated in each pair. Each measurement covers three simulated steps, submission of one image, and a synchronous pixel readback. The lamp state and car position matched at the end. Of 14 pairs per camera, I discarded the first two to warm the caches.
+
+| Camera | Median ms before → after | Median change within each pair | Faster pairs | Range after, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Chase | 1,724 → 1,583 | −10.9% | 10 of 12 | 1,112–3,776 |
+| Driver with mirror | 2,379 → 2,271 | −7.2% | 7 of 12 | 1,742–3,043 |
+
+The software renderer had substantial timing variation, especially with the mirror active. The run found no consistent slowdown. The first page reached the road in 89.4 seconds and the second in 51.3 seconds. The second could reuse compiler caches, so those times do not establish a load time improvement. Both frame and load measurements require a hardware follow-up.
