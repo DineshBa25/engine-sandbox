@@ -4112,3 +4112,7 @@ The red and gray utility tractor is an original model. The [8N dimensions publis
 The tractor sits on the flat strip between two planted drains. Its front points down local −X. `tractorSite.ts` supplies the same yaw, wheel centres and ground reference to the model, collision checks and gravel shader. Three rotated contact regions let a visitor approach a footboard without going through a rear wheel. The normal seat system keeps the return pose and the selected road vehicle. The elevated pan uses a per-seat eye height above the walking surface.
 
 The two lenses, tail lens, badges and dashboard share an atlas. Their colours use a dynamic buffer because city setup compacts static colours before the first upload. Turning on the lamps updates the panel, lenses and a boolean in the existing soil material. Two spreading lobes illuminate the gravel. The reflected view direction controls the glint when wet. Tyre contact stays dark as cloud cover reduces the cast shadow.
+
+### Walking around the Glasshouse
+
+The room becomes eligible 136 m from the house so that a visitor can see in through the windows. Its two vanity mirrors share a reflector restricted to layer 12. The house keeps suite furnishings behind the observer available to that reflector. The outdoor scene can use the final walking camera even while the room is eligible. Finishing the deferred view with that camera lets the field batches test the actual eye distance before uploading their instances. The plants, pickable fruit and nearby canopy retain their original meshes.

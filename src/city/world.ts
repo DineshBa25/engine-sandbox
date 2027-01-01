@@ -419,8 +419,10 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     if(balloon)house.flyBalloon(balloon.elapsed);
     if(outside.visible && house.room.visible)house.view.prepare(camera);
     if(walkView) {
-      // Keep nearby props in every direction around the reflection camera.
-      city.view.prepare(outside.visible && !house.room.visible ? camera:undefined);
+      // The suite mirrors see only layer 12. The room keeps reflected
+      // furniture in view independently. Always filter the outdoor scene
+      // against the walker's final lens, even beside the Glasshouse.
+      city.view.prepare(outside.visible ? camera:undefined);
       renderTraffic(walkView);
       const {x,z,height}=walkView;
       if(outside.visible)city.detail(x,z,height,light.hazeDepth,inFarmhouse(x,z));

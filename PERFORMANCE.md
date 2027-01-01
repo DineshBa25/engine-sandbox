@@ -6913,3 +6913,14 @@ The browser repeated the same saved approaches with a seeded clock. The camera a
 | Sierra chase, dipped, Orchard Walk | 36–46 m | 377 | 13.1 | 25.9 |
 
 The matched 1,688 × 780 chase views retained the same draw and triangle counts. The Sierra at the farm submitted 763 draws and 717,774 triangles. The Integra on the hill submitted 409 draws and 1,537,730 triangles. The measurements use Chromium with software WebGL.
+
+### The first steps on Ridge Highway by the Glasshouse
+
+At a stop near the Alder Heights sign, the outdoor camera position and projection matched before and after the walking fix. Both captures used a buffer of 844 × 346 in a landscape viewport of 844 × 390. The development build already had the new headlamps.
+
+| After stepping out of the Integra | Triangle draws | Triangles | Instanced triangles |
+| --- | ---: | ---: | ---: |
+| Outdoor filter disabled near the house | 448 | 11,745,155 | 9,918,921 |
+| Filter using the final walking camera | 399 | 1,949,394 | 175,377 |
+
+The earlier frame included 3,136 vineyard shoots, 3,136 grape bunches, 900 berry shoots and 1,440 tomato instances in South Inlet. The second frame submitted none of these. The total triangle count fell 83.4%. The images matched within one level per channel on 99.989% of pixels. In separate views of the suite vanity, the reflection target still received 24 submissions in landscape and 13 in portrait. Turning away hid the reflector. These results describe the tested views in software WebGL.

@@ -1232,3 +1232,4 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Carry headlight detail along Orchard Walk and the climb from Westview. Check the wet lane from the driver's seat and behind both cars.
 - [x] Give the two LED systems more reach while preserving the opposing cutoff, fog beams and independent wall stops.
 - [ ] Check the visibility of wheel tracks through a wet windscreen on physical hardware at normal display brightness.
+- [x] Stop beside the Alder Heights sign and verify that stepping out no longer submits individual grapes and tomatoes across town. Check both vanity mirrors from within the suite.

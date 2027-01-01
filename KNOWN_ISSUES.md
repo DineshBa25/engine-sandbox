@@ -1358,3 +1358,7 @@ The tractor is a parked exhibit. Choose **Walk** at Orchard Farm, turn away from
 ### Headlamp visibility
 
 The light patterns and the response of the road are visual approximations. Screenshot brightness measures the displayed pixels. It cannot establish real illumination in lux or a safe stopping distance. The city and highway use a short depth fan for nearby obstructions. The farm gravel uses the centre ray of each projector, so a narrow off-axis object can still miss the shadow. Check glare, rain and visibility on a phone at its normal brightness.
+
+### Distant crops in the walking view
+
+Walking near the Glasshouse previously made detail batches in South Inlet ignore the eye position. Build 1798832686 restores camera filtering. The reduction in submitted geometry was measured at the Alder Heights stop. Actual improvement in frame pacing or Auto resolution on Android remains unmeasured.
