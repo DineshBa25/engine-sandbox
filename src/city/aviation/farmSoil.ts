@@ -1,4 +1,5 @@
 import {orchardSoil} from "./orchardSoil";
+import {roadStone,stoneFinish,crushedStone} from "./roadStone";
 import {flowerSoil,flowerLight} from "./lavenderSoil";
 import {meadowSoil,meadowLight} from "./meadowSoil";
 import {roseShade} from "./roseShade";
@@ -226,11 +227,13 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   // Track the second map on the material so the normal city teardown owns it.
   mat.alphaMap=yard;
   const shade=orchardShade(trees);
-  mat.addEventListener("dispose",()=>{shade.dispose();marks.dispose();});
+  const aggregate=yield* roadStone();
+  mat.addEventListener("dispose",()=>{shade.dispose();marks.dispose();aggregate.dispose();});
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
     shader.fragmentShader=lightField(shader.fragmentShader,true);
     shader.uniforms.groveMap={value:shade};
+    shader.uniforms.aggregateMap={value:aggregate};
     shader.uniforms.wheelMarks=marks.mask;
     shader.uniforms.groveFrame={value:shadeFrame};
     shader.uniforms.groveTime=light.sky.phase;
@@ -251,7 +254,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.fragmentShader=`
       ${survey}
       ${valleyFunctions}
-      uniform sampler2D borderGrass, groveMap, wheelMarks;
+      uniform sampler2D borderGrass, groveMap, wheelMarks, aggregateMap;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform float canalClock;
       uniform vec3 riverSky;
@@ -264,6 +267,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       ${gardenLight}
       ${roseShade}
       ${arborLight}
+      ${stoneFinish}
       // Scattered small chips in the worn return road. Rotate the grid
       // away from the wheel tracks and stop before individual chips alias.
       float roadChips(vec2 at,vec2 px){
@@ -380,6 +384,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // The orchard road has completely blended into the valley
         // survey by station 1575. Keep screen derivatives outside.
         float apron=0.,route=0.;
+        vec2 stoneTilt=vec2(0.);
         if(fieldMetres.x<1575.){
           float alley=(1.-smoothstep(24.,42.,abs(lateral)))*(1.-smoothstep(927.,1005.,fieldMetres.x));
           vec3 sward=mix(vec3(.094,.145,.037),vec3(.222,.251,.062),.55+.61*coarse.z+.3*gravel.x);
@@ -390,7 +395,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           // Radiused returns at both farm gates. Two pairs of worn paths
           // converge into the sealed apron at Southport Road.
           float corner=max(0.,6.-abs(mainPath-drive))*step(0.,lateral)*step(entry,11.);
-          float d=min(mainPath,drive)-corner*corner/24.+.24*coarse.x+.12*gravel.z;
+          float shoulder=.29*coarse.x+.16*gravel.z+.11*chips.r+.086*flecks.b;
+          float d=min(mainPath,drive)-corner*corner/24.+shoulder;
           apron=1.-smoothstep(${gravelStart}.,${gravelStart+3}.,fieldMetres.x+gravel.g);
           float radius=3.27+.43*apron;
           float edge=d-radius;
@@ -424,19 +430,19 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             // Through traffic packs two pairs of paths into the crown.
             // Lighter tracks peel off into the side road and farm drive.
             float jitter=.17*coarse.x+.11*gravel.z+.058*chips.r;
-            float through=abs(abs(mainPath-1.64+jitter)-.81);
+            float wander=.104*sin(.154*fieldMetres.x+1.1*sign(lateral))+.15*coarse.g;
+            float through=abs(abs(mainPath-1.64+jitter+wander)-.81);
             float turning=abs(abs(d-1.64)-.81);
             float rut=min(through,turning+.19*(1.-smoothstep(0.,5.,lateral)));
-            float wear=1.-smoothstep(.054,.53,rut);
+            float wear=1.-smoothstep(.054,.53+.28*gravel.r+.16*coarse.g,rut);
             float lane=route*(1.-smoothstep(-.16,.31,edge));
             gravelBed=max(gravelBed,lane);
             rutDepth=max(rutDepth,lane*wear);
             float width=max(footprint.x,footprint.y);
             float beads=(1.-smoothstep(.012,.058,abs(rut-.165)))*(1.-smoothstep(.024,.15,width));
-            float rock=roadChips(fieldMetres,footprint);
-            vec3 tone=mix(vec3(.38,.309,.219),vec3(.214,.159,.107),wear);
+            vec3 tone=mix(vec3(.365,.299,.221),vec3(.19,.146,.107),wear);
             tone*=1.-.24*apron+.089*beads+.21*gravel.b+.18*chips.r;
-            tone*=mix(rock,1.,.62*wear);
+            ${crushedStone}
             vec3 verge=mix(tone,vec3(.128,.177,.047),smoothstep(-.15,.34,edge+.16*chips.b+.12*flecks.g));
             diffuseColor.rgb=mix(diffuseColor.rgb,verge,route);
           }
@@ -836,6 +842,13 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             float sky=1.-smoothstep(.08,.83,abs(eye.y)+.17*rock);
             totalEmissiveRadiance+=riverSky*pools*sky*breaks*.43;
           }
+        }
+      `)
+      .replace("#include <normal_fragment_maps>",`
+        #include <normal_fragment_maps>
+        if(stoneTilt!=vec2(0.)){
+          vec3 slope=mat3(viewMatrix)*vec3(stoneTilt.x,0.,stoneTilt.y);
+          normal=normalize(normal+slope*(1.-.56*roadFilm));
         }
       `);
   };

@@ -5082,3 +5082,13 @@ The final TypeScript check, production build and all 1,232 tests passed. The APK
 The two timing runs compared the signed game files at the same coordinates. Both used 1223 × 565 buffers. The median time increase within 48 matched pairs was 9.7% in software WebGL. See PERFORMANCE for the timing distribution and renderer counts. Android hardware timing remains open.
 
 At 13:47 UTC on January 1, GitHub showed main at `d2b3197` and dev/mobile-simulator at `e30ba5b`. The public city still returned `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The map build contains `index-D3Zz5VSv.js` and `world-CBkhzRs9.js`. The hosting window reopens at 17:54:42 UTC. The existing rollout job must verify a successful preview before advancing main and checking the public city.
+
+### Stone on Orchard Walk and Meadow Trail · January 1, 2027
+
+The two long tracks out of the orchard looked painted on, particularly under the pickup. Now each lane has a worn pair of tyre paths with loose grey aggregate around them. Lighting catches individual chips. Rain darkens the ruts and softens the relief. Meadow Trail uses finer gravel with a packed centre and a loose edge. A first version changed colour where the stones merged into the distance. Build 1798812427 uses the measured average of the stone texture there.
+
+The Sierra drove into Port Alder in daylight and the Integra repeated the run in night rain. Both made all nine stops without blocked travel in the controlled browser replay. In a separate trip the Integra parked on Marina Way. The driver crossed Southport on foot, sat at the bench, walked through the arch and opened and closed the observation hive. I inspected driver, chase and walking frames. The walk included 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720 touch layouts in Chromium. The ten-pair offline gallery passed image decoding, size, slider, controls and layout checks at widths of 320 and 1280 pixels.
+
+At the same buffer size, the mean difference between adjacent pixels on the gravel beside the Sierra rose from 3.83 to 5.58 on an 8-bit scale. In the same view, hiding scenery behind solid buildings saved 20 calls and 65,252 triangles. PERFORMANCE gives the sample locations, renderer counts and the limits of this comparison. The new material occupies about 1.33 MiB including mipmaps.
+
+TypeScript, the production build and all 1,235 tests passed. The signed APK contains the same 75 files and 20 GLBs as the web build. It retained the certificate and requests no Android permissions. Its SHA-256 is `1954df3adbe18b49de171a6ed10eb0560f468de7b9a87d087646733be848d922`. The browser checks use the game files extracted from the APK. Installation, frame pacing and motion on physical Android hardware remain untested.

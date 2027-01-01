@@ -6769,3 +6769,29 @@ Median work rose from 1,040 to 1,046 calls and 1,245,246 to 1,263,095 triangles.
 A diagnostic run forced a WebGL readback at each change of draw category. The open garages alone accounted for 113,780 submitted triangles in the parked Sierra view. The readbacks serialize the pipeline and overstate elapsed time. They helped identify work to remove. The separate frame comparison does not insert those stalls.
 
 I replayed the same camera, clock and 1223 × 565 buffer before and after screening city geometry, with the gravel unchanged. On this run the Seaport Terrace garage was fully hidden. The other two garages stayed on screen. The renderer submitted 1,026 draws and 1,197,535 triangles, down from 1,046 and 1,262,787. Garage geometry accounted for 31,988 of the 65,252 triangles saved. The renderer retained 537 geometries and 70 textures, down from 551 and 72. In the 1688 × 780 PNGs, 1,004 pixels had any RGB difference. Only one pixel differed by more than five levels in an 8-bit channel. This checks one camera pose. It cannot rule out a visible change in another view.
+
+#### Driving on the revised gravel
+
+The signed game files in 1798807761 and 1798812427 followed the same two routes from x = 837 m to 672 m. The Sierra ran in daylight and the Integra in rain at night. All nine stops matched exactly in the daylight run and to within 8 mm in the rain. The driving buffer stayed at 1223 × 565 on an emulated 844 × 390 phone. Each pair lists the earlier result first. Calls and triangles include shadow and mirror passes. Texture and geometry counts are totals retained by the renderer.
+
+| View | Calls | Triangles | Geometries | Textures | JS heap in MiB |
+|---|---:|---:|---:|---:|---:|
+| Sierra chase, orchard bend | 1,046 / 1,026 | 1,263,034 / 1,197,782 | 554 / 540 | 72 / 71 | 551 / 550 |
+| Sierra driver, apiary | 1,465 / 1,443 | 2,100,905 / 2,031,997 | 899 / 885 | 114 / 113 | 536 / 543 |
+| Sierra chase, Marina Way | 1,186 / 1,164 | 1,455,536 / 1,383,188 | 972 / 958 | 167 / 166 | 540 / 546 |
+| Integra chase, orchard bend | 466 / 463 | 1,476,755 / 1,437,299 | 228 / 228 | 47 / 48 | 543 / 550 |
+| Integra driver, apiary | 528 / 528 | 1,902,629 / 1,867,397 | 321 / 321 | 73 / 74 | 544 / 554 |
+| Integra chase, Marina Way | 500 / 493 | 1,606,233 / 1,562,469 | 529 / 529 | 105 / 106 | 551 / 560 |
+
+The stone map adds one 512 × 512 RGBA8 texture with mipmaps, about 1.33 MiB. The number of other textures that the renderer needs depends on what the buildings hide. The instrumented browser took 175 seconds to settle for the Sierra and 181 seconds for the Integra. Both ran alongside the test suite in software WebGL with the test clock. These are cloud session timings. The two software sessions do not measure phone launch time.
+
+For a direct check on the softness of the road, I measured the mean absolute difference between horizontally adjacent pixels in the same 1688 × 780 screenshots using Rec. 709 luma weights on 8-bit RGB values. Each rectangle starts at the listed pixel measured from the upper left. These values describe local contrast. They cannot tell us how fine stone moves across the screen on a phone.
+
+| Surface | Left, top | Width × height | Previous | New |
+|---|---|---|---:|---:|
+| Day, beside the Sierra | 550, 525 | 175 × 90 | 3.83 | 5.58 |
+| Day, behind the Sierra | 745, 531 | 305 × 60 | 2.73 | 4.26 |
+| Night rain, beside the Integra | 550, 525 | 175 × 90 | 0.85 | 1.32 |
+| Walking through the meadow | 700, 600 | 178 × 110 | 3.43 | 4.64 |
+
+At the meadow bend the 3D buffer stayed at 1223 × 501. The main and shadow passes went from 813,820 triangles to 801,664 in the same 133 calls. With the hive open they went from 1,018,839 to 957,359 triangles and from 618 to 616 calls.

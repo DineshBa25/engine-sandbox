@@ -1326,3 +1326,9 @@ South Inlet on the city map leads to the parking bay on Marina Way. Cross Southp
 Cars queue at the stop line beside the parking bay. The bay has no reserved gap for pulling out. Wait for an opening in traffic before steering back onto Marina Way. Southport traffic has priority. Stop before the crossing and check for traffic in both directions. Physical Android installation and sustained performance on this route still need checking.
 
 On the cloud renderer, the parked Sierra view toward Southport took 9.7% more time in the median of 48 paired samples. Individual results varied widely. The comparison file keeps full-resolution PNGs and needs about 60 MiB of storage. On a phone with limited memory the individual screenshots are easier to load.
+
+### Orchard Walk surfaces
+
+The lights pick out individual stones close to the camera. Farther away they merge into the road colour. The small chips affect shading, while the tyre contact surface follows the underlying road crown. Check for shimmer along the margins on a moving phone. The new ten-view comparison is about 35 MiB. Its actual-size control shows the recorded pixels.
+
+From the last parking bay on Marina Way, the lawn on the town side of Southport still looks bare beside the farm. Keep the path to the ramp and the view of crossing traffic clear when planting this corner.

@@ -1194,3 +1194,11 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [ ] Walk from the crossing to the hill in sunlight on a physical Android screen. Check the legibility of the entrance, motion of fine flowering stems and comfort of the viewing angle close to the window.
 
 - [ ] Profile the Southport-facing view from the orchard on physical Android hardware. Compare ground shading and distant foliage separately. The new view took 9.7% longer in the median software-rendered pair. Preserve the path lighting, near flowers and readable lettering.
+
+### Road and footpath at Orchard Farm
+
+- [x] Bring out worn tracks and crushed stone in sun and rain. Match the finer gravel on Meadow Trail and keep the colour steady at the limit of visible detail.
+- [x] Check the Sierra and Integra from both cameras. Stop drawing distant garages and batches completely screened by an opaque wall, including checks in the mirrors.
+- [x] Park, cross Southport on foot, sit at the bench and operate the shutters. Check five emulated screen sizes from 320 × 568 to 1280 × 720.
+- [ ] Check moving gravel and wet highlights on a physical phone. Compare with the gravel in the two driver views in the gallery.
+- [ ] Finish the lawn beside the Marina Way parking bay. Keep the sight lines across Southport, the sidewalk and the crossing open.

@@ -37,7 +37,12 @@ export const meadowSoil=`
     if(border<1.19){
       float worn=1.-smoothstep(-blur,.142+blur,border+grit*.8);
       vec3 aggregate=mix(vec3(.41,.314,.212),vec3(.221,.152,.098),smoothstep(-.53,.26,border+grit));
-      aggregate*=roadChips(fieldMetres,footprint)*max(.22,1.+1.22*grit+.51*chips.r-.38*moisture);
+      // Foot traffic packs the centre. Loose screenings accumulate at
+      // the grassy margin and around the widened observation landing.
+      float fines=.53+.41*smoothstep(-.68,-.04,border+grit);
+      aggregate=stoneFinish(aggregate,fines,worn,fieldMetres,dx,dy,1.38,
+        max(footprint.x,footprint.y),stoneTilt);
+      aggregate*=max(.22,1.+1.22*grit+.51*chips.r-.38*moisture);
       diffuseColor.rgb=mix(diffuseColor.rgb,aggregate,worn);
     }
     // Contact underneath the mounting feet and behind the supers.
