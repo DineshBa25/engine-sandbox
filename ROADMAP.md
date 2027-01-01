@@ -25,8 +25,11 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Filter vine arms and trunks independently in both cameras, trim transparent leaf edges and verify the aisle and fruit at walking height.
 - [x] Compare the parked Sierra with and without the vineyard and valley floor. Repeat in isolated scenery from above the hill and at the same height above each road.
 - [x] Reduce overlapping panels on the hill, skip the underside of the soil and repeat the paired Sierra measurements. Share the new veined leaf designs between close and distant views.
+- [x] Skip the first orchard's yard, road and seed bed calculations past the end of the gravel blend. Compare the original orchard, canal approach, turnout and hillside in fixed views.
 - [ ] Bring the complete uphill view back within the original frame budget. Compare the soil, vehicle shadow pass, foliage and buildings at the same stop before rolling out the vineyard.
-- [ ] Bring individual leaves up to eye height on the outside row. Check the curtain at a picking distance in portrait and landscape, with the fruit visible below.
+- [x] Match the enamel numbers on the two ends of each grape row to the harvest prompt. Fit the timber with steel bands and plant small patches of grass in the soil around the roots.
+- [x] Bring individual leaves up to eye height on the outside row. Check the curtain at a picking distance in portrait and landscape, with the fruit visible below.
+- [x] Follow the chosen bunch after the walker stops, hand the camera back on a swipe and pick from two different rows. Compare High and Performance at the same three stops on an emulated high-density phone.
 - [x] Turn into the hilltop farmyard with the Sierra. Check the porch path and barn on foot. Inspect the new siding, overhangs and harvest truck, then drive out along the turning loop.
 - [x] Skip garden and porch triangles outside each driving camera while preserving the views near the house and in the mirrors.
 - [ ] Walk into the hilltop kitchen and inspect the garden through the rear windows. Check the drive, the porch lights and the parked truck in night rain.

@@ -6213,3 +6213,58 @@ I repeated the timing test separately at the recorded barn turn using the driver
 | 1798766243 | 1,531.3 ms | 1,291–1,702 ms | 630 | 808,006 |
 
 The second version was faster in 9 of 16 pairs but 2.0% slower by the ratio of medians. The test confirms the geometry savings with the mirrors active. It does not establish a frame time improvement or device performance.
+
+### Alder Ridge at picking distance · 1798767962
+
+These are fixed 844 × 390 scenery cameras in software WebGL. They separate the cost of the new details from the change in the walking camera angle. Each comparison starts with the source of 1798766243. The close views add modeled leaves, tendrils, hardware and small plants. Both versions use the same number of textures in every pair.
+
+| Scenery view | Draw calls before → after | Triangles before → after | Textures |
+| --- | ---: | ---: | ---: |
+| Along the uphill road | 20 → 20 | 101,986 → 102,670 | 14 |
+| Along the picking aisle | 27 → 28 | 191,307 → 214,267 | 14 |
+| Toward the row at eye level | 42 → 44 | 285,957 → 298,748 | 14 |
+| Looking down at the fruit | 9 → 11 | 16,924 → 28,352 | 14 |
+| Facing the end post | 26 → 28 | 178,930 → 192,653 | 9 |
+| Across the numbered row ends | 46 → 48 | 324,210 → 333,141 | 14 |
+
+With the new plants and hardware held constant, skipping the original orchard soil work east of the blend produced identical pixels in 16 comparisons. Seven covered the road and vines, including a night view. Nine covered the two farms, including the apple rows, pasture, driveway and porch at night. Across 12 alternating pairs after two warmups, the optimized shader was faster in seven pairs in each of the two uphill day views and eight at night. Other work was running at the time and the two night medians disagreed with the paired result. These timings alone cannot establish a speedup.
+
+### Road and picking comparisons · 1798766243 to 1798767962
+
+Both drives used the web files extracted from signed APKs in offline Chromium. A controlled clock advanced between stops with rendering suppressed. The counts include the vehicle, shadows and any active mirrors on the captured frames. Most screens were 844 × 390. The two walks used slightly different foot positions because the second walker stopped to read the new sign. Every Sierra stop was within 3 mm of the original drive.
+
+| Daylight view | Draw calls before → after | Triangles before → after | Textures after | Geometries after | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Beyond the bridge, cab | 1,023 → 1,023 | 1,400,060 → 1,400,468 | 149 | 651 | 503.2 MiB |
+| Uphill, chase | 742 → 744 | 616,865 → 618,150 | 149 | 655 | 501.8 MiB |
+| Uphill, cab | 1,030 → 1,034 | 1,399,854 → 1,402,908 | 150 | 669 | 503.6 MiB |
+| Approaching turnout, 1024 × 768 | 738 → 739 | 561,437 → 561,905 | 150 | 669 | 504.5 MiB |
+| Parked, cab | 1,027 → 1,029 | 1,348,504 → 1,350,295 | 151 | 677 | 506.7 MiB |
+| Row 56 prompt, 390 × 844 | 532 → 167 | 776,749 → 184,047 | 151 | 687 | 516.1 MiB |
+| Row 55 prompt, landscape | 474 → 443 | 914,008 → 928,961 | 153 | 691 | 509.2 MiB |
+| Back in the truck, chase | 737 → 737 | 561,915 → 561,915 | 153 | 691 | 515.1 MiB |
+
+The camera now looks down toward the fruit. The smaller count in row 56 comes largely from hiding the horizon. Row 55 still includes distant scenery. Memory peaked at 520.0 MiB of sampled JS heap, up from 517.4 MiB with the older game. Renderer textures peaked at 153 for both drives. With other browser contexts running during startup and the unit suite running during the daylight test, the new daylight and night sessions took 173.5 s and 125.6 s from navigation to the first simulated vehicle pose. The first measured stop took a further 59.1 s and 113.3 s to render, read back and capture on this software renderer. Those loads are unsuitable for estimating phone startup times.
+
+A separate 320 × 568 emulated phone at 2× device density repeated the walk to the sign and the first bunch using the controls in the game. Performance used 320 × 568 driving and 320 × 524 walking. High used 640 × 1136 and 640 × 1048 respectively. The captured screen remained 640 × 1136 in both modes. Only the 3D canvas changed resolution. A downward drag on a 320 px screen in row 55 moved the camera pitch from −35.9° to +14.3°. The view held after release.
+
+The Integra repeated the descent in rain at night. The same eight stops were within 2.2 mm of the earlier drive. Sampled JS heap peaked at 533.2 MiB, up from 521.8 MiB. Both runs reached 154 textures. The new run reached 527 geometries and the old one reached 523.
+
+| Wet night view | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Vineyard gate, cab | 686 → 686 | 1,561,399 → 1,562,127 |
+| Turnout, 1024 × 768 | 702 → 702 | 1,505,548 → 1,505,717 |
+| Descent, chase | 707 → 708 | 1,523,538 → 1,524,291 |
+| Descent, cab | 688 → 692 | 1,595,768 → 1,598,266 |
+
+### Sierra uphill timing at X ≈ 2486.8 m · 2027-01-01
+
+I opened all three builds in desktop Chromium at 1280 × 720, held the brake with the engine running and timed the chase camera. Each round rotated through one of the six possible orders. Six warmup rounds preceded 24 measured rounds. Each timing ran one 16 ms simulation step, rendered the scene and read one pixel back from WebGL. The cars remained stationary. Horizontal coordinates of the two vineyard builds agreed and were about 11 mm from the pre-vineyard car. The grade and the resulting camera pitch differ. CPU time sums the browser process tree across cores, including the other open pages. The middle half uses inclusive quartiles.
+
+| Terrain and build | Median frame | Middle half | Median browser CPU | Median draws | Median triangles |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original hill, 1798757457 | 1,224.4 ms | 991–1,577 ms | 4,885 ms | 734 | 587,289 |
+| Vineyard and barn, 1798766243 | 1,323.9 ms | 1,001–1,811 ms | 5,160 ms | 741 | 612,732 |
+| New vines and soil change, 1798767962 | 1,446.7 ms | 1,138–1,786 ms | 5,625 ms | 741 | 613,196 |
+
+The new build took 18.2% longer by the ratio of medians against the original hill and was faster in 7 of 24 pairs. Relative to 1798766243 the median was 9.3% higher. It was faster in 11 of 24 pairs, with a median paired time change of +6.5%. The latter comparison adds only 464 triangles at the median with no additional draw calls. The differences vary considerably across rounds. This experiment cannot assign the difference to a specific part of the rendering work. It also cannot establish device FPS. The uphill regression remains open.

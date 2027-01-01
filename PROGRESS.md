@@ -4841,3 +4841,21 @@ The signed web files completed the 229 m drive again from the turnout, with the 
 The January 1 check at 01:22 UTC found `d2b3197` on main and `e30ba5b` on the remote development branch. The public city still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The hosting limit and the unresolved vineyard timing still apply. The scheduled release check covers the earlier canal checkpoint.
 
 The offline Alder Ridge tour contains 16 pairs. It starts with the approach and harvest views from the earlier vineyard work, follows the latest Sierra replay into the farmyard and ends with the older Integra rain comparison. The route notes identify each stage. I checked that both images of every pair decoded at matching dimensions, that the gallery fit at 320 px and 1280 px, and that the divider controls and actual-size toggle worked offline.
+
+### Walking among the grapes · 2027-01-01
+
+At the first row 56 stop the old prompt offered grapes while the screen showed a wall of leaves. The new view opens below the foliage and eases toward the selected bunch when the walker stops. The new growth includes veined leaves, raised tips, side shoots and tendrils. Numbered timber posts correspond to all 56 planted rows. The numbers continue on the other side of the service aisle. A separate shader change in `6546a3d` skips work from the original orchard beyond the end of the road blend.
+
+I drove the Sierra over Orchard Bridge and up to the gravel turnout. I stopped the engine, walked to the number plate and picked the first bunch. At row 55 I dragged down on the touchscreen to look up past the leaves. The camera stayed up and I could still pick the second bunch. I returned to the truck, restarted and drove out past the gate. No travel blocks, resets or browser errors were recorded. The seven stops ran from X = 2287 m to 2662.9 m on the same loaded road. The script used gamepad input for driving, keys to walk and touch to interact. The clock advanced in controlled steps and frames were captured at stops.
+
+At 320 × 568, 390 × 844, 844 × 390 and 1024 × 768 the first bunch projected at 50% of the width and 54.2% of the height of the 3D canvas. The controls cleared it in every capture. A second walk on an emulated 320 px phone compared High and Performance by the sign, on the turnout and when facing the fruit. The native APK has not been run on a phone.
+
+The TypeScript build, production bundle and 1,215 tests passed. Android build 1798767962 contains `index-BDOsgvml.js` and `world-BCH0JMWo.js`. The same certificate signed both this build and 1798766243. The v2 and v3 signatures verified. All 75 web files, including 20 GLBs, matched the build output. The manifest requests no permissions. The SHA-256 of the 13,278,052-byte APK is `7add1a82dd3848721f64452536af1233611f7a19b620c6e1da14b70e7fb11e98`.
+
+At 01:59 UTC the GitHub branches still pointed to `d2b3197` on main and `e30ba5b` on dev/mobile-simulator. The public city still loaded `index-BwhhaOob.js` and `world-CjKXq6E0.js`. The scheduled check after the hosting limit expires covers the earlier canal checkpoint only.
+
+The Integra completed the rainy descent from the top of the hill toward Orchard Bridge. All eight stops from X = 2792 m to 2306.1 m matched the previous drive within 2.2 mm. There were no recorded contacts, resets or browser errors. The route included the wet gate and the view through the wipers, the tablet and narrow phone views on the ridge and the downward view between mustard and vines.
+
+The offline Alder Ridge Walk gallery includes 17 pairs. The opening frames use the same stop before the vineyard was planted and in 1798767962. Five fixed scenery pairs isolate the new vegetation and fittings. The other comparisons cover driving, picking, manual look, the basket and three resolution tests. At 320 and 1280 px I checked that every pair decoded, fit the page and responded to the comparison buttons and the actual-size control.
+
+In a separate three-build comparison, median frame time at the uphill stop remained 18.2% above the original hill on software WebGL. The latest build also recorded a higher median than 1798766243 with large variation between rounds. PERFORMANCE.md records all three results. The uphill work remains local.

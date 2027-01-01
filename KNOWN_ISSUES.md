@@ -1234,3 +1234,11 @@ The second optimization reduced median full-frame time slightly compared with th
 The gates on the gravel drive are open. The hay barn and shed at the top are solid buildings. Their sliding door handles and tracks are exterior details. The green flatbed is parked scenery. To use a working barn door, return to the packing shed at Orchard Farm. The painted contact shadows under the parked trucks stay in place as the sun moves.
 
 The porch and garden visibility pass saves the most work as the car passes a house. Both models remain in full view at the gate. The camera change does not address the earlier uphill frame time increase. The first heap sample on the optimized drive reached 803 MiB, then dropped below 500 MiB with the Sierra farther up the drive. The cause of this transient peak is unconfirmed. Check startup and heap pressure on an Android device before rollout.
+
+### Picking at Alder Ridge in 1798767962
+
+The centered view now follows the selected bunch when the walker pauses facing it from a level view. Moving or looking around takes priority. If you approach sideways, look toward the row or tilt down to see the fruit. The prompt can remain available when you deliberately look away. On the 320 px portrait screen the prompt covers part of the basket until the prompt clears.
+
+The trellis still has a textured layer behind the new individual leaves. A leaf can look soft when very close, especially at 1× resolution. On high-density screens, Driving controls → City graphics → High helps the edges of the leaves, wires and posts. Sustaining that setting can cost more power and frame time. The phone comparisons used Chromium emulation. The Android package still needs testing on physical hardware.
+
+The 24-round desktop comparison in PERFORMANCE.md still places the current uphill median 18.2% above the original hill. The measurements are noisy and the isolated soil change preserved all 16 tested views. Keep the release check on the pre-vineyard canal checkpoint while investigating the complete scene.
