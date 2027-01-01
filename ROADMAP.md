@@ -1226,3 +1226,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Check all four tyre contacts and both footboards. Keep the selected car and the place where the visitor stepped up.
 - [x] Keep the gauge faces legible behind the steering wheel and give the headlamps separate pools on the gravel.
 - [ ] Check the instrument lettering, tread edges and rain reflections in motion on an Android phone. Compare Auto with High while walking from the windmill to the packing house.
+
+### The road to Orchard Farm after dark
+
+- [x] Carry headlight detail along Orchard Walk and the climb from Westview. Check the wet lane from the driver's seat and behind both cars.
+- [x] Give the two LED systems more reach while preserving the opposing cutoff, fog beams and independent wall stops.
+- [ ] Check the visibility of wheel tracks through a wet windscreen on physical hardware at normal display brightness.

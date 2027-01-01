@@ -1354,3 +1354,7 @@ In build 1798822009 the populated garden at the Sierra bay took 12.1% longer tha
 ### Orchard Farm tractor
 
 The tractor is a parked exhibit. Choose **Walk** at Orchard Farm, turn away from the house and cross the gravel toward the windmill. Stand beside the tractor to **Climb on**. Switch on the lights and choose **Stand up** to see them from outside. The switch holds its state during the visit. The engine stays off and the gauges show resting values. The light pools are local to the yard surface. They do not cast new dynamic shadows through passing vehicles.
+
+### Headlamp visibility
+
+The light patterns and the response of the road are visual approximations. Screenshot brightness measures the displayed pixels. It cannot establish real illumination in lux or a safe stopping distance. The city and highway use a short depth fan for nearby obstructions. The farm gravel uses the centre ray of each projector, so a narrow off-axis object can still miss the shadow. Check glare, rain and visibility on a phone at its normal brightness.

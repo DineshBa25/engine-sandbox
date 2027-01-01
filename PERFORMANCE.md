@@ -6898,3 +6898,18 @@ In a separate comparison, both pages faced the tractor from beside the visitor b
 | 1798827816 | 1,354 ms | 98 | 411,669 | 543.7 MiB | 158.1 s |
 
 The newer build finished first in seven pairs. Its median within-pair time change was 6.2% slower. The individual times spanned 602 to 5,855 ms across both builds. The two summaries disagree on direction and the spread is too large to infer a change in frame rate. The attached CSV includes both warm-up pairs. Android hardware measurements are still needed.
+
+### What the driver sees in the rain · January 1, 2027
+
+The two headlamps share one 128 × 384 RGBA8 projector map per beam setting. Compared with 128 × 128, that costs an extra 128 KiB for dipped lights and another 128 KiB after the first use of high beams. The fog map is unchanged. Surface response uses the existing samples and spotlight loop.
+
+The browser repeated the same saved approaches with a seeded clock. The camera and the road height survey projected a 1.95 m strip within the lane onto each screenshot. Each reading is the median of the distinct pixels sampled in the interval, using 0.2126 R + 0.7152 G + 0.0722 B on an 8-bit scale. These values include glass, rain and the wiper where they overlap the sample.
+
+| Scene | Distance ahead | Pixels | Previous | Updated |
+| --- | ---: | ---: | ---: | ---: |
+| Integra driver, dipped, Ridge Highway | 18–26 m | 395 | 10.9 | 29.8 |
+| Integra driver, high, Ridge Highway | 18–26 m | 395 | 16.0 | 53.5 |
+| Sierra chase, dipped, Orchard Walk | 18–26 m | 985 | 34.9 | 56.9 |
+| Sierra chase, dipped, Orchard Walk | 36–46 m | 377 | 13.1 | 25.9 |
+
+The matched 1,688 × 780 chase views retained the same draw and triangle counts. The Sierra at the farm submitted 763 draws and 717,774 triangles. The Integra on the hill submitted 409 draws and 1,537,730 triangles. The measurements use Chromium with software WebGL.

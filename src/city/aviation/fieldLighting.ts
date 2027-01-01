@@ -1,4 +1,5 @@
 import {ShaderChunk} from "three";
+import {aggregateScatter} from "../beamShadows";
 
 // The car keeps both projectors and both rear lamps in the scene, even
 // in sunshine. Changing that list on the brake pedal would recompile all
@@ -29,6 +30,13 @@ const lighting=fieldLights();
 // A broken water film spreads the image more along the road than
 // across it. Keep the two lens centres distinct at grazing angles.
 const wetGround=fieldLights(`
+  #if NUM_SPOT_LIGHT_SHADOWS == 0 && UNROLLED_LOOP_INDEX < NUM_SPOT_LIGHT_MAPS
+    if (inSpotLightMap && bedCover>0.) {
+      float axis=max(0.,1.-dot(geometryViewDir,directLight.direction));
+      vec3 aggregate=min(diffuseColor.rgb,vec3(.28))*(.024*bedCover);
+      ${aggregateScatter}
+    }
+  #endif
   if (roadFilm>0.) {
     vec3 reflected=reflect(-directLight.direction,geometryNormal);
     float miss=1.-min(1.,dot(reflected,geometryViewDir));

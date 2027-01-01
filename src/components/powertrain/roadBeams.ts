@@ -13,8 +13,8 @@ const smooth=(x:number,a:number,b:number)=>T.MathUtils.smoothstep(x,a,b);
 // to the road tangent. Aim down 1% on the oncoming side with a small lift
 // towards the right shoulder. A broad dim skirt surrounds the two cores.
 export function distribution(right:number,up:number) {
-  const cutoff=-.01+.029*smooth(right,.025,.18);
-  const beam=1-smooth(up,cutoff-.012,cutoff+.004);
+  const cutoff=-.01+.006*smooth(right,0,.022)+.023*smooth(right,.04,.18);
+  const beam=1-smooth(up,cutoff-.005,cutoff+.003);
   // Steep rays hit the lane just ahead of the bumper. Give each
   // projector a narrower core there, retaining the broad outer wash.
   // The shallow rays that light the next bend keep the full spread.
@@ -37,15 +37,18 @@ export function fogPattern(right:number,up:number) {
 }
 
 function beamMap(pattern:typeof distribution,angle=spread,down=dip) {
-  const size=128, slope=Math.tan(angle), data=new Uint8Array(size*size*4);
-  for(let i=0;i<size;i++)for(let j=0;j<size;j++) {
-    const right=((j+.5)*2/size-1)*slope, y=((i+.5)*2/size-1)*slope;
+  // Resolve the vertical cutoff across several texels. At 128 rows a
+  // single filter footprint on a dipped beam spanned an entire 1% grade.
+  const width=128,height=pattern===fogPattern ? 128:384;
+  const slope=Math.tan(angle), data=new Uint8Array(width*height*4);
+  for(let i=0;i<height;i++)for(let j=0;j<width;j++) {
+    const right=((j+.5)*2/width-1)*slope, y=((i+.5)*2/height-1)*slope;
     const intensity=pattern(right,(y-down)/(1+y*down));
-    const offset=(i*size+j)*4;
+    const offset=(i*width+j)*4;
     data.fill(Math.round(255*intensity),offset,offset+3);
     data[offset+3]=255;
   }
-  const map=new T.DataTexture(data,size,size);
+  const map=new T.DataTexture(data,width,height);
   map.magFilter=map.minFilter=T.LinearFilter;
   map.needsUpdate=true;
   return map;
@@ -60,6 +63,10 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
   let highMap:T.DataTexture|undefined,fogMap:T.DataTexture|undefined;
   const auxiliary:T.SpotLight[]=[];
   const profile=lampLayout(model);
+  // Three's distance is the end of the fade, beyond the useful beam.
+  // Allow for the longer straight-ahead reach of the two LED projectors.
+  const dippedRange=model==="integra" ? 100:model==="sierra" ? 94:49;
+  const mainRange=model==="integra" ? 192:model==="sierra" ? 176:104;
   const pitch=new T.Quaternion(),angles=new T.Euler();
   const point=new T.Vector3(),axis=new T.Vector3();
   const stop=new T.Color("#ff1620"),white=new T.Color("#ecf4ff");
@@ -68,7 +75,7 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
   root.name="Road lighting";
   root.visible=false;
   for(const sign of [-1,1]) {
-    const low=new T.SpotLight("#e4efff",0,49*scale,spread,.35,1);
+    const low=new T.SpotLight("#e4efff",0,dippedRange*scale,spread,.35,1);
     low.name=sign<0 ? "Right low beam":"Left low beam";
     low.map=pattern;
     low.position.set(-profile.front,profile.frontY,sign*profile.frontZ).multiplyScalar(scale);
@@ -120,7 +127,7 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     for(const light of front) {
       light.map=high ? (highMap??=beamMap(highPattern)):pattern;
       light.intensity=lamps*(high ? 376:154)*scale;
-      limit(light,high ? 104:49,reach);
+      limit(light,high ? mainRange:dippedRange,reach);
     }
     for(const light of auxiliary) {
       light.visible=mode==="fog";

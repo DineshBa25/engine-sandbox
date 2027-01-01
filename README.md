@@ -230,6 +230,8 @@ For a closer look at the forest, stop clear of traffic above Westview and choose
 
 For a wet highway drive, choose **Night** and **Rain**. Watch the spray behind the tires in chase view as you leave the streetlights and climb past the last houses. Brake gently to see the mist catch the brake lights. The spray settles as you stop.
 
+Try **Driver** view in the Integra or Sierra as you approach **Alder Heights**. The low beams pick out the grain between the painted lines and reach higher along the right verge. On a clear road, tap the headlamp symbol or press **L** to see farther along the shoulder. Dip the lights again for oncoming traffic. On **Orchard Walk**, look for the darker wheel tracks where the light crosses the gravel near the farm sign.
+
 Traffic continues over the hills in both directions. If you join from **Westview Drive**, stop behind the white bar and check the crosswalk. Wait for a gap in highway traffic. Look downhill as well as uphill before crossing the median.
 
 At **Cedar Pass**, follow the straight arrow for Forest Road 8 and the gravel climb. To head back to town, select **City → Directions → Pine Hills** while still climbing. The **Turn around** distance counts down to the marked opening at Cedar Pass. Slow down and signal left. Keep the yellow hatching on your left until you reach its rounded end. Yield to vehicles returning from the trail, then turn around the island into the downhill lane.

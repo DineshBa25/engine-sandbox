@@ -75,6 +75,34 @@ test("two foreground cores meet down the road at the actual low-beam mounting he
   assert.equal(distribution(.2,.03),0);
 });
 
+test("projected LED map picks up the verge beyond 60 m without lifting the oncoming cutoff",()=>{
+  const scene=new T.Scene(),rig=new T.Group();
+  for(const kind of ["integra","sierra"] as const) {
+    const lamps=roadBeams(scene,kind);
+    const [right,,left]=lamps.root.children.filter(n=>n instanceof T.SpotLight);
+    lamps.update(rig,1,false,false,()=>1);
+    scene.updateMatrixWorld();
+    // Inspect the actual 8-bit map through the projector. The target at
+    // lens height in the facing lane should be dark even at this distance.
+    for(const lamp of [right,left]){
+      lamp.shadow.updateMatrices(lamp);
+      const {data,width,height}=(lamp.map as T.DataTexture).image;
+      const sample=(side:number,up:number)=>{
+        const target=lamp.getWorldPosition(new T.Vector3());
+        // The vehicle looks toward -X and its right lamp is on -Z.
+        target.addScaledVector(new T.Vector3(-68,up,-side),scale);
+        const uv=target.applyMatrix4(lamp.shadow.matrix);
+        assert.ok(uv.z>0 && uv.z<1);
+        return data[(Math.floor(uv.y*height)*width+Math.floor(uv.x*width))*4];
+      };
+      assert.equal(sample(-2.4,0),0);
+      assert.ok(sample(2.4,-.55)>150);
+      assert.ok(sample(2.4,-.55)>sample(-2.4,-.55)+80);
+    }
+    lamps.dispose();
+  }
+});
+
 test("body pitch, a wall in one beam and reversed steering axes preserve lamp separation",()=>{
   const scene=new T.Scene(),rig=new T.Group(),walls=obstacles();
   const lights=roadBeams(scene,"integra");
@@ -83,7 +111,7 @@ test("body pitch, a wall in one beam and reversed steering axes preserve lamp se
   const rigWidth=lampLayout("integra").frontZ;
   walls.add(-5,-rigWidth,.1,1,3);
   lights.update(rig,1,false,false,walls.beamReach);
-  assert.ok(a.distance<4*scale && c.distance===49*scale);
+  assert.ok(a.distance<4*scale && c.distance===100*scale);
   assert.ok(a.intensity>0 && c.intensity===a.intensity);
   const dim=b.color.r;
   lights.update(rig,1,true,false,walls.beamReach);
@@ -208,11 +236,13 @@ test("the high beam adds range above the cutoff and preserves the near field",()
     lamps.update(rig,0,false,false,()=>1,"high");
     assert.notEqual(right.map,low);
     assert.equal(right.map,left.map);
-    assert.ok(right.distance===104*scale && right.intensity>0 && tail.intensity>0);
+    assert.equal(right.distance,(kind==="integra" ? 192:176)*scale);
+    assert.ok(right.intensity>0 && tail.intensity>0);
     assert.equal(near.visible,false);
     const walls=obstacles();
     walls.add(-6,-f.z,.15,.41,.63);
     lamps.update(rig,0,false,false,walls.beamReach,"fog");
+    assert.equal(left.distance,(kind==="integra" ? 100:94)*scale);
     assert.equal(right.map,low);
     assert.equal(near.map,other.map);
     assert.ok(near.visible && other.visible && near.distance<5*scale && other.distance===17*scale);

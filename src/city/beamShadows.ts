@@ -7,6 +7,17 @@ const width=256;
 export const normalSpread=.54,wideSpread=.88;
 const narrowSlope=Math.tan(normalSpread),wideSlope=Math.tan(wideSpread);
 
+// A shallow ray catches the faces of rough stones even where the smooth
+// surface normal gives almost no diffuse response. Fade through tangency
+// at a crest, and fall away more gently off axis than the raised lenses.
+// Use the filtered, already wet-darkened stone colour and this lamp only.
+export const aggregateScatter=`
+  float incidence=max(0.,dot(geometryNormal,directLight.direction));
+  float grazing=smoothstep(0.,.014,incidence)/(1.+5.*incidence);
+  vec3 scatter=aggregate*directLight.color*(grazing/(1.+43.*axis));
+  totalEmissiveRadiance+=scatter/(1.+2.*scatter);
+`;
+
 // Ground receivers only. Each channel holds the first solid along a fan
 // of horizontal rays, in eighths of a metre. No extra scene render.
 // Three sorts mapped spots first, preserving right, left, fog R, fog L.
@@ -39,6 +50,9 @@ const lighting=T.ShaderChunk.lights_fragment_begin
         float axis = max(0.,1.-dot(geometryViewDir,directLight.direction));
         vec3 returnLight = directLight.color * roadReturn / (1.+115.*axis);
         totalEmissiveRadiance += returnLight / (1.+returnLight*.42);
+        #ifdef ROAD_AGGREGATE
+          ${aggregateScatter}
+        #endif
       }
     #endif
   #endif

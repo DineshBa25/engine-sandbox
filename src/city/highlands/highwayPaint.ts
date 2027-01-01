@@ -13,12 +13,14 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
   shader.uniforms.roadWet=city.front.wet;
   shader.fragmentShader=`
     #define STREET_RETROREFLECTION
+    #define ROAD_AGGREGATE
     uniform float roadWet;
     float marking(float d,float width,float pixel) {
       return clamp((.5*(width+pixel)-abs(d))/pixel,0.,min(1.,width/pixel));
     }
   `+shader.fragmentShader.replace("#include <highway_paint>",`
     vec3 roadReturn=vec3(0.);
+    vec3 aggregate=vec3(0.);
     if(texel.x<.25) {
       vec2 road=vec2((texel.x-.125)*128.,texel.y*40.);
       vec2 pixel=max(fwidth(road),vec2(.002));
@@ -128,6 +130,7 @@ export function highwayPaint(shader:Parameters<Material["onBeforeCompile"]>[0],c
       vec3 amber=vec3(1.,.52,.057),ivory=vec3(.87,.85,.77);
       vec3 paint=mix(mix(asphalt,amber,yellow*.91),ivory,white*.94);
       diffuseColor.rgb*=paint+reflector.x*amber+reflector.y*ivory;
+      aggregate=min(asphalt,vec3(.15))*(.058*(1.-max(white,yellow)));
       roadReturn=(amber*centre+ivory*white)*(.068-.033*roadWet)
         +1.96*(reflector.x*amber+reflector.y*ivory);
     }else`);

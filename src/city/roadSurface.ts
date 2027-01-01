@@ -325,7 +325,7 @@ function paintReturn(material:T.MeshStandardMaterial) {
   const wet=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     wet.call(material,shader,renderer);
-    shader.fragmentShader="#define STREET_RETROREFLECTION\n"+shader.fragmentShader.replace(
+    shader.fragmentShader="#define STREET_RETROREFLECTION\n#define ROAD_AGGREGATE\n"+shader.fragmentShader.replace(
       "#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
       #if NUM_SPOT_LIGHT_MAPS > 0
         vec3 roadReturn=vec3(0.);
@@ -366,6 +366,7 @@ function paintReturn(material:T.MeshStandardMaterial) {
         // The airfield shoulder has its own unbroken row of studs.
         // Suppress the local-road row wherever the new finish covers it.
         roadReturn=roadReturn*(1.-fieldMask)+max(streetInk,pinePaint)*vec3(1.,.99,.92)*(.060-.032*wet);
+        vec3 aggregate=min(diffuseColor.rgb,vec3(.10))*(.034*(1.-fieldMask));
       #endif`);
   };
 }
