@@ -3878,3 +3878,11 @@ The 56 rows in `vineyardLayout.ts` use 10 ft spacing and four 6 ft planting inte
 Both driving cameras test sections two rows wide and one trellis span long. Each camera retains the whole triangle if its group crosses the view boundary. The 9 mm wires and 33 mm vine arms share a 21 m range. Trunks reach 45 m, while the posts and leaf curtains reach 186 m. The original fruiting shoots and bunches still appear within 7 m. The ground mesh uses smaller visibility cells along the hill as well as around the orchard.
 
 The two leaf tiles use the upper 176 units of their 244-unit painted span. Moving the bottom vertices up the original slope by 68/244 and interpolating the endpoint tint keeps the same projection on each side. The field shader skips the vineyard bed pattern through the inner 6.2 m of the road. The parking taper starts at the edge of that band.
+
+### Grape leaves and field lighting
+
+Eight lobed leaf shapes occupy a 960 × 120 pixel strip below the painted vines on the existing 2048 × 1024 vineyard sheet. Each has a stalk notch and five branching veins. A common drawing supplies the distant curtains and sixteen individual folded leaves on each near shoot. The canes meet the fruiting wire at its interpolated height between posts. A picked bunch keeps the same berry shading in the basket.
+
+The canopy attribute stores the horizontal lean and remaining height of each lower corner. The other two values describe the depth inside the block and the number of rows toward the edge. Negative depth identifies mustard. At a low viewing angle the vertex shader raises the hidden bottom of a distant strip along its own edge, interpolating colour and texture coordinates by the same fraction. Both lenses compute this using their own eye positions in field metres. High views and close walking views keep the full panels.
+
+All valley soil triangles face up, including transition strips. Front-face rendering skips their undersides. The farm materials keep the existing list of spotlights, skipping dark sources in a uniform branch without changing the number of lamps when the brake pedal moves. The shader uses Three's original projector, attenuation and shadow code, falling back to the original lighting chunk if its loop cannot be located.

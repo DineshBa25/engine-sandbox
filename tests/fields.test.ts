@@ -517,7 +517,22 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   const lens=cityView(root);
   const sun=lighting(),setView=buildNow(buildLowlands)(root,sun,solids,undefined,lens);
   root.updateMatrixWorld();
-  const inset=root.children.find(child=>child!==ground && child instanceof T.Mesh)!;
+  const inset=root.children.find(child=>child!==ground && child instanceof T.Mesh) as T.Mesh;
+  // The soil is single-sided even where the fine grid meets the coarse
+  // valley mesh. A reversed triangle would leave a hole on a hillside.
+  assert.equal((inset.material as T.Material).side,T.FrontSide);
+  const soilIndex=inset.geometry.index!.array,vertices=inset.geometry.attributes.position;
+  for(let i=0;i<soilIndex.length;i+=3){
+    const a=soilIndex[i],b=soilIndex[i+1],c=soilIndex[i+2];
+    const x=vertices.getX(a),z=vertices.getZ(a);
+    assert.ok((vertices.getZ(b)-z)*(vertices.getX(c)-x)>(vertices.getX(b)-x)*(vertices.getZ(c)-z));
+  }
+  const canopy=root.getObjectByName("Alder Ridge / Table grapes") as T.Mesh;
+  const blades=root.getObjectByName("Alder Ridge / fruiting shoots") as T.InstancedMesh;
+  const leafMaterial=blades.material as T.MeshLambertMaterial;
+  assert.ok(leafMaterial.map);
+  assert.equal(leafMaterial.map,(canopy.material as T.MeshLambertMaterial).map);
+  assert.equal(blades.geometry.attributes.uv.count,blades.geometry.attributes.position.count);
   const [north,south,sea,hill]=bottomland;
   for(const x of [north-.1,north+.1,south-.1,south+.1]){
     for(const z of [sea+.3,-17.3,hill-.1,hill+.1]){

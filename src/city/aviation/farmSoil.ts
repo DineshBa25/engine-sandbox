@@ -1,3 +1,4 @@
+import {lightField} from "./fieldLighting";
 import {grassLight} from "./berryStop";
 import {ridgeLights} from "./vineyardLayout";
 import {laneSurvey,valleyFunctions,valleySoil,canalSurface} from "./valleyLanes";
@@ -173,6 +174,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   }
   land.setAttribute("yardFrame",frame);
   laneSurvey(land);
+  // This is one continuous height field. All triangles, including the
+  // road and canal seams, face up. The underside on the far slope can
+  // never be seen from a camera above the ground.
+  mat.side=T.FrontSide;
   mat.roughnessMap=grit();
   const yard=yield* buildCanvasMap(1024,896,courtyard);
   yard.anisotropy=8;
@@ -182,6 +187,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   mat.addEventListener("dispose",()=>{shade.dispose();marks.dispose();});
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
+    shader.fragmentShader=lightField(shader.fragmentShader);
     shader.uniforms.groveMap={value:shade};
     shader.uniforms.wheelMarks=marks.mask;
     shader.uniforms.groveFrame={value:shadeFrame};

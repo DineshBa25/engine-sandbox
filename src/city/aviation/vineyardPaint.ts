@@ -1,3 +1,4 @@
+import {leaves} from "./vineLeaves";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 
@@ -5,36 +6,24 @@ type Brush=CanvasRenderingContext2D;
 
 // Two 12 ft stretches of trained table grapes. Leave gaps below the
 // fruiting wire and between shoots so that the next row shows through.
-function* vine(c:Brush,rng:()=>number){
+function* vine(c:Brush,rng:()=>number,leaf:ReturnType<typeof leaves>){
   function stroke(color:string,w:number,x:number,y:number,u:number,v:number){
     c.strokeStyle=color;c.lineWidth=w;
     c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke();
   }
   for(const h of [59,98,148])stroke("#585a44",1.45,0,h,512,h);
   c.lineCap="round";
-  const hues=["#436425","#62842a","#849437","#598131","#95ac49","#457032"];
-  // Three coarse lobes, two basal lobes and veins from one petiole.
-  function leaf(x:number,y:number,r:number,a:number,tint:string){
-    c.save();c.translate(x,y);c.rotate(a);c.scale(r,r);
-    c.beginPath();c.moveTo(0,0);c.lineTo(-.38,-.15);c.lineTo(-.68,.17);
-    c.lineTo(-.49,.29);c.lineTo(-.78,.67);c.lineTo(-.27,.61);
-    c.lineTo(-.29,.78);c.lineTo(0,1.11);c.lineTo(.34,.78);c.lineTo(.28,.58);
-    c.lineTo(.79,.68);c.lineTo(.53,.27);c.lineTo(.71,.17);c.lineTo(.33,-.12);c.closePath();
-    c.fillStyle=tint;c.fill();c.fillStyle="#182e184c";
-    c.beginPath();c.moveTo(0,0);c.lineTo(0,1.11);c.lineTo(-.32,.68);c.lineTo(-.69,.59);c.fill();
-    stroke("#f3df8e70",.044,0,0,0,.91);
-    for(const s of [-1,1])stroke("#c4e7736e",.041,0,.03,s*.59,.54);
-    c.restore();
-  }
   for(let j=0;j<3;j++){
     for(let i=0;i<26;i++){
       const x=20*i+rng()*11,tip=17+25*rng()+13*Math.sin(x/26);
       const bend=40*rng()-20;
       stroke("#877536",2.7,x,144,x+bend,tip);
-      for(let n=0;n<10;n++){
-        const f=(n+rng())/10;
-        leaf(x+bend*f+rng()*20-10,144+(tip-144)*f,11+12*rng(),
-          (n%2 ? -1:1)*(.27+1.28*rng()),j===0?"#365722":hues[Math.floor(rng()*hues.length)]);
+      for(let n=0;n<8;n++){
+        const f=(n+rng())/8;
+        const shade=j===0 ? 0:2;
+        const colour=shade+Math.floor((j===0 ? 2:6)*rng());
+        leaf(c,colour,x+bend*f+rng()*18-9,144+(tip-144)*f,23+14*rng(),
+          (n%2 ? -1:1)*(.18+1.57*rng()));
       }
     }
     yield;
@@ -96,12 +85,14 @@ export function* vineyardPaint(){
   const rng=seeded(9157);
   return yield* buildCanvasMap(2048,1024,function*(c){
     c.scale(2,2);
+    const leaf=leaves(c);
+    yield;
     for(let i=0;i<2;i++){
-      c.save();c.translate(0,i*256);c.beginPath();c.rect(4,4,504,248);c.clip();
-      yield* vine(c,rng);c.restore();
+      c.save();c.translate(0,i*256);c.beginPath();c.rect(4,4,504,177);c.clip();
+      yield* vine(c,rng,leaf);c.restore();
     }
     c.save();c.translate(512,0);c.beginPath();c.rect(4,4,248,248);c.clip();
-    mustard(c,rng);c.restore();yield;
+    mustard(c,seeded(304119687));c.restore();yield;
     c.save();c.translate(768,0);warning(c);c.restore();
     c.save();c.translate(512,256);board(c);c.restore();
   });

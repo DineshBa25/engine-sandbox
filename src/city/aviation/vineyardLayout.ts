@@ -2,6 +2,7 @@ import {fieldRise,roads,yards} from "./farmGround";
 import {dayShadow} from "../lighting";
 
 export const plot={start:2408,spacing:3.048,rows:60,skip:27,breaks:4,front:13.6,sections:7,span:7.3152};
+export const fruitingWire=.801;
 export const stop={x:2594,offset:7.1};
 export const gate={x:yards[3].x,z:yards[3].z-yards[3].d-14,half:4.31};
 export const splitRails=Array.from({length:49},(_,i)=>hillsidePoint(2383+3.42*i,-6.75));

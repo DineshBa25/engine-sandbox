@@ -13,9 +13,21 @@ export function grapes(){
         [r*Math.sin(a),.042-ring*.019+.002*Math.cos(i*5),r*Math.cos(a)]);
     }
   }
+  const skins=b.vertices;
   berry.dispose();
   b.span("#886535",[0,.004,0],[0,.066,0],.005);
   b.span("#879235",[0,.064,0],[-.038,.087,0],.005);
   for(const s of [-1,1])b.span("#918438",[0,.061,0],[.01,.039,s*.027],.003);
-  return b.finish();
+  // Dusty bloom catches on the upper shoulders of each berry. Keep
+  // their undersides dark where the bunch shields them from skylight.
+  const bunch=b.finish();
+  const {normal,color}=bunch.attributes;
+  const bloom=new T.Color("#9995c2"),skin=new T.Color();
+  for(let i=0;i<skins;i++){
+    const h=normal.getY(i);
+    const dust=Math.max(0,h)*.28;
+    skin.fromBufferAttribute(color,i).lerp(bloom,dust).multiplyScalar(.91+.23*h);
+    color.setXYZ(i,skin.r,skin.g,skin.b);
+  }
+  return bunch;
 }

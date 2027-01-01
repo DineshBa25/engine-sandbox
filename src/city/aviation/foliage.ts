@@ -1,3 +1,4 @@
+import {lightField} from "./fieldLighting";
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {meadowGrass,wheat} from "./fieldPlants";
@@ -63,6 +64,7 @@ export function* ruralLeaves(clock:{value:number},wind:{value:T.Vector2}){
   const m=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.34,vertexColors:true});
   // Each leaf card has a common upward sky normal on both faces.
   m.onBeforeCompile=shader=>{
+    shader.fragmentShader=lightField(shader.fragmentShader);
     // Only the top corners of grass and grain (cells 4–6) flex. Local
     // positions keep phase stable when the world origin moves under the
     // camera. Instanced trees never need these calculations.

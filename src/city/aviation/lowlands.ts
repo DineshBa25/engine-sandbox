@@ -255,8 +255,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     solids.add(x,p.z,.43,.43,p.y+h*.48,p.y-.14);
   }
   const crop:(()=>void)[]=[];
-  yield* vineyard(area,trees,leaves,light,solids,lamp,crop,view);
-  const grapes=grapeHarvest(area,crop,view);
+  const canopy=yield* vineyard(area,trees,leaves,light,solids,lamp,crop,view);
+  const grapes=grapeHarvest(area,crop,view,canopy);
   const forest=windbreaks(area,leaves,trees,view,light);
   const shrubs=yield* berryField(area,solids,light,view);
   if(shrubs)crop.push(shrubs);

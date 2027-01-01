@@ -1,58 +1,86 @@
+import {bladeUV,stemUV} from "./vineLeaves";
 import * as T from "three";
 import type {Pose} from "../plan";
 import type {Encounter} from "../sidewalks";
 import type {cityView} from "../visibility";
 import {instances,model} from "../harbor/model";
 import {grapes} from "../retail/grapes";
-import {lastVine,plot,rowStations,hillsidePoint} from "./vineyardLayout";
+import {fruitingWire,lastVine,plot,rowStations,hillsidePoint} from "./vineyardLayout";
 
-// Give the fruiting spur a crown of folded, lobed leaves that projects
-// into the aisle. It stays on the cane when the bunch is taken.
+// Attach the canes to the fruiting wire and train them up the trellis.
+// The underside of each folded blade stays visible from the next row.
+const rootX=.17,rootY=.056;
 function shoot(){
-  const m=model();
   type V=[number,number,number];
-  const outline=[[0,0],[-.76,-.28],[-.5,-.44],[-.8,-1],[-.25,-.84],[0,-1.38],
-    [.27,-.82],[.78,-.98],[.52,-.45],[.74,-.33]];
-  m.span("#694626",[-.052,.126,-.025],[-.06,.046,.02],.014);
-  m.span("#756032",[-.06,.05,.02],[-.025,.096,0],.009);
-  for(let i=0;i<16;i++){
-    const h=i*.046+.165,u=.043+.068*Math.sin(2.6*i),v=.71*Math.cos(3.8*i);
-    const r=.119+.034*Math.sin(3.9*i),tilt=.7*Math.cos(i*1.4);
-    const stem:V=[u,h,v];
-    m.span("#8e9540",[-.067+.14*h,h-.086,v*.85],stem,.005);
-    const centre:V=[u+.056,h-r*.52,v+.36*tilt*r];
-    const leaf:V[]=outline.map(([z,y])=>[u+r*(.45*Math.abs(z)-.46*y),
-      h+r*(y+tilt*z),v+r*(z-y*tilt)]);
-    for(let k=0;k<leaf.length;k++){
-      m.faces((k<5)===(i%2===1) ? "#95b43d":"#608337",[centre,leaf[k],leaf[(k+1)%leaf.length]]);
-    }
-    m.span("#a8b955",stem,centre,.0026);
-    m.span("#b5bf62",centre,leaf[5],.0021);
+  const m=model(),uv:number[]=[];
+  function stems(){
+    while(uv.length<m.vertices*2)uv.push(...stemUV);
   }
-  return m.finish();
+  const wire:V=[-rootX,rootY,0],fork:V=[-.06,.103,.01];
+  m.span("#674326",wire,fork,.016);
+  m.span("#837435",fork,[-.038,.087,0],.007);
+  const rim=[[0,0],[.5,0],[1,0],[1,.5],[1,1],[.5,1],[0,1],[0,.5]];
+  for(let j=0;j<4;j++){
+    const along=(j-1.5)*.41;
+    let node:V=[-.147,.085+.021*Math.sin(j*5),along];
+    m.span("#6f4429",wire,node,.012);
+    for(let k=0;k<4;k++){
+      const i=j*4+k;
+      const v=along+.036*Math.sin(5.42*i),h=.214+.21*k+.083*Math.sin(i*2.28);
+      const elbow:V=[-.056+.10*h,h-.071,v];
+      m.span(k===0 ? "#714824":"#87923f",node,elbow,k===0 ? .009:.006);
+      node=elbow;
+      const u=.099+.061*Math.sin(2.6*i),w=.216+.044*Math.sin(i*1.526);
+      const rotate=1.16*Math.sin(i*2.32),c=Math.cos(rotate),s=Math.sin(rotate);
+      const lean=.26*Math.cos(i*1.892);
+      function blade(x:number,y:number):V{
+        const a=x-.5,b=y-31/128;
+        const fold=.49*Math.abs(a)+lean*a+.39*b-.15*b*b;
+        return [u+w*fold,h+w*(s*a-c*b),v+w*(c*a+s*b)];
+      }
+      m.span("#9c983e",elbow,blade(.5,31/128),.0045);
+      stems();
+      const tile=2+(i*5+j)%6;
+      const colour=i%3===0 ? "#eff4cf":"#ffffed";
+      for(let t=0;t<rim.length;t++){
+        const [a,b]=rim[t],[x,y]=rim[(t+1)%rim.length];
+        m.faces(colour,[blade(.5,.5),blade(a,b),blade(x,y)]);
+        uv.push(...bladeUV(tile,.5,.5),...bladeUV(tile,a,b),...bladeUV(tile,x,y));
+      }
+    }
+  }
+  return m.finish().setAttribute("uv",new T.Float32BufferAttribute(uv,2));
 }
 
-export function grapeHarvest(area:T.Group,queue:(()=>void)[],view?:ReturnType<typeof cityView>){
+export function grapeHarvest(area:T.Group,queue:(()=>void)[],view?:ReturnType<typeof cityView>,canopy?:T.Texture){
   const colours=new Map<T.Matrix4,T.Color>();
   const hues=["#ddcdff","#ffe1d3","#ffd2e9","#dde8ff","#fff5ef"];
   const rows=rowStations.map((x,r)=>{
     const crop=[];
     for(let i=0;i<plot.sections*8;i++){
       const side=i%2 ? -1:1;
-      const p=hillsidePoint(x,plot.front+(i+1)*plot.span/8+(side<0 ? -.35:0));
+      // Sample the taut line between the same half-span posts as
+      // trellis(), including at changes of grade. The root stays on
+      // that line as the two sides alternate and the plant size varies.
+      const half=plot.span/2,d=(i+1)*plot.span/8+(side<0 ? -.35:0);
+      const section=plot.front+half*Math.floor(d/half);
+      const lo=hillsidePoint(x,section),hi=hillsidePoint(x,section+half);
+      const f=(plot.front+d-section)/half,z=lo.z+f*half;
+      const wire=lo.y+f*(hi.y-lo.y)+fruitingWire;
       const size=.93+.12*Math.cos(i*5+r);
       const tint=hues[(i+r)%hues.length];
-      const a=x+side*.173,y=p.y+.748+.045*Math.sin(i*1.8+r);
-      const m=new T.Matrix4().makeScale(size*side,size,size*side).setPosition(a,y,p.z);
+      const a=x+side*rootX*size,y=wire-rootY*size;
+      const m=new T.Matrix4().makeScale(size*side,size,size*side).setPosition(a,y,z);
       colours.set(m,new T.Color(tint));
-      crop.push({x:a,z:p.z,y,side,size,tint,m,picked:false});
+      crop.push({x:a,z,y,side,size,tint,m,picked:false});
     }
     return {x,r,crop};
   });
   const finish=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   const fruit=instances(area,grapes(),colours.size,finish);
   fruit.name="Alder Ridge / ripe bunches";
-  const leaves=instances(area,shoot(),colours.size,finish);
+  const blades=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:canopy??null,alphaTest:.4});
+  const leaves=instances(area,shoot(),colours.size,blades);
   leaves.name="Alder Ridge / fruiting shoots";
   if(view){
     const bunch=view.batch(fruit,colours),foliage=view.batch(leaves);

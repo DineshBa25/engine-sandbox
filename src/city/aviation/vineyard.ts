@@ -1,3 +1,5 @@
+import {cropCanopy} from "./cropCanopy";
+import {lightField} from "./fieldLighting";
 import * as T from "three";
 import {type obstacles,seeded} from "../plan";
 import {model} from "../harbor/model";
@@ -7,7 +9,7 @@ import type {Lighting} from "../lighting";
 import {surface,type Batch} from "./bayPavement";
 import {fieldRise} from "./farmGround";
 import {sprays,type Tree} from "./foliage";
-import {endPost,hillsidePoint,plot,rowStations,signPoint,splitRails,railGap,gate} from "./vineyardLayout";
+import {endPost,fruitingWire,hillsidePoint,plot,rowStations,signPoint,splitRails,railGap,gate} from "./vineyardLayout";
 import type {Lamp} from "./bayLights";
 import {vineyardPaint} from "./vineyardPaint";
 
@@ -16,10 +18,11 @@ type Solids=ReturnType<typeof obstacles>;
 type Sheet=ReturnType<typeof panels>;
 
 function panels(){
+  const canopy:number[]=[];
   const positions:number[]=[],uv:number[]=[],indices:number[]=[],colors:number[]=[],normals:number[]=[];
   // Each pair of points locates the feet of the panel. Let the two
   // uprights lean independently to keep the canopy open in the aisles.
-  function strip(a:Point,b:Point,h:number,tile:number,tint:number,lean=0){
+  function strip(a:Point,b:Point,h:number,tile:number,tint:number,lean=0,inside=0,rows=0){
     const start=positions.length/3;
     const left=tile<2 ? 0:tile===3 ? 768:512;
     const width=tile<2 || tile===4 ? 512:256;
@@ -35,20 +38,25 @@ function panels(){
       const tone=tint*(tile>2 ? 1:.63+.37*t);
       colors.push(tone,tone,tone);
       normals.push(.12,.992,0);
+      if(high || !lean)canopy.push(0,0,0,0);
+      else canopy.push(lean*(1-t),h*(1-t),inside,rows);
     }
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
   function finish(){
     const g=new T.BufferGeometry().setIndex(indices);
     for(const [name,data,n] of [["position",positions,3],["normal",normals,3],
-      ["uv",uv,2],["color",colors,3]] as const)g.setAttribute(name,new T.Float32BufferAttribute(data,n));
+      ["uv",uv,2],["color",colors,3],["canopy",canopy,4]] as const)g.setAttribute(name,new T.Float32BufferAttribute(data,n));
     g.computeBoundingSphere();
     return g;
   }
   return {strip,finish};
 }
 
-function trellis(x:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,solids:Solids,rng:()=>number){
+function trellis(index:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,solids:Solids,rng:()=>number){
+  const x=rowStations[index];
+  const west=index<plot.skip ? index:index-plot.skip;
+  const east=(index<plot.skip ? plot.skip:rowStations.length)-index-1;
   let a=hillsidePoint(x,plot.front);
   const tip=hillsidePoint(x,endPost);
   solids.add(x,(a.z+tip.z)*.5,.62,tip.z-a.z+.2,Math.max(a.y,tip.y)+4,Math.min(a.y,tip.y)-4);
@@ -82,11 +90,12 @@ function trellis(x:number,frame:Batch,wood:Batch,ties:Batch,leaves:Sheet,solids:
           ties.span("#633821",fork,[x+s*.04,h,z+s*.885],.033);
         }
       }
-      ties.span("#48402d",[x,a.y+.801,a.z],[x,p.y+.801,p.z],.009);
+      ties.span("#48402d",[x,a.y+fruitingWire,a.z],[x,p.y+fruitingWire,p.z],.009);
       const h=1.77+.23*rng();
       const t=rng()<.5 ? 0:1;
-      leaves.strip(a,p,h,t,1.02,-.29);
-      leaves.strip(p,a,h+.06,1-t,.91,.31);
+      const inside=Math.min(i-1,plot.sections*2-i)*plot.span/2;
+      leaves.strip(a,p,h,t,1.02,-.29,inside,west);
+      leaves.strip(p,a,h+.06,1-t,.91,.31,inside,east);
     }
     a=p;
   }
@@ -209,6 +218,8 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
   map.anisotropy=4;
   const finish=new T.MeshLambertMaterial({vertexColors:true,map,alphaTest:.39,side:T.DoubleSide});
   finish.onBeforeCompile=shader=>{
+    shader.fragmentShader=lightField(shader.fragmentShader);
+    shader.vertexShader=cropCanopy(shader.vertexShader);
     shader.uniforms.ridgeNight=light.lamps;
     shader.fragmentShader="uniform float ridgeNight;\n"+shader.fragmentShader
       .replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\nnormal*=faceDirection;")
@@ -216,8 +227,8 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
         if(vMapUv.x>.5 && (vMapUv.y<.5 || vMapUv.x>.75))
           totalEmissiveRadiance+=ridgeNight*diffuseColor.rgb*vec3(.92,.74,.48);`);
   };
-  for(const [i,x] of rowStations.entries()){
-    trellis(x,frame,wood,ties,vines,solids,rng);
+  for(const i of rowStations.keys()){
+    trellis(i,frame,wood,ties,vines,solids,rng);
     if(i%12===11)yield;
   }
   signs(frame,vines,solids,lamp);
@@ -235,10 +246,11 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
         return {x,z,y:fieldRise(x,z)-.148};
       };
       const a=offset(-1),b=offset(1),h=.87+.32*rng();
-      flowers.strip(a,b,h,2,.82+.21*rng(),.14);
+      const margin=1+Math.min(i,71-i,j,35-j);
+      flowers.strip(a,b,h,2,.82+.21*rng(),.14,-margin);
       if(j<5){
         const middle={...p,y:p.y-.076};
-        flowers.strip({...middle,z:p.z-.77}, {...middle,z:p.z+.77},h*.86,2,.85,-.13);
+        flowers.strip({...middle,z:p.z-.77}, {...middle,z:p.z+.77},h*.86,2,.85,-.13,-margin);
         brush.tuft(4,p.x,p.y-.068,p.z,2.13,.78,angle,"#dbce74",2);
       }
     }
@@ -270,4 +282,5 @@ export function* vineyard(area:T.Group,trees:Tree[],leaf:T.Material,light:Lighti
   draw(new T.Mesh(vines.finish(),finish),"Table grapes",186);
   draw(new T.Mesh(flowers.finish(),finish),"Mustard flowers",78);
   draw(new T.Mesh(brush.finish(),leaf),"Gravel verge",69);
+  return map;
 }
