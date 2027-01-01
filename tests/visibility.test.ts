@@ -271,6 +271,52 @@ test("visibility follows the driving scale and the aircraft's moving origin",()=
   assert.ok(!view.sees(750,400,-20,1));
 });
 
+test("only a complete opaque face can screen a distant street from each lens",()=>{
+  const world=new T.Group(),view=cityView(world);
+  world.scale.setScalar(4);
+  const front=new T.PerspectiveCamera(75,1,.2,5000),rear=front.clone();
+  front.position.y=rear.position.y=12;
+  rear.position.x=104;
+  view.solidWall(0,6,-60,28,12,20);
+  const garage=new T.Box3(new T.Vector3(-24,-1,-350),new T.Vector3(24,36,-280));
+  view.prepare(front);
+  assert.equal(view.boxMask(garage),1);
+  assert.equal(view.streetMask(garage),0);
+  const roof=garage.clone();
+  roof.max.y=55;
+  assert.equal(view.streetMask(roof),1);
+  const edge=garage.clone();
+  edge.min.x=-80;
+  assert.equal(view.streetMask(edge),1);
+  view.prepare(front,rear);
+  const mask=view.streetMask(garage);
+  assert.ok((mask&rear.layers.mask) && !(mask&front.layers.mask));
+  view.defer();
+  assert.equal(view.streetMask(garage),1);
+  view.prepare(rear);
+  assert.equal(view.streetMask(garage),1);
+  front.near=285;
+  front.updateProjectionMatrix();
+  view.prepare(front);
+  assert.equal(view.streetMask(garage),1,"the wall is behind the near plane");
+});
+
+test("a street remains visible under the upper floors of a walk-in building",()=>{
+  const view=cityView(new T.Group()),eye=new T.PerspectiveCamera(60,1,.1,1000);
+  eye.position.y=1.6;
+  eye.rotation.y=Math.PI/2;
+  view.solidWall(-42,12,0,16,16,48);
+  const street=new T.Box3(new T.Vector3(-335,0,10),new T.Vector3(-300,7,24));
+  view.prepare(eye);
+  assert.equal(view.streetMask(street),1);
+  eye.position.y=8;
+  view.prepare(eye);
+  assert.equal(view.streetMask(street),0);
+  eye.position.y=48;
+  view.prepare(eye);
+  assert.equal(view.streetMask(street),1);
+});
+
 test("turning in place refreshes static props and mirrors restore both directions",()=>{
   const view=cityView(new T.Group());
   const camera=new T.PerspectiveCamera(60,1,.1,100);

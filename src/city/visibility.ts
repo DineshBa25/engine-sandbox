@@ -1,4 +1,5 @@
 import * as T from "three";
+import {buildingScreen} from "./buildingScreen";
 
 // Retain layer zero for shared geometry. Batches filtered separately
 // for either lens use private layers. The suite reflector uses layer 12.
@@ -13,6 +14,12 @@ export function cityView(world:T.Group) {
   const frustum=new T.Frustum(), sphere=new T.Sphere();
   const rearClip=new T.Matrix4(), rear=new T.Frustum();
   const inverse=new T.Matrix4(), eye=new T.Vector3(), rearEye=new T.Vector3();
+  const walls:T.Box3[]=[];
+  const frontWalls=buildingScreen(walls,eye),rearWalls=buildingScreen(walls,rearEye);
+  function solidWall(x:number,y:number,z:number,l:number,h:number,w:number){
+    // Stay inside the actual float32 facade even at a grazing angle.
+    walls.push(new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(l,h,w)).expandByScalar(-.12));
+  }
   let frontScale=1,rearScale=1;
   let mirrored=false;
   const pending:(()=>void)[]=[];
@@ -66,9 +73,11 @@ export function cityView(world:T.Group) {
       inverse.copy(world.matrixWorld).invert();
       eye.setFromMatrixPosition(camera.matrixWorld).applyMatrix4(inverse);
       frontScale=lensScale(camera);
+      frontWalls.project(camera,frustum);
       if(mirror){
         rearEye.setFromMatrixPosition(mirror.matrixWorld).applyMatrix4(inverse);
         rearScale=lensScale(mirror);
+        rearWalls.project(mirror,rear);
       }
     }
     active=true;
@@ -186,7 +195,14 @@ export function cityView(world:T.Group) {
     return (front ? forwardBit:0) | (rear.intersectsBox(box) && within(box,rearClip,depth) ? mirrorBit:0);
   }
   const intersects=(box:T.Box3,depth=Infinity)=>!!boxMask(box,depth);
-  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask,detailDistance};
+  function streetMask(box:T.Box3,depth=Infinity){
+    let mask=boxMask(box,depth);
+    if(deferred || !active || !mask)return mask;
+    if(mask!==mirrorBit && frontWalls.hides(box))mask&=mirrorBit;
+    if((mask&mirrorBit) && rearWalls.hides(box))mask&=~mirrorBit;
+    return mask;
+  }
+  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask,detailDistance,solidWall,streetMask};
 }
 
 // A view back toward Port Alder from the fields can hit hundreds of

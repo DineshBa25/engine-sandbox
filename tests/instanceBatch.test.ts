@@ -34,6 +34,26 @@ test("the two lenses select whole blocks in order and restore the skyline withou
   assert.deepEqual(mesh.boundingBox,bounds);
 });
 
+test("returning from the farm restores the structural rows without moving a live door",()=>{
+  const walls=new InstanceBatch(),doors=new InstanceBatch();
+  const color=new T.Color("teal"),cube=new T.BoxGeometry();
+  for(const x of [4,350,780])walls.add(new T.Matrix4().makeTranslation(x,0,0),color);
+  let move!:(matrix:T.Matrix4)=>void;
+  doors.add(new T.Matrix4(),new T.Color("tan"),bind=>{move=bind;});
+  const mesh=walls.finish(cube,new T.MeshBasicMaterial(),doors);
+  const draw=walls.districts(mesh,bounds=>bounds.min.x>500 ? 1:0)!;
+  const positions=()=>[0,1,2,3].map(i=>mesh.instanceMatrix.array[16*i+12]);
+  mesh.count=walls.length;
+  draw(Infinity);
+  assert.equal(mesh.count,1);
+  assert.equal(positions()[0],780);
+  move(new T.Matrix4().makeTranslation(77,0,0));
+  mesh.count=mesh.instanceMatrix.count;
+  draw(Infinity);
+  assert.deepEqual(positions(),[4,350,780,77]);
+  assert.equal(mesh.count,4);
+});
+
 test("packed tiles copy transforms and linear colors across full and partial blocks",()=>{
   const matrix=new T.Matrix4(), color=new T.Color();
   for (const count of [1,256,519]) {

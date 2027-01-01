@@ -119,6 +119,10 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   function part(shape: Shape|"wallReturn"|"gradedApproach"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
     if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
+    // Homes cut out doors in the shader. Only uninterrupted static
+    // commercial facades can screen distant blocks from the road.
+    if(shape==="wall" && !local && !rotation && !bind && Math.min(length,width,height)>3)
+      view.solidWall(x,y,z,length,height,width);
     // Ground-storey returns belong to an existing shell. Share its
     // facade batch without registering extra building shadows.
     if(shape==="wallReturn")shape="wall";
@@ -250,8 +254,8 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       const skyline=shape==="wall" || shape==="home" || shape==="roof" || shape==="hip";
       const pavedSurface=ground && shape!=="fence";
       const landscape=shape==="turf" || shape==="column" || shape==="leaf" || shape==="light";
-      const clip=!local && (skyline || pavedSurface || landscape) && instances.length>=180;
-      const districts=clip ? instances.districts(mesh,view.boxMask):undefined;
+      const clip=!local && (skyline || pavedSurface || landscape || shape==="box") && instances.length>=180;
+      const districts=clip ? instances.districts(mesh,view.streetMask):undefined;
       tiles.push({mesh,range,streetDetail,ground,structural:instances.length,districts});
       world.add(mesh);
       yield;
@@ -276,7 +280,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       const distance=bounds.distanceToPoint(eye);
       mesh.count=distance<streetRange ? mesh.instanceMatrix.count:structural;
       mesh.layers.mask=mesh.count>0 && distance<limit && (!ground || distance<streetRange)
-        ? view.boxMask(bounds,hazeDepth):0;
+        ? view.streetMask(bounds,hazeDepth):0;
       if(mesh.layers.mask && districts)mesh.layers.mask=districts(hazeDepth);
       mesh.visible=mesh.layers.mask!==0;
     }

@@ -94,10 +94,12 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
     gallery.rows[0]=parked(gallery.g,1).concat(displays.filter((_,i)=>keys[i]!==loan));
   }
   checkOut("","");
+  const outdoor:(()=>void)[]=[];
+  const screenDecks=()=>{for(const trim of outdoor)trim();};
   // Open decks can be seen from the street and air, even when unoccupied.
   const terraceCars=[];
-  for(const {g,rows,floors} of entries) {
-    if(!g.above)continue;
+  for(const {g,rows,floors,facade,mouth} of entries) {
+    if(!facade)continue;
     for(let n=1;n<=g.levels;n++){
       const floor=deck(g,n);
       floors.set(n,floor);
@@ -106,6 +108,15 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
       yield;
     }
     terraceCars.push(...rows.flat());
+    const roof=floors.get(g.levels)!.root;
+    // Measure the real rooftop, ramps, lobby and scoreboard together
+    // before the world is scaled to the vehicle. Allow for gate travel.
+    const bounds=new T.Box3().setFromObject(roof).expandByObject(facade.root)
+      .expandByObject(mouth.root).expandByScalar(4);
+    outdoor.push(()=>{
+      if(facade.root.visible && !city.view.streetMask(bounds))
+        roof.visible=mouth.root.visible=facade.root.visible=false;
+    });
   }
   let pass:Pass|undefined;
   function update(p:Pose,car:Pose,time:number,walking:boolean,speed=0) {
@@ -203,6 +214,7 @@ export function* buildParking(city:City,interior=city.world,scoreboard?:T.Materi
       const dx=p.x-g.x,dz=p.z-g.z;
       if(dx*dx+dz*dz<520*520 && mouth.prepareSigns())break;
     }
+    if(!city.view.waitForCamera(screenDecks))screenDecks();
     return row;
   }
   function blocked(x:number,z:number,y:number,r:number) {

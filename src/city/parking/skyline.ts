@@ -37,11 +37,12 @@ export function skyline(g:Garage,rows:ParkingSpace[][]) {
   root.add(shell,new T.Mesh(mergeGeometries(lights),new T.MeshBasicMaterial({vertexColors:true})));
   root.visible=false;
   const centre=worldPoint(g,run/2,turn/2);
+  let distant=false;
   function update(p:Pose) {
     const height=Math.max(0,p.height-g.base-g.levels*rise);
     const distance=Math.hypot(p.x-centre.x,p.z-centre.z,height);
     // Hysteresis prevents repeated swaps while orbiting near the boundary.
-    root.visible=distance>(root.visible ? 119:138);
+    root.visible=distant=distance>(distant ? 119:138);
   }
   return {root,update};
 }

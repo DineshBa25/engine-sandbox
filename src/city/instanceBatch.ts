@@ -58,7 +58,7 @@ export class InstanceBatch {
   // bounds, but submit only consecutive runs visible to either camera.
   // Moving fixtures and the optional fittings tail have fixed indices.
   districts(mesh:T.InstancedMesh,mask:(bounds:T.Box3,depth:number)=>number){
-    if(this.moving || mesh.instanceMatrix.count!==this.count)return;
+    if(this.moving)return;
     const matrix=new T.Matrix4(),box=new T.Box3(),local=mesh.geometry.boundingBox!;
     const transforms=mesh.instanceMatrix,colors=mesh.instanceColor!;
     transforms.setUsage(T.DynamicDrawUsage);
@@ -79,10 +79,14 @@ export class InstanceBatch {
         tints:colors.array.slice(3*start,3*end)});
       start=end;
     }
+    // A nearby street needs the optional fittings at their original
+    // indices. Restore the whole structural prefix on approach without
+    // rewriting the tail (which may carry moving doors).
     return (depth:number)=>{
+      const whole=mesh.count>this.count;
       let count=0,first=Infinity,end=0,passes=0;
       for(const run of runs){
-        const visible=mask(run.bounds,depth);
+        const visible=whole ? mesh.layers.mask:mask(run.bounds,depth);
         if(!visible){run.start=-1;continue;}
         passes|=visible;
         if(run.start!==count){
@@ -94,7 +98,7 @@ export class InstanceBatch {
         }
         count+=run.count;
       }
-      mesh.count=count;
+      if(!whole)mesh.count=count;
       if(end)updateInstances(mesh,first,end);
       return passes;
     };
