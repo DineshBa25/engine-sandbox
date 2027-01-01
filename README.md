@@ -58,6 +58,10 @@ To reach **Alder Canal**, keep going along Orchard Walk for about 670 m past the
 
 For **Alder Ridge Vineyard**, stay on the gravel for about 290 m past the middle of Orchard Bridge. Climb between the yellow mustard field and the grape rows. Pull into the gravel bay on the right at the purple **U-pick** sign, opposite the farmhouse entrance. Stop the engine, choose **Walk**, then face a purple bunch near the bottom of the leaves and choose **Pick grapes**. The basket holds grapes alongside apples and tomatoes. To head back toward the city, follow the yellow downhill sign toward the bridge.
 
+To go straight to the **rose walk**, park, stop the engine and choose **Walk → Buildings**. Search for **Rose Walk** and tap **Alder Ridge Farm / Rose Walk**. You arrive by the rain barrel, facing the garden. Walk straight under the roses and choose **Sit in garden** by the bench. **Stand up** returns you to the path. **Back to car** returns you to your vehicle.
+
+To drive there, take the driveway opposite the vineyard. Park past the barn, stop the engine and choose **Walk**. Follow the curved path around the house to the rain barrel. To watch a shower from inside, set **Night** and **Rain** on the map, go in the front door and walk through the hall to the kitchen. Look out over the espresso machine.
+
 To water the kitchen garden, start on the workshop side of the red farmhouse. Follow the flagstones around the pink climbing roses to the rain barrel between the kitchen windows. Four low lanterns mark the way after dark. Stand at the end of the path and choose **Water herbs**. Watch the red handle turn and the soil darken. Choose **Close tap** to stop early or let it deliver up to eight litres. Rain fills the barrel through the downspout.
 
 For a view back toward the workshop, follow the white fence past the mailbox. The pale and violet flowers continue on the far side of the house along the pasture fence. The gap in the rails leads out to the mown rows.

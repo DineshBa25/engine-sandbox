@@ -33,7 +33,11 @@ Work along Harbor drive in both directions, starting on Pine Avenue. Check each 
 - [x] Turn into the hilltop farmyard with the Sierra. Check the porch path and barn on foot. Inspect the new siding, overhangs and harvest truck, then drive out along the turning loop.
 - [x] Skip garden and porch triangles outside each driving camera while preserving the views near the house and in the mirrors.
 - [x] Walk into the hilltop kitchen and inspect the garden through the rear windows. Check the drive, the porch lights and the parked truck in night rain.
-- [ ] Isolate the first expensive view from the hall toward the windows. Separate turning the camera from changing the lights and check whether an extra part of the city becomes visible through the opening.
+- [x] Replay the first hall turn separately from the lamp switch. Trace the extra city displays and compare the same view through heavy rain.
+- [x] Keep the kitchen dry with the outdoor shower still visible. Check the moving beads on a close window and the sheltered door from inside.
+- [x] Follow the kitchen path past the barrel at the vineyard farm, sit in the rose garden, stand up and drive back to Orchard Walk. Keep the stock fence clear at the original orchard.
+- [x] Give the rose walk a searchable stop on the flagstones. Keep the first orchard gate available under its original name.
+- [ ] Check the garden shadows and first hall turn on Android hardware. Compare the cold view toward Port Alder on foot with the same direction from the driver's seat.
 - [ ] Profile the bridge deck, canal water and field shading at the Sierra stop. Keep the view through the rails and measure the cost on Android before changing the default resolution.
 - [ ] Profile the close view at the Orchard Walk fork on mobile. Keep the two signs, the planted edge and the tire paths legible while reducing the cost of nearby gravel and distant shelterbelts.
 - [x] Pick individual apples on the six trees by the gate and carry the fruit to the farmhouse porch for a snack. Light the sign and nearby branches after dark.

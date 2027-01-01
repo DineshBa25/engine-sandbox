@@ -3906,3 +3906,23 @@ Each of the six groups of farm buildings uses 20 m cells. A cell's bounds includ
 ### Farmhouse porches in the mirrors
 
 The seven lots beyond Orchard Farm share the vertex attributes for each porch and garden. They keep separate index buffers so hiding one yard cannot hide a second one. The shared option in `farmDetail` groups 96 consecutive triangles at a time, expands the plant bounds by 110 mm for wind, and reflects local Z for plots on the opposite side of the road. Each camera then sees the range of triangles that intersects its own view. The distance check still runs first. The first farmhouse keeps its individually graded path and raised planting. Indoor furnishings retain the original triangle order.
+
+## Sightlines and shelter at the farmhouses
+
+The road cameras share a 14 km clear range. Rain and fog can shorten that range once the sky has blended to the haze colour at the horizon. The projection interpolates inverse distance, ending at 3.25 optical depths. In Three's exponential squared fog that leaves about 0.0026% of the surface colour. The earlier 2.65-depth district check still applies to individual tiles. Both vehicle lenses update before the city collects visibility. The dome reaches the edge of clip space even with a short range. Flight cameras retain their original range.
+
+Each rain pass locates the house within reach of its 27 m drop volume in metres from the current camera. A single vector carries the house origin, ground level and orientation. The two pitched roofs and veranda screen drops below their individual slopes. The outdoor storm continues across the threshold while room audio stays attenuated. The indexing of the streak quad shares two corner vertices across its triangles.
+
+The farmhouse sashes share one transparent material. Wet detail uses local metres on each plane, so moving the camera cannot drag a drop across a window. Rain controls the moving trails. Residual wetness controls the smaller stationary beads, and the pixel footprint filters distant highlights. The door and downstairs glazing behind the deep veranda stay dry. This is a visual approximation. The [study of wind-driven rain on window glass](https://www.sciencedirect.com/science/article/pii/S036013231400359X) informed the distinction between runoff and drying.
+
+## Kitchen garden walk
+
+The seven level sites use a 2.82 m post spacing across the path and 2.48 m between the front and rear posts. The [RHS guidance on pergolas](https://www.rhs.org.uk/garden-features/pergolas) informed the proportions and clearance under trailing flowers. The rain barrel sets the path centre. The existing garden and porch batches carry the planting, flags, timber, lamps and bench. The walker can pass between the posts under the elevated roof contacts. Sitting reuses the normal picnic seat and saves the standing position. Local positive Z points toward the back, so reversing the site orientation reverses the view toward the kitchen.
+
+At the first orchard the hayfield fence and rising ground occupy that space. Its index ranges stop before the rose walk and the custom grading only moves its earlier stone path and lanterns. The first house retains the meadow entrance and its original barrel.
+
+The on-foot directory keeps the original orchard entrance and a separate Rose Walk listing at the second farmhouse. The latter uses the barrel centre plus 1.82 m along the garden path. The house sets its elevation and direction. Standard walking and seating handle the remaining eight metres and the return journey.
+
+The canopy casts a patterned daylight shadow onto the existing grass and flagstone materials. Both use the same slat spacing, height and sun direction. The sign of the yard coverage attribute carries the road orientation. Its magnitude still fades the yard into the field. The porch mesh takes its orientation from the model matrix.
+
+For a road view out in the fields, `ruralSigns` checks canvas-backed flat panels in the outside group. It projects the panel bounds back into city metres and suppresses only ordinary single-layer panels of radius up to eight metres that are at least 1.4 km away and at least 500 radii away. Buildings, terrain, large graphics, custom layers and instanced objects keep their own visibility rules. The check repeats after 32 m of travel or a second for moving signs. Returning to town restores the masked faces at once.

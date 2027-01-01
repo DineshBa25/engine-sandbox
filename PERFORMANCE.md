@@ -6284,3 +6284,62 @@ The separate Sierra test used the signed game files and the same gated drive in 
 | Sierra and flatbed from the front walk | 1,153 | 1,054,373 | 147 | 672 |
 
 The first view of the switch took 42.4 s including the screenshot. The two hall frames have different viewing directions as well as different lighting. The later garden frame retained the textures but used fewer draws. Separate the effect of the window view from the lamp state in a repeat test.
+
+### Farmhouse and Orchard Bridge · 1798767962 to 1798771025
+
+Chromium used software WebGL, an offline copy of each APK and the same saved starts. The controlled replay skipped intermediate renders and counted selected frames, including any mirror passes. Textures and geometries are renderer allocations at that point in the trip. The JavaScript heap varies with collection. At the rainy hall turn it measured 508.0 MiB before and 509.0 MiB after. At the daylight barrel it measured 513.0 and 514.2 MiB.
+
+| View | Draw calls | Triangles | Textures | Geometries |
+| --- | ---: | ---: | ---: | ---: |
+| Hall looking toward town, day | 448 → 315 | 729,862 → 730,712 | 145 → 69 | 659 → 575 |
+| Hall looking toward town, night rain | 441 → 45 | 552,077 → 207,865 | 144 → 22 | 660 → 416 |
+| Kitchen looking outside, night rain | 35 → 28 | 99,890 → 105,897 | 144 → 22 | 664 → 419 |
+| Barrel looking toward bench, 844 × 390 | 29 → 30 | 90,806 → 95,503 | 150 → 72 | 738 → 655 |
+| Same garden, 1024 × 768 | 24 → 26 | 70,593 → 75,290 | 150 → 72 | 738 → 655 |
+| Looking back under the roses, day | 518 → 514 | 715,608 → 719,931 | 150 → 72 | 739 → 656 |
+| Integra driver passing the gate, night rain | 686 → 282 | 1,562,127 → 1,159,578 | 152 → 24 | 503 → 160 |
+| Integra driver near the bridge, night rain | 685 → 310 | 1,598,361 → 1,260,727 | 154 → 33 | 525 → 199 |
+
+On the earlier night walk, turning away from the stairs before touching the switch raised the texture count from 19 to 144. The first capture took 47.12 s. Switching the lamps off and on then took 1.20 and 2.21 s with no new textures. With the updated rain range the count went from 19 to 22. Those three captures took 12.47, 3.08 and 2.94 s. In the new close kitchen view, 4,014 pixels changed by more than eight levels in at least one RGB channel between two stationary frames. All were in the window opening, which also shows the exterior.
+
+On the bridge we changed weather without moving. The new chase view submitted 300 calls in fog, 605 in clear weather and 337 back in rain. The driver view included 16, 20 and 20 mirror draws respectively. Renderer textures reached 80 after clearing and stayed resident in the next shower.
+
+These totals come from trips with different workloads on the host. Time to the first road step on the two previous Sierra trips was 68.44 s in daylight and 67.13 s in rain. During the concurrent checks the new Sierra trips took 154.64 and 145.21 s, and the downhill Integra took 160.55 s. The first clear hall capture took 50.46 s before and 106.79 s under that heavier load. Capture timings include the browser round trip and screenshot. They cannot predict Android frame rate.
+
+At the uphill Sierra stop a separate diagnostic delayed the sky draw. The view matched, but across 18 balanced rounds after six warmups it won only nine times. The median paired time ratio was 1.010. Hiding the vineyard as a diagnostic reduced the ratio to 0.883 with 11 wins. The build retains the original draw order and the full grape rows. The earlier uphill timing concern remains open.
+
+### Repeat measurements at the switch · 1798767962 and 1798771025
+
+Two fresh sessions drove to the same porch and approached the light switch from the stairs at 844 × 390. The first pair of sessions waited for the other driving replays and regression suite to finish. The first time the view turned toward town, capture took 55.59 s on the earlier build and 47.56 s on the garden build. In a second pair with reversed order the garden capture took 56.75 s and the earlier build took 48.20 s. The type check overlapped part of the second garden capture. The order changed the result and there are too few samples to establish a first-view improvement.
+
+After both sessions had shown the view, the test alternated individual renders, reversing the order on each round. Each sample included a readback of one pixel to force completion, plus the Playwright round trip. The view stayed fixed and each renderer discarded four warmup samples. The software renderer submitted the same geometry on each measured repeat in a session.
+
+| Sequence | Pairs | Earlier median | Garden median | Median of paired time ratios | Garden faster |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier build loaded first | 12 | 742 ms | 995 ms | 1.158 | 4 |
+| Garden build loaded first | 48 | 843 ms | 1,040 ms | 1.099 | 18 |
+
+The longer series ranged from 444 to 2,187 ms on the earlier build and 443 to 2,511 ms on the garden build. The median paired ratio across all 60 samples was 1.101. The reduction in distant signs and renderer allocations has yet to yield a faster stationary frame. The hall still draws the valley floor and several distant parking decks before the near interior walls.
+
+### Walking directory trip · 1798772577
+
+From a saved Sierra start at Orchard Farm the first road step took 122.26 s on software WebGL during the regression suite. The trip used the walking directory to reach Alder Ridge. The previous drive parked next to the new garden while this visit left the truck over a kilometre away. That changes the number of vehicle parts in view. The comparison above uses matched driving starts.
+
+| Stop | Width × height | Draw calls | Triangles | Renderer textures | Geometries |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Arrival facing the bench | 320 × 568 | 23 | 66,205 | 27 | 409 |
+| Same view after rotating | 844 × 390 | 31 | 95,495 | 28 | 416 |
+| Seated facing the kitchen | 844 × 390 | 84 | 445,655 | 39 | 441 |
+| Same seat in portrait | 390 × 844 | 35 | 174,934 | 39 | 441 |
+
+### Drawing the room before the valley · 1798772577
+
+A local experiment at the same hall switch compared the packaged renderer, drawing the opaque walls and furnishings first, and substituting the plain dry glass material. Each variant matched every channel in the 844 × 346 WebGL buffer. Drawing the walls first moved the room from draw index 165 to index 0. The two glass surfaces stayed transparent. We alternated all six orders, warmed up for six rounds and measured 24 more after the suite and directory trip ended. Each render included a pixel readback and browser round trip.
+
+| Variant | Median | Median time ratio to packaged | Faster rounds |
+| --- | ---: | ---: | ---: |
+| Packaged | 934 ms | 1.000 | — |
+| Walls first | 925 ms | 0.886 | 16 of 24 |
+| Plain dry glass | 1,073 ms | 1.158 | 10 of 24 |
+
+The difference between the individual medians for the wall order was only 9 ms. Check multiple views, particularly the west windows and the stairs, before changing draw priority. The package retains the existing render order and rain glass.

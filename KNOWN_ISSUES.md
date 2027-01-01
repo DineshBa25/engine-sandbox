@@ -1243,6 +1243,10 @@ The trellis still has a textured layer behind the new individual leaves. A leaf 
 
 The 24-round desktop comparison in PERFORMANCE.md still places the current uphill median 18.2% above the original hill. The measurements are noisy and the isolated soil change preserved all 16 tested views. Keep the release check on the pre-vineyard canal checkpoint while investigating the complete scene.
 
-### First view from the hall at night
+### First turn toward town from the farmhouse
 
-On the night walk across the road from the vineyard, the first capture facing the hall switch took 42.4 s on software WebGL. The previous frame faced the staircase with the interior lamps on. Both the view and lamp state changed, so the test cannot isolate the cause. The texture count rose from 19 to 144 at that stop. Check the two changes separately on a cold load before attributing the delay to the switch.
+The earlier night delay occurred while turning toward the windows with the lights still on. Changing the lamps afterwards left the texture count unchanged. In 1798771025 the rain view adds three textures to the 19 already in use. The clear view still reaches 69 textures and submits about 731,000 triangles. The first clear turn can pause for a long time on software WebGL. Check that turn, the uphill drive and the change from fog to clear weather on a physical Android device before estimating smoothness.
+
+The rose walk is at the seven level houses, including the one opposite Alder Ridge Vineyard. The back of the original Orchard Farm is a fenced slope. Its rain barrel still waters the kitchen herbs. The pergola shadow approximates gaps in the foliage, and the glass shader simulates rain on the panes without tracing individual drops from the roof.
+
+Use build 1798772577 or later to reach the garden directly from **Walk → Buildings → Rose Walk**. In 60 paired stationary renders of the day hall, the median time ratio for the garden build versus 1798767962 was 1.101. The earlier vineyard climb also needs review before a web release. The captures used Chromium emulation. A physical Android check remains open.

@@ -4863,3 +4863,25 @@ In a separate three-build comparison, median frame time at the uphill stop remai
 ### A rainy visit across Orchard Walk · 2027-01-01
 
 A separate Sierra run started at the vineyard turnout with the engine off. I drove through the gate past the barn and parked near the porch. On foot the steps raised the walker from 20.296 m to 20.936 m. I opened the door, turned the lamps off and back on and walked through to the rear windows. The hedge and garden flowers were visible under both sills. I brewed and sipped coffee, closed the front door from the porch, descended to 20.296 m again and returned to the truck. After restarting, I drove around the turning loop and out to the gate. The eight driving stops recorded no blocked travel and stayed within 0.70 m of the path. The night trip used the same controlled Chromium replay system as the day drive. The slow first hall capture remains open in KNOWN_ISSUES.md.
+
+### Through the roses at Alder Ridge · 2027-01-01
+
+The hillside house opposite the grape rows now has a stone walk from the rain barrel to a bench. Sunlight falls between the timber rafters, and a lantern marks each side of the entrance at night. All seven level yards have room for the walk. The original Orchard Farm keeps the sloping hayfield behind its fence. Rain continues outside each of the eight houses and runs down exposed windows. The veranda shelters the front door.
+
+In two Sierra drives from Orchard Walk, I turned into the farm, parked past the barn, climbed the 0.64 m porch steps, opened the front door, used the light switch twice and brewed and drank coffee. From the kitchen I could see the roses beyond the window boxes. I walked back outside, watered the herbs, crossed the garden, sat facing the kitchen and stood up at the original spot. I returned to the truck, restarted and drove the loop to the gate. Both the clear daylight trip and the night rain trip finished all eight driving legs with zero contacts and less than 0.73 m of lateral error.
+
+In the Integra I drove eight legs downhill from above the vineyard to Orchard Bridge in night rain without contact. From the bridge, I switched the weather to fog, clear and back to rain on the map. Both chase and driver views showed the hill return in clear weather. The side mirror remained active through the changes.
+
+These were local Chromium replays of the signed package at /?city with saved road starts, a controlled clock, a simulated gamepad, taps and walking keys. They rendered selected frames at 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720. The 11 offline comparisons in Rose-Walk-1798771025.html passed navigation, slider and actual-size checks at widths 320 and 1280. Phone hardware and the full Harbor Drive round trip remain separate checks.
+
+TypeScript, the production build and all 1,218 tests passed. Android build 1798771025 retained the signing certificate of 1798767962. Alignment and the v3 signature passed verification. All 75 web files, including 20 GLB models, matched the build byte for byte. The APK is 13,282,148 bytes with SHA-256 `520c4f9fb643dd61c1dc37b67c1fb8ceb8a66ed103bcacccf03aca60a6c0e2c6`.
+
+At 02:50 UTC on January 1 the production site still served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. GitHub main remained at `d2b3197` and the development preview at `e30ba5b` still showed the Vercel failure. The signed build contains `index-Bcf9Hibi.js` and `world-xt7grijF.js`. The garden changes are local during the deployment cooldown.
+
+### Find the garden on a phone · 1798772577
+
+On foot, the original Orchard Farm entrance is 1,465 m from the new rose path. The city directory now offers **Alder Ridge Farm / Rose Walk** as a separate destination. At 320 × 568 both results fit. Searching for **Rose Walk** and tapping the result placed the walker on the flagstones behind the kitchen at 20.296 m elevation. The barrel offered **Water herbs** and the view looked straight under the pergola. I turned the viewport to landscape, walked forward 7.99 m, tapped **Sit in garden**, viewed the seat in portrait and tapped **Stand up**. I was back at my previous position on the path. **Back to car** returned me to the Sierra at its original coordinates at Orchard Farm. I started the engine and moved away.
+
+This replay used the files checked against Android build 1798772577 in offline Chromium. The new APK includes the full garden checkpoint plus the directory change in `2ab74d0`. The package retained the signing certificate. Alignment, v2 and v3 signatures, the manifest and all 75 web files passed verification. The APK is 13,282,148 bytes and its SHA-256 is `675a25389b2db02d497ac8e92301747fab1ecba408ff6d127f7243d4a48a746e`. Its city scripts are `index-CqSGeE1Y.js` and `world-DTf6Vcbs.js`. At 03:05 UTC on January 1 the public site and GitHub branches were unchanged.
+
+TypeScript, the Vite production build and all 1,219 tests passed on this revision, including the straight walk from the directory stop to the bench. The release check for the earlier canal work remains separate from this local Android build.
