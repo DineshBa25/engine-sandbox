@@ -8,6 +8,7 @@ import {pasture} from "./farmGround";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
+import {roseBeds} from "./roseWalk";
 import {trainRoses} from "./orchardArbor";
 import {headlandTrack} from "./sunflowerPlot";
 import {cuts,cutStems} from "./cutFields";
@@ -86,6 +87,8 @@ function beds(){
     if(Math.abs(x+23)<8)continue;
     brush.tuft(i%7===0 ? 5:4,x,-.11,z,1.06,rng()*.36+.48,i*1.64,"#fff1c2",2);
   }
+  // Also beyond the cut for the sloping hayfield at Orchard.
+  roseBeds(brush);
   return {geometry:brush.finish(),vergeStart};
 }
 

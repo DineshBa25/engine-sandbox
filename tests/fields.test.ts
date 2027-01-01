@@ -441,6 +441,33 @@ test("meadow tracks follow both axle widths, survive a walk and never join a fas
   assert.equal(marks.mask.value,null);
 });
 
+test("the rose walk reaches a usable bench on both banks and leaves the hayfield alone",()=>{
+  const walls=obstacles(),walk=rainGarden(new T.Group(),lighting(),walls);
+  for(const h of homesteads){
+    const x=h.x+waterButt.x,at=(d:number)=>h.z+d*h.side;
+    const p={...home.truck,x,z:at(20.24),height:h.level};
+    assert.ok(orchardRainGain({...p,x:h.x,z:at(-6.3)})<.6);
+    assert.equal(orchardRainGain({...p,x:h.x,z:at(-8.3)}),1);
+    if(h===homesteads[0]){
+      assert.equal(walk(p.x,p.z,0,p),undefined);
+      assert.ok(!walls.blocked(x,at(21.4),h.level,.3));
+      continue;
+    }
+    for(let z=12.26;z<=20.41;z+=.09){
+      assert.ok(Math.abs(fieldRise(x,at(z))-h.level)<.001);
+      for(const dx of [-.47,0,.47])assert.ok(!walls.blocked(x+dx,at(z),h.level,.31));
+    }
+    for(const s of [-1,1]){
+      assert.ok(walls.blocked(x+1.41*s,at(15.17),h.level,.1));
+      assert.ok(walls.blocked(x+4*s,at(16.21),h.level,.1));
+    }
+    const seat=walk(p.x,p.z,1,p)?.place;
+    assert.ok(seat?.picnic && walls.blocked(seat.stool.x,seat.stool.z,h.level,.25));
+    assert.ok(h.side*Math.sin(seat.heading!)>.99);
+    assert.equal(walk(p.x,p.z,2),undefined);
+  }
+});
+
 test("a measured pour waters the kitchen bed, closes the tap and leaves other barrels full",()=>{
   const root=new T.Group(),weather=lighting(),walls=obstacles();
   const update=rainGarden(root,weather,walls);

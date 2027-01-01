@@ -9,6 +9,7 @@ import {frontGables} from "./farmGables";
 import {downstairs,fieldRise,homesteads,porchSteps} from "./farmGround";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
+import {hasWalk,roseWalk} from "./roseWalk";
 import type {FarmDetail} from "./farmDetail";
 
 type V=[number,number,number];
@@ -186,6 +187,8 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
   block("#ee5f37",-1.732,1.635,-12.685,.053,.12,.176);
   const start=b.vertices;
   pathStones(b);
+  const end=b.vertices,meadowCount=b.drawCount;
+  roseWalk(b);
   const template=surface(new T.Group(),b),items:T.Mesh[]=[];
   farmFinishes(template,light,"fixed");
   for(const h of homesteads){
@@ -194,12 +197,13 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     // Only Orchard backs onto a rising field. Conform the flags and
     // lanterns to the same triangles as the walker, leaving the house
     // level. Share the static attributes and keep a single draw.
-    if(h===homesteads[0]){
+    if(!hasWalk(h)){
       const positions=geometry.getAttribute("position").clone();
-      geometry=new T.BufferGeometry().setIndex(geometry.index);
+      const meadow=geometry.index!.array.slice(0,meadowCount);
+      geometry=new T.BufferGeometry().setIndex(new T.BufferAttribute(meadow,1));
       for(const [name,data] of Object.entries(template.geometry.attributes))
         geometry.setAttribute(name,name==="position" ? positions:data);
-      for(let i=start;i<positions.count;i++){
+      for(let i=start;i<end;i++){
         const ground=fieldRise(x+positions.getX(i),z+positions.getZ(i)*side);
         positions.setY(i,positions.getY(i)+ground-level);
       }

@@ -6,6 +6,7 @@ import type {Batch} from "./bayPavement";
 import type {sprays} from "./foliage";
 import {fieldRise,homesteads,waterButt} from "./farmGround";
 import {pathLights,walkFlowers} from "./kitchenWalk";
+import {borderWalk,roseSeat} from "./roseWalk";
 
 const {x:mid,z:back}=waterButt;
 const timber="#845631",cap="#c18b54",iron="#263d39",edge="#566762",cream="#f5e6c5";
@@ -124,6 +125,7 @@ export function kitchenPlants(brush:ReturnType<typeof sprays>){
 const capacity=40*3.785,catchment=7.4*3.05*.85;
 export function rainGarden(root:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>){
   const plots=homesteads.map(h=>{
+    borderWalk(h,solids);
     const x=h.x+mid,z=h.z+h.side*back;
     for(const [u,v] of pathLights){
       const a=h.x+u,c=h.z+h.side*v;
@@ -183,6 +185,7 @@ export function rainGarden(root:T.Group,light:Lighting,solids:ReturnType<typeof 
       jet.scale.x=jet.scale.z=(.87+.087*Math.sin(time*31))*Math.sqrt(p.litres/capacity);
       wet.visible=p.moisture>.002;
       wet.scale.x=Math.sqrt(p.moisture);
+      if(walker)offer=roseSeat(h,walker);
       if(!walker || Math.abs(walker.height-h.level)>.45 || (walker.z-p.z)*h.side<.64 ||
         Math.hypot(walker.x-p.x,walker.z-p.z-.373*h.side)>1.93)continue;
       offer={name:"Kitchen garden",x:p.x,z:p.z+.373*h.side,

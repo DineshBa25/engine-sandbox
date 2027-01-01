@@ -1,3 +1,4 @@
+import {roseShade} from "./roseShade";
 import {lightField} from "./fieldLighting";
 import {grassLight} from "./berryStop";
 import {ridgeLights} from "./vineyardLayout";
@@ -180,7 +181,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   for(let i=0;i<p.count;i++){
     const x=p.getX(i)+(north+south)/2,z=p.getZ(i)+(sea+west)/2;
     const site=sites.find(s=>Math.abs(x-s.x)<83 && Math.abs(z-s.z)<75);
-    if(site)frame.setXYZ(i,x-site.x,(z-site.z)*Math.sign(site.d),1);
+    if(site)frame.setXYZ(i,x-site.x,(z-site.z)*Math.sign(site.d),Math.sign(site.d));
   }
   land.setAttribute("yardFrame",frame);
   laneSurvey(land);
@@ -228,6 +229,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       ${fieldLamps}
       ${yardLights}
       ${pathGlow}
+      ${roseShade}
       ${arborLight}
       // Scattered small chips in the worn return road. Rotate the grid
       // away from the wheel tracks and stop before individual chips alias.
@@ -266,7 +268,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         vec3 gravel=texture2D(roughnessMap,fieldMetres*.024).rgb-.5;
         vec2 local=vYard.xy;
         vec2 tile=.5+local*vec2(1./128.,-1./112.);
-        float weight=(1.-smoothstep(.39,.495,max(abs(tile.x-.5),abs(tile.y-.5))))*smoothstep(.998,1.,vYard.z);
+        float weight=(1.-smoothstep(.39,.495,max(abs(tile.x-.5),abs(tile.y-.5))))*smoothstep(.998,1.,abs(vYard.z));
         // Keep the footprint uniform across the garden edge, including
         // grazing views, without sampling its atlas out on the road.
         vec2 patioUV=tile+.0023*gravel.xy;
@@ -406,6 +408,22 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // before the alternating lugs are too small to resolve.
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
+        // Leave Orchard's stock fence clear. Elsewhere the paving,
+        // planters and seat sit directly on the residential lawn.
+        if(weight>.9 && abs(yardPoint.x)>95. && local.y>25. && local.y<39. && abs(local.x-19.8)<9.){
+          vec2 g=local-vec2(19.8,14.);
+          vec2 bed=abs(vec2(abs(g.x)-4.26,g.y-16.21))-vec2(2.74,.585);
+          vec2 seat=abs(g-vec2(0.,21.43))-vec2(.92,.32);
+          float base=min(max(bed.x,bed.y),max(seat.x,seat.y));
+          float shade=1.-smoothstep(0.,.49,base);
+          float walk=max(abs(g.x)-.63,abs(g.y-17.1)-4.51);
+          float shrub=abs(g.y-21.11-1.36*sin((abs(g.x)-1.4)*.617)-.325);
+          float border=smoothstep(1.,1.6,abs(g.x))*(1.-smoothstep(7.9,8.88,abs(g.x)));
+          float sun=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));
+          shade=max(shade,border*(1.-smoothstep(.15,1.48,shrub)));
+          diffuseColor.rgb*=1.-.56*max(shade,1.-smoothstep(-.09,.18,walk));
+          diffuseColor.rgb*=1.-vec3(.73,.67,.53)*sun*canopyShade(g,sign(vYard.z));
+        }
         vec2 picnic=abs(fieldMetres-vec2(${picnicTable.x.toFixed(3)},${picnicTable.z.toFixed(3)}));
         vec2 service=yardPoint-vec2(-15.,17.);
         ${shadeLookup}

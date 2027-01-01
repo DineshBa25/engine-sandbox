@@ -1,3 +1,4 @@
+import {roseShade} from "./roseShade";
 import * as T from "three";
 import type {Lighting} from "../lighting";
 import {finishes} from "./farmhouse";
@@ -70,9 +71,10 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
     s.uniforms.porchFrame={value:porch instanceof T.Matrix4 ? porch:fixedFrame};
     s.uniforms.farmPhase=light.sky.phase;
     s.uniforms.farmCover=light.sky.cloud;
-    s.vertexShader="uniform bool hasPorch; uniform mat4 porchFrame; attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
+    s.vertexShader="varying float vPlotSide; uniform bool hasPorch; uniform mat4 porchFrame; attribute float finishId; varying vec4 vFinish; varying vec2 vWall;\n"+s.vertexShader
       .replace("#include <begin_vertex>",`#include <begin_vertex>
         vFinish=vec4(position,finishId);
+        vPlotSide=sign(modelMatrix[2].z);
         if(hasPorch)vFinish.xyz=(porchFrame*vec4(position,1.)).xyz;
         vWall=vec2(abs(normal.x)>.6 ? position.z:position.x,
           abs(normal.y)>.84 ? position.z:position.y);
@@ -80,9 +82,11 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
     s.fragmentShader=`
       varying vec4 vFinish;
       varying vec2 vWall;
+      varying float vPlotSide;
       uniform bool hasPorch,atStand;
       uniform float farmNight,farmPhase,farmCover;
       ${pathGlow}
+      ${roseShade}
       ${arborLight}
       ${entranceLight}
 
@@ -230,6 +234,16 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
        if(hasPorch && farmNight>.001 && vFinish.x<1.1 && vFinish.z>-.3 && vFinish.y<.72 && style<8.5){
          float shade=1.-smoothstep(.08,.72,vFinish.y);
          totalEmissiveRadiance+=farmNight*diffuseColor.rgb*kitchenLight(vFinish.xz)*shade;
+       }
+       if(hasPorch && vFinish.z>12.3 && vFinish.z<19.9 && vFinish.y<.02){
+         float sun=(1.-smoothstep(.0,.88,farmPhase))*(1.-.94*min(1.,farmCover));
+         diffuseColor.rgb*=1.-vec3(.73,.67,.53)*sun*canopyShade(vFinish.xz+vec2(3.2,0.),vPlotSide);
+       }
+       if(hasPorch && farmNight>.001 && vFinish.z>12.3 && vFinish.z<19.){
+         vec3 d=vec3(abs(vFinish.x+3.2)-1.41,vFinish.y-1.882,vFinish.z-14.956);
+         float r=dot(d,d);
+         totalEmissiveRadiance+=farmNight*diffuseColor.rgb*vec3(1.47,.74,.244)
+           *(1.-smoothstep(2.,9.,r))/(.56+r);
        }
        // Project the two wall lights and the pendant onto the exterior
        // cladding, trim and boards only. The indoor circuit is independent.
