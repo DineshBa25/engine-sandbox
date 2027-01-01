@@ -18,6 +18,7 @@ import {fieldCrates,crateFoot} from "./fieldCrates";
 import {gate,plot,ridge,rowPitch,rowZ,seedPitch,verge,headlandTrack} from "./sunflowerPlot";
 import {fieldLamps} from "./fieldLamps";
 import {yardLights} from "./yardLamps";
+import {harvestLight} from "./harvestLane";
 import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
 import {gardenLight} from "./gardenGate";
 import {gravelStart} from "../orchardEntry";
@@ -255,6 +256,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       varying vec3 vYard,vEyeRay;
       ${fieldLamps}
       ${yardLights}
+      ${harvestLight}
       ${pathGlow}
       ${gardenLight}
       ${roseShade}
@@ -442,6 +444,34 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // before the alternating lugs are too small to resolve.
         vec2 millWay=fieldMetres-vec2(${windmill.x.toFixed(3)},${windmill.z.toFixed(3)});
         vec2 yardPoint=fieldMetres-vec2(${yards[0].x.toFixed(3)},${yards[0].z.toFixed(3)});
+        // The public road has two lanes. On the private drive most
+        // vehicles run down the middle before peeling off into the yard.
+        // Draw both wheel prints through the join with the yard survey.
+        if(abs(yardPoint.x)<5. && yardPoint.y< -26. && lateral>7.){
+          float u=yardPoint.x,v=yardPoint.y;
+          float path=smoothstep(7.,16.,lateral)*(1.-smoothstep(-39.,-26.,v));
+          float jitter=.24*gravel.r+.147*chips.g+.084*flecks.b;
+          float edge=abs(u)+jitter+.096*sin(.37*v+.28*u);
+          float drift=.147*sin(v*.32)+.23*sin(v*.134+1.1);
+          float axle=abs(u+drift+.23*jitter);
+          float wheel=abs(axle-.93);
+          float track=1.-smoothstep(.068,.412,wheel+.23*jitter);
+          float old=abs(abs(u-.44-.15*sin(v*.19))-.84);
+          float wear=max(track*(.8+.32*gravel.r),.39*(1.-smoothstep(.04,.56,old)));
+          float grit=.36*chips.r+.24*gravel.b+.27*flecks.g;
+          float cut=abs(fract(v*4.92+wheel*2.43+gravel.z*.16+.37*step(0.,u))-.5);
+          float tread=(1.-smoothstep(.085,.24,cut))*(1.-smoothstep(.089,.18,wheel));
+          tread*=1.-smoothstep(.027,.104,footprint.y);
+          float chunks=roadChips(yardPoint,footprint);
+          vec3 compact=mix(vec3(.397,.306,.198),vec3(.239,.164,.098),wear);
+          compact*=max(.31,1.+grit-.3*tread)*mix(chunks,1.,.45*wear);
+          float grass=smoothstep(2.09,3.56,edge+gravel.g);
+          vec3 strip=mix(compact,vec3(.136,.178,.038)*(1.+grit),.8*grass);
+          float bank=path*(1.-smoothstep(3.64,4.72,edge));
+          diffuseColor.rgb=mix(diffuseColor.rgb,strip,bank);
+          gravelBed=mix(gravelBed,1.-smoothstep(2.89,3.55,edge),bank);
+          rutDepth=mix(rutDepth,wear,bank);
+        }
         // Leave Orchard's stock fence clear. Elsewhere the paving,
         // planters and seat sit directly on the residential lawn.
         if(weight>.9 && abs(yardPoint.x)>95. && local.y>25. && local.y<39. && abs(local.x-19.8)<9.){
@@ -725,6 +755,12 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         ${grassLight}
         ${ridgeLights}
         ${dairyGlow(pastureSurface,"fieldNight")}
+        if(fieldNight>.001 && abs(yardPoint.y+62.)<15. && abs(yardPoint.x)<11.){
+          vec3 p=vec3(yardPoint.x,-.09,yardPoint.y),bulb=harvestBulb(p.x);
+          vec3 spill=diffuseColor.rgb*harvestPool(p-bulb);
+          if(moisture>.01)spill+=moisture*wetGlint(bulb,p,normalize(vEyeRay),rock)*max(.0,.63+rock+.29*gravel.b);
+          totalEmissiveRadiance+=fieldNight*tungsten*spill;
+        }
         if(fieldNight>.001 && abs(yardPoint.y+${(yards[0].z-orchardEntry.z).toFixed(2)})<5.5 && abs(yardPoint.x)<10.){
           // The verge slopes across the drive. Reflect each lamp about
           // its own foot so the wet highlight follows the driver.

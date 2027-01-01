@@ -38,6 +38,7 @@ import {cameraPartition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {buildRails} from "./orchardRails";
+import {harvestLane,binApples} from "./harvestLane";
 import {orchardJunction} from "./orchardJunction";
 import {entranceBoards} from "./orchardEntrance";
 import type {City} from "../scenery";
@@ -315,6 +316,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   }
   const verge=model();
   buildRails(verge,solids);
+  harvestLane(verge,solids,lamp);
   const oak=pastureOak(area,leaves,verge,solids,detail);
   area.add(orchardJunction(verge,solids,city));
   area.add(entranceBoards(verge,solids,lamp,light));
@@ -323,7 +325,9 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const rails=surface(area,verge);
   rails.name="Orchard Walk / post and rail";
   farmFinishes(rails,light);
-  detail?.(rails,area);
+  // Group bin slats, ladder rungs and fence rails by location.
+  detail?.(rails,area,0,5);
+  binApples(area,rails.material,detail);
   const garden=gardens(area,leaves,light,marks,detail),trim=farmTrim(area,light,detail);
   const mailbox=gardenMail(area,light,solids);
   const water=rainGarden(area,light,solids);

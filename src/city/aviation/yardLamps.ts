@@ -6,6 +6,7 @@ import type {Batch} from "./bayPavement";
 import {fieldRise,orchardEntry as entry,pickingBoard,windmill,yards} from "./farmGround";
 import {arborLight} from "./orchardArbor";
 import {gardenLight} from "./gardenGate";
+import {harvestLight} from "./harvestLane";
 import {fieldCrates,crateHeight,crateFoot,harvestCrates} from "./fieldCrates";
 
 // Keep the light, the bracket and its contact shadow in the same survey
@@ -26,6 +27,7 @@ const brass="#dbad69",green="#24574b",iron="#2c3836";
 // In yard metres. The two hoods cut the light above the glass and
 // leave a little bounce beneath the heavy post caps.
 export const entranceLight=`
+  ${harvestLight}
   float gatePool(vec3 yard){
     vec3 p=vec3(abs(yard.x)-${entry.half},yard.y-${(entry.bulb-.09).toFixed(2)},yard.z+${(yards[0].z-entry.z).toFixed(2)});
     float r=dot(p,p);
@@ -191,6 +193,8 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
             vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
             if(abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
             if(yard.z< -90.)vSpill+=darkness*gatePool(yard);
+            if(abs(yard.z+62.)<15. && abs(yard.x)<11.)
+              vSpill+=darkness*harvestPool(yard-harvestBulb(yard.x));
           }
         }
       #endif`);

@@ -4,8 +4,8 @@ import {seeded} from "../plan";
 // scales from the lane. Give the latter their own silhouette and leaf size.
 export function* orchardLeaves(c:CanvasRenderingContext2D,fruit:boolean,shoot:boolean){
   const random=seeded((fruit ? 84622:5397)+(shoot ? 117:0));
-  const tones=fruit ? ["#243c26","#315130","#476c35","#648536","#819d41","#a6b852","#ccd579"]:
-    ["#223d30","#314d30","#466339","#597540","#789349","#9aa956","#c2ca79"];
+  const tones=fruit ? ["#1b3526","#2c4b31","#416534","#57803a","#769547","#95ae5c","#bdcb78"]:
+    ["#20392c","#314d30","#466339","#597540","#789349","#96aa57","#bdc67a"];
   function twig(x:number,y:number,u:number,v:number,w:number){
     c.strokeStyle=w>3 ? "#644230":"#705732";c.lineWidth=w;
     c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x*.62+u*.38,y*.5+v*.5+6,u,v);c.stroke();
@@ -18,20 +18,31 @@ export function* orchardLeaves(c:CanvasRenderingContext2D,fruit:boolean,shoot:bo
     c.quadraticCurveTo(m-dy*w,n+dx*w,x+dx,y+dy);
     c.quadraticCurveTo(m+dy*w,n-dx*w,x,y);c.fill();
     if(tone>2){
-      c.fillStyle="#fff5bd48";
+      c.fillStyle="#fff5bd38";
       c.beginPath();c.moveTo(x,y);
       c.quadraticCurveTo(m+dy*w,n-dx*w,x+dx,y+dy);
       c.lineTo(m,n);c.fill();
     }
+    if(shoot && len>21){
+      c.lineWidth=.79;
+      c.strokeStyle="#e4efad64";
+      c.beginPath();c.moveTo(x,y);c.lineTo(x+dx*.85,y+dy*.85);c.stroke();
+    }
   }
   function apple(x:number,y:number,r:number){
     twig(x-2,y-r*1.5,x,y,r*.18);
-    c.fillStyle="#83272a";
-    c.beginPath();c.ellipse(x,y,r,r*.96,.14,0,Math.PI*2);c.fill();
-    c.fillStyle=random()>.65 ? "#f26d36":"#e73c29";
-    c.beginPath();c.ellipse(x-r*.12,y-r*.15,r*.82,r*.76,-.27,0,Math.PI*2);c.fill();
-    c.fillStyle="#ffcf8a";
-    c.beginPath();c.ellipse(x-r*.48,y-r*.46,r*.26,r*.13,-.62,0,Math.PI*2);c.fill();
+    // Only the small, high clusters use a painted blush. Keep the
+    // shoulders and dimple visible through breaks in the canopy.
+    c.save();c.translate(x,y);c.scale(r,r);
+    const blush=c.createRadialGradient(-.34,-.52,.01,-.26,-.34,1.36);
+    blush.addColorStop(0,"#f2b566");blush.addColorStop(.28,random()>.65 ? "#df7127":"#cf3821");
+    blush.addColorStop(.72,"#931b1b");blush.addColorStop(1,"#551b15");
+    c.fillStyle=blush;
+    c.beginPath();c.moveTo(0,-.67);c.bezierCurveTo(.73,-1.08,1.21,-.45,.81,.43);
+    c.bezierCurveTo(.53,1.04,.37,.74,0,.83);
+    c.bezierCurveTo(-.79,.98,-.84,.37,-.95,-.18);
+    c.bezierCurveTo(-1.03,-.74,-.46,-.93,0,-.67);c.fill();
+    c.restore();
     leaf(x-2,y-r*1.22,-.43,r*1.43,3);
   }
   c.lineCap="round";
@@ -58,7 +69,7 @@ export function* orchardLeaves(c:CanvasRenderingContext2D,fruit:boolean,shoot:bo
       leaf(x+dx,y+dy,tilt,len,tone);
     }
     if(fruit && i>count*.42 && i%3===1){
-      const size=shoot ? 17:7.8;
+      const size=shoot ? 13:7.8;
       apple(x,y+reach*.58,size);
       if(i%2)apple(x+1.9*size,y+reach*.58+size*.45,size*.88);
     }

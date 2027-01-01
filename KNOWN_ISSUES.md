@@ -1292,3 +1292,9 @@ The parked car optimisation affects the directional shadow pass on foot. It cann
 The guide is a diagram for visitors standing on the parking side. The marked walks assume the car is inside the visitor stripes. Parking across the end of the bay, an open door, or another obstruction can require walking around it. The path is printed on the board and disappears when you turn away. It does not steer the walker. Leave a couple of paces in front of the planter to see the entire board.
 
 Auto can intentionally drop to one drawing pixel per layout pixel. Fast changes of window size have a three-second grace period for a previously successful step. Devices under continuing pressure, paused views and long stays on a larger display still require fresh timing samples. Fine lettering at a distance can remain soft, particularly in rain. Physical Android frame pacing, screen glare and thermal throttling remain unmeasured.
+
+### Harvest lane
+
+Pick the low individual apples on the trees beside the driveway. The small fruit in the higher foliage and the contents of the bins are scenery. The ladders and lights are fixed. Branches stay bare after a pick during the current visit, with no saved harvest between sessions. At close range the outer shoots have folded leaves. The denser parts of the crown still use crossed sheets, which can look flat along their edges. The distant hills and the small sign lettering can also soften when Auto reduces resolution.
+
+The tire tracks show wear and wetness on the existing surface. They do not cut new trenches in the terrain or change the tire physics. The two work lights use local falloff on farm surfaces and do not cast moving shadows across the whole orchard.

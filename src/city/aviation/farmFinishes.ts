@@ -249,6 +249,13 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
          totalEmissiveRadiance+=farmNight*vec3(1.,.601,.268)*spill;
        }
        ${dairyGlow("vFinish.xyz","farmNight")}
+       if(farmNight>.001 && abs(vFinish.z-(${(yards[0].z-62).toFixed(4)}))<15.){
+         vec3 yard=vFinish.xyz-vec3(${yards[0].x}.,${yards[0].level.toFixed(3)},${yards[0].z.toFixed(4)});
+         vec3 delta=yard-harvestBulb(yard.x);
+         vec3 n=inverseTransformDirection(normal,viewMatrix);
+         float facing=max(0.,dot(n,normalize(-delta)));
+         totalEmissiveRadiance+=vec3(1.,.63,.29)*farmNight*diffuseColor.rgb*harvestPool(delta)*(.23+.97*facing);
+       }
        if(farmNight>.001 && abs(vFinish.z-(${orchardEntry.z.toFixed(4)}))<5.){
          vec3 yard=vFinish.xyz-vec3(${yards[0].x}.,${yards[0].level.toFixed(3)},${yards[0].z.toFixed(4)});
          vec2 foot=vec2(abs(yard.x)-${orchardEntry.half},vFinish.z-(${orchardEntry.z.toFixed(4)}));

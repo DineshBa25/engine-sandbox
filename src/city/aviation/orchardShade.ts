@@ -6,6 +6,7 @@ import * as T from "three";
 import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
 import {appleBoughs} from "./appleCrown";
+import {bins,binHeight,binWidth,tripods,stations} from "./harvestLane";
 import {fieldCrates,crateHeight} from "./fieldCrates";
 import {windmill,yards,waterButt,frontPier,gardenBox,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,visitorMap,mailboxPost} from "./farmGround";
 import {bars,orchardRails} from "./orchardRails";
@@ -300,6 +301,22 @@ export function orchardShade(trees:Tree[]){
     }
   }
   footprint(-23,-9,32,16,6);
+  for(const bin of bins)footprint(bin.x-x,bin.z-z,binWidth,binWidth,binHeight*bin.count);
+  for(const post of stations){
+    footprint(post.x-x,post.z-z,.2,.2,2.54);
+    const h=post.bulb.y-post.y;
+    stamp(post.bulb.x+h*dayShadow.x,post.bulb.z+h*dayShadow.y,.4,.4,.73,1);
+  }
+  for(const {left,right,prop,hinge} of tripods){
+    for(const foot of [left,right,prop]){
+      stamp(foot.x,foot.z,.34,.34,.81,0);
+      for(let i=0;i<=14;i++){
+        const t=i/14,h=(hinge.y-foot.y)*t;
+        const u=foot.x+t*(hinge.x-foot.x),v=foot.z+t*(hinge.z-foot.z);
+        stamp(u+h*dayShadow.x,v+h*dayShadow.y,.25,.25,.65,1);
+      }
+    }
+  }
   footprint(-25,17,20,13,5);
   footprint(-4.55,0,2.52,8.24,2.58);
   footprint(23,14,15.5,10.6,6.28);

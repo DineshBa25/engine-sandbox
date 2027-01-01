@@ -6,6 +6,28 @@ import { scenePixelRatio } from "../src/city/resolution";
 import { windbreaks } from "../src/city/aviation/foliage";
 import {cottageFlowers,type FlowerGroup} from "../src/city/aviation/farmFlowers";
 import {farmDetail} from "../src/city/aviation/farmDetail";
+import {bins,binApples,binHeight} from "../src/city/aviation/harvestLane";
+
+test("an orchard bin retains its full load at arm’s length and through a zoom lens",()=>{
+  const world=new T.Group(),view=cityView(world),queue:(()=>void)[]=[];
+  binApples(world,new T.MeshStandardMaterial(),farmDetail(view,queue));
+  const fruit=world.children[0] as T.Mesh;
+  const {x,z,y}=bins[0],lens=new T.PerspectiveCamera(48,1,.05,48);
+  function look(distance:number,zoom=1){
+    lens.position.set(x,y+binHeight+distance,z);
+    lens.up.set(0,0,-1);
+    lens.lookAt(x,y+binHeight,z);
+    lens.zoom=zoom;lens.updateProjectionMatrix();
+    view.prepare(lens);
+    queue.forEach(f=>f());
+    const g=fruit.geometry,a=g.index!.array.slice(0,g.drawRange.count),p=g.attributes.position;
+    for(const i of a)assert.ok(i<p.count && Math.abs(p.getX(i)-x)<.61);
+    return a;
+  }
+  const near=look(2),mid=look(15),far=look(25);
+  assert.ok(near.length>mid.length && mid.length>far.length && far.length>0);
+  assert.deepEqual(look(25,9),near);
+});
 
 test("flower groups keep their outline and restore every petal on approach or zoom",()=>{
   const world=new T.Group(),view=cityView(world),draw:(()=>void)[]=[];

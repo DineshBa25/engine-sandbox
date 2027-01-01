@@ -30,11 +30,27 @@ function peel(){
   return map;
 }
 
+const sections=16;
+const profile=[[0,-41],[16,-51],[33,-52],[47,-40],[59,-12],[62,9],
+  [59,29],[47,46],[30,54],[20,53],[9,45],[0,39]];
+
+// Reuse the skin and its UV seam down the lane. Keep the original
+// shoulder, waist and lower curve when the stalk is too small to see.
+export function distantApples(source:T.InstancedMesh){
+  const geometry=new T.BufferGeometry(),indices:number[]=[];
+  for(const [name,data] of Object.entries(source.geometry.attributes))geometry.setAttribute(name,data);
+  for(let i=0;i<sections;i+=2){
+    const a=i*profile.length,b=(i+2)*profile.length;
+    indices.push(b+3,a+3,b,a+3,b+3,a+5,b+5,a+5,b+3,
+      a+5,b+5,a+7,b+7,a+7,b+5,a+7,b+7,a+11);
+  }
+  geometry.setIndex(indices);
+  return new T.InstancedMesh(geometry,source.material,source.instanceMatrix.count);
+}
+
 export function ripeApples(count:number){
   // Revolve a dimpled crown, rounded shoulders and a recessed calyx.
-  const profile=[[0,-41],[16,-51],[33,-52],[47,-40],[59,-12],[62,9],
-    [59,29],[47,46],[30,54],[20,53],[9,45],[0,39]];
-  const body=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(.001*r,.001*h)),16);
+  const body=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(.001*r,.001*h)),sections);
   const {position,uv}=body.attributes;
   for(let i=0;i<position.count;i++){
     const angle=uv.getX(i)*Math.PI*2,dy=position.getY(i);

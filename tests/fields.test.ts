@@ -31,6 +31,8 @@ import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farm
 import {gardenMail} from "../src/city/aviation/farmMail";
 import {cottageFlowers,drainRoots,fieldstones,flowerRoots} from "../src/city/aviation/farmFlowers";
 import {orchardRails} from "../src/city/aviation/orchardRails";
+import {bins,tripods} from "../src/city/aviation/harvestLane";
+import {driveOrchard,driveRows} from "../src/city/aviation/farmGround";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
@@ -237,6 +239,42 @@ test("pick only a reachable apple and keep its branch bare after leaving the far
   assert.ok(!crate.visible);
   carry.dispose();
   assert.equal(camera.children.length,0);
+});
+
+test("pick apples on either side of the farm drive without emptying the garden row",()=>{
+  const c=new Proxy({}, {get:()=>()=>c});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
+  const trees=driveOrchard.flat().filter(t=>Math.abs(t.x)===driveRows.x);
+  const root=new T.Group();
+  let crowns=0;
+  const update=pickingRow(root,new T.MeshLambertMaterial(),lighting(),undefined,(mesh,_,__,parts)=>{
+    if(!Array.isArray(parts))return;
+    const p=mesh.geometry.attributes.position,point=new T.Vector3();
+    crowns+=parts.length;
+    for(const {box,full,middle,far} of parts){
+      assert.ok(full.length>middle.length && middle.length>far.length && far.length>0);
+      for(const set of [full,middle,far]){
+        for(const i of set)assert.ok(i<p.count && box.containsPoint(point.fromBufferAttribute(p,i)));
+      }
+    }
+  });
+  assert.equal(crowns,trees.length);
+  const crop=root.getObjectByName("Orchard Farm / lane apples") as T.InstancedMesh;
+  const garden=root.getObjectByName("Orchard Farm / ripe apples") as T.InstancedMesh;
+  assert.equal(crop.count,trees.length*3);
+  for(const [i,t] of trees.entries()){
+    const x=yards[0].x+Math.sign(t.x)*5.66,z=yards[0].z+t.z;
+    const p={...home.truck,x,z,height:fieldRise(x,z),heading:t.x>0 ? Math.PI:0};
+    const time=i*2;
+    assert.equal(update(x,z,time,{...p,heading:p.heading+Math.PI}),undefined);
+    const offer=update(x,z,time,p)!;
+    assert.equal(offer.action,"Pick apple");
+    assert.ok(Math.hypot(offer.x-x,offer.z-z)<1.61);
+    assert.ok(offer.pick!());
+    update(x,z,time+1);
+    assert.equal(crop.count,trees.length*3-i-1);
+    assert.equal(garden.count,36);
+  }
 });
 
 test("Orchard Farm grounds the picket and field borders and leaves both gates clear",()=>{
@@ -763,6 +801,16 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
   }
   assert.ok(byDrive>=12);
+  for(const bin of bins){
+    assert.ok(Math.abs(bin.y+.09-fieldRise(bin.x,bin.z))<.001);
+    assert.ok(solids.blocked(bin.x,bin.z,bin.y+.1,.3));
+  }
+  for(const {left,right,prop} of tripods)for(const p of [left,right,prop])
+    assert.ok(solids.blocked(p.x,p.z,p.y+.1,.22),"tripod legs meet the soil");
+  for(let v=-93;v< -46;v+=.25){
+    const {x,z}=yards[0];
+    assert.ok(!solids.blocked(x,z+v,fieldRise(x,z+v),3.28),"full gravel width past the harvest");
+  }
   setView(2200,-26000);
   assert.ok(!farms.visible && inset.visible);
   // A distant flyover can still see the soil. Include the opposite bank

@@ -175,7 +175,8 @@ export function sprays(wood?:T.Color){
   }
   // Four folded panels meet along a curved midrib. These close leaves
   // share the bark tile for its fine grain and stay out of the wind mask.
-  function leaf(at:T.Vector3,yaw:number,tilt:number,length:number,c:T.Color){
+  function leaf(at:T.Vector3,yaw:number,tilt:number,length:number,c:T.Color,
+    lod?:{middle:number[];far:number[]}){
     const a=Math.cos(yaw),b=Math.sin(yaw),x=Math.cos(tilt),y=Math.sin(tilt);
     const start=vertices.length/3;
     function corner(t:number,w:number,lift:number,tone:number){
@@ -190,6 +191,12 @@ export function sprays(wood?:T.Color){
     corner(.6,-.207,.12,.83);corner(.6,0,.077,1.33);corner(.6,.207,.127,.89);
     corner(1,0,-.061,.91);
     for(const i of [0,1,2,0,2,3,1,4,2,4,5,2,2,5,3,5,6,3,4,7,5,5,7,6])indices.push(start+i);
+    // Keep the same base, tip and outer edges. The vein is the last
+    // fold to disappear when the whole leaf is only a few pixels wide.
+    if(lod){
+      for(const i of [0,4,5,0,5,6,4,7,5,5,7,6])lod.middle.push(start+i);
+      lod.far.push(start,start+4,start+6,start+4,start+7,start+6);
+    }
   }
   function finish(){
     const geometry=new T.BufferGeometry().setIndex(indices);

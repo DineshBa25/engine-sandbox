@@ -1165,4 +1165,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Recheck the rainy Integra at 844 × 390 with both camera directions. Keep the parked car’s shadow when it falls into view and skip parts that cannot cast into the walking view.
 - [x] Remember an eligible phone resolution during a brief layout change. Keep the lower setting on a larger screen and after sustained load.
 - [x] Make the illustrated map readable across from the mailbox in daylight and rain. Check the paths to the picking tree and mill against the farm obstacles and both reference vehicles.
-- [ ] Check the visitor board under outdoor glare on a real phone. Revisit the farm from the barn and compare the sharpness of the gate, apple rows, fields and ridge through the windshield.
+- [ ] Check the visitor board and the work lights under outdoor glare on a real phone.
+- [x] Build out both sides of the farm drive with pickable low branches, angled ladders, field bins, mixed ground cover, local light and gravel wheel tracks.
+- [x] Revisit the farm from the barn and compare the sharpness of the gate, apple rows, fields and ridge through the windshield.
+- [ ] Keep the chosen apple in view at arm’s length when the player pauses on a narrow screen.
+- [ ] Check the transition between individual leaves and the taller canopy while walking behind the ladder and along the next aisle. Inspect moving tree silhouettes from the driver’s seat as the gravel rejoins Orchard Walk.

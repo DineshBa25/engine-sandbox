@@ -13,6 +13,7 @@ import {cottageFlowers,drainRoots,groundCover,type FlowerGroup} from "./farmFlow
 import {trainRoses} from "./orchardArbor";
 import {wagonPlanting} from "./flowerWagon";
 import {headlandTrack} from "./sunflowerPlot";
+import {bins,tripods} from "./harvestLane";
 import {cuts,cutStems} from "./cutFields";
 import type {FarmDetail} from "./farmDetail";
 
@@ -304,6 +305,33 @@ function drivePlanting(){
       clump(-14.63+rng()*.74,z,h,i%3===0);
     }
   }
+  // Patches of flowering cover along the orchard. Leave breaks beside
+  // the ladders and bins for pickers bringing fruit back to the drive.
+  const cover=seeded(492836);
+  for(const s of [-1,1]){
+    for(let i=0;i<53;i++){
+      const v=-47.4-.84*i+(cover()-.5)*.6;
+      const z=yard.z+v;
+      if(bins.some(b=>s*(b.x-yard.x)>0 && Math.abs(b.z-z)<1.85) ||
+        tripods.some(t=>s===t.s && Math.abs(t.hinge.z-z)<1.8))continue;
+      const u=s*(4.8+.47*Math.sin(v*.49)+.27*cover());
+      const h=.48+.17*Math.cos(v*.65)+.2*cover();
+      const y=fieldRise(yard.x+u,z)-yard.level;
+      brush.tuft(i%4 ? 3:2,u,y-.14,v,1.39,h,cover()*3,"#ebf2c3",3);
+      for(let j=0;j<5;j++){
+        const w=u+s*(cover()-.78),t=v+.89*(cover()-.5);
+        brush.tuft(5,w,y-.12,t,.49+.53*cover(),.28+cover()*.45,j*1.75,
+          j%2 ? "#ffe997":"#feedf6",2);
+      }
+    }
+    // Hide the square end of the drill at the headland under a mix
+    // of loose stems, seed heads and shorter, ripe ears.
+    for(let i=0;i<89;i++){
+      const u=s*(3.93+.74*cover()+.27*Math.cos(i*.27)),v=-29.3-i*.151;
+      brush.tuft(6,u,-.145,v,.41,.69+.54*cover(),cover()*3,
+        i%3 ? "#f2d399":"#fff0b6",2);
+    }
+  }
   // A double drift of low roses, with an opening for the mail carrier.
   for(const s of [-1,1])for(const face of [-1,1]){
     for(let i=0;i<16;i++){
@@ -493,7 +521,9 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   vergeLeaves.onBeforeCompile=leaves.onBeforeCompile;
   lightCrops(vergeLeaves,light,"verge");
   const path=plot(drivePlanting(),entrance.x,entrance.level,entrance.z,1,243,vergeLeaves);
-  detail?.(path,path,.11);
+  // A single authored run of scattered verge plants spans both lenses.
+  // Cull small patches, including their full sway, per view instead.
+  detail?.(path,path,.11,4);
   const drifts=plot(cottageFlowers(true,channels),entrance.x,entrance.level,entrance.z,1,89,vergeLeaves);
   drifts.name="Orchard Farm / drainage flowers";
   detail?.(drifts,drifts,0,channels);

@@ -6602,3 +6602,25 @@ The loaded test computer took 157.6 s and 157.0 s respectively to start the game
 At the same reading position by the Integra in rain, 1798788343 and 1798792853 alternated order in two sets of paired samples. After two warm-up pairs, 16 pairs per size measured one complete rendered view with two additional simulation ticks, a WebGL pixel readback and the time to submit and finish that work. At 844 × 346 the medians were 650 and 560 ms, a median paired change of −12.2%. Calls went from 120 to 112 and median triangles from 469,548 to 393,548. At 1266 × 519 the medians were 975 and 998 ms, a median paired change of +2.1%. Calls went from 118 to 111 and triangles from 465,180 to 394,174. The closer framing changes what is visible. The new build was faster in 11 of 16 pairs at the lower setting and 7 of 16 at the higher one. Individual times varied substantially. Both heaps were about 507–508 MiB after collection.
 
 The measured clearance from the projected board face to the directions panel was 11.9 layout pixels at 568 × 320, 10.2 at 667 × 375, 79.6 at 844 × 390 and 58.7 at 320 × 568. The 1024 × 768 initial prompt sat 5.2 pixels below the panel. These checks used one reading position. The walking pad can cover a small corner of the decorative planting at the shortest size.
+
+### Harvest lane and apple picking
+
+The daylight check drove the same route with the Sierra in 1798792853 and 1798795575. At 844 × 390 the 3D buffer was 1223 × 565 in both, with 1223 × 501 available on foot. Counts include the shadow and mirror work reported for the entire captured frame. The previous run also opened the cab before reaching the trees, so the inventory of GPU resources can differ early in the drive.
+
+| View | Calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Barn to wheat | 1,131 → 1,134 | 1,444,521 → 1,451,499 |
+| Start of orchard, cab | 711 → 718 | 1,203,510 → 1,234,845 |
+| Between trees, chase | 755 → 759 | 601,530 → 622,763 |
+| Between trees, cab | 705 → 713 | 1,171,642 → 1,206,360 |
+| At gate pillars | 752 → 754 | 577,461 → 581,158 |
+| Westbound, cab | 971 → 972 | 1,612,321 → 1,609,442 |
+| First bin on foot | 228 → 234 | 624,925 → 641,736 |
+| Same bin at 320 × 568 | 62 → 65 | 158,313 → 171,055 |
+| Same bin at 390 × 844 | 52 → 55 | 143,861 → 156,531 |
+| Ladder at 1024 × 768 | 284 → 287 | 692,876 → 707,825 |
+| Ladder at 1280 × 720 | 318 → 322 | 788,888 → 807,220 |
+
+The narrow views show the largest proportional change in geometry. At the first bin the renderer held 513 geometries and 58 textures, up from 510 and 57. The 320 × 568 and 390 × 844 views retained 463 × 759 and 565 × 1141 buffers. The two larger views used 1024 × 702 and 1280 × 654. At the beginning of the orchard the first prototype submitted 681,375 triangles in chase, reduced to 653,937 with the distance levels and final foreground foliage. There are 3,375 individually folded leaves across 15 trees. Each has eight faces up close, four at middle distance and two farther out. The two loads of fruit drop to 1,872 faces combined in the distance. Hanging apples reduce from 376 to 48 faces outside the ten metre detail range.
+
+Startup here includes navigation, assembly and the first controlled frames on a shared software renderer. The daylight drive took 74.7 s to start on the earlier build and 193.4 s during the later run with a second browser and the test suite running. The two walking runs took 79.2 and 160.7 s. The workloads differed. These elapsed times cannot establish a startup regression or predict an Android launch time.
