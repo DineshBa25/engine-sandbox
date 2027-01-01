@@ -26,6 +26,7 @@ import {yardLights} from "./yardLamps";
 import {harvestLight} from "./harvestLane";
 import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
 import {gardenLight} from "./gardenGate";
+import {bedLight} from "./porchBorder";
 import {gravelStart} from "../orchardEntry";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {arborLight,pathSection} from "./orchardArbor";
@@ -269,6 +270,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
       ${harvestLight}
       ${pathGlow}
       ${gardenLight}
+      ${bedLight}
       ${roseShade}
       ${arborLight}
       ${stoneFinish}
@@ -810,6 +812,10 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         if(fieldNight>.001 && weight>.99 && abs(local.x-23.)<5.6 && abs(local.y-1.9)<4.){
           vec3 bed=vec3(local.x-23.,0.,local.y-14.);
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*gardenPool(bed)*1.16;
+        }
+        if(fieldNight>.001 && weight>.99 && abs(local.x-23.)<6.73 && abs(local.y-14.-bedBulb.z)<2.5){
+          vec3 bed=vec3(local.x-23.,0.,local.y-14.);
+          totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*bedPool(bed)*1.57;
         }
         if(fieldNight>.001 && weight>.99 && local.x>8. && local.x<25. && local.y>13. && local.y<29.)
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*kitchenLight(local-vec2(23.,14.));

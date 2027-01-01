@@ -9,6 +9,7 @@ import {sconceGlass,pendantGlass,sconceX} from "./porchLights";
 import {beadboard} from "./porchRoof";
 import {flame,shadeColor,separation} from "./porchChairs";
 import {gateGlass,gardenLight,postShadow} from "./gardenGate";
+import {bedGlass,bedLight} from "./porchBorder";
 import {entranceLight} from "./yardLamps";
 import {yards,orchardEntry} from "./farmGround";
 import type {Batch} from "./bayPavement";
@@ -50,7 +51,7 @@ for(const [n,group] of [
   ["#ffd688"], // glass lanterns
   [sconceGlass],[pendantGlass],
   ["#374348"], // cross gables, seams run across the house
-  [gateGlass],[beadboard],[shadeColor]
+  [gateGlass],[beadboard],[shadeColor],[bedGlass]
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
@@ -93,6 +94,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       uniform float farmNight,farmPhase,farmCover,farmWet,tableLamp;
       const vec3 mantel=vec3(${flame.x},${flame.y},${flame.z});
       ${gardenLight}
+      ${bedLight}
       ${postShadow}
       ${pathGlow}
       ${roseShade}
@@ -169,6 +171,12 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
           diffuseColor.rgb*=1.-.26*joint(grainLine,.12);
         }else if(style<10.5){
           lighted=farmNight;
+        }else if(style>16.5){
+          vec3 d=vec3(abs(vFinish.x),vFinish.yz)-bedBulb;
+          float core=1.-smoothstep(.014,.085,abs(d.y));
+          float rib=joint(d.y*68.,.18);
+          diffuseColor.rgb*=.82+.17*core-.29*rib;
+          lighted=farmNight*(.94+1.55*core)*(1.-.43*rib);
         }else if(style>15.5){
           vec3 d=vFinish.xyz-mantel;
           float core=1.-smoothstep(.012,.086,abs(d.y+.023));
@@ -211,6 +219,12 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       bool atGate=(hasPorch||atStand) && abs(approach.x)<5.61 &&
         abs(approach.z-gardenBulb.z)<4. && approach.y<1.93;
       bool flag=atGate && approach.y<.01 && abs(approach.x)<1.03;
+      bool edging=hasPorch && abs(approach.z-bedBulb.z)<1.12 &&
+        abs(abs(approach.x)-bedBulb.x)<2.81 && approach.y<.27 && style==8.;
+      if(edging){
+        // Foundation shade, damp joints and a darker course at grade.
+        diffuseColor.rgb*=(.54+.46*smoothstep(.0,.197,approach.y))*(1.-.27*farmWet);
+      }
       if(flag){
         float sun=(1.-smoothstep(.0,.88,farmPhase))*(1.-.94*min(1.,farmCover));
         float outer=smoothstep(.72,1.01,abs(approach.x));
@@ -255,6 +269,18 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       if(hasPorch && farmNight>.001 && approach.y<1.67 && style<16.5 &&
+         abs(approach.z-bedBulb.z)<2.5 && abs(abs(approach.x)-bedBulb.x)<2.5){
+         vec3 d=vec3(sign(approach.x)*bedBulb.x,bedBulb.yz)-approach;
+         float pool=bedPool(approach);
+         vec3 spill=diffuseColor.rgb*pool*(edging ? 1.4:.59);
+         if(edging && farmWet>.001){
+           vec3 eye=inverseTransformDirection(normalize(vViewPosition),viewMatrix);
+           eye.z*=vPlotSide;
+           spill+=.68*farmWet*wetFlag(d,eye);
+         }
+         totalEmissiveRadiance+=farmNight*vec3(1.,.619,.305)*spill;
+       }
        if(tableLamp>0. && style<15.5 && vFinish.y<2.9 && vFinish.z< -4.7){
          vec3 d=vFinish.xyz-mantel;
          float r=dot(d,d);

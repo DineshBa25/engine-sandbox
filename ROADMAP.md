@@ -1251,3 +1251,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Fit the sash bars to the two planes of glass and connect the posts to the beam under the roof.
 - [x] Add a distinct glazed entrance and two working seats with a shared light. Keep the steps, bench and hall accessible.
 - [ ] Check the glass at grazing angles on Android. Compare the view from the two chairs at night with Auto and High graphics.
+
+### Farmhouse planting
+
+- [x] Root the low flowers in the raised soil, frame the lawn with two courses of stone and keep both approaches to the steps clear.
+- [x] Add rounded flower heads, paired leaves and low lamps to the existing garden and porch draws.
+- [ ] Inspect the change in leaf and petal detail at walking speed from a physical Android phone. Check wet highlights along both beds.

@@ -87,7 +87,7 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     box(trim,i*4.04,1.45,-7.08,5.46,.135,.16);
     box(trim,i*4.04,.8,-7.08,5.46,.105,.13);
     for(let j=0;j<11;j++)box(trim,i*(1.65+j*.47),1.12,-7.08,.08,.64,.08);
-    box("#53452c",i*4.35,.021,-7.98,5.03,.23,1.2);
+    box("#53452c",i*4.35,.021,-7.909,4.99,.23,1.11);
     b.addOwned(potWall(stairPot),"#b85834",p(i*1.83,stairPot.center,-8.14));
     b.addOwned(new T.CylinderGeometry(.357,.353,.028,18),"#352314",p(i*1.83,.514,-8.14));
   }

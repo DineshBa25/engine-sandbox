@@ -2,6 +2,7 @@ import * as T from "three";
 import {seeded} from "../plan";
 import {fieldRise,frontFence,frontPier,gardenBox,swales,yards} from "./farmGround";
 import type {sprays} from "./foliage";
+import {hydrangeas} from "./hydrangeas";
 
 // The backs of the beds sit just outside the pickets. Keep the mailbox
 // clear on the short wing and leave room for the cider stand opposite.
@@ -123,9 +124,13 @@ export function cottageFlowers(drains=false,groups:FlowerGroup[]=[],meadow?:type
     }else indices.push(root,left,tip,root,tip,right);
     return root;
   }
-  for(const {x,z,h,walk} of meadow??(drains ? drainRoots:flowerRoots)){
-    middle=[];far=[];
+  function group(){
+    const middle:number[]=[],far:number[]=[];
     runs.push({start:indices.length,middle,far});
+    return {middle,far};
+  }
+  for(const {x,z,h,walk} of meadow??(drains ? drainRoots:flowerRoots)){
+    ({middle,far}=group());
     const color=purples[Math.floor(rng()*purples.length)];
     for(let i=0;i<(drains ? 3:6);i++){
       const a=2.4*i,r=.126+.085*rng(),dx=r*Math.cos(a),dz=r*Math.sin(a);
@@ -198,6 +203,7 @@ export function cottageFlowers(drains=false,groups:FlowerGroup[]=[],meadow?:type
       middle.push(a,a+1,a+2,a,a+2,a+3);
     }
   }
+  if(!drains && !meadow)hydrangeas(group,point,indices);
   if(drains){
     const yard=meadow ? {x:0,z:0,level:0}:yards[0];
     for(let i=0;i<xyz.length;i+=3)

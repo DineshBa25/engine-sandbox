@@ -5196,3 +5196,9 @@ Android build 1798842250 has the same signer as build 1798839308. All 76 files i
 All 1,243 tests passed. In Chromium touch emulation a visitor walked from the parked Integra in night rain, opened the door, entered the hall, walked out and closed it. The first chair lit the lantern, the second put it out, and both returned the visitor to the original standing position. The walk continued down the steps to the path.
 
 The daylight visitor walked from the Sierra through the hall and used both chairs. Both visits returned to the path without a reset. Chromium covered 320 × 568, 390 × 844, 844 × 390, 1,024 × 768 and 1,280 × 720 CSS pixels. The offline comparison has 14 before-and-after pairs and two more pairs at the lantern. Page controls and full-size image loading passed offline at 320 and 1,280 px. Android installation, battery use and sustained frame rate still need a physical device.
+
+### Flower beds at the red farmhouse · 2027-01-01
+
+A walk across the lawn showed the low flowers floating in front of the raised soil. Moved the roots back into the soil and rebuilt the edge with two staggered courses of stone. Ten bigleaf hydrangeas frame the steps. Each hooded lamp lights the flowers, the nearby wall and a patch of lawn after dark. The new checks cast rays down to the soil under the plants and sample both walls and the walking clearance.
+
+Android build 1798844320 passed signature and alignment checks with the same signer as 1798842250. All 76 game files matched the web build, including the 20 model files. The manifest requests no permissions. The TypeScript build, 20 field checks and 15 visibility checks passed.

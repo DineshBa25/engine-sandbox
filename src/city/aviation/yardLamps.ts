@@ -6,6 +6,7 @@ import type {Batch} from "./bayPavement";
 import {fieldRise,orchardEntry as entry,pickingBoard,windmill,yards} from "./farmGround";
 import {arborLight} from "./orchardArbor";
 import {gardenLight} from "./gardenGate";
+import {bedLight} from "./porchBorder";
 import {harvestLight} from "./harvestLane";
 import {fieldCrates,crateHeight,crateFoot,harvestCrates} from "./fieldCrates";
 
@@ -169,7 +170,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
     shader.uniforms.darkness=light.lamps;
     shader.uniforms.mill={value:mill};
     shader.uniforms.gardenBed={value:part==="garden"};
-    shader.vertexShader=yardLights+arborLight+entranceLight+gardenLight+`
+    shader.vertexShader=yardLights+arborLight+entranceLight+gardenLight+bedLight+`
       uniform bool gardenBed;
       uniform float darkness;
       uniform vec3 mill;
@@ -204,6 +205,8 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
           if(gardenBed){
             if(abs(position.x)<5.6 && abs(position.z-gardenBulb.z)<4.)
               vSpill=darkness*.69*gardenPool(position);
+            if(abs(position.z-bedBulb.z)<2.5 && abs(abs(position.x)-bedBulb.x)<2.5)
+              vSpill+=darkness*.91*bedPool(position);
           }else{
             vSpill=darkness*.63*yardLight(position-mill);
             vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});

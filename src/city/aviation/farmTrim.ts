@@ -4,6 +4,7 @@ import type {Lighting} from "../lighting";
 import {farmFinishes,flagstone} from "./farmFinishes";
 import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
+import {porchBorder} from "./porchBorder";
 import {porchRoof} from "./porchRoof";
 import {porchChairs,porchVisit} from "./porchChairs";
 import type {obstacles,Pose} from "../plan";
@@ -54,6 +55,7 @@ export function farmTrim(root:T.Group,light:Lighting,solids:ReturnType<typeof ob
   for(const i of [-1,1]){
     const x=3.61*i;
     porchPot(b,i*1.83,-8.14,stairPot);
+    porchBorder(b,i);
     // Two projecting dormers with a small double sash and sill.
     block(trim,x,7.36,-3.115,2.04,1.74,2.51);
     block(iron,x,7.46,-4.392,1.29,1.37,.103);

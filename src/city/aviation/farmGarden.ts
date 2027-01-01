@@ -27,10 +27,12 @@ export function frontBeds(tuft:ReturnType<typeof sprays>["tuft"],rng=seeded(1836
   };
   for(const sign of [-1,1]){
     for(let i=0;i<19;i++){
-      const x=sign*(1.96+i*.258);
-      const h=.75+rng()*.6;
-      tuft(i%3===0 ? 3:2,x,-.12,-7.97+rng()*.4,.85+rng()*.43,h,rng()*3,"#dcebad");
-      flowers(x,.09,-8.39-rng()*.44,.71,.57+rng()*.2,i%5===1);
+      // Underplant the hydrangeas. Even the leaning sides of the low
+      // sprays start inside the raised bed, clear of the stair pots.
+      const x=sign*(2.4+i*.23);
+      const h=.52+rng()*.33;
+      tuft(2,x,.034,-8.04+rng()*.21,.69+rng()*.19,h,rng()*3,"#87c4a8");
+      flowers(x,.061,-8.106-rng()*.079,.391,.288+rng()*.19,i%6===1);
     }
     // Geraniums flank the stairs and trail out of the hanging baskets.
     flowers(sign*1.83,.51,-8.14,.99,.81,true);

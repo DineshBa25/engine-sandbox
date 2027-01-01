@@ -1802,6 +1802,26 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   }
   // The fascia used to break through both slopes just inside its edge.
   const farmyards=root.getObjectsByProperty("name","South Inlet / farmyards");
+  // Front sprays used to start in mid-air beyond the soil box. Check
+  // their actual roots against the yard mesh, not its contact shadow.
+  const groundRay=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.26);
+  let rooted=0;
+  frontBeds((_tile,x,y,z)=>{
+    if(y<0 || y>.15 || Math.abs(x)<2 || z< -9 || z> -7)return;
+    groundRay.ray.origin.set(gate.x+x,gate.level+.175,gate.z+gate.side*z);
+    const soil=groundRay.intersectObjects(farmyards)[0];
+    assert.ok(soil && soil.point.y>=gate.level+y,`unsupported spray at ${x}, ${z}`);
+    rooted++;
+  });
+  assert.ok(rooted>=72);
+  for(const side of [-1,1]){
+    for(const u of [2.56,3.4,5.04,6.31]){
+      groundRay.ray.origin.set(gate.x+side*u,gate.level+.32,gate.z-gate.side*8.48);
+      const stone=groundRay.intersectObject(walk)[0];
+      assert.ok(stone && stone.point.y>gate.level+.14);
+      clear(gate.x+side*u,gate.z-gate.side*8.98);
+    }
+  }
   for(const sign of [-1,1]){
     const eye=new T.Vector3(gate.x+1,gate.level+10,gate.z+sign*4.927);
     const ray=new T.Raycaster(eye,new T.Vector3(0,-1,0));

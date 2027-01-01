@@ -6977,3 +6977,20 @@ In the night rain captures the table patch at (475, 658) averaged 13.8% gray wit
 A separate stationary test walked straight to the porch without the intermediate captures. Both cameras reached the same point at the top of the stairs and used a 1,688 × 692 drawing buffer. Across 24 pairs after two warm-up pairs, each frame submitted 206 draws. Triangles went from 651,986 to 658,126, resident textures from 51 to 52, and JavaScript heap after collection from 546.3 to 552.1 MiB.
 
 The test alternated which build went first and read back a pixel after every frame. The new build took less time in 13 of those pairs. The median within-pair difference was −3.6%. The separate medians were 2,221 and 2,266 ms. Frames ranged from 1,401 to 4,944 ms under software WebGL. The variation rules out a reliable speed claim. The first controlled driving step took 220 and 76 seconds respectively. The first page loaded while other checks were active. Both pages were warm and the other checks had finished before frame timing began.
+
+### Garden below the farmhouse porch · 2027-01-01
+
+Build 1798844320 shares the lamps and stonework across the house models. Its added geometry costs 3,412 triangles before culling. The existing flower mesh now has 53,252 vertices, still within 16-bit indices. The ten groups of hydrangeas account for 14,340 triangles nearby, 6,360 at the middle distance and 1,320 in the distance. They use the garden atlas. Lamp falloff on the flowers runs per vertex. These lights have no shadow maps.
+
+Chromium rendered selected frames from the game files extracted from Android builds 1798842250 and 1798844320. The replay used a controlled clock, DPR 2 and touch emulation with software WebGL. Counts include all passes. Different times on the walk can change traffic, shadow and reflection draws. The daylight visitor made a short correction on the path after changing the screen size.
+
+| View on foot | Draws | Triangles | Textures |
+| --- | ---: | ---: | ---: |
+| From the apple stand in daylight, 844 × 390 | 226 → 226 | 736,010 → 745,782 | 57 → 57 |
+| At the gate in daylight | 219 → 219 | 707,689 → 720,653 | 57 → 57 |
+| Looking past the mailbox, 320 × 568 | 197 → 197 | 534,656 → 541,352 | 80 → 80 |
+| Looking across the steps, 1,024 × 768 | 71 → 70 | 372,889 → 382,071 | 87 → 87 |
+| At the gate in night rain, 844 × 390 | 187 → 187 | 485,018 → 497,982 | 56 → 56 |
+| Facing the bed in night rain | 123 → 123 | 422,858 → 431,904 | 72 → 72 |
+
+In the rainy view facing the bed, at 1,688 × 780 image pixels, the 64 × 44 patch on the lawn at (815, 690) changed from 7.1% to 23.9% mean grayscale. The 45 × 25 patch at (837, 522), now on the stone, changed from 8.6% to 44.8%. The 45 × 32 reference on the porch at (333, 189) stayed at 57.6%. These values describe the brightness in the screenshots.
