@@ -32,7 +32,10 @@ import {orchardRails} from "../src/city/aviation/orchardRails";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
-import {workshop} from "../src/city/aviation/farmGround";
+import {garageCamera} from "../src/city/parking/camera";
+import {roadBodies} from "../src/city/fleet/specs";
+import {wagon} from "../src/city/aviation/flowerWagon";
+import {serviceLoop,visitorLens,visitorMap,workshop} from "../src/city/aviation/farmGround";
 import {track,sweep} from "../src/city/aviation/workshopFrame";
 import {roadSurface} from "../src/city/roadSurface";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
@@ -336,10 +339,16 @@ test("closed packing doors hide equipment until an eye clears a corner or a door
   const c=new Proxy({}, {get:()=>()=>c});
   Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
   const root=new T.Group(),view=cityView(root);
-  const update=orchardBarn(root,lighting(),obstacles(),()=>{},view);
+  const solids=obstacles();
+  const update=orchardBarn(root,lighting(),solids,()=>{},view);
   const interior=root.getObjectByName("Orchard Farm / packing equipment")!;
   const front=new T.PerspectiveCamera(),side=front.clone();
   const {x,z,level}=packingHouse;
+  const reach=(d:number)=>solids.cameraReach(x+24,level+1,z+d,x+12,level+3,z+d);
+  assert.ok(reach(4)<.6 && reach(0)<.6,"the visitor approach used to put the lens inside the barn");
+  assert.equal(solids.cameraReach(x+24,level+1,z+4,x+36,level+3,z+4),1);
+  assert.ok(solids.cameraReach(x,level+2,z+12,x,level+3,z)<.3,"a window stops the lens");
+  assert.equal(solids.beamReach(x,level+2.8,z+12,x,level+2.8,z),1,"the window still admits light");
   front.position.set(x+26,level+1.74,z);
   side.position.set(x+8,level+2,z+12);
   view.prepare(front);
@@ -356,6 +365,21 @@ test("closed packing doors hide equipment until an eye clears a corner or a door
   door.use!();
   update(p.x,z,.3,p);
   assert.ok(interior.visible,"the first gap exposes the aisle");
+  for(let i=0;i<28;i++)update(p.x,z,.4+.1*i,p);
+  assert.equal(reach(0),1);
+  assert.ok(reach(4)<.6);
+  const rig=new T.Group(),camera=new T.PerspectiveCamera(53,1.25,.55,500);
+  rig.position.set(x-11,level,z).multiplyScalar(unitsPerMetre);
+  const target=rig.position.clone().add(new T.Vector3(0,.35,0));
+  camera.position.copy(target).add(new T.Vector3(-12,4.5,0).multiplyScalar(unitsPerMetre));
+  camera.lookAt(target);
+  const start=camera.position.clone(),lens=camera.projectionMatrix.clone();
+  const orbit=garageCamera(camera,target,roadBodies.sierra);
+  orbit.frame(rig,undefined,solids.cameraReach);
+  assert.ok(camera.position.x/unitsPerMetre>=x-15.01);
+  assert.ok(camera.position.y<rig.position.y+4*unitsPerMetre+vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius);
+  orbit.restore();
+  assert.ok(start.equals(camera.position) && lens.equals(camera.projectionMatrix));
 });
 
 test("the workshop shutter keeps the pickup tailgate and a late walker clear",()=>{
@@ -367,6 +391,8 @@ test("the workshop shutter keeps the pickup tailgate and a late walker clear",()
   const tools=root.getObjectByName("Workshop / workbench and tools")!;
   const {x,z,level}=workshop;
   const gate=x+track;
+  const reach=()=>solids.cameraReach(x+16,level+1,z,x+4,level+3,z);
+  assert.ok(reach()<.5);
   let seconds=.3;
   function walk(u:number,car?:ReturnType<typeof driverBody>){
     const p={...home.truck,x:u,z,height:level};
@@ -377,6 +403,7 @@ test("the workshop shutter keeps the pickup tailgate and a late walker clear",()
   assert.equal(walk(gate+2).use!(),"Shutter rising");
   for(let i=0;i<27;i++)walk(gate+2);
   assert.equal(panel.position.y,sweep);
+  assert.equal(reach(),1);
   assert.ok(panel.geometry.drawRange.count<closed/5);
   for(let u=x+16;u>x-7;u-=.1){
     assert.ok(!solids.blocked(u,z,level,1.2));
@@ -399,6 +426,7 @@ test("the workshop shutter keeps the pickup tailgate and a late walker clear",()
   assert.equal(walk(gate+1.47).use!(),"Shutter closing");
   for(let i=0;i<31;i++)walk(gate+1.47);
   assert.equal(panel.position.y,0);
+  assert.ok(reach()<.5);
   assert.ok(solids.blocked(gate,z,level,.35));
   assert.equal(panel.geometry.drawRange.count,closed);
   update(x+200,z,seconds+1);
@@ -886,6 +914,19 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
   }
   assert.ok(Math.abs(farmRoad(visitorBay.x,visitorBay.z)!-visitorBay.height)<.001);
+  const board=farms.getObjectByName("Orchard Farm / visitor map")!;
+  const {x:mx,z:mz,level:my}=visitorMap;
+  assert.ok(solids.blocked(mx,mz,my,.2));
+  assert.ok(!solids.blocked(mx,visitorBay.z,my,1.65));
+  for(const side of [-1,1]){
+    const eye=new T.Vector3(mx+side*2.3,my+1.7,mz),heading=side<0 ? Math.PI:0;
+    const [hit]=new T.Raycaster(eye,new T.Vector3(-side,0,0)).intersectObject(board);
+    assert.ok(hit && (hit.uv!.y>.5)===(side<0),"parking faces incoming traffic, map faces the bay");
+    assert.ok(visitorLens({x:eye.x,z:mz,heading},320/568)>88);
+    assert.equal(visitorLens({x:eye.x,z:mz,heading:heading+Math.PI},320/568),72);
+    assert.equal(visitorLens({x:eye.x,z:mz,heading},844/390),72);
+    assert.ok(!solids.blocked(eye.x,mz,my,.37));
+  }
   const {x:drive,z:gateZ,half,bay}=orchardEntry;
   const boards=farms.getObjectByName("Orchard Walk / farm entrance")!;
   const centre=drive-half-bay/2;
@@ -902,6 +943,14 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   // Check both halves of the small triangles at the crown and channels.
   // The 90 mm difference also applies on the original verge.
   const yard=yards[0];
+  assert.ok(solids.blocked(yard.x+wagon.x,yard.z+wagon.z,yard.level,.26));
+  for(const course of [serviceLoop,farmLoop])for(let i=1;i<course.length;i++){
+    const [x,z]=course[i-1],[a,b]=course[i],steps=Math.ceil(Math.hypot(a-x,b-z)*4);
+    for(let step=0;step<=steps;step++){
+      const u=yard.x+x+(a-x)*step/steps,v=yard.z+z+(b-z)*step/steps;
+      assert.ok(!solids.blocked(u,v,farmRoad(u,v),1.65),`visitor loop clearance at ${u}, ${v}`);
+    }
+  }
   const hay=farms.getObjectByName("Orchard Farm / hay meadow") as T.InstancedMesh;
   assert.equal(hay.count,rolls.length);
   const border=farms.children.find(o=>o.name==="South Inlet / garden" &&

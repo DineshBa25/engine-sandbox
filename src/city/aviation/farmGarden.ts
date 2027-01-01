@@ -4,12 +4,13 @@ import {berryBay,windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homest
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
-import {pasture} from "./farmGround";
+import {pasture,visitorMap,frontFence} from "./farmGround";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {kitchenPlants} from "./kitchenYard";
 import {roseBeds} from "./roseWalk";
 import {trainRoses} from "./orchardArbor";
+import {wagonPlanting} from "./flowerWagon";
 import {headlandTrack} from "./sunflowerPlot";
 import {cuts,cutStems} from "./cutFields";
 import type {FarmDetail} from "./farmDetail";
@@ -35,14 +36,15 @@ export function frontBeds(tuft:ReturnType<typeof sprays>["tuft"],rng=seeded(1836
       }
       flowers(sign*box,2.03,-7.26,.89,.59,true);
     }
+    const {length,tree}=frontFence(sign);
     for(let i=0;i<109;i++){
-      const x=(1.72+rng()*14.14)*sign,z=-12.13+(rng()-.5)*1.38;
+      const x=(1.72+rng()*(length-.11))*sign,z=-12.13+(rng()-.5)*1.38;
       const h=rng()**2*.4+.24;
       tuft(i%5===0 ? 5:4,x,-.102,z,h*1.85,h,rng()*3,"#fdffdd",2);
     }
     for(let i=0;i<35;i++){
       const a=i*2.4,r=.65+rng()*.84;
-      tuft(i%6 ? 2:5,sign*11.5+Math.sin(a)*r,-.12,-8.5+Math.cos(a)*r,1.2,.51+rng()*.58,a);
+      tuft(i%6 ? 2:5,tree+Math.sin(a)*r,-.12,-8.5+Math.cos(a)*r,1.2,.51+rng()*.58,a);
     }
     for(let i=0;i<32;i++)flowers(sign*(1.34+rng()*.29),-.08,-8.6-rng()*3.24,.46,.34+rng()*.28,i%8===2);
   }
@@ -144,7 +146,7 @@ function gardenTrees(brush:ReturnType<typeof sprays>){
   // fork stays above head height and the spreading limbs clear the walk.
   const rng=seeded(83317);
   for(const side of [-1,1]){
-    const x=23+11.5*side,z=5.5,r=side<0 ? 4.52:4;
+    const x=23+frontFence(side).tree,z=5.5,r=side<0 ? 4.52:4;
     const tint=side<0 ? "#d8db8b":"#bfdf9b";
     brush.limb(x,z,-.21,2.89,.117*r,.079*r,12,x,z);
     for(let i=0;i<8;i++){
@@ -172,6 +174,18 @@ function drivePlanting(){
   const brush=sprays(),rng=seeded(39571),yard=yards[0];
   gardenTrees(brush);
   trainRoses(brush);
+  wagonPlanting(brush);
+  // Low thyme, pinks and trailing leaves under the two enamel faces.
+  // Keep these on their own seed so the rest of the drive stays put.
+  const flowers=seeded(43255);
+  for(let i=0;i<22;i++){
+    const x=visitorMap.x-yard.x,z=visitorMap.z-yard.z-1.013+i*.096;
+    const a=flowers()*Math.PI,h=.184+flowers()*.191;
+    brush.tuft(2,x,.208,z,.41,.23,a,"#b2cf85",2);
+    brush.tuft(i%3 ? 3:5,x+.086*Math.cos(i),.232,z,.326,h,a,i%4 ? "#ffdcd6":"#ffa099",3);
+    for(const side of [-1,1])if(i%3!==1)
+      brush.tuft(2,x+.219*side,.148,z,.21,.19,a+side,"#a6c88e",2);
+  }
   function clump(x:number,z:number,h:number,flower=false){
     const y=fieldRise(yard.x+x,yard.z+z)-yard.level;
     const warm=rng()>.72;

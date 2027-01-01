@@ -6,7 +6,7 @@ import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
 import {basket,porchPot,potWall,stairPot} from "./porchPots";
 import {frontGables} from "./farmGables";
-import {downstairs,fieldRise,homesteads,porchSteps} from "./farmGround";
+import {downstairs,fieldRise,homesteads,porchSteps,frontFence} from "./farmGround";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
 import {hasWalk,roseWalk} from "./roseWalk";
@@ -51,11 +51,12 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
         block(iron,x+.59*side,3.716,-5.08,.07,.21,.37);
       }
     }
-    for(let k=0;k<6;k++){
+    const {bays}=frontFence(i);
+    for(let k=0;k<=bays;k++){
       const x=i*(1.6+k*2.85);
       block(trim,x,1.231,-12.1,.343,.108,.345);
       b.addOwned(new T.ConeGeometry(.234,.121,4).rotateY(.785),trim,[x,1.34,-12.1]);
-      if(k<5)for(let j=1;j<8;j++){
+      if(k<bays)for(let j=1;j<8;j++){
         const a=x+i*j*.356;
         block("#efead4",a,.6,-12.185,.148,1.137,.064);
         b.faces(trim,[[a-.074,1.167,-12.213],[a+.074,1.167,-12.213],[a,1.248,-12.213]]);

@@ -1,13 +1,13 @@
 import type {barnBoards} from "./barnBoards";
 import * as T from "three";
-import {sign} from "./concourse";
 import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
 import {farmTruck} from "./farmTruck";
+import {flowerWagon} from "./flowerWagon";
 import {growerLane} from "./growerLane";
 import {hayMeadow,shelterRow} from "./hayMeadow";
 import {farmhouse} from "./farmhouse";
-import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,visitorBay,driveOrchard} from "./farmGround";
+import {yards,fieldRise,footway,gateOrchard,orchardLane,roads,driveOrchard,frontFence} from "./farmGround";
 import {seeded,type obstacles} from "../plan";
 import {ridge} from "./sunflowerPlot";
 import type {Batch} from "./bayPavement";
@@ -111,7 +111,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         b.box("#fff4db",[side,y+h*.5,z+i*(w*.5-.06)],.228,h,.235);
       }
     }
-    solids.add(x,z,l,w,peak+(l>28 ? 2.22:.14));
+    solids.add(x,z,l,w,peak+(l>28 ? 2.22:.14)).overhang=0;
   }
   function* build(group:(x:number,z:number)=>Batch){
     for(const lot of yards){
@@ -127,8 +127,9 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       const color=roof[Math.floor(rng()*roof.length)];
       // The visitor farm has a hollow timber building with sliding doors.
       const visitor=x===yards[0].x && z===yards[0].z;
-      if(visitor)hayMeadow(b,solids);
       if(visitor){
+        hayMeadow(b,solids);
+        flowerWagon(b,solids);
         c.fillStyle="#27301b85";c.fillRect(x-36,z-21,32,16);
       }else barn(b,x-23,z-9*s,32,16,6,kind==="house" ? "#495553":color,kind==="house" ? "#a64433":"#d4cdaf",y);
       if(visitor){
@@ -141,12 +142,12 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
         for(const v of [17,31]){
           b.addOwned(new T.CylinderGeometry(5,5,15,12),"#b7baba",[x+v,y+7.42,z-s*16]);
           b.addOwned(new T.ConeGeometry(5.3,3,12),"#818887",[x+v,y+16.4,z-s*16]);
-          solids.add(x+v,z-s*16,10,10,y+18);
+          solids.add(x+v,z-s*16,10,10,y+18).overhang=0;
         }
       }else if(kind==="house"){
         farmhouse(b,c,solids,lamp,x+23,y,z+14*s,s);
         for(const i of [-1,1]){
-          const a=x+23+i*11.5,d=z+s*5.5;
+          const a=x+23+frontFence(i).tree,d=z+s*5.5;
           trees.push({x:a,y,z:d,r:i===-1 ? 4.52:4,h:i===-1 ? 9.46:8.4,tint:i===-1 ? "#d5d782":"#accd91",turn:i*.8});
           solids.add(a,d,.76,.76,y+9.46);
           solids.add(a,d,6.82,6.82,y+9.46,y+2.34);
@@ -246,15 +247,6 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
       b.box("#f8c776",[x-.048*side,y+.756,z],.02,.095,.085);
       lamp(-z,x-side*.064,y+.756,"#ffd887",.31);
     }
-    // Only mark the arrival end. The other end crosses the garden walk.
-    const px=visitorBay.x-3.56,pz=visitorBay.z+2.15,py=visitorBay.height;
-    b.box("#785639",[px,py+.55,pz],.164,1.32,.164);
-    b.box("#f1dbaf",[px,py+.714,pz],.189,.113,.189);
-    solids.add(px,pz,.17,.17,py+1.76);
-    b.box("#254539",[px,py+1.36,pz],.14,.69,1.58);
-    sign(root,[px-.09,py+1.36,pz],1.54,.64,"P   Visitors","Garden gate  →",-Math.PI/2,"#254539");
-    b.box("#4c4639",[px,py+1.73,pz],.31,.08,1.67);
-    lamp(-pz,px-.16,py+1.662,"#ffe6ac",.55);
     // Orchard blocks follow the hillside. Leave the approaches to each
     // steading and the planted bank of the canal unobstructed.
     for(const [x,z] of [[1082,539],[1510,227],[2920,-866],[3510,-1032]]){

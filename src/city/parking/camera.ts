@@ -3,6 +3,7 @@ import {vehicleLayout,unitsPerMetre as scale} from "../../components/powertrain/
 import {floorY,lane,local,parkingY,progress,turn,run,siteAt} from "./sites";
 import {perimeter} from "./layout";
 import {hotelAt} from "./hotels";
+import {inPackingHouse,inWorkshop,packingHouse} from "../aviation/farmGround";
 import type {obstacles} from "../plan";
 import type {Entrance} from "../architecture/homeAccess";
 
@@ -15,13 +16,13 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{l
   let adjusted=false;
   const radius=Math.hypot(body.length,body.width)*scale/2;
   let zoom:number|undefined,near:number|undefined;
-  function shorten(rig:T.Group,t:number) {
+  function shorten(rig:T.Group,t:number,ceiling=Infinity) {
     saved.copy(camera.position);rotation.copy(camera.quaternion);
     adjusted=true;
     const requested=Math.hypot(saved.x-target.x,saved.z-target.z);
     const distance=requested*t;
     camera.position.lerpVectors(target,saved,t);
-    camera.position.y=saved.y+Math.min((requested-distance)*.56,3.8*scale);
+    camera.position.y=Math.min(ceiling,saved.y+Math.min((requested-distance)*.56,3.8*scale));
     camera.lookAt(target);
     camera.updateMatrixWorld();
 
@@ -92,9 +93,15 @@ export function garageCamera(camera:T.PerspectiveCamera,target:T.Vector3,body:{l
       if(!hotel || Math.abs(y)>.32){
         if(clearance){
           const eye=camera.position;
-          const t=clearance(target.x/scale,(target.y-ground)/scale,target.z/scale,
-            eye.x/scale,(eye.y-ground)/scale,eye.z/scale);
-          if(t<1)shorten(rig,t);
+          const tx=target.x/scale,tz=target.z/scale,ex=eye.x/scale,ez=eye.z/scale;
+          // Both sheds share a slab. Keep the boom below the lower
+          // lintel while driving through a door or backing up inside.
+          const underRoof=inPackingHouse(x,z)||inWorkshop(x,z)||inPackingHouse(ex,ez)||inWorkshop(ex,ez);
+          const ceiling=underRoof ? ground+(packingHouse.level+3.7)*scale:Infinity;
+          const t=clearance(tx,(target.y-ground)/scale,tz,ex,(Math.min(eye.y,ceiling)-ground)/scale,ez);
+          const u=T.MathUtils.lerp(tx,ex,t),v=T.MathUtils.lerp(tz,ez,t);
+          const cap=underRoof && (inPackingHouse(x,z)||inWorkshop(x,z)||inPackingHouse(u,v)||inWorkshop(u,v));
+          if(t<1 || cap && eye.y>ceiling)shorten(rig,t,cap ? ceiling:Infinity);
         }
         return;
       }

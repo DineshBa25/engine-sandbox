@@ -1,5 +1,5 @@
 import * as T from "three";
-import {downstairs,homesteads,porchSteps,upstairs} from "./farmGround";
+import {downstairs,homesteads,porchSteps,upstairs,frontFence} from "./farmGround";
 import {potWall,stairPot} from "./porchPots";
 import type {Encounter} from "../sidewalks";
 import type {Point,obstacles} from "../plan";
@@ -106,11 +106,12 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
   // The roof and chimney still stop aircraft. Room walls, furnishings
   // and the moving door have their own ground-level contact shapes.
   solids.add(x,z,14.73,9.7,y+9.46,y+6.06);
+  solids.cameraWall(x,z,14.73,9.7,y+9.46,y,-side*2.42);
+  solids.cameraWall(x-3.2,z+7.2*side,7.45,5.2,y+5.17,y);
   solids.add(x+3.4,z-side*5.46,2.26,.74,y+1.76);
   solids.add(x+12.92,z+3*side,6.96,11,y+.61);
   for(const i of [-1,1]){
     solids.add(x+4.04*i,z-side*7.52,5.55,1.86,y+1.75);
-    solids.add(x+8.73*i,z-side*12.1,14.52,.19,y+1.19);
     solids.add(x-23+24.05*i,z-side*57.43,39.19,.2,y+1.12);
   }
   solids.add(x+4.94,z+4.06*side,1.1,1.15,y+10.56,y+6.05);
@@ -118,8 +119,10 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
 
   // Timber boundary with an opening opposite the steps, and a kitchen plot.
   for(const i of [-1,1]){
-    for(let j=0;j<6;j++)box("#f3eed9",i*(1.6+2.85*j),.54,-12.1,.24,1.35,.24);
-    for(const h of [.43,.98])box("#efebd1",8.73*i,h,-12.1,14.3,.16,.12);
+    const {bays,mid,length}=frontFence(i);
+    solids.add(x+mid,z-side*12.1,length+.27,.19,y+1.19);
+    for(let j=0;j<=bays;j++)box("#f3eed9",i*(1.6+2.85*j),.54,-12.1,.24,1.35,.24);
+    for(const h of [.43,.98])box("#efebd1",mid,h,-12.1,length+.05,.16,.12);
   }
   for(let j=0;j<5;j++){
     const a=10+j*1.46;

@@ -4,6 +4,17 @@ import {seeded,type obstacles} from "../plan";
 import type {Batch} from "./bayPavement";
 import type {Lamp} from "./bayLights";
 
+export function orchardApple(c:CanvasRenderingContext2D){
+  c.strokeStyle="#634530";c.lineWidth=10;c.beginPath();c.moveTo(3,-24);
+  c.quadraticCurveTo(-2,-60,-25,-79);c.stroke();
+  c.fillStyle="#337044";c.beginPath();c.ellipse(29,-66,41,15,-.52,0,Math.PI*2);c.fill();
+  for(const s of [-1,1]){
+    c.fillStyle=s<0 ? "#bb3728":"#d85433";
+    c.beginPath();c.ellipse(23*s,15,47,65,.38*s,0,Math.PI*2);c.fill();
+  }
+  c.fillStyle="#ffae72";c.beginPath();c.ellipse(44,-17,6,15,-.62,0,Math.PI*2);c.fill();
+}
+
 // Two enamel faces on one cedar frame. The road changes name at
 // Southport. A driver coming back sees the continuation into town.
 export function paintBoard(c:CanvasRenderingContext2D,city:boolean,caption?:string,arrow?:"left"|"right"|"ahead"){
@@ -36,14 +47,7 @@ export function paintBoard(c:CanvasRenderingContext2D,city:boolean,caption?:stri
       c.stroke();
     }
   }else{
-    c.strokeStyle="#634530";c.lineWidth=10;c.beginPath();c.moveTo(3,-24);
-    c.quadraticCurveTo(-2,-60,-25,-79);c.stroke();
-    c.fillStyle="#337044";c.beginPath();c.ellipse(29,-66,41,15,-.52,0,Math.PI*2);c.fill();
-    for(const s of [-1,1]){
-      c.fillStyle=s<0 ? "#bb3728":"#d85433";
-      c.beginPath();c.ellipse(23*s,15,47,65,.38*s,0,Math.PI*2);c.fill();
-    }
-    c.fillStyle="#ffae72";c.beginPath();c.ellipse(44,-17,6,15,-.62,0,Math.PI*2);c.fill();
+    orchardApple(c);
   }
   c.restore();
   c.fillStyle="#fffae4";c.textAlign="center";c.font="bold 120px serif";

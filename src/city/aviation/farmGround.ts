@@ -518,6 +518,16 @@ export function berryBayEdge(x:number){
 }
 export const visitorBay={name:"Orchard Farm",x:yards[0].x+20,z:yards[0].z-5,
   heading:Math.PI,height:yards[0].level};
+// The box of flowers sits outside the chalk and the turning envelope.
+export const visitorMap={x:visitorBay.x-3.56,z:visitorBay.z+3.05,level:visitorBay.height,post:1.18};
+export function visitorLens(p:{x:number;z:number;heading:number},aspect:number){
+  const dx=p.x-visitorMap.x,dz=p.z-visitorMap.z;
+  if(Math.abs(dx)>=4 || Math.abs(dz)>=1.7 || aspect>=1.2)return 72;
+  const look=smooth(Math.cos(p.heading)*Math.sign(dx),.61,.96);
+  const weight=look*(1-smooth(Math.abs(dz),.2,1.7))*(1-smooth(Math.abs(dx),2.6,4));
+  const fov=2*Math.atan(1.43/(aspect*Math.max(1.18,Math.abs(dx)-.1)))*180/Math.PI;
+  return 72+weight*T.MathUtils.clamp(fov-72,0,51);
+}
 export const onFarmland=(x:number,z:number)=>x>gravelStart && x<south && z>harbor && z<west && (x>=north || Math.abs(z+1150)<10);
 
 // Use paved tyre grip and rolling sound on the sealed through road and
@@ -542,7 +552,13 @@ export function footway(x:number){
 type XZ=[number,number];
 export const farmLoop:XZ[]=[[0,-58],[0,-16],[0,-5],[10,-5],[22,-5],[26,-5],
   [31,-10],[31,-14],[31,-18],[26,-23],[22,-23],[10,-23],[0,-23],[0,-33],[0,-53]];
-export const serviceLoop:XZ[]=[[0,-59],[0,-29],[-1.2,-19],[-4,-12],[-4,7],[-2,12],[4,14],[8,11],[10,3],[10,-12],[8,-18],[0,-29]];
+// The outbound track passes the parked flatbed on the lawn side.
+// Its return passes between the wagon and the shorter fence wing.
+export const serviceLoop:XZ[]=[[0,-59],[0,-29],[-.72,-12],[-.72,8.6],[-.72,12],[2.35,14],[6.95,14],[10,11.1],[10,6],[10,-12],[8,-18],[0,-29]];
+export const frontFence=(side:number)=>{
+  const bays=side<0 ? 3:5;
+  return {bays,length:bays*2.85,mid:side*(1.6+bays*1.425),tree:side<0 ? -9.43:11.5};
+};
 export const yardSpurs:XZ[][]=[[[-42,-9],[1,-9]],[[0,16],[-25,16]],[[4,-13],[25,-13],[41,-17]]];
 export const canal=Array.from({length:161},(_,i):XZ=>{
   const z=harbor+(depth-70)*i/160;
@@ -646,6 +662,8 @@ export function farmHint(x:number,z:number,height=0){
   }
   if(inPackingHouse(x,z))return "Orchard Farm · Packing house";
   if(inWorkshop(x,z))return "Orchard Farm · Workshop";
+  if(Math.abs(x-visitorMap.x)<3.1 && Math.abs(z-visitorMap.z)<1.7)
+    return x<visitorMap.x ? "Orchard Farm · Parking":"Orchard Farm · Map";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
   if(x>=pasture.start && x<=pasture.end){
     const d=z-orchardLane(x);

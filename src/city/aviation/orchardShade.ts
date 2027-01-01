@@ -7,7 +7,7 @@ import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
 import {appleBoughs} from "./appleCrown";
 import {fieldCrates,crateHeight} from "./fieldCrates";
-import {windmill,yards,waterButt,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,mailboxPost} from "./farmGround";
+import {windmill,yards,waterButt,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,visitorMap,mailboxPost} from "./farmGround";
 import {bars,orchardRails} from "./orchardRails";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
@@ -17,6 +17,7 @@ import {meadowHedge,runs,rolls,roadsideHay} from "./hayMeadow";
 import {hayIsland as island,oakBench} from "./farmGround";
 import {oakCrown} from "./pastureOak";
 import {shelterPlants} from "./shelterbelt";
+import {wagon} from "./flowerWagon";
 import {aisle,plot,gate,rowZ,seedPitch,verge,vergeRows} from "./sunflowerPlot";
 
 // One footprint per trunk, in metres on the ground mesh. R stores local
@@ -80,6 +81,9 @@ export function orchardShade(trees:Tree[]){
   }
   for(let y=1.52;y<2.81;y+=.24)
     stamp(visitorSign.x+y*dayShadow.x,visitorSign.z+y*dayShadow.y,.28,1.74,.79,1,true);
+  stamp(visitorMap.x,visitorMap.z,.58,1.56,.96,0,true);
+  for(let h=.89;h<2.22;h+=.19)
+    stamp(visitorMap.x+h*dayShadow.x,visitorMap.z+h*dayShadow.y,.31,1.36,.76,1,true);
   stamp(mailboxPost.x,mailboxPost.z,.34,.34,.95,0);
   stamp(mailboxPost.x-.19+1.24*dayShadow.x,mailboxPost.z+1.24*dayShadow.y,.49,.31,.83,1,true);
   meadowHedge((x,z,h)=>{
@@ -179,6 +183,12 @@ export function orchardShade(trees:Tree[]){
   stamp(756,-1150+7.74,.73,2.48,.83,0,true);
   stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];
+  const wx=x+wagon.x,wz=z+wagon.z;
+  stamp(wx,wz,2.28,1.52,.89,0,true);
+  for(const i of [-1,1])for(const j of [-1,1])
+    stamp(wx+i*wagon.axle,wz+j*wagon.track,.48,.26,.96,0);
+  for(const h of [.49,1,1.51])
+    stamp(wx+h*dayShadow.x,wz+h*dayShadow.y,1.97,1.03,.72,1,true);
   // The root stays dark in cloud. Only the shorter, offset patch
   // follows the same daylight control as the trees and buildings.
   function stalk(u:number,v:number,h:number){

@@ -154,6 +154,14 @@ export function obstacles() {
     }
     return item;
   }
+  // A continuous elevation can stop an orbit even where the wall is
+  // glazed or the floor is walkable. Keep the real openings for light
+  // and collisions, both of which ignore this extra envelope.
+  function cameraWall(x:number,z:number,length:number,width:number,height:number,base:number,overhang=0){
+    const b=add(x,z,length,width,height,base,()=>false);
+    b.overhang=overhang;
+    return b;
+  }
   function blocked(x: number, z: number, y = 0, radius = 1.2) {
     return cells.get(key(x,z))?.some(b => y < b.height && y+radius >= b.base &&
       Math.abs(x-b.x) < b.length/2 + radius && Math.abs(z-b.z) < b.width/2 + radius &&
@@ -218,5 +226,5 @@ export function obstacles() {
   }
   const cameraReach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>trace(x,y,z,ex,ey,ez,false);
   const beamReach=(x:number,y:number,z:number,ex:number,ey:number,ez:number)=>trace(x,y,z,ex,ey,ez,true);
-  return { add, blocked, cameraReach, beamReach, forEachBeamBlock };
+  return { add, cameraWall, blocked, cameraReach, beamReach, forEachBeamBlock };
 }

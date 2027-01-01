@@ -194,7 +194,9 @@ export function farmWorkshop(root:T.Group,light:Lighting,solids:ReturnType<typeo
       `);
   };
   move(0);
-  solids.add(site.x+track,site.z,.145,2*opening,site.level+sweep,-Infinity,()=>rise.value<2.62);
+  const curtain=solids.add(site.x+track,site.z,.145,2*opening,site.level+sweep,-Infinity,()=>rise.value<2.62);
+  curtain.overhang=0;
+  curtain.clearance=site.level;
   // The rear wall has no windows. Keep the tools whenever either camera
   // can see the glazing, even with the overhead door down.
   const seesInside=(eye:T.Vector3)=>{
@@ -216,6 +218,7 @@ export function farmWorkshop(root:T.Group,light:Lighting,solids:ReturnType<typeo
     if(!open && blocked && rise.value>0)open=true;
     rise.value=T.MathUtils.clamp(rise.value+(open ? 1:-1)*dt*1.65,0,sweep);
     move(rise.value);
+    curtain.clearance=site.level+rise.value;
     if(!sign.visible)room.visible=false;
     else if(!view?.waitForCamera(visibility))visibility();
     if(!person || Math.abs(person.height-site.level)>.32)return;

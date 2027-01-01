@@ -12,17 +12,18 @@ export function barnFrame(b:Batch,inside:Batch,solids:ReturnType<typeof obstacle
   const {box,span}=b;
   const wall=(x:number,z:number,w:number,d:number,h=6,base=-.1)=>{
     box(red,[x,(h+base)/2,z],w,h-base,d);
-    solids.add(site.x+x,site.z+z,w,d,site.level+h,base>0 ? site.level+base:-Infinity);
+    return solids.add(site.x+x,site.z+z,w,d,site.level+h,base>0 ? site.level+base:-Infinity);
   };
   // A continuous concrete slab, flush with the visitor apron at its lip.
   inside.box("#938676",[0,-.107,0],32,.15,16);
   inside.box("#76685a",[16.21,-.113,0],.419,.137,6);
-  wall(-15.9,0,.2,15.6);
-  wall(15.9,0,.2,2*opening,6,4.16);
+  wall(-15.9,0,.2,15.6).overhang=0;
+  wall(15.9,0,.2,2*opening,6,4.16).overhang=0;
   solids.add(site.x,site.z,32,16,site.level+9.15,site.level+6);
   for(const s of [-1,1]){
-    wall(15.9,s*5.4,.2,4.8);
+    wall(15.9,s*5.4,.2,4.8).overhang=0;
     const z=s*7.9;
+    solids.cameraWall(site.x,site.z+z,32,.2,site.level+6,site.level);
     // Carry the boards between windows from the slab to the eaves.
     // The shorter runs meet behind the casing, keeping the joints
     // off the exposed siding above and below the packing line.

@@ -30,6 +30,7 @@ import {surface} from "./bayPavement";
 import {farmFinishes} from "./farmFinishes";
 import {farmTrim} from "./farmTrim";
 import {gardens} from "./farmGarden";
+import {visitorBoard} from "./visitorBoard";
 import {ruralLeaves,windbreaks,type Tree} from "./foliage";
 import {shelterbelt} from "./shelterbelt";
 import type {cityView} from "../visibility";
@@ -316,6 +317,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   const oak=pastureOak(area,leaves,verge,solids,detail);
   area.add(orchardJunction(verge,solids,city));
   area.add(entranceBoards(verge,solids,lamp,light));
+  area.add(visitorBoard(verge,solids,lamp,light));
   const rails=surface(area,verge);
   rails.name="Orchard Walk / post and rail";
   farmFinishes(rails,light);

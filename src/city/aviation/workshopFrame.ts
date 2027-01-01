@@ -15,7 +15,7 @@ export function workshopFrame(b:Batch,glass:Batch,solids:ReturnType<typeof obsta
   const {box,span}=b;
   function wall(x:number,z:number,w:number,d:number,base=-.12){
     box(siding,[x,(5+base)/2,z],w,5-base,d);
-    solids.add(site.x+x,site.z+z,w,d,site.level+5,base>0 ? site.level+base:-Infinity);
+    solids.add(site.x+x,site.z+z,w,d,site.level+5,base>0 ? site.level+base:-Infinity).overhang=0;
   }
   // Build returns and sills around each opening. The mullions are
   // continuous through the jamb, so the inward view matches the yard.
@@ -47,7 +47,7 @@ export function workshopFrame(b:Batch,glass:Batch,solids:ReturnType<typeof obsta
     }
     piece(b,siding,(cursor+last)/2,h,last-cursor,r*2,.22);
     solids.add(site.x+(alongX ? mid:edge),site.z+(alongX ? edge:mid),
-      alongX ? l:.22,alongX ? .22:l,site.level+5);
+      alongX ? l:.22,alongX ? .22:l,site.level+5).overhang=0;
   }
   wall(-9.89,0,.22,12.56);
   wall(9.89,0,.22,opening*2,sweep);

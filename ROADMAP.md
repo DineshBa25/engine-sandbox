@@ -1082,6 +1082,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Seat the 56 hay rolls on their farm pads, finish the cut ends and rope, and preserve the visitor loop beside the two rows at Orchard Farm.
 - [x] Break up the bare field beyond the visitor loop with crop rows, field margins and windbreaks. Check the view from the hay, the farmhouse steps and the air.
 - [ ] Follow the new field path around the ridge on a physical Android device. Check detail changes, night visibility, frame pacing and memory on the return to the parking bay.
+- [x] Keep the pickup visible at the packing house. Reconcile the service track with the fence, lawn and tree, and show the orchard paths on the back of the visitor sign.
+- [ ] Try the approach in landscape and portrait on an Android phone, including reversing near the wagon and reading the board at night. Measure the first change to the driver view separately from warmed driving.
 - [x] Open the red barn at Orchard Farm, let visitors run the apple line and connect the farm to Bay Produce and the Crown Center terrace.
 - [x] Turn the grey shed next door into a drive-in workshop. Run tire tracks to the slab, fit a powered shutter and light the benches. Test the door with a pickup across the opening.
 - [ ] Test the workshop and packing house together in a wet night drive on a phone. Check the headlights, shutter, mirrors and detail on the gravel at walking speed.

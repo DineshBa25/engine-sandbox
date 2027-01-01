@@ -6,7 +6,7 @@ import { watchOrientation } from "../controls/pageFocus";
 import { roadPad } from "../controls/road";
 import * as T from "three";
 import {explore,type Explorer} from "./inside/visit";
-import {farmFloor} from "./aviation/farmGround";
+import {farmFloor,visitorLens,visitorMap} from "./aviation/farmGround";
 import { accessible, edge, groundAt, lodge } from "./highlands/route";
 import { guideLens, guidePanel } from "./highlands/highway";
 import { onLanding } from "./highlands/landing/plan";
@@ -723,6 +723,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
       desk ? Math.max(desk.viewing ? 64:43,2*Math.atan(.505/camera.aspect)*180/Math.PI):
       session.seat?.remote ? Math.min(132,Math.max(51,2*Math.atan(.77/camera.aspect)*180/Math.PI)):
       Math.abs(p.z-guidePanel.z)<2 ? guideLens(p,camera.aspect):
+      Math.abs(p.x-visitorMap.x)<4 && Math.abs(p.z-visitorMap.z)<1.7 ? visitorLens(p,camera.aspect):
       streetLens(p,camera.aspect);
     if (Math.abs(camera.fov-fov)>.01) {
       camera.fov=fov;

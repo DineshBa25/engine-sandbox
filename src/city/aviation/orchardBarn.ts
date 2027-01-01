@@ -164,7 +164,10 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
     // The broad phase covers the whole rail. Only the moving leaf is solid.
     solids.add(site.x+doorX,site.z+s*(run+3.077)*.5,.321,run+3.077,site.level+4.21,-Infinity,
       (_x,z,r)=>Math.abs(z-site.z-s*(travel.value+1.539))<1.541+r);
-    return {mesh,s};
+    // The collision callback covers the whole rail. Only the moving
+    // leaf should shorten the camera, even halfway through a slide.
+    const panel=solids.cameraWall(site.x+doorX,site.z+s*1.539,.321,3.077,site.level+4.21,site.level);
+    return {mesh,s,panel};
   });
   // The gable ends and roof are opaque. The side windows are real
   // openings, so keep the room as soon as either eye clears a corner.
@@ -192,7 +195,10 @@ export function orchardBarn(root:T.Group,light:Lighting,solids:ReturnType<typeof
     const outer=travel.value+3.077;
     if(!open || !inTrack(p,outer) && !inTrack(driver,outer))
       travel.value=T.MathUtils.clamp(travel.value+(open ? 1:-1)*dt*1.54,0,run);
-    for(const {mesh,s} of doors)mesh.position.z=s*travel.value;
+    for(const {mesh,s,panel} of doors){
+      mesh.position.z=s*travel.value;
+      panel.z=site.z+mesh.position.z+s*1.539;
+    }
     if(!sign.visible)room.visible=false;
     else if(!view?.waitForCamera(visibility))visibility();
     if(!p || Math.abs(p.height-site.level)>.35)return;

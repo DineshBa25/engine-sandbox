@@ -22,6 +22,7 @@ import {kitchenWalk,pathGlow,pathLights} from "./kitchenWalk";
 import {gravelStart} from "../orchardEntry";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
 import {arborLight,pathSection} from "./orchardArbor";
+import {frontFence} from "./farmGround";
 import {cutSurface} from "./cutFields";
 
 const [north,south,sea,west]=bottomland;
@@ -83,8 +84,13 @@ function* courtyard(c:CanvasRenderingContext2D){
     if(i%550===0)yield;
   }
   // A mown yard, gravel walk and pavers between the gate and veranda.
+  // Keep the mown edge out of the return tyre tracks, all the way
+  // around the bend towards the workshop.
+  c.save();c.beginPath();c.moveTo(12.85,2);c.lineTo(40,2);c.lineTo(40,26);
+  c.lineTo(7,26);c.lineTo(7,16.82);c.quadraticCurveTo(13,15,12.85,7);c.clip();
   rectangle(23,14,32,24,"#748b40");
   for(let i=0;i<19;i++)rectangle(7.7+i*1.71,14,.85,24,"#bdc86030");
+  c.restore();
   line([[23,-7],[23,7]],2.52,"#887453");
   line([[23,-7],[23,7]],2.14,"#c5af86");
   for(let i=0;i<12;i++){
@@ -93,10 +99,11 @@ function* courtyard(c:CanvasRenderingContext2D){
   }
   for(const i of [-1,1]){
     rectangle(23+i*4.32,5.84,5.63,1.84,"#58472d");
-    rectangle(23+i*8.72,1.9,14.43,.57,"#526030");
+    const {bays,length,mid,tree}=frontFence(i);
+    rectangle(23+mid,1.9,length+.18,.57,"#526030");
     shade(23+i*4.31,6.18,5.72,1.49);
-    for(let j=0;j<6;j++)shade(23+i*(1.6+2.85*j),1.9,.42,.41);
-    const x=23+i*11.5;
+    for(let j=0;j<=bays;j++)shade(23+i*(1.6+2.85*j),1.9,.42,.41);
+    const x=23+tree;
     for(let k=0;k<90;k++){
       const a=random()*6.28,r=random()*3.7;
       oval(x+Math.cos(a)*r,5.5+Math.sin(a)*r,1.5,.91,"#182f1b11",a);
@@ -133,7 +140,7 @@ function* courtyard(c:CanvasRenderingContext2D){
     for(let j=0;j<14;j++)shade(side*(4.55+j*3),-43.43,.23,.32);
     for(let i=0;i<78;i++){
       const a=random()*6.28,r=random()*4;
-      oval(23+side*11.5+Math.cos(a)*r-.9,5.5+Math.sin(a)*r+1.5,1.66,1.21,"#192a1a13",a);
+      oval(23+frontFence(side).tree+Math.cos(a)*r-.9,5.5+Math.sin(a)*r+1.5,1.66,1.21,"#192a1a13",a);
     }
   }
   for(const i of [0,1,2])rectangle(21,15+i,18,14,"#1a30132a");
