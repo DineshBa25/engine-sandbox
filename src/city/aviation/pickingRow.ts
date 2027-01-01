@@ -314,7 +314,8 @@ function harvest(root:T.Group,apples:T.InstancedMesh,fruit:Apple[],view?:ReturnT
     }
     if(which<0)return;
     const item=fruit[which],name="Orchard Farm";
-    return {x:start.x+item.point.x,z:start.z+item.point.z,name,line:"Picking row",
+    // Aim the existing idle glance at the same apple the hand will lift.
+    return {x:start.x+item.point.x,z:start.z+item.point.z,pickHeight:start.y+item.point.y,name,line:"Picking row",
       action:"Pick apple",fruit:{item:orchard[0],market:name,picked:{size:item.size,tint:item.tint}},
       reply:"Apple in your basket.",
       pick(){

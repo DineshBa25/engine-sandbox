@@ -181,6 +181,7 @@ test("pick only a reachable apple and keep its branch bare after leaving the far
     }
   }
   const initial=height()!;
+  assert.ok(Math.abs(offer.pickHeight!-initial)<.00001);
   assert.equal(update(x,z,4.18,p),undefined);
   assert.ok(height()!>initial+.05);
   update(0,0,5);
@@ -270,6 +271,12 @@ test("pick apples on either side of the farm drive without emptying the garden r
     const offer=update(x,z,time,p)!;
     assert.equal(offer.action,"Pick apple");
     assert.ok(Math.hypot(offer.x-x,offer.z-z)<1.61);
+    const target=new T.Vector3(offer.x,offer.pickHeight,offer.z);
+    const m=new T.Matrix4();
+    assert.ok(Array.from({length:crop.count},(_,j)=>{
+      crop.getMatrixAt(j,m);
+      return new T.Vector3().setFromMatrixPosition(m).add(crop.parent!.position);
+    }).some(apple=>apple.distanceTo(target)<.00001),"the camera frames the selected fruit");
     assert.ok(offer.pick!());
     update(x,z,time+1);
     assert.equal(crop.count,trees.length*3-i-1);

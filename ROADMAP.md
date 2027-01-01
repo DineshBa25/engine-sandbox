@@ -1168,5 +1168,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [ ] Check the visitor board and the work lights under outdoor glare on a real phone.
 - [x] Build out both sides of the farm drive with pickable low branches, angled ladders, field bins, mixed ground cover, local light and gravel wheel tracks.
 - [x] Revisit the farm from the barn and compare the sharpness of the gate, apple rows, fields and ridge through the windshield.
-- [ ] Keep the chosen apple in view at arm’s length when the player pauses on a narrow screen.
+- [x] Keep the chosen apple in view at arm’s length when the player pauses. Check portrait and landscape before and after turning back toward the car.
+- [x] Compare the public release and APK on the same drive and walk at 844 and 320 pixels. Drive the Integra out at night in rain and check both work lights from the cab.
+- [ ] Check the first leaf silhouettes under physical phone motion, especially when turning back toward the barn. Revisit the higher, still flat foliage behind the picking row.
 - [ ] Check the transition between individual leaves and the taller canopy while walking behind the ladder and along the next aisle. Inspect moving tree silhouettes from the driver’s seat as the gravel rejoins Orchard Walk.

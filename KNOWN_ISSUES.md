@@ -1298,3 +1298,7 @@ Auto can intentionally drop to one drawing pixel per layout pixel. Fast changes 
 Pick the low individual apples on the trees beside the driveway. The small fruit in the higher foliage and the contents of the bins are scenery. The ladders and lights are fixed. Branches stay bare after a pick during the current visit, with no saved harvest between sessions. At close range the outer shoots have folded leaves. The denser parts of the crown still use crossed sheets, which can look flat along their edges. The distant hills and the small sign lettering can also soften when Auto reduces resolution.
 
 The tire tracks show wear and wetness on the existing surface. They do not cut new trenches in the terrain or change the tire physics. The two work lights use local falloff on farm surfaces and do not cast moving shadows across the whole orchard.
+
+### Picking near the edge of the screen
+
+When walking past a low apple, its prompt can appear while the fruit is near the bottom of the screen. Face the tree and stop for a moment to let the camera settle. An existing manual look or a fruit far to the side can prevent the automatic glance. The interaction remains available while the fruit is in reach.

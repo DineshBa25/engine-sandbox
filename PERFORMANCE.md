@@ -6624,3 +6624,21 @@ The daylight check drove the same route with the Sierra in 1798792853 and 179879
 The narrow views show the largest proportional change in geometry. At the first bin the renderer held 513 geometries and 58 textures, up from 510 and 57. The 320 × 568 and 390 × 844 views retained 463 × 759 and 565 × 1141 buffers. The two larger views used 1024 × 702 and 1280 × 654. At the beginning of the orchard the first prototype submitted 681,375 triangles in chase, reduced to 653,937 with the distance levels and final foreground foliage. There are 3,375 individually folded leaves across 15 trees. Each has eight faces up close, four at middle distance and two farther out. The two loads of fruit drop to 1,872 faces combined in the distance. Hanging apples reduce from 376 to 48 faces outside the ten metre detail range.
 
 Startup here includes navigation, assembly and the first controlled frames on a shared software renderer. The daylight drive took 74.7 s to start on the earlier build and 193.4 s during the later run with a second browser and the test suite running. The two walking runs took 79.2 and 160.7 s. The workloads differed. These elapsed times cannot establish a startup regression or predict an Android launch time.
+
+### Public build and final orchard comparison
+
+At 09:29 UTC the public entry, renderer and world matched the saved d2b3197 build byte for byte. The comparisons below replay that build offline against 1798796423. The runs started with 135 simulated 50 ms frames and then used a 30 Hz clock. Auto recovered after the slowdown on the updated build. This comparison spans all changes since the last public release, including the earlier render scale and shadow work.
+
+| Scene | 3D pixels, public → APK | Calls | Triangles |
+| --- | --- | ---: | ---: |
+| Sierra, parked in lane | 844 × 390 → 1223 × 565 | 744 → 758 | 578,635 → 622,673 |
+| First bin, walking | 844 × 346 → 1223 × 501 | 595 → 234 | 938,887 → 641,736 |
+| First bin, 320 × 568 phone | 320 × 524 → 463 × 759 | 361 → 65 | 456,350 → 171,055 |
+
+At 320 × 568 the captured shadow submissions fell from 307 to 7. The trace includes submissions that may not issue a draw. The inventory at that point went from 542 geometries and 90 textures to 513 and 58. On the matched rainy Integra runs, comparing APK 1798792853 to 1798796423 at 1223 × 565, the chase view by the bin went from 318 to 322 calls and 1,148,758 to 1,169,682 triangles. The cab went from 359 to 367 and 1,468,698 to 1,505,501. Both versions had 53 textures loaded there.
+
+The public build walking run took 201.7 s to start. The final walking run took 153.3 s and the Integra in rain took 178.0 s. As with the daylight runs, other jobs were active and the browser used software rendering. The screenshots and frame counts are suitable for checking the scene and the resolution decisions. They give no physical phone frame rate.
+
+At the same walking position beside the orchard, a separate two-tab comparison alternated 1798792853 and the scenery build 1798795575 at 1223 × 501. One sample covered the simulation ticks for a selected frame and rendering through a WebGL pixel readback. Two warm-up pairs preceded 16 measured pairs. Median calls went from 239 to 243, triangles from 651,487 to 668,234, and geometry count from 514 to 517. Both used 62 textures. JavaScript heap after collection was 502.2 and 505.2 MiB.
+
+Median elapsed times were 2,173 and 2,279 ms with a median paired change of +3.1%. The new scene was faster in 7 of the 16 pairs. Times ranged from 1,022 to 7,724 ms before and 1,016 to 4,452 ms after, with other checks running on the same host. Relative to that variation the timing difference is small. This test cannot rule out a cost on mobile hardware.
