@@ -6061,3 +6061,39 @@ The repeat desktop timing test compared the original hill (1798757457) and the f
 | Time to first driving frame | 97.7 s | 81.9 s |
 
 The median frame cost increased 49.5%. The median of the within-pair percentage changes was +50.6%. The two desktop runs used different host loads and each measured against the pre-vineyard version. The geometry savings alone do not establish a frame time improvement. Profile the terrain and overlapping leaves separately before release. Physical phone performance is unknown.
+
+### Isolating the mid-climb frame cost · January 1, 2027
+
+A separate Chromium session used the optimized package, the same 1280 × 720 Sierra chase view and the same software WebGL renderer. A diagnostic hook skipped selected draws. The simulation, visibility checks and scene traversal remained active. After one warmup for each selection, the harness shuffled the order for ten rounds.
+
+| Draws included | Median frame with readback |
+| --- | ---: |
+| Entire view | 994 ms |
+| Everything except the valley floor | 889 ms |
+| Everything except the Alder Ridge batches and red alders | 919 ms |
+| Everything except alpha-tested materials | 950 ms |
+| Valley floor alone | 317 ms |
+| Valley floor, Alder Ridge batches and red alders | 582 ms |
+
+The last two rows include the common frame overhead. The ground is one draw with 9,209 triangles. Its shader also paints the grass, tracks and shadows under the vines, so skipping the trellises leaves some vineyard work in place. The differences between medians do not add up to a breakdown of total frame time.
+
+A second paired run loaded 1798760956 first and 1798757457 second. It shuffled the draw selections and varied which page rendered first. The table uses 13 pairs after two warmup rounds. These three selections kept the game's own chase camera at the parked Sierra.
+
+| Selection | Original hill | Filtered vineyard | Median of paired changes |
+| --- | ---: | ---: | ---: |
+| Entire view | 1,056.5 ms | 1,148.6 ms | +5.6% |
+| Without Alder Ridge batches and red alders | 1,053.6 ms | 960.0 ms | −6.2% |
+| Without valley floor | 905.8 ms | 880.5 ms | −13.4% |
+
+The full view took longer in 8 of 13 pairs. The ratio of full-frame medians increased 8.7%, compared with 49.5% in the earlier session. Loading order, instrumented draws and host load varied between sessions. The smaller result does not establish a fix. Applying the graded road camera directly to the old terrain also put the lens below the original hill. Both forced-camera selections in that run were excluded after inspecting the images.
+
+For the scenery comparison the two lowland scenes shared one browser page at 844 × 390. The fixed camera at (2478, 21.2, −1078.13) looked toward (2503, 16.8, −1082.47). The second camera used a constant pitch and an eye height of 3.36 m above each road. Inspection confirmed all four views were above the ground. Each measurement included visibility updates, the selected scenery draws and a pixel readback. Neither scene contained the vehicle, traffic, its shadow pass or the city interface. Each camera and selection used 14 measured pairs after two warmup pairs.
+
+| Camera and selection | Original hill | Filtered vineyard | Slower pairs |
+| --- | ---: | ---: | ---: |
+| Fixed, ground only | 98.3 ms | 99.0 ms | 7 of 14 |
+| Fixed, full scenery | 156.2 ms | 263.1 ms | 12 of 14 |
+| Road height, ground only | 77.2 ms | 113.2 ms | 10 of 14 |
+| Road height, full scenery | 199.1 ms | 269.9 ms | 11 of 14 |
+
+At the fixed overlook the ground medians were within 1 ms. The full scenery increased from 12 draws and 74,195 triangles to 19 draws and 97,225 triangles. The ground difference was larger at road height, where the new uphill view fills more of the image with soil. Measure the number of overlapping flower, canopy and leaf layers in each view and test the cost of grading and shading the visible area separately. These observations come from software rendering. Physical Android performance remains unmeasured.
