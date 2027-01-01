@@ -6942,3 +6942,17 @@ The wider sign uses 2,048 × 256 texels in place of 1,536 × 256. It adds 512 Ki
 ### Orchard Farm from Orchard Walk · January 1, 2027
 
 The driveway uses the valley's indexed terrain. Its new samples stop at the edges of the drive. The sign faces reuse the entrance draw and the grass and roses join the existing garden mesh. The 896 × 1,120 sign sheet grew to 896 × 2,030, which adds 3.11 MiB of uncompressed RGBA before mipmaps.
+
+Chromium compared Android builds 1798835934 and 1798839308 at 844 × 390 CSS pixels and DPR 2. Both runs used the files verified against the APK, with touch emulation, a controlled clock and selected frames rendered in software. The totals below include the mirror and shadow passes.
+
+| View | Draws | Triangles | Textures |
+| --- | ---: | ---: | ---: |
+| Sierra entering the orchard | 935 → 936 | 1,218,098 → 1,229,722 | 63 → 63 |
+| Sierra approaching the arrow | 831 → 832 | 1,432,307 → 1,441,342 | 63 → 63 |
+| Integra in night rain | 403 → 402 | 1,634,714 → 1,642,049 | 59 → 59 |
+| Integra at the bend | 385 → 387 | 1,469,387 → 1,471,437 | 59 → 59 |
+| Standing beside the wheat | 375 → 376 | 950,204 → 951,771 | 63 → 64 |
+
+With both driving tests closed, a stationary walk view used a 1,688 × 692 drawing buffer. Two runs reversed the order of the builds and alternated the order of each pair. Each run dropped two warm-up pairs. The first 14 pairs had a median within-pair change of +7.5% for a frame with pixel readback. The second 36 matched the same X, Z and orientation and gave +3.0%. The centreline grade moved eye height by less than 1 mm. The median change across all 50 pairs was +3.6%, with the new build quicker in 22 pairs. The separate frame medians were 1,596 and 1,811 ms. Individual samples varied from 907 to 3,343 ms.
+
+In the second run the JavaScript heap after collection was 545.9 → 546.8 MiB. The visible apple and parking faces put the entrance texture into this view. The first controlled driving step took 66 to 108 seconds in these runs, with the first build loaded taking longer in both orders. The software renderer and automation overhead limit what these measurements say about a phone. Check frame pacing, heat and memory on Android.
