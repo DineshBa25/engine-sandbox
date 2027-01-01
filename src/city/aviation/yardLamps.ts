@@ -156,7 +156,7 @@ export function lightMill(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,l
 // The verge is planted in yard coordinates. Bale instances use valley
 // coordinates and turn every other roll end for end. Evaluate these
 // small surfaces per vertex and keep their existing wind animation.
-export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"|"verge"|"picking"|"garden",origin?:T.Vector3){
+export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"|"verge"|"picking"|"garden"|"apple",origin?:T.Vector3){
   const prepare=mat.onBeforeCompile;
   const mill=new T.Vector3(x,millBase,z);
   if(part==="verge")mill.sub(new T.Vector3(yards[0].x,yards[0].level,yards[0].z));
@@ -180,8 +180,24 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
     `+shader.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
       #ifdef USE_INSTANCING
         vec3 p=(instanceMatrix*vec4(position,1.)).xyz-mill;
+        ${part==="apple" ? `
+        vSpill=0.;
+        if(darkness>.001){
+          vec3 yard=p+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
+          if(abs(yard.x)<21. && yard.z< -42.){
+            vec3 n=normalize(mat3(instanceMatrix)*normal);
+            vec3 d=yard-harvestBulb(yard.x);
+            float warm=harvestPool(d)*(.32+.76*max(0.,dot(n,-normalize(d))));
+            if(inAppleAisle(yard)){
+              vec3 a=yard-aisleBulb(yard,0.),b=yard-aisleBulb(yard,1.);
+              warm+=aislePool(a)*(.21+.91*max(0.,dot(n,-normalize(a))));
+              warm+=aislePool(b)*(.21+.91*max(0.,dot(n,-normalize(b))));
+            }
+            vSpill=darkness*warm;
+          }
+        }`:`
         vec3 n=mat3(instanceMatrix)*normal;
-        vSpill=darkness*(litStraw(p-yardLight2,n)+litStraw(p-yardLight3,n));
+        vSpill=darkness*(litStraw(p-yardLight2,n)+litStraw(p-yardLight3,n));`}
       #else
         vSpill=0.;
         if(darkness>.001){
@@ -193,6 +209,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
             vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
             if(abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
             if(yard.z< -90.)vSpill+=darkness*gatePool(yard);
+            vSpill+=darkness*.79*aisleSpill(yard);
             if(abs(yard.z+62.)<15. && abs(yard.x)<11.)
               vSpill+=darkness*harvestPool(yard-harvestBulb(yard.x));
           }

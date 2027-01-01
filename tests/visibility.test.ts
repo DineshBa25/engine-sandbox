@@ -204,6 +204,7 @@ test("the orchard restores the hidden fork detail on approach and stays out of t
     {x:0,y:0,z:-320,r:2,h:4,turn:.86,tint:"#ffeedd",apple:true}
   ],view);
   const trees=world.getObjectByName("South Inlet / apple rows") as T.InstancedMesh;
+  const shoots=trees.getObjectByName(trees.name+" / lower shoots") as T.InstancedMesh;
   const update=(z:number)=>{
     driver.position.z=rear.position.z=z;
     view.prepare(driver,rear);
@@ -215,7 +216,19 @@ test("the orchard restores the hidden fork detail on approach and stays out of t
   };
   const far=update(0);
   assert.ok(far>0 && far<trees.geometry.index!.count);
+  assert.ok(!shoots.visible);
+  // The rotated two-metre crown overlaps both frusta at the trunk.
+  // Stand beyond the full box before expecting a single visible lens.
+  update(-315);
+  assert.ok(shoots.visible && driver.layers.test(shoots.layers) && !rear.layers.test(shoots.layers));
+  driver.position.z=rear.position.z=-320;
+  view.prepare(driver,rear);
+  draw();
+  assert.ok(shoots.visible && driver.layers.test(shoots.layers) && rear.layers.test(shoots.layers));
+  update(-325);
+  assert.ok(shoots.visible && rear.layers.test(shoots.layers) && !driver.layers.test(shoots.layers));
   assert.equal(update(-224),trees.geometry.index!.count);
+  assert.ok(!shoots.visible);
   assert.equal(update(-335),trees.geometry.index!.count);
   assert.equal(update(-590),far);
   const skyline=update(-1160);

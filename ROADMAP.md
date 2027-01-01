@@ -1171,4 +1171,6 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Keep the chosen apple in view at arm’s length when the player pauses. Check portrait and landscape before and after turning back toward the car.
 - [x] Compare the public release and APK on the same drive and walk at 844 and 320 pixels. Drive the Integra out at night in rain and check both work lights from the cab.
 - [ ] Check the first leaf silhouettes under physical phone motion, especially when turning back toward the barn. Revisit the higher, still flat foliage behind the picking row.
-- [ ] Check the transition between individual leaves and the taller canopy while walking behind the ladder and along the next aisle. Inspect moving tree silhouettes from the driver’s seat as the gravel rejoins Orchard Walk.
+- [x] Extend the mulch around the real row ends. Follow the cut grass from the picking ladder to the headland and check both low branches and the taller canopy in daylight and rain.
+- [x] Light the two grass aisles and the lower trunks beside the work lamps. Keep the lantern bases and the mower lanes clear of one another.
+- [ ] Inspect the tree silhouettes from the moving Sierra as the gravel rejoins Orchard Walk. Check whether the mirrors are drawing folded leaves that only belong in the view ahead.

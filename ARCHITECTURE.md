@@ -4020,3 +4020,13 @@ References used for the scene include [OSHA’s tripod orchard ladder guide](htt
 ### Framing an apple after stopping
 
 Both orchard encounters now supply `pickHeight` from the selected fruit’s centre, in world metres. The centre adds the same row origin that positions the mesh. This feeds the walking camera’s existing delayed glance, including its distance and heading checks. Movement, looking away or manual input retains the ordinary walking behaviour. The view follows a new selection or relaxes when there is no fruit in reach. The picking range, ordering, lifting animation and basket use the original selection.
+
+### Apple trees and the walking aisles
+
+The terrain material uses the actual first tree in each row to end the mulch short of the curve on Orchard Walk. `orchardSoil` draws the approximately 1.7 m wood chip strip, mown alleys, wheel wear and gaps in the canopy shadow in farm metres. It samples the existing grain map with world derivatives. The strips sit in the original ground surface, so they stay attached to the slope across changes of camera and distance.
+
+`orchardEdges` builds one indexed mesh on the garden leaf sheet. The two cameras can use different visible sections. At the far setting each section retains the taller fringe. Closer in, it gains roots and loose leaves. The nearest setting adds clover and cut grass. The six trees at the visitor sign keep their existing roots. The lower shoots on the other side of the drive also grow from the branch coordinates in `appleCrown`. The extra instances use the same tree transforms and tints, with separate entry and exit distances to avoid switching repeatedly under camera bob.
+
+Each side of the drive has six shielded lanterns, staggered along the edges of the first grass aisle. `orchardLights` shares the placement between posts, collisions, glow and the surface shaders. The light fades before the next fixture on the same side takes over. Trees, ground cover, fruit, timber and wet grass share the same warm falloff. The two picking station lamps now also reach the instanced trees.
+
+The strip width and mulch follow [University of Vermont orchard floor guidance](https://www.uvm.edu/~orchard/fruit/treefruit/tf_horticulture/AppleHortBasics/groundcovermanagement.html). The lower shoots use the alternate arrangement and size range in [NC State Extension’s apple description](https://plants.ces.ncsu.edu/plants/malus-domestica/). The hood, warm colour and limited coverage draw on [DarkSky and IES guidance](https://darksky.org/app/uploads/2023/09/Five-Lighting-Principles-5.5x8.5inch-08-2023.pdf).

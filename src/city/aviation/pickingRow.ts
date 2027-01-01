@@ -205,7 +205,7 @@ export function pickingRow(area:T.Group,leaves:T.MeshLambertMaterial,light:Light
         vec3 yard=fruit+vec3(${row[0].x.toFixed(4)},-.09,${row[0].z.toFixed(4)});
         bool aisle=yard.z< -35.;
         vec3 toLamp=aisle ? harvestBulb(yard.x)-yard:yardLight4-rowOrigin-fruit;
-        float energy=aisle ? harvestPool(-toLamp):shadedPool(-toLamp);
+        float energy=aisle ? harvestPool(-toLamp)+.52*aisleSpill(yard):shadedPool(-toLamp);
         warm=energy*(.16+max(0.,dot(normalize(toLamp),normalize(mat3(instanceMatrix)*normal))));`);
     s.fragmentShader="uniform float darkness; varying float warm;\n"+s.fragmentShader.replace(
       "#include <emissivemap_fragment>",`#include <emissivemap_fragment>

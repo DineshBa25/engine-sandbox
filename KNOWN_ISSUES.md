@@ -1302,3 +1302,9 @@ The tire tracks show wear and wetness on the existing surface. They do not cut n
 ### Picking near the edge of the screen
 
 When walking past a low apple, its prompt can appear while the fruit is near the bottom of the screen. Face the tree and stop for a moment to let the camera settle. An existing manual look or a fruit far to the side can prevent the automatic glance. The interaction remains available while the fruit is in reach.
+
+### Walking between the apple rows
+
+The tall central foliage still uses textured surfaces. You can see individual folded leaves on the lower shoots, especially near the ladder. Some of the inner foliage can still look flat when seen edge on. The clover and fallen leaves simplify with distance. The worn mower tracks and mulch are part of the ground material and have no effect on suspension travel.
+
+Path lighting covers the first visitor aisle on each side of the drive. Rows farther out remain dark. The foliage lighting uses local shading and cannot reproduce every branch shadow. The lamp posts and bases are solid. Walk along the cut grass to pass them.

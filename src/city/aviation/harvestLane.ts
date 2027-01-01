@@ -5,6 +5,7 @@ import type {Batch} from "./bayPavement";
 import type {Lamp} from "./bayLights";
 import type {FarmDetail} from "./farmDetail";
 import {driveRows,fieldRise,yards} from "./farmGround";
+import {aisleLight,guideLights} from "./orchardLights";
 
 const farm=yards[0];
 const ground=(u:number,v:number)=>fieldRise(farm.x+u,farm.z+v)-.09;
@@ -47,6 +48,7 @@ export const stations=bins.filter(b=>b.full).map(bin=>{
 const bulbs=stations.map(({bulb:p})=>[p.x-farm.x,p.y-farm.level,p.z-farm.z]
   .map(n=>n.toFixed(4)).join(","));
 export const harvestLight=`
+  ${aisleLight}
   vec3 harvestBulb(float x){
     return x<0. ? vec3(${bulbs[0]}):vec3(${bulbs[1]});
   }
@@ -201,6 +203,7 @@ export function binApples(area:T.Group,material:T.Material,detail?:FarmDetail){
 }
 
 export function harvestLane(b:Batch,solids:Solids,lamp:Lamp){
+  guideLights(b,solids,lamp);
   for(const post of stations)fixture(b,solids,lamp,post);
   for(const t of tripods)ladder(b,solids,t);
   for(const site of bins){

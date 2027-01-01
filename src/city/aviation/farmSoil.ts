@@ -1,3 +1,4 @@
+import {orchardSoil} from "./orchardSoil";
 import {roseShade} from "./roseShade";
 import {lightField} from "./fieldLighting";
 import {grassLight} from "./berryStop";
@@ -8,7 +9,7 @@ import {pastureSoil,dairyGlow,pastureSurface} from "./pastureLayout";
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
-import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,driveRows,gateRows,applePitch,pickingBoard} from "./farmGround";
+import {windmill,bottomland,farmLoop as drive,rake,tractor,serviceLoop as turns,yardSpurs,meadowGate as opening,footway,orchardGate,overlook,swales,visitorBay,yards,picnicTable,pickingBoard} from "./farmGround";
 import {groundGrain} from "./airfieldGrass";
 import {berryBay,approachRun,fork,forkSlope,orchardEntry} from "./farmGround";
 import {dayShadow,type Lighting} from "../lighting";
@@ -693,35 +694,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           mulch*=roadChips(bed*vec2(.72,1.45),footprint)*(1.-.32*moisture);
           diffuseColor.rgb=mix(diffuseColor.rgb,mulch,cover);
         }
-        // Alternate the lay of the grass on the two passes between
-        // rows. Leave the headlands, field gate and drive untouched.
-        if(abs(yardPoint.x)<60. && abs(yardPoint.y+35.)<63.){
-          bool inbound=yardPoint.y < -35.;
-          vec2 p=inbound ? vec2(abs(yardPoint.x),yardPoint.y)-vec2(${driveRows.x},${driveRows.z}):
-            yardPoint-vec2(${gateRows.x}.,${gateRows.z}.);
-          vec2 span=inbound ? vec2(${(driveRows.rows-1)*applePitch},${((driveRows.count-1)*driveRows.step).toFixed(2)}):
-            vec2(${(gateRows.rows-1)*applePitch},${(gateRows.count-1)*gateRows.step});
-          vec2 edge=abs(p-span*.5)-span*.5;
-          float trim=1.-smoothstep(1.22,2.54,max(edge.x,edge.y)+.49*gravel.g);
-          if(inbound)trim*=smoothstep(16.4,19.,lateral);
-          if(trim>0.){
-            float across=mod(p.x+${applePitch/2},${applePitch})-${applePitch/2};
-            float fuzz=.17*chips.a+.21*gravel.b+.115*flecks.g;
-            float root=abs(across)+fuzz;
-            float track=abs(across+.124*sin(p.y*.64)+.7*fuzz);
-            float tyre=1.-smoothstep(.061,.228,abs(track-2.286));
-            float blades=smoothstep(.77,1.79,track)*(1.-smoothstep(.18,.72,footprint.x));
-            float bands=sin(across*${(Math.PI*2/applePitch).toFixed(6)})*.125;
-            float press=trim*blades*(bands-.22*tyre+.09+.29*flecks.g);
-            diffuseColor.rgb*=1.+vec3(.96,1.06,.64)*press;
-            float rough=(1.-smoothstep(.58,1.19,root))*trim;
-            vec3 grass=vec3(.083,.118,.022)*max(.23,1.+.74*chips.g+.68*flecks.r);
-            diffuseColor.rgb=mix(diffuseColor.rgb,grass,.59*rough);
-            float ring=smoothstep(.48,.83,contact.r+.38*chips.a+.26*flecks.g);
-            vec3 bark=vec3(.174,.089,.037)*max(.28,1.+1.3*chips.r+1.12*flecks.a);
-            diffuseColor.rgb=mix(diffuseColor.rgb,bark,ring*rough);
-          }
-        }
+        ${orchardSoil}
         // Fade the directional part with cloud and the setting sun.
         // Contact at roots and foundations survives the transition.
         float sunlight=(1.-smoothstep(.0,.88,groveTime))*(1.-.94*min(1.,groveCloud));
@@ -755,6 +728,17 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         ${grassLight}
         ${ridgeLights}
         ${dairyGlow(pastureSurface,"fieldNight")}
+        vec3 orchardPoint=vec3(yardPoint.x,-.09,yardPoint.y);
+        if(fieldNight>.001 && inAppleAisle(orchardPoint)){
+          vec3 p=orchardPoint,a=aisleBulb(p,0.),b=aisleBulb(p,1.);
+          vec3 spill=diffuseColor.rgb*(aislePool(p-a)+aislePool(p-b));
+          if(moisture>.01){
+            vec3 eye=normalize(vEyeRay);
+            spill+=.57*moisture*(wetGlint(a,p,eye,rock)+wetGlint(b,p,eye,rock))*
+              max(.0,.52+.64*rock+.43*gravel.b);
+          }
+          totalEmissiveRadiance+=fieldNight*tungsten*spill;
+        }
         if(fieldNight>.001 && abs(yardPoint.y+62.)<15. && abs(yardPoint.x)<11.){
           vec3 p=vec3(yardPoint.x,-.09,yardPoint.y),bulb=harvestBulb(p.x);
           vec3 spill=diffuseColor.rgb*harvestPool(p-bulb);

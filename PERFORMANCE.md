@@ -6642,3 +6642,22 @@ The public build walking run took 201.7 s to start. The final walking run took 1
 At the same walking position beside the orchard, a separate two-tab comparison alternated 1798792853 and the scenery build 1798795575 at 1223 × 501. One sample covered the simulation ticks for a selected frame and rendering through a WebGL pixel readback. Two warm-up pairs preceded 16 measured pairs. Median calls went from 239 to 243, triangles from 651,487 to 668,234, and geometry count from 514 to 517. Both used 62 textures. JavaScript heap after collection was 502.2 and 505.2 MiB.
 
 Median elapsed times were 2,173 and 2,279 ms with a median paired change of +3.1%. The new scene was faster in 7 of the 16 pairs. Times ranged from 1,022 to 7,724 ms before and 1,016 to 4,452 ms after, with other checks running on the same host. Relative to that variation the timing difference is small. This test cannot rule out a cost on mobile hardware.
+
+### Orchard floor and low lamps · Android builds 1798796423 and 1798798499
+
+The walks used the files extracted from each APK. Chromium ran offline with a controlled simulation clock, an emulated gamepad, keyboard walking and touch actions. Only the selected frames were rendered. Each sample includes all measured passes, including the mirror refresh in the Integra. Startup varied with concurrent software rendering and compilation. The two Sierra runs took 73 and 144 seconds to load. The Integra runs took 95 and 136 seconds. These times cannot isolate the cost of the orchard changes.
+
+| Matched view | Render pixels | Draws before / after | Triangles before / after | Geometries before / after | Textures before / after |
+| --- | --- | --- | --- | --- | --- |
+| Sierra on the drive | 1223 × 565 | 758 / 760 | 622,677 / 641,252 | 380 / 382 | 23 / 23 |
+| Looking down the aisle | 1223 × 501 | 540 / 540 | 1,064,086 / 1,088,356 | 638 / 640 | 86 / 86 |
+| Same aisle in portrait | 463 × 759 | 83 / 85 | 288,470 / 305,502 | 638 / 640 | 86 / 86 |
+| Across the rows | 1024 × 702 | 355 / 355 | 883,053 / 903,679 | 640 / 642 | 86 / 86 |
+| Integra windshield in rain | 1223 × 565 | 366 / 370 | 1,502,193 / 1,548,770 | 216 / 219 | 42 / 42 |
+| Night walk in rain | 1223 × 501 | 294 / 296 | 1,091,257 / 1,115,839 | 387 / 390 | 63 / 63 |
+
+The daytime aisle sample used 523.4 and 524.2 MiB of JavaScript heap. The rain samples used 526.1 and 527.5 MiB. Garbage collection and vehicle streaming affect these readings. The two largest additions in the daytime aisle were 14,976 triangles in the nearby shoots and 8,200 in the ground cover. In the rain at the wheel, the first implementation submitted ten sets of shoots in each lens, including trees seen in only one direction.
+
+A separate paired test started from the parked Sierra and walked toward the barn. Chromium used a 1223 × 501 buffer and waited for WebGL readback after each frame. With two warmup pairs and 16 measured pairs in alternating order, median software frame time rose from 1,114 to 1,325 ms. The median of the paired changes was +14.1%. Median submissions rose from 252 to 263 draws and from 869,663 to 961,363 triangles. After collection the tabs held 506.4 and 511.0 MiB of JS heap. The renderer reported 692 and 696 geometries and 59 and 60 textures.
+
+This comparison includes a difference at the edge of the view. In the two frames used to inspect submissions, the parked truck and its shadow accounted for 4,814 and 76,706 triangles respectively. Their difference accounted for 71,892 of the 92,006 additional triangles. The shoots added 11,232 and the ground cover 6,840. These samples cannot isolate the farm’s effect on frame time. The tabs took 71.8 and 153.5 seconds to reach driving input, with the latter sharing the CPU with the test suite. Neither readback nor startup here predicts phone performance.

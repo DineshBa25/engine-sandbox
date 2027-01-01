@@ -4,6 +4,7 @@ import {berryBay,windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homest
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
 import {sprays} from "./foliage";
+import {orchardEdges} from "./orchardEdges";
 import {pasture,visitorMap,frontFence} from "./farmGround";
 import {meadowHedge,runs,rolls,shelterRow} from "./hayMeadow";
 import {meadowUV,type MeadowTracks} from "./meadowTracks";
@@ -217,9 +218,9 @@ function drivePlanting(){
     const trees=driveOrchard[s<0 ? 0:1];
     for(let i=0;i<316;i++){
       const {x:u,z:v}=trees[i%trees.length];
-      const t=2.39996*Math.floor(i/trees.length)+u+v,stretch=.74+.59*rng();
-      const x=u+Math.cos(t)*(.71+.41*rng()),z=v+Math.sin(t)*stretch;
-      clump(x,z,.22+rng()*.34,i%7===0);
+      const t=2.39996*Math.floor(i/trees.length)+u+v,stretch=1.19+1.58*rng();
+      const x=u+Math.sign(Math.cos(t))*(.84+.31*rng()),z=v+Math.sin(t)*stretch;
+      clump(x,z,.162+rng()*.28,i%7===0);
     }
   }
   for(let i=0;i<200;i++){
@@ -239,14 +240,13 @@ function drivePlanting(){
       }
     }else clump(x,z,.29+rng()*.27,i%14===0);
   }
-  // The mower can pass between rows. Leave a broken fringe around the
-  // mulch, with a few taller flowers in the lee of each trunk.
+  // Shorter, broken drifts either side of the mulch in the visitor row.
   for(const {x,z} of gateOrchard){
     const phase=rng()*Math.PI*2;
     for(let i=0;i<24;i++){
-      const a=i*2.4+phase,d=.75+rng()*.56;
-      const h=.17+.23*rng()+.09*Math.sin(a+phase);
-      clump(x+d*Math.cos(a),z+d*Math.sin(a),h,i%7===0 && h>.26);
+      const a=i*2.4+phase,d=.81+rng()*.39;
+      const h=.16+.22*rng()+.076*Math.sin(a+phase);
+      clump(x+d*Math.sign(Math.cos(a)),z+2.59*Math.sin(a),h,i%7===0 && h>.26);
     }
   }
   // Narrow the base to a bunch of stems, fanning out at the top.
@@ -524,6 +524,10 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   // A single authored run of scattered verge plants spans both lenses.
   // Cull small patches, including their full sway, per view instead.
   detail?.(path,path,.11,4);
+  const fringe=orchardEdges();
+  const rows=plot(fringe.geometry,entrance.x,entrance.level,entrance.z,1,132,vergeLeaves);
+  rows.name="Orchard Farm / apple roots and meadow edge";
+  detail?.(rows,rows,.062,fringe.groups);
   const drifts=plot(cottageFlowers(true,channels),entrance.x,entrance.level,entrance.z,1,89,vergeLeaves);
   drifts.name="Orchard Farm / drainage flowers";
   detail?.(drifts,drifts,0,channels);

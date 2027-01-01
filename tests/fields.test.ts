@@ -32,7 +32,8 @@ import {gardenMail} from "../src/city/aviation/farmMail";
 import {cottageFlowers,drainRoots,fieldstones,flowerRoots} from "../src/city/aviation/farmFlowers";
 import {orchardRails} from "../src/city/aviation/orchardRails";
 import {bins,tripods} from "../src/city/aviation/harvestLane";
-import {driveOrchard,driveRows} from "../src/city/aviation/farmGround";
+import {applePitch,driveOrchard,driveRows} from "../src/city/aviation/farmGround";
+import {aisleLamps} from "../src/city/aviation/orchardLights";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
 import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
@@ -808,6 +809,17 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
   }
   assert.ok(byDrive>=12);
+  for(const {x,y,z,ground} of aisleLamps){
+    assert.ok(solids.blocked(x,z,ground+.1,.09),"each lantern has a solid foot");
+    assert.ok(y-ground>1 && y-ground<1.3,"lanterns remain below eye height");
+  }
+  for(const side of [-1,1]){
+    const u=yards[0].x+side*(driveRows.x+applePitch/2);
+    for(let v=-84;v< -49;v+=.25){
+      const z=yards[0].z+v;
+      assert.ok(!solids.blocked(u,z,fieldRise(u,z),1.35),"the two grass aisles stay open");
+    }
+  }
   for(const bin of bins){
     assert.ok(Math.abs(bin.y+.09-fieldRise(bin.x,bin.z))<.001);
     assert.ok(solids.blocked(bin.x,bin.z,bin.y+.1,.3));
