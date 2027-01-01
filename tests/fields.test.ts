@@ -18,6 +18,8 @@ import {grapeHarvest} from "../src/city/aviation/grapeHarvest";
 import {gate as ridgeGate,plot as vines,lastVine,stop as turnout,hillsidePoint} from "../src/city/aviation/vineyardLayout";
 import {farmReading} from "../src/city/aviation/farmDashboard";
 import {dryingShed,flowerBench,plotPoint} from "../src/city/aviation/lavenderLayout";
+import {apiary,hives,trailZ,trailScale} from "../src/city/aviation/meadowTrail";
+import {trailhead} from "../src/city/orchardEntry";
 import {orchardBasket} from "../src/city/retail/orchardBasket";
 import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise,flight,footway,homesteads,inFarmhouse,orchardGate,roads,upstairs,yards} from "../src/city/aviation/farmGround";
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
@@ -1047,6 +1049,47 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     assert.ok(Math.abs(hits[0].point.y-datum-bankRise(d))<.001);
   }
   for(let x=771;x<995;x++)clear(x,footway(x));
+  // A person on either side of the trail must be able to walk straight
+  // through the old fence, bend past the hive and pass the hilltop seat.
+  assert.equal(farmHint(trailhead.x-2.7,trailhead.z),"Meadow Trail");
+  assert.equal(farmHint(apiary.x,trailZ(apiary.x)),"Orchard Farm · Meadow Trail");
+  assert.ok(fieldRise(800,-1079)>3);
+  for(const x of [783.3,792.1,800,809.8,814.6])for(const z of [-1095.6,-1082.7,-1066.4]){
+    const down=new T.Raycaster(new T.Vector3(x,20,z),new T.Vector3(0,-1,0));
+    const hits=down.intersectObject(inset);
+    assert.equal(hits.length,1);
+    assert.ok(Math.abs(hits[0].point.y+.09-fieldRise(x,z))<.002);
+  }
+  for(let x=trailhead.x;x<=869;x+=.22){
+    const z=trailZ(x),scale=trailScale(x),h=clear(x,z);
+    for(const side of [-1,1]){
+      const edge=z+side*.53*scale;
+      assert.ok(Math.abs(clear(x,edge)-h)<.012,`cross slope at ${x}`);
+    }
+    if(x<864)assert.ok(Math.abs(h-clear(x+.1,trailZ(x+.1)))<.005,`climb at ${x}`);
+  }
+  for(const {x,z} of [apiary,...hives])assert.ok(solids.blocked(x,z,0,.29));
+  const observe=(time:number)=>setView(apiary.x,trailZ(apiary.x),time,
+    {...home.truck,x:apiary.x,z:trailZ(apiary.x),height:0,heading:-Math.PI/2});
+  const hiveVisit=observe(0);
+  assert.equal(hiveVisit?.action,"Open shutters");
+  assert.ok(hiveVisit!.pickHeight!>1.3 && hiveVisit!.pickHeight!<1.4);
+  const comb=farms.getObjectByName("Meadow Trail / comb")!;
+  const workers=farms.getObjectByName("Meadow Trail / workers") as T.InstancedMesh;
+  const left=farms.getObjectByName("Meadow Trail / north shutter")!;
+  const right=farms.getObjectByName("Meadow Trail / south shutter")!;
+  assert.ok(!comb.visible);
+  hiveVisit!.use!();
+  observe(.25);observe(.5);
+  const shut=observe(.75);
+  assert.equal(shut?.action,"Close shutters");
+  assert.ok(comb.visible && right.position.x>.8 && left.position.x===-right.position.x);
+  const wing=workers.instanceMatrix.array.slice(0,16);
+  observe(1);
+  assert.notDeepEqual(workers.instanceMatrix.array.slice(0,16),wing);
+  shut!.use!();
+  observe(1.25);observe(1.5);observe(1.75);
+  assert.ok(!comb.visible && right.position.x<.29);
   // The visitor walk climbs the same triangulated ground the wheels
   // sample. Its two edges and the open loop must stay clear of posts.
   for(const side of [-1,1])for(let v=1;v<=28;v++){

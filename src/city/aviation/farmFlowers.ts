@@ -78,7 +78,7 @@ export type FlowerGroup={box:T.Box3;full:Range;middle:Range;far:Range};
 // Model the tips in metres. Each whorl consists of small folded flowers,
 // so the top and side of a spike both read from the porch and the lane.
 // Use a narrow portion of the opaque grain on the garden sheet.
-export function cottageFlowers(drains=false,groups:FlowerGroup[]=[]){
+export function cottageFlowers(drains=false,groups:FlowerGroup[]=[],meadow?:typeof drainRoots){
   const rng=seeded(612413);
   const xyz:number[]=[],rgb:number[]=[],uv:number[]=[],normals:number[]=[],indices:number[]=[];
   const runs:{start:number;middle:number[];far:number[]}[]=[];
@@ -123,7 +123,7 @@ export function cottageFlowers(drains=false,groups:FlowerGroup[]=[]){
     }else indices.push(root,left,tip,root,tip,right);
     return root;
   }
-  for(const {x,z,h,walk} of drains ? drainRoots:flowerRoots){
+  for(const {x,z,h,walk} of meadow??(drains ? drainRoots:flowerRoots)){
     middle=[];far=[];
     runs.push({start:indices.length,middle,far});
     const color=purples[Math.floor(rng()*purples.length)];
@@ -199,7 +199,7 @@ export function cottageFlowers(drains=false,groups:FlowerGroup[]=[]){
     }
   }
   if(drains){
-    const yard=yards[0];
+    const yard=meadow ? {x:0,z:0,level:0}:yards[0];
     for(let i=0;i<xyz.length;i+=3)
       xyz[i+1]+=fieldRise(xyz[i]+yard.x,xyz[i+2]+yard.z)-yard.level;
   }

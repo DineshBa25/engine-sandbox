@@ -38,6 +38,9 @@ import {cameraPartition} from "../partition";
 import {fieldMaterial} from "./farmSoil";
 import {steadings} from "./steadings";
 import {buildRails} from "./orchardRails";
+import {trailTimber} from "./trailTimber";
+import {observationHive} from "./observationHive";
+import {trailMeadow} from "./trailMeadow";
 import {harvestLane,binApples} from "./harvestLane";
 import {orchardJunction} from "./orchardJunction";
 import {entranceBoards} from "./orchardEntrance";
@@ -276,6 +279,12 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   if(edge)crop.push(edge);
   yield;
   const detail=view && farmDetail(view,crop);
+  const beds=new T.Group();
+  area.add(beds);
+  yield* trailMeadow(beds,leaves,detail);
+  // Test the whole meadow before visiting individual clumps. Include
+  // the mirror, and retain the flowers in a zoomed view from farther out.
+  const patch=new T.Box3().setFromObject(beds).expandByScalar(.12);
   const flowers=yield* lavender(area,light,wind,view);
   if(flowers)crop.push(flowers);
   const harvest=yield* highTunnels(area,solids,light,crop,view);
@@ -322,6 +331,8 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   }
   const verge=model();
   buildRails(verge,solids);
+  trailTimber(verge,solids,lamp);
+  const windowHive=yield* observationHive(area,light);
   harvestLane(verge,solids,lamp);
   const oak=pastureOak(area,leaves,verge,solids,detail);
   area.add(orchardJunction(verge,solids,city));
@@ -354,7 +365,11 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
   finish();
   root.add(area);
   const frameFarms=()=>{
-    if(view)frameSoil?.(view.boxMask);
+    if(view){
+      frameSoil?.(view.boxMask);
+      const mask=view.boxMask(patch);
+      beds.visible=!!mask && view.detailDistance(patch,mask)<240;
+    }
     if(area.visible)for(const setRange of crop)setRange();
   };
   // Keep the inset in the terrain at every distance. Only the small
@@ -367,6 +382,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const picked=picking(x,z,seconds,walker);
     trail(x,z);
     const lavenderStop=rack(x,z,seconds,walker);
+    const hive=windowHive(x,z,seconds,walker);
     const tomato=harvest(walker);
     const offer=stand(x,z,walker,order);
     const field=gate(x,z,seconds,walker,driver);
@@ -383,6 +399,6 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     if(area.visible){forest();ridgeHay?.draw(false);}
     if(view && !view.waitForCamera(frameFarms))frameFarms();
     return room??post??map??offer??field??mill??tap??drinking??packing??service??picked??tomato??grapes(walker)??
-      lavenderStop??(walker && (flowerSeat(walker)??tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
+      hive??lavenderStop??(walker && (flowerSeat(walker)??tableSeat(walker)??ridgeSeat(walker)??oakSeat(walker)));
   };
 }

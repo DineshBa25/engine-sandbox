@@ -3,6 +3,7 @@ import * as T from "three";
 import {strip} from "../../aircraft/flight";
 import type {Tree} from "./foliage";
 import {orchardBoard} from "./orchardBoard";
+import {fenceReturns,trailhead} from "../orchardEntry";
 import {farmTruck} from "./farmTruck";
 import {flowerWagon} from "./flowerWagon";
 import {growerLane} from "./growerLane";
@@ -231,15 +232,20 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     orchardBoard(root,b,lamp,solids,756,footway(756)+5.48);
     // Keep shrubs and the first apple trees behind the sight triangles.
     // Short fence returns separate the seating pads from the two orchards.
-    for(const side of [-1,1]){
-      for(let i=0;i<7;i++){
-        const v=-1150+side*(10.92+3.31*i);
-        b.box("#815535",[755.74,.595,v],.194,1.44,.194);
-        b.box("#d7b97e",[755.74,1.345,v],.243,.078,.243);
-        if(i)for(const y of [.42,.93])b.box("#ae8050",[755.62,y,v-side*1.655],.103,.152,3.31);
+    function rail(a:number,end:number,bays:number){
+      const step=(end-a)/bays,x=trailhead.fence;
+      for(let i=0;i<=bays;i++){
+        const v=a+step*i;
+        // The two gateposts are part of the timber arch.
+        if(Math.abs(Math.abs(v-trailhead.z)-trailhead.opening/2)>.001){
+          b.box("#815535",[x,.595,v],.194,1.44,.194);
+          b.box("#d7b97e",[x,1.345,v],.243,.078,.243);
+        }
+        if(i)for(const y of [.42,.93])b.box("#ae8050",[x-.12,y,v-step/2],.103,.152,step);
       }
-      solids.add(755.68,-1150+20.85*side,.32,20.08,1.39);
+      solids.add(x-.06,(a+end)/2,.32,end-a+.22,1.39);
     }
+    for(const [a,end,bays] of fenceReturns)rail(a,end,bays);
     // Delineators face the oncoming driver. Leave gaps at both turns.
     for(let x=764;x<1180;x+=24)for(const side of [-1,1]){
       if(side>0 && (Math.abs(x-995)<13 || Math.abs(x-1154)<13))continue;
@@ -299,7 +305,7 @@ export function steadings(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
     }
     for(const side of [-1,1])for(let i=0;i<6;i++){
       const x=758.7+Math.sin(i*2.1+side),z=-1150+side*(15.5+i*5.98);
-      tree(x,z,5.12+.53*Math.cos(i+side),"apple");
+      tree(x,side>0 && i===0 ? trailhead.z-3.38:z,5.12+.53*Math.cos(i+side),"apple");
     }
     // Plant in loose groups along the ridge, with breaks for the views
     // from both junctions and room to turn machinery above the cuts.

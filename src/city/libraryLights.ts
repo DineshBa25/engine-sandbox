@@ -1,7 +1,8 @@
+import {Quaternion,Vector3} from "three";
 import { bench } from "./commons";
 import { cornerExtent, placeCorner, walkWidth } from "./curbRamps";
 import { crossingCenter, crownJunction, fuelJunctions, lanes, meadowJunctions, meadowPost, orchardJunction, pierJunctions, ridgeJunction } from "./junctions";
-import { orchardSeats } from "./orchardEntry";
+import { orchardSeats,trailhead } from "./orchardEntry";
 import { cedarBench } from "./architecture/greenway";
 import { curbHeight } from "./paving";
 import { halfRoad } from "./plan";
@@ -101,6 +102,15 @@ export function libraryLights(city:City) {
     cedarBench(city,{x,z},1);
     city.shade.pool(x,z,6.3,false,.47);
   }
+
+  // A short sloped slab meets the compacted path at the western gate.
+  // Account for the farm mesh's 9 cm recess below the street datum.
+  const {x:start,z:gate,run,width}=trailhead;
+  const drop=curbHeight+.09,len=Math.hypot(run,drop);
+  const centre=start+run/2,mid=curbHeight-drop/2;
+  const tilt=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),-Math.atan2(drop,run));
+  city.part("gradedApproach","#bbb8ab",centre-.09*drop/len,mid-.09*run/len,gate,len,.18,width,false,tilt);
+  city.pavingTops.add(centre,gate,run,width,mid,-drop/run);
 
   // The forest side has no city blocks. Give the benches their own
   // landings and match both ramp faces to the lowered city corners.

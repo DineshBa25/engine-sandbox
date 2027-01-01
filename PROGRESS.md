@@ -5058,3 +5058,15 @@ Build 1798804335 keeps all modeled leaves and cut stems. It joins distant whorls
 The first rack detail test left the camera looking at the shed. A later ray missed road triangles removed by that camera. Restoring the full terrain index between the checks fixed the test setup. All 18 field tests and a fresh 1,232-test run passed, as did TypeScript, Vite, Android manifest, certificate, checksum and asset checks.
 
 At 12:12 UTC the public city and GitHub branches still matched the previous check. The updated entry is `index-lZHlVSFn.js` and the world chunk is `world-DbYsIkGZ.js`. Production verification remains pending.
+
+### Meadow Trail through the Orchard Walk fence · January 1, 2027
+
+The farm edge facing the Southport crossing had two benches, a continuous fence and a view of a flat lawn. The western landing now runs through a lighted arch, with the hedge, fence, walkable surfaces and collisions cut to match. The 2.26 m concrete ramp drops 15 cm over 3.24 m. The gravel walk runs through mixed wildflowers, past seven painted hive boxes and an observation window, and up to the lavender beds. The dashboard shows the route and the apiary.
+
+The sign distances come from the curve. From the top of the ramp the display is 34.87 m along the path, the bench 124.53 m and the drying shed 177.13 m. The graded climb reaches 2.08 m with a maximum longitudinal grade of 4.47%. On the first pass the right side of the trail looked empty. Fifteen alders and new swathes of flowering grass now follow a wooded rise. The first rise tilted one edge of the walk at x = 808.82. Moving its toe past the fourth row of the survey restored the cross slope. Ray checks cover the new surface at fifteen locations.
+
+Chromium drove the Integra into the southbound parking bay, crossed on foot, used both benches, opened and closed the shutters and returned to the car in the first playable build. A baseline pull-out hit queued traffic. In the replay there were stopped cars at x = 716.44 and 724.29 in the same lane. A driver waiting for a gap cleared the intersection with the original traffic and collision rules. The later driver also makes a full stop before the crossing.
+
+In build 1798807761 the view settles on the comb when a visitor faces it at close range. The shorter nameplate fits 320 px portrait. The entrance hint identifies Meadow Trail. The screen checks include 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720. The tablet walk uncovered a separate district label issue near the apiary. The boundary correction is being checked separately.
+
+All 45 field and crossing checks and the complete 1,232-test run passed. TypeScript and the production build passed. The signed APK included all 75 game files and 20 GLBs, retained the local certificate and requested no Android permissions. These runs used a browser with the extracted game files. Installation and frame rate on Android hardware remain untested.

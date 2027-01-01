@@ -24,6 +24,16 @@ export function flowerTrees(trees:Tree[],solids:Solids){
     trees.push({...p,r:h*.41,h,turn:u+v,tint:u< -90 ? "#a5c983":"#ded481",alder:true});
     solids.add(p.x,p.z,.46,.46,p.y+h*.5,p.y-.15);
   }
+  // Leave a window down the meadow to the mountain. Taller alders sit
+  // behind the hives, with younger trees on the two near shoulders.
+  for(const [x,z,h] of [[766,-1120,5.2],[770,-1118,6.6],[773,-1114,4.3],
+      [781,-1112,7.9],[784,-1107,6.1],[788,-1109,4.8],[794,-1102,8.6],
+      [797,-1105,6.4],[804,-1090,9.1],[807,-1082,7.2],[797,-1085,8.4],
+      [785,-1094,6.5],[785,-1089,8.1],[789,-1087,5.9],[811,-1089,5.6]]){
+    const y=fieldRise(x,z);
+    trees.push({x,y,z,r:h*.411,h,turn:x*.64,tint:h>7 ? "#a7c395":"#d2d079",alder:true});
+    solids.add(x,z,.38,.38,y+h*.5,y-.15);
+  }
 }
 
 // The same painted sign faces both lanes. The longer board on the fascia
@@ -137,7 +147,7 @@ export function flowerWalk(area:T.Group,light:Lighting,solids:Solids,leaves:T.Ma
   b.box(honey,[tray.x,tray.y-.021,tray.z],.482,.042,.402);
   solids.add(x-.038,z,.668,2.18,y+.994);
   // Plant out the tree wells and edging while leaving the gate and turning path clear.
-  for(const [u,v,r] of [[0,26,2.42],[-71.32,22.74,1.61],[-7.82,9.96,1.97],[13.5,13.7,1.77]]){
+  for(const [u,v,r] of [[0,26,2.42],[-71.32,22.74,.84],[-7.82,9.96,1.97],[13.5,13.7,1.77]]){
     for(let j=0;j<89;j++){
       const a=2.4*j,d=r*Math.sqrt(random()),p=plotPoint(u+d*Math.sin(a),v+d*Math.cos(a));
       border.tuft(j%3 ? 4:5,p.x,p.y-.038,p.z,.72,.37+random()*.37,a,j%3 ? "#e8efc1":"#fff4cf",2);

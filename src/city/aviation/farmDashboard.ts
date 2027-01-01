@@ -7,6 +7,8 @@ import {plot,lastVine,rowStations,endPost,stop} from "./vineyardLayout";
 import {runs,rolls,roadsideHay} from "./hayMeadow";
 import {flowerGate} from "./farmGround";
 import {flowerRoad,inLavender,lavenderRows,plantGap} from "./lavenderLayout";
+import {apiary,inMeadow,trailZ} from "./meadowTrail";
+import {trailhead} from "../orchardEntry";
 
 // From the break in the sunflower beds to the oak. A cubic with its
 // controls at the thirds and horizontal tangents follows the exact
@@ -34,6 +36,9 @@ function survey(){
   }
   trace(water,canal);
   const vines=new Path2D(),flowers=new Path2D();
+  const trail=new Path2D();
+  trail.moveTo(-trailhead.z,trailhead.x);
+  for(let x=Math.ceil(trailhead.x);x<=915;x++)trail.lineTo(-trailZ(x),x);
   for(const x of rowStations){
     vines.moveTo(-roads[0](x)-plot.front,x);
     vines.lineTo(-roads[0](x)-endPost,x);
@@ -102,16 +107,22 @@ function survey(){
   // the wheel marks and end in the field, before the last row of hay.
   rut.moveTo(-workshop.z,meadowGate.x);
   for(let t=-10;t<=30;t+=2)rut.lineTo(-meadowGate.z-t,meadowGate.x+tractor.bend*Math.sin(t*tractor.frequency));
-  return {tracks,drives,service,water,fence,hay,rut,banks,turn,vines,flowers};
+  return {tracks,drives,service,water,fence,hay,rut,banks,turn,vines,flowers,trail};
 }
 
 let surveyLines:ReturnType<typeof survey>|undefined;
 export function farmMap(c:CanvasRenderingContext2D,x:number,z:number,range:number){
   if(x<orchardJunction.x-range || x>southInlet.south+range || z<harbor-range || z>southInlet.west+range)return;
-  const {tracks,drives,service,water,fence,hay,rut,banks,turn,vines,flowers}=surveyLines??=survey();
+  const {tracks,drives,service,water,fence,hay,rut,banks,turn,vines,flowers,trail}=surveyLines??=survey();
   c.save();
   c.lineJoin="round";
   c.strokeStyle="#1d536c";c.lineWidth=22;c.stroke(water);
+  if(Math.abs(x-835)<range+82 && Math.abs(z+1115)<range+21){
+    c.save();
+    c.strokeStyle="#ffe8a1";c.lineWidth=1.76;c.setLineDash([3,1.5]);c.stroke(trail);
+    c.fillStyle="#ffb136";c.fillRect(-apiary.z-1.65,apiary.x-1.65,3.3,3.3);
+    c.restore();
+  }
   if(Math.abs(x-flowerGate)<range+112 && Math.abs(z-flowerRoad)<range+66){
     c.strokeStyle="#a088d3";c.lineWidth=1.29;c.stroke(flowers);
     c.fillStyle="#f1d9a0";c.fillRect(-flowerRoad-32,flowerGate-17,6,3.4);
@@ -158,6 +169,7 @@ export function farmReading(x:number,z:number){
   if(x<orchardJunction.x)return;
   if(inWorkshop(x,z))return "FARM WORKSHOP";
   if(inHayMeadow(x,z))return "HAY MEADOW";
+  if(inMeadow(x,z))return "MEADOW TRAIL";
   if(inLavender(x-flowerGate,z-flowerRoad) && z>orchardLane(x)+6)return "LAVENDER HILL";
   if(x>plot.start-20 && x<lastVine+30){
     const offset=z-roads[0](x);

@@ -1,7 +1,7 @@
 import * as T from "three";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 import {harbor,southInlet} from "../plan";
-import {gravelStart,orchardApron} from "../orchardEntry";
+import {gravelStart,orchardApron,trailhead} from "../orchardEntry";
 
 const {north,south,west}=southInlet;
 export const bottomland:[number,number,number,number]=[north,south,harbor,west];
@@ -169,22 +169,32 @@ const yard=yards[0],pitch=dx/8;
 // Roll the flower field up from the south approach. Share the gravel
 // mesh's actual X stations. Retain the level boundary at every join
 // and the original verge, entrance court and farm vehicle tracks.
-const flowerWest=north+14*pitch,flowerEast=north+60*pitch;
+const flowerWest=north,flowerEast=north+60*pitch;
 const flowerFront=harbor+19.5*dz,flowerStep=dz/4,flowerBack=harbor+23*dz;
-const banks=Array.from({length:47},(_,i)=>Float32Array.from({length:15},(_,j)=>{
+const banks=Array.from({length:61},(_,station)=>Float32Array.from({length:15},(_,j)=>{
+  // A low wooded spur behind the hives. Feather it out before the trail
+  // and the first lavender beds. The farm boundary stays at street level.
+  const spur=smooth(station,0,9)*(1-smooth(station,9,17));
+  const top=8+.48*Math.sin(station*.42);
+  const rise=3.64*spur*smooth(j,4,top)*(1-smooth(j,top,14));
+  const i=station-14;
+  if(i<=0)return rise;
   const crest=.5-.092*Math.cos(i*.195);
   const a=i/46,b=j/14;
   const ridge=smooth(a,0,.39)*(1-smooth(a,.53,1));
   const cross=smooth(b,0,crest)*(1-smooth(b,crest,1));
   // The path traverses the slope between bands 2 and 4. Grade this
   // strip lengthwise and give the bench a level landing at the crest.
-  const path=Math.min(j,2)*1.04;
+  // Spread the approach over 22 stations. The first and last station
+  // gain half a step so the walk eases off at both ends.
+  const ascent=i===0 ? 0:i<22 ? (i-.5)/21:1;
+  const path=Math.min(j,2)*1.04*ascent*(1-smooth(a,.53,1));
   const slope=cross*(3.95+.46*Math.sin(i*.22+.27*j));
-  return ridge*T.MathUtils.lerp(path,slope,smooth(j,4,7));
+  return rise+T.MathUtils.lerp(path,ridge*slope,smooth(j,4,7));
 }));
 function flowerRise(x:number,z:number){
   const a=(x-flowerWest)/pitch,b=(z-flowerFront)/flowerStep;
-  const i=Math.min(45,Math.floor(a)),j=Math.min(13,Math.floor(b));
+  const i=Math.min(banks.length-2,Math.floor(a)),j=Math.min(13,Math.floor(b));
   const left=banks[i],right=banks[i+1],u=a-i,v=b-j;
   // roadbed.connect joins the low-left and high-right samples.
   return u>=v ? (1-u)*left[j]+(u-v)*right[j]+v*right[j+1]:
@@ -710,6 +720,9 @@ export function farmHint(x:number,z:number,height=0){
   if(Math.abs(x-visitorMap.x)<3.1 && Math.abs(z-visitorMap.z)<1.7)
     return x<visitorMap.x ? "Orchard Farm · Parking":"Orchard Farm · Map";
   if(inHayMeadow(x,z))return "Orchard Farm · Hay meadow";
+  if(x<trailhead.x && Math.abs(z-trailhead.z)<trailhead.opening)return "Meadow Trail";
+  if(x>=trailhead.x && x<=814 && z>footway(x)+11 && z< -1092)
+    return "Orchard Farm · Meadow Trail";
   if(x>814 && x<974 && z>footway(x)+6 && z< -1049)
     return Math.hypot(x-916,z+1092)<4 ? "Lavender Hill · Flower stand":"Orchard Farm · Lavender Hill";
   if(x>=pasture.start && x<=pasture.end){

@@ -1,4 +1,6 @@
 import {berrySignPosts} from "./berryStop";
+import {fenceReturns,trailhead} from "../orchardEntry";
+import {apiary,hives,trailLamps} from "./meadowTrail";
 import {pastureShade} from "./pastureLayout";
 import {ridgeShade} from "./vineyardLayout";
 import {blueberryPlants,rowPosts} from "./blueberries";
@@ -187,11 +189,15 @@ export function orchardShade(trees:Tree[]){
       for(const h of bars)stamp(u+h*dayShadow.x,v+h*dayShadow.y,.32,.32,.63,1);
     }
   }
-  for(const side of [-1,1]){
-    stamp(755.38,-1150+20.85*side,1.18,10.64,.83,0,true);
-    for(let i=0;i<7;i++)stamp(755.74,-1150+side*(10.92+3.31*i),.58,.58,.96,0);
-    stamp(753.44,-1150+19.6*side,2.21,1.09,.62,0,true);
+  for(const [a,b,count] of fenceReturns){
+    stamp(755.38,(a+b)*.5,1.18,(b-a)*.5+.3,.83,0,true);
+    for(let i=0;i<=count;i++)stamp(trailhead.fence,a+(b-a)*i/count,.58,.58,.96,0);
   }
+  for(const side of [-1,1])stamp(753.44,-1150+19.6*side,2.21,1.09,.62,0,true);
+  for(const {x,z} of trailLamps)stamp(x,z,.49,.49,.97,0);
+  for(const {x,z} of hives)stamp(x+.84*dayShadow.x,z+.84*dayShadow.y,.79,.83,.94,1);
+  stamp(apiary.x+2.22*dayShadow.x,apiary.z+2.22*dayShadow.y,1.69,.92,.97,1,true);
+  stamp(trailhead.fence+3*dayShadow.x,trailhead.z+3*dayShadow.y,.9,1.92,.89,1,true);
   stamp(756,-1150+7.74,.73,2.48,.83,0,true);
   stamp(756+dayShadow.x*1.9,-1150+7.74+dayShadow.y*1.9,.86,2.34,.91,1,true);
   const {x,z}=yards[0];

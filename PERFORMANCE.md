@@ -6719,3 +6719,21 @@ The following run used three warm tabs parked at the same spot in the Sierra. Ea
 | Distance detail, 1798804335 | 1,205 | 1,344 | 1,196,262 | 680 | 60 | 523 |
 
 Taking the median of the ratios within each trial, build 1798804335 took 9.7% less time than the first hill and 9.1% more than the original field. It was faster in 18 of 30 trials against the first hill and 13 of 30 against the original. Variation was substantial. The middle half of final frame times ranged from 935 to 1,614 ms. The separate day and rainy night drives took 142 and 126 seconds to load with concurrent work. These results describe software rendering in the shared test environment. Sustained frame rates, load time and thermal behavior on Android hardware remain unmeasured.
+
+### Southport crossing and Meadow Trail
+
+These paired views compare the signed game files in builds 1798804335 and 1798807761. Chromium emulated a touch device with software WebGL. Traffic, rain and simulation time ran on a controlled clock. The instrumentation submitted graphics on selected frames and counted triangle calls across all passes, including the mirrors. The last three columns are live renderer resources and a heap sample without a forced collection. Heap variation here is too small to establish a change in retained memory.
+
+| Matched view | Buffer | Draws | Triangles | Geometries | Textures | JS heap (MiB) |
+|---|---:|---:|---:|---:|---:|---:|
+| Integra, driver approaching the stop | 1223 × 565 | 945 / 948 | 2,768,036 / 2,798,420 | 563 / 566 | 144 / 145 | 532 / 536 |
+| Integra, parked at the kerb | 1223 × 565 | 381 / 386 | 1,643,763 / 1,666,844 | 563 / 568 | 144 / 145 | 539 / 544 |
+| Sierra, parked in rain | 1223 × 565 | 804 / 809 | 971,868 / 1,002,330 | 568 / 573 | 84 / 85 | 538 / 539 |
+| Southport crossing, day | 1223 × 501 | 97 / 103 | 650,947 / 681,262 | 567 / 572 | 144 / 145 | 543 / 547 |
+| Gate, landscape | 1223 × 501 | 89 / 95 | 553,284 / 613,277 | 770 / 775 | 158 / 159 | 546 / 543 |
+| Gate, portrait | 463 × 759 | 75 / 81 | 426,320 / 447,116 | 770 / 775 | 158 / 159 | 543 / 541 |
+| Gate, landscape in rain | 1223 × 501 | 74 / 79 | 407,136 / 461,508 | 792 / 798 | 96 / 97 | 543 / 536 |
+
+At the landscape gate in daylight, 31,800 of the 59,993 additional triangles were in the trees. Flowering grasses accounted for 12,284 and nearer lupines and poppies another 7,860. On the narrow screen the scene submitted 9,497 grass and 5,556 flower triangles. The labels and honeycomb share one 1024 × 1024 texture. The two sliding shutters and 52 foreground workers are separate from the fixed cabinet. In a close view the workers accounted for 11,856 triangles in one instanced mesh. They leave the draw list when the shutters close.
+
+The scripts advanced steering, braking, walking and weather between the captures. The 844 × 390 viewport yielded a 1223 × 565 driving buffer. It yielded 1223 × 501 while walking with the navigation bar. The 320 × 568 portrait view yielded 463 × 759 for the walk. These tests left graphics on Auto. The simulator did not reduce these sizes to fit the extra planting.

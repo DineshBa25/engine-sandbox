@@ -77,7 +77,7 @@ export const flowerSoil=`
       ${lamps.filter(l=>l.u< -20).map(l=>
         `post=min(post,length(farm-vec2(${l.u},${l.v})));`).join("")}
       diffuseColor.rgb*=.31+.69*smoothstep(.086,.46,post);
-      float bench=length(max(abs(farm-vec2(-68.,22.))-vec2(.31,1.08),vec2(0.)));
+      float bench=length(max(abs(farm-vec2(-68.,23.15))-vec2(.31,1.08),vec2(0.)));
       diffuseColor.rgb*=.54+.46*smoothstep(.0,.46,bench);
     }
   }

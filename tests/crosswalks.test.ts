@@ -8,7 +8,7 @@ import {crosswalks} from "../src/city/crosswalks";
 import {pierCrossings} from "../src/city/harbor/crossings";
 import {driverBody} from "../src/city/fleet/footprint";
 import {crownJunction,meadowJunctions,orchardJunction,pierJunctions,reverseLane,stopLanes} from "../src/city/junctions";
-import {orchardSeats,atOrchardSeat} from "../src/city/orchardEntry";
+import {orchardSeats,atOrchardSeat,trailhead} from "../src/city/orchardEntry";
 import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
 import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
@@ -298,6 +298,14 @@ test("The marked route intersections have two clear curb ramps and a level landi
 
 test("Both Marina sidewalks cross Southport to lit, usable seats at Orchard Walk",()=>{
   const {x,z}=orchardJunction;
+  for(let i=0;i<32;i++){
+    const t=(i+.5)/32,station=trailhead.x+trailhead.run*t;
+    for(const dz of [-.82,0,.82]){
+      const v=trailhead.z+dz;
+      assert.ok(!city.solids.blocked(station,v,0,.32));
+      assert.ok(Math.abs(city.pavingTops.height(station,v)!-(curbHeight-.15*t))<.0001);
+    }
+  }
   for(const seat of orchardSeats){
     const side=seat.side,v=z+side*(halfRoad+rampOffset);
     const arm=orchardJunction.exits.find(e=>e.dz===side);

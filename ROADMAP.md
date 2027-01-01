@@ -1181,6 +1181,13 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Turn the blank ground beside the orchard into Lavender Hill. Keep the shed, dashboard map, entrance, drivable loop and path on one terrain survey.
 - [x] Operate the drying rack from the counter and reach the bench on foot. Check the signs, plants, path and shoulder under daylight and rain at night.
 - [ ] Check the same turn from Southport Road on a physical Android phone. Inspect texture edges in motion and measure sustained frame time before increasing the planting density.
-- [ ] Follow the remaining open ground between the lavender and the city limits from both directions. Preserve views of the skyline and the usable shoulders.
+- [x] Follow the remaining open ground between the lavender and the city limits from both directions. Preserve views of the skyline and the usable shoulders.
 
 - [x] Check flower detail at the approach, parking spot and counter. Repeat the drive, rack cycle, bench visit and return in daylight and rain at night. The remaining physical-device check includes transitions as the camera moves closer to the flowers.
+
+### Meadow Trail from Southport Road
+
+- [x] Carry the crosswalk past the bench through a new opening in the hedge and rails. Match the sloped concrete, gravel, map and collision geometry.
+- [x] Connect the orchard, observation hive and Lavender Hill on foot. Shape the land behind the apiary and light the bends without narrowing the walk.
+- [x] Let a visitor slide both shutters, watch workers move across the comb and close the cabinet. Keep the view under player control.
+- [ ] Walk from the crossing to the hill in sunlight on a physical Android screen. Check the legibility of the entrance, motion of fine flowering stems and comfort of the viewing angle close to the window.

@@ -1318,3 +1318,9 @@ The rows use intersecting textured surfaces drawn from original flower and leaf 
 Orchard Walk shows the turn on the dashboard map. The loop shares the entrance in both directions. Check for another vehicle before pulling back onto the road. The simulated hill and the turn have not been tested on a physical phone.
 
 The cockpit, chase and walking captures use controlled inputs and software rendering. A full camera approach and return restores the original close detail in automated checks. How noticeable the distance transitions are while driving on a real phone still needs review.
+
+### Meadow Trail
+
+South Inlet on the city map leads to the parking bay on Marina Way. Cross Southport Road on the marked crossing and turn toward the arch beside the bench. The seven outdoor boxes are scenery. The display with green shutters opens from the path. Stepping more than nine metres away closes it. Some bees are painted into the honeycomb. Only the foreground workers move. The display does not simulate a colony.
+
+Cars queue at the stop line beside the parking bay. The bay has no reserved gap for pulling out. Wait for an opening in traffic before steering back onto Marina Way. Physical Android installation and sustained performance on this route still need checking.

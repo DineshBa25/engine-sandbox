@@ -1,5 +1,6 @@
 import * as T from "three";
 import {seeded} from "../plan";
+import {trailhead} from "../orchardEntry";
 import {berryBay,windmill,fieldRise,gateOrchard,pickingTrees,pickingBoard,homesteads,orchardEntry,orchardLane,swales,yards,meadowGate as opening,rake,tractor,driveOrchard} from "./farmGround";
 import type {Lighting} from "../lighting";
 import {lightCrops} from "./yardLamps";
@@ -449,6 +450,7 @@ function verge(brush:ReturnType<typeof sprays>,mid:number){
       const z=10.68+i*.202;
       const x=754.9+.12*Math.sin(i*.35)+rng()*.27;
       const h=.35+.3*rng()+.22*Math.sin(z*1.8);
+      if(Math.abs(-1150+s*z-trailhead.z)<trailhead.opening/2+.15)continue;
       brush.tuft(i%6===2 ? 3:2,x-mid,-.179,s*z,.97,h,i*1.13,"#bdd18b",2);
       if(i%3===0)brush.tuft(5,x-mid-.31,-.095,s*z,.61,h*.74,i,"#fff5df",2);
     }

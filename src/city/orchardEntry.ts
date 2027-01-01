@@ -11,6 +11,16 @@ export const orchardApron=[
 ].map(([u,r])=>({x:orchardJunction.x+u,r}));
 export const gravelStart=orchardApron[orchardApron.length-1].x;
 
+// The west landing continues through the fence. Station zero on the
+// trail is the edge of the level concrete beside the bench.
+export const trailhead={x:orchardJunction.x+14.48,z:orchardJunction.z+17,
+  run:3.24,width:2.26,fence:755.74,opening:3.08};
+export const fenceReturns=[
+  [-1180.78,-1160.92,6],
+  [-1139.08,trailhead.z-trailhead.opening/2,2],
+  [trailhead.z+trailhead.opening/2,-1119.22,4]
+];
+
 export const orchardSeats=[-1,1].map(side=>({
   x:orchardJunction.x+13.24,z:orchardJunction.z+side*13.65,side
 }));

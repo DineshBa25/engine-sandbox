@@ -116,13 +116,16 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean;ground:boolean;structural:number;
     districts?:ReturnType<InstanceBatch["districts"]>}[]=[];
   const object = new T.Object3D();
-  function part(shape: Shape|"wallReturn"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
+  function part(shape: Shape|"wallReturn"|"gradedApproach"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
     if (shape === "wall" || shape==="home") shade.building(x,z,length,width,y+height/2);
     // Ground-storey returns belong to an existing shell. Share its
     // facade batch without registering extra building shadows.
     if(shape==="wallReturn")shape="wall";
     if(shape==="sidewalk" || shape==="approach")pavingTops.add(x,z,length,width,y+height/2);
+    // Sloped approaches share the concrete finish. Their builder records
+    // the actual gradient instead of inserting a flat second surface.
+    if(shape==="gradedApproach")shape="approach";
     let tint = palette.get(color);
     if (!tint) {
       tint = new T.Color(color);
