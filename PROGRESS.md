@@ -5050,3 +5050,11 @@ In offline Chromium, the Sierra in clear daylight and the Integra in night rain 
 Build 1798802810 passed TypeScript, Vite, 1,232 tests, the APK manifest and signature checks, and a byte comparison of all 75 game files including 20 GLBs. The Android signing certificate is unchanged. The 12-view offline comparison passed at 320 and 1280 px. Browser captures cover 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 720 emulated viewports. Physical Android installation and sustained mobile performance remain unverified.
 
 At 11:46 UTC, GitHub still showed main at `d2b3197` and dev/mobile-simulator at `e30ba5b`. The public site returned `index-BwhhaOob.js` and `world-CjKXq6E0.js`. This build has `index-DzD5CSEi.js` and `world-B06fOQV9.js`. The Vercel release window for this checkpoint opens at 17:54:42 UTC.
+
+### Checking the lavender from the road · January 1, 2027
+
+Build 1798804335 keeps all modeled leaves and cut stems. It joins distant whorls on the same spike and skips row calculations under the gravel. The Sierra in daylight and Integra in rain at night repeated the eight driving legs and the full walk from the signed APK’s game files. Each stop was within 3.3 cm of its original position in build 1798799344. No blocked travel, console errors or browser errors were recorded. At the counter, the rack’s height returned to the same value after each cycle. The screenshots cover the five emulated viewport sizes and the 12-view comparison passed at both widths.
+
+The first rack detail test left the camera looking at the shed. A later ray missed road triangles removed by that camera. Restoring the full terrain index between the checks fixed the test setup. All 18 field tests and a fresh 1,232-test run passed, as did TypeScript, Vite, Android manifest, certificate, checksum and asset checks.
+
+At 12:12 UTC the public city and GitHub branches still matched the previous check. The updated entry is `index-lZHlVSFn.js` and the world chunk is `world-DbYsIkGZ.js`. Production verification remains pending.

@@ -3,7 +3,8 @@ import {model} from "../harbor/model";
 import type {Lighting} from "../lighting";
 import {seeded,type obstacles} from "../plan";
 import {surface} from "./bayPavement";
-import {bouquet,dryingRack} from "./dryingRack";
+import {bouquet,bunchGroups,dryingRack,type Bunch} from "./dryingRack";
+import {lightField} from "./fieldLighting";
 import type {FarmDetail} from "./farmDetail";
 import {farmFinishes} from "./farmFinishes";
 import {dryingShed,lamps} from "./lavenderLayout";
@@ -14,6 +15,7 @@ const oak="#a87141",pine="#c18b54",cedar="#945934",iron="#384444",cream="#eadbbc
 export function flowerStand(area:T.Group,light:Lighting,solids:ReturnType<typeof obstacles>,detail?:FarmDetail){
   const {x,y,z}=dryingShed,b=model(),rand=seeded(32977);
   const vases:{u:number,v:number}[]=[];
+  const upright:Bunch[]=[];
   const at=(u:number,h:number,v:number):V=>[x+u,y+h,z+v];
   function tub(u:number,h:number,v:number,top:number,base:number,height:number,color:string,n=12){
     b.addOwned(new T.CylinderGeometry(top,base,height,n),color,at(u,h,v));
@@ -72,7 +74,7 @@ export function flowerStand(area:T.Group,light:Lighting,solids:ReturnType<typeof
     tub(u,1.027+h,v,.141,.141,.046,"#dfbd89");
     tub(u,1.054+h,v,.119,.119,.005,"#342721");
     tub(u,1.067,v,.103,.103,.029,"#774d39");
-    bouquet(b,at(u,1.061+h,v),1,Math.floor(rand()*10000));
+    upright.push(bouquet(b,at(u,1.061+h,v),1,Math.floor(rand()*10000)));
   }
   // Timber crates, amber bottles, corks and labels on the display shelf.
   for(const [u,h,v] of [[1.6,1.054,-.119],[-1.439,1.025,1.677],[-1.439,1.025,-1.634],[-1.439,1.535,.08]]){
@@ -115,6 +117,7 @@ export function flowerStand(area:T.Group,light:Lighting,solids:ReturnType<typeof
   shed.material.customProgramCacheKey=()=>"lavender-cedar";
   shed.material.onBeforeCompile=(s,r)=>{
     finish.call(shed.material,s,r);
+    s.fragmentShader=lightField(s.fragmentShader);
     s.vertexShader="attribute float bulbLight;varying float lampSpill;\n"+s.vertexShader
       .replace("#include <begin_vertex>","#include <begin_vertex>\nlampSpill=bulbLight;");
     s.fragmentShader="varying float lampSpill;\n"+s.fragmentShader
@@ -131,6 +134,6 @@ export function flowerStand(area:T.Group,light:Lighting,solids:ReturnType<typeof
         }
         totalEmissiveRadiance+=farmNight*diffuseColor.rgb*lampSpill*vec3(1.,.58,.26);`);
   };
-  detail?.(shed,area,0,2.4);
-  return dryingRack(area,light);
+  detail?.(shed,area,0,bunchGroups(g,upright));
+  return dryingRack(area,light,detail);
 }

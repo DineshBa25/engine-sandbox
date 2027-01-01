@@ -1316,3 +1316,5 @@ The renderer now checks the eight lower sprays against each camera. It still dra
 The rows use intersecting textured surfaces drawn from original flower and leaf patterns. At arm’s length, particularly looking straight down a row in rain, some stems still look flat. The drying shed has individually modeled bouquets. Its crank operates the rack, while the bottles on the counter are scenery. There is no purchase interaction here.
 
 Orchard Walk shows the turn on the dashboard map. The loop shares the entrance in both directions. Check for another vehicle before pulling back onto the road. The simulated hill and the turn have not been tested on a physical phone.
+
+The cockpit, chase and walking captures use controlled inputs and software rendering. A full camera approach and return restores the original close detail in automated checks. How noticeable the distance transitions are while driving on a real phone still needs review.

@@ -1089,6 +1089,23 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   hoist!.use!();
   for(let n=1;n<=8;n++)visitShed(3+n*.25);
   assert.equal(bundles.position.y,lift);
+  // Every tied bunch is in the lens here. Only the whorls should
+  // simplify, restoring the same close triangles on the way back.
+  const rackMesh=bundles as T.Mesh,rackView=new T.PerspectiveCamera(72,2,.05,80);
+  function rackRange(distance:number){
+    rackView.position.set(dryingShed.x+distance,1.71,dryingShed.z);
+    rackView.lookAt(dryingShed.x,1.71,dryingShed.z);
+    lens.prepare(rackView);
+    setView(rackView.position.x,rackView.position.z,6);
+    return rackMesh.geometry.drawRange.count;
+  }
+  const fullRack=rackRange(4),middleRack=rackRange(9),farRack=rackRange(26);
+  assert.equal(fullRack,rackMesh.geometry.index!.count);
+  assert.ok(farRack>0 && farRack<middleRack && middleRack<fullRack);
+  assert.equal(rackRange(4),fullRack);
+  // Rebuild the unculled terrain index before the off-camera road rays.
+  lens.prepare();
+  setView(counter.x,counter.z,6);
   for(let x=995;x<=1154;x++)clear(x,roads[0](x));
   // Check both tyre paths through the open shoulders. No second layer
   // under a turn, sudden steering kink, or hidden fence across a driveway.

@@ -6705,3 +6705,17 @@ Compared with build 1798799344 in offline Chromium, ten stops in daylight and th
 A separate parked comparison alternated two warm tabs at the same coordinates and 1223 × 565 rendering resolution. After two warmup pairs, 24 pairs including pixel readback had medians of 1,036 ms and 1,211 ms on the software renderer. The median within-pair increase was 15.7%. The newer build was faster in 8 of 24 pairs. Collected JS heap rose from 511 to 522 MiB. Geometry and texture counts in these tabs rose from 671 and 58 to 680 and 60.
 
 The full route runs took 306 to 307 seconds to start under concurrent browser and test workloads. The separate parked runs took 123 seconds for the new build and 69 seconds for the old one, with different concurrent work during startup. None of those load timings isolate the cost of the change. The route clock advances without drawing intermediate frames. The paired timings use full frames and a GPU readback on software. Neither measurement predicts sustained phone FPS.
+
+### Lavender Hill from the road and on foot · January 1, 2027
+
+In the Sierra approach capture, the shed and rack together went from 22,808 triangles to 11,128 at the entrance and 17,192 while parked. Walking up to the counter restored all 22,808 triangles on both the Sierra and Integra routes. Raising and lowering the rack kept the same close detail.
+
+The following run used three warm tabs parked at the same spot in the Sierra. Each rendered at 1223 × 565 with pixel readback. After two warmups, the tabs rotated through all six orders five times. Counts include the other views rendered in the frame.
+
+| Build | Median frame ms | Draws | Triangles | Geometries | Textures | Collected JS heap MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Field before planting, 1798799344 | 998 | 1,335 | 1,171,451 | 671 | 58 | 510 |
+| First full hill, 1798802810 | 1,275 | 1,344 | 1,201,878 | 680 | 60 | 522 |
+| Distance detail, 1798804335 | 1,205 | 1,344 | 1,196,262 | 680 | 60 | 523 |
+
+Taking the median of the ratios within each trial, build 1798804335 took 9.7% less time than the first hill and 9.1% more than the original field. It was faster in 18 of 30 trials against the first hill and 13 of 30 against the original. Variation was substantial. The middle half of final frame times ranged from 935 to 1,614 ms. The separate day and rainy night drives took 142 and 126 seconds to load with concurrent work. These results describe software rendering in the shared test environment. Sustained frame rates, load time and thermal behavior on Android hardware remain unmeasured.

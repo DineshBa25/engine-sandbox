@@ -4044,3 +4044,9 @@ The gap at x = 931.5 m connects to a level gravel loop around an alder. The two 
 `lavenderLayout` supplies the planted rows to the 3D model, ground material and dashboard. Plants are 1.04 m apart with 2.28 m between rows, within [Penn State Extension’s recommended ranges](https://extension.psu.edu/agritourism-diversification-lavender-production). The field visit and farm shop at [Jardin du Soleil in Sequim](https://www.jardindusoleil.com/) informed the walk from the shed into the rows. The site layout, signs, bouquets and flower textures are original.
 
 The drying rack uses elapsed simulator time. Both ropes lengthen by the same distance the bar drops. The crank turns through the corresponding angle on a 71 mm drum. Reversing the action halfway preserves the current position. The seat at the top uses the same picnic and drink interactions as the farm’s other benches.
+
+### Flower detail from the road and the counter
+
+The drying shed and suspended rack use `bunchGroups` to supply the farm’s existing per-camera detail selection. Each bunch retains all stems, leaves and ties. The nearby version shows four individual whorls on each spike. The middle and far versions reuse vertices from those same whorls to span two or four at a time, keeping each spike’s root and tip. Bounding boxes for the hanging bundles cover the full 758 mm of travel. Both lenses can see a moving bundle without duplicating its position buffer.
+
+The ground shader rejects points outside each planting block’s mulch margin before finding the nearest row. It compares squared distances and takes one square root where a bed reaches the pixel. The shed and handwheel use the same checks as the farm for headlight and taillight contributions.

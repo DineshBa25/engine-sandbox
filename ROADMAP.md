@@ -1182,3 +1182,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Operate the drying rack from the counter and reach the bench on foot. Check the signs, plants, path and shoulder under daylight and rain at night.
 - [ ] Check the same turn from Southport Road on a physical Android phone. Inspect texture edges in motion and measure sustained frame time before increasing the planting density.
 - [ ] Follow the remaining open ground between the lavender and the city limits from both directions. Preserve views of the skyline and the usable shoulders.
+
+- [x] Check flower detail at the approach, parking spot and counter. Repeat the drive, rack cycle, bench visit and return in daylight and rain at night. The remaining physical-device check includes transitions as the camera moves closer to the flowers.

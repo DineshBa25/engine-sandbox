@@ -7,10 +7,15 @@ function beds(first:number,last:number){
   const {u,v,across,count}=lavenderRows[first];
   const half=(count-1)*plantGap/2;
   const mid=across ? u-half:v+half;
-  return `{
-    vec2 q=${across ? "farm.xy":"farm.yx"}-vec2(${mid.toFixed(4)},${(across ? v:u).toFixed(4)});
+  const span=(last-first)*rowGap;
+  const along=across ? "farm.x":"farm.y",acrossRow=across ? "farm.y":"farm.x";
+  const base=across ? v:u;
+  return `if(abs(${along}-(${mid.toFixed(4)}))<${(half+3).toFixed(4)} &&
+      abs(${acrossRow}-(${(base+span/2).toFixed(4)}))<${(span/2+3).toFixed(4)}){
+    vec2 q=${across ? "farm.xy":"farm.yx"}-vec2(${mid.toFixed(4)},${base.toFixed(4)});
     float s=clamp(floor(q.y/${rowGap}+.5),0.,${last-first}.);
-    root=min(root,length(vec2(max(0.,abs(q.x)-${half.toFixed(4)}),q.y-s*${rowGap})));
+    vec2 d=vec2(max(0.,abs(q.x)-${half.toFixed(4)}),q.y-s*${rowGap});
+    root2=min(root2,dot(d,d));
   }`;
 }
 export const flowerSoil=`
@@ -18,12 +23,15 @@ export const flowerSoil=`
   if(farm.x> -112. && farm.x<44. && farm.y> -5. && farm.y<69.){
     float blur=clamp(.55*max(footprint.x,footprint.y),.045,.86);
     float dust=.22*chips.r+.19*flecks.b+.39*gravel.g;
-    float root=100.;
+    // Fragments on the turning circle fall outside every bed. Take a
+    // single square root only where a row can contribute to the surface.
+    float root2=9.;
     ${beds(0,4)}
     ${beds(5,21)}
     ${beds(22,30)}
     ${beds(31,38)}
-    if(root<3.){
+    if(root2<9.){
+      float root=sqrt(root2);
       float border=1.-smoothstep(1.14,2.84,root+dust);
       vec3 grass=mix(vec3(.118,.172,.050),vec3(.217,.253,.088),.5+gravel.r+.71*chips.g);
       vec3 soil=mix(vec3(.143,.091,.051),vec3(.271,.181,.09),.5+chips.b+.84*flecks.r);
