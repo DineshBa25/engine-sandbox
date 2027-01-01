@@ -721,6 +721,21 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     }
   }
   const near=overhead(1153.7,-1000.2),far=overhead(3273.1,390.6);
+  {
+    const h=homesteads[0],front=overhead(h.x-5,h.z-6),rear=overhead(h.x+5,h.z-6);
+    front.position.y=rear.position.y=h.level+15;
+    lens.prepare(front,rear);
+    setView(h.x,h.z);
+    const porch=farms.getObjectByName("South Inlet / porch and dormers") as T.Mesh;
+    const mirror=porch.getObjectByName(porch.name+" / mirror") as T.Mesh;
+    assert.ok(porch.visible && mirror.visible);
+    assert.equal(porch.geometry.index,mirror.geometry.index);
+    assert.ok(mirror.geometry.drawRange.start>0 && porch.geometry.drawRange.count<porch.geometry.index!.count);
+    assert.ok(!rear.layers.test(porch.layers) && !front.layers.test(mirror.layers));
+    lens.prepare(front);
+    setView(h.x,h.z);
+    assert.ok(porch.visible && !mirror.visible);
+  }
   const ferns=farms.getObjectByName("Hay Ridge / western sword ferns") as T.InstancedMesh;
   const margin=farms.getObjectByName("Hay Ridge / woodland margin") as T.Mesh;
   const edge=overhead(island.x+15,island.z);

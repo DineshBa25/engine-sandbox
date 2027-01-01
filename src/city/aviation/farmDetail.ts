@@ -5,13 +5,13 @@ import type {cityView} from "../visibility";
 export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number,cell?:number|"shared")=>void;
 
 // The garden, stand and occupied house use one index buffer per batch.
-// Keep every intersecting triangle in the same draw, including the view
-// behind the car. Repeated buildings need a private index per site.
+// Keep one range per lens. A plant in the mirror need not also be drawn
+// in the windscreen. Repeated buildings need a private index per site.
 export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):FarmDetail{
   const box=new T.Box3();
   return (mesh,frame=mesh,sway=0,cell=0)=>{
     // Builders emit neighboring boards, beds and furnishings in runs.
-    // Preserve the original order where overlapping edges tie in depth.
+    // Preserve authored order within each of the three visibility groups.
     let triangle=0;
     const run=()=>Math.floor(triangle++/96);
     const bounds=(local:T.Box3)=>{
@@ -32,15 +32,12 @@ export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):
       const own=new T.BufferGeometry().setIndex(pattern.index);
       for(const [name,data] of Object.entries(pattern.attributes))own.setAttribute(name,data);
       mesh.geometry=own;
-      const trim=cameraPartition(mesh,run);
-      const mask=(local:T.Box3)=>view.boxMask(bounds(local));
-      queue.push(()=>{if(frame.visible)trim(mask);});
-      return;
     }
     // Scattered hedges and bridge furniture have no spatial build order.
-    const trim=partition(mesh,cell ? v=>Math.floor(v.x/cell)+256*Math.floor(v.z/cell):run);
-    const inside=(local:T.Box3)=>view.intersects(bounds(local));
-    queue.push(()=>{if(frame.visible)trim(inside);});
+    const pitch=typeof cell==="number" ? cell:0;
+    const trim=cameraPartition(mesh,pitch ? v=>Math.floor(v.x/pitch)+256*Math.floor(v.z/pitch):run);
+    const mask=(local:T.Box3)=>view.boxMask(bounds(local));
+    queue.push(()=>{if(frame.visible)trim(mask);});
   };
 }
 
