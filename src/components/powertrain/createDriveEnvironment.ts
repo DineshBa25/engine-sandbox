@@ -15,6 +15,7 @@ import { parkingY, siteAt } from "../../city/parking/sites";
 import { unitsPerMetre as scale, vehicleLayout, type RoadLayout } from "./layout";
 import type { VehicleModel } from "./vehicles";
 import { roadBeams } from "./roadBeams";
+import { parkedShadows } from "./parkedShadows";
 import { contactShape } from "../../city/fleet/footprint";
 import { roadBodies } from "../../city/fleet/specs";
 import { bodyOffset } from "../../city/parked";
@@ -52,6 +53,7 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
   Object.assign(sun.shadow.camera, { left:-32,right:32,top:32,bottom:-32,near:1,far:220 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.normalBias = .035;
+  const shadows=parkedShadows(sun);
   const ground = vehicleLayout.wheelCenterY-vehicleLayout.rollingRadius;
   const beams=roadBeams(scene,model);
   scene.add(sky,sun,sun.target);
@@ -165,7 +167,16 @@ export function createDriveEnvironment(scene: T.Scene, model: VehicleModel, came
     session.valet.clear();
     return false;
   }
-  return { prepare:entry.prepare, render:entry.render, setVisible, update, blocked, enter, handOver, exit:walk.exit,
+  function render(renderer:T.WebGLRenderer,rig:T.Group){
+    if(!session.pose || !sun.visible)return entry.render(renderer,scene,camera);
+    try {
+      shadows.limit(rig,camera);
+      entry.render(renderer,scene,camera);
+    } finally {
+      shadows.restore();
+    }
+  }
+  return { prepare:entry.prepare, render, setVisible, update, blocked, enter, handOver, exit:walk.exit,
     get cameraReach(){return city?.cameraReach;},
     bay:(rig:T.Group)=>city?.homes.nearby(pose(rig))?.entrance,
     paving:(x:number,z:number,r:number)=>city?.world.visible ? city.paving(x,z,r):undefined,

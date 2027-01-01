@@ -647,7 +647,7 @@ export function usePowertrainScene({
       // Keep live inspection, city motion and the last exhaust puffs visible.
       const animated = sceneModeRef.current==="drive" || !(view in viewpoints) ||
         appliedCutaway || !body.visible || movingPanel || exhaust || !!street.indicators.mode;
-      if(draw && parkedImage.needed(state,animated)) driveEnvironment.render(renderer,scene,camera);
+      if(draw && parkedImage.needed(state,animated)) driveEnvironment.render(renderer,vehicleRig);
       garageView.restore();
       if(street.album.shutter) shoot(street,renderer.domElement);
       frameId = requestAnimationFrame(animate);

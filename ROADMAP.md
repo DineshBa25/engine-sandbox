@@ -1129,7 +1129,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Run complete Harbor Drive circuits with a daylight Sierra, a clear-night Sierra and an Integra in night rain. The three runs used different browser builds.
 - [x] Complete the daylight Integra return via the summit and park in Pine Hills. Repeat the rainy Library Street crossing with a car queued behind the player.
 - [x] Measure the view downhill from Ridge Highway toward the city. Compare the visible blocks and mirror passes with the uphill approach before changing distant detail.
-- [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight, clear darkness and rain. Record a physical Android run with frame times at the trees and both crossings.
+- [x] Recheck the rain circuit with each car after the promenade changes. Both cars completed the round trip through traffic and both crossings. The Sierra used 1798782099 and the Integra used 1798784933 in Chromium.
+- [ ] Recheck the updated promenade with each car on a complete live-traffic round trip in daylight and clear darkness. Record a physical Android run with frame times at the trees and both crossings.
 - [ ] Check the seaward view from the ferry and the wheel after dark. Extend reflections to moving sources while preserving foreground occlusion and the open water between the piers.
 
 ### Wet highway
@@ -1161,4 +1162,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Shape the beds along the pickets and walk. Leave room for the front steps, hinged mailbox tray, cider counter and both approaches to the gate.
 - [ ] Inspect the change from individual blooms to distant ground cover on a moving phone. Check how often Auto has to drop resolution on the final turn into the parking bay.
 - [x] Thin the smallest leaf and petal details at a distance, keeping the full flowers by the walk. Handle changes of zoom, reflected house lots and views from opposite cameras.
-- [ ] Recheck the rainy Integra at 844 × 390 with both camera directions. Measure the working set and frame cost while driving and walking. Check the parked car’s shadow when looking away and turning back.
+- [x] Recheck the rainy Integra at 844 × 390 with both camera directions. Keep the parked car’s shadow when it falls into view and skip parts that cannot cast into the walking view.
+- [ ] Examine the return to a phone viewport after desktop and tablet sizes. Make the letterforms on the board across from the mailbox easier to read at the lower resolution. Keep the fallback for sustained heavy loads.

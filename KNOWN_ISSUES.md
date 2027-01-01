@@ -1280,3 +1280,9 @@ The individual blooms draw within 82 m of a house and 89 m of the Orchard Farm y
 The custom windbreak covers the row beyond the Orchard Farm wheat field. Other farms share the cottage border and retain their own tree lines. The tree-height check covers the Port Alder approach slope. It does not simulate wind or growth.
 
 At 844 × 390, repeated rainy views toward the visitor bay took about 10–12% longer on average with the original garden update in software rendering. Since build 1798787480, distant flowers use simpler shapes. The change is per clump, so the nearest tip can keep a few small leaves on the far side at full detail. The wider and narrower bands for walking away and walking back prevent rapid toggling. They do not blend the shapes. A steady zoom or slow walk across a boundary can reveal a slight change in the tiny pale petals.
+
+### View changes at the farm
+
+In the 1798788343 replay Auto held 463 × 759 over a 320 × 524 walking area at the gate. Resizing the same window through desktop and tablet sizes removed the extra resolution. When the test returned to phone landscape the next few shots, including the one by the lantern, used 844 × 346 until the view settled again. In motion, on a slower device or after a change of display size, the path and distant lettering can still look soft.
+
+The parked car optimisation affects the directional shadow pass on foot. It cannot save work on a visible car in the driving view. It keeps uncertain casters, including dynamic wiper geometry. The margin assumes the current road sun and PCF radius. If the light size, filter or bias changes, check the edge of the cast shadow again at low sun.

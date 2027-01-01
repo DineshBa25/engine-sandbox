@@ -4966,3 +4966,21 @@ At 06:55 UTC on January 1, main still pointed at `d2b3197`, and the Vercel previ
 The flower beds now keep their full detail close to the viewer and use fewer faces in the distance. The same clump can appear in the main and rear views without two copies of its vertices. The gate walk from the Sierra reached the mailbox, left and retrieved a card and returned without a recorded contact. The rainy Integra test covered both chase and driver approaches. The TypeScript build and all 1,226 tests passed. The signed intermediate APK passed the certificate and 75-file asset checks.
 
 A separate cost appeared when the player walked away. In the 320 px portrait view of the gate at night, the engine drew 492,020 triangles for the parked Integra in the shadow pass. The next comparison checks which of these can reach the visible path.
+
+### A clearer walk to Orchard Farm · Android 1798788343
+
+The road sun follows you on foot. Looking away from the parked car now skips the parts whose shadows cannot reach the screen, with a margin for the filter. The renderer checks each moving part in its current position. Looking back towards the Integra restores its visible shadows. In a 320 px portrait replay in rain, the entrance went from 177 draws and 708,241 total triangles in build 1798784933 to 47 draws and 215,243 triangles. In daylight the same view with the Sierra parked behind the player went from 412 draws and 479,051 triangles to 70 draws and 265,047 triangles. The camera remained at 463 × 759 scene pixels for both comparisons.
+
+Replayed the files from the signed APK in offline Chromium with touch, simulated gamepad, keyboard and a controlled clock. From saved starts on the visitor lane, the Sierra in daylight and the Integra at night in rain started, drove, switched between chase and cab, parked and shut down. Both walks opened the farmhouse, toggled the hall lights, closed the door and returned to the car. Both cars restarted and drove out. The High walk used the garden gate and mailbox, left a postcard, retrieved it and returned to the truck. These three runs completed without recorded contacts or browser errors. Tested 320 × 568, 390 × 844, 844 × 390, 1,024 × 768 and 1,280 × 720. No physical Android device was available.
+
+All 1,228 tests, TypeScript and Vite passed. APK v2 and v3 signatures passed with the previous signing certificate. All 75 files, including 20 GLBs, matched the web build. The manifest requests no permissions. Engine-Sandbox-Farm-1798788343.apk is 13,302,628 bytes with SHA-256 `e7f3722e13f949bd60280f82f05dabce6b1e05379c619a5e180fd95118d0254f`.
+
+Farm-Phone-1798788343.html compares the public city saved earlier today with this APK using five pairs of raw frames. In the same chase view the barn blocked the public camera while the APK showed the entire Sierra and the lane ahead. Orchard-Detail-1798788343.html adds nine pairs against 1798784933. Offline image decoding, navigation, zoom and layout checks passed at 320 and 1,280 px for both galleries.
+
+### Harbor Drive in rain · Integra 1798784933
+
+The preceding signed garden build completed all five legs in active traffic at night in one Chromium session. The Integra started in Pine Hills, reached Crown Center, took on 3.034 L at Alder Fuel and parked at Harbor Pier. The player crossed on foot, ordered chowder at Salt & Fin, used the opposite crossing and returned to the same car. The drive continued to Ridge Highway, through the turnaround at the lodge and back via the map to the Pine Hills bay. Navigation reported Arrived at (−1162.62, 393.41). The car stopped and the ignition was switched off. The five road segments totalled 9.531 km, excluding the turnaround and parking manoeuvres. The run recorded zero contacts, resets or browser errors. Harbor-Rain-Integra-1798784933.html passed the 16-frame checks at both widths.
+
+### Web release check · January 1, 2027 at 07:57 UTC
+
+GitHub still showed main at `d2b3197` and the failed Vercel preview at `e30ba5b` on dev/mobile-simulator. The public URL served `index-BwhhaOob.js` and `world-CjKXq6E0.js`. Android 1798788343 contains `index-CrLJsieN.js` and `world-CKdRS6J_.js`. The recorded deployment limit runs to 17:54:42 UTC. The pending check at 18:03 UTC requires a successful preview before any production promotion.

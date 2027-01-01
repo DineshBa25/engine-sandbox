@@ -6538,3 +6538,47 @@ This comparison isolates the flower changes before the subsequent vehicle shadow
 All 29 clumps along the fence and path use 17,196, 8,936 or 3,056 triangles across the three levels. The 24 clumps in the drains use 8,208, 4,272 or 1,536. New CPU index ranges cost about 104 KiB in total for the two reduced levels. They reuse the existing GPU index capacity and vertex attributes. The tallest point of each garden clump stayed at its original height. The maximum difference in a drain clump was 6.62 mm.
 
 A whole clump can keep slightly more of the nearby flowers in view than the previous square grid. The mailbox close-up gained 131 triangles. A direct comparison of RGB values found 390 changed pixels out of 1,316,640 with a maximum channel change of 13 out of 255. At the start of the rainy drive, 0.077% of pixels changed by more than 10 in any channel. The 81.9% reduction in flower triangles here reduced total triangles by 1.45%. Neither value measures frame rate.
+
+### The walk from the visitor bay · 1798784933 to 1798788343
+
+The release combines the distance changes with rejection of parked vehicle shadow casters facing away from the player. Counts cover the full frame in offline Chromium with emulated touch at DPR 2. The 55 pairs include nine High views, 23 Auto frames in the daylight Sierra visit and 23 in the rainy Integra visit. Each Auto run included a simulated slowdown followed by a 30 Hz recovery. The two builds matched in all 22 scene resolution samples on each drive. All pairs used the same texture counts. An unmarked viewport is 844 × 390.
+
+| Scene and viewport | Draws | Triangles | Change | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| High · parked Sierra | 784 | 879,324 → 868,223 | -1.26% | 395 | 24 |
+| High · grassy drain | 439 | 590,714 → 588,765 | -0.33% | 416 | 31 |
+| High · front path | 574 → 232 | 1,014,523 → 799,014 | -21.24% | 691 | 58 |
+| High · mailbox · 390 × 844 | 467 → 209 | 750,003 → 564,148 | -24.78% | 695 | 87 |
+| Day · Sierra driver | 1,065 | 1,836,061 → 1,819,548 | -0.90% | 698 | 89 |
+| Day · entrance · 320 × 568 | 412 → 70 | 479,051 → 265,047 | -44.67% | 706 | 91 |
+| Day · entrance · 1,280 × 720 | 473 → 131 | 835,937 → 621,931 | -25.60% | 706 | 91 |
+| Day · entrance · 1,024 × 768 | 442 → 100 | 649,843 → 436,241 | -32.87% | 706 | 91 |
+| Day · looking back down the steps | 453 | 662,011 → 649,887 | -1.83% | 716 | 92 |
+| Day · farmhouse hall | 111 | 396,368 | +0.00% | 716 | 92 |
+| Night rain · Integra driver | 418 | 1,627,670 → 1,612,278 | -0.95% | 254 | 49 |
+| Night rain · parked Integra | 343 | 1,315,782 → 1,305,603 | -0.77% | 254 | 49 |
+| Night rain · entrance · 844 × 390 | 254 → 124 | 977,474 → 483,144 | −50.57% | 284 | 60 |
+| Night rain · entrance · 320 × 568 | 177 → 47 | 708,241 → 215,243 | −69.61% | 284 | 60 |
+| Night rain · entrance · 390 × 844 | 174 → 44 | 681,085 → 188,940 | −72.26% | 284 | 60 |
+| Night rain · entrance · 1,280 × 720 | 232 → 102 | 917,129 → 424,129 | −53.75% | 284 | 60 |
+| Night rain · entrance · 1,024 × 768 | 203 → 73 | 782,854 → 290,258 | −62.92% | 284 | 60 |
+| Night rain · lantern | 210 → 153 | 1,083,822 → 892,174 | -17.68% | 371 | 60 |
+| Night rain · hall | 93 | 290,491 | +0.00% | 375 | 61 |
+
+The shadow change alone can be compared by using the intermediate 1798787480 build. In the same rainy 320 px portrait frame, 492,020 triangles in the shadow pass fell to 672. The other passes kept all 214,571 triangles. Of 727,040 RGB pixels in the full screenshot, 37 changed by one intensity level. Turning toward the lantern retained 176,652 shadow triangles and walking back to the car retained all 172,134 in that view. The next chase frame restored the original 493,208 shadow triangles. Looking across the drain from beside the Sierra also kept all 229,058. The daytime drive ended about 0.5 mm farther from the initial parking marker than the baseline, so the daylight frames can differ slightly even with identical steering inputs.
+
+The highest sampled JS heap in the High, daylight and rain captures went from 510.3 to 517.2, 517.9 to 519.7 and 520.4 to 523.5 MiB. Sample peaks vary with collection. Concurrent runs took 107.7, 244.4 and 206.8 seconds respectively to prepare the road on software WebGL. Loading times here include shader work and contention with the route replay. These runs measure submitted geometry and capture appearance. The frame times below use a separate paired run.
+
+### Timed views toward the farmhouse · 1798784933 to 1798788343
+
+Offline Chromium ran both APKs' game files with two llvmpipe threads. The Integra was stationary at (1164.87736, −1051.18926) in rain at night. Each sample included three 31.25 ms steps on the controlled game clock, a single presented frame and a one-pixel synchronous readback. The time column measures real elapsed time for that sample. The builds alternated order within each pair. Each condition had 24 measured pairs after two warmup pairs. The paired change is the median of the ratios within each pair. Browser CPU time includes all processes reported by Chromium, including software graphics.
+
+| Scene resolution | Draws | Median triangles | Median ms | Paired time change | Mean ms | New faster | Paired CPU change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Chase · 1,223 × 565 | 346 | 1,363,629 → 1,346,975 | 1,956 → 1,871 | −7.3% | 2,113 → 1,919 | 17/24 | −8.0% |
+| Chase · 844 × 390 | 346 | 1,363,661 → 1,347,007 | 1,410 → 1,502 | +2.5% | 1,515 → 1,513 | 11/24 | +2.5% |
+| On foot · 320 × 524 | 177 → 47 | 709,609 → 215,234 | 726 → 502 | −38.3% | 803 → 536 | 19/24 | −37.2% |
+
+The strongest saving was on foot looking at the visitor sign with the car behind the player. Turning back to the Integra restored all 492,020 shadow triangles in both versions. The timing change for the chase camera at reduced resolution was mixed. There is no demonstrated speedup at that setting. Software rendering has considerable timing variance and these results cannot establish Android frame rates.
+
+The new page loaded first in 98.4 s and the older one second in 53.4 s. With JS collection requested, the old and new heap readings were 503.28 and 503.55 MiB before the driving samples and 504.05 and 504.23 MiB after them. GPU allocations are excluded. Both builds recovered at sampled step 190, fell back within seven 50 ms intervals and held at 844 × 390 over the following 165 intervals at 33.3 ms.
