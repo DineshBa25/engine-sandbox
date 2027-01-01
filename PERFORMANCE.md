@@ -6441,3 +6441,41 @@ Two offline Chromium pages used the same saved parking position, Integra and wal
 | After other replays finished | 32 | 1,131 → 925 | −13.7% | 23 |
 
 The first run sampled 508.6 → 811.9 MiB median JS heap. The next two runs requested garbage collection before and after the samples. Final heap after collection was 501.95 → 502.66 MiB and 502.14 → 502.69 MiB respectively. The earlier large difference did not persist. These readings exclude GPU memory. Time to the prepared road in seconds was 96.4 → 94.9, 99.7 → 122.5 and 148.6 → 58.6. Other replays were still active when the first page of the last pair loaded. Timing varied substantially. A physical device is needed to assess startup and sustained frame rates.
+
+## Orchard Farm on a paced phone · Android 1798782099
+
+Offline Chromium replayed the game files from signed builds 1798779300 and 1798782099 with emulated touch and a device pixel ratio of two. Each visit began at the same point in the service lane. The Auto controller received 135 intervals of 50 ms followed by 165 intervals of 33.33 ms before driving. Simulation time was controlled and intermediate WebGL draws were skipped. The screenshots and counts are from fully rendered selected frames. Each buffer size excludes any toolbar outside the 3D view.
+
+| View | Buffer in pixels | Draws | Triangles | Geometries | Textures |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Sierra in daylight, driver | 844 × 390 → 1223 × 565 | 1,060 → 1,062 | 1,801,558 → 1,803,118 | 693 → 695 | 89 |
+| Sierra in daylight, parked | 844 × 390 → 1223 × 565 | 780 → 782 | 845,683 → 847,243 | 693 → 695 | 89 |
+| Sierra in daylight, gate | 844 × 346 → 1223 × 501 | 494 → 496 | 921,473 → 923,073 | 701 → 703 | 91 |
+| Sierra in daylight, 320 px | 320 × 524 → 463 × 759 | 411 | 473,449 → 473,585 | 701 → 703 | 91 |
+| Sierra in daylight, hall | 844 × 346 → 1266 × 519 | 111 | 396,316 → 396,452 | 711 → 715 | 92 |
+| Sierra in daylight, slowdown | 844 × 390 | 773 | 813,422 → 813,418 | 721 → 717 | 92 |
+| Integra in night rain, driver | 844 × 390 → 1223 × 565 | 413 → 415 | 1,594,316 → 1,595,876 | 249 → 251 | 49 |
+| Integra in night rain, parked | 844 × 390 → 1223 × 565 | 338 → 340 | 1,285,741 → 1,287,301 | 249 → 251 | 49 |
+| Integra in night rain, gate | 844 × 346 → 1223 × 501 | 251 → 253 | 962,740 → 964,340 | 279 → 281 | 60 |
+| Integra in night rain, 320 px | 320 × 524 → 463 × 759 | 176 | 702,063 → 702,583 | 279 → 281 | 60 |
+| Integra in night rain, hall | 844 × 346 → 1266 × 519 | 93 | 290,439 → 290,575 | 370 → 372 | 61 |
+| Integra in night rain, slowdown | 844 × 390 | 329 → 330 | 1,249,350 → 1,249,414 | 387 → 393 | 61 |
+
+At 844 × 390 the moving view drew 2.10 times as many pixels after recovery. After rotating to a 390 × 844 phone the old buffer initially stayed at 390 × 788, then rose to 584 × 1,181 when the walker paused for two seconds. The new one held at 565 × 1,141 throughout that stop. Keeping the moving scale avoided a canvas reallocation at the cost of 3.4% of the paused height. On a 1,024 × 768 tablet and 1,280 × 720 desktop the respective buffers stayed at 1,024 × 702 and 1,280 × 654 in both versions.
+
+The detailed mailbox cost two additional draws and 1,560 triangles through either windshield. From directly in front of the house at 320 px, draw counts and texture counts stayed unchanged. The detailed flag and door share shapes across eight houses. The postcard appears only while opening, posting or retrieving it. The High setting recorded 779 → 781 draws and 845,699 → 847,259 triangles from the same parked Sierra. The camera points down when looking at the new mailbox so its close views cover different scenery.
+
+Time to the prepared road varied with host contention. The day replays took 73.9 → 272.3 s and the night replays took 80.3 → 229.6 s. Other browser jobs, TypeScript and tests ran concurrently on a four-CPU host with software rendering. These times include starting the instrumented scene. They cannot establish the loading time on an Android device.
+
+### Cost of the extra pixels
+
+A separate test parked the Integra by the sign in night rain, using an 844 × 390 touch viewport. At this start position the three startup intervals and the subsequent slowdown left three late intervals in the first measurement window. A check after 165 steady intervals was too early to observe recovery. In a repeat with 225 steady intervals at 33.33 ms, sampled every five frames after 165, the new buffer rose from 844 × 390 to 1,223 × 565 between samples 185 and 190. The previous build stayed at 844 × 390. Both were back at 844 × 390 after seven 50 ms intervals and stayed there through another 165 steady intervals during the cooldown.
+
+Each timing includes a full render and synchronous pixel readback, alternating build order per pair and excluding two warmup pairs. The rain drive from Pine Hills ran concurrently. The simulation clock advanced independently of wall time. This is a relative cost check on Mesa llvmpipe. Actual Android frame pacing is unmeasured.
+
+| Condition | Pairs | Median ms before → after | Median paired change | New build faster |
+| --- | ---: | ---: | ---: | ---: |
+| 844 × 390 → 1,223 × 565 | 14 | 1,707 → 2,242 | +30.9% | 2 |
+| Both 844 × 390 after rollback | 14 | 1,700 → 1,641 | +0.5% | 7 |
+
+The earlier scene submitted 341 draws and 1,327,685 triangles, the new scene 343 draws and 1,329,245 triangles at both resolutions. At equal resolution the direction of the difference varied. The median of the per-pair ratios need not equal the ratio of the two medians. With garbage collection requested, JS heap before timing was 499.45 → 499.78 MiB and after timing was 500.06 → 500.47 MiB. This excludes GPU allocations. Time to the prepared road on this run was 77.6 → 65.0 s. The recovery steps limit additional work to small screens that are keeping pace.
