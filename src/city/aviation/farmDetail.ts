@@ -1,22 +1,20 @@
 import * as T from "three";
-import {partition} from "../partition";
+import {cameraPartition,partition} from "../partition";
 import type {cityView} from "../visibility";
 
-export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number,cell?:number)=>void;
+export type FarmDetail=(mesh:T.Mesh,frame?:T.Object3D,sway?:number,cell?:number|"shared")=>void;
 
 // The garden, stand and occupied house use one index buffer per batch.
 // Keep every intersecting triangle in the same draw, including the view
-// behind the car. Only register meshes that own their geometry here.
+// behind the car. Repeated buildings need a private index per site.
 export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):FarmDetail{
   const box=new T.Box3();
   return (mesh,frame=mesh,sway=0,cell=0)=>{
     // Builders emit neighboring boards, beds and furnishings in runs.
     // Preserve the original order where overlapping edges tie in depth.
     let triangle=0;
-    // Scattered hedges and bridge furniture have no spatial build order.
-    const trim=partition(mesh,cell ? v=>Math.floor(v.x/cell)+256*Math.floor(v.z/cell)
-      :()=>Math.floor(triangle++/96));
-    const inside=(local:T.Box3)=>{
+    const run=()=>Math.floor(triangle++/96);
+    const bounds=(local:T.Box3)=>{
       box.copy(local);
       // The rooms move between eight sites. Some face the opposite road.
       if(frame.scale.z<0){
@@ -24,9 +22,24 @@ export function farmDetail(view:ReturnType<typeof cityView>,queue:(()=>void)[]):
         box.max.z=-local.min.z;
       }
       if(sway)box.expandByScalar(sway);
-      return view.intersects(box.translate(frame.position));
+      return box.translate(frame.position);
     };
-    // The distance pass sets frame.visible afresh before each camera pass.
+    // The distance pass resets visibility before each camera pass.
+    if(cell==="shared"){
+      // Only the triangle selection differs between these sites. Share
+      // all vertex data, including the local coordinates used for wind.
+      const pattern=mesh.geometry;
+      const own=new T.BufferGeometry().setIndex(pattern.index);
+      for(const [name,data] of Object.entries(pattern.attributes))own.setAttribute(name,data);
+      mesh.geometry=own;
+      const trim=cameraPartition(mesh,run);
+      const mask=(local:T.Box3)=>view.boxMask(bounds(local));
+      queue.push(()=>{if(frame.visible)trim(mask);});
+      return;
+    }
+    // Scattered hedges and bridge furniture have no spatial build order.
+    const trim=partition(mesh,cell ? v=>Math.floor(v.x/cell)+256*Math.floor(v.z/cell):run);
+    const inside=(local:T.Box3)=>view.intersects(bounds(local));
     queue.push(()=>{if(frame.visible)trim(inside);});
   };
 }

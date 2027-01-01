@@ -447,7 +447,7 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
   for(const h of homesteads){
     const local=h===homesteads[0];
     const bed=plot(local ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260);
-    if(local)detail?.(bed,bed,.11);
+    detail?.(bed,bed,.11,local ? 0:"shared");
   }
   const entrance=yards[0];
   const vergeLeaves=leaves.clone();

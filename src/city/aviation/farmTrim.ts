@@ -209,7 +209,7 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     item.position.set(x,level,z);
     item.scale.z=side;
     item.receiveShadow=true;
-    if(h===homesteads[0])detail?.(item);
+    detail?.(item,item,0,h===homesteads[0] ? 0:"shared");
     items.push(item);root.add(item);
   }
   return (x:number,z:number)=>{

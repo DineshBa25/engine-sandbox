@@ -632,6 +632,24 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
     assert.ok(truck.visible && !small.visible);
     assert.ok(solids.blocked(u,z+4.1,level,.23),"keep the front bumper solid on the reversed flatbed");
   }
+  // Both sides of the path can be in different lenses. A second house
+  // shares the vertices but must never inherit the first house's trim.
+  {
+    const [a,b]=homesteads.slice(1,3);
+    const front=overhead(a.x-5,a.z-6*a.side),rear=overhead(a.x+5,a.z-6*a.side);
+    front.position.y=rear.position.y=a.level+15;
+    lens.prepare(front,rear);
+    setView(a.x,a.z);
+    for(const name of ["South Inlet / porch and dormers","South Inlet / garden"]){
+      const at=(x:number)=>farms.children.find(m=>m.name===name && m.position.x===x) as T.Mesh;
+      const local=at(a.x),other=at(b.x);
+      assert.equal(local.geometry.attributes.position,other.geometry.attributes.position);
+      assert.notEqual(local.geometry.index,other.geometry.index);
+      assert.ok(local.visible && !other.visible);
+      assert.ok(local.geometry.drawRange.count>0 && local.geometry.drawRange.count<local.geometry.index!.count);
+      assert.ok(local.children.some(child=>child.visible && rear.layers.test(child.layers)));
+    }
+  }
   const near=overhead(1153.7,-1000.2),far=overhead(3273.1,390.6);
   const ferns=farms.getObjectByName("Hay Ridge / western sword ferns") as T.InstancedMesh;
   const margin=farms.getObjectByName("Hay Ridge / woodland margin") as T.Mesh;
