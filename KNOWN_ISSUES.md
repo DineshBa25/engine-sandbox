@@ -1344,3 +1344,7 @@ The garden is on the parking side of Southport Road. Choose South Inlet for the 
 The signed package passed the Android file, signature and permission checks. The driving and walking captures use Chromium with the packaged game files. Installation, sustained frame times and the appearance of the fine foliage in motion on a physical phone remain unverified.
 
 A repeated software WebGL measurement at the parking bay in 1798818070 found a 23.9% median paired slowdown facing the sign. Keep this build out of production until the view has been profiled. Earlier garden drafts and the standalone signed APK remain available for comparison.
+
+The phone replay used a controlled 50 ms to 33.3 ms transition, a device pixel ratio of 2 and Auto graphics. In build 1798820595 the farmhouse recovered sharply on arrival and stayed sharp after rotation. A device that remains under load may run at lower resolution. Check the gate on physical hardware before claiming sustained performance.
+
+The guide and plant revision reduced the paired median time at the parking bay, with a wide spread and some extra cost relative to the empty lawn. The next profile includes the parked companion, visible in this direction from Marina Way.

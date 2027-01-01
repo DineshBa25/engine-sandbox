@@ -6843,3 +6843,29 @@ The first attempt always submitted the 31,861 bed triangles together and used a 
 For comparison with the currently hosted farm, I also replayed the walk from the Sierra to the farmhouse in build 1798818070. At the gate the archived website build used 580 calls and 1,043,238 triangles. The new frame used 233 calls and 746,683 triangles. This comparison spans many changes, including previous work to hide distant scenery. The earlier test did not record the framebuffer dimensions, so the gallery leaves those unknown.
 
 I also compared 1798814745 and 1798818070 on foot beside the parked Sierra in daylight. Both sessions rendered 1223 × 501 pixels and used the same simulated clock. I alternated the order and discarded the first two pairs, leaving 12 pairs. The median within-pair time increase was 23.9%. The new view was faster in two pairs. Median wall times including one pixel readback were 1,648 ms and 2,332 ms. At the start of the samples, used heap after collection was 538.7 and 545.0 MiB. The two initial loads took 82.8 and 172.2 seconds in software Chromium with differing contention. These wall times include browser and test costs and don't predict hardware FPS. The increase at this angle merits isolating the plant rendering cost before promotion.
+
+### Marina Gardens and phone clarity · January 1, 2027
+
+In software Chromium I toggled the flower beds, nearby tree batches, texture filtering and the light map in shuffled order in the same garden view. With the flower bed draw disabled, median paired wall time fell 22% across twelve rounds. Just lowering the texture filtering had a smaller effect. Build 1798820595 keeps the guide opaque and independent. The lettering retains its 4× anisotropic filtering. The leaves keep all eight 256 px tiles. The city shadow and streetlight map has one value per two metres, so the plants now interpolate that lighting across each spray.
+
+At the Sierra parking bay I alternated the order of three builds in a 1223 × 501 framebuffer. The three sessions used the same clock and eye position, with 18 measured rounds after two warm-ups. These are medians for one frame with a one-pixel readback on software WebGL.
+
+| Build | Wall time | Draws | Triangles | JS heap after GC | Initial load |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1798814745, lawn | 2,577 ms | 995 | 1,350,384 | 537.0 MiB | 157.8 s |
+| 1798818070, original garden | 3,038 ms | 997 | 1,384,045 | 545.7 MiB | 183.1 s |
+| 1798820595, separate guide | 2,876 ms | 998 | 1,375,641 | 546.7 MiB | 94.0 s |
+
+In the median of the within-round ratios the revision was 4.5% faster than the first garden and 8.4% slower than the lawn. Another browser test was finishing during the earliest rounds. The final twelve rounds alone gave 6.5% faster and 16.0% slower respectively. The spread is large. The loads also had different contention. None of these times predicts phone FPS. The guide and border submitted 13,639 triangles together in the captured frame, down 8,404. Another 413 submissions came from a single vehicle on the runway about 1.35 km away.
+
+I also reproduced the soft edges at the farmhouse on the archived public game, Android build 1798735702. Both games ran in Auto at a device pixel ratio of 2 with a test clock. I began with 135 intervals of 50 ms and then allowed 195 intervals of 33.3 ms before getting out of the Sierra. I walked to the same gate and rotated the screen. The two visitors stopped at the same position and angle. The buffers exclude the navigation bar.
+
+| View | Archived website | 1798820595 |
+| --- | ---: | ---: |
+| 320 × 568 after the initial slowdown | 320 × 568 | 320 × 568 |
+| Same parked view after recovery | 320 × 568 | 480 × 852 |
+| Walking view at the gate | 320 × 524 | 640 × 1048 |
+| After turning the phone | 844 × 346 | 1298 × 532 |
+| Stationary for 350 more ticks | 1266 × 519 | 1298 × 532 |
+
+The new portrait view rendered four times as many scene pixels while retaining the same CSS layout. Waiting at the gate did make the older landscape view sharper. The difference was largest on arrival. This measures the response of the graphics setting under simulated load. It does not establish the frame rate on a real phone.

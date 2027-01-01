@@ -6,12 +6,9 @@ const tau=2*Math.PI;
 
 // The plants share one mipmapped sheet. Keep a clear gutter inside every
 // cutout so that pale petals don't pick up brown flecks from the mulch.
-export const sheetHeight=840,signTop=520;
-export function* marinaPlants(enamel:(c:Brush)=>void){
+export function* marinaPlants(){
   const r=seeded(72261);
-  return yield* buildCanvasMap(1024,sheetHeight,function*(c){
-    c.save();c.translate(0,signTop);enamel(c);c.restore();
-    yield;
+  const sheet=yield* buildCanvasMap(1024,512,function*(c){
     function oval(colour:string,x:number,y:number,w:number,h:number,angle=0){
       c.fillStyle=colour;c.beginPath();c.ellipse(x,y,w,h,angle,0,tau);c.fill();
     }
@@ -89,6 +86,10 @@ export function* marinaPlants(enamel:(c:Brush)=>void){
       yield;
     }
   });
+  // The sprays intersect at right angles. A grazing view of one card
+  // always has the other facing the lens. Keep trilinear mip filtering.
+  sheet.anisotropy=1;
+  return sheet;
 }
 
 // Climbing sprays above the rafters and hanging clusters on the outer edge.

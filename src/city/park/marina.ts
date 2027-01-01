@@ -1,3 +1,5 @@
+import * as T from "three";
+import {buildCanvasMap} from "../../aircraft/geometry";
 import {lawnHeight} from "../paving";
 import type {City} from "../scenery";
 import {board,promenade,shelters} from "./marinaWalk";
@@ -41,6 +43,45 @@ function enamel(c:CanvasRenderingContext2D){
   c.fillText("Marina Gardens",647,187,671);
   c.fillStyle="#c6e3b9";c.font="bold 30px sans-serif";
   c.fillText("P O L L I N A T O R     W A L K",647,256);
+}
+
+// The solid guide is an early depth occluder for the dozens of sprays
+// behind it. The full-size lettering keeps its own 4x oblique filtering.
+function* guide(city:City){
+  const map=yield* buildCanvasMap(1024,320,function*(c){enamel(c);});
+  const geometry=new T.BufferGeometry();
+  const positions:number[]=[],uv:number[]=[];
+  for(const s of [-1,1]){
+    for(const up of [0,1])for(const d of [-1,1]){
+      positions.push(board.x+1.56*d*s,1.386+(up-.5)*.975,board.z+s*.113);
+      uv.push(d>0 ? .998:.002,(2+up*316)/320);
+    }
+  }
+  geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  geometry.setIndex([0,1,2,2,1,3,4,5,6,6,5,7]);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  const material=new T.MeshLambertMaterial({map});
+  city.shade.receive(material,.77);
+  const finish=material.onBeforeCompile;
+  material.customProgramCacheKey=()=>"marina-enamel";
+  material.onBeforeCompile=(shader,renderer)=>{
+    finish.call(material,shader,renderer);
+    shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",
+      `#include <emissivemap_fragment>
+      float pale=smoothstep(.13,.44,max(diffuseColor.r,diffuseColor.g));
+      totalEmissiveRadiance=mix(.26*pale,.69,lamps)*diffuseColor.rgb;`);
+  };
+  const sign=new T.Mesh(geometry,material);
+  sign.name="Marina Gardens • field guide";
+  sign.renderOrder=-1;
+  city.world.add(sign);
+  return ()=>{
+    const box=geometry.boundingBox!,mask=city.view.streetMask(box);
+    sign.visible=!!mask && city.view.detailDistance(box,mask)<245;
+    sign.layers.mask=mask;
+  };
 }
 
 function entry(city:City){
@@ -150,6 +191,9 @@ export function* marinaGardens(city:City){
     city.tree(x,first+d,h,!!fir,tint,{ground:lawnHeight,spread:Math.min(10,h*.88)});
   }
   yield;
-  const show=yield* gardenBeds(city,enamel);
+  const sign=yield* guide(city);
+  yield;
+  const beds=yield* gardenBeds(city);
+  function show(){sign();beds();}
   return ()=>{if(!city.view.waitForCamera(show))show();};
 }

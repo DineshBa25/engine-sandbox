@@ -103,3 +103,35 @@ test("the sidewalk and garden walk stay clear of every post, with both benches a
   show();
   assert.equal(beds.geometry.drawRange.count,full);
 });
+
+test("the opaque guide faces both directions and stays visible in the rear view",()=>{
+  const city=scenery(new T.Group());
+  const show=buildNow(marinaGardens)(city);
+  const guide=city.world.children.find(o=>o.name.endsWith("field guide")) as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial>;
+  const beds=city.world.children.find(o=>o.name.includes("coastal strawberry")) as T.Mesh;
+  assert.ok(guide.renderOrder<beds.renderOrder && guide.material.depthWrite);
+  assert.equal(guide.material.alphaTest,0);
+  assert.equal(guide.material.map!.image.width,1024);
+  assert.equal(guide.material.map!.anisotropy,4);
+  const camera=new T.PerspectiveCamera(68,1.8,.02,1600);
+  const mirror=camera.clone();
+  for(const side of [-1,1]){
+    camera.position.set(board.x+.1,1.3,board.z+side*3);
+    mirror.position.copy(camera.position);
+    camera.lookAt(camera.position.x,1.3,board.z+side*5);
+    mirror.lookAt(camera.position.x,1.3,board.z);
+    city.view.prepare(camera,mirror);
+    show();
+    assert.ok(guide.visible && !guide.layers.test(camera.layers) && guide.layers.test(mirror.layers));
+    const ray=new T.Raycaster();
+    ray.layers.mask=mirror.layers.mask;
+    ray.setFromCamera(new T.Vector2(),mirror);
+    const hits=ray.intersectObject(guide);
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].face!.normal.z,side);
+    assert.ok(Math.abs(hits[0].distance-2.887)<.001);
+  }
+  city.view.prepare(camera);
+  show();
+  assert.equal(guide.visible,false);
+});

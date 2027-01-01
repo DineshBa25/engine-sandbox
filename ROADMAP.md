@@ -1214,4 +1214,5 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Join the South Inlet parking bay to the park path, use the same grade for the paving and walking height, and light the route in rain.
 - [x] Build two cedar arbors with working benches, plant the borders and add an illustrated field guide. Check the park from both directions on foot.
 - [x] Reduce the submitted garden geometry separately for the driving and mirror cameras. Preserve nearby flowers and the resolution of the sign.
+- [x] Separate the opaque guide from the leaf cutouts, keep its oblique lettering sharp and check that both faces are visible in the mirror.
 - [ ] Check the apparent motion of fine foliage and the legibility of the guide while walking on a physical Android phone. Measure frame times at both ends of the path.

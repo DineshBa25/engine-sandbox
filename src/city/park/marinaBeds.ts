@@ -3,59 +3,49 @@ import {cameraGroups} from "../partition";
 import {seeded} from "../plan";
 import {lawnHeight} from "../paving";
 import type {City} from "../scenery";
-import {marinaPlants,sheetHeight,signTop} from "./marinaPlants";
+import {marinaPlants} from "./marinaPlants";
 import {board,promenade,shelters} from "./marinaWalk";
 
 // One indexed draw for all the borders. The projected leaf spray, the
 // low stone lip and the folded flower heads use the same lit material.
-export function* gardenBeds(city:City,enamel:(c:CanvasRenderingContext2D)=>void){
+export function* gardenBeds(city:City){
   const {first,axis,half}=promenade;
-  const map=yield* marinaPlants(enamel);
+  const map=yield* marinaPlants();
   const position:number[]=[],normal:number[]=[],uv:number[]=[],rgb:number[]=[];
-  const indices:number[]=[],rock:number[]=[],flowers:number[]=[],all:number[]=[];
+  const indices:number[]=[],middleLayer:number[]=[],flowers:number[]=[],all:number[]=[];
   const spans:{start:number;middle:number;end:number;full:number}[]=[];
-  // Keep all the leaves of a spray together. A span is about three
-  // metres of border, one climbing plant or the two faces of the sign.
+  // Each span covers about two metres. Keep at least one spray on
+  // every plant. Draw the crossed foliage and stones at medium range,
+  // then the low tufts and folded petals on the closest approach.
   function finishSpan(){
     const start=all.length;
     all.push(...indices);
     const middle=all.length;
-    all.push(...rock);
+    all.push(...middleLayer);
     const end=all.length;
     all.push(...flowers);
     spans.push({start,middle,end,full:all.length});
-    indices.length=rock.length=flowers.length=0;
+    indices.length=middleLayer.length=flowers.length=0;
   }
-  for(const s of [-1,1]){
-    const n=position.length/3;
-    for(const up of [0,1])for(const d of [-1,1]){
-      position.push(board.x+1.56*d*s,1.386+(up-.5)*.975,board.z+s*.113);
-      normal.push(0,0,s);
-      uv.push(d>0 ? .998:.002,(2+up*(sheetHeight-signTop-4))/sheetHeight);
-      rgb.push(1,1,1);
-    }
-    indices.push(n,n+1,n+2,n+2,n+1,n+3);
-  }
-  finishSpan();
   const r=seeded(13217),tau=Math.PI*2;
   function vertex(x:number,y:number,z:number,tile:number,u:number,v:number,
     tone:number,colour?:T.Color,nx=0,nz=0){
     const n=position.length/3;
     position.push(x,y,z);
     normal.push(nx,1,nz);
-    uv.push((tile%4+.025+.95*u)*.25,1-(Math.floor(tile/4)+.025+.95*v)*256/sheetHeight);
+    uv.push((tile%4+.025+.95*u)*.25,1-(Math.floor(tile/4)+.025+.95*v)*.5);
     if(colour)rgb.push(colour.r*tone,colour.g*tone,colour.b*tone);
     else rgb.push(tone,tone,tone);
     return n;
   }
-  function spray(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,brightness:number){
+  function spray(tile:number,x:number,y:number,z:number,w:number,h:number,angle:number,brightness:number,layer=indices){
     const a=Math.cos(angle),b=Math.sin(angle),n=position.length/3;
     for(const v of [0,1])for(const side of [-1,1]){
       const d=side*w*(v===0 ? .55:.46),tilt=(.5-v)*w*.235;
       vertex(x+a*d-b*tilt,y+h*(1-v),z+b*d+a*tilt,tile,(side+1)/2,v,
         brightness*(v===1 ? .51:1.17),undefined,a*side*.39,b*side*.39);
     }
-    indices.push(n,n+2,n+1,n+1,n+2,n+3);
+    layer.push(n,n+2,n+1,n+1,n+2,n+3);
   }
   const stones=["#807367","#b39980","#908472","#736d63","#b6aa94","#9d9b8a"].map(c=>new T.Color(c));
   function stone(x:number,z:number,width:number){
@@ -70,7 +60,7 @@ export function* gardenBeds(city:City,enamel:(c:CanvasRenderingContext2D)=>void)
           7,.5+.154*u,.5+.15*v,top ? 1:.44,paint,u,v);
       }
       const i=peak+1+k*2,j=peak+1+((k+1)%6)*2;
-      rock.push(peak,i,j,i,i+1,j,j,i+1,j+1);
+      middleLayer.push(peak,i,j,i,i+1,j,j,i+1,j+1);
     }
   }
   // Three-dimensional blooms catch the sun when looking down the path.
@@ -142,14 +132,15 @@ export function* gardenBeds(city:City,enamel:(c:CanvasRenderingContext2D)=>void)
         const h=[.89,.78,.605,.34,.55,1.14,1.16][tile]*(.84+r()*.28);
         const w=tile<2 ? h*.69:tile<5 ? .47+r()*.29:h*.89;
         const theta=r()*Math.PI,brightness=.81+r()*.32;
-        for(const a of [theta,theta+1.571])spray(tile,x,lawnHeight-.012,z,w,h,a,brightness);
+        spray(tile,x,lawnHeight-.012,z,w,h,theta,brightness);
+        spray(tile,x,lawnHeight-.012,z,w,h,theta+1.571,brightness,middleLayer);
         if(k===0 || tile<3){
-          spray(4,x+.077,lawnHeight-.025,z-.061,.6,.25+r()*.15,theta+.81,.96);
+          spray(4,x+.077,lawnHeight-.025,z-.061,.6,.25+r()*.15,theta+.81,.96,flowers);
         }
         if(tile<4 && (front || along && start<14) && r()<.41)
           bloom(x+.11,z-.041,tile,h*(.84+r()*.17));
       }
-      if(j%8===0 && n-j>2)finishSpan();
+      if(j%4===0 && n-j>1)finishSpan();
     }
     finishSpan();
   }
@@ -189,20 +180,24 @@ export function* gardenBeds(city:City,enamel:(c:CanvasRenderingContext2D)=>void)
   geometry.computeBoundingBox();
   const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,alphaTest:.38,vertexColors:true});
   material.color.setScalar(255/160);
-  city.shade.receive(material,.77);
-  const finish=material.onBeforeCompile;
   material.customProgramCacheKey=()=>"marina-perennials";
-  material.onBeforeCompile=(shader,renderer)=>{
-    finish.call(material,shader,renderer);
-    shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
+  material.onBeforeCompile=shader=>{
+    // The light map has two-metre texels, wider than a whole plant.
+    // Interpolate it across the leaf instead of sampling every fragment
+    // of every overlapping cutout, including the transparent parts.
+    shader.uniforms.cityShade={value:city.shade.texture};
+    shader.uniforms.lamps=city.lamps;
+    const varying="varying vec3 gardenSpill;\n";
+    shader.vertexShader=varying+"uniform sampler2D cityShade; uniform float lamps;\n"+
+      shader.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
+        vec3 shade=texture2D(cityShade,(position.xz+vec2(2900.,1600.))/vec2(4096.,3072.)).rgb;
+        float mask=shade.r*(1.-smoothstep(.2,2.,position.y))*(1.-lamps);
+        vColor.rgb*=mix(vec3(1.),vec3(.58,.643,.72),mask);
+        vec3 spill=shade.g*vec3(2.24,1.38,.57)+shade.b*vec3(1.08,1.55,2.18);
+        gardenSpill=.77*lamps*spill*(1.-smoothstep(.22,4.2,position.y));`);
+    shader.fragmentShader=varying+shader.fragmentShader.replace("#include <normal_fragment_begin>",
       "#include <normal_fragment_begin>\nnormal*=faceDirection;").replace("#include <emissivemap_fragment>",
-      `#include <emissivemap_fragment>
-      if(vMapUv.y<${(sheetHeight-signTop)/sheetHeight}) {
-        // Pale lettering catches skylight under the cap by day. The
-        // concealed strip takes over as the street lighting comes on.
-        float pale=smoothstep(.13,.44,max(diffuseColor.r,diffuseColor.g));
-        totalEmissiveRadiance=mix(.26*pale,.69,lamps)*diffuseColor.rgb;
-      }`);
+      "#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gardenSpill*diffuseColor.rgb;");
   };
   const mesh=new T.Mesh(geometry,material);
   mesh.name="Marina Gardens • camas, Oregon sunshine and coastal strawberry";
@@ -218,10 +213,9 @@ export function* gardenBeds(city:City,enamel:(c:CanvasRenderingContext2D)=>void)
   const trim=cameraGroups(mesh,groups),view=city.view;
   function select(i:number,mask:number){
     const g=groups[i],d=view.detailDistance(g.box,mask);
-    // Preserve the flower sprites even when their raised petals become
-    // subpixel. Leave room for the head bob around both transitions.
-    if(d<(g.indices===g.near ? 12:11))return g.near;
-    return d>(g.indices===g.far ? 32:35) ? g.far:g.normal;
+    // Leave room for head bob around both transitions.
+    if(d<(g.indices===g.near ? 9:8))return g.near;
+    return d>(g.indices===g.far ? 20:22) ? g.far:g.normal;
   }
   return ()=>{
     const box=geometry.boundingBox!,mask=view.streetMask(box);
