@@ -6994,3 +6994,7 @@ Chromium rendered selected frames from the game files extracted from Android bui
 | Facing the bed in night rain | 123 → 123 | 422,858 → 431,904 | 72 → 72 |
 
 In the rainy view facing the bed, at 1,688 × 780 image pixels, the 64 × 44 patch on the lawn at (815, 690) changed from 7.1% to 23.9% mean grayscale. The 45 × 25 patch at (837, 522), now on the stone, changed from 8.6% to 44.8%. The 45 × 32 reference on the porch at (333, 189) stayed at 57.6%. These values describe the brightness in the screenshots.
+
+A separate replay walked from the Sierra to the lawn in each build, ending at (1173.077, −1042.694) with the same heading and pitch. Both used a 1,688 × 692 drawing buffer. The first recorded view after warm-up submitted 142 draws in each build. The bed added 7,170 flower triangles and 2,452 visible porch triangles, a 1.51% increase across all passes. Both runs ended at 707 geometries and 52 textures. The JavaScript heap after explicit garbage collection went from 552.5 to 554.7 MiB.
+
+The replay alternated the render order for two warm-up and 24 measured pairs. Each frame included a pixel readback. Separate frame medians were 1,924 and 1,960 ms. The new frame was quicker in 15 pairs and the median change within each pair was −3.2%. Individual frames ranged from 1,276 to 3,410 ms in software WebGL. This variation prevents a firm conclusion about a speed difference. Load times of 168.7 and 57.6 seconds included different concurrent work during start-up. Neither measure predicts Android frame rate or load time.
