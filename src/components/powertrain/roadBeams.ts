@@ -15,9 +15,14 @@ const smooth=(x:number,a:number,b:number)=>T.MathUtils.smoothstep(x,a,b);
 export function distribution(right:number,up:number) {
   const cutoff=-.01+.029*smooth(right,.025,.18);
   const beam=1-smooth(up,cutoff-.012,cutoff+.004);
-  const throwLight=Math.exp(-42*right*right-19*(up+.063)**2);
-  const skirt=Math.exp(-8*right*right-6*(up+.15)**2);
-  return beam*(.8*throwLight+.2*skirt);
+  // Steep rays hit the lane just ahead of the bumper. Give each
+  // projector a narrower core there, retaining the broad outer wash.
+  // The shallow rays that light the next bend keep the full spread.
+  const near=smooth(-up,.079,.157),x=right*right;
+  const throwLight=Math.exp(-(42+106*near)*x-19*(up+.063)**2);
+  const skirt=Math.exp(-8*x-6*(up+.15)**2);
+  const fill=.2-.09*near*Math.exp(-10*x);
+  return beam*((1-fill)*throwLight+fill*skirt);
 }
 
 // Keep the dipped foreground. Spread a small part of the high beam
@@ -70,10 +75,10 @@ export function roadBeams(scene:T.Scene,model:RoadModel) {
     low.target.position.copy(low.position).add(new T.Vector3(-scale,-dip*scale,0));
     // A diffuse lens radiates back towards following traffic. Only the
     // feathered lower part of that lobe catches the ground by the bumper.
-    const tail=new T.SpotLight(stop,0,4*scale,1.1,1,2);
+    const tail=new T.SpotLight(stop,0,4*scale,.88,1,2);
     tail.name=sign<0 ? "Right rear lamp":"Left rear lamp";
     tail.position.set(profile.back,profile.backY,sign*profile.backZ).multiplyScalar(scale);
-    tail.target.position.copy(tail.position).add(new T.Vector3(scale,-.21*scale,.015*sign*scale));
+    tail.target.position.copy(tail.position).add(new T.Vector3(scale,-.34*scale,.015*sign*scale));
     front.push(low);
     rear.push(tail);
     root.add(low,low.target,tail,tail.target);

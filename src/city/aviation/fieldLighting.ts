@@ -5,7 +5,7 @@ import {ShaderChunk} from "three";
 // city materials. Skip the work for a dark lamp in the existing program.
 // Leave texture derivatives in uniform control flow. Only the final BRDF
 // depends on whether a given fragment is inside the cone and its range.
-function fieldLights(){
+function fieldLights(afterLight=""){
   const lights=ShaderChunk.lights_fragment_begin;
   const begin="getSpotLightInfo( spotLight, geometryPosition, directLight );";
   const start=lights.indexOf(begin);
@@ -18,11 +18,26 @@ function fieldLights(){
       ${lights.slice(start,direct)}
       if (directLight.visible) {
         ${lights.slice(direct,end)}
+        ${afterLight}
       }
     }`+lights.slice(end);
 }
 
 const lighting=fieldLights();
-export function lightField(shader:string){
-  return shader.replace("#include <lights_fragment_begin>",lighting);
+// Work in view space on the sloping surface itself. The projected
+// colour already includes this lamp's cutoff, distance and cone.
+// A broken water film spreads the image more along the road than
+// across it. Keep the two lens centres distinct at grazing angles.
+const wetGround=fieldLights(`
+  if (roadFilm>0.) {
+    vec3 reflected=reflect(-directLight.direction,geometryNormal);
+    float miss=1.-min(1.,dot(reflected,geometryViewDir));
+    float across=dot(cross(geometryNormal,geometryViewDir),directLight.direction);
+    float lobe=exp2(-32.*miss-87.*across*across);
+    vec3 energy=directLight.color;
+    totalEmissiveRadiance+=roadFilm*lobe*energy/(1.+.21*energy);
+  }
+`);
+export function lightField(shader:string,ground=false){
+  return shader.replace("#include <lights_fragment_begin>",ground ? wetGround:lighting);
 }

@@ -1136,3 +1136,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Remove bright white spray on dark roads and check the separate wheel plumes and brake reflections in matching chase views.
 - [ ] Check spray at dusk, at garage exits and in oncoming headlights on a phone.
+
+### Orchard Farm and Pine Hills lighting
+
+- [x] Carry the worn wheel paths through the farmyard bends and use them to break up the reflection of each lamp in the rain. Keep the bright patches on the sloping road.
+- [x] Preserve the broad low beam down the street while separating the foreground at the actual lamp heights of the Integra and Sierra.
+- [ ] Check the edge of the gravel with one axle on Southport pavement, both directions of travel and the rear camera. Compare the high beam and fog lamp controls in rain on Android hardware.

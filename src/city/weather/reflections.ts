@@ -12,8 +12,12 @@ import type { RoadFrame } from "../roadFrame";
 import { activeLens, lensHeights, signalLayout } from "../signalLayout";
 import { center, edge, roadWidth, rowAt, trailStart } from "../highlands/route";
 import { garageDrying, shelterGLSL } from "./shelter";
+import { bottomland, orchardGate } from "../aviation/farmGround";
+import { gravelStart } from "../orchardEntry";
 import { apron, enclosed, lane, rampFall, run, siteAt } from "../parking/sites";
 import { canopyLights, marketFront, marketRoof, pumpRoof } from "../fuel";
+
+const [inland,farBank,sea,west]=bottomland;
 
 // Reflect luminous points, not whole meshes. Projecting each virtual source
 // through the road keeps the glints anchored when orbiting or changing cameras.
@@ -132,6 +136,10 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
       varying vec3 panelRay;
       uniform float seconds;
       void main(){
+        // The transition can split a single streak. Clip at the point
+        // on the ground, even with the rear axle still on Southport.
+        if(at.x>=${gravelStart}. && at.x<=${farBank}. && at.y>=${sea}. && at.y<=${west}. &&
+          (at.x>=${inland}. || (at.y>=${orchardGate[2]}. && at.y<=${orchardGate[3]}.))) discard;
         float t=clamp(-dot(rayStart,rayDelta)/max(.001,dot(rayDelta,rayDelta)),0.,1.);
         vec3 nearBody=rayStart+rayDelta*t;
         float visible=smoothstep(.72,1.27,dot(nearBody,nearBody));
@@ -246,7 +254,12 @@ export function reflections({world,front,shade,lamps}:City,getSignals?:(kind:Tra
       const offset=(back-fore)*.5;
       body.set(driver.x+offset*a,driver.z+offset*b,a,b);
       bounds.set(2/length,2/width,2/height);
-      for(let s=-1;s<=1;s+=2) {
+      // The valley mesh handles lamp reflections on sloping roads.
+      // Only submit the flat fallback within one streak of its edge.
+      const margin=26;
+      const onTerrain=driver.x>inland+margin && driver.x<farBank-margin &&
+        driver.z>sea+margin && driver.z<west-margin;
+      if(!onTerrain)for(let s=-1;s<=1;s+=2) {
         lamp(driver.x-a*fore-b*frontZ*s,frontY,driver.z-b*fore+a*frontZ*s,white,.72,lights.beam==="high" ? 1.37:.82*level,-a,-b);
         if(fog)lamp(driver.x-a*fog.front-b*fog.z*s,fog.y,driver.z-b*fog.front+a*fog.z*s,white,.95,.52,-a,-b);
         lamp(driver.x+a*back-b*backZ*s,backY,driver.z+b*back+a*backZ*s,tail,.68,lights.brake ? 1.72:.31*level,a,b);

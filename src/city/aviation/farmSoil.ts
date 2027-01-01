@@ -37,14 +37,17 @@ function* courtyard(c:CanvasRenderingContext2D){
   function oval(x:number,z:number,w:number,h:number,color:string,angle=0){
     c.fillStyle=color;c.beginPath();c.ellipse(x,z,w,h,angle,0,Math.PI*2);c.fill();
   }
-  function line(points:Point[],width:number,color:string){
-    c.strokeStyle=color;c.lineWidth=width;
-    c.beginPath();c.moveTo(...points[0]);
+  function trace(points:Point[]){
+    c.moveTo(...points[0]);
     for(let i=1;i<points.length-1;i++){
       const [a,b]=points[i],[x,z]=points[i+1];
       c.quadraticCurveTo(a,b,(a+x)*.5,(b+z)*.5);
     }
     c.lineTo(...points[points.length-1]);
+  }
+  function line(points:Point[],width:number,color:string){
+    c.strokeStyle=color;c.lineWidth=width;
+    c.beginPath();trace(points);
     c.stroke();
   }
   function rectangle(x:number,z:number,w:number,h:number,color:string){
@@ -67,6 +70,7 @@ function* courtyard(c:CanvasRenderingContext2D){
   }
   rectangle(-23,-8,34,21,"#ad9974");
   rectangle(-24,15,24,16,"#a69875");
+  const ruts:Point[][]=[];
   for(const course of tracks){
     for(const offset of [-.92,.92]){
       const p:Point[]=course.map(([x,z],i)=>{
@@ -74,8 +78,7 @@ function* courtyard(c:CanvasRenderingContext2D){
         const k=offset/Math.hypot(bx-ax,bz-az);
         return [x-k*(bz-az),z+k*(bx-ax)];
       });
-      line(p,1.03,"#71533232");line(p,.58,"#6c59473d");line(p,.41,"#cfb2896e");
-      line(p,.083,"#70593b4a");
+      ruts.push(p);
     }
   }
   for(let i=0;i<2200;i++){
@@ -146,6 +149,22 @@ function* courtyard(c:CanvasRenderingContext2D){
   for(const i of [0,1,2])rectangle(21,15+i,18,14,"#1a30132a");
   rectangle(-23,-7.5,33,18,"#2c241b61");
   rectangle(-25,18.8,22,14,"#2c241b63");
+
+  // Keep the RGB survey. Encode gravel and compaction in its unused
+  // alpha channel, with all the subpaths in a single stroke per pass.
+  // This keeps crossing tracks from getting deeper with every pass.
+  c.save();
+  c.globalCompositeOperation="destination-out";
+  c.beginPath();
+  for(const course of tracks)trace(course);
+  c.lineWidth=5.65;c.strokeStyle="#00000047";c.stroke();
+  c.beginPath();
+  for(const rut of ruts)trace(rut);
+  for(const [width,strength] of [[.94,.10],[.52,.18],[.315,.28]]){
+    c.lineWidth=width;c.globalAlpha=strength;
+    c.strokeStyle="#000";c.stroke();
+  }
+  c.restore();
 }
 
 // Pack chipped stone in alpha and bent blades in blue. The same mipmapped
@@ -205,7 +224,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   mat.addEventListener("dispose",()=>{shade.dispose();marks.dispose();});
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
-    shader.fragmentShader=lightField(shader.fragmentShader);
+    shader.fragmentShader=lightField(shader.fragmentShader,true);
     shader.uniforms.groveMap={value:shade};
     shader.uniforms.wheelMarks=marks.mask;
     shader.uniforms.groveFrame={value:shadeFrame};
@@ -280,9 +299,12 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         // grazing views, without sampling its atlas out on the road.
         vec2 patioUV=tile+.0023*gravel.xy;
         vec2 patioDx=dFdx(patioUV),patioDy=dFdy(patioUV);
+        float gravelBed=0.,rutDepth=0.;
         if(weight>0.){
-          vec3 paint=textureGrad(alphaMap,patioUV,patioDx,patioDy).rgb;
-          diffuseColor.rgb=mix(diffuseColor.rgb,paint,weight);
+          vec4 paint=textureGrad(alphaMap,patioUV,patioDx,patioDy);
+          gravelBed=weight*(1.-smoothstep(.722,.96,paint.a));
+          rutDepth=weight*clamp((.7216-paint.a)*2.97,0.,1.);
+          diffuseColor.rgb=mix(diffuseColor.rgb,paint.rgb,weight);
         }
         // Tractor tracks climb out of the turning loop. The narrow
         // path turns at the end of the beds and crosses the crop gap.
@@ -399,6 +421,9 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             float turning=abs(abs(d-1.64)-.81);
             float rut=min(through,turning+.19*(1.-smoothstep(0.,5.,lateral)));
             float wear=1.-smoothstep(.054,.53,rut);
+            float lane=route*(1.-smoothstep(-.16,.31,edge));
+            gravelBed=max(gravelBed,lane);
+            rutDepth=max(rutDepth,lane*wear);
             float width=max(footprint.x,footprint.y);
             float beads=(1.-smoothstep(.012,.058,abs(rut-.165)))*(1.-smoothstep(.024,.15,width));
             float rock=roadChips(fieldMetres,footprint);
@@ -522,6 +547,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             float path=run*(1.-smoothstep(3.11,3.72,margin));
             float tyre=abs(margin-.964);
             float wear=1.-smoothstep(.082,.37,tyre);
+            gravelBed=max(gravelBed,path);
+            rutDepth=max(rutDepth,path*wear);
             float print=abs(fract(service.x*6.+tyre*2.47+dust*.4)-.5);
             float tread=(1.-smoothstep(.03,.079,footprint.x))*(1.-smoothstep(.07,.188,tyre))*
               (1.-smoothstep(.13,.36,print));
@@ -550,6 +577,8 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             float channel=min(abs(yardPoint.y-(${swales[0]})),abs(yardPoint.y-(${swales[1]})));
             float reach=smoothstep(8.,12.,yardPoint.x)*(1.-smoothstep(25.,28.,yardPoint.x));
             float bank=reach*(1.-smoothstep(.72,1.29,channel+1.8*grit));
+            gravelBed=max(gravelBed,loop)*(1.-bank);
+            rutDepth=max(rutDepth,loop*groove)*(1.-bank);
             vec3 grass=mix(vec3(.094,.139,.029),vec3(.204,.218,.05),.47+chips.g);
             diffuseColor.rgb=mix(diffuseColor.rgb,grass*(1.-.29*moisture),bank);
             float gritLight=roadChips(yardPoint,footprint);
@@ -729,6 +758,35 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         }
         ${canalSurface}
         float roughnessFactor=mix(.93-.17*moisture+.12*stones.g,.39,water);
+        // The colour survey spans 128 m. Resolve stones in metres on
+        // the lane instead of stretching those texels up to the camera.
+        float roadFilm=0.;
+        float bedCover=gravelBed*(1.-pasture)*(1.-water);
+        if(bedCover>.001){
+          float worn=clamp(rutDepth+.16*chips.g+.21*flecks.a,0.,1.);
+          if(weight>.001){
+            float pebbles=roadChips(fieldMetres,footprint);
+            float loose=1.+.54*rock+.18*gravel.b+(pebbles-1.)*1.27;
+            float fines=.71+.17*chips.a+.22*flecks.r;
+            // Streaks of grey stone collect at the edges of a rut.
+            float rim=1.-smoothstep(.04,.23,abs(worn-.36));
+            vec3 bed=vec3(mix(max(.31,loose),fines,worn));
+            bed+=vec3(.023,.072,.129)*rim;
+            diffuseColor.rgb*=mix(vec3(1.),bed,bedCover*weight*(1.-chalk));
+          }
+          if(moisture>.001){
+            float wet=moisture*bedCover;
+            float low=.67*gravel.g+.38*chips.b+.16*flecks.b+.28*worn;
+            float pools=smoothstep(.135,.305,low)*wet;
+            float breaks=clamp(.6+.83*rock+.36*chips.g,.09,1.);
+            roadFilm=wet*breaks*(.29+.32*worn+.39*pools);
+            diffuseColor.rgb*=1.-(.19*wet+.39*pools)*(1.-chalk);
+            roughnessFactor=mix(roughnessFactor,.61-.34*pools,wet);
+            vec3 eye=normalize(vEyeRay);
+            float sky=1.-smoothstep(.08,.83,abs(eye.y)+.17*rock);
+            totalEmissiveRadiance+=riverSky*pools*sky*breaks*.43;
+          }
+        }
       `);
   };
 }

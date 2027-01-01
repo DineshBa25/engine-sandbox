@@ -92,6 +92,8 @@ export const valleySoil=`
     float junction=smoothstep(2.46,9.8,gateway);
     if(site)tyre=min(tyre,spur+max(0.,-gateway)+.36*(1.-junction));
     float wear=1.-smoothstep(.047,.53,tyre);
+    gravelBed=max(gravelBed,blend*edge);
+    rutDepth=max(rutDepth,blend*edge*wear);
     float chipsLight=roadChips(fieldMetres,footprint);
     vec3 gravelTint=mix(vec3(.38,.309,.219),vec3(.214,.159,.107),wear);
     gravelTint*=mix(chipsLight,1.,.62*wear)*(1.+.21*gravel.b+.18*chips.r);
@@ -118,6 +120,8 @@ export const valleySoil=`
       asphalt=mix(asphalt,vec3(.92,.632,.114),yellow*enamel);
       asphalt=mix(asphalt,vec3(.79,.789,.693),white*enamel);
       float apron=highway ? 1.:1.-smoothstep(53.,60.,abscissa+.63*gravel.r);
+      gravelBed=max(gravelBed,blend*seal*apron);
+      rutDepth=mix(rutDepth,polish,blend*seal*apron);
       ground=mix(ground,asphalt,seal*apron);
     }
     ${turnout}
@@ -134,6 +138,8 @@ export const valleySoil=`
     float turf=1.-smoothstep(1.8,6.,gravelEdge+.23*gravel.r+.8*coarse.g);
     float tyre=abs(min(circuit,branch)-.93+.08*gravel.b);
     float wear=1.-smoothstep(.05,.5,tyre);
+    gravelBed=max(gravelBed,apron);
+    rutDepth=max(rutDepth,apron*wear);
     vec3 limestone=mix(vec3(.372,.312,.229),vec3(.23,.166,.101),wear);
     limestone*=roadChips(fieldMetres,footprint)*(1.+.32*gravel.r+.23*chips.g);
     vec3 ground=mix(vec3(.129,.164,.053),limestone,apron);

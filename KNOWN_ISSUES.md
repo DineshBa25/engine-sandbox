@@ -1256,3 +1256,9 @@ Use build 1798772577 or later to reach the garden directly from **Walk → Build
 The map is a schematic seen from the parking space. Turn around to follow the dotted walk past the cider stand. The east service track is wide enough to pass the fence in the Sierra. The loop is a slow single-file farm track. The parked flatbed stays on the packing-house side.
 
 The chase camera shortens near marked buildings and can look steeply down at the roof when very close to a wall. The first frame in the old approach showed only a wall. Restoring the sightline brings the yard and vehicle back into that frame, so its triangle count rises. The phone layouts here use Chromium with simulated input. Installation over an existing save, thermal behavior and sustained frame rates still need a physical Android device.
+
+### South Inlet after rain
+
+Wheel paths and low spots affect the appearance of the surface. They do not change the collision mesh or simulate flowing water. The tracks show wear from prior traffic and stay in place between visits. The gravel uses the actual beam direction and the local ground normal. It can reflect a lamp without producing a mirror image of the entire vehicle. Narrow obstructions beyond the first solid on the light axis can still give an approximate shadow edge.
+
+Projector spacing follows the car models. Beam shape and brightness are visual approximations. They have not been calibrated against individual photometric files for the Integra and Sierra.

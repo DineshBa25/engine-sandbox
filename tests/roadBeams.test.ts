@@ -9,6 +9,8 @@ import {obstacles,home} from "../src/city/plan";
 import {weatherFront} from "../src/city/weather/conditions";
 import {reflections} from "../src/city/weather/reflections";
 import {scenery} from "../src/city/scenery";
+import {visitorBay} from "../src/city/aviation/farmGround";
+import {gravelStart} from "../src/city/orchardEntry";
 import {courtesyLight} from "../src/components/powertrain/vehicleLighting";
 import {lampLimit,streetLamps} from "../src/city/streetLamps";
 
@@ -59,11 +61,13 @@ test("the map lamps follow the doors, hold after closing, then fade on a restart
   }
 });
 
-test("a pair of separate near-field cores merges down the road below the cutoff",()=>{
+test("two foreground cores meet down the road at the actual low-beam mounting heights",()=>{
   for(const kind of ["integra","sierra"] as const) {
-    const {frontZ}=lampLayout(kind);
-    const sum=(x:number,d:number)=>distribution((x-frontZ)/d,-.07)+distribution((x+frontZ)/d,-.07);
-    assert.ok(sum(frontZ,3)>1.5*sum(0,3));
+    const {frontZ,frontY}=lampLayout(kind);
+    const sum=(x:number,d:number)=>distribution((x-frontZ)/d,-frontY/d)+distribution((x+frontZ)/d,-frontY/d);
+    assert.ok(sum(frontZ,4.5)>2*sum(0,4.5));
+    assert.ok(sum(0,4.5)>.1);
+    assert.ok(sum(0,12)>sum(frontZ,12));
     assert.ok(sum(0,22)>sum(frontZ,22));
   }
   assert.equal(distribution(-.1,0),0);
@@ -131,6 +135,20 @@ test("wet glints track each actual housing, including the Sierra's asymmetric ov
     glints(p,0,[],p,{kind,brake:true,beam:"high"});
     assert.equal(mesh.count,4);
   }
+});
+
+test("the farm drive receives light on its own mesh and hands back to asphalt at Southport",t=>{
+  const {draw,mesh}=rainyStreet(t);
+  const lights={kind:"integra",beam:"low",brake:true,reverse:true} as const;
+  const yard={...home.truck,...visitorBay};
+  draw(yard,0,[],yard,lights);
+  assert.equal(mesh.count,0);
+  assert.ok(!mesh.visible);
+  const gate={...home.truck,x:gravelStart,z:-1150,heading:Math.PI};
+  draw(gate,1,[],gate,lights);
+  assert.ok(mesh.visible && mesh.count>=6);
+  draw(yard,2,[],yard,lights);
+  assert.ok(!mesh.visible);
 });
 
 test("a turn flashes on just its own side while braking and reversing in rain",t=>{
