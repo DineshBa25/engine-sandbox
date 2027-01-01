@@ -1,13 +1,11 @@
 import {Color} from "three";
 import {seeded} from "../plan";
-
-type Point=(x:number,y:number,z:number,tint:Color,tone:number,nx?:number,nz?:number)=>number;
-type Group=()=>{middle:number[];far:number[]};
+import type {BorderPoint,BorderRun} from "./farmFlowers";
 
 // Opposite leaves and rounded terminal clusters of bigleaf hydrangea.
 // Each crown owns one range in the cottage flower batch. Even at the
 // visitor bay the projecting tips and the shadows below them survive.
-export function hydrangeas(group:Group,point:Point,full:number[]){
+export function hydrangeas(group:BorderRun,point:BorderPoint,full:number[]){
   const random=seeded(64731);
   const green=new Color("#578952"),wood=new Color("#738744"),eye=new Color("#fff1af");
   const pink=new Color("#ee77af"),blue=new Color("#658fea"),cream=new Color("#f9f7d6");

@@ -1257,3 +1257,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Root the low flowers in the raised soil, frame the lawn with two courses of stone and keep both approaches to the steps clear.
 - [x] Add rounded flower heads, paired leaves and low lamps to the existing garden and porch draws.
 - [ ] Inspect the change in leaf and petal detail at walking speed from a physical Android phone. Check wet highlights along both beds.
+
+### Ground detail at the farm
+
+- [x] Align the planted soil with the new wall and put longer grass and white clover along the edges of the lawn.
+- [x] Keep the gravel parking bay clear and the individual shoots in the existing garden draw.
+- [ ] Check fine texture and battery use while panning from the white gate to the lawn on an Android phone.

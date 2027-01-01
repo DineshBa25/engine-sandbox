@@ -3,6 +3,7 @@ import {seeded} from "../plan";
 import {fieldRise,frontFence,frontPier,gardenBox,swales,yards} from "./farmGround";
 import type {sprays} from "./foliage";
 import {hydrangeas} from "./hydrangeas";
+import {grassFringe} from "./lawn";
 
 // The backs of the beds sit just outside the pickets. Keep the mailbox
 // clear on the short wing and leave room for the cider stand opposite.
@@ -75,6 +76,8 @@ export function groundCover(tuft:ReturnType<typeof sprays>["tuft"]){
 // flowers and its stalks together when a frustum or detail boundary moves.
 type Range=Uint16Array|Uint32Array;
 export type FlowerGroup={box:T.Box3;full:Range;middle:Range;far:Range};
+export type BorderPoint=(x:number,y:number,z:number,tint:T.Color,tone:number,nx?:number,nz?:number)=>number;
+export type BorderRun=()=>{middle:number[];far:number[]};
 
 // Model the tips in metres. Each whorl consists of small folded flowers,
 // so the top and side of a spike both read from the porch and the lane.
@@ -203,7 +206,10 @@ export function cottageFlowers(drains=false,groups:FlowerGroup[]=[],meadow?:type
       middle.push(a,a+1,a+2,a,a+2,a+3);
     }
   }
-  if(!drains && !meadow)hydrangeas(group,point,indices);
+  if(!drains && !meadow){
+    hydrangeas(group,point,indices);
+    grassFringe(group,point,indices);
+  }
   if(drains){
     const yard=meadow ? {x:0,z:0,level:0}:yards[0];
     for(let i=0;i<xyz.length;i+=3)

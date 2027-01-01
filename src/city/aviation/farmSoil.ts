@@ -1,5 +1,6 @@
 import {tractorBeams,tractorShade} from "./tractorSite";
 import {orchardSoil} from "./orchardSoil";
+import {lawnGrain,lawnFinish} from "./lawn";
 import {roadStone,stoneFinish,crushedStone} from "./roadStone";
 import {flowerSoil,flowerLight} from "./lavenderSoil";
 import {meadowSoil,meadowLight} from "./meadowSoil";
@@ -109,10 +110,10 @@ function* courtyard(c:CanvasRenderingContext2D){
     rectangle(23,i*.6-.68,1.91,.48,i%3===0?"#c5b898":"#baa98c");
   }
   for(const i of [-1,1]){
-    rectangle(23+i*4.32,5.84,5.63,1.84,"#58472d");
+    rectangle(23+i*4.48,6.02,5.01,1.18,"#58472d");
     const {bays,length,mid,tree}=frontFence(i);
     rectangle(23+mid,1.9,length+.18,.57,"#526030");
-    shade(23+i*4.31,6.18,5.72,1.49);
+    shade(23+i*4.48,6.02,4.96,.94);
     for(let j=0;j<=bays;j++)shade(23+i*(1.6+2.85*j),1.9,.42,.41);
     const x=23+tree;
     for(let k=0;k<90;k++){
@@ -230,12 +231,16 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
   mat.alphaMap=yard;
   const shade=orchardShade(trees);
   const aggregate=yield* roadStone();
-  mat.addEventListener("dispose",()=>{shade.dispose();marks.dispose();aggregate.dispose();});
+  const lawn=yield* lawnGrain();
+  mat.addEventListener("dispose",()=>{
+    shade.dispose();marks.dispose();aggregate.dispose();lawn.dispose();
+  });
   mat.customProgramCacheKey=()=>"south-inlet-gravel";
   mat.onBeforeCompile=shader=>{
     shader.fragmentShader=lightField(shader.fragmentShader,true);
     shader.uniforms.groveMap={value:shade};
     shader.uniforms.aggregateMap={value:aggregate};
+    shader.uniforms.lawnGrain={value:lawn};
     shader.uniforms.wheelMarks=marks.mask;
     shader.uniforms.groveFrame={value:shadeFrame};
     shader.uniforms.groveTime=light.sky.phase;
@@ -257,7 +262,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.fragmentShader=`
       ${survey}
       ${valleyFunctions}
-      uniform sampler2D borderGrass, groveMap, wheelMarks, aggregateMap;
+      uniform sampler2D borderGrass, groveMap, wheelMarks, aggregateMap, lawnGrain;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform float canalClock;
       uniform bool tractorLights;
@@ -650,8 +655,9 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             rutDepth=max(rutDepth,loop*groove)*(1.-bank);
             vec3 grass=mix(vec3(.094,.139,.029),vec3(.204,.218,.05),.47+chips.g);
             diffuseColor.rgb=mix(diffuseColor.rgb,grass*(1.-.29*moisture),bank);
-            float gritLight=roadChips(yardPoint,footprint);
-            diffuseColor.rgb*=mix(1.,gritLight,max(loop,well)*(1.-bank));
+            float gritCover=max(loop,well)*(1.-bank);
+            if(gritCover>0.)
+              diffuseColor.rgb*=mix(1.,roadChips(yardPoint,footprint),gritCover);
             // Let the same roots that darken the ground break up the verge.
             // Leave the tower's concrete pad and worn approach clear.
             float edgeGrowth=1.-smoothstep(1.74,2.35,abs(millWay.y-2.36));
@@ -726,9 +732,14 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
           row=max(row,min(.67-abs(bed.x+1.98),-13.-bed.y));
           float bark=min(row,walk)+.19*chips.g+.094*flecks.a;
           float cover=1.-smoothstep(-.098,.074,bark);
-          vec3 mulch=vec3(.135,.073,.031)*max(.29,1.+1.66*chips.r+1.51*flecks.a+.61*gravel.g);
-          mulch*=roadChips(bed*vec2(.72,1.45),footprint)*(1.-.32*moisture);
-          diffuseColor.rgb=mix(diffuseColor.rgb,mulch,cover);
+          // The front lawn spans most of the screen when looking down.
+          // Only evaluate the chipped soil within the actual bed and seam.
+          if(cover>0.){
+            vec3 mulch=vec3(.135,.073,.031)*max(.29,1.+1.66*chips.r+1.51*flecks.a+.61*gravel.g);
+            mulch*=roadChips(bed*vec2(.72,1.45),footprint)*(1.-.32*moisture);
+            diffuseColor.rgb=mix(diffuseColor.rgb,mulch,cover);
+          }
+          ${lawnFinish}
         }
         ${orchardSoil}
         ${flowerSoil}

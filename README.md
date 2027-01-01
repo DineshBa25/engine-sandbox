@@ -82,7 +82,9 @@ To visit the **packing house**, choose **Map → City → Fast travel → Orchar
 
 In the barn, follow the green conveyor to the raised controls. Choose **Start rollers**. The strip above the buttons turns green. Watch the keyed shafts turn below the yellow rail as the fruit travels to the collection bin near the door. **Stop rollers** freezes the line where it is. Choose **Take apple** at the bin. Take the path beside the cider stand to the farmhouse porch, sit down and eat the apple. You can also carry the bag back to your car.
 
-To visit the red farmhouse from the parking space, walk through the white gate beside the mailbox. For a closer look at the hydrangeas, turn onto the lawn just before the steps. The two garden lamps come on at dusk. Follow the stone path past the terracotta planters and up between the wooden handrails. Look for the red apple in the glass above the brass knocker. At the woven mat, choose **Open door**. Step back onto the porch before closing the door behind you on the way out.
+To visit the red farmhouse from the parking space, walk through the white gate beside the mailbox. Turn onto the lawn just before the steps. Drag up to look down at the white clover and longer grass along the pickets. The two garden lamps light the hydrangeas and stone borders at dusk.
+
+Follow the stone path past the terracotta planters and up between the wooden handrails. Look for the red apple in the glass above the brass knocker. At the woven mat, choose **Open door**. Step back onto the porch before closing the door behind you on the way out.
 
 For a view of the garden, turn right at the top of the steps and walk along the rail. Choose **Sit in chair** beside either green chair. Tap **Lantern on** to light the table. Choose **Stand up** to return to the boards. The other chair controls the same lantern.
 

@@ -36,7 +36,7 @@ import {frontAxle,rearAxle,track as halfTrack,tractorPoint,tractorLocal,tractorS
 import {windmill,farmLoop,farmRoad,fork,orchardLane,visitorBay,packingHouse,farmHint,overlook,orchardEntry,mailboxPost,visitorSign,gardenBox} from "../src/city/aviation/farmGround";
 import {gardenMail} from "../src/city/aviation/farmMail";
 import {porchTable,separation} from "../src/city/aviation/porchChairs";
-import {cottageFlowers,drainRoots,fieldstones,flowerRoots} from "../src/city/aviation/farmFlowers";
+import {cottageFlowers,drainRoots,fieldstones,flowerRoots,type FlowerGroup} from "../src/city/aviation/farmFlowers";
 import {orchardRails} from "../src/city/aviation/orchardRails";
 import {bins,tripods} from "../src/city/aviation/harvestLane";
 import {applePitch,driveOrchard,driveRows} from "../src/city/aviation/farmGround";
@@ -323,7 +323,20 @@ test("the blooms clear the path, mailbox, cider counter and driving lanes",()=>{
     assert.ok(Math.abs(x-gardenBox.x)-r>.45);
     assert.ok(Math.abs(house.x+x-stand.x)-r>1.83 || house.z+z-d-stand.z>.62);
   }
-  const border=cottageFlowers(),p=border.attributes.position;
+  const groups:FlowerGroup[]=[];
+  const border=cottageFlowers(false,groups),p=border.attributes.position;
+  assert.ok(border.index!.array instanceof Uint16Array,"keep the shared flower batch within 16 bits");
+  const lawn=groups.filter(({box})=>box.max.y<.2);
+  assert.ok(lawn.some(({box})=>box.min.x>0) && lawn.some(({box})=>box.max.x<0));
+  for(const {box} of lawn){
+    assert.ok(box.min.z>frontPier.z && box.max.z< -8.44,"keep grass inside the fence and off the stairs");
+    for(const h of homesteads){
+      for(const x of [box.min.x,box.max.x])for(const z of [box.min.z,box.max.z]){
+        const rise=fieldRise(h.x+x,h.z+h.side*z)-h.level;
+        assert.ok(box.min.y<rise && rise<.01,"grass roots must reach the soil on either side of the road");
+      }
+    }
+  }
   for(let i=0;i<p.count;i++){
     const x=p.getX(i),z=p.getZ(i);
     assert.ok(Math.abs(x)>1.02);

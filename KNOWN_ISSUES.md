@@ -1372,3 +1372,5 @@ Walking near the Glasshouse previously made detail batches in South Inlet ignore
 Daylight on the outer window panes uses a sky and tree tint. Cars and people passing the house do not appear in that reflection. The table lantern lights nearby porch furniture and boards. It does not cast moving shadows or light objects inside the house. The switch keeps its setting during the visit and resets on a new world load. Test the chair prompts, glass and stair edges on a physical Android phone.
 
 The hydrangeas keep their summer colours in all weather. Only the nearest homestead has individual flower heads, within 82 m of its centre. The two low garden lights use a fixed falloff. They light the planting, stone, grass and adjacent porch surfaces, with no moving shadows from people. Check the transition between the flower silhouettes on a physical phone.
+
+The farmhouse lawns combine individual tufts with a repeating texture. The stems and leaves keep their shapes when a visitor walks over them. Footsteps do not permanently flatten the grass. Test the small clover heads and the angled view along the fence on Android with automatic resolution.
