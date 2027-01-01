@@ -87,6 +87,7 @@ export function barnFrame(b:Batch,inside:Batch,solids:ReturnType<typeof obstacle
     solids.add(site.x+u,site.z,1.966,1.966,site.level+11.95,site.level+8.62);
     box(cream,[16.065,2.053,3.117*s],.164,4.302,.234);
     box("#78685b",[16.053,.157,5.527*s],.152,.489,4.769);
+    for(let i=6;i<=14;i++)box("#b24a36",[16.021,3.127,s*(i+.25)*.53],.055,5.441,.06);
     for(const y of [1.97,3.63])box(iron,[16.086,y,7.195*s],.131,.143,.186);
     box(iron,[16.198,3.49,7.195*s],.354,.072,.084);
     b.addOwned(new T.CylinderGeometry(.091,.287,.223,12),iron,[16.389,3.356,7.195*s]);
@@ -94,11 +95,27 @@ export function barnFrame(b:Batch,inside:Batch,solids:ReturnType<typeof obstacle
   }
   box(iron,[0,9.153,0],33,.217,.33);
   box(cream,[16.067,4.267,0],.165,.202,6.416);
-  box(iron,[16.267,4.409,0],.186,.105,13.422);
-  for(let i=-4;i<=4;i++)box(iron,[16.133,4.43,i*1.58],.284,.166,.088);
-  box(beam,[16.104,5.195,0],.199,1.119,6.189);
-  box(iron,[16.328,4.637,0],.577,.063,4.55);
-  box("#ffd688",[16.52,4.587,0],.135,.046,4.32);
+  // The wheel treads ride on the flat bar. Keep the brackets behind
+  // it and the lamp in front of the moving straps along the entire run.
+  box(iron,[doorX,4.303,0],.062,.114,13.422);
+  box("#b1a68d",[doorX+.031,4.343,0],.008,.019,13.422);
+  for(let i=-4;i<=4;i++)box(iron,[16.133,4.308,i*1.58],.28,.092,.088);
+  for(const s of [-1,1]){
+    box(iron,[16.26,4.299,s*6.43],.333,.548,.133);
+    box("#846545",[16.307,4.089,s*6.317],.176,.176,.101);
+    span(iron,[16.051,4.291,s*6.65],[16.644,4.594,s*6.65],.062);
+  }
+  // Folded metal hood and drip edge. The fascia leaves the rollers visible.
+  b.addOwned(new T.BoxGeometry(.817,.058,13.76).rotateZ(-.165),tin,[16.397,4.664,0]);
+  for(let i=-9;i<=9;i++)
+    span("#717974",[16.012,4.764,i*.744],[16.8,4.633,i*.744],.032);
+  box(iron,[16.798,4.575,0],.052,.111,13.81);
+  box("#ffd688",[16.682,4.55,0],.135,.062,5.92);
+  box(beam,[16.104,5.292,0],.199,1.09,7.33);
+  for(const s of [-1,1]){
+    box(cream,[16.196,5.292,s*3.626],.107,1.093,.084);
+    box(cream,[16.203,5.292+s*.5,0],.081,.081,7.164);
+  }
   for(const x of [-15.59,-11.23,-6.75,-2.25,2.25,6.75,11.23,15.59]){
     inside.box("#805a38",[x,5.615,0],.247,.296,15.75);
     inside.box("#945934",[x,7.215,0],.146,3.411,.168);
@@ -115,18 +132,39 @@ export function barnFrame(b:Batch,inside:Batch,solids:ReturnType<typeof obstacle
 
 export function barnDoor(b:Batch,s:number){
   const mid=s*1.539;
-  b.box("#7c3429",[0,2.083,mid],.14,4.227,3.076);
+  // Four wired glass lights over the boarded panel. The stile and rail
+  // sections run right through the leaf and trap the edges of the glass.
+  b.box("#a64433",[0,1.55,mid],.116,3.16,3.076);
+  b.box("#384444",[0,3.575,mid],.04,.942,2.817);
+  for(const z of [.096,2.982])b.box(cream,[0,2.083,s*z],.222,4.213,.172);
+  for(const y of [.066,3.123,4.102])b.box(cream,[0,y,mid],.234,.188,2.736);
+  for(const z of [-.68,0,.68])b.box(cream,[0,3.61,mid+s*z],.144,.81,.069);
+  const bolt=new T.CylinderGeometry(.023,.023,.021,6).rotateZ(Math.PI/2);
+  const steel="#b9b198";
   for(const f of [-1,1]){
-    for(const z of [.1,2.982])b.box(cream,[f*.079,2.083,s*z],.053,4.213,.16);
-    for(const y of [.059,4.09])b.box(cream,[f*.08,y,mid],.061,.166,3.063);
-    for(const j of [0,1])b.span(cream,[f*(.089+j*.006),.14,s*(j ? .15:2.938)],
-      [f*(.089+j*.006),4.013,s*(j ? 2.938:.15)],.123);
-    b.box(iron,[f*.136,1.17,s*.284],.053,.434,.041);
-    for(const y of [.979,1.358])b.box(iron,[f*.093,y,s*.284],.132,.053,.089);
+    // Shallow crossed boards. Tuck both ends into the frame. Even the
+    // back grip must clear the fixed casing as the door rolls past it.
+    for(const d of [-1,1]){
+      b.addOwned(new T.BoxGeometry(.043,4.012,.143).rotateX(d*Math.atan2(2.715,2.87)),
+        cream,[f*(.077+d*.006),1.595,mid]);
+    }
+    b.box(iron,[f*.067,1.175,s*.309],.023,.563,.163);
+    const grip=f*.118;
+    b.addOwned(new T.CylinderGeometry(.021,.021,.38,10),iron,[grip,1.175,s*.309]);
+    for(const d of [-1,1]){
+      b.add(bolt,steel,[f*.081,1.175+d*.236,s*.309]);
+      b.box(iron,[f*.098,1.175+d*.173,s*.309],.078,.049,.064);
+    }
+    b.box(iron,[f*.119,.077,mid],.019,.076,3.062);
+    for(let j=-2;j<=2;j++)b.add(bolt,steel,[f*.131,.077,mid+.682*j]);
   }
   for(const d of [.447,2.63]){
-    b.box(iron,[.103,4.18,s*d],.079,.602,.083);
-    b.addOwned(new T.CylinderGeometry(.116,.116,.251,12).rotateZ(Math.PI/2),iron,[.007,4.373,s*d]);
-    b.addOwned(new T.CylinderGeometry(.046,.046,.03,10).rotateZ(Math.PI/2),"#c7b385",[.141,4.373,s*d]);
+    const z=s*d;
+    b.box(iron,[.115,4.285,z],.037,.493,.106);
+    b.box(iron,[.136,4.107,z],.022,.121,.251);
+    for(const j of [-1,1])b.add(bolt,steel,[.148,4.107,z+.083*j]);
+    b.addOwned(new T.CylinderGeometry(.094,.094,.095,16).rotateZ(Math.PI/2),steel,[0,4.454,z]);
+    b.addOwned(new T.CylinderGeometry(.062,.062,.119,12).rotateZ(Math.PI/2),iron,[.081,4.454,z]);
+    b.addOwned(new T.CylinderGeometry(.038,.038,.029,6).rotateZ(Math.PI/2),steel,[.147,4.454,z]);
   }
 }

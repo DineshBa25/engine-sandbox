@@ -6924,3 +6924,17 @@ At a stop near the Alder Heights sign, the outdoor camera position and projectio
 | Filter using the final walking camera | 399 | 1,949,394 | 175,377 |
 
 The earlier frame included 3,136 vineyard shoots, 3,136 grape bunches, 900 berry shoots and 1,440 tomato instances in South Inlet. The second frame submitted none of these. The total triangle count fell 83.4%. The images matched within one level per channel on 99.989% of pixels. In separate views of the suite vanity, the reflection target still received 24 submissions in landscape and 13 in portrait. Turning away hid the reflector. These results describe the tested views in software WebGL.
+
+### Orchard Farm packing house · January 1, 2027
+
+These are full-frame WebGL submissions for builds 1798832686 and 1798835934 at 844 × 390 CSS pixels, DPR 2, with a controlled clock. Chromium ran the game files from each signed package using software rendering. The Sierra views include the exterior of the barn. The Integra stayed parked during the wet night walk. Each pair below follows the same camera sequence.
+
+| View | Triangle draws | Triangles | Loaded textures |
+| --- | ---: | ---: | ---: |
+| Sierra chase, day | 1,080 → 1,080 | 1,468,041 → 1,469,965 | 82 → 82 |
+| Sierra driver, day | 982 → 982 | 1,736,362 → 1,738,286 | 91 → 91 |
+| Walking toward the barn, rain | 126 → 126 | 477,055 → 478,979 | 45 → 45 |
+| Doorway open, rain | 124 → 125 | 519,643 → 529,028 | 45 → 45 |
+| Standing at the running conveyor, rain | 115 → 116 | 369,329 → 377,901 | 59 → 59 |
+
+The wider sign uses 2,048 × 256 texels in place of 1,536 × 256. It adds 512 KiB before mipmaps at four bytes per texel. The extra equipment draw contains all 82 roller instances and stays out of the closed front view. The equipment room still becomes visible through a side window or the first gap in the sliding doors.

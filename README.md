@@ -76,9 +76,9 @@ The **workshop** is the cream building with a green shutter beside the red packi
 
 At **Orchard Farm**, choose **Walk** and look across the gravel toward the windmill. The red and gray **utility tractor** is parked between the two rows of wildflowers. Approach either footboard and choose **Climb on**. Try **Lights on**, then **Stand up** and walk around the nose to see the two beams. The tractor stays parked and your car stays in the visitor bay.
 
-To visit the **packing house**, choose **Map → City → Fast travel → Orchard Farm**, stop the engine and choose **Walk**. Follow the gravel toward the red barn by the loaded flatbed. Choose **Open barn doors**. Step clear of the track before closing them from either side.
+To visit the **packing house**, choose **Map → City → Fast travel → Orchard Farm**, stop the engine and choose **Walk**. Follow the gravel toward the red barn by the loaded flatbed. At night look for the eight glowing panes below the apple sign. Choose **Open barn doors** and let both panels slide past. Step clear of the track before closing them from either side.
 
-In the barn, walk along the green conveyor to its red and green buttons. Choose **Start rollers**, then follow the apples to the collection bin near the door. Choose **Take apple**. Take the path beside the cider stand to the farmhouse porch, sit down and eat the apple. You can also carry the bag back to your car.
+In the barn, follow the green conveyor to the raised controls. Choose **Start rollers**. The strip above the buttons turns green. Watch the keyed shafts turn below the yellow rail as the fruit travels to the collection bin near the door. **Stop rollers** freezes the line where it is. Choose **Take apple** at the bin. Take the path beside the cider stand to the farmhouse porch, sit down and eat the apple. You can also carry the bag back to your car.
 
 To visit the red farmhouse from the parking space, walk through the white gate beside the mailbox. Follow the stone path past the terracotta planters and up between the wooden handrails. At the woven mat, choose **Open door**. Step back onto the porch before closing the door behind you on the way out. Look up from the steps to see the louvred gable between the two dormers.
 

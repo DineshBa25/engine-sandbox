@@ -1233,3 +1233,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Give the two LED systems more reach while preserving the opposing cutoff, fog beams and independent wall stops.
 - [ ] Check the visibility of wheel tracks through a wet windscreen on physical hardware at normal display brightness.
 - [x] Stop beside the Alder Heights sign and verify that stepping out no longer submits individual grapes and tomatoes across town. Check both vanity mirrors from within the suite.
+
+### Orchard Farm packing house
+
+- [x] Carry the roadside apple emblem onto the barn, fit the sliding leaves with framed glass and give the hangers a clear run beneath a rain hood.
+- [x] Connect the turning inspection rollers, fruit, shadows and run lamp to one control at standing height.
+- [ ] Compare the edges of the glass, battens and the moving steel sleeves on physical Android hardware at the automatic resolution and on High.

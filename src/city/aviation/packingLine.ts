@@ -7,6 +7,7 @@ import {seeded,type obstacles} from "../plan";
 import {packingHouse as site} from "./farmGround";
 import type {Batch} from "./bayPavement";
 import type {Lighting} from "../lighting";
+import {appleSpin,buttonHeight,driveCabinet,rollerSpin} from "./rollerDrive";
 
 const pine="#c18b54",oak="#805a38",iron="#344446",green="#276450",gold="#e7a632";
 const fruit=["#a92e1b","#c83f22","#ea5626","#bc2717","#d93e24"];
@@ -51,8 +52,6 @@ export function packingLine(b:Batch,solids:ReturnType<typeof obstacles>,light:Li
     }
   }
   b.box("#494d46",[0,.931,z],10,.048,1.099);
-  const roller=new T.CylinderGeometry(.057,.057,1.081,10).rotateX(Math.PI/2);
-  for(let i=0;i<82;i++)b.add(roller,i%2 ? "#978b76":"#aeaa98",[-4.86+.12*i,.972,z]);
   b.box(green,[-4.643,1.39,z],1.34,.216,1.282);
   for(const s of [-1,1]){
     b.box(iron,[-4.653,1.216,z+s*.601],1.31,.34,.089);
@@ -66,11 +65,8 @@ export function packingLine(b:Batch,solids:ReturnType<typeof obstacles>,light:Li
   block(0,z,10.12,1.3,1.121);
   block(-4.64,z,2.11,1.826,2.08);
   // Start and stop buttons face into the aisle. The green pilot follows the drive.
-  b.box(iron,[1.16,1.04,z-.73],.506,.406,.215);
-  b.box("#b4b3a2",[1.16,1.053,z-.829],.471,.365,.044);
-  for(const i of [-1,1])b.addOwned(new T.CylinderGeometry(.067,.067,.065,12).rotateX(Math.PI/2),
-    i===1 ? "#b33926":"#349553",[1.16+.105*i,1.046,z-.876]);
-  block(1.16,z-.79,.522,.27,1.26);
+  const pilot=driveCabinet(b,z);
+  block(1.16,z-.8,.54,.326,buttonHeight+.205);
   const binX=5.524;
   bin(b,binX,0,z);
   block(binX,z,1.32,1.22,.86);
@@ -120,27 +116,30 @@ export function packingLine(b:Batch,solids:ReturnType<typeof obstacles>,light:Li
     return {start:Math.floor(i/3)*pitch+i%3*stagger,z:z+(i%3-1)*lanes};
   });
   load.boundingSphere=new T.Sphere(new T.Vector3(.32,1,z),5.37);
-  let running=false;
+  let running=false,angle=0;
+  const spin={value:new T.Vector2(1,0)};
   function advance(dt:number){
-    const length=n/3*pitch;
-    phase.value=(phase.value+dt*.77)%length;
+    // A conveyor loop isn't a whole number of roller revolutions.
+    // Keep the shafts continuous as the last row re-enters the hopper.
+    const length=n/3*pitch,travel=dt*.77;
+    phase.value=(phase.value+travel)%length;
+    angle=(angle+travel*rollerSpin)%(Math.PI*2);
+    spin.value.set(Math.cos(angle),Math.sin(angle));
     for(let i=0;i<n;i++){
       const a=origins[i],x=start+(a.start+phase.value)%length;
       const drop=Math.max(0,x-4.918);
-      m.makeRotationZ(-x/.061);
+      m.makeRotationZ(x*appleSpin);
       m.setPosition(x,1.088-2.24*drop*drop,a.z);
       load.setMatrixAt(i,m);
     }
     load.instanceMatrix.needsUpdate=true;
   }
   advance(0);
-  const pilot=new T.Mesh(new T.SphereGeometry(.042,10,6),new T.MeshBasicMaterial({color:"#96ff71"}));
-  pilot.position.set(1.16,1.257,z-.754);pilot.visible=false;
   const name="Orchard Farm";
   function offer(x:number,v:number):Encounter|undefined{
     if(v>3.64 || v<1.87)return;
     if(Math.abs(x-1.16)<1.13){
-      return {x:site.x+1.16,z:site.z+z-.876,name,line:"Packing line",action:running ? "Stop rollers":"Start rollers",
+      return {x:site.x+1.16,z:site.z+z-.94,name,line:"Packing line",action:running ? "Stop rollers":"Start rollers",
         reply:"",use(){running=!running;pilot.visible=running;return running ? "Sorting apples":"Rollers stopped";}};
     }
     if(Math.abs(x-binX)<1.03){
@@ -148,5 +147,5 @@ export function packingLine(b:Batch,solids:ReturnType<typeof obstacles>,light:Li
         fruit:{market:name,item:orchard[0]},reply:"Fresh from the orchard."};
     }
   }
-  return {load,pilot,offer,phase,start,z,pitch,lanes,stagger,update(dt:number){if(running)advance(dt);}};
+  return {load,pilot,offer,phase,spin,start,z,pitch,lanes,stagger,update(dt:number){if(running)advance(dt);}};
 }

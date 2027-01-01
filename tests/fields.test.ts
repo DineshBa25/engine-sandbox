@@ -42,6 +42,7 @@ import {applePitch,driveOrchard,driveRows} from "../src/city/aviation/farmGround
 import {aisleLamps} from "../src/city/aviation/orchardLights";
 import {doorX,run} from "../src/city/aviation/barnFrame";
 import {orchardBarn} from "../src/city/aviation/orchardBarn";
+import {packingLine} from "../src/city/aviation/packingLine";
 import {farmWorkshop} from "../src/city/aviation/farmWorkshop";
 import {garageCamera} from "../src/city/parking/camera";
 import {roadBodies} from "../src/city/fleet/specs";
@@ -418,6 +419,32 @@ test("the well brake furls the mill and stops the geared pump, then catches the 
   light.front.wind.x=17;
   run(40);
   assert.equal(head.rotation.y,-Math.PI/2);
+});
+
+test("packing rollers turn continuously across the fruit loop and lock when stopped",()=>{
+  const line=packingLine(model(),obstacles(),lighting());
+  const toggle=()=>line.offer(1.16,2.47)!.use!();
+  toggle();
+  assert.ok(line.pilot.visible);
+  const before=line.spin.value.clone();
+  let last=0,wrapped=false;
+  for(let frame=0;frame<400;frame++){
+    before.copy(line.spin.value);
+    line.update(1/30);
+    const now=line.spin.value;
+    // Clockwise roller, counterclockwise fruit. A row returning to the
+    // feed hopper should never reset the shaft to its starting angle.
+    assert.ok(Math.abs(Math.atan2(before.cross(now),before.dot(now))+.77/30*(1+Math.PI/4)/.057)<1e-6);
+    if(line.phase.value<last)wrapped=true;
+    last=line.phase.value;
+  }
+  assert.ok(wrapped);
+  toggle();
+  before.copy(line.spin.value);
+  line.update(.1);
+  assert.ok(line.spin.value.equals(before));
+  assert.equal(line.phase.value,last);
+  assert.ok(!line.pilot.visible);
 });
 
 test("closed packing doors hide equipment until an eye clears a corner or a door moves",()=>{
