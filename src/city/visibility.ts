@@ -171,3 +171,42 @@ export function cityView(world:T.Group) {
   const intersects=(box:T.Box3,depth=Infinity)=>!!boxMask(box,depth);
   return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask};
 }
+
+// A view back toward Port Alder from the fields can hit hundreds of
+// canvas signs, including destination boards on moving trains. Avoid
+// uploading a whole sign texture when its face spans a few pixels or
+// less. Leave the buildings, lamps, large panels and skyline alone.
+export function ruralSigns(world:T.Group){
+  const faces:T.Mesh[]=[],hidden:T.Mesh[]=[];
+  const inverse=new T.Matrix4(),frame=new T.Matrix4(),sphere=new T.Sphere();
+  world.traverse(o=>{
+    if(o instanceof T.Mesh && !(o instanceof T.InstancedMesh) && o.frustumCulled &&
+        o.geometry instanceof T.PlaneGeometry && o.material instanceof T.MeshBasicMaterial &&
+        o.material.map instanceof T.CanvasTexture){
+      faces.push(o);
+    }
+  });
+  let lastX=NaN,lastZ=NaN,next=0;
+  return (x:number,z:number,seconds:number)=>{
+    // Revisit moving displays once per second. Recheck immediately on
+    // fast travel or a return to the city. The cutoff is at least 1.4 km.
+    if(x>=780 && lastX>=780 && seconds<next && (x-lastX)**2+(z-lastZ)**2<32**2)return;
+    lastX=x;lastZ=z;next=seconds+1;
+    for(const face of hidden)if(!face.layers.mask)face.layers.mask=1;
+    hidden.length=0;
+    if(x<780)return;
+    world.updateWorldMatrix(true,false);
+    inverse.copy(world.matrixWorld).invert();
+    for(const face of faces){
+      if(!face.visible || face.layers.mask!==1 || !(face.geometry instanceof T.PlaneGeometry))continue;
+      if(!face.geometry.boundingSphere)face.geometry.computeBoundingSphere();
+      face.updateWorldMatrix(true,false);
+      frame.multiplyMatrices(inverse,face.matrixWorld);
+      sphere.copy(face.geometry.boundingSphere!).applyMatrix4(frame);
+      const dx=x-sphere.center.x,dz=z-sphere.center.z;
+      if(sphere.radius>8 || dx*dx+dz*dz<Math.max(1400,500*sphere.radius)**2)continue;
+      face.layers.mask=0;
+      hidden.push(face);
+    }
+  };
+}

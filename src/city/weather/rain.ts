@@ -10,7 +10,7 @@ import { coffeeStand, fishStand, ticketStand, stallRoof } from "../harbor/booths
 import { stands as festivalStands } from "../festival/show";
 import { marketRoof, pumpRoof, pavilion } from "../fuel";
 import { pavilionGLSL } from "./shelter";
-import { orchardCoverGLSL } from "../aviation/orchardCover";
+import { nearbyHouse, orchardCoverGLSL } from "../aviation/orchardCover";
 import { depth, entrance } from "../motors/lot";
 import { flagship, room } from "../cafe/plan";
 import { books, store, cart } from "../books/plan";
@@ -53,8 +53,11 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   const drops=new Float32Array(count*4);
   for(let i=0;i<drops.length;i++) drops[i]=rand();
   const geometry=new T.InstancedBufferGeometry();
+  // Share the diagonal's endpoints. Each vertex runs all the roof
+  // tests, including for rain watched from inside the farmhouse.
+  geometry.setIndex([0,1,2,0,2,3]);
   geometry.setAttribute("position",new T.Float32BufferAttribute(
-    [-1,0,0, 1,0,0, 1,1,0, -1,0,0, 1,1,0, -1,1,0],3));
+    [-1,0,0, 1,0,0, 1,1,0, -1,1,0],3));
   geometry.setAttribute("drop",new T.InstancedBufferAttribute(drops,4));
   const speed={value:new T.Vector2()};
   const breeze={value:new T.Vector4()};
@@ -62,6 +65,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   const trainX={value:0};
   const ferry={value:new T.Vector3()};
   const coach={value:new T.Vector4(1e5,1e5,1,0)};
+  const farm={value:new T.Vector4(0,0,0,0)};
   const shelter=(r:typeof marketRoof)=>({value:new T.Vector4(r.x,r.z,r.length/2,r.width/2)});
   // Project the connected bridge roofs into the same terminal coordinates
   // as the B2 canopy. Keep precipitation visible outside the glass.
@@ -77,7 +81,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   ).join(" || ");
   const material=new SceneShader({
     transparent:true,depthWrite:false,side:T.DoubleSide,
-    uniforms:{speed,breeze,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,cover,coverCount,
+    uniforms:{speed,breeze,visibility,rain:front.rain,seconds:front.clock,trainX,coach,ferry,farm,cover,coverCount,
       market:shelter(marketRoof),pumps:shelter(pumpRoof),viewing:shelter(viewingRoof),plaza:shelter(canopy),
       stationTops:{value:new T.Vector2(marketRoof.top,pumpRoof.top)},
       showroom:{value:new T.Vector4(entrance.x,entrance.z-depth/2,12,depth/2+.3)},
@@ -88,7 +92,7 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
     vertexShader:`
       attribute vec4 drop;
       uniform vec2 speed;
-      uniform vec4 breeze;
+      uniform vec4 breeze, farm;
       uniform vec4 cafe, track, showroom, coach, bookstore, market, pumps, viewing, plaza;
       uniform vec4 cover[${cover.value.length}];
       uniform int coverCount;
@@ -182,6 +186,9 @@ export function rainfall(world:T.Group,front:WeatherFront,roofs:readonly LobbyRo
   mesh.onBeforeRender=(_renderer,_scene,camera)=>{
     mesh.worldToLocal(eye.setFromMatrixPosition(camera.matrixWorld));
     move(eye.x,eye.z);
+    const h=nearbyHouse(eye.x,eye.z);
+    if(h)farm.value.set(h.x,h.level,h.z,h.side);
+    else farm.value.w=0;
   };
   mesh.frustumCulled=false;
   mesh.visible=false;

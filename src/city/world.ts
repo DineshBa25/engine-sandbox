@@ -1,3 +1,4 @@
+import {ruralSigns} from "./visibility";
 import {transfers} from "./aviation/groundTransport";
 import {apronZ,streetZ} from "../aircraft/jet/alderArrival";
 import {indoors as inRoasters} from "../aircraft/jet/pier";
@@ -168,6 +169,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
   const glints=reflections(city,drawCars.signals,drawCars.lenses);
   yield "Lighting";
   yield* buildPackCityShading(world);
+  const signs=vehicle==="truck" ? ruralSigns(outside):undefined;
   // Nothing above this point has been uploaded or attached to a live scene.
   // Start the external listeners and downloads only after the last yield.
   const audio=vehicle==="truck" ? streetAudio():undefined;
@@ -226,6 +228,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     const visitor=person?.phase==="walking" ? {x:person.origin.x+person.x,z:person.origin.z+person.z,
       height:visitFloor(person),heading:person.yaw,pitch:person.pitch,bank:0}:undefined;
     const p=visitor??walker??vehiclePose;
+    signs?.(p.x,p.z,seconds);
     const alder=!!visitor && !!person?.alder;
     const terminal=!!visitor && !alder;
     surroundings.height=p.height;
@@ -295,8 +298,11 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     rail=passage(seconds);
     shuttle.update(rail);
     const farm=lowlands(p.x,p.z,seconds,walker,order??road?.order,roadUser);
-    const farmhouse=(!!walker && inFarmhouse(p.x,p.z)) || (p.height<packingHouse.level+6 && inPackingHouse(p.x,p.z)) ||
+    const outbuilding=(p.height<packingHouse.level+6 && inPackingHouse(p.x,p.z)) ||
       (p.height<workshop.level+5 && inWorkshop(p.x,p.z));
+    // The gables shelter the rooms. Keep rain visible through the glass
+    // while attenuating the sound indoors.
+    const farmhouse=outbuilding || (!!walker && inFarmhouse(p.x,p.z));
     if(events.jet){
       light.front.wind.x=0;
       light.front.wind.z=events.jet.windZ;
@@ -310,7 +316,7 @@ export function* buildCity(vehicle: Vehicle, companion: T.Object3D, syncCar?:(ro
     liveLoop.buses=flow.buses;
     buses(p,seconds);
     const cafe=!!person?.shore && !person.ride && inRoasters(person);
-    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || farmhouse || !!(person?.pod && person.pod.elapsed>=0) || (alder && p.z<apronZ+6 && p.z>streetZ-6));
+    shower(p.x,p.z,seconds,p.height,nearestBus(flow.buses,p),rooms.indoor || cafe || outbuilding || !!(person?.pod && person.pod.elapsed>=0) || (alder && p.z<apronZ+6 && p.z>streetZ-6));
     const call=flow.service.call;
     glints(p,seconds,flow.cars,driver,lights??road,held,call && call.work<clearAt ? call.site:undefined);
     spray(p,flow.cars,driver,lights??road,events.axles);

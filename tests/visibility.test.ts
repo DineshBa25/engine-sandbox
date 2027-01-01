@@ -1,9 +1,36 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { cityView } from "../src/city/visibility";
+import { cityView,ruralSigns } from "../src/city/visibility";
 import { scenePixelRatio } from "../src/city/resolution";
 import { windbreaks } from "../src/city/aviation/foliage";
+
+test("the farm view skips distant sign uploads, keeps the skyline and restores signs on return",()=>{
+  const world=new T.Group(),station=new T.Group();
+  world.scale.setScalar(4.7);
+  world.position.set(9000,1,4500);
+  world.add(station);
+  const paint=new T.MeshBasicMaterial({map:new T.CanvasTexture({} as HTMLCanvasElement)});
+  const sign=new T.Mesh(new T.PlaneGeometry(3,.64),paint);
+  const tower=new T.Mesh(new T.PlaneGeometry(27,52),paint);
+  station.add(sign,tower);
+  const guide=sign.clone();
+  guide.position.x=2200;
+  world.add(guide);
+  const update=ruralSigns(world);
+  update(2600,40,0);
+  assert.equal(sign.layers.mask,0);
+  assert.equal(guide.layers.mask,1);
+  assert.equal(tower.layers.mask,1);
+  station.position.x=2000;
+  update(2600,40,1.1);
+  assert.equal(sign.layers.mask,1);
+  station.position.x=0;
+  update(2600,40,2.2);
+  assert.equal(sign.layers.mask,0);
+  update(0,0,2.3);
+  assert.equal(sign.layers.mask,1);
+});
 
 test("apple rows keep their tint across skipped frames, walk turns and mirror views",()=>{
   const world=new T.Group(),view=cityView(world),material=new T.MeshBasicMaterial();

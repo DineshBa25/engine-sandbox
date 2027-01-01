@@ -8,6 +8,7 @@ import {homesteads,type Homestead,downstairs,upstairs} from "./farmGround";
 import {CityLayer} from "../cityLayer";
 import {finishAt} from "./farmhouse";
 import {farmFinishes} from "./farmFinishes";
+import {farmGlass} from "./farmGlass";
 import {envelope,hinge,panelDoor,type Barrier} from "./farmWalls";
 import {deskX,furnish} from "./farmRooms";
 import {roomFinish} from "./farmLighting";
@@ -77,7 +78,7 @@ export function farmInterior(root:T.Group,light:Lighting,solids:ReturnType<typeo
   pivot.name="Farmhouse front door";
   pivot.position.set(hinge.x,0,hinge.z);
   farmFinishes(surface(pivot,panelDoor()),light,pivot.matrix);
-  const pane=new T.MeshBasicMaterial({color:"#9fc5d0",transparent:true,opacity:.139,depthWrite:false,side:T.FrontSide});
+  const pane=farmGlass(light);
   const doorGlass=new T.Mesh(new T.BoxGeometry(.979,1.102,.012),pane);
   doorGlass.position.set(hinge.length*.5,2.175,0);
   pivot.add(doorGlass);
