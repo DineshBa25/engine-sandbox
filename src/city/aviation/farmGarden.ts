@@ -461,9 +461,12 @@ export function gardens(area:T.Group,leaves:T.MeshLambertMaterial,light:Lighting
     return mesh;
   }
   // The moving tips in ruralLeaves can travel 103 mm past the card.
+  const flowers=leaves.clone();
+  flowers.onBeforeCompile=leaves.onBeforeCompile;
+  lightCrops(flowers,light,"garden");
   for(const h of homesteads){
     const local=h===homesteads[0];
-    const bed=plot(local ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260);
+    const bed=plot(local ? clearWell(geometry,vergeStart):geometry,h.x,h.level,h.z,h.side,260,flowers);
     detail?.(bed,bed,.11,local ? 0:"shared");
   }
   const entrance=yards[0];

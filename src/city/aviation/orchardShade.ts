@@ -7,7 +7,7 @@ import {arbor,pathPlants} from "./orchardArbor";
 import type {Tree} from "./foliage";
 import {appleBoughs} from "./appleCrown";
 import {fieldCrates,crateHeight} from "./fieldCrates";
-import {windmill,yards,waterButt,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,visitorMap,mailboxPost} from "./farmGround";
+import {windmill,yards,waterButt,frontPier,overlook,pickingBoard,picnicTable,meadowGate as opening,orchardEntry as entry,visitorSign,visitorMap,mailboxPost} from "./farmGround";
 import {bars,orchardRails} from "./orchardRails";
 import {pathLights} from "./kitchenWalk";
 import {frontBeds,fenceGrass,millBorder,swalePlants} from "./farmGarden";
@@ -292,6 +292,7 @@ export function orchardShade(trees:Tree[]){
   footprint(kitchen,21.29,7.56,4.9,3.48);
   footprint(kitchen,14+waterButt.z,.76,.81,1.38);
   footprint(21.03,1.37,.42,.61,1.39);
+  for(const side of [-1,1])footprint(23+side*frontPier.offset,14+frontPier.z,.305,.305,frontPier.top);
   for(const side of [-1,1])footprint(kitchen+side*4,21.27,.48,3.25,2.95);
   for(const [u,v] of pathLights)stalk(x+23+u,z+14+v,.68);
   footprint(29,.06,3.65,1.54,2.85);

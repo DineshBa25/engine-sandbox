@@ -6,7 +6,8 @@ import {surface} from "./bayPavement";
 import {porchLights} from "./porchLights";
 import {basket,porchPot,potWall,stairPot} from "./porchPots";
 import {frontGables} from "./farmGables";
-import {downstairs,fieldRise,homesteads,porchSteps,frontFence} from "./farmGround";
+import {downstairs,fieldRise,homesteads,porchSteps,frontFence,frontPier} from "./farmGround";
+import {lightPost,picket} from "./gardenGate";
 import {kitchenYard} from "./kitchenYard";
 import {pathStones} from "./kitchenWalk";
 import {hasWalk,roseWalk} from "./roseWalk";
@@ -14,6 +15,26 @@ import type {FarmDetail} from "./farmDetail";
 
 type V=[number,number,number];
 const trim="#fff0d6",shade="#b3a890",iron="#293636",glass="#426787";
+
+// The last course meets the apple stand apron. Keep the same 2.024 m
+// envelope and vary the joints inside two runs of kiln-fired edging.
+function frontWalk(b:ReturnType<typeof model>){
+  const joints=[[-.22,.37],[.098],[-.371,.28],[-.104],[-.55,.155]];
+  const clay=["#955a3d","#a56442","#b47651","#925439","#b16a48"];
+  b.box("#564938",[0,-.066,-11.415],2.043,.089,6.254);
+  for(let i=0;i<11;i++){
+    const z=-8.57-.569*i;
+    const course=[-.834,...joints[i%joints.length],.834];
+    for(let j=1;j<course.length;j++){
+      const l=course[j-1],r=course[j];
+      flagstone(b,(l+r)/2,z,r-l-.015,.551,(i*7+j*3+Math.floor(i/4))%4);
+    }
+    for(const s of [-1,1])for(const half of [-1,1]){
+      const index=(i*7+half+s*2+5)%clay.length;
+      flagstone(b,s*.93,z+half*.14225,.164,.27,clay[index]);
+    }
+  }
+}
 
 // A single near model is shared by the eight homesteads. All offsets are
 // measured from the main block, with negative local Z toward the road.
@@ -53,14 +74,13 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     }
     const {bays}=frontFence(i);
     for(let k=0;k<=bays;k++){
-      const x=i*(1.6+k*2.85);
-      block(trim,x,1.231,-12.1,.343,.108,.345);
-      b.addOwned(new T.ConeGeometry(.234,.121,4).rotateY(.785),trim,[x,1.34,-12.1]);
-      if(k<bays)for(let j=1;j<8;j++){
-        const a=x+i*j*.356;
-        block("#efead4",a,.6,-12.185,.148,1.137,.064);
-        b.faces(trim,[[a-.074,1.167,-12.213],[a+.074,1.167,-12.213],[a,1.248,-12.213]]);
+      const x=i*(frontPier.offset+k*2.85);
+      if(k===0)lightPost(b,i);
+      else{
+        block(trim,x,1.231,frontPier.z,.343,.108,.345);
+        b.addOwned(new T.ConeGeometry(.234,.121,4).rotateY(.785),trim,[x,1.34,frontPier.z]);
       }
+      if(k<bays)for(let j=1;j<8;j++)picket(b,x+i*j*.356);
     }
   }
   for(const x of [-5.3,-2.72,0,2.72,5.3]){
@@ -148,10 +168,7 @@ export function farmTrim(root:T.Group,light:Lighting,detail?:FarmDetail){
     block("#693824",a,1.286,-5.666,.102,.49,.113);
     block("#aa6631",a,1.527,-5.475,.144,.096,.79);
   }
-  for(let i=0;i<11;i++){
-    const z=-8.57-.569*i;
-    for(const s of [-1,1])flagstone(b,s*.511,z,1.002,.548,i*i+3*i+s+2);
-  }
+  frontWalk(b);
   // Split rails at the headland, leaving a clear truck entrance.
   for(const sign of [-1,1]){
     const x=(d:number)=>-23+sign*d;

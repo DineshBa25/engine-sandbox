@@ -1262,3 +1262,7 @@ The chase camera shortens near marked buildings and can look steeply down at the
 Wheel paths and low spots affect the appearance of the surface. They do not change the collision mesh or simulate flowing water. The tracks show wear from prior traffic and stay in place between visits. The gravel uses the actual beam direction and the local ground normal. It can reflect a lamp without producing a mirror image of the entire vehicle. Narrow obstructions beyond the first solid on the light axis can still give an approximate shadow edge.
 
 Projector spacing follows the car models. Beam shape and brightness are visual approximations. They have not been calibrated against individual photometric files for the Integra and Sierra.
+
+### Farmhouse gate lighting
+
+The pools of light reach the paving, pickets, flowers and ground. The long horizontal rails belong to the distant fence model and receive only the general scene lighting. The lanterns do not cast moving shadows of people or vehicles. The caps and bases share a simplified 31 cm square collision column at each post. Check the edges of wet stones in motion on Android hardware, especially at grazing angles.

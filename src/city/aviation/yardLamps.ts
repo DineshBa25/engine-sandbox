@@ -5,6 +5,7 @@ import type {Lamp} from "./bayLights";
 import type {Batch} from "./bayPavement";
 import {fieldRise,orchardEntry as entry,pickingBoard,windmill,yards} from "./farmGround";
 import {arborLight} from "./orchardArbor";
+import {gardenLight} from "./gardenGate";
 import {fieldCrates,crateHeight,crateFoot,harvestCrates} from "./fieldCrates";
 
 // Keep the light, the bracket and its contact shadow in the same survey
@@ -153,17 +154,21 @@ export function lightMill(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>,l
 // The verge is planted in yard coordinates. Bale instances use valley
 // coordinates and turn every other roll end for end. Evaluate these
 // small surfaces per vertex and keep their existing wind animation.
-export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"|"verge"|"picking",origin?:T.Vector3){
+export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"|"verge"|"picking"|"garden",origin?:T.Vector3){
   const prepare=mat.onBeforeCompile;
   const mill=new T.Vector3(x,millBase,z);
   if(part==="verge")mill.sub(new T.Vector3(yards[0].x,yards[0].level,yards[0].z));
   if(origin)mill.sub(origin);
-  mat.customProgramCacheKey=()=>"orchard-"+part;
+  // Beds and verge share the foliage program. Bed vertices are already
+  // in house metres, even at farms on the other side of the road.
+  mat.customProgramCacheKey=()=>"orchard-"+(part==="garden" ? "verge":part);
   mat.onBeforeCompile=(shader,renderer)=>{
     prepare.call(mat,shader,renderer);
     shader.uniforms.darkness=light.lamps;
     shader.uniforms.mill={value:mill};
-    shader.vertexShader=yardLights+arborLight+entranceLight+`
+    shader.uniforms.gardenBed={value:part==="garden"};
+    shader.vertexShader=yardLights+arborLight+entranceLight+gardenLight+`
+      uniform bool gardenBed;
       uniform float darkness;
       uniform vec3 mill;
       varying float vSpill;
@@ -176,10 +181,18 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
         vec3 n=mat3(instanceMatrix)*normal;
         vSpill=darkness*(litStraw(p-yardLight2,n)+litStraw(p-yardLight3,n));
       #else
-        vSpill=darkness*.63*yardLight(position-mill);
-        vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
-        if(darkness>.001 && abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
-        if(darkness>.001 && yard.z< -90.)vSpill+=darkness*gatePool(yard);
+        vSpill=0.;
+        if(darkness>.001){
+          if(gardenBed){
+            if(abs(position.x)<5.6 && abs(position.z-gardenBulb.z)<4.)
+              vSpill=darkness*.69*gardenPool(position);
+          }else{
+            vSpill=darkness*.63*yardLight(position-mill);
+            vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
+            if(abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
+            if(yard.z< -90.)vSpill+=darkness*gatePool(yard);
+          }
+        }
       #endif`);
     shader.fragmentShader="varying float vSpill;\n"+shader.fragmentShader.replace(
       "#include <emissivemap_fragment>",`#include <emissivemap_fragment>

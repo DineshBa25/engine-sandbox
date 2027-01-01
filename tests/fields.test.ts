@@ -4,7 +4,7 @@ import * as T from "three";
 import {fieldSurface} from "../src/aircraft/airfield";
 import {strip} from "../src/aircraft/flight";
 import {bottomland,buildLowlands,channelX,coastalView} from "../src/city/aviation/lowlands";
-import {bankRise,bridge,canalStation,onGravel} from "../src/city/aviation/farmGround";
+import {bankRise,bridge,canalStation,frontPier,onGravel} from "../src/city/aviation/farmGround";
 import {approachSlab,datum} from "../src/city/aviation/canalDeck";
 import {buildNow} from "../src/city/entry";
 import {lighting} from "../src/city/lighting";
@@ -1378,6 +1378,16 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   assert.ok(solids.blocked(door,barn.z,barn.level,.29));
   // Both sides of the approach are paved all the way to the porch walk.
   const gate=homesteads[0],walk=root.getObjectByName("South Inlet / porch and dormers")!;
+  // The post tops stop a low wing, while the full path between the
+  // posts is still usable from the stand and the visitor bay.
+  for(const s of [-1,1]){
+    const x=gate.x+s*frontPier.offset,z=gate.z+gate.side*frontPier.z;
+    const ray=new T.Raycaster(new T.Vector3(x,gate.level+2.1,z),new T.Vector3(0,-1,0));
+    const hit=ray.intersectObject(walk)[0];
+    assert.ok(hit && Math.abs(hit.point.y-gate.level-frontPier.top)<.001);
+    assert.ok(solids.blocked(x,z,gate.level+frontPier.glass,.13));
+    clear(gate.x+s*1.01,z);
+  }
   // The fascia used to break through both slopes just inside its edge.
   const farmyards=root.getObjectsByProperty("name","South Inlet / farmyards");
   for(const sign of [-1,1]){
@@ -1401,7 +1411,7 @@ test("South Inlet replaces a single patch of grass and keeps runway 36 clear",()
   for(const offset of [-.48,.48]){
     let gap=0;
     const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0),0,.35);
-    for(let z=stand.z-2.8;z<stand.z;z+=.02){
+    for(let z=stand.z-2.8;z<gate.z-8.279;z+=.02){
       ray.ray.origin.set(gate.x+offset,gate.level+.2,z);
       const stones=ray.intersectObjects([kiosk,walk]);
       gap=stones.some(hit=>Math.abs(hit.point.y-gate.level)<.01) ? 0:gap+.02;

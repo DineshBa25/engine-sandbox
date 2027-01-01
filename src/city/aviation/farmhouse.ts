@@ -1,5 +1,5 @@
 import * as T from "three";
-import {downstairs,homesteads,porchSteps,upstairs,frontFence} from "./farmGround";
+import {downstairs,homesteads,porchSteps,upstairs,frontFence,frontPier} from "./farmGround";
 import {potWall,stairPot} from "./porchPots";
 import type {Encounter} from "../sidewalks";
 import type {Point,obstacles} from "../plan";
@@ -120,9 +120,10 @@ export function farmhouse(b:Batch,c:CanvasRenderingContext2D,solids:ReturnType<t
   // Timber boundary with an opening opposite the steps, and a kitchen plot.
   for(const i of [-1,1]){
     const {bays,mid,length}=frontFence(i);
-    solids.add(x+mid,z-side*12.1,length+.27,.19,y+1.19);
-    for(let j=0;j<=bays;j++)box("#f3eed9",i*(1.6+2.85*j),.54,-12.1,.24,1.35,.24);
-    for(const h of [.43,.98])box("#efebd1",mid,h,-12.1,length+.05,.16,.12);
+    solids.add(x+mid,z+side*frontPier.z,length+.27,.19,y+1.19);
+    solids.add(x+i*frontPier.offset,z+side*frontPier.z,.31,.31,y+frontPier.top);
+    for(let j=0;j<=bays;j++)box("#f3eed9",i*(frontPier.offset+2.85*j),.54,frontPier.z,.24,1.35,.24);
+    for(const h of [.43,.98])box("#efebd1",mid,h,frontPier.z,length+.05,.16,.12);
   }
   for(let j=0;j<5;j++){
     const a=10+j*1.46;

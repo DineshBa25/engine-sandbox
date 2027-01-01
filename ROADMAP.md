@@ -1144,3 +1144,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Cross the Southport apron in Drive and Reverse. Check the pair of brake and reversing light reflections where the two surface types meet. Try high beams and fog lamps in the cab at 844 × 390 and 320 × 568 in rain.
 - [x] Align the glow with the fixed headlight and tail lamp housings and keep the Integra optics in front of the reflector cups.
 - [ ] Pause with one axle on each side of the seam. Check it in the rear camera and on an Android phone, including the transition from high beams back to low beams with fog lamps.
+
+### From the visitor bay to the front door
+
+- [x] Use staggered stone courses and brick edging from the apple stand to the porch. Check the walking surface along both sides and leave the full width open between the posts.
+- [x] Finish the back of the picket fence and light the two posts, path and flower beds after dark. Keep the hall switch independent.
+- [x] Compare the entrance from the road and on foot in daylight and night rain, including a 320 px viewport.
+- [ ] Check the same path on a phone in motion. Inspect the distant fence rails and the highlights on the stones as the view turns back toward the visitor bay.
