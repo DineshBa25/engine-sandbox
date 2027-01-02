@@ -1213,6 +1213,7 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Give both Southport crossings paired warning signs, passive detection and pedestrian confirmation lamps. Preserve saved walks and flashes during a flight handoff.
 - [x] Connect the park sidewalk to the lit trail map. Keep the visitor on the roadside edge so the route between the map, bench and gate stays open.
+- [ ] Profile the tree canopy and planters from the map at 320 px. Compare the cost of shading hidden foliage with the view looking back through the gate.
 - [ ] Check the lanterns in motion on a physical Android phone at minimum and default resolution.
 
 - [x] Join the South Inlet parking bay to the park path, use the same grade for the paving and walking height, and light the route in rain.

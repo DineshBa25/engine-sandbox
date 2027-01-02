@@ -7048,3 +7048,29 @@ With the 5.3 L V8 selected, the 844 × 390 touch studio rendered at 1,266 × 585
 In Chromium Auto at the visitor bay, the same 320 × 568 phone view produced a 640 × 1,136 buffer and 666,462 triangles in both builds. The truck went from 357 to 261 regular draws and from 350 to 254 depth draws for the shadow. Total draws went from **767 to 575**. Geometries decreased from 381 to 285. Both builds used 29 textures. The separate look back from the orchard and the road test use Performance mode.
 
 On the first bend the driver camera went from 736 to 594 draws, including mirrors and shadows. The truck itself contributed 524 → 380 draws and 386,472 triangles in both runs. On the second bend, chase went from 1,080 to 888 draws. At the end of the loop, draws dropped from 789 to 597 with 895,476 triangles in both builds. The two runs differ in heading by up to 0.0011 radians at the moving captures. Traffic and tire effects can differ slightly.
+
+### The Southport crossing and Meadow Trail · 2027-01-02
+
+Compared the city in signed Android packages 1798852329 and 1798855763. The route starts in Marina Way traffic. A simulated gamepad steers into the last bay, then the player walks through Marina Gardens and crosses Southport. Chromium used software WebGL, touch emulation, DPR 2, Auto graphics, a controlled clock and a draw probe. Unpresented frames skip GPU work. The counts include shadow passes. Vehicle traffic, people, rain and time spent warming the renderer vary between visits.
+
+| View | Canvas | Draws before → after | Triangles before → after |
+| --- | --- | ---: | ---: |
+| Day, at the crossing | 1223 × 501 | 103 → 125 | 705,676 → 735,330 |
+| Day, across at the entrance | 1223 × 501 | 284 → 285 | 984,074 → 987,672 |
+| Day, reading the map on a 320 px phone | 463 × 759 | 124 → 119 | 502,320 → 481,009 |
+| Day, 390 px phone | 565 × 1141 | 119 → 108 | 423,332 → 383,826 |
+| Day, 1024 px tablet | 1024 × 702 | 163 → 140 | 734,265 → 680,908 |
+| Day, 1280 px desktop | 1280 × 654 | 284 → 269 | 941,039 → 911,157 |
+| Rain, at the crossing | 1223 × 501 | 89 → 110 | 512,368 → 588,104 |
+| Rain, reading the map on a 320 px phone | 463 × 759 | 113 → 106 | 449,314 → 435,175 |
+| Rain, looking up the path through the arch | 1223 × 501 | 91 → 84 | 496,816 → 492,098 |
+
+The approach now draws the extra signs, lights and a visitor. At the map, the two signs use a single opaque material. The existing 1024 × 320 sheet grew to 1024 × 976, adding 2.56 MiB of RGBA8 pixels or about 3.42 MiB with a full mip chain. Earlier captures included more camera changes before the walk. The count of resident textures depends on the views already rendered, so the table cannot isolate the cost of the guide.
+
+The first usable driving frame took 148.8 s for the Integra and 240.8 s for the Sierra during concurrent work on the four-core host. These times include loading, shader compilation and browser instrumentation.
+
+For a separate timing check, started two 320 × 568 Auto pages in the same browser with a parked Sierra and walked to the map in daylight. A first attempt in the old build stopped west of the crossing. Allowed a sidestep on the next run. Both pages reached the panel within 7 cm of one another at the same heading and used a 640 × 1048 buffer. Waited for the other captures and tests to finish. Alternated which page went first, discarded four warmup pairs and timed 24 more. Each sample includes three simulation steps, the presented scene and a synchronous one-pixel readback.
+
+The median time increased from 593.65 to 609.05 ms. The median of individual paired changes was +19.2%, with the new scene faster in 8 of 24 pairs. Times varied from 302 to 1540 ms on the old build and 401 to 2661 ms on the new one. Median draws increased from 104 to 114 and triangles from 471,214 to 475,889. Browser GPU process CPU time went from a median of 1240 to 1720 ms across the software renderer's threads. The old view was mostly lawn and sky. The new one fills the screen with the guide, tree and flowers.
+
+After garbage collection the pages used 555.69 and 555.85 MiB of JS heap respectively. The last frames had 408 and 387 geometries, 37 and 38 textures. The close view has a measurable cost on this setup. Check it with an Android GPU before drawing conclusions about phone frame rates.
