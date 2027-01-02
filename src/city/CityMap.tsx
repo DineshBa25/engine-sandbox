@@ -1,5 +1,5 @@
 import { watchHeldScroll } from "../controls/heldScroll";
-import { pavedHalfWidth, strip } from "../aircraft/flight";
+import { pavedHalfWidth, stopway, strip } from "../aircraft/flight";
 import { wideStand } from "../aircraft/alderStand";
 import { TouchButton, TouchLink, useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -61,6 +61,9 @@ const chart = (
     <path stroke="#899498" strokeWidth={wideStand.lane*2} d={`M0 ${wideStand.x}H${wideStand.apron}`} />
     <rect fill="#899498" x={wideStand.apron} y={wideStand.x-wideStand.halfWidth}
       width={wideStand.end-wideStand.apron} height={wideStand.halfWidth*2} />
+    <path stroke="#555f67" strokeWidth={2*strip.halfWidth} d={`M0 ${stopway.north}V${stopway.south}`} />
+    <path stroke="#ffce56" strokeWidth="10" fill="none"
+      d={`M-24 ${stopway.north+8}l24 24 24 -24 M-24 ${stopway.south-10}l24 -24 24 24`} />
     <path stroke="#737d80" strokeWidth={2*pavedHalfWidth} d={`M0 ${strip.start}V${strip.end}`} />
     <path stroke="#afb7b9" strokeWidth={2*strip.halfWidth} d={`M0 ${strip.start}V${strip.end}`} />
     <path stroke="#1c2a34" strokeWidth="12" strokeDasharray="36 24" d={`M0 ${strip.start}V${strip.end}`} />

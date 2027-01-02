@@ -4201,7 +4201,11 @@ In the active Sierra the hub carrier holds the rotating wheel and the fixed cali
 
 ### Port Alder 18/36 and remote stand W1
 
-`aircraft/flight.ts` keeps the 36 threshold at X = 60 and extends 18 to X = −1,680. The reciprocal end leaves 70 m to Depot Road. The painted edges at ±30 m control runway credit, the paved edges at ±37.5 m control wheel contact. The runway map, markings, approach lights, rain response, taxiways, return lane, moving aircraft and ground traffic all use this geometry. The visitor spawn and walking exit use the same car park in `city/plan.ts`. The existing runway texture stays at 8,192 × 512.
+`aircraft/flight.ts` keeps the 36 threshold at X = 60 and the 18 threshold at X = −1,680. Between thresholds the white edges are at ±30 m and jet wheels can use paved shoulders to ±37.5 m. The visitor spawn and walking exit use the same car park in `city/plan.ts`.
+
+The south stopway ends at X = 120 and the north at X = −1,728. Each is 60 m wide. The three pavement rectangles share a mesh, one 8,192 × 512 texture, the wet shader and matching openings in the field. The yellow chevrons use the 15 m spacing in [FAA AC 150/5340-1M, Fig. A-9](https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5340-1M-Chg-1-Airport-Markings.pdf#page=127). The flush red edges and end rows face the roll direction as in [Aerodrome Standards §5.3.14](https://www.icao.int/safety/fsix/Library/Manual%20Aerodrome%20Stds.pdf#page=98). The two green thresholds, approach guidance and centreline light stations stay fixed.
+
+`onRunwaySurface` covers the continuous 60 m strip for rolling friction. The 738 tests each wheel group and the A380 tests contacting axles for the stopway advisory and voluntary tow. Planned taxi clearance uses `taxiPavement`, which excludes the stopways. The Skyhawk still reports an off-runway touchdown there. The city circuit checks both pads for ground incursions, leaving the roads beyond clear.
 
 `aircraft/alderStand.ts` supplies the flared pavement outline, paint and both paths on D. The taxiway is 30 m wide with a 20 m shoulder on each side. The main gear follows a 46 m quarter circle onto the 128 m apron. The outboard engine sweeps closest to the pavement edge near the back of its cowl. `widebody/alderTaxi.ts` blends the pilot's lateral and heading errors into that path and checks stopping and turning room before accepting. The stop uses the 30.03 m from the main gear pivot to the nose axle. The common flight controls can release inbound guidance and resume it from a compatible pose.
 

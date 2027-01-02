@@ -2,7 +2,7 @@ import {acceleration} from "./runway";
 import {bay,onAirportIsland} from "../gannet";
 import {strip} from "../flight";
 import {inWater} from "../../city/plan";
-import {bayGrassCue,runwayBearing} from "../runwayRecovery";
+import {bayGrassCue,runwayBearing,stopwayCue} from "../runwayRecovery";
 import {noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 import {onStand} from "./alderTaxi";
@@ -132,7 +132,8 @@ export class ManualFlight{
     s.wingWake.clear();
   }
   canReturn(s:Circuit){
-    return s.manual===this && !s.height && (this.failed==="Water contact" || (!this.failed && s.gearState.pavement.grass>0));
+    const {grass,stopway}=s.gearState.pavement;
+    return s.manual===this && !s.height && (this.failed==="Water contact" || (!this.failed && (grass>0 || stopway)));
   }
   // Optional tow. Keep the same pilot, engine spools, trim, flaps, brake
   // temperatures and flight clock. Face the longer stretch of runway.
@@ -215,6 +216,7 @@ export class ManualFlight{
     if(flareZone(s) && !this.inputs.pitch)return this.throttle>.05 ? "Idle · Flare":"Flare";
     if(this.aligning && s.height)return "Aligning · "+s.landingRunway;
     if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":this.vacate.cue(s);
+    if(s.gearState.pavement.stopway && !s.gearState.pavement.grass)return stopwayCue(s.speed);
     if(this.park){
       if(s.alder && onStand(s))return "W1 · Park brake set";
       if(s.outbound18 && Math.cos(s.yaw)<-.99)return "18 · Release park";

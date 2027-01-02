@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as T from "three";
-import { advance, depart, flyover, pavedHalfWidth, strip } from "../src/aircraft/flight";
+import { advance, depart, flyover, pavedHalfWidth, stopway, strip } from "../src/aircraft/flight";
 import { buildAirfield, createAirfield, fieldSurface } from "../src/aircraft/airfield";
 import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
 import { blocks, bridges, destinations, district, harbor, laneCenter, inWater, meadowRoad, river, roads } from "../src/city/plan";
@@ -231,6 +231,10 @@ test("fields keep short triangles under Westview, the flight horizon and the wat
   assert.equal(sample((strip.end+strip.start)/2,strip.halfWidth-1),undefined);
   assert.equal(sample((strip.end+strip.start)/2,pavedHalfWidth-1),undefined);
   assert.ok(sample((strip.end+strip.start)/2,pavedHalfWidth+1));
+  for(const [end,s] of [[stopway.north,-1],[stopway.south,1]]){
+    assert.equal(sample(end-s,strip.halfWidth-1),undefined);
+    assert.ok(sample(end-s,strip.halfWidth+1) && sample(end+s,0));
+  }
   surface.dispose();
   field.material.dispose();
 });

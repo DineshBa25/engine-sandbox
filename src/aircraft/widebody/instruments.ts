@@ -1,5 +1,5 @@
 import * as T from "three";
-import {strip} from "../flight";
+import {stopway,strip} from "../flight";
 import {release18,wideStand} from "../alderStand";
 import {exits,taxi} from "../taxiways";
 import {canvasMap} from "../geometry";
@@ -162,6 +162,7 @@ function navigation(c:Pen,s:Circuit){
   arc(c,0,0,61,"#4b6a86");
   const p=(u:number,v:number)=>relative(s,u,v).map(n=>n*scale);
   if(s.alder){
+    if(nm<=2)path(c,orange,Math.max(3,strip.halfWidth*2*scale),...p(0,stopway.south),...p(0,stopway.north));
     path(c,"#e3e2de",Math.max(3,strip.halfWidth*2*scale),...p(0,strip.start),...p(0,strip.end));
     if(nm<=2){
       path(c,"#899ab2",3,...p(-taxi.parallel,exits[0].x),...p(-taxi.parallel,exits[2].x));
@@ -413,6 +414,8 @@ function flightPlan(c:Pen,s:Circuit){
     text(c,south ? "180°     VR "+s.fuel.rotation:"360°     3.0°",144,155,18,green);
     text(c,south ? "AVAILABLE  "+(strip.start-release18)+" M":"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
     text(c,"WIDTH     "+strip.halfWidth*2+" M",144,248,18);
+    const extra=south ? stopway.south-strip.start:strip.end-stopway.north;
+    text(c,"STOPWAY   "+extra+" M",144,285,18,orange);
     if(s.taxiingIn)text(c,Math.round(s.toStop)+" M TO W1",144,356,16,green);
     else text(c,"SHORT FIELD",144,356,16,orange);
     return;

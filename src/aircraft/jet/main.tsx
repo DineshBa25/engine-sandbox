@@ -208,7 +208,7 @@ function App(){
         approach={manual && sim.forwardView() && <ApproachScale signal={receiveApproach(s)}/>}
         adjustments={!s.failed && !suspended && !controls.editing && jetAdjustments(sim)}
         warning={jetAlert(s)} advisory={service ? null:terminal ? <TouchButton className="enter-terminal" aria-label="Enter terminal" onClick={sim.disembark}>
-          {ground}<span>Enter terminal ›</span></TouchButton> : shortcut || (s.grass ? ground:landing && !s.height ? "Touchdown · "+landing : landing ?? ground)}
+          {ground}<span>Enter terminal ›</span></TouchButton> : shortcut || (s.grass || s.stopway ? ground:landing && !s.height ? "Touchdown · "+landing : landing ?? ground)}
         nav={nav} cameras={<>{cameras}<Glances sim={sim}/></>}
         menu={<>
           {goAround}

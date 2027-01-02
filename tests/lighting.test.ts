@@ -5,7 +5,7 @@ import { lighting, skyDome } from "../src/city/lighting";
 import { timeOfDay, times, setTimeOfDay, watchTime } from "../src/city/timeOfDay";
 import { weather, setWeather } from "../src/city/weather/conditions";
 import { approachLights, thresholds } from "../src/aircraft/approach";
-import { strip } from "../src/aircraft/flight";
+import { stopway,strip } from "../src/aircraft/flight";
 import { fleet } from "../src/city/fleet";
 import { bodies, streetBodies, parkedId } from "../src/city/fleet/specs";
 import { cityTraffic } from "../src/city/mobility";
@@ -154,6 +154,11 @@ test("both runway ends have paired identifiers, directional touchdown bars and r
     return {x:m.elements[12],z:m.elements[14],s:optic.getY(i),angle:optic.getZ(i),red:color.g<.15};
   });
   for(const {x,approach:s} of thresholds) {
+    const end=s>0 ? stopway.south:stopway.north;
+    const pad=row.filter(p=>(p.x-x)*s>0);
+    assert.ok(pad.every(p=>p.red && p.s===-s));
+    assert.deepEqual(pad.filter(p=>p.x===end).map(p=>p.z),Array.from({length:21},(_,i)=>-30+3*i));
+    for(const side of [-1,1])assert.ok(pad.some(p=>p.z===side*strip.halfWidth && p.x===x+s*15));
     const bank=row.filter(p=>p.s===s && p.angle>0);
     assert.equal(bank.length,4);
     // The lenses sit 0.48 m in front of the 325 m station.

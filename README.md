@@ -86,7 +86,9 @@ To depart again from W1 in the same flight, keep the brake set and thrust at zer
 
 1. Select **Prepare 18 · 20 t**. The engines shut down, the fuel load changes to 20 tonnes and the tug connects. You can use **Playback speed** during ground handling.
 2. Choose **Push back**. The tow stops short of the runway. Check both directions before selecting **Enter 18**. Once lined up, the tug backs the aircraft another 74 m along the centreline. The distance counts down to release.
-3. Once the tug clears, choose **Start engines**. Wait for all four engines to reach idle and the flaps to reach 2. At **Release park**, tap **Park** and apply full thrust. Rotate at the indicated speed. The tow leaves 1,680 m for takeoff on 18. Allow for a longer stop on wet pavement. Even a short delay after reaching rotation speed can put the nose beyond the runway.
+3. Once the tug clears, choose **Start engines**. Wait for all four engines to reach idle and the flaps to reach 2. At **Release park**, tap **Park** and apply full thrust. Rotate at the indicated speed. The tow leaves 1,680 m for takeoff on 18. Allow for a longer stop on wet pavement.
+
+The **yellow chevrons** beyond either end mark emergency stopping pavement. Keep takeoffs, landings and taxi turns between the white thresholds. If you overrun in the simulator, the tyres still grip the next 60 m going south on 18 or 48 m going north on 36. Both jets keep you in control. Stop, set idle and stow reverse to use **Back to runway** without restarting your flight. With the parking brake set, use the same action in the flight menu.
 
 For a guided circuit choose **Gannet Bay · B3**. Switching airports begins a new flight.
 

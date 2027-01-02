@@ -1,6 +1,6 @@
 import * as T from "three";
 import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
-import { pavedHalfWidth,strip } from "./flight";
+import { pavedHalfWidth,stopway,strip } from "./flight";
 import { arrivalExit,exits,taxi } from "./taxiways";
 import { returnTaxiway } from "./returnTaxiway";
 import {wideStand,throat} from "./alderStand";
@@ -9,14 +9,68 @@ import { approachLights,thresholds } from "./approach";
 import type { WeatherFront } from "../city/weather/conditions";
 import { airfieldSurface } from "./airfieldSurface";
 
+// One asphalt mesh and one texture, with the same openings in the meadow.
+// The 7.5 m shoulders stop at the white thresholds.
+export const runwayPanels=[
+  [stopway.north,strip.end,-strip.halfWidth,strip.halfWidth],
+  [strip.end,strip.start,-pavedHalfWidth,pavedHalfWidth],
+  [strip.start,stopway.south,-strip.halfWidth,strip.halfWidth],
+] as const;
+const span=stopway.south-stopway.north;
+const middle=(strip.start+strip.end)/2;
+
+function runwayGeometry(){
+  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+  for(const [a,b,left,right] of runwayPanels){
+    const i=positions.length/3;
+    for(const x of [a,b])for(const z of [left,right]){
+      positions.push(x-middle,-z,0);
+      uv.push((x-stopway.north)/span,.5-z/(2*pavedHalfWidth));
+    }
+    indices.push(i,i+1,i+2,i+2,i+1,i+3);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+  g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+  g.setIndex(indices);
+  g.computeVertexNormals();
+  return g;
+}
+
+function paintStopways(c:CanvasRenderingContext2D){
+  for(const {x,approach:s} of thresholds){
+    const length=s>0 ? stopway.south-x:x-stopway.north;
+    c.save();
+    c.translate(x,0);
+    c.scale(s,1);
+    c.fillStyle="#41464a";
+    c.fillRect(0,-pavedHalfWidth,length,2*pavedHalfWidth);
+    c.fillStyle="#191c225c";
+    for(let i=0;i<length;i+=6)c.fillRect(i,-strip.halfWidth,.12,2*strip.halfWidth);
+    for(let z=-24;z<=24;z+=6)c.fillRect(0,z,length,.09);
+    // AC 150/5340-1M, Fig A-9. On these short stopways the first tip
+    // touches the sill, then a 45° pair every 15 m points back to it.
+    c.beginPath();
+    for(let d=0;d<=length-12;d+=15){
+      const side=Math.min(length-d-1,strip.halfWidth-1);
+      c.moveTo(d+side,-side);
+      c.lineTo(d,0);
+      c.lineTo(d+side,side);
+    }
+    c.lineWidth=1.55;c.strokeStyle="#292924";c.stroke();
+    c.lineWidth=1;c.strokeStyle="#ffca38";c.stroke();
+    c.restore();
+  }
+}
+
 function* pavement(random: () => number) {
   const asphalt = paint("#ffffff", 0, 0.97);
   // Bake paint into the surface so the lines never fight the pavement for
   // depth, even looking down the entire strip from the pilot seat.
   asphalt.map = yield* buildCanvasMap(8192, 512, function* (c) {
     const length=strip.start-strip.end, half=strip.halfWidth;
-    c.scale(8192/length,512/(2*pavedHalfWidth));
-    c.translate(-strip.end,pavedHalfWidth);
+    c.scale(8192/span,512/(2*pavedHalfWidth));
+    c.translate(-stopway.north,pavedHalfWidth);
     // Both shoulders are load-bearing pavement, outside the white edges.
     // Keep the exits in this same texture so there is no second coplanar mesh.
     c.fillStyle="#45494c";
@@ -34,10 +88,11 @@ function* pavement(random: () => number) {
         c.fillRect(x,z,8,.06);
       }
     }
+    paintStopways(c);
     for(let i=0;i<37000;i++){
       if(i%1024===0) yield;
       c.fillStyle=i%2 ? "#fff1":"#0001";
-      c.fillRect(strip.end+random()*length,(random()-.5)*2*pavedHalfWidth,.21,.12);
+      c.fillRect(stopway.north+random()*span,(random()-.5)*2*pavedHalfWidth,.21,.12);
     }
     c.fillStyle="#fffef0";
     for(const side of [-1,1])c.fillRect(strip.end,side*(half-.52)-.23,length,.46);
@@ -102,8 +157,8 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   const surface=yield* pavement(random);
   yield;
   airfieldSurface(surface,front,"runway");
-  const runway = mesh(world, new T.PlaneGeometry(strip.start - strip.end, 2 * pavedHalfWidth),
-    surface, [(strip.end + strip.start) / 2, 0, 0]);
+  const runway = mesh(world,runwayGeometry(),surface,[middle,0,0]);
+  runway.name="Port Alder / runway 18/36 and stopways";
   runway.rotation.x = -Math.PI / 2;
   runway.receiveShadow = true;
   approachLights(world,lamps,front);

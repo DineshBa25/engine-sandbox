@@ -5,6 +5,21 @@ import { advance, aero, depart, feet, flyover, newFlight, shortFinal, strip, typ
 import { landingWarning, practiceCall, touchdownReport } from "../src/aircraft/landing";
 import { cylinderPose, engineDisplay, newInspection, rodLength, stepCrank } from "../src/aircraft/engineCycle";
 
+test("Skyhawk stopways have runway braking but never offer a landing flare",()=>{
+  const roll=(x:number)=>{
+    const s={...newFlight(),runway:true,brake:false,x,speed:12};
+    advance(s,new Set(["brakes"]),.4);
+    return s;
+  };
+  const ref=roll(0);
+  for(const x of [strip.end-10,strip.start+20]){
+    const s=roll(x);
+    assert.equal(s.speed,ref.speed);
+    assert.equal(landingWarning(s),"Stopway · Brake");
+    assert.equal(practiceCall({...s,height:2,landingPractice:true}),"missed");
+  }
+});
+
 test("mounting the cutaway exposes the same engine in exterior views, not the cockpit", () => {
   const settings = newInspection();
   assert.equal(engineDisplay("engine", settings).showPlane, false);

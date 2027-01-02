@@ -1,6 +1,6 @@
 import {SceneShader} from "../SceneShader";
 import * as T from "three";
-import { pavedHalfWidth,strip } from "./flight";
+import { pavedHalfWidth,stopway,strip } from "./flight";
 import {southPath,standArc,standPath,standWidth,throat,wideStand} from "./alderStand";
 import { arrivalExit,elbow,exits,jetStand,returnLane,taxi } from "./taxiways";
 import type { WeatherFront } from "../city/weather/conditions";
@@ -81,6 +81,13 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       taxi.parallel-taxi.radius*(1-Math.cos(a)),green,.086);
   }
   for(const {x,approach:s} of thresholds) {
+    // Flush red stopway lights face a departing pilot only. No second
+    // green threshold or extension to the centreline on short final.
+    const limit=s>0 ? stopway.south:stopway.north;
+    for(let z=-strip.halfWidth;z<=strip.halfWidth;z+=3)
+      lens(limit,.052,z,red,.115,-s,0,threshold);
+    for(let d=15;d<Math.abs(limit-x)-5;d+=15)for(const side of [-1,1])
+      lens(x+s*d,.052,side*strip.halfWidth,red,.115,-s,0,threshold);
     for(let z=-strip.halfWidth;z<=strip.halfWidth;z+=3) {
       lens(x-s,.084,z,"#23ff9b",.138,s,0,threshold);
       lens(x-s,.084,z,red,.138,-s,0,threshold);
@@ -276,8 +283,11 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
         if(signal<0.) {
           if(signal< -1.5){
             if(!taxiPavement(pavement))discard;
-          }else if(abs(pavement.y)>${pavedHalfWidth.toFixed(1)} || pavement.x<${strip.end.toFixed(1)}
-            || pavement.x>${strip.start.toFixed(1)}) discard;
+          }else{
+            bool beyond=pavement.x<${strip.end.toFixed(1)} || pavement.x>${strip.start.toFixed(1)};
+            if(abs(pavement.y)>(beyond ? ${strip.halfWidth.toFixed(1)} : ${pavedHalfWidth.toFixed(1)}) ||
+                pavement.x<${stopway.north.toFixed(1)} || pavement.x>${stopway.south.toFixed(1)})discard;
+          }
           float ripple=.8+.2*sin(pavement.x*4.6+sin(pavement.y*32.));
           falloff=smoothstep(-.11,.01,point.x)*(1.-smoothstep(.04,.89,point.x))
             *exp(-4.*point.y*point.y)*ripple;

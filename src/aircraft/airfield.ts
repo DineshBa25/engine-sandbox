@@ -5,10 +5,10 @@ import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
 import { buildNow } from "../city/entry";
 import { paintFields } from "./fields";
 import {airfieldSurface} from "./airfieldSurface";
-import { buildRunway } from "./runway";
+import { buildRunway, runwayPanels } from "./runway";
 import { harbor, river, seeded } from "../city/plan";
 import { lighting, skyDome } from "../city/lighting";
-import { pavedHalfWidth, strip } from "./flight";
+import { pavedHalfWidth } from "./flight";
 import { arrivalExit,exits,taxi } from "./taxiways";
 import { garages, lane, run } from "../city/parking/sites";
 
@@ -102,7 +102,7 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
 export function fieldSurface(...districts:GroundOpening[]) {
   const openings = [
     [river.north, river.south, harbor, river.end],
-    [strip.end, strip.start, -pavedHalfWidth, pavedHalfWidth],
+    ...runwayPanels,
     ...garages.filter(g => !g.private).map(g => [g.x - lane, g.x + lane, g.z, g.z + run]),
     ...districts,
   ];

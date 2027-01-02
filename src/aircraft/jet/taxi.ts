@@ -1,8 +1,8 @@
 import {atBay,bay,bayPaved,e4,grassAt,onAirportIsland} from "../gannet";
 import {inWater} from "../../city/plan";
-import {knots,strip} from "../flight";
-import {bayGrassCue,runwayBearing} from "../runwayRecovery";
-import {arrivalExit,exits,jetStand,paved,taxi} from "../taxiways";
+import {knots,onStopway,strip} from "../flight";
+import {bayGrassCue,runwayBearing,stopwayCue} from "../runwayRecovery";
+import {arrivalExit,exits,jetStand,paved,taxi,taxiPavement} from "../taxiways";
 import {clamp,rad} from "./engines";
 import type {Jet} from "./flight";
 
@@ -45,14 +45,16 @@ function hitsStands(s:Jet,cos:number,sin:number){
     !clearOfStands(s.x+20.77*cos,s.z+20.77*sin);
 }
 
-function soft(remote:boolean,x:number,z:number){
-  return remote ? grassAt(bay.z-z,x-bay.x):!paved(x,z,0);
+function contact(s:Jet,remote:boolean,x:number,z:number,share:number){
+  if(remote ? grassAt(bay.z-z,x-bay.x):!paved(x,z,0))s.grass+=share;
+  else if(!remote && onStopway(x,z))s.stopway=true;
 }
 
 // Approximate static load shares. A nose wheel reaching the edge should
 // not put both main trucks on grass, or take control away from the pilot.
 export function wheelSurface(s:Jet){
   s.grass=0;
+  s.stopway=false;
   if(s.height || s.failed)return;
   const remote=atBay(s);
   if(remote ? !onAirportIsland(bay.z-s.z,s.x-bay.x):inWater(s.x,s.z)){
@@ -65,9 +67,9 @@ export function wheelSurface(s:Jet){
     return;
   }
   const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
-  if(soft(remote,x-mainOffset*sin,z+mainOffset*cos))s.grass+=.44;
-  if(soft(remote,x+mainOffset*sin,z-mainOffset*cos))s.grass+=.44;
-  if(soft(remote,s.x+noseStation*cos,s.z+noseStation*sin))s.grass+=.12;
+  contact(s,remote,x-mainOffset*sin,z+mainOffset*cos,.44);
+  contact(s,remote,x+mainOffset*sin,z-mainOffset*cos,.44);
+  contact(s,remote,s.x+noseStation*cos,s.z+noseStation*sin,.12);
 }
 
 export function onJetPavement(s:Jet,taxiing:boolean){
@@ -85,9 +87,9 @@ export function onJetPavement(s:Jet,taxiing:boolean){
   const cos=Math.cos(s.heading),sin=Math.sin(s.heading);
   if(hitsStands(s,cos,sin))return false;
   const x=s.x+mainStation*cos,z=s.z+mainStation*sin;
-  return paved(x-mainOffset*sin,z+mainOffset*cos,.44)
-    && paved(x+mainOffset*sin,z-mainOffset*cos,.44)
-    && paved(s.x+noseStation*cos,s.z+noseStation*sin,.31);
+  return taxiPavement(x-mainOffset*sin,z+mainOffset*cos,.44)
+    && taxiPavement(x+mainOffset*sin,z-mainOffset*cos,.44)
+    && taxiPavement(s.x+noseStation*cos,s.z+noseStation*sin,.31);
 }
 
 // Cross-track error is positive to the pilot's right on the J1 lead-in.
@@ -104,6 +106,7 @@ export function standPosition(s:Jet){
 }
 
 export function taxiCue(s:Jet){
+  if(!s.height && !s.failed && s.stopway && !s.grass)return stopwayCue(s.speed);
   if(!s.height && !s.failed && s.grass){
     if(atBay(s))return bayGrassCue(bay.z-s.z,s.x-bay.x,s.heading);
     return runwayBearing(s.z,Math.min(strip.start,Math.max(strip.end,s.x))-s.x,s.heading);

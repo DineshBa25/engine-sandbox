@@ -1,4 +1,4 @@
-import {pavedHalfWidth,strip} from "./flight";
+import {onRunwaySurface,pavedHalfWidth,strip} from "./flight";
 import {standWidth,wideStand} from "./alderStand";
 
 // Metres in Port Alder. A and B open onto the terminal apron. C serves
@@ -25,6 +25,12 @@ export function elbow(angle:number,offset=0){
 // Support the whole tire footprint where surfaces meet. Front and rear
 // axles can occupy different pieces of pavement in the same turn.
 export function paved(x:number,z:number,margin:number){
+  return onRunwaySurface(x,z,margin) || taxiPavement(x,z,margin);
+}
+
+// Keep planned taxi operations clear of the emergency surface, including
+// when only the nose wheel projects past the end of the runway.
+export function taxiPavement(x:number,z:number,margin:number){
   if(x<strip.end+margin || x>strip.start-margin || z>pavedHalfWidth-margin)return false;
   if(z>=-pavedHalfWidth+margin)return true;
   if(x<returnLane.left)

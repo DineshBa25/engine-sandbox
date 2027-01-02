@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { pavedHalfWidth,strip } from "../src/aircraft/flight";
+import { pavedHalfWidth,stopway,strip } from "../src/aircraft/flight";
 import { engines,length,noseGear,span,trucks } from "../src/aircraft/widebody/dimensions";
 import { southPath,standArc,standPath,wideStand } from "../src/aircraft/alderStand";
 import { pushStop,standStop,tractorPose } from "../src/aircraft/widebody/alderTaxi";
@@ -50,6 +50,23 @@ test("the full-size A380 clears the 36 corridor and the visitor bay stays outsid
   }
   assert.ok(!paved(driver.x,driver.z,0) && !city.solids.blocked(driver.x,driver.z,0,3.1));
   assert.ok(driver.z<taxi.parallel-22 && Math.abs(driver.x-exits[0].x)>8);
+});
+
+test("both stopways clear the A380 span and protect the circuit without closing either road",()=>{
+  for(const [x,end,road,s] of [[strip.end,stopway.north,-1750,-1],[strip.start,stopway.south,150,1]]){
+    for(let i=x;i!==end+s;i+=s){
+      for(let z=-40;z<=40;z+=2)assert.ok(!city.solids.blocked(i,z,0,1.5),`obstacle at ${i},${z}`);
+      assert.ok(paved(i,strip.halfWidth,0));
+      if(i!==x)assert.ok(!paved(i,strip.halfWidth+.1,0));
+    }
+    assert.ok(paved(x,0,.44) && !paved(end,0,.44) && !paved(end+s,0,0));
+    for(const position of [end-s,road]){
+      const sim=circuit();
+      sim.update(0,{...driver,x:position,z:1},home.plane,false);
+      sim.update(20,driver,home.plane,false);
+      assert.equal(sim.tracks[0].missed,position!==road);
+    }
+  }
 });
 
 test("both D curves keep the engines and all wheel pairs on pavement and clear the apron masts",()=>{

@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {Circuit} from "../src/aircraft/widebody/circuit";
 import {approachSignal} from "../src/aircraft/widebody/ils";
-import {strip} from "../src/aircraft/flight";
+import {stopway,strip} from "../src/aircraft/flight";
 import {softSurface} from "../src/aircraft/widebody/airfield";
 import {arrivalExit,taxi} from "../src/aircraft/taxiways";
 import {release18,standArc,wideStand} from "../src/aircraft/alderStand";
@@ -213,10 +213,12 @@ test("the A380 keeps the same airframe from 36 final through W1 and the departur
   assert.equal(s.landingRunway,"36");
 });
 
-test("an immediate wet rejection at rotation speed after the W1 tow stops with the nose on 18",()=>{
+function wetReject(delay:number){
   const s=returnFromW1(),pilot=s.manual!;
+  let rotate=-1;
   for(let i=0;i<1600;i++){
-    if(!pilot.reverse && s.airspeed*1.94384>=s.fuel.rotation){
+    if(rotate<0 && s.airspeed*1.94384>=s.fuel.rotation)rotate=i;
+    if(rotate>=0 && !pilot.reverse && (i-rotate)*.05>=delay){
       pilot.throttle=0;
       pilot.inputs.brakes=1;
       pilot.reverse=true;
@@ -227,5 +229,22 @@ test("an immediate wet rejection at rotation speed after the W1 tow stops with t
     if(pilot.reverse && s.speed<.01)break;
   }
   assert.ok(pilot.reverse && !pilot.failed && s.speed<.01 && !s.height);
+  return s;
+}
+
+test("an immediate wet rejection at rotation speed after the W1 tow stops with the nose on 18",()=>{
+  const s=wetReject(0);
   assert.ok(strip.start-s.v-pivot>15);
+  assert.ok(!s.gearState.pavement.stopway && !s.manual!.canReturn(s));
+});
+
+test("a half-second delay in a wet reject puts the nose gear on the 18 stopway with a voluntary tow",()=>{
+  const s=wetReject(.5),pilot=s.manual!;
+  assert.ok(s.v+pivot-noseGear>strip.start && s.v+pivot<stopway.south-20);
+  assert.ok(s.gearState.pavement.stopway && !s.standOption && pilot.canReturn(s));
+  assert.equal(pilot.cue(s),"Stopway · Stopped");
+  const {cores,elapsed}=s;
+  pilot.returnToRunway(s);
+  assert.ok(s.manual===pilot && s.cores===cores && s.elapsed===elapsed && pilot.flap===2);
+  assert.ok(pilot.park && !s.gearState.pavement.stopway && !pilot.canReturn(s));
 });

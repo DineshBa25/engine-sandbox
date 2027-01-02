@@ -5,7 +5,7 @@ import {bay} from "../src/aircraft/gannet";
 import {canReturnToRunway,returnToRunway} from "../src/aircraft/jet/recovery";
 import {advanceJet,enginePrompt,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
 import {applyJetSwitch} from "../src/aircraft/jet/inputs";
-import {noseStation,onJetPavement,taxiCue,taxiSteering} from "../src/aircraft/jet/taxi";
+import {noseStation,onJetPavement,taxiCue,taxiSteering,wheelSurface} from "../src/aircraft/jet/taxi";
 import {beginLineup,beginTaxiIn,beginTaxiOut} from "../src/aircraft/jet/taxiGuide";
 import {callTug,canCallTug,standZ} from "../src/aircraft/jet/pushback";
 import {dockingCue} from "../src/city/aviation/docking";
@@ -36,6 +36,18 @@ test("738 can steer off runway 36 at 75 knots, return to asphalt and stop withou
   assert.ok(!s.grass && s.speed*knots>65);
   run(11,0,1);
   assert.ok(!s.failed && !s.speed && Math.abs(s.z)<6 && s.elapsed>35);
+});
+
+test("738 nose wheels crossing either threshold retain grip but leave the taxi envelope",()=>{
+  for(const [x,heading] of [[strip.end+9,0],[strip.start-9,Math.PI]]){
+    const s={...jetFlight("runway"),x,heading,speed:6,brake:false};
+    wheelSurface(s);
+    assert.ok(!s.grass && s.stopway && !onJetPavement(s,true));
+    assert.equal(taxiCue(s),"Stopway · Brake");
+    assert.ok(!canReturnToRunway(s,true));
+    s.speed=0;s.throttle=0;
+    assert.ok(returnToRunway(s,true) && !s.stopway && s.brake);
+  }
 });
 
 test("738 grass directions follow the nose, including past thresholds and between the Bay strips",()=>{

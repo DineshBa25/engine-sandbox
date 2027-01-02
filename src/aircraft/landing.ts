@@ -1,4 +1,5 @@
-import {degrees,feet,mixtureCutoff,overRunway,runwayTrack,strip,type Flight} from "./flight";
+import {degrees,feet,mixtureCutoff,onStopway,overRunway,runwayTrack,strip,type Flight} from "./flight";
+import {stopwayCue} from "./runwayRecovery";
 
 const hardLandingRate=360;
 
@@ -26,6 +27,7 @@ export function practiceCall(s:Flight) {
 export function landingWarning(s:Flight) {
   if(!s.height && (s.touchdown>hardLandingRate || s.landedOffRunway) && s.elapsed-s.landingTime<6)
     return touchdownReport(s);
+  if(!s.height && onStopway(s.x,s.z))return stopwayCue(s.speed);
   if(practiceCall(s)==="missed" && s.ignition && s.fuel>0 && s.mixture>mixtureCutoff)
     return "Go around";
 }

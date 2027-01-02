@@ -8,7 +8,7 @@ import {towing} from "./pushback";
 export function canReturnToRunway(s:Jet,shortcut=false){
   if(s.start==="hangar" || s.height || s.gear!==1 || towing(s))return false;
   if(s.failed)return !shortcut && (s.failed==="Water contact" || (s.failed==="Terrain or obstacle" && s.grass>0));
-  return !s.auto && s.grass>0 && (!shortcut || stoppedForTow(s.speed,s.throttle,s.brake,s.reverse));
+  return !s.auto && (s.grass>0 || s.stopway) && (!shortcut || stoppedForTow(s.speed,s.throttle,s.brake,s.reverse));
 }
 
 // A pilot-requested tow, never a consequence of crossing a pavement edge.
@@ -36,7 +36,7 @@ export function returnToRunway(s:Jet,shortcut=false){
   s.throttle=0;s.brake=true;s.pedal=1;
   s.reverse=s.spoiler=false;s.speedBrakeMode="manual";
   s.auto=s.recoveryWind=s.missed=s.flareActive=s.stalled=s.overspeed=s.warning=false;
-  s.gearDown=true;s.failed="";s.grass=0;s.leg=arrived ? "Arrived":"Departure";
+  s.gearDown=true;s.failed="";s.grass=0;s.stopway=false;s.leg=arrived ? "Arrived":"Departure";
   s.turnBias=0;s.fd.leg=undefined;s.fd.next=0;s.fd.flyover=false;
   return true;
 }

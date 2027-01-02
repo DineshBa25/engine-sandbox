@@ -1,5 +1,9 @@
 import {bay} from "./gannet";
 
+export function stopwayCue(speed:number){
+  return speed>.1 ? "Stopway · Brake":"Stopway · Stopped";
+}
+
 // Bearing to the nearest point on the finite centreline, measured from
 // the aircraft nose even in rear-facing views. Heading clockwise from north.
 export function runwayBearing(east:number,south:number,heading:number){

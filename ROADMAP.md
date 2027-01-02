@@ -16,6 +16,7 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [x] Enlarge Port Alder 18/36 to 1,740 × 60 m with paved shoulders. Verify a light A380 departure, rainy arrival, exit D and parking at W1. Check engine, wingtip, wheel and sign clearances, move visitor parking off the strip and preserve the Skyhawk and 738 routes.
 - [x] Widen W1 for service lanes, light the apron and let the A380 shut down, push back along D, hold short and depart on 18 after landing on 36.
 - [x] Tow the A380 closer to the 18 threshold. Check the tractor return, tail margin, normal takeoff and wet stops at rotation speed.
+- [x] Add marked emergency stopways at both ends. Keep normal takeoff, landing and taxi limits intact, preserve both streets and allow an optional tow after stopping.
 - [ ] Assess longer runway options and ground access before offering heavier fuel loads at W1. Protect both approaches, Depot Road and the visitor entrance.
 - [x] Use the excess curb width for a second travel lane each way on the 33 blocks from Harbor Drive to Airport Road on Terminal, Exchange and Central. Preserve the residential stretches, bus route, taxi ranks and parking at destinations.
 - [x] Separate directions to the visitor bays from the taxi rank. Give the gate a marked exit, a path to the scope, lighting and signs visible from Terminal Road. Keep taxiway A clear.

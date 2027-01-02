@@ -7375,3 +7375,32 @@ Frame samples below use Chromium with software WebGL. Each before and after pair
 | Northbank, Sierra in daylight, stopped | 873 → 873 | 1,398,431 → 1,398,245 | 571.9 → 569.4 |
 
 The desktop Sierra driver's view included 133 mirror submissions in both builds. The last rainy Integra test, on the opposite bank using signed build 1798887506, placed both pedal targets fully in bounds through 320 × 568, 390 × 844, 768 × 1,024, 568 × 320 and 844 × 390. After rotation, touch at the top of each pedal reached 100% and release returned to zero. The car travelled 15.53 m before stopping in the curb lane. Chromium ran the packaged frontend with touch emulation. Physical WebView latency and frame pacing remain unmeasured.
+
+## Port Alder · emergency stopping pavement · 2027-01-02
+
+The A380 left W1 on the existing tow to 18 or began at the usual start on 36. Both tests used a 20 t dispatch load, still air, saturated pavement, a 50 ms step and idle thrust with full brakes and reverse after reaching 134 kt. The table gives metres from the aircraft nose to the end of the hard surface. Negative values indicate overhang past the pavement. The nose axle is 4.97 m aft. The comparison uses 34a2bc9 before either stopway.
+
+| Delay | 18 before | 18 after | 36 before | 36 after |
+| --- | ---: | ---: | ---: | ---: |
+| None | 20.9 | 80.9 | 37.0 | 85.0 |
+| 0.50 s | −33.5 | 26.1 | −17.5 | 30.3 |
+| 0.65 s | −55.1 | 9.6 | −33.9 | 13.7 |
+| 0.80 s | −76.2 | −7.0 | −55.7 | −2.8 |
+| 1.00 s | −104.3 | −28.8 | −83.9 | −24.7 |
+
+At 0.8 s the nose wheels were 2.0 m beyond the new southern edge. On 36 the nose projected over grass but the wheels retained 2.1 m. Dry stops with 0.5 s delay still ended inside the white thresholds. Adding pavement changes grip once the wheels cross the former edge. It leaves the distance used for normal takeoff unchanged. The wet takeoffs reached 10.7 m height after 1,193.4 m in both directions to the nearest 0.1 m. These figures describe the simulation only.
+
+The mesh now has six triangles instead of two. The same texture covers the complete strip and the existing instanced lamp draw includes 52 additional directional red lenses. The ground grid cuts out each pad to avoid overlapping triangles. The wet reflection shader clips at the narrower stopway sides.
+
+Chromium with software WebGL rendered these frames at matching flight cues. Daylight used the production bundle at 1,366 × 768. Night rain used files extracted from the signed APKs at 844 × 390 with touch emulation. Counts cover renderer submissions and estimated triangles. The camera changes, traffic, streamed models and collection of unused memory can vary between runs.
+
+| Flight sample | Submissions | Triangles | Used JS heap, MiB |
+| --- | ---: | ---: | ---: |
+| Day, cockpit on 36 at 108 ft | 590 → 590 | 1,079,645 → 1,081,383 | 589.3 → 578.4 |
+| Day, chase above Alder Boulevard at 76 ft | 332 → 374 | 945,914 → 971,876 | 592.8 → 565.5 |
+| Rain, chase above Alder Boulevard at 76 ft | 433 → 422 | 908,678 → 890,730 | 564.9 → 566.7 |
+| Rain, tractor clearing 18 | 120 → 120 | 439,198 → 439,558 | 579.1 → 572.7 |
+| Rain, flight deck with 33 kt remaining | 147 → 147 | 487,350 → 485,816 | 592.6 → 593.1 |
+| Rain, overhead after the abort | 139 → 139 | 501,886 → 501,832 | 600.3 → 587.5 |
+
+The daylight chase sample had 42 more submissions. The rainy chase sample had 11 fewer. The runway itself still uses a single draw. Check repeated camera changes on hardware. From page navigation to the test's first flight step took 103.0 s before and 199.8 s after on desktop, 99.4 s and 191.1 s for the touch aborts. The latter runs overlapped other browser and test workers on four shared CPUs. The harness advances a synthetic clock and skips unpresented draws. These numbers cannot isolate startup cost or establish Android frame times.

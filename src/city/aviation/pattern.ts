@@ -1,4 +1,4 @@
-import { strip } from "../../aircraft/flight";
+import { stopway,strip } from "../../aircraft/flight";
 import {airfieldParking} from "../plan";
 import type { Point, Pose } from "../plan";
 
@@ -106,9 +106,9 @@ export function circuit() {
   let misses:(Miss|null)[]=flightLine.map(()=>null);
   function update(time:number,car:Pose,pilot:Pose,live:boolean,walker?:Pick<Pose,"x"|"z"|"height">) {
     const occupied=(p:Pick<Pose,"x"|"z"|"height">)=>
-      p.height<6 && Math.abs(p.z)<strip.halfWidth+3 && p.x>=strip.end && p.x<strip.start;
+      p.height<6 && Math.abs(p.z)<strip.halfWidth+3 && p.x>=stopway.north && p.x<=stopway.south;
     const conflict=occupied(car) || walker && occupied(walker) ||
-      (live || pilot.x< -70) && pilot.x<500 && pilot.x>strip.end && pilot.height<105 && Math.abs(pilot.z)<68;
+      (live || pilot.x< -70) && pilot.x<500 && pilot.x>=stopway.north && pilot.height<105 && Math.abs(pilot.z)<68;
     for(let i=0;i<tracks.length;i++) {
       const {s,turn}=station(time,i);
       const decision=misses[i];

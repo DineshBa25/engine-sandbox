@@ -1,4 +1,5 @@
 import {airportIsland,apronGrid,bay} from "../gannet";
+import {onStopway} from "../flight";
 import {alderEdge,softSurface} from "./airfield";
 import type {Circuit} from "./circuit";
 import type {Leg} from "./undercarriage";
@@ -50,6 +51,7 @@ export function runwayTexture(u:number,v:number){
 
 export class GroundLoad{
   grass=0;
+  stopway=false;
   marks=0;
   nose=0;
   main=0;
@@ -62,6 +64,7 @@ export class GroundLoad{
 
   advance(s:Circuit,legs:Leg[],dt:number,sink:number){
     this.grass=0;
+    this.stopway=false;
     this.noseBump=this.mainBump=0;
     this.common=this.split=0;
     this.nose*=Math.exp(-dt*18);
@@ -91,6 +94,7 @@ export class GroundLoad{
         const dz=z+leg.dz-axle.offset*tilt*sb;
         const arm=dx*cp+(dy*cb-dz*sb)*sp,side=dz*cb+dy*sb;
         const u=s.u+arm*sn-side*cs,v=s.v+arm*cs+side*sn;
+        if(s.alder && onStopway(v,-u))this.stopway=true;
         const soft=axle.grass=!!s.manual && softSurface(s.alder,u,v);
         if(soft)this.grass+=share;
         // Retain the latest spin-up per axle in runway coordinates.

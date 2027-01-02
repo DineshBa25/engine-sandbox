@@ -7,6 +7,14 @@ export const degrees = 180 / Math.PI;
 // leaves 70 m to Depot Road. A paved shoulder is outside each white edge.
 export const strip = { start: 60, end: -1680, halfWidth: 30, shoulder: 7.5 };
 export const pavedHalfWidth=strip.halfWidth+strip.shoulder;
+// The chevrons support an overrun. They do not move either threshold.
+export const stopway={north:strip.end-48,south:strip.start+60};
+export function onRunwaySurface(x:number,z:number,margin=0){
+  return Math.abs(z)<=strip.halfWidth-margin && x>=stopway.north+margin && x<=stopway.south-margin;
+}
+export function onStopway(x:number,z:number){
+  return (x<strip.end || x>strip.start) && onRunwaySurface(x,z);
+}
 
 export function overRunway({x,z}:Pick<Flight,"x"|"z">) {
   return Math.abs(z)<strip.halfWidth && x>strip.end && x<strip.start;
@@ -189,8 +197,9 @@ function motion(s: Flight, density: number, dt: number, grip:number, windEastKt:
   const forward = thrust * Math.cos(s.pitch) - drag * Math.cos(path) - verticalLift * Math.sin(path);
   const upward = thrust * Math.sin(s.pitch) + verticalLift * Math.cos(path) - drag * Math.sin(path);
   const onStrip = overRunway(s);
+  const firm=onRunwaySurface(s.x,s.z);
   const weight=clamp(1-upward/(mass*g),0,1);
-  const friction=grounded ? weight*((onStrip ? .16:.65)+s.pedal*(onStrip ? 5.4:3.3)*grip):0;
+  const friction=grounded ? weight*((firm ? .16:.65)+s.pedal*(firm ? 5.4:3.3)*grip):0;
   s.load=grounded ? 1:lift/(mass*g);
   s.speed = Math.max(0,s.speed+(forward/mass-friction)*dt);
   s.climb += (upward / mass - g) * dt;
