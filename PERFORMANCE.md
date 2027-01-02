@@ -7074,3 +7074,41 @@ For a separate timing check, started two 320 × 568 Auto pages in the same brows
 The median time increased from 593.65 to 609.05 ms. The median of individual paired changes was +19.2%, with the new scene faster in 8 of 24 pairs. Times varied from 302 to 1540 ms on the old build and 401 to 2661 ms on the new one. Median draws increased from 104 to 114 and triangles from 471,214 to 475,889. Browser GPU process CPU time went from a median of 1240 to 1720 ms across the software renderer's threads. The old view was mostly lawn and sky. The new one fills the screen with the guide, tree and flowers.
 
 After garbage collection the pages used 555.69 and 555.85 MiB of JS heap respectively. The last frames had 408 and 387 geometries, 37 and 38 textures. The close view has a measurable cost on this setup. Check it with an Android GPU before drawing conclusions about phone frame rates.
+
+### Reading the Meadow Trail map · 2027-01-02
+
+A parked Sierra and a walk across Southport reproduced the slow frame at the map in build 1798855763. In a 320 × 568 touch viewport with a 640 × 1048 drawing buffer, repeated the same daylight draw with a one-pixel readback. Shuffled five variations each round and retained 11 rounds after two warmups. On this software renderer, the full view took a median 632 ms. Hiding the two tree batches gave 612 ms, hiding the flower mesh gave 758 ms and hiding the guide gave 633 ms. Hiding 15 large groups with standard materials gave 483 ms. The samples varied considerably. These diagnostic runs suggested checking the amount of city geometry behind and beside the reader. The shipped scene keeps the plants and trees.
+
+To isolate changes in visibility, repeated the walk at the same camera angles after `7e73c39` and `7a2062b` with the previous artwork. The table counts all passes. The final column counts pixels where any colour channel changed by more than four levels out of 255 in a full screenshot, including controls.
+
+| View | Screenshot | Draws before → after | Triangles before → after | Changed by over 4 |
+| --- | --- | ---: | ---: | ---: |
+| Facing the guide | 640 × 1136 | 114 → 109 | 474,899 → 248,121 | 2 |
+| Landscape | 1688 × 780 | 372 → 366 | 1,028,734 → 909,048 | 17 |
+| Close landscape | 1688 × 780 | 373 → 366 | 1,025,081 → 840,519 | 50 |
+| Close portrait | 640 × 1136 | 114 → 106 | 472,435 → 181,253 | 1 |
+| Reading directions | 780 × 1688 | 108 → 99 | 378,526 → 158,792 | 0 |
+| Roof and gate | 2048 × 1536 | 141 → 134 | 610,940 → 393,560 | 62 |
+| Toward the path | 2560 × 1440 | 96 → 96 | 629,139 → 619,911 | 54 |
+| Back toward town | 1688 × 780 | 812 → 811 | 1,412,608 → 1,326,296 | 3 |
+
+The first build with new artwork, 1798858986, adds 48 rows to the shared 1024 px sheet. The cedar and stone cost 192 KiB in RGBA8, about 256 KiB with mipmaps. The guide faces and new supports still use one draw. This first version kept copies of transforms and colours so garage doors could finish moving off screen. In the daytime 320 px walk the JS heap sample at the map rose from 568.32 to 629.47 MiB. This build stayed in development.
+
+With the same generated city in Node, 827,983 instances qualified for grouping. Replacing each copy of 19 floats with two 16-bit indices saved 59,578,232 bytes in measured ArrayBuffer storage, from 199,066,545 to 139,488,313 bytes. V8 heap used after two garbage collections dropped from 137,311,768 to 128,370,568 bytes. All eight camera poses in the scene probe retained the same counts, including the turns away from the map, Pine Hills and downtown. These figures describe the scene generator, which runs without WebGL.
+
+Compared the previous production build 1798855763 to 1798860294 in Chromium. Drove the Integra in daylight and the Sierra at night in rain from Marina Way into the parking bay, then walked to the farm. Auto graphics, DPR 2, a controlled clock and a draw probe were active. Unpresented frames skipped GPU work. Traffic, weather and exact footsteps vary. Both 320 px walks used a 463 × 759 drawing buffer. Their 640 × 1136 screenshots include the browser page and touch controls.
+
+| View | Draws before → after | Triangles before → after |
+| --- | ---: | ---: |
+| Day, 320 px at map | 119 → 116 | 481,009 → 245,181 |
+| Day, tablet at arch | 140 → 136 | 680,908 → 495,484 |
+| Day, close landscape | 357 → 352 | 1,018,008 → 833,424 |
+| Rain, 320 px at map | 106 → 95 | 435,175 → 220,717 |
+| Rain, tablet at arch | 138 → 119 | 572,319 → 385,375 |
+| Rain, close landscape | 282 → 270 | 761,748 → 605,308 |
+
+In daylight at 320 px both builds reported 635 geometries and 74 textures. The sampled JS heap changed from 568.32 to 566.78 MiB. In rain the values were 688 to 696 geometries, 73 textures in both, and 559.19 to 567.47 MiB. The first usable driving frame on this host took 223.3 s in daylight and 256.3 s in rain with compilation and other tests running concurrently. The old runs took 148.8 and 240.8 s under different load. These times include shader compilation, instrumentation and contention in software WebGL.
+
+A separate stationary comparison used two parked Sierra pages in the same Chromium browser. Walked to the map at the same heading with 640 × 1048 buffers and waited for the other jobs to finish. Alternated which page went first, dropped four warmup pairs and retained 24. Each timed sample included three steps, a presented draw and a one-pixel synchronous readback. The median triangle count fell from 475,727 to 249,337 and median draws from 112 to 111. After garbage collection the pages used 555.50 and 554.01 MiB of JS heap. The final counts were 385 and 387 geometries and 38 textures each.
+
+The median times were 957.3 and 980.6 ms. The new build was faster in 13 pairs with a median paired change of −4.8%. Individual times ranged from 520 to 4602 ms. That spread and the difference between the two comparisons leave the effect on frame time uncertain. Check frame pacing on an Android GPU. In a separate driving check at Pine Hills with the mirror on, the Integra driver view went from 4,294,057 to 3,823,825 triangles and from 909 to 907 draws. That view still has substantial rendering cost.

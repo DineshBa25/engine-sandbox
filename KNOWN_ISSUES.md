@@ -1343,6 +1343,8 @@ Stay on the stripes and look both ways before stepping out. A vehicle that has a
 
 ### Marina Gardens on a phone
 
+In a narrow portrait view, the edges of the map can extend beyond the screen at arm’s length. Take a step back to see both ends or choose **Read trail map** for directions. The new roof slopes toward the flower bed. Rain passes through the overhang because the weather effect does not simulate shelter at the kiosk.
+
 The garden is on the parking side of Southport Road. Choose South Inlet for the parking bay and Orchard Farm for the farmhouse. The beds use overlapping leaf sprays, with additional stalks and raised petals nearby. Viewed from directly above, the canopy of the small plants can look thin. The street lights use baked pools on the ground, so shadows from individual leaves do not move within those pools.
 
 The signed package passed the Android file, signature and permission checks. The driving and walking captures use Chromium with the packaged game files. Installation, sustained frame times and the appearance of the fine foliage in motion on a physical phone remain unverified.

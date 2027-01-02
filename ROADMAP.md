@@ -2,9 +2,18 @@
 
 Start each checkpoint with the open defects and the latest measured results. Keep the existing mechanical models, inspection views and shared Port Alder world intact.
 
-## Current focus · Port Alder
+## Current focus · One interface for desktop and Android
 
-Work along Harbor drive in both directions, starting on Pine Avenue. Check each section from the driver’s seat and on foot in daylight, darkness and rain. Keep the shared flight world working while the city takes priority.
+Refine the current game before expanding it. Use the same visual language, controls and terminology in the desktop browser, mobile browser and packaged app. Adapt the spacing and input areas to the screen and input device. Leave the road and horizon visible. Keep the large transparent touch areas, keyboard shortcuts, controller support, tilt and saved preferences.
+
+- [ ] Compare the driving and walking controls side by side, including the change between modes. Fix inconsistent labels, states, spacing and alignment.
+- [ ] Check the existing map, tools, control settings and dialogs for consistent actions, focus, dismissal and safe areas.
+- [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.
+- [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm. Keep expansion work on hold.
+
+## Existing city routes
+
+Work along Harbor drive in both directions, starting on Pine Avenue. Check each section from the driver’s seat and on foot in daylight, darkness and rain. Keep the shared flight world working.
 
 - [x] Give the path through Orchard Farm's wheat a destination and extend the ground shadows to the trees at the top.
 - [x] Give the apple rows smaller fruiting shoots, forked branches, distinct leaf edges and grass along the mulch. Keep the track through the field gate clear.
@@ -1213,7 +1222,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 - [x] Give both Southport crossings paired warning signs, passive detection and pedestrian confirmation lamps. Preserve saved walks and flashes during a flight handoff.
 - [x] Connect the park sidewalk to the lit trail map. Keep the visitor on the roadside edge so the route between the map, bench and gate stays open.
-- [ ] Profile the tree canopy and planters from the map at 320 px. Compare the cost of shading hidden foliage with the view looking back through the gate.
+- [x] Profile the canopy, flower beds and city behind the map at 320 px. Check the sight line back through the gate after reducing the work behind the sign.
+- [x] Keep garage doors and gates moving when their street goes out of view. Check partial openings and the rear camera.
+- [x] Enlarge the trail distances and landmark names. Give each guide cedar posts and stone footings. Pitch the kiosk roof away from the reader.
 - [ ] Check the lanterns in motion on a physical Android phone at minimum and default resolution.
 
 - [x] Join the South Inlet parking bay to the park path, use the same grade for the paving and walking height, and light the route in rain.
