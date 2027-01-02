@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
-import { strip } from "../src/aircraft/flight";
-import { arrivalExit, elbow, returnLane, taxi } from "../src/aircraft/taxiways";
+import { pavedHalfWidth,strip } from "../src/aircraft/flight";
+import { engines,length,span,trucks } from "../src/aircraft/widebody/dimensions";
+import { standPath,wideStand } from "../src/aircraft/alderStand";
+import { standStop } from "../src/aircraft/widebody/alderTaxi";
+import { pivot } from "../src/aircraft/widebody/taxiPath";
+import { sections } from "../src/aircraft/widebody/wingPlan";
+import { arrivalExit, elbow, exits, paved, returnLane, taxi } from "../src/aircraft/taxiways";
 import { airframe } from "../src/city/aviation/airframe";
 import { airport } from "../src/city/aviation/apron";
 import { airTraffic, stands } from "../src/city/aviation/traffic";
@@ -25,6 +30,49 @@ districts(city);
 const scan=airport(city);
 const fly=airTraffic(city);
 const driver={...home.truck,...destinations[5]};
+
+test("the full-size A380 clears the 36 corridor and the visitor bay stays outside the flight line",()=>{
+  assert.equal(strip.start-strip.end,1740);
+  assert.equal(2*strip.halfWidth,60);
+  assert.equal(2*pavedHalfWidth,75);
+  assert.ok(engines.every(e=>Math.abs(e.z)+2<strip.halfWidth));
+  for(const truck of trucks)for(const track of truck.track)
+    assert.ok(Math.abs(truck.z)+(track+truck.width)/2<strip.halfWidth);
+  // Walk small cells across both wings. A single 40 m query would miss
+  // objects in the next 100 m spatial hash cell.
+  for(let x=strip.end;x<=strip.start;x+=4){
+    for(let z=-38;z<=38;z+=4)assert.ok(!city.solids.blocked(x,z,0,2.05),`obstacle at ${x},${z}`);
+    for(const side of [-1,1]){
+      assert.ok(paved(x,side*(pavedHalfWidth-.1),0));
+      assert.ok(!city.solids.blocked(x,side*span/2,0,2));
+    }
+  }
+  assert.ok(!paved(driver.x,driver.z,0) && !city.solids.blocked(driver.x,driver.z,0,3.1));
+  assert.ok(driver.z<taxi.parallel-22 && Math.abs(driver.x-exits[0].x)>8);
+});
+
+test("D to W1 keeps the engines and all wheel pairs over pavement and clears the airport obstacles",()=>{
+  for(let d=-50;d<=standStop;d+=.5){
+    const {u,v,yaw}=standPath(d),sn=Math.sin(yaw),cs=Math.cos(yaw);
+    const station=(x:number,z:number)=>[v+(x-pivot)*cs+z*sn,-u-(x-pivot)*sn+z*cs] as const;
+    for(const truck of trucks)for(const [i,dx] of truck.axles.entries()){
+      for(const side of [-1,1]){
+        const wheel=station(truck.x+dx,truck.z+side*truck.track[i]/2);
+        assert.ok(paved(...wheel,truck.width/2));
+      }
+    }
+    for(const e of engines){
+      const point=station(e.x,e.z);
+      assert.ok(paved(...point,2));
+      assert.ok(!city.solids.blocked(...point,0,2));
+    }
+    const [,lead,trail]=sections[sections.length-1];
+    for(const side of [-1,1])for(const tip of [lead,trail])
+      assert.ok(!city.solids.blocked(...station(tip,side*span/2),0,2));
+    for(let x=0;x<length;x+=4)assert.ok(!city.solids.blocked(...station(x,0),0,4));
+  }
+  assert.ok(wideStand.stop<wideStand.end-10);
+});
 
 test("the circuit closes at flying speed without hitting buildings, crossing tracks or missing the landing zone",()=>{
   const phases=new Set<string>();

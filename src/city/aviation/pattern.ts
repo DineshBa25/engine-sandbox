@@ -1,4 +1,5 @@
 import { strip } from "../../aircraft/flight";
+import {airfieldParking} from "../plan";
 import type { Point, Pose } from "../plan";
 
 export const flightLine=[
@@ -12,7 +13,7 @@ export const callsigns=[...flightLine,{tail:"N738PA",name:"Alder Air 738"}] as c
 export type Track=Pose & {speed:number; phase:string; power:number; id:number; missed:boolean};
 // Keep the viewing party outside the 738 wing sweep on A and the coffee
 // counter on the flight school side of the apron service lane.
-export const lookout={x:-56,z:-33};
+export const lookout={x:airfieldParking.x,z:airfieldParking.z+7};
 export const kiosk={x:-46,z:-109};
 export const byScope=(p:Point)=>Math.hypot(p.x-lookout.x,p.z-lookout.z)<3.6;
 

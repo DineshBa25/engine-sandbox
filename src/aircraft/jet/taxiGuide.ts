@@ -70,13 +70,13 @@ export function beginTaxiIn(s:Jet){
   return true;
 }
 
-// The two right turns from J1 have a deliberate break at the hold line.
-// Allow 7 m from the nose gear to the first bar for the overhanging radome.
+// The wider strip puts the holding position inside the first turn.
+// Project the radome along the tangent of the main axle arc, leaving
+// 2.3 m to the first bar. The nose gear follows a larger circle.
 const a=exits[0].x,cx=a-r;
-// Cut inside the apron bend with the main axle so the nose can
-// straighten before the short section of pavement at the bars.
 const bend=14,turn=Math.PI*bend/2,ax=a-bend,az=taxi.parallel+bend;
-const hold=turn+taxi.hold-7-wheelbase-az;
+const overhang=18.7+mainStation;
+const hold=bend*(Math.atan2(bend,overhang)+Math.asin((taxi.hold-2.3-az)/Math.hypot(bend,overhang)));
 function outboundAim(d:number){
   if(d<0)return [ax+d,taxi.parallel];
   if(d<turn)return [ax+bend*Math.sin(d/bend),az-bend*Math.cos(d/bend)];
@@ -116,9 +116,9 @@ export function taxiDirector(s:Jet,dt:number){
   let d:number,aim:typeof inboundAim,toTurn:number,remaining:number;
   if(s.leg==="Taxi E4" || (s.leg==="Line up" && atBay(s))){
     ({d,aim,toTurn,remaining}=departBay(s));
-  }else if(s.leg==="Taxi A"){
+  }else if(s.leg==="Taxi A" || (s.leg==="Line up" && z<az)){
     d=x<ax ? x-ax:z<az ? bend*Math.atan2(x-ax,az-z):turn+z-az;
-    aim=outboundAim;toTurn=-d;remaining=hold-d;
+    aim=outboundAim;toTurn=-d;remaining=s.leg==="Taxi A" ? hold-d:Infinity;
   }else if(s.leg==="Line up"){
     d=z< -r ? z+r:x>cx ? r*Math.atan2(z+r,x-cx):arc+cx-x;
     aim=lineupAim;toTurn=-d;remaining=Infinity;

@@ -5,6 +5,10 @@ import {approachSignal} from "../src/aircraft/widebody/ils";
 import {strip} from "../src/aircraft/flight";
 import {softSurface} from "../src/aircraft/widebody/airfield";
 import {arrivalExit,taxi} from "../src/aircraft/taxiways";
+import {standArc,wideStand} from "../src/aircraft/alderStand";
+import {onStand} from "../src/aircraft/widebody/alderTaxi";
+import {noseGear,span} from "../src/aircraft/widebody/dimensions";
+import {pivot} from "../src/aircraft/widebody/taxiPath";
 
 test("Port Alder 36 supports all trucks, a light departure and a tow back from either side",()=>{
   const s=new Circuit();
@@ -61,8 +65,59 @@ test("36 final crosses South Inlet on course and stops on the short runway in ra
     assert.equal(s.speed,0);
     assert.ok(s.v< -750 && s.v>strip.end+200 && Math.abs(s.u)<4);
     assert.equal(s.taxiOption,undefined);
+    const entry=s.standOption;
+    assert.ok(entry);
+    const pose=[s.u,s.v,s.yaw];
+    s.acceptTaxi(entry.label);
+    assert.deepEqual([s.u,s.v,s.yaw],pose);
+    assert.ok(s.taxiingIn);
+    let turn=false,handedOff=false;
+    for(let i=0;i<3000 && s.taxiingIn;i++){
+      const before=[s.u,s.v],yaw=s.yaw;
+      s.step(.05,1,1);
+      assert.ok(Math.hypot(s.u-before[0],s.v-before[1])<=.51);
+      assert.ok(Math.abs(s.yaw-yaw)<.006);
+      assert.equal(s.gearState.pavement.grass,0);
+      if(s.distance>=0 && s.distance<standArc){
+        turn=true;
+        assert.ok(s.speed<=4.6);
+      }
+      if(!handedOff && s.distance>standArc/2){
+        const here=[s.u,s.v,s.yaw,s.speed];
+        s.takeControls();
+        assert.deepEqual([s.u,s.v,s.yaw,s.speed],here);
+        assert.equal(s.standOption?.label,entry.label);
+        s.acceptTaxi(entry.label);
+        handedOff=true;
+      }
+    }
+    assert.ok(turn && handedOff && onStand(s));
+    assert.equal(s.speed,0);
+    assert.ok(s.parkBrake && s.manual && !s.manual.failed);
+    assert.ok(Math.abs(s.u+pivot-noseGear-wideStand.stop)<.01);
+    assert.ok(wideStand.halfWidth-span/2>10);
+    assert.equal(s.standOption,undefined);
     s.practice(false,0,0,"27R");
     assert.equal(s.alder,false);
     assert.equal(s.landingRunway,"27R");
   }
+});
+
+test("W1 rejects late turns, a moving reverse sleeve and a stale taxi command",()=>{
+  const s=new Circuit();
+  s.practice(false,0,0,"36");
+  const m=s.manual!;
+  assert.equal(s.standOption,undefined);
+  s.v=-1000;
+  m.reverse=true;
+  assert.equal(s.standOption,undefined);
+  m.reverse=false;
+  const entry=s.standOption;
+  assert.ok(entry);
+  s.speed=12;
+  assert.equal(s.standOption,undefined);
+  s.speed=0;
+  s.v=wideStand.x+5;
+  s.acceptTaxi(entry.label);
+  assert.ok(!s.taxiingIn && s.manual===m);
 });

@@ -5348,3 +5348,13 @@ The driving display clipped the remaining distance at 320 px, hid the next stree
 Verified signed build 1798872606 in Chromium with the Sierra in daylight and the Integra in rain at night. Selected Harbor drive from the map, changed cameras, used the radio, started the engine, drove and braked before Central Ave, closed directions, parked, walked and returned. The Sierra covered 23.90 m and the Integra 23.04 m without contact. Checked the phone layout at 320, 360, 568 and 844 px and compared tablet and desktop views. All five stop names fit at 320 px in a separate layout check. No physical phone was used.
 
 Type checking, the web build and 110 selected tests passed. Compared all 76 game files in the signed APK with the web output. The v2 and v3 signatures use the existing certificate.
+
+## Port Alder airport · 2027-01-02
+
+Kept the 36 threshold and approaches over the farms, extended the far end 140 m and widened the marked runway from 32 to 60 m. Added shoulders, reworked exits, threshold and aiming paint, lights, wet surfaces, signs, 738 hold points and the map. Moved visitor parking off the flight line. The new D turn leads to W1 on a separate flared apron. The first turn sweep caught an outboard engine crossing the grass and an earlier check caught a sign inside the wing buffer. Widened the taxiway shoulders and moved the signs before repeating both checks.
+
+The A380 checks cover each truck, four engine envelopes and wing clearances. The 20 t fuel departure passed 5 m with about 559 m of runway left. Wet landings in calm air and with 6 kt of crosswind from either side stopped with at least 535 m left. The stand test takes over during the bend, rejoins, stops on the nose mark and checks the parking brake. Type checking, production build and 1,255 tests passed.
+
+Chromium ran the signed Android build 1798874964 with touch emulation and a stepped clock. On departure the pilot rotated at 134 kt, raised the gear after lift-off and reached 121 ft at 150 kt. A separate rainy night final with Flare assist landed at 250 ft/min. Braking to a stop offered Taxi D to W1. Touch selection drove the turn, aligned on 090°, returned manual controls and displayed W1 with the parking brake set.
+
+The preceding public Harbor drive release matched its signed APK. The Sierra completed all five legs, refuelled, parked, walked and drove back in traffic. The five measured legs totalled 9,538 m excluding manoeuvres. The first rainy Integra run reached Ridge Highway and the scripted driver failed to yield during the return turn. That run does not count as a completed return.

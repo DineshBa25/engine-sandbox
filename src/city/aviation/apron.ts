@@ -13,6 +13,8 @@ import type { City } from "../scenery";
 import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
 import { kiosk, lookout } from "./pattern";
+import {airfieldParking} from "../plan";
+import {wideStand} from "../../aircraft/alderStand";
 import {approach,level} from "../inside/addresses";
 
 const steel="#415166",pale="#eeeeea",amber="#ffbf33",teal="#137d87";
@@ -64,8 +66,9 @@ function directions(city:City){
       city.box("#879297",px,.045,pz,.45,.09,.45,true);
     }
   }
-  // Keep the housing beyond the 19 m clearance on both centrelines.
-  for(const {name,x} of exits)board(name,x+20,-21,false);
+  // Clear the widebody wing envelope on 36 and the 738 on the parallel.
+  for(const {name,x} of exits)board(name,x+34,taxi.hold-3,false);
+  board("D",wideStand.x+wideStand.radius+16,taxi.hold-3,false);
   board("APRON",arrivalExit.x+2,taxi.parallel-24,true);
 }
 
@@ -147,6 +150,20 @@ function ramp(city:City) {
     for(let i=0;i<89;i++) c.fillRect(-575+6*i,-116,2.93,.22);
     for(const x of [-39,-15]) c.fillRect(x,-178,.24,106);
     for(let i=0;i<22;i++) c.fillRect(-27,-178+i*5,.19,2);
+    // Two visitor bays beside the scope, open toward the vehicle gate.
+    c.save();
+    c.translate(airfieldParking.x,airfieldParking.z);
+    c.lineWidth=.16;c.strokeStyle="#fff9e4";
+    c.beginPath();
+    for(const x of [-1.7,1.7,5.1]){
+      c.moveTo(x,-3.55);c.lineTo(x,3.55);
+    }
+    c.moveTo(-1.7,3.55);c.lineTo(5.1,3.55);
+    c.stroke();
+    c.fillStyle="#1b567f";c.fillRect(-1.7,3.8,6.8,1.78);
+    c.fillStyle="#ffffff";c.font="bold 1.4px sans-serif";c.textAlign="center";
+    c.translate(1.7,4.69);c.rotate(Math.PI);c.fillText("VISITOR",0,.46,6.3);
+    c.restore();
   });
   const material=new T.MeshStandardMaterial({map,roughness:.92,side:T.DoubleSide});
   city.shade.receive(material,1,true);

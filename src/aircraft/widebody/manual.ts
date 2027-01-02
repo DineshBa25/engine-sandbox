@@ -5,6 +5,7 @@ import {inWater} from "../../city/plan";
 import {bayGrassCue,runwayBearing} from "../runwayRecovery";
 import {noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
+import {onStand} from "./alderTaxi";
 import {liftCoefficient,liftScale,maxLift,rollMoment,trimIncidence,trimLimit} from "./wingLoad";
 import {flightLiftLoss,flightStroke} from "./spoilerDrive";
 import {trimDown,trimUp} from "./actuators";
@@ -214,7 +215,7 @@ export class ManualFlight{
     if(flareZone(s) && !this.inputs.pitch)return this.throttle>.05 ? "Idle · Flare":"Flare";
     if(this.aligning && s.height)return "Aligning · "+s.landingRunway;
     if(s.height)return s.elapsed<this.autoStowUntil ? "Speed brake · Auto stow":this.vacate.cue(s);
-    if(this.park)return "Release park";
+    if(this.park)return s.alder && onStand(s) ? "W1 · Park brake set":"Release park";
     if(this.vacate.exit)return this.vacate.cue(s);
     if(this.reverse && s.controls.reversers<1)return "REV · Deploying";
     if(this.reverse)return this.reversePower ? "Reverse":"Reverse idle";

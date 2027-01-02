@@ -165,12 +165,12 @@ test("a missed short final cannot prompt idle or a flare off either edge",()=>{
     assert.equal(practiceCall({...missed,throttle:75}),undefined);
     assert.equal(practiceCall({...missed,landingPractice:false}),undefined);
   }
-  assert.equal(landingWarning({...low,z:18,height:51/feet}),undefined);
-  assert.equal(landingWarning({...low,z:18,height:49/feet}),"Go around");
+  assert.equal(landingWarning({...low,z:strip.halfWidth+2,height:51/feet}),undefined);
+  assert.equal(landingWarning({...low,z:strip.halfWidth+2,height:49/feet}),"Go around");
 });
 
 test("an off-runway practice contact records the surface and rate through rollout",()=>{
-  for(const yaw of [-.25,.25]){
+  for(const yaw of [-.5,.5]){
     const s=shortFinal(),keys=new Set<Control>();
     let warned=false;
     for(let frame=0;s.height>0 && frame<3600;frame++){

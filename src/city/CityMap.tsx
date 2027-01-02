@@ -1,4 +1,6 @@
 import { watchHeldScroll } from "../controls/heldScroll";
+import { pavedHalfWidth, strip } from "../aircraft/flight";
+import { wideStand } from "../aircraft/alderStand";
 import { TouchButton, TouchLink, useTouchButton } from "../controls/TouchButton";
 import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
@@ -53,8 +55,12 @@ const chart = (
     </g>
     <polyline points={toOrchard.map(p=>-p.z+","+p.x).join(" ")} stroke="#c6a16a" strokeWidth="18" fill="none" />
     <circle cx={-visitorBay.z} cy={visitorBay.x} r="42" fill="#ecbf75" />
-    <path stroke="#afb7b9" strokeWidth="36" d="M0 60V-1540" />
-    <path stroke="#1c2a34" strokeWidth="12" strokeDasharray="40 30" d="M0 60V-1540" />
+    <path stroke="#899498" strokeWidth={wideStand.lane*2} d={`M0 ${wideStand.x}H${wideStand.apron}`} />
+    <rect fill="#899498" x={wideStand.apron} y={wideStand.x-wideStand.halfWidth}
+      width={wideStand.end-wideStand.apron} height={wideStand.halfWidth*2} />
+    <path stroke="#737d80" strokeWidth={2*pavedHalfWidth} d={`M0 ${strip.start}V${strip.end}`} />
+    <path stroke="#afb7b9" strokeWidth={2*strip.halfWidth} d={`M0 ${strip.start}V${strip.end}`} />
+    <path stroke="#1c2a34" strokeWidth="12" strokeDasharray="36 24" d={`M0 ${strip.start}V${strip.end}`} />
     <polygon points={loop.map(l=>-l.from.z+","+l.from.x).join(" ")}
       fill="none" stroke="#ffc54b" strokeWidth="17" strokeLinejoin="round"/>
     {busStops.map(s=><circle key={s.name} cx={-s.z} cy={s.x} r="28" fill="#ffc54b"/>)}

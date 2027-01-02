@@ -18,6 +18,8 @@ import {strip} from "../flight";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
+import {joinStand,onStand,standStop} from "./alderTaxi";
+import {standArc} from "../alderStand";
 import {arc,base,courseU,downwind,east,routePose,smooth,west,type Runway} from "./circuitPath";
 import {arrivalFlaps,canGoAround,CircuitGuide,gearRun,glideStation,landingOffer} from "./circuitGuide";
 import {knot,WindMotion} from "./wind";
@@ -193,7 +195,8 @@ export class Circuit{
     return this.sequence && this.phase==="start" ? undefined:actions[this.phase];
   }
   private arrival:ReturnType<typeof taxiJoin>=undefined;
-  private get stop(){return gateStop+(this.arrival?.route.extra??0);}
+  private standArrival:ReturnType<typeof joinStand>=undefined;
+  private get stop(){return this.alder ? standStop:gateStop+(this.arrival?.route.extra??0);}
   get toStop(){return this.stop-this.distance;}
   // As the pilot reaches taxi speed, follow the same next usable exit
   // that the taxi action offers, including after a missed turn.
@@ -218,10 +221,15 @@ export class Circuit{
   }
   taxiPose(ahead=0){
     const d=this.distance+ahead;
+    if(this.standArrival)return this.standArrival.pose(d);
     return this.arrival ? this.arrival.pose(d):inbound(d);
   }
   get caption(){
-    if(this.alder)return "Port Alder · 36";
+    if(this.alder){
+      if(this.taxiingIn)return this.phase==="parking" ? "W1 · Parking":"Taxi D to W1";
+      if(this.manual?.park && onStand(this))return "W1 · Park brake set";
+      return "Port Alder · 36";
+    }
     if(this.guide?.initial)return "Go-around · "+this.runway;
     if(this.guide?.leg==="final" && (Math.abs(this.v)>5 ||
       Math.abs(this.height-(glideStation-this.distance)*glideGradient)>3))return "Intercept · "+this.runway;
@@ -229,18 +237,33 @@ export class Circuit{
     if(phase==="exit" || phase==="clearRunway")return captions[phase].replace("E2",this.exitName);
     return this.eastbound ? eastboundCaptions[phase]??captions[phase]:captions[phase];
   }
-  get taxiOption(){
-    if(this.alder)return;
+  private get canJoinTaxi(){
     const m=this.manual;
     // Wait for the pilot's selected braking run to finish. An earlier
     // taxi calculation can briefly prefer the wrong exit at 23 kt.
-    if(!m || m.failed || m.vacate.exit || this.height || this.gear!==1 || this.pitch>.0001 || this.bank ||
-      m.reverse || this.controls.reversers || m.throttle>.13)return;
+    return m && !m.failed && !m.vacate.exit && !this.height && this.gear===1 && this.pitch<=.0001 && !this.bank &&
+      !m.reverse && !this.controls.reversers && m.throttle<=.13;
+  }
+  get standOption(){
+    if(this.alder && this.canJoinTaxi)return joinStand(this,this.speed);
+  }
+  get taxiOption(){
+    if(this.alder || !this.canJoinTaxi)return;
     return taxiJoin(this.u,this.v,this.yaw,this.speed,this.arrival?.route);
   }
   acceptTaxi(label:string){
     // Recheck at the tap. The aircraft may have passed the turn while
     // the menu was open. Never silently take a different exit.
+    if(this.alder){
+      const join=this.standOption;
+      if(!join || label!==join.label)return;
+      this.standArrival=join;
+      this.distance=join.start;
+      this.manual=undefined;
+      this.motion.slip=this.motion.lateral=0;
+      this.change(join.phase);
+      return;
+    }
     const join=this.taxiOption;
     if(!join || join.label!==label)return;
     this.arrival=join;
@@ -290,6 +313,7 @@ export class Circuit{
   }
   private enterManualFlight(){
     this.manual=new ManualFlight(this);
+    this.standArrival=undefined;
     this.change("manual");
   }
   practice(approach=false,south=0,east=0,runway:Runway|"36"=this.alder ? "36":this.runway){
@@ -554,6 +578,21 @@ export class Circuit{
       }
       case "exit":case "inbound":case "parking":{
         this.pitch=approach(this.pitch,0,dt*.028);
+        if(this.standArrival){
+          const speed=this.distance<0 ? Math.min(10,Math.sqrt(4.5**2-.9*this.distance)):
+            this.toStop<26 ? 1.65:4.5;
+          const done=this.ground(standStop,speed,.48,dt);
+          const pose=this.taxiPose();
+          this.u=pose.u;this.v=pose.v;
+          this.yaw=pose.yaw+2*pi*Math.round((oldYaw-pose.yaw)/(2*pi));
+          this.thrust=done ? 0:this.speed>5 ? 7:4;
+          if(done){
+            this.lever=0;
+            this.enterManualFlight();
+            this.manual!.park=true;
+          }else if(this.distance>=standArc && this.phase!=="parking")this.change("parking");
+          break;
+        }
         const leaving=this.phase==="exit";
         const toBend=this.toStop-pushEnd;
         const joining=leaving && this.distance<0;

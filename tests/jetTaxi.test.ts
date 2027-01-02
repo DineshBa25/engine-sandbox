@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {knots,strip} from "../src/aircraft/flight";
+import {knots,pavedHalfWidth,strip} from "../src/aircraft/flight";
 import {bay} from "../src/aircraft/gannet";
 import {canReturnToRunway,returnToRunway} from "../src/aircraft/jet/recovery";
 import {advanceJet,enginePrompt,jetFlight,startParkedEngines,sticks} from "../src/aircraft/jet/flight";
@@ -23,16 +23,16 @@ test("738 can steer off runway 36 at 75 knots, return to asphalt and stop withou
   const s=jetFlight("runway");
   s.brake=false;s.throttle=1;
   const run=(n:number,yaw=0,brakes=0)=>advanceJet(s,{...sticks(),yaw,brakes},n);
-  run(10.5);run(1.7,-1);s.throttle=0;run(3.7);
-  assert.ok(s.speed*knots>75 && s.z>20 && !s.failed);
+  run(10.5);run(1.7,-1);s.throttle=0;run(6.8);
+  assert.ok(s.speed*knots>75 && s.z>pavedHalfWidth+3 && !s.failed);
   assert.equal(taxiCue(s),"Grass · Runway right");
   assert.ok(canReturnToRunway(s) && !returnToRunway(s,true));
   const coast=structuredClone(s);
   coast.z=0;coast.heading=0;
-  const turf={...structuredClone(coast),z:40};
+  const turf={...structuredClone(coast),z:pavedHalfWidth+6};
   advanceJet(coast,sticks(),2);advanceJet(turf,sticks(),2);
   assert.ok(coast.speed>turf.speed+.5);
-  run(4.8,1);run(2.2);run(2.2,-1);
+  run(5.2,1);run(6.2);run(3.5,-1);
   assert.ok(!s.grass && s.speed*knots>65);
   run(11,0,1);
   assert.ok(!s.failed && !s.speed && Math.abs(s.z)<6 && s.elapsed>35);
@@ -125,7 +125,7 @@ test("turf affects wet and dry wheel braking but leaves water and aircraft stand
 
 test("a taxi exit supports all three gears only at ground taxi speeds",()=>{
   for(const exit of exits){
-    const s={...jetFlight("runway"),x:exit.x,z:-31,heading:Math.PI/2,speed:4};
+    const s={...jetFlight("runway"),x:exit.x,z:taxi.hold,heading:Math.PI/2,speed:4};
     assert.ok(onJetPavement(s,true));
     assert.equal(taxiCue(s),"Taxi "+exit.name);
     assert.ok(!onJetPavement(s,false));
@@ -256,7 +256,9 @@ for(const grip of [1,.74]){
     advance(10);
     assert.ok(beginLineup(s));
     assert.deepEqual([s.x,s.z,s.heading],position);
-    advance(55);
+    // Resume the apron bend before rolling onto 36. Check the first
+    // acceleration through 10 kt instead of assuming a fixed taxi time.
+    for(let t=0;t<65 && s.ias<=10;t++)advance(1);
     assert.ok(s.ias>10 && Math.abs(s.z)<.5 && Math.cos(s.heading)>.9999);
     advance(97);
     assert.ok(s.height>300 && !s.gear && !s.flapAngle);

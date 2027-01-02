@@ -13,7 +13,8 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [x] Align the controller and tilt panels, keep both gamepad adjustments visible on short screens and preserve the gamepad when a motion request fails.
 - [x] Share the driving, tuning and flight slider layout and pinned settings header. Correct the scope of City graphics and Brake response for all three aircraft.
 - [x] Check Harbor drive at Pine Hills on compact phones. Keep the full remaining distance and Walk in reach and show the next street on larger layouts.
-- [ ] Enlarge Port Alder airport for the A380. Check runway length and width, shoulders, turn clearances, taxiways, stand and apron against all four engines, both wingtips and every wheel truck. Fly a departure and landing, check ground access, preserve the Skyhawk and 738 and keep streets connected.
+- [x] Enlarge Port Alder 18/36 to 1,740 × 60 m with paved shoulders. Verify a light A380 departure, rainy arrival, exit D and parking at W1. Check engine, wingtip, wheel and sign clearances, move visitor parking off the strip and preserve the Skyhawk and 738 routes.
+- [ ] Check a W1 turnaround, outbound taxi and departure sequence, service access and room for heavier departures before extending operations beyond the light short-field exercise.
 - [ ] Convert excess curb parking to a second working lane in each direction on busy streets. Start with continuous corridors. Keep appropriate bays at destinations and keep local streets two-way. Check merges, lane choices, crossing times, signs, parking, traffic and directions in both directions.
 - [ ] Check the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.

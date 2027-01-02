@@ -161,8 +161,10 @@ test("both runway ends have paired identifiers, directional touchdown bars and r
     assert.deepEqual(bank.map(p=>p.z*s-strip.halfWidth),[34,26,18,10]);
     const whites=(a:number)=>bank.filter(p=>p.angle<Math.tan(a*Math.PI/180)).length;
     assert.deepEqual([2,2.68,3,3.32,4].map(whites),[0,1,2,3,4]);
-    assert.equal(row.filter(p=>p.x===x-s && p.s===s && !p.red).length,11);
-    assert.equal(row.filter(p=>p.x===x-s && p.s===-s && p.red).length,11);
+    for(const facing of [s,-s]){
+      const lights=row.filter(p=>p.x===x-s && p.s===facing && p.red===(facing!==s));
+      assert.deepEqual(lights.map(p=>p.z),Array.from({length:21},(_,i)=>-30+3*i));
+    }
     for(const side of [-1,1]) {
       const lights=row.filter(p=>p.angle===0 && p.s===s && p.z*side>0);
       const beacons=lights.filter(p=>Math.abs(p.z)>strip.halfWidth);
@@ -171,8 +173,9 @@ test("both runway ends have paired identifiers, directional touchdown bars and r
       assert.ok(Math.abs(Math.abs(beacons[0].z)-strip.halfWidth-12.192)<.001);
       const bars=lights.filter(p=>Math.abs(p.z)<strip.halfWidth &&
         Math.abs(x-p.x)>2 && Math.abs(x-p.x)<(strip.start-strip.end)/2);
-      assert.equal(bars.length,26*3);
-      for(let i=1;i<=26;i++){
+      const count=Math.floor((strip.start-strip.end)/2/30.48);
+      assert.equal(bars.length,count*3);
+      for(let i=1;i<=count;i++){
         const bar=bars.filter(p=>Math.abs((x-p.x)*s-30.48*i)<.001);
         assert.deepEqual(bar.map(p=>Math.round(p.z*side*1000)).sort(),[11430,12954,14478]);
       }
@@ -180,8 +183,9 @@ test("both runway ends have paired identifiers, directional touchdown bars and r
     const center=row.filter(p=>p.s===s && p.z===0 && Math.abs(x-p.x)>2);
     assert.ok(center.length>=100);
     for(const lens of center) {
-      if(Math.abs(x-lens.x)>1300) assert.ok(lens.red);
-      if(Math.abs(x-lens.x)<700) assert.ok(!lens.red);
+      const remaining=strip.start-strip.end-Math.abs(x-lens.x);
+      if(remaining<300) assert.ok(lens.red);
+      if(remaining>=900) assert.ok(!lens.red);
     }
   }
 });

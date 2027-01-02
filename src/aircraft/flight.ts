@@ -3,7 +3,10 @@ export type Control = "left" | "right" | "up" | "down" | "more" | "less" | "yawL
 export const knots = 1.94384;
 export const feet = 3.28084;
 export const degrees = 180 / Math.PI;
-export const strip = { start: 60, end: -1540, halfWidth: 16 };
+// Keep the 36 threshold and glide path fixed. The reciprocal threshold
+// leaves 70 m to Depot Road. A paved shoulder is outside each white edge.
+export const strip = { start: 60, end: -1680, halfWidth: 30, shoulder: 7.5 };
+export const pavedHalfWidth=strip.halfWidth+strip.shoulder;
 
 export function overRunway({x,z}:Pick<Flight,"x"|"z">) {
   return Math.abs(z)<strip.halfWidth && x>strip.end && x<strip.start;

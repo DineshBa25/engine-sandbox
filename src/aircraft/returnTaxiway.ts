@@ -1,6 +1,6 @@
 import * as T from "three";
 import {canvasMap,mesh,paint} from "./geometry";
-import {strip} from "./flight";
+import {pavedHalfWidth} from "./flight";
 import {arrivalExit,elbow,returnLane,taxi} from "./taxiways";
 import type {WeatherFront} from "../city/weather/conditions";
 import {airfieldSurface} from "./airfieldSurface";
@@ -10,14 +10,14 @@ import {airfieldSurface} from "./airfieldSurface";
 export function returnSurface(){
   const positions:number[]=[],uv:number[]=[],index:number[]=[];
   const {cx,cz}=returnLane;
-  const h=taxi.halfWidth,lead=-strip.halfWidth-cz;
+  const h=taxi.halfWidth,lead=-pavedHalfWidth-cz;
   function section(x:number,z:number,u:number,v:number,distance:number){
     const i=positions.length/3;
     positions.push(x,-z,0,u,-v,0);
     uv.push(distance/24,1,distance/24,0);
     if(i)index.push(i-2,i-1,i,i,i-1,i+1);
   }
-  section(arrivalExit.x-h,-strip.halfWidth,arrivalExit.x+h,-strip.halfWidth,0);
+  section(arrivalExit.x-h,-pavedHalfWidth,arrivalExit.x+h,-pavedHalfWidth,0);
   for(let j=0;j<=24;j++){
     const angle=j*Math.PI/48;
     const a=elbow(angle,h),b=elbow(angle,-h);

@@ -1,10 +1,11 @@
-import {strip} from "./flight";
+import {pavedHalfWidth,strip} from "./flight";
+import {standWidth,wideStand} from "./alderStand";
 
 // Metres in Port Alder. A and B open onto the terminal apron. C serves
 // runway 36 arrivals via the narrower northern extension of the parallel.
 export const arrivalExit={name:"C",x:-1300} as const;
 export const exits=[{name:"A",x:-27},{name:"B",x:-550},arrivalExit] as const;
-export const taxi={halfWidth:10,hold:-29,apron:-46,parallel:-66,radius:16,minX:-588,maxX:-8};
+export const taxi={halfWidth:10,hold:-pavedHalfWidth-4,apron:-46,parallel:-66,radius:16,minX:-588,maxX:-8};
 export const jetStand={x:-240,stop:-107,halfWidth:22};
 // Tow eye of the tractor waiting beside J1, clear of the jet engines.
 export const tugBay={x:jetStand.x+10.5,z:-98};
@@ -24,8 +25,10 @@ export function elbow(angle:number,offset=0){
 // Support the whole tire footprint where surfaces meet. Front and rear
 // axles can occupy different pieces of pavement in the same turn.
 export function paved(x:number,z:number,margin:number){
-  if(x<strip.end+margin || x>strip.start-margin || z>strip.halfWidth-margin)return false;
-  if(z>=-strip.halfWidth+margin)return true;
+  if(x<strip.end+margin || x>strip.start-margin || z>pavedHalfWidth-margin)return false;
+  if(z>=-pavedHalfWidth+margin)return true;
+  if(x<returnLane.left)
+    return -z<=wideStand.end-margin && Math.abs(x-wideStand.x)<=standWidth(-z-margin)-margin;
   if(x<taxi.minX+margin){
     if(x<returnLane.left+margin || z<returnLane.lower+margin)return false;
     const half=taxi.halfWidth-margin;

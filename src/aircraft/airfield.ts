@@ -8,7 +8,7 @@ import {airfieldSurface} from "./airfieldSurface";
 import { buildRunway } from "./runway";
 import { harbor, river, seeded } from "../city/plan";
 import { lighting, skyDome } from "../city/lighting";
-import { strip } from "./flight";
+import { pavedHalfWidth, strip } from "./flight";
 import { arrivalExit,exits,taxi } from "./taxiways";
 import { garages, lane, run } from "../city/parking/sites";
 
@@ -89,8 +89,8 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
   airfieldSurface(asphalt,light.front);
   for (const {x} of exits) {
     if(x===arrivalExit.x)continue; // C has a continuous curved surface.
-    box(world, asphalt, [x,-.025,(taxi.apron-strip.halfWidth)/2],
-      [2*taxi.halfWidth,.044,-taxi.apron-strip.halfWidth]);
+    box(world, asphalt, [x,-.025,(taxi.apron-pavedHalfWidth)/2],
+      [2*taxi.halfWidth,.044,-taxi.apron-pavedHalfWidth]);
   }
 
   return { world, sky, meadow:grass.map, mountains };
@@ -102,7 +102,7 @@ export function* buildAirfield(light=lighting(),...districts:GroundOpening[]) {
 export function fieldSurface(...districts:GroundOpening[]) {
   const openings = [
     [river.north, river.south, harbor, river.end],
-    [strip.end, strip.start, -strip.halfWidth, strip.halfWidth],
+    [strip.end, strip.start, -pavedHalfWidth, pavedHalfWidth],
     ...garages.filter(g => !g.private).map(g => [g.x - lane, g.x + lane, g.z, g.z + run]),
     ...districts,
   ];

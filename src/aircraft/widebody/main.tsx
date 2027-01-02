@@ -14,6 +14,7 @@ import {FlightAdjustments,FlightHud} from "../FlightHud";
 import {ArmSpeedBrake,BackToRunway,GoAroundButton} from "../AirlinerControls";
 import {stoppedForTow} from "../runwayRecovery";
 import {flightShortcut} from "../flightKeys";
+import {strip} from "../flight";
 import {TerminalWalk} from "../jet/TerminalWalk";
 import {walkCodes} from "../jet/arrivals";
 import {onGallery} from "./galleries";
@@ -205,7 +206,7 @@ function Flight(){
     }}>Final {runway}</TouchButton>);
   const setup=<FlightSetup controls={controls} jet runway27 alder380={s.alder}>
     {s.alder && <section className="flight-choice">Port Alder · 36
-      <small>Short-field challenge · 1,600 m. Departure starts with 20 t of fuel. Use full thrust. On final, use idle at 40 ft and brake promptly after touchdown.</small>
+      <small>Runway 36 · {(strip.start-strip.end).toLocaleString("en-US")} × {2*strip.halfWidth} m. Departure starts with 20 t of fuel. Use full thrust. On final, use idle at 40 ft and brake promptly after touchdown.</small>
     </section>}
     {s.canChooseRunway && <section className="flight-choice" data-setting="Circuit runway">
       Circuit runway
@@ -252,7 +253,7 @@ function Flight(){
   // A rolling pilot can steer straight across the grass. Keep the
   // shortcut out of the control area until the aircraft has stopped.
   const stopped=manual && !editing && stoppedForTow(s.speed,flight.throttle,flight.park,flight.reverse);
-  const taxi=flight && s.taxiOption;
+  const taxi=flight && (s.alder ? s.standOption:s.taxiOption);
   const offerTaxi=taxi && (taxi.start>=0 || flight?.touchdown!==undefined);
   function taxiButton(compact=false){
     if(!taxi || paused)return;

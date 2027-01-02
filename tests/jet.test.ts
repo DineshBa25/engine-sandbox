@@ -5,7 +5,7 @@ import {spoilerMix,speedBrakeAngle,leverGates} from "../src/aircraft/jet/spoiler
 import {atmosphere,rad} from "../src/aircraft/jet/engines";
 import {destinations} from "../src/city/plan";
 import {stops} from "../src/city/highlands/route";
-import {strip,knots} from "../src/aircraft/flight";
+import {pavedHalfWidth,strip,knots} from "../src/aircraft/flight";
 import {applyJetSwitch,jetInputs} from "../src/aircraft/jet/inputs";
 import {flightPages} from "../src/aircraft/jet/flightComputers";
 import {flapHandleAngle,reverseHandle} from "../src/aircraft/jet/controlStand";
@@ -246,14 +246,15 @@ test("manual flare guidance stays off on a go-around, unsafe gear or a missed ap
   const s={...jetFlight("final"),auto:false,height:11,x:0};
   assert.equal(jetLandingCue(s),"Idle · Flare");
   for(const change of [{height:12},{climb:.2},{throttle:.75},{gearDown:false},{gear:.9},
-    {x:-1700},{x:450},{z:15},{landingTime:0},{leg:"Climb" as const}]) {
+    {x:strip.end-10},{x:450},{z:strip.halfWidth-1},{landingTime:0},{leg:"Climb" as const}]) {
     assert.equal(jetLandingCue({...s,...change}),undefined,JSON.stringify(change));
   }
 });
 
 test("a missed manual final suppresses the flare and calls for a go-around before touchdown",()=>{
   const final={...jetFlight("final"),auto:false,height:10,x:-45};
-  for(const changed of [{z:12.5},{z:-12.5},{x:strip.end+799},{x:strip.start+101},
+  const outside=strip.halfWidth-3.5,inside=strip.halfWidth-3.7;
+  for(const changed of [{z:outside},{z:-outside},{x:strip.end+799},{x:strip.start+101},
     {heading:Math.PI},{heading:6*rad},{slip:-6*rad}]){
     const s={...final,...changed};
     assert.equal(jetLandingCue(s),undefined,JSON.stringify(changed));
@@ -276,12 +277,12 @@ test("a missed manual final suppresses the flare and calls for a go-around befor
     cold.engines[0].lit=true;
     assert.equal(jetAlert(cold),"Go around");
   }
-  assert.equal(jetAlert({...final,z:14,height:31}),undefined);
-  assert.equal(jetAlert({...final,z:14,height:30}),"Go around");
+  assert.equal(jetAlert({...final,z:outside,height:31}),undefined);
+  assert.equal(jetAlert({...final,z:outside,height:30}),"Go around");
   assert.equal(jetAlert({...final,x:320,height:30}),undefined);
   assert.equal(jetAlert({...final,x:161,height:16}),undefined);
   assert.equal(jetAlert({...final,x:161,height:15}),"Go around");
-  for(const changed of [{x:strip.end+801},{x:strip.start+99},{z:12.3},{z:-12.3},
+  for(const changed of [{x:strip.end+801},{x:strip.start+99},{z:inside},{z:-inside},
     {heading:2*Math.PI},{heading:6*rad,slip:2*rad}]) {
     const s={...final,...changed};
     assert.equal(jetAlert(s),undefined);
@@ -290,7 +291,7 @@ test("a missed manual final suppresses the flare and calls for a go-around befor
 });
 
 test("a short rudder input leaves time for a manual go-around on either side of runway 36",()=>{
-  for(const yaw of [-.15,.15]){
+  for(const yaw of [-.3,.3]){
     const s={...jetFlight("final"),auto:false};
     const c=sticks();
     advanceJet(s,{...c,yaw,rudderHeld:true},1);
@@ -298,7 +299,11 @@ test("a short rudder input leaves time for a manual go-around on either side of 
     assert.ok(s.height>29 && s.height<=30.48 && Math.abs(s.z)>strip.halfWidth);
     const missed=structuredClone(s);
     advanceJet(missed,c,10);
-    assert.ok(!missed.failed && !missed.height && missed.touchdown>0 && missed.grass===1);
+    assert.ok(!missed.failed && !missed.height && missed.touchdown>0);
+    // Beyond the wider strip the same control input now reaches the
+    // terminal apron on the east side and open grass on the west.
+    assert.ok(Math.abs(missed.z)>pavedHalfWidth);
+    assert.equal(missed.grass,missed.z>0 ? 1:0);
     assert.equal(jetAlert(missed),undefined);
     // Allow time to notice the warning and operate two controls on a phone.
     advanceJet(s,c,2.5);
@@ -351,7 +356,7 @@ test("flare assistance requires a configured final, idle power and a centered yo
   assert.ok(play({}).flareActive);
   for(const change of [{gearDown:false},{gear:.94},{height:13},{flapAngle:20},{bank:.13},{climb:1},
     {heading:.18},{throttle:.1},{spoiler:true},{spoilers:.4},{speed:50},{speed:90},
-    {x:-1230},{z:14},{leg:"Climb" as const},{warning:true},{landingTime:0}]) {
+    {x:-1230},{z:strip.halfWidth-2},{leg:"Climb" as const},{warning:true},{landingTime:0}]) {
     assert.equal(play(change).flareActive,false,JSON.stringify(change));
   }
   for(const input of [{pitch:.2},{pitch:-.1},{roll:.05},{throttle:1},{flareAssist:false}]) {
@@ -935,6 +940,9 @@ test("final approach, reverser interlock, rejected gear-up landings and runway e
   off.z=strip.halfWidth;
   advanceJet(off,c,.01);
   assert.equal(off.failed,"");
+  assert.equal(off.grass,0);
+  off.z=pavedHalfWidth;
+  advanceJet(off,c,.01);
   assert.equal(off.grass,.44);
 });
 

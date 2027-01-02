@@ -1,9 +1,11 @@
 import * as T from "three";
 import { buildCanvasMap, mesh, paint, sharedShapes } from "./geometry";
-import { strip } from "./flight";
+import { pavedHalfWidth,strip } from "./flight";
 import { arrivalExit,exits,taxi } from "./taxiways";
 import { returnTaxiway } from "./returnTaxiway";
-import { approachLights } from "./approach";
+import {wideStand,throat} from "./alderStand";
+import {wideApron} from "./wideApron";
+import { approachLights,thresholds } from "./approach";
 import type { WeatherFront } from "../city/weather/conditions";
 import { airfieldSurface } from "./airfieldSurface";
 
@@ -12,66 +14,83 @@ function* pavement(random: () => number) {
   // Bake paint into the surface so the lines never fight the pavement for
   // depth, even looking down the entire strip from the pilot seat.
   asphalt.map = yield* buildCanvasMap(8192, 512, function* (c) {
-    c.scale(8192 / (strip.start - strip.end), 512 / (strip.halfWidth * 2));
-    c.translate(-strip.end, strip.halfWidth);
-    c.fillStyle = "#50555b";
-    c.fillRect(strip.end, -16, 1600, 32);
-    for (let x = strip.end; x < strip.start; x += 8) {
-      c.fillStyle = "#181d2229";
-      c.fillRect(x, -16, 0.13, 32);
-      for (let z = -16; z < 16; z += 8) {
-        c.fillStyle = "rgba(190,204,210," + random() * 0.07 + ")";
-        c.fillRect(x, z, 8, 8);
-        c.fillStyle = "#19192244";
-        c.fillRect(x, z, 8, 0.06);
+    const length=strip.start-strip.end, half=strip.halfWidth;
+    c.scale(8192/length,512/(2*pavedHalfWidth));
+    c.translate(-strip.end,pavedHalfWidth);
+    // Both shoulders are load-bearing pavement, outside the white edges.
+    // Keep the exits in this same texture so there is no second coplanar mesh.
+    c.fillStyle="#45494c";
+    c.fillRect(strip.end,-pavedHalfWidth,length,pavedHalfWidth*2);
+    c.fillStyle="#50555b";
+    c.fillRect(strip.end,-half,length,half*2);
+    for(let x=strip.end;x<strip.start;x+=8){
+      if((x-strip.end)%512===0)yield;
+      c.fillStyle="#181d2229";
+      c.fillRect(x,-pavedHalfWidth,.13,pavedHalfWidth*2);
+      for(let z=-pavedHalfWidth;z<pavedHalfWidth;z+=7.5){
+        c.fillStyle="rgba(190,204,210,"+random()*.07+")";
+        c.fillRect(x,z,8,7.5);
+        c.fillStyle="#19192244";
+        c.fillRect(x,z,8,.06);
       }
     }
-    for (let i = 0; i < 37000; i++) {
-      if (i % 1024 === 0) yield;
-      c.fillStyle = i % 2 ? "#fff1" : "#0001";
-      c.fillRect(strip.end + random() * 1600, random() * 32 - 16, 0.21, 0.12);
+    for(let i=0;i<37000;i++){
+      if(i%1024===0) yield;
+      c.fillStyle=i%2 ? "#fff1":"#0001";
+      c.fillRect(strip.end+random()*length,(random()-.5)*2*pavedHalfWidth,.21,.12);
     }
-    c.fillStyle = "#fffef0";
-    for (const side of [-1, 1]) {
-      c.fillRect(strip.end, side * 15.4, 1600, 0.23);
-      for (let i = 0; i < 5; i++) {
-        const z = side * (1.85 + i * 2.75) - 0.83;
-        for (const x of [30, -1537]) c.fillRect(x, z, 27, 1.66);
-      }
-      for (const x of [-261, -1255]) c.fillRect(x, side * 9 - 2, 36, 4);
-      for (const x of [-102,-415,-1098,-1396]) {
-        for (let i = 0; i < 2; i++) c.fillRect(x, side * (7 + 2 * i) - 0.65, 22, 1.3);
-      }
-    }
-    for (let x = -68; x > -1450; x -= 42) c.fillRect(x, -0.22, 21, 0.44);
-    for (const [x, number] of [[-16, "36"], [-1464, "18"]] as const) {
+    c.fillStyle="#fffef0";
+    for(const side of [-1,1])c.fillRect(strip.end,side*(half-.52)-.23,length,.46);
+    for(const {x,approach:s,number} of thresholds){
       c.save();
-      c.translate(x, 0);
-      c.rotate((number === "36" ? -1 : 1) * Math.PI / 2);
-      c.scale(0.52, 1);
-      c.textAlign = "center";
-      c.textBaseline = "middle";
-      c.font = "bold 24px sans-serif";
-      c.fillText(number, 0, 0);
+      c.translate(x,0);
+      c.rotate(-s*Math.PI/2);
+      // Negative canvas Y points into the runway from each threshold.
+      // Sixteen stripes on a 60 m runway with a double centre gap.
+      for(const side of [-1,1]){
+        for(let i=0;i<8;i++)c.fillRect(side*(2.7+i*3.6)-.9,-36,1.8,30);
+        c.fillRect(side*13.5-3,-345,6,45);
+        for(const [d,n] of [[150,3],[450,2],[600,1]]){
+          for(let i=0;i<n;i++)c.fillRect(side*(10.5+3*i)-.9,-d-22,1.8,22);
+        }
+      }
+      c.scale(.6,1.18);
+      c.textAlign="center";
+      c.textBaseline="middle";
+      c.font="bold 24px sans-serif";
+      c.fillText(String(number),0,-57);
       c.restore();
     }
-    c.fillStyle = "#191b1d17";
-    for (let i = 0; i < 420; i++) {
-      const x = (i % 2 ? -250 : -1240) + (random() - 0.5) * 280;
-      c.fillRect(x, (random() - 0.5) * 6, 10 + random() * 40, 0.22);
+    const spacing=60, dash=36;
+    const count=Math.floor((length-180-dash)/spacing);
+    const first=(length-count*spacing-dash)/2;
+    for(let i=0;i<=count;i++)c.fillRect(strip.end+first+i*spacing,-.45,dash,.9);
+    c.fillStyle="#191b1d17";
+    for(let i=0;i<420;i++){
+      const {x,approach:s}=thresholds[i%2];
+      const tread=i%4<2 ? -1:1;
+      c.fillRect(x-s*(300+random()*260),tread*(1+random()*6),-s*(10+random()*40),.22);
     }
-    // Lead-off lines follow the turn all the way onto the taxiways.
+    // D turns right from 36. Its main-gear arc continues onto the
+    // adjoining taxi surface, clipped here by the edge of the texture.
+    const {x:exit,radius:r}=wideStand;
+    c.fillStyle="#4c515a";
+    c.fillRect(exit-throat,-pavedHalfWidth,2*throat,strip.shoulder+1);
+    c.beginPath();
+    c.arc(exit+r,-r,r,Math.PI/2,Math.PI);
+    c.lineWidth=.58;c.strokeStyle="#382c1d";c.stroke();
+    c.lineWidth=.3;c.strokeStyle="#ffc345";c.stroke();
     for(const {x} of exits){
+      c.fillStyle="#4c515a";
+      c.fillRect(x-taxi.halfWidth,-pavedHalfWidth,taxi.halfWidth*2,strip.shoulder+1);
       for(const side of [-1,1]){
         c.beginPath();
         c.moveTo(x+side*taxi.radius,0);
-        c.arcTo(x,0,x,-strip.halfWidth,taxi.radius);
+        c.arcTo(x,0,x,-taxi.radius,taxi.radius);
+        c.lineTo(x,-pavedHalfWidth);
         c.lineWidth=.49;c.strokeStyle="#382c1d";c.stroke();
-        c.lineWidth=.22;c.strokeStyle="#ffc345";c.stroke();
+        c.lineWidth=.24;c.strokeStyle="#ffc345";c.stroke();
       }
-      c.fillStyle="#4c515a";
-      c.fillRect(x-taxi.halfWidth,-15.6,taxi.halfWidth*2,.63);
-      c.fillStyle="#ffc345";c.fillRect(x-.11,-15.6,.22,.63);
     }
   });
   return asphalt;
@@ -82,22 +101,24 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   const surface=yield* pavement(random);
   yield;
   airfieldSurface(surface,front,"runway");
-  const runway = mesh(world, new T.PlaneGeometry(strip.start - strip.end, 2 * strip.halfWidth),
+  const runway = mesh(world, new T.PlaneGeometry(strip.start - strip.end, 2 * pavedHalfWidth),
     surface, [(strip.end + strip.start) / 2, 0, 0]);
   runway.rotation.x = -Math.PI / 2;
   runway.receiveShadow = true;
   approachLights(world,lamps,front);
   returnTaxiway(world,front);
+  wideApron(world,front);
   const amber = paint("#ffba27");
   for (const {x} of exits) {
-    if(x!==arrivalExit.x)box(world,amber,[x,0,(taxi.apron-strip.halfWidth)/2],[.25,.009,-taxi.apron-strip.halfWidth]);
+    if(x!==arrivalExit.x)box(world,amber,[x,0,(taxi.apron-pavedHalfWidth)/2],[.25,.009,-taxi.apron-pavedHalfWidth]);
   }
+  const sock=pavedHalfWidth+18;
   const white = paint("#f5f6fc");
   const orange = paint("#f2491f");
-  rod(world, white, [-140, 0, 38], [-140, 7.8, 38], 0.08);
+  rod(world, white, [-140, 0, sock], [-140, 7.8, sock], 0.08);
   for (let i = 0; i < 5; i++) {
     const sleeve = mesh(world, new T.CylinderGeometry(0.52 - 0.06*i, 0.46 - 0.06*i, 0.75, 16, 1, true),
-      i % 2 ? white : orange, [-140, 7.68 - i * 0.31, 38.4 + 0.68 * i]);
+      i % 2 ? white : orange, [-140, 7.68 - i * 0.31, sock + .4 + 0.68 * i]);
     sleeve.rotation.x = -1.15;
   }
 }

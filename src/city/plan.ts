@@ -43,13 +43,15 @@ export const soundPier = avenueStart("Sound Pier",-390,-1440);
 export const orchardParking={name:"South Inlet",x:719,z:-1150+halfRoad-1.55,heading:Math.PI};
 export const motors = { name:"Alder Motors", x:-935, z:-222.5, heading:0 };
 export const paws = avenueStart("Paws Park",-420,-216);
+// Visitor bays beside the terminal access lane, facing the runway.
+export const airfieldParking={name:"Airfield",x:-16,z:-102,heading:-Math.PI/2};
 export const destinations = [
   avenueStart("Market Street",-375,-420),
   avenueStart("Harbor Pier",pier.x,-1440),
   avenueStart("Crown Center",-1055,-516),
   avenueStart("Ballpark",-2190,-612),
   avenueStart("Pine Hills",-1170,400),
-  { name: "Airfield", x: -27, z: -24, heading: Math.atan2(-24,-27) },
+  airfieldParking,
   motors,
   paws,
 ];

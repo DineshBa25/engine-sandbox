@@ -1,5 +1,6 @@
 import {airportIsland,bay} from "../gannet";
-import {alderEdge,softSurface} from "./airfield";
+import {strip} from "../flight";
+import {softSurface} from "./airfield";
 import type {Circuit} from "./circuit";
 import {DampedMode} from "./dampedMode";
 import {noseGear,trucks} from "./dimensions";
@@ -22,7 +23,8 @@ function support(alder:boolean,u:number,v:number){
   const inset=Math.min(Math.abs(v),Math.abs(v-bay.separation));
   // The tire rolls off the lip over part of its radius. Allow a few
   // centimetres of local yield in the soil under a loaded wheel.
-  const depth=alder ? alderEdge(u,v):Math.max(-u,u-bay.length,inset-edge);
+  const depth=alder ? Math.max(Math.abs(u)-strip.halfWidth-strip.shoulder,v-strip.start,strip.end-v):
+    Math.max(-u,u-bay.length,inset-edge);
   const t=Math.min(1,depth/.37);
   return (airportIsland.turf-.017+.011*grassBump(u,v))*t*t*(3-2*t);
 }

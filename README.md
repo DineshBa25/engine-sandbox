@@ -64,7 +64,11 @@ Keep the signing key and password in `.android-local/` private and back them up 
 
 If the gravel and lettering look soft on a high-density phone, open **Driving controls → City graphics → High** before getting out. The setting keeps the 3D view at its highest supported resolution, up to twice the screen's CSS dimensions. **Auto** adjusts to frame times. On a high-density phone, pause for a moment on foot to let Auto sharpen the view if the device has enough capacity. Moving or turning restores the usual setting. Use **Performance** if you need smoother steering on a slower device.
 
-In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → Alder Air 380**. You can also use **Map → Choose aircraft**. From Gannet Bay, use **Flight menu → Port Alder · 36**. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings, then bring thrust to idle at 40 ft and brake promptly on touchdown. The short 1,600 m strip is a sandbox challenge. For the regular guided circuit, choose **Gannet Bay · B3**.
+In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → Alder Air 380**. You can also use **Map → Choose aircraft**. From Gannet Bay, use **Flight menu → Port Alder · 36**.
+
+Port Alder has a 1,740 × 60 m runway with another 7.5 m of paved shoulder on each side. This is a short-field challenge with a light 20 t fuel load. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings. Bring thrust to idle at 40 ft and brake promptly on touchdown.
+
+To park, stay near the centreline and stop before the turn onto D. Leave thrust at idle and stow reverse. Choose **Taxi D to W1** to follow the lead-off to the widebody apron. Guidance stops the nose wheels at the mark and sets the parking brake. W1 is an arrival stand. Restart on 36 to depart again or select **Gannet Bay · B3** for pushback and a guided circuit. By car, **Airfield** takes you to visitor parking beside the terminal access lane.
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 

@@ -1,5 +1,6 @@
 import * as T from "three";
 import {strip} from "../flight";
+import {wideStand} from "../alderStand";
 import {exits,taxi} from "../taxiways";
 import {canvasMap} from "../geometry";
 import {bay,departurePath,e4,lineupStation,taxiExits} from "../gannet";
@@ -153,7 +154,8 @@ function navigation(c:Pen,s:Circuit){
     c.restore();
   }
   const runway=signal?.runway??s.landingRunway;
-  text(c,s.phase==="inbound" || s.phase==="parking" ? "B3":s.taxiingIn ? s.exitName:runway,274,17,18,blue,"right");
+  const stand=s.alder ? "W1":"B3";
+  text(c,s.phase==="inbound" || s.phase==="parking" ? stand:s.taxiingIn ? s.exitName:runway,274,17,18,blue,"right");
   const nm=s.height>90 ? 8:s.height>0 || s.speed>31 ? 2:.5;
   const scale=123/(1852*nm);
   c.save();c.translate(144,174);c.beginPath();c.arc(0,0,123,0,2*Math.PI);c.clip();
@@ -164,6 +166,9 @@ function navigation(c:Pen,s:Circuit){
     if(nm<=2){
       path(c,"#899ab2",3,...p(-taxi.parallel,exits[0].x),...p(-taxi.parallel,exits[2].x));
       for(const exit of exits)path(c,"#899ab2",3,...p(0,exit.x),...p(-taxi.parallel,exit.x));
+      path(c,"#899ab2",3,...p(0,wideStand.x),...p(wideStand.stop,wideStand.x));
+      const [x,y]=p(wideStand.stop,wideStand.x);
+      text(c,"W1",x+12,y,13,yellow,"left");
     }else{
       for(const [u,v,label] of [[548,-1055,"CITY"],[356,1850,"INLET"],[1440,-1200,"PIER"]] as const){
         const [x,y]=p(u,v);
@@ -192,7 +197,10 @@ function navigation(c:Pen,s:Circuit){
     c.lineTo(x,y);
   };
   const plan=s.manual?.vacate;
-  if(s.alder){
+  if(s.taxiingIn){
+    for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
+    mark(s.taxiPose(s.toStop));
+  }else if(s.alder){
     c.strokeStyle=signal ? "#ff79fa":blue;
     c.setLineDash([9,5]);
     mark({u:0,v:strip.start});
@@ -213,9 +221,6 @@ function navigation(c:Pen,s:Circuit){
     c.setLineDash([9,5]);
     mark({u:west ? bay.length:0,v:axis});
     mark({u:west ? bay.length+35000:-35000,v:axis});
-  }else if(s.taxiingIn){
-    for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
-    mark(s.taxiPose(s.toStop));
   }else if(s.phase==="taxi" || s.phase==="hold" || s.phase==="lineup" || s.phase==="idle"){
     const first=s.phase==="idle" ? courseU(s.u,s.eastbound)-e4.u+bay.radius:s.distance;
     for(let d=first;d<=lineupStation+35;d+=5){
@@ -260,7 +265,7 @@ function navigation(c:Pen,s:Circuit){
   const route=plan?.exit ? "BTV "+plan.name+"  /  "+Math.max(0,Math.round(plan.remaining(s)))+" M":
     signal && signal.d>0 ? "RWY "+signal.runway+"  /  "+(signal.d/1852).toFixed(1)+" NM":
     s.phase==="exit" || s.phase==="clearRunway" ? runway+"  /  "+s.exitName:
-    s.taxiingIn ? "B3  /  "+Math.round(s.toStop)+" M":s.alder ? "PORT ALDER  /  36":"GANNET BAY  /  "+runway;
+    s.taxiingIn ? stand+"  /  "+Math.round(s.toStop)+" M":s.alder ? "PORT ALDER  /  36":"GANNET BAY  /  "+runway;
   text(c,route,144,363,18,plan?.late ? orange:green);
 }
 
@@ -397,12 +402,13 @@ function systems(c:Pen,s:Circuit){
 function flightPlan(c:Pen,s:Circuit){
   if(s.alder){
     text(c,"F-PLN   PORT ALDER",144,21,20);
-    fill(c,grey,0,45,288,30);text(c,"MANUAL    RWY 36",144,61,18,green);
+    fill(c,grey,0,45,288,30);text(c,s.taxiingIn ? "TAXI    D → W1":"MANUAL    RWY 36",144,61,18,green);
     text(c,"SOUTH INLET",144,117,18);
     text(c,"360°     3.0°",144,155,18,green);
     text(c,"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
     text(c,"WIDTH     "+strip.halfWidth*2+" M",144,248,18);
-    text(c,"SHORT FIELD",144,356,16,orange);
+    if(s.taxiingIn)text(c,Math.round(s.toStop)+" M TO W1",144,356,16,green);
+    else text(c,"SHORT FIELD",144,356,16,orange);
     return;
   }
   text(c,"F-PLN   GANNET BAY",144,21,20);

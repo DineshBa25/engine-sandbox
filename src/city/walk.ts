@@ -24,7 +24,7 @@ import {valet} from "./parking/valet";
 import {parkingGuide} from "./parking/access";
 import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
-import { halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
+import { airfieldParking, halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
 import { visitorRows } from "./architecture/pineLayout";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
@@ -157,7 +157,7 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
       if(!blocked(x+dx,foot,0,.45))return {x:x+dx,z:foot};
     }
   }
-  if(Math.hypot(x+27,z+24)<6 && !blocked(lookout.x,lookout.z,0,.39)) return {...lookout};
+  if(Math.hypot(x-airfieldParking.x,z-airfieldParking.z)<6 && !blocked(lookout.x,lookout.z,0,.39)) return {...lookout};
   if(Math.abs(x-club.x)<10 && Math.abs(z-club.z)<6 && !blocked(club.x-6.4,z,0,.39))
     return {x:club.x-6.4,z};
   // Step beside the station doors, not into the two streams of commuters.

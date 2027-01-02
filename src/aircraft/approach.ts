@@ -1,6 +1,7 @@
 import {SceneShader} from "../SceneShader";
 import * as T from "three";
-import { strip } from "./flight";
+import { pavedHalfWidth,strip } from "./flight";
+import {standArc,standPath,standWidth,throat,wideStand} from "./alderStand";
 import { arrivalExit,elbow,exits,jetStand,returnLane,taxi } from "./taxiways";
 import type { WeatherFront } from "../city/weather/conditions";
 
@@ -33,12 +34,15 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
   }
   for(const s of [-1,1]) {
     for(let x=strip.start-10;x>strip.end;x-=60) {
-      if(s<0 && exits.some(e=>Math.abs(e.x-x)<taxi.halfWidth))continue;
+      if(s<0 && (Math.abs(x-wideStand.x)<throat || exits.some(e=>Math.abs(e.x-x)<taxi.halfWidth)))continue;
       lens(x,.3,s*(strip.halfWidth+.4),warm,.15,0,0,edge);
       cases.push(new T.Matrix4().makeScale(.21,.22,.21).setPosition(x,.11,s*(strip.halfWidth+.4)));
     }
-    for(const {x} of exits) for(let i=0;i<6;i++)
-      lens(x+s*taxi.halfWidth,.12,-21-i*5.8,"#289cff",.117);
+    for(const {x} of exits){
+      const limit=x===arrivalExit.x ? returnLane.cz:taxi.apron;
+      for(let z=-pavedHalfWidth-1;z>limit+1;z-=5.8)
+        lens(x+s*taxi.halfWidth,.12,z,"#289cff",.117);
+    }
     // Blue edges follow the two radii independently. A closer spacing
     // on the outside of the bend makes it readable in rain.
     for(let i=0;i<=4;i++){
@@ -51,12 +55,18 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       if(s>0 && exits.some(e=>Math.abs(x-e.x)<taxi.halfWidth+1)) continue;
       lens(x,.11,-82+s*33,"#2796ff",.092);
     }
+    for(let u=pavedHalfWidth+1;u<wideStand.end;u+=12)
+      lens(wideStand.x+s*standWidth(u),.11,-u,"#289cff",.113);
   }
   // Alternating lead-off lights end at the holding position. Green
   // centerline lights then guide the pilot past B to the J1 turn.
   const green="#30ef94";
-  for(let i=0;i<=5;i++)
-    lens(arrivalExit.x,.031,-18-i*5.5,i<3 && i%2===0 ? "#ffcd4d":green,.09);
+  for(let d=6;d<standArc+wideStand.stop-wideStand.radius-7;d+=6){
+    const {u,v}=standPath(d);
+    lens(v,.032,-u,u<wideStand.hold && d%12===0 ? "#ffcd4d":green,.095);
+  }
+  for(let i=0,z=-strip.halfWidth-1;z>returnLane.cz+1;i++,z-=5.5)
+    lens(arrivalExit.x,.031,z,z>=taxi.hold && i%2===0 ? "#ffcd4d":green,.09);
   for(let i=0;i<=4;i++){
     const {x,z}=elbow(Math.PI*i/8);
     lens(x,.031,z,green,.092);
@@ -70,9 +80,9 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       taxi.parallel-taxi.radius*(1-Math.cos(a)),green,.086);
   }
   for(const {x,approach:s} of thresholds) {
-    for(let i=-5;i<=5;i++) {
-      lens(x-s,.084,i*2.9,"#23ff9b",.138,s,0,threshold);
-      lens(x-s,.084,i*2.9,red,.138,-s,0,threshold);
+    for(let z=-strip.halfWidth;z<=strip.halfWidth;z+=3) {
+      lens(x-s,.084,z,"#23ff9b",.138,s,0,threshold);
+      lens(x-s,.084,z,red,.138,-s,0,threshold);
     }
     // Streets cross the extended centreline beyond both ends. A pair of
     // directional REIL units identifies each end inside the field boundary.
@@ -82,7 +92,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       lens(x-s+s*.26,.43,z,"#f6fbff",.24,s,0,identifier);
 
       // Three flush fixtures per bar, at 100 ft intervals. Stop at
-      // midfield on this 1600 m strip, with no overlap between directions.
+      // midfield on the short strip, with no overlap between directions.
       const zone=Math.min(3000*foot,(strip.start-strip.end)/2);
       for(let i=1;i*100*foot<=zone;i++){
         for(let j=0;j<3;j++){
@@ -242,7 +252,12 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
       // Reject reflected light outside the asphalt, including the inner
       // grass island at the curved exit. Z is pavement.y in the shader.
       bool taxiPavement(vec2 p){
-        if(p.y>-${strip.halfWidth.toFixed(1)})return false;
+        if(abs(p.x - ${wideStand.x.toFixed(1)})<${wideStand.halfWidth.toFixed(1)}){
+          float flare=clamp((-p.y-${wideStand.flare.toFixed(1)})/${(wideStand.apron-wideStand.flare).toFixed(1)},0.,1.);
+          float halfWidth=mix(${throat.toFixed(1)},${wideStand.halfWidth.toFixed(1)},flare);
+          return p.y<=0. && p.y>=-${wideStand.end.toFixed(1)} && abs(p.x - ${wideStand.x.toFixed(1)})<=halfWidth;
+        }
+        if(p.y>-${pavedHalfWidth.toFixed(1)})return false;
         if(p.x<${taxi.minX.toFixed(1)}){
           if(p.y>=${returnLane.cz.toFixed(1)})
             return abs(p.x - ${arrivalExit.x.toFixed(1)})<=${taxi.halfWidth.toFixed(1)};
@@ -260,7 +275,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
         if(signal<0.) {
           if(signal< -1.5){
             if(!taxiPavement(pavement))discard;
-          }else if(abs(pavement.y)>${strip.halfWidth.toFixed(1)} || pavement.x<${strip.end.toFixed(1)}
+          }else if(abs(pavement.y)>${pavedHalfWidth.toFixed(1)} || pavement.x<${strip.end.toFixed(1)}
             || pavement.x>${strip.start.toFixed(1)}) discard;
           float ripple=.8+.2*sin(pavement.x*4.6+sin(pavement.y*32.));
           falloff=smoothstep(-.11,.01,point.x)*(1.-smoothstep(.04,.89,point.x))

@@ -139,7 +139,10 @@ for(const wet of [false,true]){
       const before=[s.x,s.z,s.fuel,s.elapsed];
       assert.ok(beginLineup(s,true));
       assert.deepEqual([s.x,s.z,s.fuel,s.elapsed],before);
-      advance(49);
+      // Start the cruise comparison at the start of the takeoff
+      // roll. The wider runway moved the hold bars farther from 36.
+      for(let t=0;t<65 && String(s.leg)==="Line up";t++)advance(1);
+      assert.equal(s.leg,"Departure");
     }
     const fuel=s.fuel;
     advance(214);

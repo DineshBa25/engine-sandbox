@@ -7199,3 +7199,11 @@ With the other tests stopped, repeated the 844 × 390 Sierra cold start in rain 
 Compared signed builds 1798870682 and 1798872606 at Pine Hills in Chromium, with a stepped clock and selected WebGL frames. Seven Sierra touch frames at DPR 2 and three Integra desktop frames at DPR 1 matched exactly in draw, mirror draw and triangle counts. At 320 × 568 the leg field went from 124 px for 136 px of content to 146 px with no overflow. The panel stayed 36 px tall. At 1366 × 768 the first rainy frame retained 737 draws including 167 mirror draws and 2,886,575 triangles. JS heap across the ten captures went from 556.9–571.4 to 556.5–568.6 MiB.
 
 With two other simulated drives running, scene initialization took 117.3 and 114.2 seconds on the emulated phone and 148.5 and 165.0 seconds on desktop respectively. The desktop sample was slower. Contention and software rendering limit this comparison. These timings do not establish device performance.
+
+## Port Alder 18/36 · 2027-01-02
+
+Compared the A380 in the signed Harbor drive package 1798872606 and the signed airport package 1798874964. Chromium emulated 844 × 390 touch at DPR 1. The clock advanced between selected WebGL frames. The first runway frames used 582,989,017 and 584,582,577 bytes of JS heap. Across the same six exterior and cockpit images the highest samples were 591,091,975 and 591,430,141 bytes. The 8,192 × 512 runway atlas is unchanged in size. W1 adds one flared pavement mesh and a 1,024 × 1,024 texture. Additional runway and taxi lights use the existing light batches.
+
+Time to the first simulation step was 173.9 s before and 206.8 s after. A separate start on wet final took 201.7 s. The latter runs shared CPU and software rendering with the complete test suite, a second flight and a city drive. The intermediate wider runway alone reached the first step in 173.6 s. These loaded runs cannot isolate startup overhead. Recheck without background load and on hardware. No physical Android frame rate or GPU memory measurement is available.
+
+The full test suite passed 1,255 tests in 563.7 s under that load. The 13,376,441 byte APK matched all 76 game files including 20 vehicle models and passed the Android manifest and signing checks.

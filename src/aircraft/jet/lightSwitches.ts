@@ -1,4 +1,5 @@
 import type {Jet} from "./flight";
+import {strip} from "../flight";
 import {towing} from "./pushback";
 
 // The two rows use the same order on the model and for keyboard focus.
@@ -25,7 +26,7 @@ export function lightSwitches(s:Jet){
   const moving=air || s.ias>36 || (!s.brake && s.throttle>.8);
   const push=s.tug?.phase==="push" || s.tug?.phase==="hold" || s.tug?.phase==="set";
   const running=s.engines.some(e=>e.enabled || e.n2>12);
-  const taxi=!air && running && (!s.brake || s.speed>.1 || s.start==="runway" && s.landingTime<0 && Math.abs(s.z)<16);
+  const taxi=!air && running && (!s.brake || s.speed>.1 || s.start==="runway" && s.landingTime<0 && Math.abs(s.z)<strip.halfWidth);
   const land=s.height<3048 && (moving || (s.leg==="Rollout" && s.speed>8));
   const turn=taxi || air && s.gearDown && s.height<304.8;
   const switches={

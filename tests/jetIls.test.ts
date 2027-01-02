@@ -91,7 +91,7 @@ for(const east of [false,true]){
     assert.ok(!s.auto && !s.aileron && !s.elevator && s.throttle===.337);
     const late={...s,x:east ? bay.x:0,z:east ? bay.z-50:0,height:10};
     assert.equal(jetLandingCue(late),"Idle · Flare");
-    const miss=east ? {...late,x:bay.x+32}:{...late,z:20};
+    const miss=east ? {...late,x:bay.x+32}:{...late,z:strip.halfWidth+2};
     assert.equal(jetLandingCue(miss),undefined);
     assert.equal(jetAlert(miss),"Go around");
   });
