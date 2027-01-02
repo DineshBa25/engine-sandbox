@@ -112,7 +112,8 @@ for (const x of streets) {
 }
 // The private access lane continues beyond the last traffic junction.
 export const terminalGate={x:-27,z:-216};
-street(terminalGate.x,terminalGate.z,-178);
+export const apronEdge=-178;
+street(terminalGate.x,terminalGate.z,apronEdge);
 
 export function inWater(x: number, z: number, margin = 0) {
   return z < harbor + margin || (x > river.north - margin && x < river.south + margin &&

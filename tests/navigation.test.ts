@@ -2,7 +2,8 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {directions} from "../src/city/navigation";
 import {visitorBay,meadowGate,farmHint,workshop,hayIsland,hayTurn} from "../src/city/aviation/farmGround";
-import {destinations,district,home,inWater,localOffset,orchardParking} from "../src/city/plan";
+import {airfieldParking,destinations,district,home,inWater,localOffset,orchardParking,terminalGate} from "../src/city/plan";
+import {toAirfield,visitorBays,inboundX,outboundX} from "../src/city/aviation/visitorDrive";
 import {farmReading} from "../src/city/aviation/farmDashboard";
 import {ranks} from "../src/city/taxi/routes";
 import {lanes} from "../src/city/junctions";
@@ -157,27 +158,82 @@ test("directions from Market Street reach every destination on land, including t
     guide.update(home.truck);
     const {points,metres,destination}=guide.state;
     const parking=visitorRows.find(r=>r.name===destination && r.stalls[0].z===points.at(-1)?.z);
-    const end=parking?.stalls[0]??ranks.find(r=>r.name===destination)!;
-    if(target.name==="Airfield") assert.equal(destination,"Airfield gate");
+    const airport=target===airfieldParking;
+    const end=airport ? airfieldParking:parking?.stalls[0]??ranks.find(r=>r.name===destination)!;
+    if(airport)assert.equal(destination,airfieldParking.name);
     if(!metres) {assert.equal(target.name,"Market Street");continue;}
     assert.ok(Math.hypot(end.x-points.at(-1)!.x,end.z-points.at(-1)!.z)<11);
-    const tail=parking ? curbPath(parking.lane,end):[];
+    const tail=airport ? toAirfield:parking ? curbPath(parking.lane,end):[];
+    if(airport){
+      assert.deepEqual(points.slice(-tail.length),tail);
+      assert.ok(Math.hypot(points.at(-tail.length-1)!.x-terminalGate.x,
+        points.at(-tail.length-1)!.z-terminalGate.z)<2);
+    }
     if(parking){
       assert.equal(points[points.length-tail.length-1],parking.lane.from);
       assert.deepEqual(points.slice(-tail.length),tail);
     }
     for(let i=1;i<points.length;i++) {
       const a=points[i-1],b=points[i];
-      if(i>1 && i<points.length-(tail.length||1))
+      if(i>1 && i<points.length-(airport ? tail.length+1:tail.length||1))
         assert.ok(lanes.some(l=>l.from===a && l.to===b));
       for(let step=0;step<=50;step++) {
         const t=step/50;
         assert.ok(!inWater(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t),target.name);
       }
     }
-    guide.update({...home.truck,x:end.x,z:end.z,heading:parking?.side===1 ? Math.PI:0});
+    guide.update({...home.truck,x:end.x,z:end.z,heading:airport ? airfieldParking.heading:parking?.side===1 ? Math.PI:0});
     assert.equal(guide.state.instruction,"Arrived");
     assert.equal(guide.state.metres,0);
+  }
+});
+
+test("three public approaches lead to the visitor bays without claiming the taxi rank",()=>{
+  for(const [x,z,heading,cue] of [[-83,-214.15,Math.PI,"Turn right"],[32,-217.85,0,"Turn left"],
+    [inboundX,-250,-Math.PI/2,"Continue"]] as const){
+    const guide=directions("Airfield");
+    guide.update({x,z,heading});
+    assert.equal(guide.state.instruction,cue);
+    assert.equal(guide.state.street,"Visitor bays");
+    assert.equal(guide.state.next,Math.round(Math.max(Math.abs(x+27),Math.abs(z+216))));
+    assert.ok(guide.state.metres>guide.state.next+114);
+    let previous=guide.state.metres;
+    for(const p of toAirfield.slice(1,-1)){
+      guide.update({...p,heading:-Math.PI/2,speed:4});
+      assert.ok(guide.state.metres<previous);
+      assert.notEqual(guide.state.instruction,"Arrived");
+      previous=guide.state.metres;
+    }
+  }
+  const cab=directions("Airfield gate");
+  cab.update({...ranks[5]});
+  assert.equal(cab.state.instruction,"Arrived");
+});
+
+test("both Airfield bays need a stopped, aligned body and give a route back through the gate",()=>{
+  for(const model of ["integra","sierra"] as const)for(const bay of visitorBays){
+    const guide=directions("Airfield");
+    const body={...roadBodies[model],offset:bodyOffset(model)};
+    const p={...bay,z:bay.z+body.offset,body};
+    for(const pose of [{...p,x:p.x-.91},{...p,z:p.z-1.4},{...p,heading:p.heading+.46},{...p,x:inboundX}]){
+      guide.update(pose);
+      assert.notEqual(guide.state.instruction,"Arrived");
+    }
+    guide.update({...p,speed:-2});
+    assert.equal(guide.state.instruction,"Stop here");
+    guide.update({...p,speed:0});
+    assert.equal(guide.state.instruction,"Arrived");
+    const out=directions("Market Street");
+    out.update(p);
+    assert.equal(out.state.instruction,"Back up");
+    out.update({...p,z:-122});
+    assert.equal(out.state.instruction,"Turn around");
+    out.update({...p,x:p.x-1.2,z:-118,heading:-1});
+    assert.equal(out.state.instruction,"Turn around");
+    out.update({x:outboundX,z:-167,heading:Math.PI/2});
+    assert.equal(out.state.next,49);
+    assert.deepEqual(out.state.points[1],{x:outboundX,z:terminalGate.z});
+    assert.ok(out.state.metres>250);
   }
 });
 

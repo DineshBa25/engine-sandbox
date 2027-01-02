@@ -4216,3 +4216,13 @@ A route edge still represents a direction on a single block. Its optional outer 
 The fourth component of the pavement approach attribute holds the number of through lanes. `architecture/streetPaint.ts` uses it for parking guides, white lanes, tyre paths, reflective edges, the stop bar and both STOP words. The two mandatory turn arrows appear where the graph has no straight exit. Crosswalk length and signal timing stay unchanged because all four lanes fit inside the existing curbs.
 
 `streetNames.currentStreet` checks each physical road segment against the car's position. At an intersection the absolute heading selects the matching axis. The dashboard and close map use the same reading, with district fallback away from the road. Guidance, ferry and walking views retain their own labels. The vehicle access lane continues beyond the traffic graph at Terminal Road, so the approach to the gate has both STOP words and no compulsory turn arrows.
+
+## Airfield visitor parking
+
+The public lane graph ends at `airfieldJunction`. The driving destination **Airfield** accepts any incoming edge at that junction. The taxi destination **Airfield gate** keeps its stand on Airport Road. Cars leaving the lot choose a route through one of the three public exits before reversing. The first lane stays fixed through the manoeuvre, so rotating in the aisle cannot send the displayed route through a fence.
+
+`aviation/visitorDrive.ts` supplies the private leg to the street planner, dashboard and map. Bay arrival uses the vehicle centre offset, the extents of the rotated body on both axes and absolute speed. Keep updating the final leg while the vehicle stops, even when its position changes by less than the street planner's movement threshold.
+
+`roadSurface.ts` fills the 30 m between the intersection patch and the apron in the existing road draw. The private arm has a stop line, a crossing, two-way paint and no parking tees. `aviation/visitorEntrance.ts` draws the rest of the approach directly into the apron texture and batches the five signs into one reflective mesh. The two 3.4 × 7.1 m bays share their dimensions with guidance. The sidewalks use the same pavement height survey as the rest of the city.
+
+The stop line leaves a clear 1.3 m from its leading edge to the crosswalk. The [FHWA marking guidance](https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/mutcd11theditionhl.pdf#page=613) recommends at least four feet. The red boundary is a local warning for players. The white service markings and aircraft markings have different roles in the [FAA guide to ground vehicle operations](https://www.faa.gov/airports/runway_safety/publications/FAA-Guide-Ground-Vehicle-Operations.pdf).

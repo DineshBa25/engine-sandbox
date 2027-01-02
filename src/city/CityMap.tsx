@@ -6,6 +6,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStor
 import { setTimeOfDay, timeOfDay, times, watchTime } from "./timeOfDay";
 import { conditions, setWeather, watchWeather, weather } from "./weather/conditions";
 import { forecourt } from "./fuel";
+import { toAirfield } from "./aviation/visitorDrive";
 import { destinations, district, harbor, orchardParking, paws, pier, river, roads, soundPier, type Pose } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
 import {currentStreet} from "./streetNames";
@@ -55,6 +56,7 @@ const chart = (
         d={alongX ? `M${-z} ${x-length/2}v${length}` : `M${-z-length/2} ${x}h${length}`} />)}
     </g>
     <polyline points={toOrchard.map(p=>-p.z+","+p.x).join(" ")} stroke="#c6a16a" strokeWidth="18" fill="none" />
+    <polyline points={toAirfield.map(p=>-p.z+","+p.x).join(" ")} stroke="#738588" strokeWidth="15" fill="none" />
     <circle cx={-visitorBay.z} cy={visitorBay.x} r="42" fill="#ecbf75" />
     <path stroke="#899498" strokeWidth={wideStand.lane*2} d={`M0 ${wideStand.x}H${wideStand.apron}`} />
     <rect fill="#899498" x={wideStand.apron} y={wideStand.x-wideStand.halfWidth}

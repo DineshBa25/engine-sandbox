@@ -2,6 +2,7 @@ import { lookGestures } from "../../controls/lookGestures";
 import * as T from "three";
 import { roads, river, harbor, bridges, district } from "../../city/plan";
 import {currentStreet} from "../../city/streetNames";
+import {toAirfield} from "../../city/aviation/visitorDrive";
 import { mapRange, ridgeMap, ridgeReading } from "../../city/highlands/dashboard";
 import { farmMap, farmReading } from "../../city/aviation/farmDashboard";
 import { hayIsland,visitorBay } from "../../city/aviation/farmGround";
@@ -123,6 +124,8 @@ function streetMap(c:CanvasRenderingContext2D) {
     c.moveTo(-road.z-z,road.x-x);
     c.lineTo(-road.z+z,road.x+x);
   }
+  c.moveTo(-toAirfield[0].z,toAirfield[0].x);
+  for(const p of toAirfield)c.lineTo(-p.z,p.x);
   c.lineWidth=15;c.strokeStyle="#506570";c.stroke();
   c.lineWidth=1;c.strokeStyle="#263f47";c.stroke();
 }

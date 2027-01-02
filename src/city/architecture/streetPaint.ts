@@ -84,7 +84,7 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
           lines.y+=coverage(d-${edge},.06,footprint.y)*max(solid,dash);
           float wear=1.-smoothstep(.03,.49,abs(abs(d-${outerOffset})-.79));
           diffuseColor.rgb*=1.-.17*wear*visible;
-        }else if(d>5. && d<6.2 && footprint.x<3.){
+        }else if(ends.w>.5 && d>5. && d<6.2 && footprint.x<3.){
           // Short parking guides belong only on the local cross section.
           float side=laneUv.y>${(height-halfRoad).toFixed(1)} ? 1.:-1.;
           float post=mod(side*laneUv.x+3.,8.)-4.;

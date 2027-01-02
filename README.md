@@ -10,6 +10,8 @@ For a drive from your current position, open **Map → Directions** and choose *
 
 Between Airport Road and Harbor Drive, **Terminal Road**, **Exchange Street** and **Central Avenue** carry two lanes each way. Both lanes continue through intermediate junctions. Take the inside lane to turn left or the curb lane to turn right. Stop before the crosswalk at each end. From Terminal Road you can also continue across Airport Road to reach the two white visitor bays. The short white parking guides still mark local streets in Pine Hills.
 
+For the runway lookout choose **Map → City → Directions → Airfield**. Follow the blue **Visitors** sign through the opening in the fence. After the double yellow line ends, follow the dotted curve to the left. Stop fully inside either white bay, set the parking brake and choose **Walk → Follow aircraft**. To drive back, use **Leave → Back to car** and select a city destination. Check behind you before reversing, turn on the open pavement and follow **City exit**. Stop before the marked crossing on Airport Road.
+
 To check which street you are on, open **Map → Zoom in on my position**. The dashboard shows the same street name when no route is active. At a junction the label follows the direction of the car. Off the street grid the map shows the surrounding area.
 
 In Road view the first line shows the next maneuver and how far away it is. At 360 px of road view width and up, the street name appears alongside it. The second line shows the destination and the distance remaining on this leg. On Harbor drive **2/5** means you are heading to the second stop.

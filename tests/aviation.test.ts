@@ -12,7 +12,8 @@ import { airframe } from "../src/city/aviation/airframe";
 import { airport } from "../src/city/aviation/apron";
 import { airTraffic, stands } from "../src/city/aviation/traffic";
 import { byScope, circuit, circuitSeconds, flightAt, flightLine, kiosk } from "../src/city/aviation/pattern";
-import { destinations, home } from "../src/city/plan";
+import { destinations, home, outerOffset, terminalGate } from "../src/city/plan";
+import { inboundX, outboundX, toAirfield, visitorBays } from "../src/city/aviation/visitorDrive";
 import { scenery } from "../src/city/scenery";
 import { streetNetwork } from "../src/city/streets";
 import { districts } from "../src/city/districts";
@@ -152,6 +153,31 @@ test("the fleet is full-scale, shares the same apron in both modes and leaves ta
       assert.equal(mesh.position.y,t.height);
     }
   }
+});
+
+test("the visitor drive clears the Sierra and the public walk reaches the scope beside the parked cars",()=>{
+  function sweep(points:{x:number;z:number}[],radius:number,walk=false){
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i];
+      const n=Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)*4);
+      for(let j=0;j<=n;j++){
+        const x=a.x+(b.x-a.x)*j/n,z=a.z+(b.z-a.z)*j/n;
+        assert.ok(!city.solids.blocked(x,z,0,radius),`blocked at ${x},${z}`);
+        if(walk)assert.ok((city.pavingTops.height(x,z)??0)>.05,`missing path at ${x},${z}`);
+      }
+    }
+  }
+  sweep(toAirfield,1.2);
+  const outer=terminalGate.x-outerOffset;
+  sweep([{x:outer,z:-209},{x:outer,z:-178},{x:inboundX,z:-156}],1.2);
+  for(const x of [inboundX,outboundX])sweep([{x,z:-209},{x,z:-112}],1.2);
+  for(const {x,z} of visitorBays){
+    sweep([{x,z:-112},{x,z}],1.2);
+    assert.ok(city.solids.blocked(x,z+3.55,0,1.2));
+    assert.ok(!city.solids.blocked(x,z+3.55,0,.39));
+  }
+  sweep([{x:-18,z:-204},{x:-18,z:-138.5},{x:-9.58,z:-138.5},{x:-9.58,z:-94}],.39,true);
+  sweep([{x:-9.58,z:-94},{x:driver.x,z:-94},{x:driver.x,z:-95}],.39);
 });
 
 test("airfield on foot: track a live plane, change camera and target, leave, then order coffee",()=>{

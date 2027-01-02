@@ -1,7 +1,7 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { halfRoad, localOffset, medianOffset, seeded, travelWidth } from "./plan";
-import { carHold, junctions, lanes, orchardJunction, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
+import { apronEdge, halfRoad, localOffset, medianOffset, seeded, terminalGate, travelWidth } from "./plan";
+import { airfieldJunction, carHold, junctions, lanes, orchardJunction, reverseLane, standardBay, stopBar, turnShift } from "./junctions";
 import { orchardApron } from "./orchardEntry";
 import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
@@ -292,6 +292,14 @@ export function roadSurface() {
     const a=orchardApron[i-1],b=orchardApron[i];
     quad(x,z,1,0,a.x-x,b.x-x,0,false,0,a.r,b.r);
   }
+  // Continue across Airport Road with one lane each way. The return
+  // lane stops before the public sidewalk. No second road under the apron.
+  near=approachPaint(reverseLane(airfieldJunction.exits.find(l=>l.dz===-1)!));
+  const length=apronEdge-terminalGate.z;
+  tracks=0; // No curb parking on the gate approach.
+  blockLength=length*2;
+  quad(terminalGate.x,terminalGate.z,0,1,halfRoad,stopBar);
+  quad(terminalGate.x,terminalGate.z,0,1,stopBar,length,localOffset);
   const surface=new T.BufferGeometry();
   surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   surface.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));

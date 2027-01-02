@@ -7220,3 +7220,18 @@ Matched the Sierra in Terminal Road daylight between signed builds 1798874964 an
 Both builds produced the draw and triangle counts in the table, including 142 mirror draws in the driver's view. This measures geometry load. It does not measure the extra fragment work of filtering the lane lines. The scripted braking points differed by under 1 mm. Two separate four-lane starts took 187.6 and 301.6 s on this heavily shared software renderer, compared with 196.1 s before. The slower run shared CPU with a second build, the test suite and two other drives. No timing win is inferred.
 
 In the opposite direction at 1,366 × 768 with rain at night, the Integra driver frame had 252 main draws, 144 mirror draws and 601 total draws with 1,588,279 triangles. The car drove 15.53 m in the outer lane before stopping for the T. Each vehicle reached visitor parking via the map, exited on foot and returned.
+
+## Terminal Road visitor entrance · 2027-01-02
+
+Chromium with software WebGL, comparing the same stop-line pose at x −28.85 and z −233 before and after the gate work. The Sierra used the desktop web output at 1366 × 768. The Integra used the packaged frontend at 844 × 390 with touch and a device pixel ratio of two. The simulation clock advanced between selected rendered frames. All draws include additional passes for shadows and mirrors.
+
+| Frame | Main draws, both builds | All draws before → after | All triangles before → after | JS heap in MB before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Sierra chase, day | 122 | 727 → 728 | 984,351 → 988,733 | 578.1 → 578.4 |
+| Sierra driver, day | 352 | 915 → 916 | 1,831,233 → 1,838,391 | 585.1 → 586.1 |
+| Integra chase, rain at night | 116 | 493 → 494 | 1,536,502 → 1,541,178 | 584.0 → 585.8 |
+| Integra driver, rain at night | 342 | 702 → 703 | 2,239,603 → 2,246,725 | 591.2 → 587.4 |
+
+The Sierra retained 170 mirror draws in the driver view. The Integra used 161. The apron reuses its ground map. The visitor and flight school signs share a 512 × 512 texture. Build 1798876653 carried 46,929,498 bytes of web assets. Build 1798878942 carries 46,937,284 bytes. All 20 model files match exactly.
+
+The first playable Sierra frame took 92.5 s on the previous web build, 89.2 s on the initial gate build and 157.4 s in the final run alongside two CPU test workers. The corresponding Integra runs took 94.7 s, 78.3 s and 132.2 s. These are single wall-clock observations under different host loads. They cannot establish a startup speed change or Android loading time. From destination selection to map closure, the Sierra took 365 ms for Airfield and 510 ms for the return destination in the initial gate build. The Integra took 1,326 ms and 101 ms respectively in the final build. These intervals include browser automation and waiting for two animation frames. Physical touch latency, memory use and frame rate remain unmeasured.

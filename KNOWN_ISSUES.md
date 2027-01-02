@@ -267,6 +267,8 @@ The second check covers the player approaching along the opposite lane. A car al
 
 ## Signed corridors
 
+**Airfield** directions take drivers to either visitor bay by the yellow scope. Taxis still serve **Airfield gate** on Airport Road. The parking instructions assume an unobstructed aisle. The turn back toward town is a suggestion for a head-in departure. Check mirrors and yield to people before backing out. The red boundary marks the aircraft area. Service vehicles and aircraft still need the open corridor and there is no physical gate across it.
+
 The second through lanes cover the 33 blocks of Terminal Road, Central Avenue and Exchange Street between Airport Road and Harbor Drive. Through traffic holds its lane. Drivers move over for a turn and yield for a gap. They can queue behind a stopped vehicle in their lane. Free overtaking and automatic changes around an obstruction remain open work. Airport Road has active curb access at the dealership, Paws Park and the airfield taxi stand. It needs a separate layout around those stops.
 
 The limits cover Library Street on the downtown side of the airport and Harbor Drive. Other streets retain the previous cruise model. The simulated sign finish has a small brightness floor and a limited peak to keep the lettering readable. Real sheeting performance and local legal compliance have not been measured. A bus or tall truck can temporarily hide the far-side arrow.

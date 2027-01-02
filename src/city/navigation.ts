@@ -1,6 +1,7 @@
-import { bayOffsetAt, bayProgress, lanes, orchardJunction, ridgeJunction, turnSign, usesBay, type Lane } from "./junctions";
+import { airfieldJunction, bayOffsetAt, bayProgress, lanes, orchardJunction, reverseLane, ridgeJunction, turnSign, usesBay, type Junction, type Lane } from "./junctions";
 import { drivewayHalf, forecourt, station as fuelStation, stationBlock, stationExits } from "./fuel";
-import { halfRoad, orchardParking, soundPier, type Point, type Pose } from "./plan";
+import { airfieldParking, halfRoad, orchardParking, soundPier, terminalGate, type Point, type Pose } from "./plan";
+import { approachMetres, gateExit, guideToBay, onVisitorDrive, toAirfield } from "./aviation/visitorDrive";
 import { ranks, routesFrom } from "./taxi/routes";
 import { railStops } from "./rail/line";
 import { club } from "./harbor/course";
@@ -21,7 +22,7 @@ export type Driver=Pick<Pose,"x"|"z"|"heading"> & {
 export type Guidance={
   destination:string; points:Point[]; metres:number;
   instruction:"Turn left"|"Turn right"|"Turn around"|"Continue"|"Arrive"|"Arrived"|"Rejoin road"|
-    "Park right"|"Stop here"|"Pull forward"|"Back up"|"Straighten";
+    "Park right"|"Park left"|"Stop here"|"Pull forward"|"Back up"|"Straighten";
   next:number; street?:string; stage?:number;
 };
 const distance=(a:Point,b:Point)=>Math.hypot(b.x-a.x,b.z-a.z);
@@ -52,15 +53,14 @@ function match(p:Driver,route:Lane[]) {
 }
 
 type Endpoint=(lane:Lane)=>Point;
-function plan(start:Lane,d:number,target:Endpoint,goal:Lane) {
+function plan(start:Lane,d:number,target:Endpoint,goal:Lane|Junction) {
   // Either side of the destination block works. Never instruct drivers to
   // make a U-turn mid-block if they overshoot the destination.
-  const opposite=goal.to.exits.find(l=>l.to===goal.from)!;
-  if(start===goal || start===opposite) {
-    if(d<=along(start,target(start))) return [start];
-  }
+  // A gate faces the junction itself. Any incoming road can reach it.
+  const ends="exits" in goal ? goal.exits.map(reverseLane):[goal,reverseLane(goal)];
+  if(ends.includes(start) && d<=along(start,target(start)))return [start];
   const route=routesFrom(start,new Set());
-  const options=[route(goal),route(opposite)].filter((path):path is Lane[]=>!!path);
+  const options=ends.map(route).filter((path):path is Lane[]=>!!path);
   return options.sort((a,b)=>routeCost(a,target)-routeCost(b,target))[0];
 }
 
@@ -194,7 +194,7 @@ function onForecourt(p:Point) {
 
 // Start with the driveway the car is facing. Compare the two legal
 // directions on that street, counting only the portion past the exit.
-function stationRoute(side:number,goal:Lane,target:Endpoint) {
+function stationRoute(side:number,goal:Lane|Junction,target:Endpoint) {
   const gate=stationExits.find(e=>e.side===side)!;
   const choices=lanes.filter(l=>l.dz && l.from.x===gate.x &&
     (gate.z-l.from.z)*l.dz>0 && (gate.z-l.to.z)*l.dz<0);
@@ -208,11 +208,13 @@ function stationRoute(side:number,goal:Lane,target:Endpoint) {
 }
 
 function streetDirections(name:string,stop:Driver & {name:string}|undefined,through:boolean) {
-  // Use the drivable airport entrance rather than sending cars down runway 36.
+  // The taxi rank on Airport Road and the public visitor bays are
+  // different destinations. Route cars through the vehicle gate.
+  const airport=name===airfieldParking.name;
   const fuel=name===fuelStation.name;
   const station=stop??[...railStops,club,{...forecourt,x:stationExits[1].x,heading:-Math.PI/2},soundPier,orchardParking,shopParking,returnParking,parkingAt(0)].find(s=>s.name===name);
-  const goal=station ? {...station,lane:match(station,[])}:
-    ranks.find(r=>r.name===(name==="Airfield" ? "Airfield gate":name))!;
+  const goal=airport ? {...terminalGate,name,lane:airfieldJunction}:
+    station ? {...station,lane:match(station,[])}:ranks.find(r=>r.name===name)!;
   const destination=goal.name;
   const rows=stop || (through && name==="Pine Hills") ? []:visitorRows.filter(v=>v.name===name);
   const park=rows.length>0;
@@ -223,13 +225,30 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
   const state:Guidance={destination,points:[],metres:0,instruction:"Continue",next:0};
   let route:Lane[]=[];
   let exit:ReturnType<typeof stationRoute>|undefined;
+  let leaving:ReturnType<typeof gateExit>|undefined;
   let atCurb=false;
   function update(p:Driver) {
     state.street=undefined;
+    const drive=onVisitorDrive(p);
+    if(airport && drive){
+      atCurb=true;
+      guideToBay(p,state);
+      return;
+    }
+    if(drive){
+      // Choose the first public lane once. Matching the car's heading
+      // while backing out would send it through the hangar or along a fence.
+      if(!leaving){
+        const options=airfieldJunction.exits.map(lane=>plan(lane,0,target,goal.lane));
+        route=options.sort((a,b)=>routeCost(a,target)-routeCost(b,target))[0];
+        leaving=gateExit(p);
+      }
+      exit=undefined;
+    }else leaving=undefined;
     // Route to the actual curb cut, then onto the forecourt. Off-road
     // matching would otherwise send a driver at a pump back to the grid.
     const inside=fuel && onForecourt(p);
-    if(inside || (!park && !fuel && distance(goal,p)<arrivalRadius)) {
+    if(inside || (!airport && !park && !fuel && distance(goal,p)<arrivalRadius)) {
       state.instruction="Arrived";
       state.metres=state.next=0;
       state.points=[];
@@ -248,7 +267,7 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
         Math.abs(Math.sin(p.heading))>.9 || (p.x-exit.turn.x)*exit.side>1)) {
       exit=undefined;
     }
-    const road=exit ? route[0]:match(p,route);
+    const road=leaving || exit ? route[0]:match(p,route);
     const row=park && rows.find(v=>v.lane===road);
     atCurb=!!row && atVisitorCurb(p,row,state,through);
     if(atCurb)return;
@@ -256,7 +275,7 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
     // as the driver starts to turn before reaching the lane centre.
     const turning=exit && (p.z-exit.turn.z)*road.dz>0 &&
       (p.x-fuelStation.x)*exit.side>=stationBlock.length/2;
-    const origin=exit && turning ? {x:exit.turn.x,z:p.z}:exit?.turn??p;
+    const origin=leaving ? onLane(road,0):exit && turning ? {x:exit.turn.x,z:p.z}:exit?.turn??p;
     const d=along(road,origin);
     // Keep the cue on the near edge of the inbound pump lane through
     // the turn. Small overshoots are still inside the curb cut.
@@ -292,6 +311,7 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
     if(park)state.points.push(...curbPath(end,finish));
     else state.points.push(onLane(end,along(end,finish)));
     if(fuel)state.points.push(forecourt);
+    if(airport)state.points.push(...toAirfield);
     state.instruction="Arrive";
     let metres=0;
     for(const [i,lane] of route.entries()) {
@@ -308,12 +328,16 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
         state.instruction=turn>0 ? "Turn right":"Turn left";
       }
     }
-    const driveway=fuel ? distance(onLane(end,along(end,goal)),forecourt):0;
+    const driveway=airport ? approachMetres:fuel ? distance(onLane(end,along(end,goal)),forecourt):0;
     state.metres=Math.round(metres+gap+driveway);
     if(state.instruction==="Arrive") {
       // Library Street is the final public road. Give the driver the
       // driveway turn as soon as it is the next manoeuvre.
-      if(fuel) {
+      if(airport){
+        state.instruction=end.dx>0 ? "Turn right":end.dx<0 ? "Turn left":"Continue";
+        state.street="Visitor bays";
+        state.next=Math.round(metres);
+      }else if(fuel) {
         state.instruction=end.dz>0 ? "Turn right":"Turn left";
         state.street=forecourt.name;
         state.next=Math.round(metres+gap);
@@ -322,7 +346,8 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
         state.next=state.metres;
       }
     }
-    if(exit) {
+    if(leaving)leaving(p,state,road.dx);
+    else if(exit) {
       const {side}=exit;
       // Hold the current pump aisle until the last bollard is clear.
       // The open apron then leads to the outbound half of the driveway.

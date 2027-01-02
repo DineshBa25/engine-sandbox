@@ -13,7 +13,7 @@ import type { City } from "../scenery";
 import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
 import { kiosk, lookout } from "./pattern";
-import {airfieldParking} from "../plan";
+import { visitorEntrance, paintVisitorDrive } from "./visitorEntrance";
 import {wideStand} from "../../aircraft/alderStand";
 import {approach,level} from "../inside/addresses";
 
@@ -148,27 +148,7 @@ function ramp(city:City) {
     }
     c.fillStyle="#eceade";
     for(let i=0;i<89;i++) c.fillRect(-575+6*i,-116,2.93,.22);
-    // Break the old right edge at the parking entrance. Leave the bay
-    // markings, stop ends and sign clear all the way to the lookout.
-    c.fillRect(-39,-178,.24,106);
-    const gate=airfieldParking.z-8,resume=airfieldParking.z+8;
-    c.fillRect(-15,-178,.24,gate+178);
-    c.fillRect(-15,resume,.24,-72-resume);
-    for(let i=0;i<22;i++) c.fillRect(-27,-178+i*5,.19,2);
-    // Two visitor bays beside the scope, open toward the vehicle gate.
-    c.save();
-    c.translate(airfieldParking.x,airfieldParking.z);
-    c.lineWidth=.16;c.strokeStyle="#fff9e4";
-    c.beginPath();
-    for(const x of [-1.7,1.7,5.1]){
-      c.moveTo(x,-3.55);c.lineTo(x,3.55);
-    }
-    c.moveTo(-1.7,3.55);c.lineTo(5.1,3.55);
-    c.stroke();
-    c.fillStyle="#1b567f";c.fillRect(-1.7,3.8,6.8,1.78);
-    c.fillStyle="#ffffff";c.font="bold 1.4px sans-serif";c.textAlign="center";
-    c.translate(1.7,4.69);c.rotate(Math.PI);c.fillText("VISITOR",0,.46,6.3);
-    c.restore();
+    paintVisitorDrive(c);
   });
   const material=new T.MeshStandardMaterial({map,roughness:.92,side:T.DoubleSide});
   city.shade.receive(material,1,true);
@@ -348,6 +328,7 @@ function groundCrew(city:City) {
 export function airport(city:City) {
   fieldEdges(city);
   ramp(city);
+  visitorEntrance(city);
   directions(city);
   for(let i=0;i<3;i++)hangar(city,-60-i*72,i);
   const arrivals=terminal(city);

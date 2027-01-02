@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blocks, localOffset, medianOffset, halfRoad, travelWidth } from "../src/city/plan";
+import { apronEdge, blocks, localOffset, medianOffset, halfRoad, terminalGate, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
 import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
   birchJunction, markedJunctions, orchardJunction, ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
@@ -151,7 +151,7 @@ test("painted approaches and bare junctions cover each connected block exactly o
       if(!painted)assert.ok(length===2*halfRoad || Math.abs(length-(stopBar-halfRoad))<.001);
     }
   }
-  const total=junctions.length*(2*halfRoad)**2+
+  const total=junctions.length*(2*halfRoad)**2+(apronEdge-terminalGate.z-halfRoad)*2*halfRoad+
     lanes.reduce((sum,l)=>sum+(l.length-2*halfRoad)*halfRoad,0);
   assert.ok(Math.abs(area-total)<1e-5);
   assert.equal(privateStrip,orchardApron.length-1);
@@ -175,6 +175,8 @@ test("crossings lie on their incoming lanes at both ends of every painted block"
   const stripes=new Map<string,number>();
   const stem=reverseLane(orchardJunction.exits.find(e=>e.dx===-1)!);
   stripes.set(key(orchardJunction.x+crossingCenter,orchardJunction.z),approachPaint(stem));
+  const terminal=lanes.find(l=>l.to.x===terminalGate.x && l.to.z===terminalGate.z && l.dz===1)!;
+  stripes.set(key(terminalGate.x,terminalGate.z+crossingCenter),approachPaint(terminal));
   for(const lane of lanes){
     const paint=approachPaint(lane);
     const marked=lane.to.signal || mustStop(lane) || markedJunctions.includes(lane.to);

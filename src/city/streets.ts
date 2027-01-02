@@ -60,7 +60,6 @@ function centralStreet(city:City){
 
 export function streetNetwork(city: City) {
   pavement(city);
-  city.box("#494e55",-27,-.035,-193,16,.065,30);
   for (const z of bridges) bridge(city,z);
   libraryLights(city);
   centralStreet(city);

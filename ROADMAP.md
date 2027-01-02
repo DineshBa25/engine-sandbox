@@ -16,6 +16,7 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [x] Enlarge Port Alder 18/36 to 1,740 × 60 m with paved shoulders. Verify a light A380 departure, rainy arrival, exit D and parking at W1. Check engine, wingtip, wheel and sign clearances, move visitor parking off the strip and preserve the Skyhawk and 738 routes.
 - [ ] Check a W1 turnaround, outbound taxi and departure sequence, service access and room for heavier departures before extending operations beyond the light short-field exercise.
 - [x] Use the excess curb width for a second travel lane each way on the 33 blocks from Harbor Drive to Airport Road on Terminal, Exchange and Central. Preserve the residential stretches, bus route, taxi ranks and parking at destinations.
+- [x] Separate directions to the visitor bays from the taxi rank. Give the gate a marked exit, a path to the scope, lighting and signs visible from Terminal Road. Keep taxiway A clear.
 - [ ] Review Airport Road at the airfield taxi stand, Paws Park, Alder Motors and Depot Road. Keep pickups and parked vehicles clear of moving traffic. Check both directions before deciding where the second lane should continue.
 - [x] Share the current street name between the zoomed map and dashboard. Check the car heading at crossings and keep road names off the runway and river.
 - [ ] Check the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
