@@ -84,6 +84,12 @@ export function turnSign(a: Lane, b: Lane) {
 // the inside lane. There is still one route edge per block and direction.
 export const receivingOffset=(lane:Lane,sign:number)=>sign>0 && lane.outer ? lane.outer:lane.offset;
 export const approachOffset=(lane:Lane,sign:number)=>sign<0 && lane.leftBay ? 0:receivingOffset(lane,sign);
+// A continuing street with one receiving lane needs advance arrows
+// and a sign. T intersections and the terminal entrance are separate.
+export function curbLaneEnds(lane:Lane){
+  return !!lane.outer && lane.to.exits.some(e=>e.dx===lane.dx && e.dz===lane.dz && !e.outer);
+}
+
 // On a two-lane approach, through drivers can keep either track only
 // if both continue. Otherwise the curb lane must turn right.
 export function assignedTrack(lane:Lane,next:Lane){

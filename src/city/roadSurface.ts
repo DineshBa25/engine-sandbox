@@ -7,7 +7,7 @@ import type { City } from "./scenery";
 import { wetPavement } from "./weather/pavement";
 import { drainage, inlet, type Edge } from "./drainage";
 import { pineFinish } from "./architecture/pine";
-import { approachPaint, stopStencil, streetPaint } from "./architecture/streetPaint";
+import { approachPaint, onlyStencil, stopStencil, streetPaint } from "./architecture/streetPaint";
 import { gutterFinish } from "./architecture/gutter";
 
 const span=2*halfRoad, pixels=512, density=pixels/span;
@@ -71,7 +71,7 @@ function turnBay(c:CanvasRenderingContext2D,edge:number) {
     c.closePath();
     c.fill();
   }
-  c.translate(bayTaper+11.7,.06);
+  c.translate(onlyStencil.along,onlyStencil.side);
   c.rotate(Math.PI/2);
   c.scale(.023,.083);
   c.font="900 40px sans-serif";

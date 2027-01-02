@@ -34,10 +34,10 @@ export const pierWalk={start:wharves[2]+32.5,end:river.north,curb:avenues[0]-hal
 export const travelWidth = 3.35;
 export const localOffset = 1.85, medianOffset = 3.55;
 export const outerOffset=localOffset+travelWidth;
-// Central, Exchange and Terminal reach Harbor Drive. Northbank and
-// Riverwalk keep the short local bends beyond the Ferry Blvd bridge.
+// End the wider streets at Airport Road. Depot and Alder continue
+// past the runway ends as locals. Keep the waterfront bends local too.
 const fourLaneStart=new Map([
-  [-1220,-1440],[-780,bridges[0]],[-630,bridges[0]],[-490,-1440],[-27,-1440]
+  [-1750,-1440],[-1220,-1440],[-780,bridges[0]],[-630,bridges[0]],[-490,-1440],[-27,-1440],[150,-1440]
 ]);
 export function fourLaneBlock(x:number,fromZ:number,toZ:number){
   const start=fourLaneStart.get(x);

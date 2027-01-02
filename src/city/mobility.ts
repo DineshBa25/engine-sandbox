@@ -644,10 +644,18 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         if (ahead?.lane===lane) gap = Math.min(gap,ahead.distance-distance-spacing(car,ahead));
         if (through) {
           const leader=receivingLeader(car);
-          if (leader?.lane===next) gap = Math.min(gap,remaining-tangent+turnLength(lane,next,!!car.bus)
-            +leader.distance-laneStart-spacing(car,leader));
-          if (ahead?.lane===next) gap = Math.min(gap,remaining-tangent+turnLength(lane,next,!!car.bus)
-            +ahead.distance-laneStart-spacing(car,ahead));
+          const toExit=remaining-tangent+turnLength(lane,next,!!car.bus);
+          if (leader?.lane===next) gap = Math.min(gap,toExit+leader.distance-laneStart-spacing(car,leader));
+          if (ahead?.lane===next) gap = Math.min(gap,toExit+ahead.distance-laneStart-spacing(car,ahead));
+          // Keep the stagger reserved at entry. A faster car can catch
+          // the other lane before either driver knows the next turn.
+          // A leader that crossed this tick is still in the old queue.
+          if (lane.outer && adjacent) {
+            if (adjacent.lane===lane && adjacent.admitted && adjacent.next===next)
+              gap=Math.min(gap,adjacent.distance-distance-spacing(car,adjacent));
+            else if (adjacent.lane===next)
+              gap=Math.min(gap,toExit+adjacent.distance-laneStart-spacing(car,adjacent));
+          }
         }
         car.blockedByPlayer=false;
         if(walking && car.admitted && (reverse[lane.index]===walking.index || next===walking)){

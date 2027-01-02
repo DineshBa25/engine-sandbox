@@ -1,5 +1,5 @@
 import type * as T from "three";
-import { crossingBars, crossingCenter, crossingDepth, markedJunctions, mustStop, stopBar, type Lane } from "../junctions";
+import { crossingBars, crossingCenter, crossingDepth, curbLaneEnds, markedJunctions, mustStop, standardBay, stopBar, type Lane } from "../junctions";
 import { halfRoad, localOffset, medianOffset, outerOffset, terminalGate, travelWidth } from "../plan";
 import { airportRoad, depotRoad } from "../aviation/fieldWalks";
 import { birchFront, birchLane } from "../central";
@@ -9,14 +9,16 @@ import { drivewayHalf, pumpLane, station, stationExits } from "../fuel";
 // The approach type belongs to the incoming lane, including the end
 // pointing against the block's drawing direction. Priority streets
 // have a zebra but no stop bar. The block carries the through lane count.
-const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6,turnsOnly=7,rightOnly=8;
+const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6,turnsOnly=7,rightOnly=8,rightStop=9;
 // Metres in the atlas. The last quarter of the turn-guide row holds
 // a single word mask with an unpainted border for mip filtering.
 export const stopStencil={center:14.25,width:3,height:3.5};
+// Reuse the word already painted between the two left-turn arrows.
+export const onlyStencil={along:standardBay.taper+11.7,side:.06};
 export function approachPaint(lane:Lane){
   const divided=lane.offset===medianOffset;
+  if(curbLaneEnds(lane))return mustStop(lane) ? rightStop:rightOnly;
   if(lane.to.signal){
-    if(lane.outer && lane.to.exits.some(e=>e.dx===lane.dx && e.dz===lane.dz && !e.outer))return rightOnly;
     return lane.leftBay ? pocket:divided ? dividedSignal:signal;
   }
   if(mustStop(lane)){
@@ -86,7 +88,8 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
           // wider and dotted on the approach side only.
           // The approach codes are interpolated by the rasterizer.
           // Round before comparing or some scanlines use the other dash.
-          bool drop=floor((curbRun.y<0. ? ends.x:ends.y)+.5)==${rightOnly}.;
+          float approach=floor((curbRun.y<0. ? ends.x:ends.y)+.5);
+          bool drop=approach==${rightOnly}. || approach==${rightStop}.;
           float period=drop ? 4.5:12.;
           float dash=coverage(mod(at-.5*ends.z+.5*period,period)-.5*period,drop ? .75:1.5,footprint.x);
           float solid=coverage(min(at,ends.z-at),${stopBar+14},footprint.x);
@@ -124,21 +127,22 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
       float kind=floor((nearStart ? ends.x:ends.y)+.5);
       float along=nearStart ? s:ends.z-s;
       float right=nearStart ? -curbRun.y:curbRun.y;
-      bool minor=kind==${stop}. || kind==${dividedStop}. || kind==${turnsOnly}.;
+      bool minor=kind==${stop}. || kind==${dividedStop}. || kind==${turnsOnly}. || kind==${rightStop}.;
       bool divided=kind==${dividedStop}. || kind==${dividedSignal}. || kind==${pocket}.;
       float lane=divided ? ${medianOffset}:${localOffset};
       // Both axes reverse at the other end of the block. The same
       // gradients filter the letters looking in either direction.
       const vec2 wordSize=vec2(2.54,3.12);
       const vec2 wordScale=vec2(${stopStencil.width.toFixed(1)},${stopStencil.height})/atlasSize/wordSize;
-      vec2 sx=dFdx(curbRun.yx)*wordScale,sy=dFdy(curbRun.yx)*wordScale;
+      vec2 sx=dFdx(curbRun.yx),sy=dFdy(curbRun.yx);
       float centre=fourLane && right>${edge} ? ${outerOffset}:lane;
       vec2 word=vec2(right-centre,${stopBar+4}-along);
       // Mirror the arrow at a T. Give a dropping curb lane an advance
       // arrow as well, leaving the inside lane open for through traffic.
-      bool turnLane=kind==${turnsOnly}. ? right>0.:kind==${rightOnly}. && right>${edge};
+      bool rightTurn=(kind==${rightOnly}. || kind==${rightStop}.) && right>${edge};
+      bool turnLane=kind==${turnsOnly}. ? right>0.:rightTurn;
       float arrowY=word.y+6.;
-      if(kind==${rightOnly}. && arrowY< -13.)arrowY+=26.;
+      if(rightTurn && arrowY< -13.)arrowY+=26.;
       if(turnLane && abs(arrowY)<3. && stepSize.x<1.5){
         float x=word.x*(right>${edge} ? 1.:-1.);
         float y=arrowY;
@@ -149,9 +153,19 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
         streetInk=(1.-smoothstep(-aa,aa,min(stem,min(bend,tip))))*(1.-smoothstep(.45,1.5,stepSize.x));
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.807,.735),streetInk);
       }
+      // A turn-only lane can still have a STOP marking. Keep it closest
+      // to the bar and put ONLY midway between the two right arrows.
+      vec2 onlyWord=word+vec2(0.,19.);
+      if(rightTurn && all(lessThan(abs(onlyWord),wordSize*.5)) && stepSize.x<1.5){
+        vec2 center=vec2(${halfRoad+onlyStencil.side},${onlyStencil.along/2})/atlasSize;
+        vec2 size=vec2(1.,.5)/atlasSize;
+        float face=textureGrad(map,center+onlyWord*size,sx*size,sy*size).r;
+        streetInk=smoothstep(.1,.78,face)*(1.-smoothstep(.45,1.5,stepSize.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.807,.735),streetInk);
+      }
       if(minor && all(lessThan(abs(word),wordSize*.5)) && stepSize.x<1.5){
         vec2 center=vec2(${stopStencil.center},${guideRow.toFixed(1)})/atlasSize;
-        float face=textureGrad(map,center+word*wordScale,sx,sy).r;
+        float face=textureGrad(map,center+word*wordScale,sx*wordScale,sy*wordScale).r;
         float wheel=1.-smoothstep(.08,.32,abs(abs(word.x)-.79));
         streetInk=smoothstep(.07,.96,face)*clamp(.93+.16*mottling+.3*chips-.24*wheel,.4,1.)
           *(1.-smoothstep(.45,1.5,stepSize.x));

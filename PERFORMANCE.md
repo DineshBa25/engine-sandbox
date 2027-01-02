@@ -7404,3 +7404,44 @@ Chromium with software WebGL rendered these frames at matching flight cues. Dayl
 | Rain, overhead after the abort | 139 → 139 | 501,886 → 501,832 | 600.3 → 587.5 |
 
 The daylight chase sample had 42 more submissions. The rainy chase sample had 11 fewer. The runway itself still uses a single draw. Check repeated camera changes on hardware. From page navigation to the test's first flight step took 103.0 s before and 199.8 s after on desktop, 99.4 s and 191.1 s for the touch aborts. The latter runs overlapped other browser and test workers on four shared CPUs. The harness advances a synthetic clock and skips unpresented draws. These numbers cannot isolate startup cost or establish Android frame times.
+
+### Port Alder approach follow-up
+
+The daylight chase sample above prompted another pass through the same approach on 34a2bc9 and f9d309e. The browser counted proposed draw submissions at eight successive 120 ms steps from 78 to 68 ft, suppressing the graphics calls themselves in this pass. At 76 ft the count went from 362 to 368. Across all eight samples, submissions averaged 371.9 → 375.1 and estimated triangles averaged 968,120 → 988,641. The 42-call difference in the original frame did not recur. The captured objects varied, including the train and cyclists. This check gives no device frame rate.
+
+## Port Alder · Depot Road and Alder Boulevard · 2027-01-02
+
+The comparison used the same traffic generation, including transit, in f9d309e and the layout with a second lane each way over 2,448 m. Three trials advanced the city in 100 ms steps with clock offsets of 0, 17 and 36 seconds. At each offset, measurements covered the interval from 30 s through 180 s on the 22 downtown blocks. Waiting sums the time below 0.3 m/s across all vehicles. A vehicle can contribute to several blocks. The exit count includes each vehicle once per block per trial.
+
+| Direction | Stopped vehicle-seconds before | After | Change | Block exits |
+| --- | ---: | ---: | ---: | ---: |
+| Depot east toward the harbor | 6,389.8 | 4,357.4 | −31.8% | 301 → 360 |
+| Depot west toward Airport Road | 3,307.3 | 2,909.2 | −12.0% | 245 → 203 |
+| Alder east toward the harbor | 3,724.7 | 3,271.3 | −12.2% | 252 → 248 |
+| Alder west toward Airport Road | 4,679.0 | 3,534.0 | −24.5% | 199 → 240 |
+| Combined | 18,100.8 | 14,071.9 | −22.3% | 997 → 1,051 |
+
+At the 36-second offset all four directions saw higher waits, a combined 5,991.5 vehicle-seconds compared with 4,754.3 in the previous build. Eastbound Alder accounted for 1,578.4, up from 835.0. The overall reduction cannot predict an individual trip time.
+
+The three trials checked 209,657 nearby pairs using oriented vehicle footprints. None overlapped. The smallest separating gap along a tested axis was 0.84 m rounded down. Across 1,971 transitions with a second lane at either end, travel stayed within the distance allowed by the updated speed to within roundoff. All 50 moves from the downtown side at Airport Road used the correct approach lane. A separate direction and cycling check covered each of three exits from each starting lane on both streets. The clearance sweep checked every 0.5 m on the outer lanes of all 97 four-lane blocks.
+
+The wider grid exposed an abrupt stop on Airport Road at Central Avenue in the 64-second city test. In an isolated six-second replay, two vehicles entered 9.68 m apart longitudinally. With only an entry check the pickup caught the other lane, reached 0.704 m of longitudinal separation and then stopped from 10.74 m/s in one 100 ms step when it needed to merge. The same initial speeds and turns with continuous gap checks kept 7.944 m or more of separation. Minimum pickup speed was 4.26 m/s and the largest single speed drop was 0.54 m/s. These longitudinal measurements refer to centre positions in adjacent lanes.
+
+The painted ONLY message reuses an existing marking. Four reflective R3-7 signs add eight triangles for their faces in the existing road sign batch. The sign texture grows by 384 × 128 pixels. Its additional RGBA8 storage is 192 KiB before mipmaps.
+
+The web drive used a Sierra at 1,366 × 768 in daylight. The night drive in rain used an Integra at 844 × 390 and 2× pixel density, with the web assets extracted from signed builds 1798889030 and 1798891452. Chromium rendered selected frames in software, with the clock stepped between inputs. Counts include mirrors and other passes. Estimated triangles include instances. Heap readings exclude native and GPU memory.
+
+| Matched view | Draw submissions | Estimated triangles | JS heap, MiB |
+| --- | ---: | ---: | ---: |
+| Depot west · chase | 722 → 722 | 1,041,903 → 1,041,911 | 550.7 → 549.9 |
+| Depot west · driver | 835 → 835 | 1,986,835 → 1,986,851 | 550.3 → 555.1 |
+| Depot west · after braking | 732 → 732 | 1,086,778 → 1,086,786 | 564.0 → 569.0 |
+| Alder west · chase | 740 → 740 | 995,706 → 995,738 | 555.2 → 553.4 |
+| Alder west · driver | 903 → 903 | 2,303,813 → 2,303,877 | 560.7 → 560.1 |
+| Alder west · after braking | 752 → 752 | 1,073,639 → 1,073,671 | 566.9 → 568.7 |
+| Depot east · chase | 508 → 508 | 1,545,988 → 1,545,996 | 557.1 → 556.7 |
+| Depot east · after braking | 488 → 486 | 1,518,509 → 1,518,193 | 572.3 → 578.0 |
+
+An additional eastbound stop on Alder in the latest build took 505 submissions and an estimated 1,736,357 triangles with 570.9 MiB of JS heap in use. Both pedals accepted touch after rotating through 320 × 568, 390 × 844, 768 × 1,024, 568 × 320 and 844 × 390. These checks used emulated touch.
+
+Seconds from local navigation through the first controlled road steps measured 170.663 → 245.639 for Depot west, 198.87 → 245.549 for Alder west and 204.925 → 147.203 for Depot east. The first Alder east load took 222.015 s. These wall times include software shader compilation and competing test jobs on a four-core executor. They do not estimate a phone load time, input latency or frame rate.

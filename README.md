@@ -10,6 +10,8 @@ For a drive from your current position, open **Map → Directions** and choose *
 
 Between Airport Road and Harbor Drive, **Terminal Road**, **Exchange Street** and **Central Avenue** carry two lanes each way. Both lanes continue through intermediate junctions. Take the inside lane to turn left or the curb lane to turn right. Stop before the crosswalk at each end. From Terminal Road you can also continue across Airport Road to reach the two white visitor bays. The short white parking guides still mark local streets in Pine Hills.
 
+**Depot Road** and **Alder Boulevard** also have two lanes each way from Harbor Drive to Airport Road. Approaching the airport from downtown, the curb lane must turn right. Use the inside lane to go straight or turn left. Stop at the white bar in either lane. Beyond Airport Road each street narrows to one lane each way alongside the airfield.
+
 **Northbank Drive** and **Riverwalk Drive** carry two lanes each way between Airport Road and Ferry Boulevard. Heading toward the harbor, follow the dotted divider. The curb lane turns right at Ferry Boulevard. Use the inside lane to cross the light or turn left. The last block to Harbor Drive has a single travel lane and parking on each side.
 
 **Airport Road** has two lanes each way from Northpoint Road to Southport Road. For parking, choose **Map → City → Directions → Paws Park** or **Alder Motors**. Move into the right lane early. Pull into the white bay before the striped gap and the taxi stand, straighten the car and stop fully inside the lines. When **Arrived** appears, set the parking brake, stop the engine and choose **Walk**. If the entrance is across the street, use the crossing at the corner.

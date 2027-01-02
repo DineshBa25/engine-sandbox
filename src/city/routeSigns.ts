@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { birchJunction, stopLanes, type Lane } from "./junctions";
+import { birchJunction, curbLaneEnds, lanes, stopLanes, type Lane } from "./junctions";
 import { stationExits } from "./fuel";
 import { streetAt } from "./streetNames";
 import { halfRoad } from "./plan";
@@ -11,7 +11,7 @@ import { landing } from "./architecture/pineStop";
 
 // Each guide faces one driveway. From the northbound pump lane
 // the pier is on the right. From the southbound lane it is on the left.
-const guideHeight=192,atlasWidth=384,atlasHeight=256+stationExits.length*guideHeight;
+const guideHeight=192,atlasWidth=384,turnRow=256+stationExits.length*guideHeight,atlasHeight=turnRow+128;
 function directions(c:CanvasRenderingContext2D){
   c.textAlign="center";
   c.textBaseline="middle";
@@ -43,7 +43,7 @@ function directions(c:CanvasRenderingContext2D){
   }
 }
 
-// R2-1 speed limits, W1-7 arrows and destination boards share one mesh.
+// R2-1 speed limits, R3-7 lane controls, W1-7 arrows and destination boards share one mesh.
 // The direction of travel determines the normal, including on the return trip.
 function routePanels() {
   return canvasMap(atlasWidth,atlasHeight,c=>{
@@ -93,6 +93,18 @@ function routePanels() {
       c.fillText(String(limit),48,108,76);
       c.restore();
     }
+    c.save();
+    c.translate(4,turnRow+4);
+    c.fillStyle="#fafaf3";
+    c.beginPath();c.roundRect(0,0,120,120,7);c.fill();
+    c.lineWidth=3;
+    c.strokeStyle=c.fillStyle=black;
+    c.beginPath();c.roundRect(4,4,112,112,4);c.stroke();
+    c.font="bold 23px sans-serif";c.textAlign="center";
+    c.fillText("RIGHT LANE",60,35,97);
+    c.fillText("MUST",60,68,97);
+    c.fillText("TURN RIGHT",60,100,97);
+    c.restore();
     c.translate(8,132);
     doubleArrow(c);
   });
@@ -112,31 +124,34 @@ export function doubleArrow(c:CanvasRenderingContext2D){
 
 export function routeSigns(city:City) {
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
-  function install(lane:Lane,arrow:boolean) {
+  function install(lane:Lane,kind:"arrow"|"limit"|"right") {
     const {from,dx,dz}=lane;
+    const arrow=kind==="arrow",right=kind==="right";
     // A 2.2 m public sidewalk runs continuously along the airfield.
     // The support belongs in the strip behind it.
     const setback=lane.to===birchJunction ? 2.68:.55;
-    const along=arrow ? lane.length+halfRoad+setback:signDistance;
+    const along=arrow ? lane.length+halfRoad+setback:right ? lane.length-62:signDistance;
     const across=arrow ? lane.offset:halfRoad+.55;
     const x=from.x+dx*along-dz*across,z=from.z+dz*along+dx*across;
-    const width=arrow ? 1.524:.6096,height=.762;
+    const width=arrow ? 1.524:right ? .9144:.6096,height=right ? .9144:.762;
     const top=2.3+height;
     city.box("#818e94",x,top/2,z,.073,top,.073,true);
     city.box("#545e68",x,.21,z,.129,.42,.129,true);
     city.solids.add(x,z,.13,.13,top);
     const start=positions.length/3;
-    const u=arrow ? 8:postedMph(lane)===20 ? 16:144;
-    const v=arrow ? 132:4;
+    const u=arrow ? 8:right ? 4:postedMph(lane)===20 ? 16:144;
+    const v=arrow ? 132:right ? turnRow+4:4;
+    const pixels=arrow ? 240:right ? 120:96;
     for(const t of [0,1])for(const s of [0,1]) {
       const side=(s-.5)*width;
       positions.push(x-.052*dx-dz*side,2.3+height*t,z-.052*dz+dx*side);
-      uv.push((u+s*(arrow ? 240:96))/atlasWidth,1-(v+(1-t)*120)/atlasHeight);
+      uv.push((u+s*pixels)/atlasWidth,1-(v+(1-t)*120)/atlasHeight);
     }
     indices.push(start,start+1,start+2,start+2,start+1,start+3);
   }
-  for(const lane of speedSigns)install(lane,false);
-  for(const lane of stopLanes)if(lane.to===birchJunction || (lane.to.z===-1440 && lane.dz===-1))install(lane,true);
+  for(const lane of speedSigns)install(lane,"limit");
+  for(const lane of stopLanes)if(lane.to===birchJunction || (lane.to.z===-1440 && lane.dz===-1))install(lane,"arrow");
+  for(const lane of lanes)if(curbLaneEnds(lane))install(lane,"right");
   function plate(x:number,y:number,z:number,dz:number,row:number,h:number){
     const start=positions.length/3;
     for(const t of [0,1])for(const s of [0,1]){

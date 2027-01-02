@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { apronEdge, blocks, localOffset, medianOffset, halfRoad, terminalGate, travelWidth } from "../src/city/plan";
 import { drainage, inlet } from "../src/city/drainage";
-import { carHold, compactBay, crossingCenter, crossingDepth, crossings, junctions, lanes, mustStop, reverseLane, signalColor,
+import { carHold, compactBay, crossingCenter, crossingDepth, crossings, curbLaneEnds, junctions, lanes, mustStop, reverseLane, signalColor,
   birchJunction, markedJunctions, orchardJunction, ridgeJunction, signalCycle, standardBay, stopLanes, stopBar, tangent, turnLength, turnShift, turnSign } from "../src/city/junctions";
 import {gravelStart,orchardApron} from "../src/city/orchardEntry";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
@@ -37,7 +37,7 @@ test("the map and dashboard name both lanes, choose by heading and leave the air
   assert.notEqual(approachPaint(end(-27)),approachPaint(end(-490)));
 });
 
-test("the five airport corridors carry two lanes each way up to the waterfront or the last bridge",()=>{
+test("the seven airport corridors carry two lanes each way up to the waterfront or the last bridge",()=>{
   const road=roadSurface(),ends=road.getAttribute("approaches");
   const p=road.getAttribute("position");
   let distance=0;
@@ -46,13 +46,13 @@ test("the five airport corridors carry two lanes each way up to the waterfront o
     distance+=Math.abs(p.getZ(i+2)-p.getZ(i));
   }
   road.dispose();
-  assert.equal(distance,3*(1224-11*2*halfRoad)+2*(1084-10*2*halfRoad));
-  for(const axis of [-1220,-780,-630,-490,-27]){
+  assert.equal(distance,5*(1224-11*2*halfRoad)+2*(1084-10*2*halfRoad));
+  for(const axis of [-1750,-1220,-780,-630,-490,-27,150]){
     const bank=axis===-780 || axis===-630;
     const street=lanes.filter(l=>l.dz && l.from.x===axis);
     assert.equal(street.filter(l=>l.outer).length,bank ? 20:22);
     for(const lane of street){
-      if(lane.from.z>=108 || bank && Math.min(lane.from.z,lane.to.z)<-1300){
+      if(Math.max(lane.from.z,lane.to.z)>terminalGate.z || bank && Math.min(lane.from.z,lane.to.z)<-1300){
         assert.equal(lane.outer,undefined);
         continue;
       }
@@ -63,6 +63,29 @@ test("the five airport corridors carry two lanes each way up to the waterfront o
       const x=axis-lane.dz*lane.outer!,z=lane.from.z+lane.dz*30;
       guide.update({x,z,heading:-lane.dz*Math.PI/2});
       assert.ok(Math.hypot(guide.state.points[0].x-x,guide.state.points[0].z-z)<1e-6);
+    }
+  }
+});
+
+test("turn-only lanes at Airport Road have stop bars and keep through guidance inside",()=>{
+  const drops=lanes.filter(curbLaneEnds);
+  assert.equal(drops.length,4);
+  const signal=drops.find(l=>l.to.signal)!;
+  const terminal=lanes.find(l=>l.dz===1 && l.to.x===terminalGate.x && l.to.z===terminalGate.z)!;
+  for(const axis of [-1750,150]){
+    const lane=drops.find(l=>l.from.x===axis)!;
+    assert.ok(mustStop(lane) && lane.dz===1 && lane.to.z===terminalGate.z);
+    assert.notEqual(approachPaint(lane),approachPaint(signal));
+    assert.notEqual(approachPaint(lane),approachPaint(terminal));
+    for(const next of lane.to.exits.filter(l=>l.to!==lane.from)){
+      const goal={x:next.from.x+next.dx*65-next.dz*next.offset,z:next.from.z+next.dz*65+next.dx*next.offset,
+        heading:Math.atan2(-next.dz,-next.dx),name:roadName(next)};
+      for(const offset of [lane.offset,lane.outer!]){
+        const guide=directions(goal.name,goal);
+        guide.update({x:axis-offset,z:-297,heading:-Math.PI/2});
+        const right=turnSign(lane,next)>0;
+        assert.deepEqual(guide.state.points[1],{x:axis-(right ? lane.outer!:lane.offset),z:-234});
+      }
     }
   }
 });
@@ -142,6 +165,28 @@ test("side by side traffic can pass a stopped inner lane without changing lanes 
   assert.equal(outside.lane,next);
   assert.equal(outside.enteredOuter,true);
   assert.ok(Math.abs(outside.x-(lane.from.x-lane.outer!))<1e-6);
+});
+
+test("a faster pickup keeps the gap for a merge through Central on Airport Road",()=>{
+  const flow=cityTraffic();
+  // Replay the approaches from the city drive without depending on which
+  // turn the random route generator chooses on the following block.
+  flow.cars.length=2;
+  const [car,truck]=flow.cars;
+  const lane=lanes.find(l=>l.to.x===-1220 && l.to.z===-216 && l.dx===-1)!;
+  const next=lane.to.exits.find(l=>l.dx===-1)!;
+  Object.assign(truck,{lane,next,enteredOuter:false,admitted:true,distance:88.61,speed:10.74,cruise:10.74});
+  Object.assign(car,{lane,next,enteredOuter:true,admitted:true,distance:98.29,speed:4.98,cruise:8.38});
+  locate(truck);
+  locate(car);
+  for(let i=1;i<=54 && truck.lane===lane;i++){
+    const speed=truck.speed;
+    flow.step(.1,55+i*.1);
+    assert.ok(car.x<truck.x-6);
+    assert.ok(truck.speed>0 && truck.speed>=speed-.541);
+  }
+  assert.equal(truck.lane,next);
+  assert.equal(car.lane,next);
 });
 
 test("a driver yields to the occupied curb lane before moving over for a right turn",()=>{
