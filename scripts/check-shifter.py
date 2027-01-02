@@ -47,6 +47,14 @@ MEASURE = """() => {
   const pads=document.querySelector('.drive-pad[data-compact=false]');
   const signals=document.querySelector('.road-actions .signal-buttons');
   if (pads && stage.width>=320) {
+    if (innerHeight<=540 && stage.width>=690) {
+      const lights=signals.getBoundingClientRect();
+      for(const button of pads.querySelectorAll(".pad-tools button")) {
+        const r=button.getBoundingClientRect();
+        if(r.width<44 || r.height<44 || r.right>lights.right+1 || r.bottom>lights.top)
+          errors.push([label(button),"outside the space above the turn signals"]);
+      }
+    }
     for(const group of [signals,shifter]) {
       for(const button of group.querySelectorAll('button')) {
         const r=button.getBoundingClientRect();

@@ -13,6 +13,7 @@ import { pedalPressure, savePreferences } from "./analog";
 import { flightDefaults, flightKey, flightLayout, loadFlightControls, manualWinds, windLabel, gannetCrosswinds, crosswindLabel, runwayCameras, rudderPosition, touchFlight, yokePosition, type FlightOptions } from "./flight";
 import "./flight.css";
 import { SettingsJump } from "./SettingsJump";
+import { SettingsRange } from "./SettingsRange";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import "./settings.css";
 
@@ -74,10 +75,10 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
       setEditing(true);
       dialog.current?.showModal();
     }}/>
-    {createPortal(<dialog className="pad-settings flight-settings" aria-label="Flight control settings"
+    {createPortal(<dialog className="pad-settings flight-settings range-list" aria-label="Flight control settings"
       ref={dialog} onClose={()=>setEditing(false)} onKeyDown={e=>e.stopPropagation()}>
-      <header data-setting="Top"><h2>Flight controls</h2>
-        <TouchButton aria-label="Close flight controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
+      <header data-setting="Top"><h2 className="road-panel-title">Flight controls</h2>
+        <TouchButton className="road-panel-close" aria-label="Close flight controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
       </header>
       <p>Drag the yoke to steer or bank. Slide the rudder left or right. Drag the wheel brake to the right and release to coast.</p>
       {children}
@@ -131,7 +132,7 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
           onChange={e=>change({...options,keepDeck:e.target.checked})}/>
       </TouchCheckboxLabel>
       {manual && controls.editing && <>
-        <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
+        <TiltPanel tilt={tilt} onReady={controller.stop} compact={options.compactTilt}
           setCompact={compactTilt=>change({...options,compactTilt})}/>
         <ControllerPanel controller={controller} tilt={tilt} settings={options}
           change={patch=>change({...options,...patch})}/>
@@ -153,17 +154,15 @@ export function FlightSetup({controls, children, manual=true, jet=false, runway2
         ["rudderDeadZone","Rudder dead zone"],
       ] as const).map(([key,label,section])=>{
         const zone=key==="deadZone" || key==="rudderDeadZone";
-        return <label key={key} data-setting={section}>{label}
-          <output>{zone ? options[key]+"%" : options[key].toFixed(2)+"×"}</output>
-          <input type="range" aria-label={label} min={zone ? 0 : .5}
-            max={zone ? 25 : 2} step={zone ? 1 : .05} value={options[key]}
-            onChange={e=>change({...options,[key]:+e.target.value})}/>
-        </label>;
+        return <SettingsRange key={key} section={section} label={label}
+          min={zone ? 0 : .5} max={zone ? 25 : 2} step={zone ? 1 : .05}
+          value={options[key]} text={zone ? options[key]+"%" : options[key].toFixed(2)+"×"}
+          change={value=>change({...options,[key]:value})}/>;
       })}
       <p className="touch-help">Lower rudder sensitivity for finer taxi steering. A wider dead zone ignores small movements near neutral. Both ends still give full rudder.</p>
       <PedalResponseSetting section="Brake response" label="Brake at half travel" value={options.brakeMidpoint}
         change={brakeMidpoint=>change({...options,brakeMidpoint})}/>
-      <p className="touch-help">Lower this for gentler taxi braking in both aircraft. Slide all the way right for full wheel brakes. The default is 50%.</p>
+      <p className="touch-help">Lower this for gentler taxi braking on all three aircraft. Slide all the way right for full wheel brakes. The default is 50%.</p>
       {controls.editing && <CityGraphics/>}
       <footer>
         <TouchButton onClick={()=>{controller.stop();resetTilt(tilt);setCityQuality("Auto");change(flightDefaults());}}>Reset defaults</TouchButton>

@@ -5324,3 +5324,17 @@ On the packaged frontend, held a brake pedal through tuning at eight sizes from 
 On the A380, 738 and Skyhawk, visited each available setting before and after choosing the runway at 320 × 568, 568 × 320 and 844 × 390. The flap command changed from 2 to 3, 5 to 10 and 0 to 10 respectively and returned to its original setting. This exercise covered UI state with animation paused. It did not measure surface travel or flight dynamics.
 
 From the Sierra seat in Pine Hills at night in rain, opened Vehicle tools, adjusted the panel position with Go to, returned through Back and closed the dialog. Started the engine, accelerated, coasted and braked before Central Avenue. The stop was 23.64 m from the start with no blocked travel events in either build. Changed cameras and stopped the engine. This is a short control check. The full two-car Harbor drive round trip remains open.
+
+### Driving and flight controls · 2027-01-02
+
+At 844 × 390 in the Sierra, the horn covered the lower part of the dashboard map. In wide landscape the horn now sits beside Driving controls over the indicators. The steering, brake and accelerator areas have the same size and position. Checked both the Driver view and Vehicle tools at Pine Hills on a rainy night.
+
+The gamepad and tilt panels put connection status, the active controls and then help in the same order on the road and in flight. The sticky header keeps the title and close button in reach. A single native slider component also serves vehicle tuning and engineering. On 400 × 320 the previous gamepad panel placed both adjustments under or below the footer. Now both fit. On the A380 at 844 × 390 all five yoke and rudder adjustments fit with the title and footer.
+
+Reproduced the loss of the gamepad after rejecting motion access. With simulated permissions and sensor data the gamepad stayed connected through rejection, waiting and cancellation. A usable tilt sample transferred control. Reconnecting the gamepad stopped tilt. Page focus loss still releases the controls for safety.
+
+Used Chromium on the packaged frontend from signed APK 1798870682. Emulated touch, keyboard, sensors and a standard controller. Checked half and full trigger travel for road pedals and 738 rudder. Tested the settings destinations before and after runway selection on all three aircraft at 320 × 568, 568 × 320 and 844 × 390. Extended and retracted flaps on each. Checked the A380 cockpit separately with WebGL. The flap checks cover the command and readout. They do not measure surface travel.
+
+All 1,252 tests passed. Verified APK v2 and v3 signatures with the existing certificate and compared all 76 assets including 20 GLBs with the web build. The manifest requested no Android permissions. A physical phone and hardware controllers remain untested.
+
+Both cars completed automatic shifts with a held brake at 11 touch sizes. The Sierra retained full braking while both horn tones started and stopped. The Integra kept steering through the horn, signals and both cameras, and kept the clutch through upshifts and downshifts. The old multitouch check expected a click for the horn, which is a press-and-hold control. It now observes the two Web Audio oscillators through press and release. This check measures the sound graph, not the acoustic quality. Go to reached the expected items on eight touch layouts and with the desktop window narrowed and restored.

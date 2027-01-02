@@ -1,7 +1,14 @@
+import { DevicePanel } from "./DevicePanel";
+import { SettingsRange } from "./SettingsRange";
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import { tiltDefaults, type Tilt } from "./tilt";
 import "./tilt.css";
+
+const states = {
+  off:"Off", requesting:"Requesting access", waiting:"Centering", active:"Active",
+  denied:"Access denied", unavailable:"Unavailable", lost:"Signal lost",
+};
 
 const hints = {
   off:"Hold the screen facing you, slightly tilted up. Keep it still as you enable tilt.",
@@ -56,8 +63,8 @@ export function TiltTools({tilt,x,y=0,fallback,children}:{
   </div>;
 }
 
-export function TiltPanel({tilt,onStart,compact,setCompact}:{
-  tilt:Tilt; onStart:()=>void; compact:boolean; setCompact:(checked:boolean)=>void;
+export function TiltPanel({tilt,onReady,compact,setCompact}:{
+  tilt:Tilt; onReady:()=>void; compact:boolean; setCompact:(checked:boolean)=>void;
 }) {
   const {status,x,y,tuning} = useSyncExternalStore(tilt.subscribe,tilt.read);
   const active = status==="active";
@@ -65,16 +72,14 @@ export function TiltPanel({tilt,onStart,compact,setCompact}:{
   const flight = tilt.profile==="flight";
   const pitchRange = tuning.pitchRange ?? tuning.range;
   const hint = flight
-    ? "Tilt sideways to bank. Raise or lower the top edge to pitch. Touch the yoke to turn tilt off."
-    : "Tilt sideways to steer. Touch the wheel to turn tilt off.";
-  return <section className="tilt-panel" data-setting="Tilt" aria-label="Motion input" data-active={active}>
-    <div className="tilt-title">
-      <strong>{flight ? "Tilt flight" : "Tilt steering"}</strong>
-      <TouchButton onClick={active || pending ? tilt.stop : ()=>{onStart(); void tilt.start();}}>
-        {active ? "Turn off tilt" : pending ? "Cancel" : "Enable tilt"}
-      </TouchButton>
-    </div>
-    <p role="status">{active ? hint : hints[status]}</p>
+    ? "Tilt sideways to bank. Raise or lower the top edge to pitch."
+    : "Tilt sideways to steer. Recenter at your normal driving angle.";
+  return <DevicePanel setting="Tilt" title={flight ? "Tilt flight" : "Tilt steering"}
+    active={active} status={states[status]}
+    action={<TouchButton onClick={active || pending ? tilt.stop : ()=>void tilt.start(onReady)}>
+      {active ? "Turn off tilt" : pending ? "Cancel" : "Enable tilt"}
+    </TouchButton>}>
+    {!active && <p>{hints[status]}</p>}
     {active && <>
       <div className="tilt-readings" data-flight={flight}>
         <div>
@@ -89,6 +94,16 @@ export function TiltPanel({tilt,onStart,compact,setCompact}:{
           </>}
         </div>
       </div>
+      <SettingsRange label={flight ? "Full roll at" : "Full input at"} name={flight ? "Full roll angle" : "Full input angle"}
+        min={15} max={60} value={tuning.range} text={tuning.range+"°"}
+        change={range=>tilt.tune({...tuning,range,pitchRange:flight ? pitchRange : undefined})}/>
+      {flight && <SettingsRange label="Full pitch at" name="Full pitch angle"
+        min={15} max={60} value={pitchRange} text={pitchRange+"°"}
+        change={pitchRange=>tilt.tune({...tuning,pitchRange})}/>}
+      <SettingsRange label="Smoothing" name="Tilt smoothing"
+        min={0} max={250} step={10} value={tuning.smoothing} text={tuning.smoothing+" ms"}
+        change={smoothing=>tilt.tune({...tuning,smoothing})}/>
+      <p>{hint}</p>
       <TouchCheckboxLabel className="touch-center">
         <span>Compact tilt controls
           <small>{flight
@@ -98,24 +113,12 @@ export function TiltPanel({tilt,onStart,compact,setCompact}:{
         <input type="checkbox" aria-label="Compact tilt controls" checked={compact}
           onChange={e=>setCompact(e.target.checked)}/>
       </TouchCheckboxLabel>
-      <label>{flight ? "Full roll at" : "Full input at"} <output>{tuning.range}°</output>
-        <input type="range" min="15" max="60" step="1" aria-label={flight ? "Full roll angle" : "Full input angle"}
-          value={tuning.range} onChange={e=>tilt.tune({...tuning,range:+e.target.value,pitchRange:flight ? pitchRange : undefined})}/>
-      </label>
-      {flight && <label>Full pitch at <output>{pitchRange}°</output>
-        <input type="range" min="15" max="60" step="1" aria-label="Full pitch angle"
-          value={pitchRange} onChange={e=>tilt.tune({...tuning,pitchRange:+e.target.value})}/>
-      </label>}
-      <label>Smoothing <output>{tuning.smoothing} ms</output>
-        <input type="range" min="0" max="250" step="10" aria-label="Tilt smoothing"
-          value={tuning.smoothing} onChange={e=>tilt.tune({...tuning,smoothing:+e.target.value})}/>
-      </label>
       <TouchCheckboxLabel>{flight ? "Invert roll tilt" : "Invert steering tilt"}
         <input type="checkbox" checked={tuning.invertRoll}
           onChange={e=>tilt.tune({...tuning,invertRoll:e.target.checked})}/>
       </TouchCheckboxLabel>
     </>}
-  </section>;
+  </DevicePanel>;
 }
 
 function Meter({label,value}:{label:string;value:number}) {

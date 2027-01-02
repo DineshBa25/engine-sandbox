@@ -55,6 +55,31 @@ function phone(permission?:()=>Promise<string>) {
   return {tilt,win,doc,orientation,pose,motion,axes};
 }
 
+test("tilt takes over from a controller only once a valid neutral sample arrives",async()=>{
+  let permission="denied";
+  const {tilt,pose,orientation}=phone(async()=>permission);
+  let stops=0;
+  const disconnect=()=>{stops++;};
+  await tilt.start(disconnect);
+  pose(0,0);
+  assert.equal(stops,0);
+  permission="granted";
+  await tilt.start(disconnect);
+  tilt.stop();
+  pose(0,0);
+  assert.equal(stops,0);
+  await tilt.start(disconnect);
+  pose(null,0);
+  assert.equal(stops,0);
+  pose(0,-15);
+  assert.equal(stops,1);
+  orientation.angle=90;
+  orientation.dispatchEvent(new Event("change"));
+  pose(0,-15);
+  assert.equal(stops,1);
+  tilt.stop();
+});
+
 test("gesture starts a session, centers the first valid reading and resets on rotation",async()=>{
   const {tilt,orientation,pose,axes}=phone();
   pose(0,20);

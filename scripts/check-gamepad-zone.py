@@ -57,6 +57,17 @@ def check(browser, args, mode):
     assert not zone.count() and not trigger.count()
     tap("Connect gamepad")
     assert zone.input_value()=="12" and trigger.input_value()=="4"
+    # Both calibration rows should be usable straight after connecting,
+    # even in a 400 x 320 viewport with the title and footer pinned.
+    for slider in (zone,trigger):
+        assert slider.evaluate("""e=>{
+            const dialog=e.closest('dialog'), r=e.getBoundingClientRect();
+            const title=dialog.querySelector('header').getBoundingClientRect();
+            const footer=dialog.querySelector('footer').getBoundingClientRect();
+            return r.top>=title.bottom && r.bottom<=footer.top && r.width>=180 && r.height>=44 &&
+                e.ariaValueText===e.value+'%' && [.05,.5,.95].every(x=>
+                    document.elementFromPoint(r.left+x*r.width,r.top+r.height/2)===e);
+        }"""),(mode,slider.bounding_box())
     tap("Done")
     assert step()=="centering"
     settings()

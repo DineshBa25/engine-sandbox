@@ -68,6 +68,7 @@ export function tiltDevice(profile:TiltProfile) {
   let angle = 0, previousTime = 0, x = 0, y = 0;
   let source:"orientation"|"motion"|undefined, gravitySign=0, fallbackAt=0;
   let session:AbortController|undefined, timeout:ReturnType<typeof setTimeout>|undefined;
+  let onFirstReading:(()=>void)|undefined;
 
   function publish(status:TiltStatus, horizontal=0, vertical=0, tuning=state.tuning) {
     // Keep sub-percent motion out of React and the control surfaces.
@@ -84,6 +85,7 @@ export function tiltDevice(profile:TiltProfile) {
   function close(status:TiltStatus) {
     session?.abort();
     session = undefined;
+    onFirstReading=undefined;
     source = undefined;
     gravitySign = 0;
     clearTimeout(timeout);
@@ -178,6 +180,11 @@ export function tiltDevice(profile:TiltProfile) {
     if (!center) {
       clearTimeout(timeout);
       timeout=setTimeout(checkSignal,signalTimeout);
+      // Keep the current input until tilt can supply a neutral reading.
+      // Rotation recalibrates without taking over the controls again.
+      const ready=onFirstReading;
+      onFirstReading=undefined;
+      ready?.();
       recenter();
     } else {
       const target = tiltTargets(pose,center,state.tuning);
@@ -189,7 +196,7 @@ export function tiltDevice(profile:TiltProfile) {
     }
     previousTime = now;
   }
-  async function start() {
+  async function start(onReady?:()=>void) {
     stop();
     const orientation = window.DeviceOrientationEvent as Permission|undefined;
     const motion = window.DeviceMotionEvent as Permission|undefined;
@@ -212,6 +219,7 @@ export function tiltDevice(profile:TiltProfile) {
       }
     }
     if (document.hidden) return stop();
+    onFirstReading=onReady;
     window.addEventListener("blur",stop,{signal});
     if (orientation) window.addEventListener("deviceorientation",orientationSample,{signal});
     if (motion) window.addEventListener("devicemotion",motionSample,{signal});

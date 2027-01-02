@@ -1,0 +1,26 @@
+.device-panel {
+  --range-label:112px;
+  border:var(--sim-border); border-radius:12px;
+  background:#0b131e;
+  margin-block:10px; padding:6px 10px 10px;
+}
+.device-panel[data-active=true] { border-color:#62a2bf; }
+.device-title {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+.device-title strong { display:block; font:700 14px/1.3 var(--sim-font); }
+.device-title span {
+  display:block; color:var(--sim-dim);
+  font:600 12px/1.35 var(--sim-font);
+}
+.device-panel[data-active=true] .device-title span { color:#98f2d6; }
+.pad-settings .device-panel button { min-height:44px; font-size:13px; padding-inline:10px; }
+.device-panel[data-active=false] .device-title button { background:#1b4359; color:#b6ecff; }
+.pad-settings .device-panel p { margin:6px 0 0; line-height:1.45; }
+.device-panel .device-title + .settings-range { margin-top:4px; }
+.device-panel .touch-center { font-size:13px; }
+.device-panel p + label { margin-top:8px; }
+.device-panel > label:last-child { padding-bottom:0; }
+.device-panel :is(button,input):focus-visible {
+  outline:2px solid var(--sim-hot); outline-offset:2px;
+}

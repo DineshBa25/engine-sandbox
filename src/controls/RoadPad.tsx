@@ -14,6 +14,7 @@ import { roadDefaults, roadKey, type RoadPad, type RoadSettings } from "./road";
 import { Icon, RoadPanelTitle } from "../components/SimulatorUI";
 import "./road.css";
 import { SettingsJump } from "./SettingsJump";
+import { SettingsRange } from "./SettingsRange";
 import "./settings.css";
 
 function Settings({options, change, close, pad, manual, lights}:{
@@ -41,7 +42,7 @@ function Settings({options, change, close, pad, manual, lights}:{
     panel.showModal();
     return watchHeldScroll(panel);
   },[]);
-  return <dialog className="pad-settings driving-settings" data-tuning={tuning} ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
+  return <dialog className="pad-settings driving-settings range-list" data-tuning={tuning} ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
     onKeyDown={e=>e.stopPropagation()}>
     {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>
       <header data-setting="Top"><RoadPanelTitle braking>Driving controls</RoadPanelTitle>
@@ -65,11 +66,9 @@ function Settings({options, change, close, pad, manual, lights}:{
               onChange={e=>change({...options,stickOnly:e.target.checked})}/>
           </TouchCheckboxLabel>
           {!options.stickOnly && <p className="touch-help">You can hold the gas pedal and steer with the stick. After using a pedal, lift the stick and touch again to accelerate with it. Hold settings apply to pedals only.</p>}
-          <label className="touch-setting">Gas and brake dead zone <output>{options.stickDeadZone}%</output>
-            <input type="range" aria-label="Gas and brake dead zone" aria-valuetext={options.stickDeadZone+"%"}
-              min="0" max="40" value={options.stickDeadZone}
-              onChange={e=>change({...options,stickDeadZone:+e.target.value})}/>
-          </label>
+          <SettingsRange touchOnly label="Gas and brake dead zone" min={0} max={40}
+            value={options.stickDeadZone} text={options.stickDeadZone+"%"}
+            change={stickDeadZone=>change({...options,stickDeadZone})}/>
           <p className="touch-help">Increase this if you apply gas or brake by accident while steering. The pedals keep their own settings.</p></>
         : <><p className="touch-help">Slide left or right to steer. Drag each pedal up to apply power or brake. Braking clears held throttle.</p>
           <TouchCenterSetting control="wheel" checked={options.centerOnTouch}
@@ -108,7 +107,7 @@ function Settings({options, change, close, pad, manual, lights}:{
         settingsScroll.current=dialog.current?.scrollTop ?? 0;
         showTuning(true);
       }}/>
-      <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
+      <TiltPanel tilt={tilt} onReady={controller.stop} compact={options.compactTilt}
         setCompact={compactTilt=>change({...options,compactTilt})}/>
       <ControllerPanel controller={controller} tilt={tilt} settings={options}
         change={patch=>change({...options,...patch})}/>
@@ -134,14 +133,10 @@ function Settings({options, change, close, pad, manual, lights}:{
       <EdgeDistanceSetting value={options.inset} change={inset=>change({...options,inset})}/>
       <EdgeDistanceSetting label="Raise road controls" value={options.lift} change={lift=>change({...options,lift})}/>
       <p className="touch-help">Move steering and pedals inward, or raise the whole row in Road view. Small screens limit both distances to keep the road clear.</p>
-      <label data-setting="Steering response">Steering dead zone <output>{options.deadZone}%</output>
-        <input type="range" aria-label="Steering dead zone" min="0" max="25" value={options.deadZone}
-          onChange={e=>change({...options,deadZone:+e.target.value})}/>
-      </label>
-      <label>Steering curve <output>{options.curve.toFixed(2)}</output>
-        <input type="range" aria-label="Steering curve" min=".6" max="2" step=".05" value={options.curve}
-          onChange={e=>change({...options,curve:+e.target.value})}/>
-      </label>
+      <SettingsRange section="Steering response" label="Steering dead zone" min={0} max={25}
+        value={options.deadZone} text={options.deadZone+"%"} change={deadZone=>change({...options,deadZone})}/>
+      <SettingsRange label="Steering curve" min={.6} max={2} step={.05}
+        value={options.curve} text={options.curve.toFixed(2)} change={curve=>change({...options,curve})}/>
       <p>A higher curve gives finer control near the center.</p>
       <CityGraphics/>
       <footer>

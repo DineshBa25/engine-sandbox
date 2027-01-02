@@ -1,4 +1,5 @@
-import { createContext, useContext, useSyncExternalStore, type CSSProperties } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
+import { SettingsRange } from "./SettingsRange";
 import { vehicles } from "../components/powertrain/vehicles";
 import { SettingsJump } from "./SettingsJump";
 import { TouchButton } from "./TouchButton";
@@ -26,20 +27,14 @@ function TuningGroups({dialog=false}:{dialog?:boolean}) {
   const tuning = useVehicleTuning();
   const {values} = useSyncExternalStore(tuning.subscribe,tuning.read);
   return <>{groups.map(({title,ids})=>
-    <section key={title} className="tuning-group">
+    <section key={title} className="tuning-group range-list">
       <h3 tabIndex={dialog ? -1:undefined} data-setting={dialog ? title:undefined}>{title}</h3>
       {ids.map(id=>{
         const {label, min, max, step, format} = tuningRanges[id];
         const value = values[id];
-        const text = format(value);
-        const control = dialog ? "tune-"+id : id;
-        return <div className="vehicle-response" key={id}>
-          <label htmlFor={control}>{label}</label>
-          <output htmlFor={control} id={control+"Value"}>{text}</output>
-          <input type="range" id={control} aria-valuetext={text} min={min} max={max} step={step}
-            style={{"--position":100*(value-min)/(max-min)+"%"} as CSSProperties}
-            value={value} onChange={e=>tuning.set(id,e.target.valueAsNumber)}/>
-        </div>;
+        return <SettingsRange key={id} id={dialog ? "tune-"+id : id} label={label}
+          min={min} max={max} step={step} value={value} text={format(value)}
+          change={next=>tuning.set(id,next)}/>;
       })}
     </section>
   )}</>;

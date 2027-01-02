@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 shifter = runpy.run_path(str(Path(__file__).with_name("check-shifter.py")))
 quality = runpy.run_path(str(Path(__file__).with_name("check-quality.py")))
+horn_probe = runpy.run_path(str(Path(__file__).with_name("check-road-audio.py")))["HORN_PROBE"]
 layout = shifter["layout"]
 SIZES = [(320, 480), (400, 320), (450, 320), (480, 320), (497, 320)] + layout["VIEWS"]
 
@@ -21,7 +22,7 @@ def check(browser, args):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + """
+    page.add_init_script(layout["DRIVER"] + quality["PROBE"] + horn_probe + """
       window.addEventListener("engine:drivetrain", e=>window.car=e.detail);
       window.commands=[];
       window.addEventListener("engine:shift", e=>commands.push(e.detail));
@@ -52,11 +53,19 @@ def check(browser, args):
         cdp.send("Input.dispatchTouchEvent", {"type": "touch"+action, "touchPoints": list(points)})
         page.evaluate("settle()")
 
+    # The horn uses pointer capture, not a click on release. Check both notes
+    # while a second finger holds the brake or steering, then their release.
+    def check_horn(start, released):
+        notes = page.evaluate("n=>customVoices.slice(n).map(v=>!!v.stopped)", start)
+        assert notes == [released, released], (notes, released)
+
     def chord(name, pedal=".road-pedal.brake", cancel=False, slide=False, first=False, photo=None):
         page.evaluate("commands.length=clicks.length=0")
         # Release the selector independently and sample the still-held pedal.
         held = point(page.locator(pedal), 3, .06 if pedal.endswith("brake") else .5)
         tap = point(button(name), 1)
+        if name == "Horn":
+            start = page.evaluate("customVoices.length")
         if photo and pedal==".clutch":
             # Contact just inside the newly extended edges, keeping away from
             # the rounded corners. Alternate contact order with the clutch.
@@ -69,6 +78,8 @@ def check(browser, args):
         touch("Start", tap if first else held)
         touch("Start", tap, held)
         during = advance(11, bool(photo))
+        if name == "Horn":
+            check_horn(start, False)
         if pedal.endswith("brake"):
             assert during["brake"] == 100, during
         else:
@@ -82,6 +93,8 @@ def check(browser, args):
             return advance()
         touch("End", tap)
         state = advance(3, bool(photo))
+        if name == "Horn":
+            check_horn(start, True)
         if pedal.endswith("brake"):
             assert state["brake"] == 100, state
         else:
@@ -173,8 +186,9 @@ def check(browser, args):
             if args.model == "sierra" or (height <= 540 and 400 <= width < 690):
                 for name in ["Left signal", "Right signal", "Hazard lights", "Horn"]:
                     state = chord(name)
-                    assert state["clicks"] == [name] and state["gear"] == "D", state
+                    assert state["gear"] == "D", state
                     if name != "Horn":
+                        assert state["clicks"] == [name], (name, state)
                         assert button(name).get_attribute("aria-pressed") == "true"
         if args.model == "sierra":
             assert not errors, errors[:5]
@@ -237,10 +251,19 @@ def check(browser, args):
         for name in ["Left signal", "Right signal", "Hazard lights", "Horn", "Driver", "Chase"]:
             page.evaluate("clicks.length=0")
             tap = point(button(name), 2)
+            if name == "Horn":
+                start = page.evaluate("customVoices.length")
             touch("Start", steering, tap)
+            if name == "Horn":
+                advance()
+                check_horn(start, False)
             touch("End", tap)
             state = advance()
-            assert state["clicks"] == [name] and int(wheel.get_attribute("aria-valuenow")) > 45, (name, state)
+            assert int(wheel.get_attribute("aria-valuenow")) > 45, (name, state)
+            if name == "Horn":
+                check_horn(start, True)
+            else:
+                assert state["clicks"] == [name], (name, state)
             if "signal" in name or name == "Hazard lights":
                 assert button(name).get_attribute("aria-pressed") == "true"
             if name == "Chase":

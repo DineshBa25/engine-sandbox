@@ -16,6 +16,6 @@ export function CityGraphics() {
       {qualityModes.map(name=><TouchButton key={name} aria-pressed={name===mode}
         onClick={()=>setCityQuality(name)}>{name}</TouchButton>)}
     </div>
-    <small aria-live="polite">{hints[mode]} Applies to driving and both aircraft.</small>
+    <small aria-live="polite">{hints[mode]} Applies to driving and all three aircraft.</small>
   </section>;
 }

@@ -7169,3 +7169,25 @@ Cold navigation to the first simulated driving state took 84.7 → 146.0 seconds
 In the Sierra at night in rain, timing from the Vehicle tuning click event to measurable slider layout was 12.5, 48.0, 18.8 and 27.1 ms in the earlier build and 17.1, 12.5, 9.1 and 14.1 ms in the update. The four samples include first use. They do not measure input hardware, compositing or display latency. All six matched night frames retained their draw and triangle counts. At the stop, both used 1,046 draws and 2,761,486 triangles. JS heap was 573.1 and 578.7 MiB.
 
 Repeated the 844 × 390 Integra cold start sequentially after the other tests finished. Each used a fresh Chromium process and the same start position and simulation steps. The update ran first at 71.55 s and the earlier build followed at 79.18 s. The initial slowdown did not recur. One run each is insufficient to claim a speedup.
+
+## Controller settings and the Sierra dashboard · 2027-01-02
+
+Compared the Sierra at Pine Hills in signed builds 1798868467 and 1798870682. A visible slider has its complete input above the footer and passes a hit test at its center. Measured after connecting the gamepad and navigating to its settings.
+
+| View in CSS pixels | Sliders before | Sliders after | New input area in CSS pixels |
+| --- | ---: | ---: | ---: |
+| 400 × 320 | 0 | 2 | 184 × 44 |
+| 568 × 320 | 1 | 2 | 248 × 44 |
+| 844 × 390 | 1 | 2 | 248 × 44 |
+| 320 × 568 | 2 | 2 | 234 × 44 |
+| 390 × 844 | 2 | 2 | 184 × 44 |
+| 768 × 1024 | 2 | 2 | 184 × 44 |
+| 1366 × 768 | 2 | 2 | 184 × 44 |
+
+The old inputs were 26 px high. The wider layouts trade some horizontal travel for room to place labels beside the inputs. At 844 × 390 the tilt angle and smoothing controls went from neither to both in view. In the driving view the two 155 × 96 px control areas remained at x = 10 and 679. The 44 × 44 px horn moved from x = 560 to 290 at the same height.
+
+Four matched daylight desktop frames and ten rainy night touch frames retained their draw, triangle and mirror draw counts. In the gamepad panel at 844 × 390, DPR 2, both builds issued 930 draws including 167 for mirrors, with 2,555,839 triangles. JS heap was 559.7 and 558.4 MiB. At 1366 × 768, DPR 1, the same panel took 1,044 draws and 3,061,712 triangles, with 563.0 and 557.7 MiB of JS heap. These are individual samples excluding graphics memory. The additional 400 × 320 layout check used paused rendering.
+
+In a UI check with graphics paused, six samples from Connect gamepad click to layout of both inputs took 170.4, 251.8, 21.7, 83.6, 31.6 and 68.2 ms before and 153.5, 90.5, 62.8, 76.0, 37.4 and 20.9 ms after. The median was 75.9 and 69.4 ms. The host was running other tests. This excludes controller hardware, compositing and display latency.
+
+Navigation to the first simulated driving state took 72.2 → 133.7 s on desktop and 73.8 → 146.2 s on touch. The second pair ran concurrently with the full unit suite. These Chromium runs used software WebGL with a stepped clock and selected rendered frames. They cannot establish device frame rates.

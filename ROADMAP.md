@@ -10,8 +10,9 @@ Refine the current game before expanding it. Use the same visual language, contr
 - [x] Align the city map and driving settings headers, keep the route reachable and check map controls with a keyboard and touch.
 - [x] Return to the selected category at the top after closing the map, including across walking and rotation.
 - [x] Share the camera action across Vehicle tools and Road view. Align the tuning sliders and units between the engineering and driving panels, keep the vehicle and brake status visible and restore focus on Back.
-- [ ] Review controller settings and the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
-- [ ] In that settings pass check the scope of City graphics and Brake response on all three aircraft. Both help messages still say “both aircraft”.
+- [x] Align the controller and tilt panels, keep both gamepad adjustments visible on short screens and preserve the gamepad when a motion request fails.
+- [x] Share the driving, tuning and flight slider layout and pinned settings header. Correct the scope of City graphics and Brake response for all three aircraft.
+- [ ] Check the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.
 - [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm. Keep expansion work on hold.
 

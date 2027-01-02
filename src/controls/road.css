@@ -1,14 +1,4 @@
 .drive-pad { display:none; }
-.pad-settings.driving-settings {
-  --heading-height:60px;
-  scroll-padding-top:calc(var(--heading-height) + 6px);
-}
-.driving-settings header[data-setting="Top"] {
-  position:sticky; top:-16px; z-index:2;
-  height:var(--heading-height);
-  flex-wrap:nowrap; margin:-16px -16px 0; padding:6px 12px;
-  background:#141c27; border-bottom:var(--sim-border);
-}
 .driving-settings header + .headlight-settings { border-top:0; }
 .drive-pad :is([role=slider],.road-stick), .pad-tools, .pad-settings {
   pointer-events:auto;
@@ -246,6 +236,9 @@
     .road-actions:has(.swap-box) .signal-buttons { grid-area:2/2; }
     .road-actions:has(.swap-box) .gear-buttons { grid-area:2/3; }
     .road-actions:has(.swap-box) .pad-tools { grid-area:1/2/2/4; pointer-events:none; }
+    /* The space above the shifter sits over the dashboard map in Driver
+       view. Keep both tools above the signals, also when changing cameras. */
+    .road-actions .drive-pad[data-compact=false] .pad-tools { justify-content:start; gap:6px; }
   }
   .drive-mode .street-actions:not(.racing) { display:flex; flex-wrap:wrap; justify-content:end; gap:4px; max-width:68%; }
   .drive-mode .vehicle-scene :is(.city-map:not(.expanded),.street-actions:not(.racing)) { top:44px; }
@@ -256,7 +249,7 @@
   .pad-tools > .controller-notice { display:none; }
 }
 @media (min-width:761px) and (not (any-pointer:coarse)) {
-  .driving-settings :is(.touch-help,.touch-setting,.tilt-panel) { display:none; }
+  .pad-settings.driving-settings :is(.touch-help,.touch-setting,.tilt-panel) { display:none; }
   .drive-pad { display:block; }
   .drive-pad .pad-tools { position:relative; }
   .drive-pad .pad-tools > .controller-notice { inset:-8px auto auto 50%; transform:translate(-50%,-100%); width:86px; }

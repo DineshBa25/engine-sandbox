@@ -22,10 +22,6 @@
   .driving-settings[data-tuning=true] .road-panel-title { font-size:16px; }
   .driving-settings[data-tuning=true] .road-panel-title small { font-size:11px; white-space:normal; }
 }
-.tuning-group {
-  container:responses / inline-size;
-  min-width:0;
-}
 .tuning-group h3 {
   padding:12px 0 8px;
   margin:0;
@@ -36,67 +32,6 @@
 .tuning-group h3:focus-visible {
   outline:2px solid var(--sim-hot); outline-offset:2px; border-radius:3px;
 }
-.tuning-group .vehicle-response {
-  display:grid;
-  grid-template-columns:1fr auto;
-  align-items:center;
-  gap:0 8px;
-  padding:7px 0 4px;
-  border-top:var(--sim-border);
-}
-.tuning-group .vehicle-response label {
-  display:block;
-  color:var(--sim-ink);
-  font:600 13px/1.25 var(--sim-font);
-  min-height:0;
-  padding:0;
-  border:0;
-}
-.tuning-group .vehicle-response output {
-  color:var(--sim-hot); font:600 13px/1.25 var(--sim-mono);
-  text-align:right;
-}
-.tuning-group .vehicle-response input[type=range] {
-  grid-column:1/-1;
-  appearance:none;
-  cursor:pointer;
-  width:100%; min-width:0; height:44px;
-  border:0; border-radius:6px;
-  margin:0; padding:0;
-  background:linear-gradient(to right, var(--sim-hot) var(--position), #485669 var(--position))
-    center / calc(100% - 16px) 5px no-repeat;
-}
-.vehicle-response input::-webkit-slider-thumb {
-  appearance:none; width:18px; height:18px; background:#fff1e9;
-  border-radius:50%; border:3px solid var(--sim-hot);
-}
-.vehicle-response input::-moz-range-thumb {
-  box-sizing:border-box; width:18px; height:18px; background:#fff1e9;
-  border-radius:50%; border:3px solid var(--sim-hot);
-}
-.vehicle-response input:active { --sim-hot:#ffb49f; }
-@container responses (width >= 300px) {
-  .tuning-group .vehicle-response {
-    grid-template-columns:134px 1fr;
-    grid-template-rows:24px 24px;
-    padding:0;
-  }
-  .tuning-group .vehicle-response label { align-self:end; }
-  .tuning-group .vehicle-response output { align-self:start; text-align:left; }
-  .tuning-group .vehicle-response input[type=range] { grid-area:1/2/3/3; }
-}
 @media (max-height:420px) {
   .tuning-group h3 { padding:6px 0; }
-  @container responses (width >= 300px) {
-    .tuning-group .vehicle-response { grid-template-rows:22px 22px; }
-  }
-}
-@container responses (width >= 420px) {
-  .tuning-group .vehicle-response {
-    grid-template-columns:144px 1fr 66px;
-    grid-template-rows:clamp(44px,10dvh,48px);
-  }
-  .tuning-group .vehicle-response label { align-self:center; font-size:14px; }
-  .tuning-group .vehicle-response output { align-self:center; text-align:right; }
-  .tuning-group .vehicle-response input[type=range] { grid-area:1/2; }
 }

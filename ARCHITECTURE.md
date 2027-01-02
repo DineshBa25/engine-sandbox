@@ -88,7 +88,7 @@ Absolute position is the default. With Center on first touch enabled, `useDrag` 
 
 Each road or flight session owns one `controls/tilt.ts` device. Access starts only from the settings button in a secure context. When required, the browser permission prompt runs directly in the button gesture. The device prefers fused orientation. If no valid reading arrives within 400 ms, it accepts gravity from the accelerometer. It keeps the same source until the player turns tilt off or a session ends. Browser gravity signs can differ, so the accelerometer fallback assumes an initially upward-facing screen.
 
-The device projects gravity onto the current screen axes, centers on the first valid sample after activation or rotation, and applies user range, inversion and elapsed-time smoothing. The setup meters show travel before the wheel or yoke response curve. Touching the wheel or yoke stops tilt. Pedals and camera controls remain independent. The controller clears commands on focus loss, invalidation and sensor silence. It saves only tuning, with separate road and flight keys. Both aircraft share flight tuning. The jet only accepts motion in manual flight.
+The device projects gravity onto the current screen axes, centers on the first valid sample after activation or rotation, and applies user range, inversion and elapsed-time smoothing. The setup meters show travel before the wheel or yoke response curve. Touching the wheel or yoke stops tilt. Pedals and camera controls remain independent. The controller clears commands on focus loss, invalidation and sensor silence. It saves only tuning, with separate road and flight keys. All three aircraft share flight tuning. Both jets accept motion input in manual flight.
 
 Run `python3 scripts/check-motion.py` with Python Playwright and Chromium after serving the build on loopback port 4173. Override the port with `--port`. This regression uses synthetic orientation, Gamepad API data and browser touch events. It suppresses GPU draws. Use full WebGL separately for visual checks.
 
@@ -96,7 +96,9 @@ Run `python3 scripts/check-motion.py` with Python Playwright and Chromium after 
 
 `controls/gamepad.ts` owns one controller per session. The player first wakes the device, then selects Connect in the driving or manual flight settings. No hardware identifier or authorization persists. The first standard mapped controller must return to neutral before it can issue commands. A disconnect, invalid sample, visibility loss, page exit or lost graphics context releases the axes and stops polling. Returning from settings or a collision requires neutral sticks and triggers. The road input checks the last raw sample so persistent contact cannot keep rearming a controller that is already neutral. The collision handler still stops the drivetrain on every blocked step.
 
-Each simulator samples the device from its existing frame loop. Button actions fire once on the rising edge. The vehicle uses its existing direction interlock, transmission, steering curve and brake priority. `controls/pilotController.ts` maps the same flight settings for both aircraft. The right stick changes the position of the throttle lever and releasing the stick leaves that position unchanged. The manual jet ignores gamepad input while guided flight is active. Connecting a controller stops tilt. Enabling tilt or touching a control surface takes over from the controller.
+Each simulator samples the device from its existing frame loop. Button actions fire once on the rising edge. The vehicle uses its existing direction interlock, transmission, steering curve and brake priority. `controls/pilotController.ts` maps the same flight settings for all three aircraft. The right stick changes the position of the throttle lever and releasing the stick leaves that position unchanged. Guided flight ignores manual gamepad commands.
+
+A successful gamepad connection stops tilt. In the other direction, `tilt.start(onReady)` retains the controller until the first valid pose. It calls the disconnect handler once, immediately before publishing neutral tilt. Cancellation, permission denial and timeout discard the handler. Recalibrating after rotation cannot repeat it. The normal focus and visibility release rules still apply.
 
 | Input | Vehicle | Aircraft |
 | --- | --- | --- |
@@ -108,7 +110,7 @@ Each simulator samples the device from its existing frame loop. Button actions f
 
 ### Compact gamepad layout
 
-Both aircraft share one `compactGamepad` preference and driving has its own. The default keeps touch controls visible. A player can opt in after connecting a gamepad. Only an active, centered controller can hide the wheel or yoke and pedals. During initial connection, rearming or disconnection the pads stay available. The shared Use touch button disconnects the gamepad, returning steering and momentary axes to neutral. The aircraft throttle lever keeps its setting. Controller connections never persist.
+All three aircraft share one `compactGamepad` preference and driving has its own. The default keeps touch controls visible. A player can opt in after connecting a gamepad. Only an active, centered controller can hide the wheel or yoke and pedals. During initial connection, rearming or disconnection the pads stay available. The shared Use touch button disconnects the gamepad, returning steering and momentary axes to neutral. The aircraft throttle lever keeps its setting. Controller connections never persist.
 
 On a locally served build run `python3 scripts/check-layout.py --port 4173` with Python Playwright and Chromium. The script steps real WebGL frames, measures the normal and compact layouts and checks control hit targets. It saves screenshots in `.cache/layout`. For a single simulator pass `--mode skyhawk`, `--mode jet` or `--mode drive`. Run `scripts/check-motion.py` separately for the live touch takeover and unplug sequences.
 
@@ -212,11 +214,11 @@ Run `python scripts/check-flight-focus.py --port 4173 --capture .cache/pilot-vie
 
 Run `python scripts/check-covered.py --port 4173 --capture .cache/modal-views` for both aircraft. The same script with `--baseline` expects the previous full redraw rate. `python scripts/check-quality.py --port 4173` checks Auto, High and Performance in all three simulators.
 
-## Independent tilt calibration in both aircraft
+## Independent tilt calibration in flight
 
 `tiltDevice` keeps a session-only neutral pose for each axis. Recenter replaces both angles. Roll only and Pitch only replace the selected angle and clear its filtered command without disturbing the other value. A rotation or new session calibrates both axes again. Flight profiles can store a separate `pitchRange`. Existing profiles inherit their previous range for both directions. Adjusting roll then preserves the existing pitch range. Steering remains a single-axis setting. The angles describe full sensor input before the normal yoke curves.
 
-Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` to exercise both flight pages and return to Drive. This uses simulated orientation events and touch input in Chromium. Only ranges, inversion and smoothing are saved.
+Run `python scripts/check-tilt-axes.py --port 4173 --capture .cache/tilt-axes` to exercise the Skyhawk and 738 and return to Drive. This uses simulated orientation events and touch input in Chromium. Only ranges, inversion and smoothing are saved.
 
 ## Fewer redraws while parked
 
@@ -771,6 +773,8 @@ The compact flight controls share a command height above the power lever. The de
 The full-screen rear view uses the same physical lens positions as the dashboard screen. Driver view checks the saved preference and actual transmission state. Selecting Reverse suspends look gestures, saves the previous view by leaving its angles and zoom untouched, hides the vehicle and points the main camera down behind the chassis. The vertical field is limited to 65–104 degrees. A CSS transform mirrors only the scene canvas. The instruments and touch targets retain their original orientation. There is no extra render target and the hidden mirror and instrument updates are skipped while backing. A shift out of Reverse restores the driver view and refreshes its displays immediately.
 
 ## Jump to a control in driving, tuning and flight settings
+
+`SettingsRange` renders the slider, label, formatted readout and accessible value in all three dialogs and the engineering tuning panel. The closest `.range-list` supplies the width for the layout. `DevicePanel` shares the connection status and action row for tilt and gamepad, keeping the mapping and sensor logic with their respective inputs. On activation it aligns the device directly below the pinned title, including when the other device collapses above it.
 
 The shared picker uses each dialog's scroll padding to keep the target clear of the sticky controls. Going to Top scrolls to zero even when the heading is pinned. The driving dialog records its offset before switching to tuning. Back restores that offset, focuses the link and scrolls only as far as necessary to show it after a resize. The opener takes focus before the modal opens so native dismissal returns focus to Driving controls on touch too.
 

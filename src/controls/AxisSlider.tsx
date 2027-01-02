@@ -1,4 +1,5 @@
 import { TouchCheckboxLabel } from "./TouchButton";
+import { SettingsRange } from "./SettingsRange";
 import { useCallback, useId, useRef, useState, type ReactNode } from "react";
 import { centeredAxis, maxControlInset, relativePressure, travel } from "./analog";
 import { usePointerDrag } from "./usePointerDrag";
@@ -22,21 +23,15 @@ export function TranslucentSetting({checked,change,flight=false}:{
 export function PedalResponseSetting({label,value,section,change}:{
   label:string; value:number; section?:string; change:(value:number)=>void;
 }) {
-  return <label className="touch-setting" data-setting={section}>
-    {label} <output>{value}%</output>
-    <input type="range" aria-label={label} aria-valuetext={value+"%"} min="25" max="75" step="5"
-      value={value} onChange={e=>change(+e.target.value)}/>
-  </label>;
+  return <SettingsRange touchOnly section={section} label={label} min={25} max={75} step={5}
+    value={value} text={value+"%"} change={change}/>;
 }
 
 export function EdgeDistanceSetting({label="Distance from edges",value,change}:{
   label?:string; value:number; change:(value:number)=>void;
 }) {
-  return <label className="touch-setting" data-setting={label}>{label} <output>+{value} px</output>
-    <input type="range" aria-label={label} min="0" max={maxControlInset} step="4" value={value}
-      aria-valuetext={value ? value+" extra pixels" : "Default"}
-      onChange={e=>change(+e.target.value)}/>
-  </label>;
+  return <SettingsRange touchOnly section={label} label={label} min={0} max={maxControlInset} step={4}
+    value={value} text={"+"+value+" px"} valueText={value ? value+" extra pixels" : "Default"} change={change}/>;
 }
 
 export function TouchCenterSetting({control, checked, change}:{

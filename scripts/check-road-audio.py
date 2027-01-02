@@ -7,11 +7,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 
 flight=runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
-OUTPUT="""
-const Device=window.AudioContext;
-window.audioMode="blocked";
-window.opens=window.closes=0;
-window.liveOutputs=[];
+HORN_PROBE="""
 window.customVoices=[];
 const periodic=OscillatorNode.prototype.setPeriodicWave;
 OscillatorNode.prototype.setPeriodicWave=function(wave){
@@ -20,6 +16,12 @@ OscillatorNode.prototype.setPeriodicWave=function(wave){
   this.stop=(t)=>{this.stopped=true;stop(t)};
   customVoices.push(this);
 };
+"""
+OUTPUT=HORN_PROBE+"""
+const Device=window.AudioContext;
+window.audioMode="blocked";
+window.opens=window.closes=0;
+window.liveOutputs=[];
 window.AudioContext=class extends Device {
   constructor(){
     opens++;

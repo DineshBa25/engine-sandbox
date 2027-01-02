@@ -1,4 +1,6 @@
 import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
+import { DevicePanel } from "./DevicePanel";
+import { SettingsRange } from "./SettingsRange";
 import { useSyncExternalStore } from "react";
 import { maxGamepadZone, maxTriggerZone, type ControllerSettings, type Controller, type ControllerStatus } from "./gamepad";
 import type { Tilt } from "./tilt";
@@ -10,6 +12,11 @@ const help = {
   blocked:"Gamepad access is unavailable in this browser. Touch and keyboard controls still work.",
   unsupported:"A standard controller layout is required. Touch and keyboard controls still work.",
   disconnected:"Controller disconnected. Connect again to resume.",
+};
+
+const connection = {
+  off:"Not connected", missing:"Not detected", blocked:"Unavailable",
+  unsupported:"Unsupported", disconnected:"Disconnected", centering:"Connected", active:"Active",
 };
 
 export function useControllerStatus(controller:Controller) {
@@ -47,28 +54,24 @@ export function ControllerPanel({controller,tilt,settings,change}:{
     if (controller.read()==="centering") tilt.stop();
   };
   return <>
-    <section className="controller-panel" data-setting="Gamepad" data-enabled={enabled}>
-      <div>
-        <strong>Gamepad</strong>
-        <TouchButton aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}
-          onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</TouchButton>
-      </div>
-      <p role="status">{enabled
-        ? <>{flight ? "Center the sticks and release the buttons to begin." : "Center steering and release both triggers and the buttons listed below."} <span className="touch-help">{compact
+    <DevicePanel setting="Gamepad" title="Gamepad" active={enabled} status={connection[status]}
+      action={<TouchButton aria-label={enabled ? "Disconnect gamepad" : "Connect gamepad"}
+        onClick={enabled ? controller.stop : connect}>{enabled ? "Disconnect" : "Connect"}</TouchButton>}>
+      {enabled && <>
+        <SettingsRange label="Stick dead zone" name="Gamepad stick dead zone"
+          min={0} max={maxGamepadZone} value={zone} text={zone+"%"}
+          change={gamepadZone=>change({gamepadZone})}/>
+        <SettingsRange label="Trigger dead zone" name="Gamepad trigger dead zone"
+          min={0} max={maxTriggerZone} value={triggerZone} text={triggerZone+"%"}
+          change={triggerZone=>change({triggerZone})}/>
+      </>}
+      <p>{enabled
+        ? <>Center sticks. Release triggers and buttons. <span className="touch-help">{compact
           ? "Select Use touch to disconnect and restore the controls."
           : "Touch the "+(flight ? "yoke" : "wheel")+" or pedals to disconnect."}</span></>
         : help[status]}</p>
+      {enabled && <p>Raise the stick dead zone if {flight ? "roll or pitch" : "steering"} drifts. Raise the trigger dead zone if {flight ? "the rudder moves" : "gas or brake stays on"} at rest.</p>}
       {flight && enabled && <p className="touch-help">After moving the power slider, center the right stick to use it again.</p>}
-      {enabled && <label>Stick dead zone <output>{zone}%</output>
-        <input type="range" aria-label="Gamepad stick dead zone" min={0} max={maxGamepadZone} step={1}
-          value={zone} onChange={event=>change({gamepadZone:+event.target.value})}/>
-        <small>Increase if a resting stick drifts or Center pad stays on. Touch settings have their own dead zone.</small>
-      </label>}
-      {enabled && <label>Trigger dead zone <output>{triggerZone}%</output>
-        <input type="range" aria-label="Gamepad trigger dead zone" min={0} max={maxTriggerZone}
-          value={triggerZone} aria-valuetext={triggerZone+"%"} onChange={event=>change({triggerZone:+event.target.value})}/>
-        <small>Increase if released triggers still apply {flight ? "rudder" : "gas or brake"} or prevent centering.</small>
-      </label>}
       {enabled && <dl>
         <div><dt>Left stick</dt><dd>{flight ? "Roll and pitch" : "Steer"}</dd></div>
         <div><dt>Triggers</dt><dd>{flight ? "Left / right rudder" : "Left brake · Right gas"}</dd></div>
@@ -84,7 +87,7 @@ export function ControllerPanel({controller,tilt,settings,change}:{
         <div><dt>B / ○</dt><dd>Parking brake</dd></div>
         <div><dt>LB / RB</dt><dd>{flight ? "Flaps up / down" : "R / D or shift − / +"}</dd></div>
       </dl>}
-    </section>
+    </DevicePanel>
     {(enabled || compact) && <TouchCheckboxLabel className="touch-setting">Hide touch pads with gamepad
       <input type="checkbox" checked={compact} onChange={event=>change({compactGamepad:event.target.checked})}/>
     </TouchCheckboxLabel>}

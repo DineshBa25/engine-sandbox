@@ -14,6 +14,14 @@ Open **Driving controls → Go to → Vehicle tuning** and press **Vehicle tunin
 
 The same sliders appear under **Vehicle tools → Show panels → Advanced settings**. They use the same order and units on desktop, mobile web and Android. Changes apply immediately and are saved separately for each car on that device.
 
+### Gamepad and tilt
+
+In **Driving controls** or during manual flight in **Flight control settings**, use **Go to → Gamepad**. Wake your controller with any button and choose **Connect**. Center the sticks and release the triggers and buttons. Raise **Stick dead zone** if the stick drifts or **Trigger dead zone** if a released trigger still gives input.
+
+On a phone, use **Go to → Tilt**. Hold the phone at your usual angle and press **Enable tilt**. When the status reads **Active**, use **Recenter** to set a new neutral position. If you cancel or deny motion access, the simulator keeps your gamepad selected while the page has focus.
+
+On wide landscape phones the horn sits beside Driving controls, just above the turn signals. **H** still sounds the horn on a keyboard.
+
 ## Run the simulator
 
 For a built copy, unzip the site and open a terminal in the folder containing `index.html`. Serve it over local HTTP so the browser can load the modules and models.

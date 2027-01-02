@@ -1,21 +1,10 @@
-.controller-panel {
-  border:var(--sim-border);
-  background:#0b131e;
-  padding:10px;
-  border-radius:12px;
-  margin:10px 0;
-}
-.controller-panel[data-enabled=true] { border-color:#62a2bf; }
-.controller-panel > div, .controller-panel dl > div {
+.controller-panel dl > div {
   display:flex;
   align-items:center;
   flex-wrap:wrap;
   justify-content:space-between;
   gap:5px;
 }
-.controller-panel strong { font:700 14px var(--sim-font); }
-.controller-panel[data-enabled=false] button { background:#1b4359; color:#b6ecff; }
-.controller-panel p { margin:6px 0 2px; line-height:1.45; }
 .pad-settings .controller-panel dl {
   display:grid;
   grid-template-columns:1fr;
