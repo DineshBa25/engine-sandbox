@@ -5,8 +5,8 @@ import {approachSignal} from "../src/aircraft/widebody/ils";
 import {strip} from "../src/aircraft/flight";
 import {softSurface} from "../src/aircraft/widebody/airfield";
 import {arrivalExit,taxi} from "../src/aircraft/taxiways";
-import {standArc,wideStand} from "../src/aircraft/alderStand";
-import {onStand,standStop,tractorPose} from "../src/aircraft/widebody/alderTaxi";
+import {release18,standArc,wideStand} from "../src/aircraft/alderStand";
+import {onStand,pushStop,tractorPose} from "../src/aircraft/widebody/alderTaxi";
 import {length,noseGear,span} from "../src/aircraft/widebody/dimensions";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 
@@ -122,7 +122,7 @@ test("W1 rejects late turns, a moving reverse sleeve and a stale taxi command",(
   assert.ok(!s.taxiingIn && s.manual===m);
 });
 
-test("the A380 keeps the same airframe from 36 final through W1 and the departure on 18",()=>{
+function returnFromW1(){
   const s=new Circuit();
   s.practice(true,0,0,"36");
   const inbound=s.manual!,gear=s.gearState,cores=s.cores;
@@ -149,7 +149,7 @@ test("the A380 keeps the same airframe from 36 final through W1 and the departur
   assert.ok(s.fuel.remaining>79000);
   let tug=tractorPose(s),held=false,cleared=false,start=false;
   const engines=new Set<number>();
-  for(let i=0;i<5400 && !s.pilot;i++){
+  for(let i=0;i<6000 && !s.pilot;i++){
     assert.ok(!s.canTakeControls && !s.canChooseRunway && !s.canLoad);
     if(s.phase==="clear"){
       assert.equal(s.tow,0);
@@ -165,8 +165,11 @@ test("the A380 keeps the same airframe from 36 final through W1 and the departur
       s.command();
     }else if(s.phase==="release"){
       assert.ok(held && s.parkBrake && !s.speed);
-      assert.equal(s.distance,standStop);
-      assert.equal(s.v,wideStand.x-wideStand.radius);
+      assert.equal(s.distance,pushStop);
+      assert.equal(s.toStop,0);
+      assert.equal(s.v,release18);
+      assert.ok(s.v+pivot-length>strip.end+20);
+      assert.equal(strip.start-s.v,1680);
       assert.ok(s.n1.every(n=>!n));
       cleared=true;
     }else if(s.phase==="start"){
@@ -194,6 +197,11 @@ test("the A380 keeps the same airframe from 36 final through W1 and the departur
   assert.ok(s.n1.every(n=>n>=21));
   pilot.park=false;
   pilot.throttle=1;
+  return s;
+}
+
+test("the A380 keeps the same airframe from 36 final through W1 and the departure on 18",()=>{
+  const s=returnFromW1(),pilot=s.manual!;
   for(let i=0;i<950 && s.height<10.7;i++){
     if(s.airspeed*1.94384>=s.fuel.rotation)pilot.inputs.pitch=.85;
     s.step(.05,1,1);
@@ -203,4 +211,21 @@ test("the A380 keeps the same airframe from 36 final through W1 and the departur
   s.practice(false,0,0,"36");
   assert.equal(s.outbound18,false);
   assert.equal(s.landingRunway,"36");
+});
+
+test("an immediate wet rejection at rotation speed after the W1 tow stops with the nose on 18",()=>{
+  const s=returnFromW1(),pilot=s.manual!;
+  for(let i=0;i<1600;i++){
+    if(!pilot.reverse && s.airspeed*1.94384>=s.fuel.rotation){
+      pilot.throttle=0;
+      pilot.inputs.brakes=1;
+      pilot.reverse=true;
+      pilot.reversePower=1;
+    }
+    s.step(.05,1,1);
+    assert.equal(s.gearState.pavement.grass,0);
+    if(pilot.reverse && s.speed<.01)break;
+  }
+  assert.ok(pilot.reverse && !pilot.failed && s.speed<.01 && !s.height);
+  assert.ok(strip.start-s.v-pivot>15);
 });

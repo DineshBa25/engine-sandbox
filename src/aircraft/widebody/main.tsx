@@ -15,6 +15,8 @@ import {ArmSpeedBrake,BackToRunway,GoAroundButton} from "../AirlinerControls";
 import {stoppedForTow} from "../runwayRecovery";
 import {flightShortcut} from "../flightKeys";
 import {strip} from "../flight";
+import {release18} from "../alderStand";
+import {standStop} from "./alderTaxi";
 import {TerminalWalk} from "../jet/TerminalWalk";
 import {walkCodes} from "../jet/arrivals";
 import {onGallery} from "./galleries";
@@ -229,10 +231,13 @@ function Flight(){
   const data={ias:s.airspeed/knot,taxiKnots,height:s.height,heading:-s.yaw,climb:s.climbRate,
     windZ:motion.east,windSouthKt:motion.south};
   const label=s.caption;
+  const departureLength=(strip.start-release18).toLocaleString("en-US")+" m for takeoff";
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
   const status=s.towing18 && s.phase==="hold" ? "Check runway clear":
     s.towing18 && s.phase==="clear" ? "20 t · Flaps 2 on start":
+    s.towing18 && s.phase==="push" && s.distance>=standStop ? Math.ceil(s.toStop)+" m to release":
     s.towing18 && s.phase==="release" ? "Park brake set":
+    s.towing18 && s.phase==="start" ? departureLength:
     s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
     s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
     view==="Main deck" || upper ? "Tap for aisle or window":
@@ -329,7 +334,7 @@ function Flight(){
       </>}
     </div>
     {!hud && !person && <section className="sim-console" aria-label="Flight instruments">
-      <span>{label}<small>{flight?.warning(s) || flight?.cue(s) || status}</small></span>
+      <span>{label}<small>{flight?.warning(s) || (s.canTurnAround ? departureLength:flight?.cue(s)) || status}</small></span>
       <span>{Math.round(data.ias)} kt<small>{Math.round(s.height*3.281)} ft</small></span>
       <span>{Math.round((360-s.yaw*180/Math.PI%360)%360)}°<small>{Math.round(s.climbRate*196.85)} fpm</small></span>
       {visit}{playback}{transfer}{action}{taxiButton(true)}

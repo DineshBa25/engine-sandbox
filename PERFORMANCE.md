@@ -7314,3 +7314,33 @@ Chromium with software WebGL ran a stepped simulation clock and rendered selecte
 Both initial rainy driving frames used the same geometry. After walking to the nearer stand, the camera faced the opposite way so the ride frames show different geometry. The desktop session reached the first loaded position in 187 s and the touch session in 192 s. The earlier touch session took 188 s. Median wall times for the first seven browser actions including settling were 1,271 ms, 474 ms and 898 ms respectively. The actions include waits for React and slow software rendering under concurrent test loads. These timings cannot establish input latency or frame rate on a real handset.
 
 Touch checks covered 320 × 568, 390 × 844, 768 × 1024, 568 × 320 and 844 × 390. The chooser and chat checks inspected hit centres, bounding boxes, text overflow and separation from the map and action buttons. After scrolling to the final destination the close control remained reachable. The combined build limits the chooser height to 64% of the scene on narrow phones.
+
+## Port Alder · runway 18 release point · 2027-01-02
+
+The comparison used the simulator's actual 1,740 m strip, the same 36 final with flare assist, braking, guided taxi to W1 and the 20 t fuel service. The pilot held at D, cleared the tow onto 18, started all four engines, released the brake with flaps 2 and applied full thrust. On rejected runs the pilot selected idle, full brakes and full reverse at the first tick reaching 134 kt, unless the table gives a delay. All tests used still air. Distances are simulated. A positive nose margin puts the nose inside the paved end.
+
+| Runway and pilot action | Earlier nose margin | New nose margin | Wheel contact in new run |
+| --- | ---: | ---: | --- |
+| Dry, immediate | 133.6 m | 207.6 m | Pavement |
+| Wet, immediate | −58.5 m | 20.9 m | Pavement |
+| Wet, wait 0.20 s | −86.3 m | −1.0 m | Pavement |
+| Wet, wait 0.35 s | −107.1 m | −17.2 m | Grass |
+
+These comparisons used 50 ms steps. On the earlier wet run the wheels went off the end and the last part of the stop used grass friction. The previous extended-strip estimate of 1,624 m described the main gear reference on continuous pavement. Including the 35 m from that reference to the nose matters. The new wet run covered 1,624.1 m with the main gear starting 1,680 m from the far end. Immediate wet stops at 30, 60 and 100 steps per second left 19.6, 20.2 and 20.0 m ahead of the nose. A normal wet departure reached 10.7 m height after about 1,193 m, with the nose still about 452 m short of the far end.
+
+The tail began 22.27 m inside the threshold at release. The wheel, inlet, aft cowl, wingtip and fuselage sweeps followed the two D curves and the added straight. Tractor samples covered coupling, the push and the longer trip back to its box. The largest movement of the tow pin over 50 ms in the connected run was 0.326 m. The additional 37 s of pushing and 17 s for tug clearance took the simulated W1 service through engine start from 208.9 to 262.9 s at normal playback.
+
+Chromium captured the same flight sequence in daylight on desktop (1366 × 768) and rainy night with touch (844 × 390) from the signed APK's assets. Each pair below gives renderer submissions and estimated mesh triangles. The clock was stepped, with software WebGL enabled for the captures. These are individual frames. Traffic can vary between runs.
+
+| View | Previous | New |
+| --- | ---: | ---: |
+| Desktop, 36 final | 468 / 841,266 | 469 / 841,330 |
+| Desktop, D hold | 125 / 385,928 | 125 / 385,672 |
+| Desktop, cockpit at brake release | 450 / 1,183,692 | 503 / 1,237,082 |
+| Desktop, chase at 145 ft | 215 / 943,181 | 229 / 875,484 |
+| Touch, 36 final | 462 / 660,726 | 463 / 660,726 |
+| Touch, D hold | 136 / 431,052 | 129 / 429,564 |
+| Touch, cockpit at brake release | 485 / 905,220 | 530 / 994,521 |
+| Touch, chase at 145 ft | 236 / 937,092 | 238 / 823,700 |
+
+The new release and climb views are 74 m farther north. The new release frame cost 53 more submissions on desktop and 45 more in the touch view. Both showed about 593 MiB of JS heap at brake release. Check frame pacing there on Android hardware. The emulated runs cannot establish device FPS or input latency.

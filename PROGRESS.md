@@ -5424,3 +5424,11 @@ At a side stop a right turn into the curb lane can clear beside through traffic 
 The shared taxi screen uses the walking map, action row, touch handling and panel header. The destination list scrolls separately from Close. The former 32 px chat choices are now two rows of at least 44 px. The passenger meter shows the street and names the next turn. The map temporarily hides the meter. Closing the picker with Escape returns focus to Taxi. Closing a chat by keyboard leaves the ride in progress.
 
 The city checkpoint passed all 1,272 tests, type checking and the production build. Chromium ran the Sierra desktop build by day and the signed Android frontend (1798885023) with touch emulation at night in rain. Both cabs reached the Paws Park stand without a skip. The desktop ride spent part of the last block queued on Maple Street. The remaining waits vary with departure time.
+
+## Port Alder · more runway for the A380 at W1 · 2027-01-02
+
+The tug now backs the aligned aircraft another 74 m on 18. The flight view counts down to release. The full panel and flight plan show the 1,680 m available to the main gear after the tow. Runway length, engine thrust and braking are unchanged. The 20 t service remains a light departure. In the wet simulation, braking immediately from 134 kt stopped with about 20 m to spare at the nose. Delaying 0.20 s put the nose just past the end.
+
+Both daylight desktop and rainy night touch browser flights landed on 36 at a recorded 250 ft/min with flare assist, took D, parked at W1, prepared 18, pushed back, held short and entered on command. Both waited for the tug, restarted, released the brake at flaps 2, rotated at 134 kt and climbed through 145 ft with gear up. The five phone and tablet sizes kept the preparation button visible at 44 px high. The 320 px taxi picker also passed a second check through rotation, seat, chat, exit and return to car.
+
+Type checking, the production build and 199 flight tests passed for the combined checkpoint. All 76 assets in signed Android build 1798885737 matched the production bundle. The signing certificate was retained. The Android checks used the extracted frontend in Chromium with emulated touch and keyboard rotation during takeoff. Physical device checks remain open.

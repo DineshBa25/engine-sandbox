@@ -4,7 +4,10 @@ export const wideStand={
   // 30 m taxiway plus 20 m paved either side. Sweep the whole
   // nacelle past the runway corner, including the rear of the cowl.
   x:-1500, radius:46, lane:15, shoulder:20, stop:164,
-  flare:65, apron:94, halfWidth:64, end:188, hold:82
+  flare:65, apron:94, halfWidth:64, end:188, hold:82,
+  // Continue straight after the turn. With the main trucks 60 m
+  // from the threshold, the tail still has 22 m of pavement behind it.
+  backtrack:74
 };
 // The tow pin rests in the centre of the equipment box ahead of W1.
 export const tugHome=wideStand.stop+12;
@@ -31,3 +34,4 @@ export function southPath(d:number){
   const p=standPath(d);
   return {u:p.u,v:2*wideStand.x-p.v,yaw:-Math.PI-p.yaw};
 }
+export const release18=southPath(-wideStand.backtrack).v;

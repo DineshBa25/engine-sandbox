@@ -1,8 +1,9 @@
-import {southPath,standArc,standPath,tugHome,wideStand} from "../alderStand";
+import {release18,southPath,standArc,standPath,tugHome,wideStand} from "../alderStand";
 import {length,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 
 export const standStop=standArc+wideStand.stop-wideStand.radius+noseGear-pivot;
+export const pushStop=standStop+wideStand.backtrack;
 type Pose={u:number;v:number;yaw:number};
 const halfTurn=Math.PI/2;
 
@@ -58,10 +59,12 @@ export function onStand({u,v,yaw}:Pose){
 export const tailHold=wideStand.stop+noseGear-length-wideStand.hold-3;
 const wheelbase=pivot-noseGear;
 const turnRadius=12;
-const lead=wideStand.radius-wheelbase-turnRadius;
+const lead=wideStand.x-release18-wheelbase-turnRadius;
 const bend=halfTurn*turnRadius;
 const returnLength=lead+bend+tugHome-turnRadius;
-export const tugClearTime=43,hookTime=12;
+// Ease away from the nose gear and stop in the box. The cubic easing
+// peaks at 1.5 times the average speed, just under 6.6 m/s.
+export const tugClearTime=Math.ceil(returnLength/4.35),hookTime=12;
 
 // Preserve the pilot's original pose and yaw revolution on coupling.
 // Take out a small manual parking error before reaching the bend.
@@ -82,7 +85,7 @@ export function tractorPose(s:Pose & {phase:string;steering:number;tow:number;di
     const d=s.tow*returnLength,a=Math.min(halfTurn,Math.max(0,(d-lead)/turnRadius));
     return {u:turnRadius*(1-Math.cos(a))+Math.max(0,d-lead-bend),
       v:wideStand.x-turnRadius+Math.min(0,d-lead)+turnRadius*Math.sin(a),
-      yaw:-Math.PI+a,roll:d-standStop,steer:a>0 && a<halfTurn ? .24:0};
+      yaw:-Math.PI+a,roll:d-pushStop,steer:a>0 && a<halfTurn ? .24:0};
   }
   if(s.tow>=1)return {u:tugHome,v:wideStand.x,yaw:-halfTurn,roll:0,steer:0};
   const u=s.u-wheelbase*Math.sin(s.yaw),v=s.v-wheelbase*Math.cos(s.yaw);

@@ -4,7 +4,7 @@ import * as T from "three";
 import { pavedHalfWidth,strip } from "../src/aircraft/flight";
 import { engines,length,noseGear,span,trucks } from "../src/aircraft/widebody/dimensions";
 import { southPath,standArc,standPath,wideStand } from "../src/aircraft/alderStand";
-import { standStop,tractorPose } from "../src/aircraft/widebody/alderTaxi";
+import { pushStop,standStop,tractorPose } from "../src/aircraft/widebody/alderTaxi";
 import { pivot } from "../src/aircraft/widebody/taxiPath";
 import { sections } from "../src/aircraft/widebody/wingPlan";
 import { arrivalExit, elbow, exits, paved, returnLane, taxi } from "../src/aircraft/taxiways";
@@ -53,7 +53,7 @@ test("the full-size A380 clears the 36 corridor and the visitor bay stays outsid
 });
 
 test("both D curves keep the engines and all wheel pairs on pavement and clear the apron masts",()=>{
-  for(const path of [standPath,southPath])for(let d=-50;d<=standStop;d+=.5){
+  for(const path of [standPath,southPath])for(let d=-wideStand.backtrack;d<=standStop;d+=.5){
     const {u,v,yaw}=path(d),sn=Math.sin(yaw),cs=Math.cos(yaw);
     const station=(x:number,z:number)=>[v+(x-pivot)*cs+z*sn,-u-(x-pivot)*sn+z*cs] as const;
     for(const truck of trucks)for(const [i,dx] of truck.axles.entries()){
@@ -81,7 +81,7 @@ test("the W1 tractor clears the nose, follows D and returns to its equipment box
   for(const phase of ["off","push","release"]){
     for(let i=0;i<=640;i++){
       const f=i/640;
-      const d=phase==="push" ? (1-f)*standStop:phase==="off" ? standStop:0;
+      const d=phase==="push" ? standStop-f*pushStop:phase==="off" ? standStop:-wideStand.backtrack;
       const tractor=tractorPose({...southPath(d),phase,distance:standStop-d,
         tow:phase==="push" ? 0:phase==="off" ? 1-f:f,
         steering:d>0 && d<standArc ? Math.atan((pivot-noseGear)/wideStand.radius):0});

@@ -18,7 +18,7 @@ import {strip} from "../flight";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
-import {hookTime,joinStand,onStand,pushFromStand,standStop,tailHold,tugClearTime} from "./alderTaxi";
+import {hookTime,joinStand,onStand,pushFromStand,pushStop,standStop,tailHold,tugClearTime} from "./alderTaxi";
 import {standArc} from "../alderStand";
 import {arc,base,courseU,downwind,east,routePose,smooth,west,type Runway} from "./circuitPath";
 import {arrivalFlaps,canGoAround,CircuitGuide,gearRun,glideStation,landingOffer} from "./circuitGuide";
@@ -206,7 +206,10 @@ export class Circuit{
   }
   private arrival:ReturnType<typeof taxiJoin>=undefined;
   private standArrival:ReturnType<typeof joinStand>=undefined;
-  private get stop(){return this.alder ? standStop:gateStop+(this.arrival?.route.extra??0);}
+  private get stop(){
+    if(this.alder)return this.outbound18 ? pushStop:standStop;
+    return gateStop+(this.arrival?.route.extra??0);
+  }
   get toStop(){return this.stop-this.distance;}
   // As the pilot reaches taxi speed, follow the same next usable exit
   // that the taxi action offers, including after a missed turn.
@@ -243,7 +246,7 @@ export class Circuit{
           case "shutdown":return "W1 · Shutting down";
           case "off":return "W1 · Coupling tug";
           case "clear":return "W1 · Tug connected";
-          case "push":return this.distance<tailHold ? "Pushback · D":"Lining up · 18";
+          case "push":return this.distance<tailHold ? "Pushback · D":this.distance<standStop ? "Lining up · 18":"Backtrack · 18";
           case "hold":return "Holding short · 18";
           case "release":return "18 · Tug clearing";
           case "start":return "18 · Engine start";
@@ -536,7 +539,7 @@ export class Circuit{
       case "push":{
         if(this.push18){
           const short=this.distance<tailHold;
-          const done=this.ground(short ? tailHold:standStop,2,.42,dt);
+          const done=this.ground(short ? tailHold:pushStop,2,.42,dt);
           Object.assign(this,this.push18(this.distance));
           if(done)this.change(short ? "hold":"release");
           break;

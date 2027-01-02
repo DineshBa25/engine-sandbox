@@ -1,6 +1,6 @@
 import * as T from "three";
 import {strip} from "../flight";
-import {wideStand} from "../alderStand";
+import {release18,wideStand} from "../alderStand";
 import {exits,taxi} from "../taxiways";
 import {canvasMap} from "../geometry";
 import {bay,departurePath,e4,lineupStation,taxiExits} from "../gannet";
@@ -411,7 +411,7 @@ function flightPlan(c:Pen,s:Circuit){
     fill(c,grey,0,45,288,30);text(c,s.taxiingIn ? "TAXI    D → W1":s.towing18 ? "W1 → D → 18":"MANUAL    RWY "+s.landingRunway,144,61,18,green);
     text(c,south ? "DEPARTURE":"SOUTH INLET",144,117,18);
     text(c,south ? "180°     VR "+s.fuel.rotation:"360°     3.0°",144,155,18,green);
-    text(c,south ? "FROM D  "+(strip.start-wideStand.x+wideStand.radius)+" M":"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
+    text(c,south ? "AVAILABLE  "+(strip.start-release18)+" M":"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
     text(c,"WIDTH     "+strip.halfWidth*2+" M",144,248,18);
     if(s.taxiingIn)text(c,Math.round(s.toStop)+" M TO W1",144,356,16,green);
     else text(c,"SHORT FIELD",144,356,16,orange);
