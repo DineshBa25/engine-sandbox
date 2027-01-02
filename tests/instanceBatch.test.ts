@@ -34,6 +34,29 @@ test("the two lenses select whole blocks in order and restore the skyline withou
   assert.deepEqual(mesh.boundingBox,bounds);
 });
 
+test("unequal street groups keep their transforms and tints through overlapping moves",()=>{
+  const batch=new InstanceBatch();
+  const groups=[3,1,51,2,8],streets:number[]=[];
+  for(const [block,size] of groups.entries())for(let j=0;j<size;j++){
+    streets.push(block);
+    batch.add(new T.Matrix4().makeRotationY(j*.12).setPosition(block*400,j,0),
+      new T.Color(block/5,j/60,.2));
+  }
+  let visible:number[]=[];
+  const {mesh,districts}=batch.tile(new T.BoxGeometry(),new T.MeshBasicMaterial(),undefined,
+    b=>Number(visible.includes(Math.round(b.min.x/400))));
+  const transforms=mesh.instanceMatrix.array.slice(),tints=mesh.instanceColor!.array.slice();
+  for(visible of [[2,4],[0,1,3],[1,2,3],[0,4],[],[4],[0,1,2,3,4]]){
+    districts!(Infinity,true);
+    const ids=streets.flatMap((block,id)=>visible.includes(block) ? [id]:[]);
+    assert.equal(mesh.count,ids.length);
+    for(const [slot,id] of ids.entries()){
+      assert.deepEqual(mesh.instanceMatrix.array.slice(slot*16,slot*16+16),transforms.slice(id*16,id*16+16));
+      assert.deepEqual(mesh.instanceColor!.array.slice(slot*3,slot*3+3),tints.slice(id*3,id*3+3));
+    }
+  }
+});
+
 test("returning from the farm restores the structural rows without moving a live door",()=>{
   const walls=new InstanceBatch(),doors=new InstanceBatch();
   const color=new T.Color("teal"),cube=new T.BoxGeometry();

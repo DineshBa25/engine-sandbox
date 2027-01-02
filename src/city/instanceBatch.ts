@@ -7,8 +7,40 @@ const capacity = 256;
 const travel = 3;
 type Block = {matrices:Float32Array; colors:Float32Array};
 type Mask = (bounds:T.Box3,depth:number)=>number;
-type Run = {bounds:T.Box3;source:number;start:number;count:number;matrices:T.TypedArray;tints:T.TypedArray};
+type Run = {bounds:T.Box3;source:number;start:number;count:number};
 export type Binding = (set:(m:T.Matrix4)=>void)=>void;
+
+function exchange(data:T.TypedArray,a:number,b:number,width:number){
+  for(let i=a*width,j=b*width,end=i+width;i<end;i++,j++){
+    const v=data[i];
+    data[i]=data[j];
+    data[j]=v;
+  }
+}
+
+// Keep the visible prefix and hidden tail in the same storage. Two small
+// indices per instance replace a spare copy of all 19 floats. A door
+// keeps its original ID even when a different street takes its slot.
+function drawOrder(mesh:T.InstancedMesh){
+  const count=mesh.instanceMatrix.count;
+  const Index=count<=65536 ? Uint16Array:Uint32Array;
+  const slot=new Index(count),id=new Index(count);
+  for(let i=0;i<count;i++)slot[i]=id[i]=i;
+  const matrices=mesh.instanceMatrix.array,tints=mesh.instanceColor!.array;
+  function place(original:number,to:number){
+    const from=slot[original];
+    if(from===to)return;
+    const displaced=id[to];
+    slot[displaced]=from;
+    id[from]=displaced;
+    slot[original]=to;
+    id[to]=original;
+    exchange(matrices,from,to,16);
+    exchange(tints,from,to,3);
+  }
+  return {place,slot,visible:count};
+}
+type DrawOrder=ReturnType<typeof drawOrder>;
 
 // Matrices and tints move as a pair. A view update can run without a
 // render in between, so keep any changes still waiting on the GPU.
@@ -59,7 +91,8 @@ export class InstanceBatch {
   // A city-wide batch can graze one camera at an empty corner while
   // the mirror sees a whole district. Keep the original order and full
   // bounds, but submit only consecutive runs visible to either camera.
-  private districts(mesh:T.InstancedMesh,mask:Mask,runs:Run[],fittings?:InstanceBatch){
+  private districts(mesh:T.InstancedMesh,mask:Mask,order:DrawOrder,fittings?:InstanceBatch){
+    const runs:Run[]=[];
     const matrix=new T.Matrix4(),box=new T.Box3(),local=mesh.geometry.boundingBox!;
     const transforms=mesh.instanceMatrix,colors=mesh.instanceColor!;
     transforms.setUsage(T.DynamicDrawUsage);
@@ -81,8 +114,7 @@ export class InstanceBatch {
         bounds.union(box);
         end++;
       }
-      runs.push({bounds,source:start,start,count:end-start,matrices:transforms.array.slice(16*start,16*end),
-        tints:colors.array.slice(3*start,3*end)});
+      runs.push({bounds,source:start,start,count:end-start});
       start=end;
     }
     return (depth:number,near:boolean)=>{
@@ -92,15 +124,16 @@ export class InstanceBatch {
         if(!visible){run.start=-1;continue;}
         passes|=visible;
         if(run.start!==count){
-          transforms.array.set(run.matrices,16*count);
-          colors.array.set(run.tints,3*count);
+          // Earlier groups occupy [0,count). Placing this group can
+          // displace only instances whose final slot is still to come.
+          for(let i=0;i<run.count;i++)order.place(run.source+i,count+i);
           run.start=count;
           first=Math.min(first,count);
           end=count+run.count;
         }
         count+=run.count;
       }
-      mesh.count=count;
+      order.visible=mesh.count=count;
       if(end)updateInstances(mesh,first,end);
       return passes;
     };
@@ -131,23 +164,16 @@ export class InstanceBatch {
     }
   }
 
-  private connect(mesh:T.InstancedMesh,base:number,runs:Run[]){
+  private connect(mesh:T.InstancedMesh,base:number,order?:DrawOrder){
     if(!this.moving)return;
-    // Bindings are in insertion order. Locate the owning run once. Only
-    // its draw offset changes as the main and rear cameras turn.
-    let cursor=0;
     for(const [i,bind] of this.moving){
       const index=base+i;
-      while(cursor+1<runs.length && runs[cursor+1].source<=index)cursor++;
-      const run=runs[cursor],offset=run ? index-run.source:index;
       bind(m=>{
-        // A door can keep moving when another block occupies its old slot.
-        if(run){
-          m.toArray(run.matrices,offset*16);
-          if(run.start<0)return;
-        }
-        const dest=(run?.start??0)+offset;
+        const dest=order ? order.slot[index]:index;
         mesh.setMatrixAt(dest,m);
+        // The next reappearance of a hidden group uploads all its slots.
+        // mesh.count itself can change during a whole-tile distance test.
+        if(order && dest>=order.visible)return;
         mesh.instanceMatrix.addUpdateRange(dest*16,16);
         mesh.instanceMatrix.needsUpdate=true;
       });
@@ -169,13 +195,13 @@ export class InstanceBatch {
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     computeTileBox(mesh);
-    const runs:Run[]=[];
-    const districts=mask && this.districts(mesh,mask,runs,fittings);
+    const order=mask && drawOrder(mesh);
+    const districts=mask && order && this.districts(mesh,mask,order,fittings);
     if (this.moving || fittings?.moving) {
       mesh.boundingBox!.expandByScalar(travel);
       mesh.boundingSphere!.radius += travel;
-      this.connect(mesh,0,runs);
-      fittings?.connect(mesh,this.count,runs);
+      this.connect(mesh,0,order);
+      fittings?.connect(mesh,this.count,order);
     }
     return {mesh,districts};
   }
