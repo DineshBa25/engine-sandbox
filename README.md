@@ -8,6 +8,10 @@ Stop the car and choose **Walk**. The map stays on the left. Use **Back to car**
 
 For a drive from your current position, open **Map → Directions** and choose **Harbor drive** under **All** or **City**. **Fast travel** moves the car to a selected stop. The map and driving settings show **Brakes on** while they hold the car. Close either with **×** or **Esc**.
 
+Between Airport Road and Harbor Drive, **Terminal Road**, **Exchange Street** and **Central Avenue** carry two lanes each way. Both lanes continue through intermediate junctions. Take the inside lane to turn left or the curb lane to turn right. Stop before the crosswalk at each end. From Terminal Road you can also continue across Airport Road to reach the two white visitor bays. The short white parking guides still mark local streets in Pine Hills.
+
+To check which street you are on, open **Map → Zoom in on my position**. The dashboard shows the same street name when no route is active. At a junction the label follows the direction of the car. Off the street grid the map shows the surrounding area.
+
 In Road view the first line shows the next maneuver and how far away it is. At 360 px of road view width and up, the street name appears alongside it. The second line shows the destination and the distance remaining on this leg. On Harbor drive **2/5** means you are heading to the second stop.
 
 On wide screens you can browse destinations beside the chart. On a narrow phone, choose **All** to bring back the chart, time and weather after filtering. Scroll down for more stops and the aircraft selector. Closing the selector takes you back to the same button. Reopening the map takes you to the top of the selected category.

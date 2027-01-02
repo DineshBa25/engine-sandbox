@@ -1,5 +1,5 @@
 import { stationBlock, stationExits } from "./fuel";
-import { avenues, halfRoad, laneCenter, localOffset, meadowRoad, medianOffset, roads, streets, type Point } from "./plan";
+import { avenues, fourLaneBlock, halfRoad, laneCenter, localOffset, meadowRoad, medianOffset, outerOffset, roads, streets, type Point } from "./plan";
 
 export type Junction = Point & {
   index: number;
@@ -11,7 +11,7 @@ export type Lane = {
   index: number;
   from: Junction; to: Junction;
   dx: number; dz: number;
-  length: number; busy: boolean; offset: number; leftBay?: ReturnType<typeof turnPocket>; pairedBay: boolean;
+  length: number; busy: boolean; offset: number; outer?:number; leftBay?: ReturnType<typeof turnPocket>; pairedBay: boolean;
 };
 
 export const junctions: Junction[] = [];
@@ -41,7 +41,7 @@ for (const road of roads) {
         const distance = Math.hypot(to.x-from.x,to.z-from.z);
         const lane = { index:lanes.length, from,to, dx:(to.x-from.x)/distance, dz:(to.z-from.z)/distance,
           offset:laneCenter(alongX,alongX ? z : x), length:distance, busy:b <= -216 && b >= -1440 && a > -2320 && a < 400,
-          pairedBay:false };
+          outer:!alongX && fourLaneBlock(x,from.z,to.z) ? outerOffset:undefined,pairedBay:false };
         from.exits.push(lane);
         lanes.push(lane);
       }
@@ -80,12 +80,16 @@ export function turnSign(a: Lane, b: Lane) {
 }
 // The left-turn stop line is on the street axis. Other movements keep
 // the through lane all the way up to the intersection.
-export const approachOffset=(lane:Lane,sign:number)=>sign<0 && lane.leftBay ? 0:lane.offset;
+// A right turn both starts and ends in the curb lane. Left turns keep
+// the inside lane. There is still one route edge per block and direction.
+export const receivingOffset=(lane:Lane,sign:number)=>sign>0 && lane.outer ? lane.outer:lane.offset;
+export const approachOffset=(lane:Lane,sign:number)=>sign<0 && lane.leftBay ? 0:receivingOffset(lane,sign);
 export function usesBay(lane:Lane,next:Lane) {
   return !!lane.leftBay && turnSign(lane,next)<0;
 }
+export const changeStart=18;
 export function committedToApproach(lane:Lane,distance:number) {
-  return !!lane.leftBay && lane.length-distance<=lane.leftBay.entry;
+  return lane.outer ? distance>=changeStart:!!lane.leftBay && lane.length-distance<=lane.leftBay.entry;
 }
 export function bayProgress(lane:Lane,distance:number) {
   const bay=lane.leftBay!;
@@ -116,11 +120,11 @@ function squareLeft(a:Lane,b:Lane,bus:boolean){
 }
 export function turnRadius(a:Lane,b:Lane,sign:number,bus=false) {
   if(sign<0 && squareLeft(a,b,bus))return leftHold(bus)+b.offset;
-  return tangent-Math.max(sign*approachOffset(a,sign),sign*b.offset);
+  return tangent-Math.max(sign*approachOffset(a,sign),sign*receivingOffset(b,sign));
 }
 export function turnLead(a:Lane,b:Lane,sign:number,bus=false) {
   if(sign<0 && squareLeft(a,b,bus))return tangent-leftHold(bus);
-  return Math.max(0,sign*(approachOffset(a,sign)-b.offset));
+  return Math.max(0,sign*(approachOffset(a,sign)-receivingOffset(b,sign)));
 }
 export function turnLength(a: Lane, b: Lane, bus=false) {
   const sign = turnSign(a,b);
@@ -129,7 +133,7 @@ export function turnLength(a: Lane, b: Lane, bus=false) {
   // a quarter circle. Both legs may extend beyond the tangency points.
   // The offset takes the same distance off the straight exit.
   const shift=a.pairedBay && sign<0 && !bus ? turnShift:0;
-  return 2*tangent-sign*(approachOffset(a,sign)+b.offset)+turnRadius(a,b,sign,bus)*(Math.PI/2-2)-shift;
+  return 2*tangent-sign*(approachOffset(a,sign)+receivingOffset(b,sign))+turnRadius(a,b,sign,bus)*(Math.PI/2-2)-shift;
 }
 
 // Integrate the extra wheel travel after the stop bar once. Keep this

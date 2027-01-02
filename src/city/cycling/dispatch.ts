@@ -1,5 +1,6 @@
 import { committedToApproach, lanes, stopBar, turnSign, usesBay } from "../junctions";
 import { destinations, seeded } from "../plan";
+import {outside} from "../travelLanes";
 import type { Motorist } from "../mobility";
 import type { Drop } from "./orders";
 
@@ -35,7 +36,11 @@ export function couriers(traffic:Motorist[]) {
 
 export function choice(rider:Rider,sign:number) {
   if(rider.admitted || rider.distance>rider.lane.length-stopBar) return;
-  if(committedToApproach(rider.lane,rider.distance) && usesBay(rider.lane,rider.next)!==(sign<0))return;
+  if(committedToApproach(rider.lane,rider.distance)){
+    if(rider.lane.outer){
+      if(outside(rider)!==(sign ? sign>0:!!rider.enteredOuter))return;
+    }else if(usesBay(rider.lane,rider.next)!==(sign<0))return;
+  }
   return rider.lane.to.exits.find(edge=>edge.to!==rider.lane.from && turnSign(rider.lane,edge)===sign);
 }
 

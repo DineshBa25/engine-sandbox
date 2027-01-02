@@ -8,6 +8,7 @@ import { conditions, setWeather, watchWeather, weather } from "./weather/conditi
 import { forecourt } from "./fuel";
 import { destinations, district, harbor, orchardParking, paws, pier, river, roads, soundPier, type Pose } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
+import {currentStreet} from "./streetNames";
 import "./city.css";
 import { Icon, RoadPanelTitle } from "../components/SimulatorUI";
 import { AircraftPicker } from "../components/AircraftPicker";
@@ -144,6 +145,8 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   },[open,inCar,street,onFlightPause]);
   const carName = vehicles[selectedModel()].label;
   const current = jet ?? street?.pose ?? positions[vehicle];
+  const streetLabel=inCar && !street?.sailing ? currentStreet(current.x,current.z,current.heading):undefined;
+  const place=streetLabel??district(current.x,current.z);
   const highlands = open && (current.z>edge || guide?.points.some(p=>p.z>edge));
   const ferry=crossing(timetable.seconds);
   const trip=street?.trip;
@@ -181,7 +184,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             {onFlightPause && <small className="map-hold">Flight paused</small>}
           </span>}
           {!open && <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
-            "River Walk":district(current.x,current.z)}</em></>}
+            "River Walk":place}</em></>}
         </button>
         {open && inCar && <div className="trip-kind" role="group" aria-label="Travel mode">
           <TouchButton aria-pressed={!routing} onClick={()=>setRouting(false)}>Fast travel</TouchButton>
@@ -221,7 +224,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             <span>Harbor drive</span><small>Pine Hills → Ridge Hwy</small>
           </TouchButton>}
         <div className="city-overview">
-        <MapChart key={section} current={current} flight={!driving} orchard={guide?.destination===visitorBay.name} highlands={!!highlands} place={district(current.x,current.z)}>
+        <MapChart key={section} current={current} flight={!driving} orchard={guide?.destination===visitorBay.name} highlands={!!highlands} place={place}>
           {chart}
           {highlands && ridgeMarkers}
           {drop && job && <>

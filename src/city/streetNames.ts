@@ -1,4 +1,4 @@
-import { avenues, streets } from "./plan";
+import { avenues, halfRoad, roads, streets } from "./plan";
 import type { Lane } from "./junctions";
 
 const alongX=["Harbor Dr","Ferry Blvd","Marina Way","Dock St","Juniper Ave","Grand Ave",
@@ -15,6 +15,22 @@ const alongZ=["Northpoint Rd","Hawthorn St","Granite Blvd","Foundry St","Ash St"
 export const streetNames=[...alongX,...alongZ,"Orchard Walk"];
 
 export const streetAt=(x:number)=>alongZ[streets.indexOf(x)];
+
+// Use the actual pavement extents. A grid axis by itself can also run
+// through the river, the airfield or a gap in the city. At a crossing
+// follow the vehicle's bearing, including when it is backing up.
+export function currentStreet(x:number,z:number,heading:number){
+  const along=Math.abs(Math.cos(heading))>=Math.SQRT1_2;
+  let cross:string|undefined;
+  for(const road of roads){
+    const dx=Math.abs(road.x-x),dz=Math.abs(road.z-z);
+    if((road.alongX ? dz:dx)>halfRoad || (road.alongX ? dx:dz)>road.length/2)continue;
+    const name=road.alongX ? alongX[avenues.indexOf(road.z)]:streetAt(road.x);
+    if(road.alongX===along)return name;
+    cross=name;
+  }
+  return cross;
+}
 
 export function roadName(lane:Lane) {
   return lane.dx ? alongX[avenues.indexOf(lane.from.z)]:streetAt(lane.from.x);

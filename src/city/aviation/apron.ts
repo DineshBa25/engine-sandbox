@@ -148,7 +148,12 @@ function ramp(city:City) {
     }
     c.fillStyle="#eceade";
     for(let i=0;i<89;i++) c.fillRect(-575+6*i,-116,2.93,.22);
-    for(const x of [-39,-15]) c.fillRect(x,-178,.24,106);
+    // Break the old right edge at the parking entrance. Leave the bay
+    // markings, stop ends and sign clear all the way to the lookout.
+    c.fillRect(-39,-178,.24,106);
+    const gate=airfieldParking.z-8,resume=airfieldParking.z+8;
+    c.fillRect(-15,-178,.24,gate+178);
+    c.fillRect(-15,resume,.24,-72-resume);
     for(let i=0;i<22;i++) c.fillRect(-27,-178+i*5,.19,2);
     // Two visitor bays beside the scope, open toward the vehicle gate.
     c.save();

@@ -4,7 +4,8 @@ import * as T from "three";
 import { junctions, crossings, signalColor, signalCycle, walkTime, lanes, usesBay,
   tangent, turnLead, turnRadius, turnSign } from "../src/city/junctions";
 import { cityTraffic, locate, touchesCar, turnCurvature, turnSignal } from "../src/city/mobility";
-import { home, inWater } from "../src/city/plan";
+import {outside} from "../src/city/travelLanes";
+import { home, inWater, travelWidth } from "../src/city/plan";
 import { fleet } from "../src/city/fleet";
 import { observe } from "../src/components/powertrain/integra/assistance";
 import { cityView } from "../src/city/visibility";
@@ -46,7 +47,7 @@ test("drivers turn continuously, maintain space, queue at red lights and brake f
   const flow=cityTraffic();
   assert.ok(flow.cars.length>1700);
   const before=flow.cars.map(c=>({...c}));
-  let stopped=0,turned=0;
+  let stopped=0,turned=0,parallel=0;
   for (let i=0;i<640;i++) {
     const t=i*.1;
     flow.step(.1,t,home.truck);
@@ -66,8 +67,8 @@ test("drivers turn continuously, maintain space, queue at red lights and brake f
       for (const offset of [-2001,-2000,-1999,-1,0,1,1999,2000,2001])
         for (const other of buckets.get(key+offset)??[]) {
           const dx=car.x-other.x,dz=car.z-other.z;
-          // Two opposing cars can be 3.7 m apart, side by side. Compare
-          // actual vehicle footprints on both sets of body axes.
+          // Compare actual vehicle footprints on both sets of body axes,
+          // including adjacent queues during a turn or a lane change.
           if(Math.hypot(dx,dz)>7) continue;
           const a=trafficBody(car),b=trafficBody(other);
           const c=Math.abs(Math.cos(car.heading-other.heading));
@@ -78,14 +79,24 @@ test("drivers turn continuously, maintain space, queue at red lights and brake f
               Math.abs(dx*z-dz*x)>(l.width+r.width*c+r.length*s)/2;
           }
           assert.ok(clear(car.heading,a,b) || clear(other.heading,b,a),[t,car.id,other.id].join(","));
-          if(car.lane===other.lane && usesBay(car.lane,car.next)===usesBay(other.lane,other.next))
-            assert.ok(Math.hypot(dx,dz)>4.95);
+          if(car.lane!==other.lane)continue;
+          if(car.lane.outer && outside(car)!==outside(other)){
+            // Parallel traffic shares a route edge. It can draw level
+            // with a car in the next lane, leaving a full lane width.
+            const separation=Math.abs(dx*car.lane.dz-dz*car.lane.dx);
+            if(Math.hypot(dx,dz)<=4.95){
+              assert.ok(separation>=travelWidth-.001,[t,car.id,other.id,separation].join(","));
+              parallel++;
+            }
+          }else if(usesBay(car.lane,car.next)===usesBay(other.lane,other.next)){
+            assert.ok(Math.hypot(dx,dz)>4.95,[t,car.id,other.id].join(","));
+          }
         }
       if (!buckets.has(key)) buckets.set(key,[]);
       buckets.get(key)!.push(car);
     }
   }
-  assert.ok(turned>500 && stopped>100);
+  assert.ok(turned>500 && stopped>100 && parallel>0);
   assert.ok(flow.cars.filter(c=>c.speed>2).length>1000);
 });
 

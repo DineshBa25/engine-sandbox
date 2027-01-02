@@ -31,6 +31,11 @@ const onLane=(lane:Lane,d:number,offset=lane.offset)=>({
 });
 const along=(lane:Lane,p:Point)=>Math.max(0,Math.min(lane.length,
   (p.x-lane.from.x)*lane.dx+(p.z-lane.from.z)*lane.dz));
+function nearestTrack(lane:Lane,p:Point){
+  if(!lane.outer)return lane.offset;
+  const offset=(p.z-lane.from.z)*lane.dx-(p.x-lane.from.x)*lane.dz;
+  return offset>(lane.offset+lane.outer)/2 ? lane.outer:lane.offset;
+}
 
 // Match position AND bearing, especially while cutting across an intersection.
 // Bias the planned next lane just enough to avoid oscillating during a turn.
@@ -39,7 +44,7 @@ function match(p:Driver,route:Lane[]) {
   let score=Infinity,matched=lanes[0];
   for(const lane of lanes) {
     const d=along(lane,p);
-    const cost=distance(p,onLane(lane,d))+9*(1-vx*lane.dx-vz*lane.dz)
+    const cost=distance(p,onLane(lane,d,nearestTrack(lane,p)))+9*(1-vx*lane.dx-vz*lane.dz)
       -(lane===route[1] ? 1.5:0);
     if(cost<score) {score=cost;matched=lane;}
   }
@@ -272,9 +277,13 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
     const end=route[route.length-1];
     const finish=target(end);
     const bay=route[1] && usesBay(road,route[1]);
-    const snapped=onLane(road,d,bay ? bayOffsetAt(road,bayProgress(road,d)):road.offset);
+    const snapped=onLane(road,d,bay ? bayOffsetAt(road,bayProgress(road,d)):nearestTrack(road,origin));
     const gap=distance(snapped,origin);
     state.points=[snapped];
+    if(road.outer && route[1]){
+      const turn=turnSign(road,route[1]);
+      if(turn && road.length-d>22)state.points.push(onLane(road,road.length-18,turn>0 ? road.outer:road.offset));
+    }
     if(bay) for(let i=0;i<=4;i++) {
       const u=road.length-road.leftBay!.entry+road.leftBay!.taper*i/4;
       if(u>d)state.points.push(onLane(road,u,bayOffsetAt(road,i/4)));

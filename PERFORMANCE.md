@@ -7207,3 +7207,16 @@ Compared the A380 in the signed Harbor drive package 1798872606 and the signed a
 Time to the first simulation step was 173.9 s before and 206.8 s after. A separate start on wet final took 201.7 s. The latter runs shared CPU and software rendering with the complete test suite, a second flight and a city drive. The intermediate wider runway alone reached the first step in 173.6 s. These loaded runs cannot isolate startup overhead. Recheck without background load and on hardware. No physical Android frame rate or GPU memory measurement is available.
 
 The full test suite passed 1,255 tests in 563.7 s under that load. The 13,376,441 byte APK matched all 76 game files including 20 vehicle models and passed the Android manifest and signing checks.
+
+## Four-lane corridors · 2027-01-02
+
+Matched the Sierra in Terminal Road daylight between signed builds 1798874964 and 1798876261, before the follow-up street title edit. Chromium used the same 844 × 390 touch viewport at DPR 2. The driving clock was stepped and selected frames used WebGL. The pavement keeps its single material and its original atlas dimensions. The fourth 16-bit approach attribute stores the through lane count on each vertex.
+
+| View | Main draws | All draws | All triangles | JS heap before | JS heap after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chase | 190 | 977 | 1,573,724 | 584,594,471 | 584,300,015 |
+| Driver | 341 | 1,104 | 2,581,283 | 588,189,006 | 588,028,164 |
+
+Both builds produced the draw and triangle counts in the table, including 142 mirror draws in the driver's view. This measures geometry load. It does not measure the extra fragment work of filtering the lane lines. The scripted braking points differed by under 1 mm. Two separate four-lane starts took 187.6 and 301.6 s on this heavily shared software renderer, compared with 196.1 s before. The slower run shared CPU with a second build, the test suite and two other drives. No timing win is inferred.
+
+In the opposite direction at 1,366 × 768 with rain at night, the Integra driver frame had 252 main draws, 144 mirror draws and 601 total draws with 1,588,279 triangles. The car drove 15.53 m in the outer lane before stopping for the T. Each vehicle reached visitor parking via the map, exited on foot and returned.

@@ -1,6 +1,7 @@
 import { lookGestures } from "../../controls/lookGestures";
 import * as T from "three";
 import { roads, river, harbor, bridges, district } from "../../city/plan";
+import {currentStreet} from "../../city/streetNames";
 import { mapRange, ridgeMap, ridgeReading } from "../../city/highlands/dashboard";
 import { farmMap, farmReading } from "../../city/aviation/farmDashboard";
 import { hayIsland,visitorBay } from "../../city/aviation/farmGround";
@@ -164,7 +165,7 @@ function navigation(c:CanvasRenderingContext2D,rig:T.Group,scale:number,guide?:G
   c.fillStyle="#10181f";c.fillRect(0,0,width,48);
   c.fillStyle="#cae8f2";c.font="bold 29px sans-serif";
   const title=guide ? guide.instruction+(guide.next ? "  "+metric(guide.next):""):
-    district(x,z);
+    currentStreet(x,z,-rig.rotation.y)??district(x,z);
   c.fillText(title,16,34,331);
   c.fillStyle="#6ce7d9";c.font="bold 24px sans-serif";c.textAlign="right";
   c.fillText(guide?.street??guide?.destination??farmReading(x,z)??ridgeReading(x,z,rig.rotation.y)??"PORT ALDER",620,34,260);

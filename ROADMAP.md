@@ -15,7 +15,9 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [x] Check Harbor drive at Pine Hills on compact phones. Keep the full remaining distance and Walk in reach and show the next street on larger layouts.
 - [x] Enlarge Port Alder 18/36 to 1,740 × 60 m with paved shoulders. Verify a light A380 departure, rainy arrival, exit D and parking at W1. Check engine, wingtip, wheel and sign clearances, move visitor parking off the strip and preserve the Skyhawk and 738 routes.
 - [ ] Check a W1 turnaround, outbound taxi and departure sequence, service access and room for heavier departures before extending operations beyond the light short-field exercise.
-- [ ] Convert excess curb parking to a second working lane in each direction on busy streets. Start with continuous corridors. Keep appropriate bays at destinations and keep local streets two-way. Check merges, lane choices, crossing times, signs, parking, traffic and directions in both directions.
+- [x] Use the excess curb width for a second travel lane each way on the 33 blocks from Harbor Drive to Airport Road on Terminal, Exchange and Central. Preserve the residential stretches, bus route, taxi ranks and parking at destinations.
+- [ ] Review Airport Road at the airfield taxi stand, Paws Park, Alder Motors and Depot Road. Keep pickups and parked vehicles clear of moving traffic. Check both directions before deciding where the second lane should continue.
+- [x] Share the current street name between the zoomed map and dashboard. Check the car heading at crossings and keep road names off the runway and river.
 - [ ] Check the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.
 - [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm.

@@ -6,7 +6,7 @@ import { advance, depart, flyover, pavedHalfWidth, strip } from "../src/aircraft
 import { buildAirfield, createAirfield, fieldSurface } from "../src/aircraft/airfield";
 import { vehicleLayout, unitsPerMetre, tireRadiusMetres } from "../src/components/powertrain/layout";
 import { blocks, bridges, destinations, district, harbor, laneCenter, inWater, meadowRoad, river, roads } from "../src/city/plan";
-import { pineAvenue } from "../src/city/junctions";
+import { lanes, pineAvenue } from "../src/city/junctions";
 import { scenery } from "../src/city/scenery";
 import { buildDistricts, districts } from "../src/city/districts";
 import { centralGate, libraryGate } from "../src/city/architecture/greenway";
@@ -259,6 +259,18 @@ test("airfield painting can stop early and yields between batches of grass and t
 test("downtown construction yields after each newly placed lobby",()=>{
   assert.ok(lobbySteps.length>1);
   assert.ok(lobbySteps.every(count=>count===1));
+});
+
+test("both curb lanes across town clear street furniture and parking with the Sierra footprint",()=>{
+  const corridors=lanes.filter(l=>l.outer);
+  assert.equal(corridors.length,66);
+  for(const lane of corridors){
+    const x=lane.from.x-lane.dz*lane.outer!;
+    for(let u=0;u<=lane.length;u+=.5){
+      const z=lane.from.z+lane.dz*u;
+      assert.ok(!city.solids.blocked(x,z,0,1.2),`obstruction at ${x}, ${z}`);
+    }
+  }
 });
 
 test("cab bays stay clear of parked cars and let passengers step onto dry pavement",()=>{

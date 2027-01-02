@@ -13,6 +13,107 @@ import { weatherFront } from "../src/city/weather/conditions";
 import { roadSurface } from "../src/city/roadSurface";
 import { approachPaint } from "../src/city/architecture/streetPaint";
 import { postedMph, signDistance, speedSigns } from "../src/city/speedZones";
+import {changeEnd,changeLength,exitIsOuter} from "../src/city/travelLanes";
+import {directions} from "../src/city/navigation";
+import {currentStreet,roadName} from "../src/city/streetNames";
+
+test("the map and dashboard name both lanes, choose by heading and leave the airfield clear",()=>{
+  for(const lane of lanes) {
+    for(const v of [lane.offset,lane.outer??lane.offset]){
+      const x=lane.from.x+lane.dx*lane.length/2-lane.dz*v;
+      const z=lane.from.z+lane.dz*lane.length/2+lane.dx*v;
+      assert.equal(currentStreet(x,z,Math.atan2(-lane.dz,-lane.dx)),roadName(lane));
+    }
+  }
+  assert.equal(currentStreet(-27,-216,Math.PI/2),"Terminal Rd");
+  assert.equal(currentStreet(-27,-216,Math.PI),"Airport Rd");
+  assert.equal(currentStreet(-27,-191,-Math.PI/2),"Terminal Rd");
+  assert.equal(currentStreet(-27,-102,Math.PI/2),undefined);
+  assert.equal(currentStreet(-27,0,0),undefined);
+  assert.equal(currentStreet(-690,-900,0),undefined);
+  assert.equal(currentStreet(-690,-804,0),"Grand Ave");
+  const end=(x:number)=>lanes.find(l=>l.dz===1 && l.to.x===x && l.to.z===-216)!;
+  assert.ok(mustStop(end(-27)) && mustStop(end(-490)));
+  assert.notEqual(approachPaint(end(-27)),approachPaint(end(-490)));
+});
+
+test("the airport corridors keep two travel lanes to the waterfront and no extra tracks in residential blocks",()=>{
+  const road=roadSurface(),ends=road.getAttribute("approaches");
+  const p=road.getAttribute("position");
+  let distance=0;
+  for(let i=0;i<ends.count;i+=4){
+    if(ends.getW(i)!==2)continue;
+    distance+=Math.abs(p.getZ(i+2)-p.getZ(i));
+  }
+  road.dispose();
+  assert.equal(distance,3*(1224-11*2*halfRoad));
+  for(const axis of [-1220,-490,-27]){
+    const street=lanes.filter(l=>l.dz && l.from.x===axis);
+    assert.equal(street.filter(l=>l.outer).length,22);
+    for(const lane of street){
+      if(lane.from.z>=108){assert.equal(lane.outer,undefined);continue;}
+      assert.equal(lane.outer,lane.offset+travelWidth);
+      assert.equal(lane.outer,reverseLane(lane).outer);
+      assert.ok(lane.outer!+travelWidth/2<halfRoad-1);
+      const guide=directions(lane.dz>0 ? "Airfield":"Harbor Pier");
+      const x=axis-lane.dz*lane.outer!,z=lane.from.z+lane.dz*30;
+      guide.update({x,z,heading:-lane.dz*Math.PI/2});
+      assert.ok(Math.hypot(guide.state.points[0].x-x,guide.state.points[0].z-z)<1e-6);
+    }
+  }
+});
+
+test("side by side traffic can pass a stopped inner lane without changing lanes at the next light",()=>{
+  const flow=cityTraffic();
+  flow.cars.length=2;
+  const lane=lanes.find(l=>l.from.x===-27 && l.from.z===-1150 && l.dz===1)!;
+  const next=lane.to.exits.find(e=>e.dz===1)!;
+  const [inside,outside]=flow.cars;
+  for(const car of flow.cars){
+    Object.assign(car,{lane,next,enteredOuter:car===outside,distance:34,speed:8,cruise:10});
+    locate(car);
+  }
+  const waiting=driverBody({x:inside.x,z:inside.z+24,heading:-Math.PI/2},"sierra");
+  for(let n=0;n<300 && outside.lane===lane;n++)flow.step(.05,n*.05,waiting);
+  assert.ok(inside.blockedByPlayer && !inside.speed);
+  assert.equal(outside.lane,next);
+  assert.equal(outside.enteredOuter,true);
+  assert.ok(Math.abs(outside.x-(lane.from.x-lane.outer!))<1e-6);
+});
+
+test("a driver yields to the occupied curb lane before moving over for a right turn",()=>{
+  const flow=cityTraffic();
+  flow.cars.length=1;
+  const lane=lanes.find(l=>l.from.x===-27 && l.from.z===-1150 && l.dz===1)!;
+  const car=flow.cars[0];
+  const next=lane.to.exits.find(l=>turnSign(lane,l)>0)!;
+  Object.assign(car,{lane,next,distance:12,speed:5,cruise:10,enteredOuter:false});
+  locate(car);
+  const waiting=driverBody({x:lane.from.x-lane.outer!,z:lane.from.z+21,heading:-Math.PI/2},"sierra");
+  for(let i=0;i<52;i++)flow.step(.05,i*.05,waiting);
+  assert.ok(car.blockedByPlayer && !car.speed);
+  assert.equal(car.x,lane.from.x-lane.offset);
+  for(let i=0;i<180 && car.distance<changeEnd;i++)flow.step(.05,3+i*.05);
+  assert.ok(car.distance>=changeEnd);
+  assert.equal(car.x,lane.from.x-lane.outer!);
+  assert.equal(exitIsOuter(car),false);
+});
+
+test("a flight reproduces steering and position in the middle of a two-lane approach",()=>{
+  const drive=cityTraffic([],true),flight=cityTraffic([],true);
+  const car=drive.cars[0];
+  const lane=lanes.find(l=>l.dz===-1 && l.from.x===-490 && l.outer)!;
+  const next=lane.to.exits.find(l=>turnSign(lane,l)<0)!;
+  Object.assign(car,{lane,next,distance:changeEnd-changeLength*.75,enteredOuter:true});
+  locate(car);
+  assert.ok(turnCurvature(car)<0);
+  const packet=drive.snapshot();
+  assert.ok(flight.restore(packet));
+  assert.equal(flight.cars[0].enteredOuter,true);
+  assert.equal(flight.cars[0].x,car.x);
+  assert.equal(flight.cars[0].heading,car.heading);
+  assert.equal(turnCurvature(flight.cars[0]),turnCurvature(car));
+});
 
 test("painted approaches and bare junctions cover each connected block exactly once",()=>{
   const road=roadSurface();
@@ -128,8 +229,9 @@ test("both directions of every bend meet the next lane with continuous position 
     if(lane.offset!==next.offset) transitions++;
     Object.assign(car,{lane,next,distance:lane.length-tangent+turnLength(lane,next)});
     locate(car);
-    assert.ok(Math.abs(car.x-(next.from.x+next.dx*tangent-next.dz*next.offset))<1e-7);
-    assert.ok(Math.abs(car.z-(next.from.z+next.dz*tangent+next.dx*next.offset))<1e-7);
+    const target=next.outer && turnSign(lane,next)>0 ? next.offset+travelWidth:next.offset;
+    assert.ok(Math.abs(car.x-(next.from.x+next.dx*tangent-next.dz*target))<1e-7);
+    assert.ok(Math.abs(car.z-(next.from.z+next.dz*tangent+next.dx*target))<1e-7);
     assert.ok(Math.cos(car.heading)*next.dx+Math.sin(car.heading)*next.dz>.999999);
     assert.ok(Math.abs(turnCurvature(car))<1e-7);
   }

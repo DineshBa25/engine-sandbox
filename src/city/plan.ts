@@ -30,9 +30,15 @@ export const halfRoad = 8;
 export const pierWalk={start:wharves[2]+32.5,end:river.north,curb:avenues[0]-halfRoad,depth:2.12};
 // The same width in both directions accommodates a city bus. The river
 // crossings and Library Street have a painted median that clears rail piers.
-// Keep curb parking in the same place on both street types.
+// The three continuous cross-town routes terminate at T intersections.
+// Their second lanes fit between the through traffic and the gutter.
 export const travelWidth = 3.35;
 export const localOffset = 1.85, medianOffset = 3.55;
+export const outerOffset=localOffset+travelWidth;
+const fourLaneStreets=new Set([-1220,-490,-27]); // Central, Exchange, Terminal
+export function fourLaneBlock(x:number,fromZ:number,toZ:number){
+  return fourLaneStreets.has(x) && Math.min(fromZ,toZ)>=-1440 && Math.max(fromZ,toZ)<=-216;
+}
 export const laneCenter = (alongX: boolean, axis: number) =>
   (alongX ? bridges.includes(axis) : axis === -1000) ? medianOffset : localOffset;
 function avenueStart(name:string, x:number, z:number) {
@@ -104,7 +110,9 @@ for (const x of streets) {
     street(x, 108, 1260);
   } else street(x, -1440, 1260);
 }
-street(-27, -216, -178);
+// The private access lane continues beyond the last traffic junction.
+export const terminalGate={x:-27,z:-216};
+street(terminalGate.x,terminalGate.z,-178);
 
 export function inWater(x: number, z: number, margin = 0) {
   return z < harbor + margin || (x > river.north - margin && x < river.south + margin &&

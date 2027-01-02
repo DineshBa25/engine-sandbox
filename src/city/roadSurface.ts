@@ -141,12 +141,6 @@ function markings(c:CanvasRenderingContext2D,offset:number,bay=false) {
       if(!bay || side<0)strip(inner-.055,.11,yellow);
       strip(outer,.12,white);
     }
-    // Short parking guides leave an unmarked shoulder on local streets.
-    if(!divided) for(const x of [1,9]) {
-      c.fillStyle=white;
-      c.fillRect(x-.56,5.31,1.12,.1);
-      c.fillRect(x-.05,5.41,.1,.46);
-    }
     // A single amber marker fits between the double yellow lines. On a
     // median each direction has its own set just inside the yellow border.
     function marker(x:number,y:number,lens:string) {
@@ -229,7 +223,7 @@ export function roadSurface() {
   const {profiles}=drainage();
   let edge:Edge|undefined;
   const approaches:number[]=[];
-  let near=0,far=0,blockLength=0;
+  let near=0,far=0,blockLength=0,tracks=0;
   // All boundaries meet edge to edge. End the strip at the stop line on
   // marked approaches so no parking guides or centerlines cross the zebra.
   function quad(x:number,z:number,dx:number,dz:number,start:number,end:number,offset=0,bay=false,guide=0,
@@ -242,7 +236,7 @@ export function roadSurface() {
       // Keep station and side in block coordinates, even where the far
       // lane's turn arrow needs the atlas to run in the opposite direction.
       const direction=dx+dz;
-      approaches.push(near,far,blockLength);
+      approaches.push(near,far,blockLength,tracks);
       if(edge)gutters.push(u*direction-halfRoad-inlet.setback,lateral*direction,
         edge.pitch,Number(side*direction<0 ? edge.left:edge.right));
       else gutters.push(0,0,0,0);
@@ -273,6 +267,7 @@ export function roadSurface() {
     near=approachPaint(reverse);
     far=approachPaint(lane);
     blockLength=length;
+    tracks=lane.outer ? 2:1;
     const start=near ? stopBar:halfRoad;
     const end=length-(far ? stopBar:halfRoad);
     if(start>halfRoad) quad(from.x,from.z,dx,dz,halfRoad,start);
@@ -289,6 +284,7 @@ export function roadSurface() {
   // so the words and stripes receive the same headlights and rain.
   const {x,z,exits}=orchardJunction;
   near=approachPaint(reverseLane(exits.find(l=>l.dx===-1)!));
+  tracks=1;
   far=0;
   blockLength=2*(orchardApron[orchardApron.length-1].x-x)+1;
   edge={left:false,right:false,pitch:0};
@@ -300,7 +296,7 @@ export function roadSurface() {
   surface.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   surface.setAttribute("uv",new T.Float32BufferAttribute(uvs,2));
   surface.setAttribute("gutter",new T.Float32BufferAttribute(gutters,4));
-  surface.setAttribute("approaches",new T.Uint16BufferAttribute(approaches,3));
+  surface.setAttribute("approaches",new T.Uint16BufferAttribute(approaches,4));
   surface.setIndex(indices);
   surface.computeVertexNormals();
   return surface;

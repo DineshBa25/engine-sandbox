@@ -1,6 +1,6 @@
 import type * as T from "three";
 import { crossingBars, crossingCenter, crossingDepth, markedJunctions, mustStop, stopBar, type Lane } from "../junctions";
-import { halfRoad, localOffset, medianOffset, travelWidth } from "../plan";
+import { halfRoad, localOffset, medianOffset, outerOffset, terminalGate, travelWidth } from "../plan";
 import { airportRoad, depotRoad } from "../aviation/fieldWalks";
 import { birchFront, birchLane } from "../central";
 import { inlet } from "../drainage";
@@ -8,22 +8,28 @@ import { drivewayHalf, pumpLane, station, stationExits } from "../fuel";
 
 // The approach type belongs to the incoming lane, including the end
 // pointing against the block's drawing direction. Priority streets
-// have a zebra but no stop bar. Only actual turn pockets get a wider bar.
-const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6;
+// have a zebra but no stop bar. The block carries the through lane count.
+const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6,turnsOnly=7;
 // Metres in the atlas. The last quarter of the turn-guide row holds
 // a single word mask with an unpainted border for mip filtering.
 export const stopStencil={center:14.25,width:3,height:3.5};
 export function approachPaint(lane:Lane){
   const divided=lane.offset===medianOffset;
   if(lane.to.signal)return lane.leftBay ? pocket:divided ? dividedSignal:signal;
-  if(mustStop(lane))return divided ? dividedStop:stop;
+  if(mustStop(lane)){
+    // Drivers can continue across Airport Road into the private visitor
+    // entrance even though through traffic cannot route across the apron.
+    if(lane.to.x===terminalGate.x && lane.to.z===terminalGate.z)return stop;
+    if(lane.outer && !lane.to.exits.some(e=>e.dx===lane.dx && e.dz===lane.dz))return turnsOnly;
+    return divided ? dividedStop:stop;
+  }
   return markedJunctions.includes(lane.to) ? priority:0;
 }
 
 // Evaluate the footprint of a pixel against a stripe in street metres.
 // A distant stop bar grows dimmer as it shrinks below a pixel.
 const header=`
-  varying vec3 ends;
+  varying vec4 ends;
   float coverage(float d,float radius,float pixel){
     return clamp((min(d+.5*pixel,radius)-max(d-.5*pixel,-radius))/pixel,0.,1.);
   }
@@ -36,7 +42,7 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
   const base=material.onBeforeCompile;
   material.onBeforeCompile=(shader,renderer)=>{
     base.call(material,shader,renderer);
-    shader.vertexShader="attribute vec3 approaches;\nvarying vec3 ends;\n"+shader.vertexShader.replace(
+    shader.vertexShader="attribute vec4 approaches;\nvarying vec4 ends;\n"+shader.vertexShader.replace(
       "#include <begin_vertex>","#include <begin_vertex>\nends=approaches;");
     shader.fragmentShader=header+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
       // Sample the same stone sizes in the junction, on its approaches
@@ -61,15 +67,34 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
       vec2 laneUv=vMapUv*atlasSize;
       vec2 footprint=max(fwidth(laneUv),vec2(.002));
       bool twoWay=laneUv.y>${(height-span).toFixed(1)};
+      bool fourLane=ends.w>1.5;
       vec2 lines=vec2(0.),lenses=vec2(0.);
       if(twoWay && footprint.y<1.6){
         float d=abs(laneUv.y-${(height-halfRoad).toFixed(1)});
         float visible=1.-smoothstep(.7,1.6,footprint.y);
         lines.x=coverage(d-${yellow},.055,footprint.y)+coverage(d+${yellow},.055,footprint.y);
-        lines.y=coverage(d-${edge},.06,footprint.y);
+        float border=fourLane ? ${(outerOffset+travelWidth/2).toFixed(3)}:${edge};
+        lines.y=coverage(d-border,.06,footprint.y);
+        if(fourLane){
+          // 3 m white stripes with a 9 m gap. Leave a solid approach
+          // at each end and centre the wet wheel tracks in both lanes.
+          float at=curbRun.x+${(halfRoad+inlet.setback).toFixed(1)};
+          float dash=coverage(mod(at-.5*ends.z+6.,12.)-6.,1.5,footprint.x);
+          float solid=coverage(min(at,ends.z-at),${stopBar+14},footprint.x);
+          lines.y+=coverage(d-${edge},.06,footprint.y)*max(solid,dash);
+          float wear=1.-smoothstep(.03,.49,abs(abs(d-${outerOffset})-.79));
+          diffuseColor.rgb*=1.-.17*wear*visible;
+        }else if(d>5. && d<6.2 && footprint.x<3.){
+          // Short parking guides belong only on the local cross section.
+          float side=laneUv.y>${(height-halfRoad).toFixed(1)} ? 1.:-1.;
+          float post=mod(side*laneUv.x+3.,8.)-4.;
+          float tee=max(coverage(post,.56,footprint.x)*coverage(d-5.36,.05,footprint.y),
+            coverage(post,.05,footprint.x)*coverage(d-5.64,.23,footprint.y));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.77,.69),tee*visible);
+        }
         lines*=visible*clamp(.955+.12*mottling+.22*chips,.6,1.);
         float station=mod(laneUv.x,8.)-4.;
-        vec2 offset=vec2(d,d-${edge}-.115);
+        vec2 offset=vec2(d,d-border-.115);
         if(min(d,abs(offset.y))<.064+.5*footprint.y && footprint.x<6.){
           float face=coverage(station,.052,footprint.x)*visible;
           lenses=face*vec2(coverage(offset.x,.049,footprint.y),coverage(offset.y,.049,footprint.y));
@@ -90,15 +115,28 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
       float kind=floor((nearStart ? ends.x:ends.y)+.5);
       float along=nearStart ? s:ends.z-s;
       float right=nearStart ? -curbRun.y:curbRun.y;
-      bool minor=kind==${stop}. || kind==${dividedStop}.;
-      bool divided=kind==${dividedStop}. || kind>=${dividedSignal}.;
+      bool minor=kind==${stop}. || kind==${dividedStop}. || kind==${turnsOnly}.;
+      bool divided=kind==${dividedStop}. || kind==${dividedSignal}. || kind==${pocket}.;
       float lane=divided ? ${medianOffset}:${localOffset};
       // Both axes reverse at the other end of the block. The same
       // gradients filter the letters looking in either direction.
       const vec2 wordSize=vec2(2.54,3.12);
       const vec2 wordScale=vec2(${stopStencil.width.toFixed(1)},${stopStencil.height})/atlasSize/wordSize;
       vec2 sx=dFdx(curbRun.yx)*wordScale,sy=dFdy(curbRun.yx)*wordScale;
-      vec2 word=vec2(right-lane,${stopBar+4}-along);
+      float centre=fourLane && right>${edge} ? ${outerOffset}:lane;
+      vec2 word=vec2(right-centre,${stopBar+4}-along);
+      // At the ends of a corridor, mirror the same bent arrow into
+      // each compulsory turn. Keep both arrows behind the stop words.
+      if(kind==${turnsOnly}. && right>0. && abs(word.y+6.)<3. && stepSize.x<1.5){
+        float x=word.x*(right>${edge} ? 1.:-1.);
+        float y=word.y+6.;
+        float stem=max(abs(x)-.145,abs(y+1.2)-1.2);
+        float bend=max(abs(length(vec2(x-.64,y))-.64)-.145,max(x-.64,-y));
+        float tip=max(.45-x,x-1.38+1.48*abs(y-.64));
+        float aa=max(.012,.58*max(stepSize.x,stepSize.y));
+        streetInk=(1.-smoothstep(-aa,aa,min(stem,min(bend,tip))))*(1.-smoothstep(.45,1.5,stepSize.x));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.807,.735),streetInk);
+      }
       if(minor && all(lessThan(abs(word),wordSize*.5)) && stepSize.x<1.5){
         vec2 center=vec2(${stopStencil.center},${guideRow.toFixed(1)})/atlasSize;
         float face=textureGrad(map,center+word*wordScale,sx,sy).r;
@@ -122,12 +160,13 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
         }
         if(kind!=${priority}.){
           float inside=kind==${pocket}. ? 0.:lane;
+          float outside=fourLane ? ${outerOffset}:lane;
           streetInk=max(streetInk,coverage(along-${stopBar},.2,stepSize.x)
-            *coverage(right-.5*(lane+inside),halfLane+.5*(lane-inside),stepSize.y));
+            *coverage(right-.5*(outside+inside),halfLane+.5*(outside-inside),stepSize.y));
         }
         // Keep the grates and gutter clear. Wheels polish transverse paint
         // more than the short longitudinal bars between the tracks.
-        float tracks=abs(abs(lateral-lane)-.79);
+        float tracks=abs(abs(lateral-(fourLane && lateral>${edge} ? ${outerOffset}:lane))-.79);
         if(kind==${pocket}.)tracks=min(tracks,abs(lateral-.79));
         float worn=1.-smoothstep(.08,.32,tracks);
         streetInk*=coverage(right,${(halfRoad-inlet.gutter).toFixed(2)},stepSize.y);
