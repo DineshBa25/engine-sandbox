@@ -69,8 +69,11 @@ export function RoadHud({state,speed,driver,expand,camera,focused,headlights,mod
   const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
   const tools=focused ? "Show tools" : "Vehicle tools";
+  const view=driver ? "Chase":"Driver";
   return <div className="road-hud">
-    <TouchButton aria-label={tools} title={tools} onClick={expand}><Icon name={focused ? "show" : "menu"}/></TouchButton>
+    <TouchButton className="road-tools" aria-label={tools} title={tools} onClick={expand}>
+      <Icon name={focused ? "show" : "menu"}/><span>{tools}</span>
+    </TouchButton>
     <div className="road-tape">
       <ParkingBrake state={state}/>
       <TouchButton className="beam-switch" aria-label="High beams" aria-pressed={high} data-mode={beam}
@@ -82,12 +85,12 @@ export function RoadHud({state,speed,driver,expand,camera,focused,headlights,mod
       <span aria-label="Gear" data-alert={state.rearAlert} data-front={state.frontAlert}>{gearLabel(state)}{symbol}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
-    {!focused && <TouchButton onClick={camera} title="Switch camera (C)" aria-label={driver ? "Chase":"Driver"}>
-      <Icon name="camera"/>
+    {!focused && <TouchButton className="road-camera" onClick={camera} title="Switch camera (C)" aria-label={view} aria-keyshortcuts="C">
+      <Icon name="camera"/><span>{view}</span>
     </TouchButton>}
     <TouchButton className="road-ignition" aria-label={ignition} title={ignition}
       aria-pressed={state.running} onClick={()=>document.getElementById("engineStart")?.click()}>
-      <Icon name="ignition"/>
+      <Icon name="ignition"/><span>{ignition}</span>
     </TouchButton>
   </div>;
 }

@@ -158,20 +158,77 @@
   .drawers-hidden:has(.walk-pad,.cycle-card) .panel-icon { display:block; }
   .drawers-hidden:has(.walk-pad,.cycle-card) .panel-chevron { display:none; }
 }
+/* Walking has no vehicle title. Anchor both corners directly under the
+   simulator header, including on desktops and tablets. Let long addresses
+   wrap inside their own action and reserve the map's space on every row. */
+#root .vehicle-scene:has(.walk-pad) {
+  --road-hit:44px;
+  --map-space:222px;
+  & .city-map:not(.expanded) {
+    top:var(--road-edge);
+    left:var(--road-edge);
+  }
+  & .city-map:not(.expanded) .city-toggle {
+    max-width:var(--map-space);
+    gap:7px;
+    & em { overflow:hidden; text-overflow:ellipsis; }
+  }
+  & .street-actions:not(.racing) {
+    top:var(--road-edge);
+    right:var(--road-edge);
+    display:flex;
+    align-items:start;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    gap:6px;
+    max-width:calc(100% - 2 * var(--road-edge) - var(--map-space) - 6px);
+    & > button {
+      min-width:var(--road-hit);
+      min-height:var(--road-hit);
+      border-radius:var(--road-radius);
+      box-shadow:var(--road-shadow);
+    }
+    & > small {
+      align-self:center;
+      box-sizing:border-box;
+      max-width:100%;
+      overflow-wrap:anywhere;
+      border-radius:var(--road-radius);
+      border:var(--road-line);
+      background:var(--road-tint);
+    }
+  }
+  & .walk-pad button:has(svg:only-child) {
+    background:var(--road-tint);
+    border:var(--road-line);
+    border-radius:var(--road-radius);
+    box-shadow:var(--road-shadow);
+  }
+  & .walk-pad button:active { background:#314456; border-color:#cee4f8; }
+}
+@container stage (max-width:759px) {
+  #root .vehicle-scene:has(.walk-pad) .city-map:not(.expanded),
+  #root .vehicle-scene:has(.walk-pad) .street-actions:not(.racing) { --map-space:var(--road-hit); }
+  #root .vehicle-scene:has(.walk-pad) .city-map:not(.expanded) .city-toggle {
+    display:grid; place-items:center; width:var(--road-hit); padding:0;
+    & :is(span,em) { display:none; }
+  }
+  #root .vehicle-scene:has(.walk-pad) .street-actions:not(.racing) > button {
+    font-size:12px; padding-inline:8px;
+  }
+}
 @media (pointer:coarse), (max-width:760px) {
-  /* No vehicle heading above these actions. Keep the middle of the
-     street open and leave room for the map on the left. */
   @container stage (max-width:760px) {
-    #root .vehicle-scene:has(.walk-pad,.cycle-card) .city-map:not(.expanded) { top:10px; left:10px; }
-    #root .vehicle-scene:has(.walk-pad,.cycle-card) .city-map:not(.expanded) .city-toggle {
+    #root .vehicle-scene:has(.cycle-card) .city-map:not(.expanded) { top:10px; left:10px; }
+    #root .vehicle-scene:has(.cycle-card) .city-map:not(.expanded) .city-toggle {
       display:grid; place-items:center; width:40px; height:40px; padding:0; border-radius:11px;
     }
-    .vehicle-scene:has(.walk-pad,.cycle-card) .city-map:not(.expanded) .city-toggle :is(span,em) { display:none; }
-    #root .vehicle-scene:has(.walk-pad,.cycle-card) .street-actions:not(.racing) {
+    .vehicle-scene:has(.cycle-card) .city-map:not(.expanded) .city-toggle :is(span,em) { display:none; }
+    #root .vehicle-scene:has(.cycle-card) .street-actions:not(.racing) {
       top:10px; right:10px; display:flex; flex-wrap:wrap; justify-content:flex-end;
       gap:5px; max-width:calc(100% - 66px);
     }
-    #root .vehicle-scene:has(.walk-pad,.cycle-card) .street-actions:not(.racing) > button {
+    #root .vehicle-scene:has(.cycle-card) .street-actions:not(.racing) > button {
       height:40px; font-size:12px; padding-inline:8px; border-radius:11px;
     }
     /* Keep the bars and the centre of the road clear. Put the order and

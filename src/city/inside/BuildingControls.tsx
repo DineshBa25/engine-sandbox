@@ -98,7 +98,7 @@ export function Buildings({street}:Props){
       onClick={()=>v.menu=menu}>
       <span>{entry?.garage ? "City directory":v.near ? v.room ? v.room.plan.floor.title:v.near.name:menu==="shuttle" ? "Cabin shuttle":"Buildings"}
         {floors && <em>{v.room ? v.room.address.name:entry ? v.near?.number:"Enter"}{floors.length>1 && (v.room || !floors[0].frontage) && " / "+floors.length+" levels"}</em>}
-      </span><kbd>U</kbd>
+      </span><kbd aria-hidden="true">U</kbd>
     </TouchButton>}
     {!v.room && !v.shore && v.near && !entry?.garage && <TouchButton onClick={()=>v.menu="places"}>City directory</TouchButton>}
     {!v.room && !v.stands && byField(pose) && <TouchButton onClick={()=>v.request="stadium"}>Walk the stadium</TouchButton>}

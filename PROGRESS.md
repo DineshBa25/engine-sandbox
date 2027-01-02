@@ -5280,3 +5280,13 @@ Checked the walk at 320 × 568, 390 × 844, 844 × 390, 1024 × 768 and 1280 × 
 On a separate Sierra run, drove the loop past the windmill and barn and parked within 36 mm of the original spot with no recorded contact. Walked by the white fence and returned to the pickup. At 61 Airport Road the Integra driver got out and opened the garage. Captured the four moving panels during travel. Closed the garage while looking away, turned back and checked all four positions twice. For a separate Pine Hills check, used fast travel to reach the start, chose Harbor drive, drove in the driver view and stopped before turning. The Central Avenue cue changed from 50 to 27 m. This does not verify the whole route.
 
 The next focus is consistency across the desktop browser and Android app. Refine existing places and interactions in Port Alder. The expansion queue is on hold.
+
+## Shared controls at Pine Hills · 2027-01-02
+
+Compared the same Integra, road and walking views on desktop and the packaged Android frontend. Previously, keyboard hints changed the name of Walk on desktop and the street actions occupied a tall column. The map and walking actions now share one row where space allows. The toolbar keeps tools and map on the left and the camera and ignition on the right. Text follows the action and narrow screens retain the icons. The road and the existing analog controls stay in the same places.
+
+The first sweep caught a reverse warning that could push a four-digit RPM reading beyond the toolbar around 460 px. Reduced the gaps between readings at two width transitions and added cases to `scripts/check-road-rpm.py`. The repeat passed 76 layouts each with standard and enlarged controls. The driving and walking checks also passed at Pine Hills in six desktop windows and 30 emulated touch layouts per mode.
+
+In both input modes, opened and closed the map, went into Vehicle tools and back to Road view, walked, toggled the panels and hid and restored the interface. Returned to the same car, switched to the driver view, started the engine, returned to chase and stopped the engine. Both runs finished without a browser error.
+
+The full suite passed 1,251 tests. Verified the Android signature, manifest and 76 packaged files for build 1798863763. The app checks used those web assets in Chromium. Physical Android testing and the rest of the cross-platform screen review remain open.

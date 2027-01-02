@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- Narrow driving views use icons for the tools, map, camera and ignition. They retain accessible names. Walking uses 44 px action buttons, with extra rows at narrow widths or near long building names. The Pine Hills checks cover browser mouse and emulated touch input. Check actual touch reach, rotation and system insets on Android hardware. The remaining panels, garage and aircraft still need a cross-platform review.
+
 - Central Avenue and Market Green share one active drinking fountain at a time. Using another outlet transfers the flow to that bowl. Other walkers do not queue for a drink. The dimensions draw on accessibility guidance and have no formal compliance assessment.
 
 - The layered garden trees cover the residential blocks around Central in Pine Hills. Distant blocks still use simpler crowns. The mailboxes and wheeled carts on Pine Avenue are fixed scenery. Their footprints block movement, and house numbers can be read on foot. Postal deliveries and collection rounds are outside this pass.

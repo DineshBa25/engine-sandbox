@@ -4,6 +4,10 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 ## Vehicles
 
+Road view and walking share button colors, borders, corner radii and edge spacing on `.vehicle-scene` in `components/roadHud.css`. `DriveActions.tsx` derives camera and ignition labels from the action each button will perform. The stage container controls when the text fits. At 760 CSS px and above, each side reserves a 126 px button and an 88 px button to keep the gauges centered. The independently mounted map uses the same widths for its button and route cue. Short landscape screens keep their split gauges.
+
+On foot, `city/street.css` reserves a column for the map and lets the other actions wrap in the remaining width. The walking buttons use the [44 CSS px target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html). Keep keyboard hints separate from the accessible name with `aria-keyshortcuts` and a visually displayed, assistive-technology-hidden keycap. This lets a command such as **Walk** have the same name on desktop and touch.
+
 `App.tsx` remounts the simulator when the model or paint changes. `engine.ts` owns the engine, transmission and longitudinal motion. The scene reads controls, sends requested levels through `engine:drive-input` and receives `engine:drivetrain` telemetry. The renderer in `components/powertrain/usePowertrainScene.ts` advances the chassis, places wheels and updates the city. The steering rack, speed-dependent lock, tire forces and springs live in `dynamics.ts`. Keep input response separate from this mechanical response.
 
 `controls/vehicleTuning.ts` owns the numeric ranges, defaults, unit conversions and saved settings under `sim.tuning.v1.<model>`. One store belongs to each mounted simulator. The engine subscribes to changes in braking, launch, creep, engine braking and speed limit. The throttle integrator and steering rack sample the same cached values. The scene sends road grade, lateral motion and grip when they change. No tuning slider lookup is needed for an update. The final drive ratio remains in the separate gearbox panel.

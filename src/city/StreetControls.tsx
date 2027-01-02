@@ -262,12 +262,12 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   return <>
     <AlbumViewer album={street.album}/>
     <div className={street.seat?.race ? "street-actions racing":"street-actions"}>
-      <TouchButton disabled={moving && !pose} onClick={()=>street.toggle=true}>
+      <TouchButton className="street-switch" aria-keyshortcuts="F" disabled={moving && !pose} onClick={()=>street.toggle=true}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {pose ? <path d="M2 18v-7l3-6h14l3 6v7h-3v-2H5v2zM2 11h20M5 13h3m8 0h3"/> :
             <><circle cx="14" cy="4" r="2"/><path d="m4 12 2-3 6-2 4 5h4M12 7l-2 7 5 3 1 5M10 14l-2 5-4 3"/></>}
         </svg>
-        {pose ? "Back to car" : moving ? "Stop to walk":"Walk"}<kbd>F</kbd>
+        {pose ? "Back to car" : moving ? "Stop to walk":"Walk"}<kbd aria-hidden="true">F</kbd>
       </TouchButton>
       {!pose && parkingBrake}
       {pose && <Buildings street={street}/>}
@@ -310,7 +310,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
           Offer {street.drink==="cider" ? "cider":isCan(street.drink) ? "drink":"coffee"} to {encounter.name}<kbd>G</kbd>
         </button>}
       {pose && !busy && !reach && !street.chat && street.rank && <button type="button" className="taxi-call" aria-expanded={street.taxiMenu}
-        onClick={()=>street.taxiMenu=!street.taxiMenu}>Taxi<kbd>T</kbd></button>}
+        aria-keyshortcuts="T" onClick={()=>street.taxiMenu=!street.taxiMenu}>Taxi<kbd aria-hidden="true">T</kbd></button>}
       {pose && street.trip && <button type="button" onClick={()=>street.changeSeat=true}>
         {street.passenger ? "Chase view":"Passenger seat"}<kbd>C</kbd></button>}
       {pose && aerial && <>

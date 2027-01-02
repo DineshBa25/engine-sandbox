@@ -2,6 +2,10 @@
 
 Drive through Port Alder or see it from the Skyhawk, Alder Air 738 or four-engine A380. Use **Aircraft** to choose a plane.
 
+In Port Alder, **Vehicle tools** and **Map** are on the left. Use **Road view** to return from the tools. On the right, **Driver** or **Chase** shows where the camera will move when you press it. The ignition button shows **Start engine** or **Stop engine**. Narrow windows use the same icons in the same order.
+
+Stop the car and choose **Walk**. The map stays on the left. Use **Back to car** to return. On a keyboard, **F** switches between the car and walking, **C** changes the driving camera and **U** opens the building guide on foot.
+
 ## Run the simulator
 
 For a built copy, unzip the site and open a terminal in the folder containing `index.html`. Serve it over local HTTP so the browser can load the modules and models.

@@ -3,11 +3,15 @@
 #root .app:has(.road-hud) > .sim-header,
 #root .powertrain-viewport:has(.road-hud) > :is(.instrument-strip,.restore-data),
 #root .vehicle-scene:has(.road-hud) .drive-guide { display:none; }
-.vehicle-scene:has(.road-hud) {
+.vehicle-scene {
   --road-edge:clamp(9px,2vmin,22px);
   --road-hit:clamp(36px,9vmin,44px);
-  --road-tint:rgba(7,18,28,.77);
-  --road-line:1px solid #d3edff4f;
+  --road-tint:rgba(10,20,32,.86);
+  --road-line:1px solid #d3edff47;
+  --road-shadow:0 2px 9px #04112129;
+  --road-radius:12px;
+  --road-primary:var(--road-hit);
+  --road-secondary:var(--road-hit);
 }
 /* Extend the tap area of the five primary actions without adding another
    row over the street. Keep the two icons at either end one target apart. */
@@ -16,11 +20,11 @@
   --tool-edge:var(--road-edge);
   & .road-hud { inset-inline:0; padding-inline:var(--tool-edge); gap:var(--tool-gap); }
   &:not([data-driving-focus=true]) .road-hud > button:first-child {
-    margin-right:calc(var(--road-hit) + var(--tool-gap));
+    margin-right:calc(var(--road-secondary) + var(--tool-gap));
   }
-  & .city-map:not(.expanded) { left:calc(var(--tool-edge) + var(--road-hit) + var(--tool-gap)); }
+  & .city-map:not(.expanded) { left:calc(var(--tool-edge) + var(--road-primary) + var(--tool-gap)); }
   & .city-map:not(.expanded) .route-cue {
-    left:calc(-1 * (var(--road-hit) + var(--tool-gap)));
+    left:calc(-1 * (var(--road-primary) + var(--tool-gap)));
   }
   & :is(.road-hud button,.city-map:not(.expanded) .city-toggle) {
     position:relative;
@@ -66,17 +70,18 @@
   position:absolute; inset:var(--road-edge) var(--road-edge) auto;
   z-index:4; pointer-events:none; display:flex; align-items:center; gap:6px;
 }
-.road-hud button, .road-tape, #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle {
-  border:var(--road-line); background:var(--road-tint); color:white; border-radius:12px;
-  text-shadow:0 1px 3px #050f20; box-shadow:0 2px 9px #04112123;
-  height:var(--road-hit); padding:0;
+.road-hud button, .road-tape,
+#root .vehicle-scene:has(.road-hud,.walk-pad) :is(.city-map:not(.expanded) .city-toggle,.street-actions .street-switch) {
+  border:var(--road-line); background:var(--road-tint); color:white; border-radius:var(--road-radius);
+  text-shadow:0 1px 3px #050f20; box-shadow:var(--road-shadow);
+  height:var(--road-hit);
 }
 .road-hud button, #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle {
   pointer-events:auto; display:grid; place-items:center; width:var(--road-hit);
-  min-width:var(--road-hit); min-height:var(--road-hit);
+  min-width:var(--road-hit); min-height:var(--road-hit); padding:0;
 }
 .road-hud button svg { width:20px; height:20px; }
-.road-hud > button:first-child { margin-right:calc(var(--road-hit) + 6px); }
+.road-hud > button:first-child { margin-right:calc(var(--road-secondary) + 6px); }
 .vehicle-scene[data-driving-focus=true] .road-hud > button:first-child { margin-right:0; }
 /* Preserve the grid tracks under active fingers while the extra tools are hidden. */
 .vehicle-scene[data-driving-focus=true] :is(.pad-tools,.signal-buttons) { visibility:hidden; }
@@ -94,6 +99,15 @@
   color:#fff; border-color:#ff967f; background:#bf301c;
 }
 .road-tape span { padding-inline:clamp(8px,2vmin,16px); }
+/* Leave room for the rear warning and four RPM digits just after the
+   change to one row, and again when the camera and tools gain labels.
+   Keep the full parking brake and headlight targets at both widths. */
+@container stage (460px <= width < 520px) {
+  .road-tape span { padding-inline:4px; }
+}
+@container stage (760px <= width < 840px) {
+  .road-tape span { padding-inline:6px; }
+}
 .road-tape .motion-cue, .instrument-strip dt.motion-cue { color:#ffbe81; }
 .road-tape .motion-cue {
   display:block; text-transform:uppercase; text-align:center; font:750 10px/1.1 var(--sim-font);
@@ -103,8 +117,9 @@
 .road-tape span:last-child { color:#fff; }
 .road-tape small { font:650 9px var(--sim-font); }
 #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) {
-  top:var(--road-edge); left:calc(var(--road-edge) + var(--road-hit) + 6px);
+  top:var(--road-edge); left:calc(var(--road-edge) + var(--road-primary) + 6px);
 }
+.road-hud > button > span,
 #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle :is(span,em),
 #root .vehicle-scene:has(.road-hud) .street-actions > button:first-child:disabled,
 #root .vehicle-scene:has(.road-hud) .street-actions .live-radio[aria-pressed=false] { display:none; }
@@ -113,16 +128,13 @@
   right:var(--road-edge); display:flex; flex-wrap:wrap; justify-content:flex-end; gap:5px;
   max-width:calc(100% - 2 * var(--road-edge));
 }
-#root .vehicle-scene:has(.road-hud) .street-actions > button:first-child {
-  height:var(--road-hit); background:var(--road-tint); border:var(--road-line); border-radius:12px;
-}
 .vehicle-scene:has(.road-hud) .street-actions .live-radio[aria-pressed=true] {
   width:var(--road-hit); height:var(--road-hit); font-size:0; gap:0; padding:0;
 }
 .vehicle-scene:has(.road-hud) .live-radio kbd { display:none; }
 /* Leave the row of buttons free even when a long route name is active. */
 .vehicle-scene:has(.road-hud) .route-cue {
-  position:absolute; top:100%; left:calc(-6px - var(--road-hit));
+  position:absolute; top:100%; left:calc(-6px - var(--road-primary));
   width:min(255px, calc(100cqw - 2 * var(--road-edge) - 124px)); gap:4px;
   height:var(--road-hit); border-radius:10px; background:var(--road-tint);
 }
@@ -138,6 +150,29 @@
   width:var(--road-hit); height:var(--road-hit); padding:0;
 }
 #root .vehicle-scene:has(.road-hud) .vehicle-overlay { margin:0; bottom:var(--road-edge); }
+
+/* Give the outer pairs equal widths so the readout stays centered, even
+   when the camera and ignition change their labels. Use the stage width
+   so a tablet, a desktop window and a rotated phone share the same rule. */
+@container stage (min-width:760px) {
+  .road-hud, .vehicle-scene:has(.road-hud) .city-map:not(.expanded) {
+    --road-primary:126px;
+    --road-secondary:88px;
+  }
+  .road-hud > button, #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle {
+    display:flex; justify-content:center; align-items:center;
+    width:var(--road-secondary); gap:7px; font:700 13px var(--sim-font);
+  }
+  .road-hud > button:is(.road-tools,.road-ignition) { width:var(--road-primary); }
+  .road-hud > button > span,
+  #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle span { display:inline; }
+}
+@media (hover:hover) {
+  #root .vehicle-scene:has(.road-hud,.walk-pad) :is(.road-hud > button,.city-map:not(.expanded) .city-toggle,.street-switch):hover {
+    background:#203448; border-color:#adc5de94;
+  }
+}
+
 /* Keep the upper 58% of the screen clear of the lower controls. In
    portrait the shifter and signals occupy a separate row above the pads. */
 @media (any-pointer:coarse), (max-width:760px) {

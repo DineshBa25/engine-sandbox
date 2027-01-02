@@ -7112,3 +7112,16 @@ In daylight at 320 px both builds reported 635 geometries and 74 textures. The s
 A separate stationary comparison used two parked Sierra pages in the same Chromium browser. Walked to the map at the same heading with 640 × 1048 buffers and waited for the other jobs to finish. Alternated which page went first, dropped four warmup pairs and retained 24. Each timed sample included three steps, a presented draw and a one-pixel synchronous readback. The median triangle count fell from 475,727 to 249,337 and median draws from 112 to 111. After garbage collection the pages used 555.50 and 554.01 MiB of JS heap. The final counts were 385 and 387 geometries and 38 textures each.
 
 The median times were 957.3 and 980.6 ms. The new build was faster in 13 pairs with a median paired change of −4.8%. Individual times ranged from 520 to 4602 ms. That spread and the difference between the two comparisons leave the effect on frame time uncertain. Check frame pacing on an Android GPU. In a separate driving check at Pine Hills with the mirror on, the Integra driver view went from 4,294,057 to 3,823,825 triangles and from 909 to 907 draws. That view still has substantial rendering cost.
+
+## Driving and walking controls · 2027-01-02
+
+Compared builds 1798860294 and 1798863763 at Pine Hills in the Integra in daylight. Chromium used software WebGL, a controlled simulation clock, a desktop window at DPR 1 and touch emulation at DPR 2. Map offset is measured from the top of the scene, below the simulator header. All dimensions are in CSS pixels.
+
+| Walking view | Map offset | Height of street actions | Height of Back to car |
+| --- | ---: | ---: | ---: |
+| Desktop 1366 × 768 | 82 → 15 | 175 → 44 | 38 → 44 |
+| Landscape 844 × 390 | 44 → 9 | 40 → 44 | 32 → 44 |
+
+In the landscape chase view both builds drew 2,368,153 triangles in 692 draws and used about 561 MiB of JS heap. Desktop chase changed from 2,261,007 triangles in 674 draws to 2,258,187 in 673. Recorded time to the first testable driving state went from 115.5 to 116.7 s on desktop and 122.0 to 117.5 s on touch with other jobs running. These single samples include shader compilation. They cannot establish a frame rate or loading improvement on Android.
+
+With the large controls raised 64 px, all 57 automatic and 57 manual layout checks kept the center of the road clear. At least 62.4% of the safe area remained open before starting directions. On foot the smallest open area at Pine Hills was 66.9% at 400 × 320. This was the only size where any of the walking interface entered the center sample region (90 grid samples, below the 160 limit).

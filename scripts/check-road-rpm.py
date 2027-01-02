@@ -134,7 +134,10 @@ def run(browser, args):
     elif not args.capture:
         if args.large:
             assert page.locator(".drive-pad[data-large=true]").is_visible()
-        sizes=[(380,320),(400,320),(448,420),(459,320),(460,320),(568,320),(844,390),(320,480),(359,640),(379,640),(380,640),(459,680),(460,680)]+road["shifter"]["VIEWS"]+road["insets"]["VIEWS"]
+        # Check both sides of the inline gauges and labelled controls.
+        sizes=[(380,320),(400,320),(448,420),(459,320),(460,320),(568,320),(844,390),
+               (320,480),(359,640),(379,640),(380,640),(459,680),(460,680),(495,840),(520,840),
+               (759,840),(760,840),(768,840),(780,840),(840,840)]+road["shifter"]["VIEWS"]+road["insets"]["VIEWS"]
         hidden=[]
         for w,h,*safe in sizes:
             page.set_viewport_size({"width":w,"height":h})
