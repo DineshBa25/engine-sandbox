@@ -6,6 +6,10 @@ In Port Alder, **Vehicle tools** and **Map** are on the left. Use **Road view** 
 
 Stop the car and choose **Walk**. The map stays on the left. Use **Back to car** to return. On a keyboard, **F** switches between the car and walking, **C** changes the driving camera and **U** opens the building guide on foot.
 
+For a drive from your current position, open **Map → Directions** and choose **Harbor drive** under **All** or **City**. **Fast travel** moves the car to a selected stop. The map and driving settings show **Brakes on** while they hold the car. Close either with **×** or **Esc**.
+
+On wide screens you can browse destinations beside the chart. On a narrow phone, choose **All** to bring back the chart, time and weather after filtering. Scroll down for more stops and the aircraft selector.
+
 ## Run the simulator
 
 For a built copy, unzip the site and open a terminal in the folder containing `index.html`. Serve it over local HTTP so the browser can load the modules and models.

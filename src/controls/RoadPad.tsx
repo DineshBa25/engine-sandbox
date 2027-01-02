@@ -11,7 +11,7 @@ import { TouchButton, TouchCheckboxLabel } from "./TouchButton";
 import { AxisSlider, EdgeDistanceSetting, PedalResponseSetting, TouchCenterSetting, TranslucentSetting, TouchFeedbackSetting, useDrag } from "./AxisSlider";
 import { pedalPressure, response, savePreferences } from "./analog";
 import { roadDefaults, roadKey, type RoadPad, type RoadSettings } from "./road";
-import { Icon } from "../components/SimulatorUI";
+import { Icon, RoadPanelTitle } from "../components/SimulatorUI";
 import "./road.css";
 import { SettingsJump } from "./SettingsJump";
 import "./settings.css";
@@ -40,10 +40,9 @@ function Settings({options, change, close, pad, manual, lights}:{
   return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
     onKeyDown={e=>e.stopPropagation()}>
     {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>
-      <header data-setting="Top"><h2>Driving controls</h2>
-        <TouchButton aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
+      <header data-setting="Top"><RoadPanelTitle braking>Driving controls</RoadPanelTitle>
+        <TouchButton className="road-panel-close" aria-label="Close driving controls" onClick={()=>dialog.current?.close()}><Icon name="close"/></TouchButton>
       </header>
-      <p className="road-hold">Brakes applied while settings are open.</p>
       {manual && <p>Hold Clutch to disconnect the engine. Slide up to engage it gradually, slide back down to disengage. Lift to return to clutch assist.</p>}
       {lights}
       <TouchCheckboxLabel className="touch-setting touch-center" data-setting="One-thumb driving">

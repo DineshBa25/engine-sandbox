@@ -7,7 +7,8 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 Refine the current game before expanding it. Use the same visual language, controls and terminology in the desktop browser, mobile browser and packaged app. Adapt the spacing and input areas to the screen and input device. Leave the road and horizon visible. Keep the large transparent touch areas, keyboard shortcuts, controller support, tilt and saved preferences.
 
 - [x] Compare the driving and walking controls side by side, including the change between modes. Fix inconsistent labels, states, spacing and alignment.
-- [ ] Check the existing map, tools, control settings and dialogs for consistent actions, focus, dismissal and safe areas.
+- [x] Align the city map and driving settings headers, keep the route reachable and check map controls with a keyboard and touch.
+- [ ] Review Vehicle tools, the tuning panel, controller settings and the remaining dialogs for consistent actions, focus, dismissal and safe areas.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.
 - [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm. Keep expansion work on hold.
 

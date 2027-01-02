@@ -5290,3 +5290,17 @@ The first sweep caught a reverse warning that could push a four-digit RPM readin
 In both input modes, opened and closed the map, went into Vehicle tools and back to Road view, walked, toggled the panels and hid and restored the interface. Returned to the same car, switched to the driver view, started the engine, returned to chase and stopped the engine. Both runs finished without a browser error.
 
 The full suite passed 1,251 tests. Verified the Android signature, manifest and 76 packaged files for build 1798863763. The app checks used those web assets in Chromium. Physical Android testing and the rest of the cross-platform screen review remain open.
+
+## Finding Harbor drive from the map · 2027-01-02
+
+At Pine Hills the landscape phone showed an empty column next to the chart. The bottom edge of the map cut off Harbor drive. Moved the route ahead of the destination list, kept the chart alongside filtered destinations on wide screens and placed the route above the chart on narrow phones. The map and driving settings now share a heading, brake indicator and a 44 px close button.
+
+Kept the inactive street controls mounted so the game can release a held pedal or walking gesture correctly. With a thumb on the brake, the other thumb scrolled the list 128 px at 400 × 320. The same gesture worked after release. Selecting a route with the keyboard returns focus to Map.
+
+The touch test also found that closing the aircraft chooser could leave focus on the document body. Focus now returns to the exact opener, even when that button is far down the list. Checked both entry buttons across eight layouts, the links for all three aircraft, the 737 in a second tab and the Skyhawk in the original tab.
+
+Checked the map in ten window sizes and twelve layouts with safe insets. With the map open, holding Forward on foot produced no movement over 1.2 simulated seconds in each of eight sizes. On the signed build, tabbed through all 59 map actions at six sizes. The header covered none of them. The touch zoom check kept the car centered at 3×. Jumped between settings sections and saved the reverse camera setting on both desktop and emulated touch.
+
+Drove the first approach from Pine Hills with both vehicles. The Integra's cue counted down from 60 to 37 m toward Union Square in daylight. The Sierra faced the other way in nighttime rain and went from 50 to 26 m before Central Avenue. Stopped, reopened the map and ended guidance in both cars. The rest of the round trip remains open.
+
+The suite passed 1,251 tests. TypeScript and the production build passed. Verified the signing certificate, manifest and 76 packaged files in Android build 1798865827. Checked the packaged frontend in Chromium. Testing on a physical Android device is still pending.

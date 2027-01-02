@@ -33,27 +33,6 @@
   padding:6px 0 3px;
   box-shadow:0 4px 8px #10182080;
 }
-.city-filter {
-  display:grid;
-  grid-template-columns:.67fr .84fr 1.08fr 1.23fr 1.13fr;
-  border-bottom:1px solid #364754;
-  margin-bottom:8px;
-}
-.city-map .city-filter button {
-  background:none;
-  font-size:12px;
-  padding:0;
-  border:0;
-  color:#bfd2df;
-  border-radius:0;
-  height:40px;
-}
-.city-map .city-filter button[aria-pressed=true] {
-  box-shadow:inset 0 -2px #ffd183;
-  color:#ffd183;
-}
-.city-map .city-filter button:hover {background:#283747;}
-.city-map .city-head .trip-kind {margin-bottom:2px;}
 .city-map .city-toggle {
   display: flex;
   gap: 10px;
@@ -210,68 +189,188 @@
   .city-map svg.city-chart { max-height: 200px; }
 }
 
-.drive-mode .city-map svg.city-chart {
-  max-height:clamp(190px,100dvh - 312px,380px);
+/* Keep held input owners mounted while the map has the brake. No partial
+   gauge, pedal or walking control should show at the edge of the panel. */
+.vehicle-scene:has(> .city-map.expanded) > :is(.road-hud,.street-actions,.vehicle-overlay,.sim-heading,.restore-tools,.on-foot) {
+  visibility:hidden;
 }
-/* An open map can cover the inactive instruments. Size it against the
-   viewport inside the safe areas, leaving the WebGL canvas untouched. */
+/* One scroller for the map and its destinations, including when a second
+   finger scrolls with a pedal held. Size the chart against the panel so a
+   phone with cutouts and a resized desktop window use the same space. */
+.drive-mode .city-map.expanded {
+  --map-edge:var(--road-edge);
+  --map-head:104px;
+  --route-space:0px;
+  --chart-height:clamp(142px,100cqh - var(--map-head) - var(--route-space) - 138px,350px);
+  left:var(--map-edge);
+  top:var(--map-edge);
+  width:min(444px,100% - 2 * var(--map-edge));
+  height:min(690px,100% - 2 * var(--map-edge));
+  max-height:none;
+  container-type:size;
+  padding:0 10px 8px;
+  scroll-padding-top:var(--map-head);
+  background:var(--sim-panel);
+  border:var(--sim-border);
+  border-radius:16px;
+  & .city-head {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 44px;
+    align-items:center;
+    gap:2px 8px;
+    height:var(--map-head);
+    padding:5px 0;
+    background:#141c27;
+  }
+  & .city-filter {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:minmax(44px,.75fr) minmax(44px,.85fr) minmax(44px,1fr) minmax(48px,1.18fr) minmax(44px,1fr);
+    border-bottom:var(--sim-border);
+  }
+  & .city-filter button {
+    height:44px;
+    background:none;
+    padding:0;
+    font-size:13px;
+    color:#bfd2df;
+    border:none;
+    border-radius:0;
+  }
+  & .city-filter button:hover { background:#253243; }
+  & .city-filter button[aria-pressed=true] {
+    box-shadow:inset 0 -3px var(--sim-hot);
+    color:#ffb59f;
+  }
+  & .trip-kind { margin:0; padding:2px; }
+  & .trip-kind button { height:44px; padding:0 3px; font-size:13px; }
+  & .city-head .trip-kind { grid-column:1/-1; }
+  & .city-head .trip-kind button[aria-pressed=true] {
+    color:var(--sim-selected-ink);
+    background:var(--sim-selected);
+    box-shadow:inset 0 0 0 1px var(--sim-hot);
+  }
+  & .harbor-drive {
+    width:100%; min-height:46px; height:auto; margin-bottom:6px; padding:4px 9px;
+    justify-content:space-between; flex-wrap:wrap; gap:2px 6px; white-space:normal;
+    background:#143a3d; border:1px solid #407477; color:#cefffa;
+  }
+  & .harbor-drive:hover { background:#1d4c50; }
+  & .harbor-drive small { font:600 12px var(--sim-font); color:#96e9e4; }
+  & .city-overview { min-width:0; padding-bottom:8px; }
+  & svg.city-chart { max-height:var(--chart-height); }
+  & .city-chart text:not(.map-index) {
+    paint-order:stroke;
+    stroke:#102531;
+    stroke-width:26px;
+    stroke-linejoin:round;
+    font-weight:700;
+  }
+  & .map-districts text { font-size:130px; letter-spacing:15px; }
+  & .map-window[data-nearby=false] .map-pin { transform:scale(1.28); }
+  & .map-pin circle { stroke:#283039; stroke-width:8px; }
+  & .city-key { padding:6px 0 9px; }
+  & .city-key small { font-size:11px; }
+  & .city-weather { margin-top:4px; }
+  & .city-travel { min-width:0; }
+  & .city-travel button { min-height:44px; font-size:13px; }
+  & .city-travel .map-stop { min-height:60px; }
+  & .city-travel :is(.club-stop,.road-call) { flex-wrap:wrap; gap:3px 7px; }
+  & .city-travel small { font-family:var(--sim-font); font-size:12px; }
+  & .city-pair { min-height:44px; }
+}
+/* Keep the labels distinct from the street grid when the chart has to
+   fit a short panel. Leave the close-up at its original marker scale. */
+@container (height < 530px) {
+  .drive-mode .city-map.expanded {
+    & .map-districts text { font-size:164px; letter-spacing:5px; }
+    & .map-window[data-nearby=false] .map-pin { transform:scale(1.55); }
+  }
+}
+@container stage (width < 540px) {
+  .drive-mode .city-map.expanded {
+    &:where(:has(.city-head .trip-kind)) { --map-head:150px; }
+    &:has(.harbor-drive) { --route-space:52px; }
+    &:not([data-category="All"]) .city-overview { display:none; }
+    & .city-filter button { font-size:12px; }
+  }
+}
 @media (max-height:540px) {
+  /* Cover the inactive instruments, staying inside the safe area. */
   .drive-mode:has(.city-map.expanded) { container-type:size; }
   .drive-mode .city-map.expanded {
-    top:4px;
-    height:calc(100cqh - 8px);
-    max-height:none;
-    container-type:size;
-    padding-bottom:2px;
+    top:2px;
+    height:calc(100cqh - 4px);
+    padding-bottom:0;
   }
-  /* Keep travel mode beside the title when the filters need a second row. */
+  @container stage (width < 540px) {
+    .drive-mode .city-map.expanded {
+      --chart-height:clamp(135px,100cqh - var(--map-head) - var(--route-space) - 4px,222px);
+      & svg.city-chart { margin:2px auto; }
+    }
+  }
+}
+@container stage (width >= 540px) {
+  .drive-mode .city-map.expanded {
+    --chart-height:clamp(142px,100cqh - var(--map-head) - 44px,366px);
+    display:grid;
+    grid-template-columns:minmax(225px,.94fr) minmax(248px,1.06fr);
+    gap:0 12px;
+    align-content:start;
+    width:min(670px,100% - 2 * var(--map-edge));
+    & .city-head { grid-template-columns:1fr minmax(214px,40%) 44px; }
+    & .city-head .road-panel-close { grid-area:1/3; }
+    & .city-head .trip-kind { grid-area:1/2; }
+    & > :not(.city-head,.city-overview) { grid-column:2; }
+    /* On a short landscape screen the chart slides up just far enough
+       to expose weather controls, then stays put as the list scrolls. */
+    & .city-overview {
+      grid-column:1;
+      grid-row:2 / span 5;
+      align-self:start;
+      position:sticky;
+      top:min(var(--map-head),100cqh - var(--chart-height) - 146px);
+    }
+  }
+}
+@media (max-height:540px) {
   @container stage (320px <= width < 540px) {
     .drive-mode .city-map.expanded {
-      scroll-padding-top:86px;
+      --map-head:88px;
+      & .city-head { gap:0 4px; padding:0; }
+      & .city-head:has(.trip-kind) {
+        grid-template-columns:1fr minmax(148px,54%) 44px;
+      }
+      & .road-panel-title { display:block; font-size:14px; }
+      & .road-panel-title small { display:block; font-size:11px; }
+      & .city-head:has(.trip-kind) .road-panel-close { grid-area:1/3; }
+      & .city-head .trip-kind { grid-area:1/2; padding:0; }
+      & .city-head .trip-kind button { font-size:12px; padding:0; }
     }
-    .drive-mode .city-map.expanded .city-head {
-      display:grid;
-      grid-template-columns:1fr minmax(166px,54%);
-      align-items:center;
-      column-gap:6px;
-      padding:3px 0 0;
-    }
-    .drive-mode .city-map .city-toggle[aria-expanded=true] {
-      grid-column:1/-1;
-      height:40px;
-    }
-    .drive-mode .city-head:has(.trip-kind) .city-toggle {
-      grid-column:1;
-      flex-direction:row;
-      justify-content:start;
-      gap:6px;
-      font-size:14px;
-    }
-    .drive-mode .city-map .map-hold { display:block; margin:0; text-align:left; font-size:11px; }
-    .drive-mode .city-head .trip-kind { grid-area:1/2; margin:0; }
-    .drive-mode .city-head .trip-kind button { padding-inline:2px; }
-    .drive-mode .city-map .city-filter { grid-column:1/-1; margin:0; }
-    .drive-mode .city-map svg.city-chart { margin-block:2px; max-height:min(212px,100cqh - 86px); }
   }
-  /* Use the available stage width after cutouts. */
-  @container stage (min-width:540px) {
+}
+/* With the tools and both safe insets a short landscape stage can have
+   only 229 px left. Keep the two target rows and the entire chart. */
+@media (max-height:360px) {
+  @container stage (width >= 540px) {
     .drive-mode .city-map.expanded {
-      display:grid;
-      grid-template-columns:minmax(212px,.85fr) minmax(248px,1fr);
-      column-gap:12px;
-      width:min(704px,95%);
-      scroll-padding-top:6px;
+      --map-head:88px;
+      --chart-height:max(135px,100cqh - var(--map-head) - 44px);
+      & .city-head { gap:0 8px; padding:0; }
+      & .city-head .trip-kind { padding:0; }
+      & svg.city-chart { margin:2px auto; }
     }
-    .drive-mode .city-map.expanded .city-head {
-      grid-column:1;
-      grid-row:1 / span 8;
-      align-self:start;
-      box-shadow:none;
-    }
-    .drive-mode .city-map.expanded > :not(.city-head) { grid-column:2; min-width:0; }
-    .drive-mode .city-map svg.city-chart { max-height:clamp(144px,100dvh - 180px,300px); }
-    .drive-mode .city-map .city-filter button { font-size:11px; }
   }
+}
+@container stage (width < 640px) {
+  .drive-mode .city-map.expanded {
+    & .city-key { flex-wrap:wrap; gap:2px 6px; }
+    & .city-time button { font-size:12px; gap:3px; padding:0; }
+  }
+}
+@container stage (width < 300px) {
+  .drive-mode .city-map.expanded { padding-inline:6px; }
+  .drive-mode .city-map.expanded .city-filter button { font-size:11px; }
 }
 /* During a flight pause the chart may extend over the inactive deck. */
 .flight-stage .city-map.expanded {

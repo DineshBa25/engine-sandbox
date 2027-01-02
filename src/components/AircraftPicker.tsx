@@ -20,7 +20,7 @@ type Props = {
   city:boolean;
   status?:string;
   onChange?:(open:boolean)=>void;
-  children:(open:(destination:Destination)=>void)=>ReactNode;
+  children:(open:(destination:Destination,trigger:HTMLButtonElement)=>void)=>ReactNode;
 };
 
 export function AircraftPicker({active,city,status,onChange,children}:Props) {
@@ -31,7 +31,10 @@ export function AircraftPicker({active,city,status,onChange,children}:Props) {
     if(destination) picker.current?.showModal();
   },[destination]);
 
-  function open(next:Destination) {
+  function open(next:Destination,trigger:HTMLButtonElement) {
+    // A held touch dispatches click() without moving focus. Let the native
+    // dialog remember the actual opener, including a scrolled map action.
+    trigger.focus({preventScroll:true});
     setDestination(next);
     onChange?.(true);
   }

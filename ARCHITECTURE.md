@@ -4,6 +4,10 @@ Vite builds four HTML entries. Vehicle, piston aircraft and jet pages share the 
 
 ## Vehicles
 
+`CityMap.tsx` and `RoadPad.tsx` use the same `RoadPanelTitle`, close icon and button dimensions. Keep the map toggle mounted through opening and closing so focus can return to it when a destination disappears. The map temporarily hides the inactive road and walking controls. Their input handlers stay mounted to finish held gestures.
+
+`city/city.css` switches to a chart beside the list at 540 CSS px of usable stage width. On narrow stages the All category shows the chart and filters give the space to the list. Keep one scroll container for native scrolling and `watchHeldScroll`. The header and scroll padding share one height to [keep keyboard focus visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html). On short screens the chart moves up enough to expose the time and weather controls.
+
 Road view and walking share button colors, borders, corner radii and edge spacing on `.vehicle-scene` in `components/roadHud.css`. `DriveActions.tsx` derives camera and ignition labels from the action each button will perform. The stage container controls when the text fits. At 760 CSS px and above, each side reserves a 126 px button and an 88 px button to keep the gauges centered. The independently mounted map uses the same widths for its button and route cue. Short landscape screens keep their split gauges.
 
 On foot, `city/street.css` reserves a column for the map and lets the other actions wrap in the remaining width. The walking buttons use the [44 CSS px target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html). Keep keyboard hints separate from the accessible name with `aria-keyshortcuts` and a visually displayed, assistive-technology-hidden keycap. This lets a command such as **Walk** have the same name on desktop and touch.

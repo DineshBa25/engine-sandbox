@@ -1,5 +1,5 @@
 .drive-pad { display:none; }
-.driving-settings .road-hold { color:#ffbf8e; }
+.driving-settings header[data-setting="Top"] { flex-wrap:nowrap; margin-bottom:10px; }
 .drive-pad :is([role=slider],.road-stick), .pad-tools, .pad-settings {
   pointer-events:auto;
 }

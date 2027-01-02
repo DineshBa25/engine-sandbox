@@ -53,6 +53,10 @@ export function Tool({label, icon, action}: {label: string; icon: SymbolName; ac
   return <TouchButton title={label} aria-label={label} onClick={action}><Icon name={icon}/></TouchButton>;
 }
 
+export function RoadPanelTitle({children,braking}:{children:ReactNode; braking:boolean}) {
+  return <h2 className="road-panel-title">{children}{braking && <small>Brakes on</small>}</h2>;
+}
+
 export function SoundTool({unavailable,muted,action}:{unavailable:boolean;muted:boolean;action:()=>void}) {
   if (!unavailable) return <Tool label={muted ? "Unmute":"Mute"} icon={muted ? "muted":"volume"} action={action}/>;
   return <TouchButton className="audio-retry" title="Audio unavailable. Retry sound" aria-label="Retry audio" onClick={action}>

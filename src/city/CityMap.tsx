@@ -7,6 +7,7 @@ import { forecourt } from "./fuel";
 import { destinations, district, harbor, orchardParking, paws, pier, river, roads, soundPier, type Pose } from "./plan";
 import { lastSeen, positions, type Vehicle } from "./traffic";
 import "./city.css";
+import { Icon, RoadPanelTitle } from "../components/SimulatorUI";
 import { AircraftPicker } from "../components/AircraftPicker";
 import { selectedModel, vehicles } from "../components/powertrain/vehicles";
 import type { StreetSession } from "./walk";
@@ -147,38 +148,44 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   const other = driving ? "plane" : "truck";
   const range = Math.hypot(current.x-positions[other].x, current.z-positions[other].z);
   const live = Date.now()-lastSeen[other]<2200;
+  function dismiss() {
+    // Keep keyboard focus on the map toggle when its destination disappears.
+    if (driving && panel.current?.contains(document.activeElement)) toggle.current?.focus({preventScroll:true});
+    setOpen(false);
+  }
   function choose(d:typeof destinations[number]) {
     if(street && routing && !street.pose) {
       street.guidance=directions(d.name,d===call || d===stop ? d:undefined);
     } else travel(d);
-    setOpen(false);
+    dismiss();
   }
   return (
-    <aside className={`city-map ${open ? "expanded" : ""}`} aria-label="Port Alder" ref={panel}>
+    <aside className={`city-map ${open ? "expanded" : ""}`} aria-label="Port Alder" ref={panel}
+      data-category={driving && open ? section:undefined}>
       <div className="city-head">
-      <button className="city-toggle" ref={toggle} aria-expanded={open} type="button"
-        aria-label={open ? "Close city map" : "Open city map"} onClick={() => setOpen(!open)}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
-          <path d={open ? "M5 5l14 14M19 5L5 19" : "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"} />
-        </svg>
-        {open ? <span>Port Alder
-          {inCar && <small className="map-hold">Brakes on</small>}
-          {onFlightPause && <small className="map-hold">Flight paused</small>}
-        </span> : <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
-          "River Walk":district(current.x,current.z)}</em></>}
-      </button>
-      {open && driving && <>
-        <div className="city-filter" role="group" aria-label="Destination category">
+        {open && driving && <RoadPanelTitle braking={inCar}>Port Alder</RoadPanelTitle>}
+        <button className={open && driving ? "city-toggle road-panel-close":"city-toggle"} ref={toggle}
+          aria-expanded={open} type="button" aria-label={open ? "Close city map" : "Open city map"}
+          onClick={() => setOpen(!open)}>
+          {open ? <Icon name="close"/> : <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true">
+            <path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/>
+          </svg>}
+          {open && !driving && <span>Port Alder
+            {onFlightPause && <small className="map-hold">Flight paused</small>}
+          </span>}
+          {!open && <><span>Map</span><em>{street?.sailing ? "Alder Bay":Math.hypot(current.x-club.x,current.z-club.z)<22 ?
+            "River Walk":district(current.x,current.z)}</em></>}
+        </button>
+        {open && inCar && <div className="trip-kind" role="group" aria-label="Travel mode">
+          <TouchButton aria-pressed={!routing} onClick={()=>setRouting(false)}>Fast travel</TouchButton>
+          <TouchButton aria-pressed={routing} onClick={()=>setRouting(true)}>Directions</TouchButton>
+        </div>}
+        {open && driving && <div className="city-filter" role="group" aria-label="Destination category">
           {sections.map(s=><TouchButton key={s} aria-pressed={section===s} onClick={()=>{
             setSection(s);
             panel.current?.scrollTo(0,0);
           }}>{s}</TouchButton>)}
-        </div>
-        {street && !street.pose && <div className="trip-kind" role="group" aria-label="Travel mode">
-          <TouchButton aria-pressed={!routing} onClick={()=>setRouting(false)}>Fast travel</TouchButton>
-          <TouchButton aria-pressed={routing} onClick={()=>setRouting(true)}>Directions</TouchButton>
         </div>}
-      </>}
       </div>
       {!open && street && guide && <div className="route-cue">
         <div><strong>{guide.instruction}{guide.next>0 && " "+metric(guide.next)}</strong>
@@ -196,8 +203,15 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           onClick={()=>{approach();setOpen(false);}}>
           <strong>Runway 36 final</strong><small>{jet ? "Guided · 137 kt" : "Manual · 65 kt"}</small>
         </TouchButton>}
-        {(!driving || section==="All") && <div className="city-overview">
-        <MapChart current={current} flight={!driving} orchard={guide?.destination===visitorBay.name} highlands={!!highlands} place={district(current.x,current.z)}>
+        {inCar && street && routing && (section==="City" || section==="All") &&
+          <TouchButton className="club-stop harbor-drive" title={scenicStops.join(" → ")} onClick={()=>{
+            street.guidance=harborDrive();
+            dismiss();
+          }}>
+            <span>Harbor drive</span><small>Pine Hills → Ridge Hwy</small>
+          </TouchButton>}
+        <div className="city-overview">
+        <MapChart key={section} current={current} flight={!driving} orchard={guide?.destination===visitorBay.name} highlands={!!highlands} place={district(current.x,current.z)}>
           {chart}
           {highlands && ridgeMarkers}
           {drop && job && <>
@@ -208,13 +222,17 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
           </>}
           {guide && <polyline points={guide.points.map(p=>-p.z+","+p.x).join(" ")}
             fill="none" stroke="#51e7e0" strokeWidth="36" strokeLinejoin="round"/>}
-          <text x="-1070" y="-890" letterSpacing="38" fontSize="99" fill="#d5f7eb">PINE HILLS</text>
-          <text x="340" y="-1630" letterSpacing="34" fontSize="98" fill="#e8f4ff">DOWNTOWN</text>
-          <text x="488" y="-180" letterSpacing="32" fontSize="95" fill="#fff3cf">MARKET</text>
-          <text x="1555" y="-1975" fontSize="90" fill="#9edaee" transform="rotate(90 1555 -1975)">ALDER BAY</text>
+          <g className="map-districts">
+            <text x="-1120" y="-890" letterSpacing="38" fontSize="99" fill="#d5f7eb">PINE HILLS</text>
+            <text x="330" y="-1630" letterSpacing="34" fontSize="98" fill="#e8f4ff">DOWNTOWN</text>
+            <text x="488" y="-140" letterSpacing="32" fontSize="95" fill="#fff3cf">MARKET</text>
+            <text x="1555" y="-2240" fontSize="90" fill="#9edaee" transform="rotate(90 1555 -2240)">ALDER BAY</text>
+          </g>
           {destinations.map((d,i) => <g key={d.name} transform={`translate(${-d.z} ${d.x})`}>
-            <circle r="64" fill="#f6d299" />
-            <text className="map-index" y="35" fontSize="108" textAnchor="middle" fontWeight="bold" fill="#182125">{i+1}</text>
+            <g className="map-pin">
+              <circle r="64" fill="#f6d299" />
+              <text className="map-index" y="35" fontSize="108" textAnchor="middle" fontWeight="bold" fill="#182125">{i+1}</text>
+            </g>
           </g>)}
           <Marker vehicle={other} />
           <rect x={-ferry.z-35} y={ferry.x-69} width="70" height="138" rx="26" fill="#fff7d8" stroke="#133246" strokeWidth="11">
@@ -274,15 +292,8 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             </svg><span>{name}</span>
           </TouchButton>)}
         </div>
-        </div>}
+        </div>
         <div className="city-travel">
-          {inCar && street && routing && (section==="City" || section==="All") &&
-            <TouchButton className="club-stop" title={scenicStops.join(" → ")} onClick={()=>{
-              street.guidance=harborDrive();
-              setOpen(false);
-            }}>
-              <span>Harbor drive</span><small>Pine Hills → Ridge Hwy</small>
-            </TouchButton>}
           {driving ? <DestinationList section={section} position={current} choose={choose} target={guide?.destination}/>:<>
             <div className="line-title">Alder Heights <small>Ridge Highway</small></div>
             {ridge.map(d=><TouchButton key={d.name} className="club-stop" onClick={()=>choose(d)}>
@@ -304,7 +315,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             onClick={()=>{
               travel(busParking);
               street.boardLoop=true;
-              setOpen(false);
+              dismiss();
             }}>
             <span>Ride bus 7</span><small>Market Loop / 5 stops</small>
           </TouchButton>}
@@ -312,7 +323,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             onClick={()=>{
               travel(destinations[1]);
               street.joinFerry=true;
-              setOpen(false);
+              dismiss();
             }}>
             <span>Ride bay ferry</span><small>F1 / {ferry.to.name}</small>
           </TouchButton>}
@@ -320,7 +331,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             onClick={()=>{
               travel(cycleParking);
               street.joinRide=true;
-              setOpen(false);
+              dismiss();
             }}>
             <span>Cycle the city</span><small>Courier / Pick turns</small>
           </TouchButton>}
@@ -331,7 +342,7 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
             <span>{stop.name}</span><small>Photo walk / {street.album.photos.size} of {trail.length}</small>
           </TouchButton>}
           {street && street.album.photos.size>0 && <TouchButton className="club-stop"
-            onClick={()=>{street.album.reviewing=street.album.last;setOpen(false);}}>
+            onClick={()=>{street.album.reviewing=street.album.last;dismiss();}}>
             <span>Photo album</span><small>Review / Save JPG</small>
           </TouchButton>}
           {destinations.map((d,i) =>
@@ -363,10 +374,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
         </div>
         {driving ? <AircraftPicker active="vehicle" city status={inCar ? "Brakes on" : undefined}>
           {show=><>
-            <TouchButton className="city-switch" aria-haspopup="dialog" onClick={()=>show("here")}>
+            <TouchButton className="city-switch" aria-haspopup="dialog" onClick={e=>show("here",e.currentTarget)}>
               Choose aircraft <span aria-hidden="true">&rarr;</span>
             </TouchButton>
-            <TouchButton className="city-pair" aria-haspopup="dialog" onClick={()=>show("newTab")}>
+            <TouchButton className="city-pair" aria-haspopup="dialog" onClick={e=>show("newTab",e.currentTarget)}>
               Open aircraft in a second tab
             </TouchButton>
           </>}

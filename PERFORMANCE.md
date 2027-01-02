@@ -7125,3 +7125,22 @@ Compared builds 1798860294 and 1798863763 at Pine Hills in the Integra in daylig
 In the landscape chase view both builds drew 2,368,153 triangles in 692 draws and used about 561 MiB of JS heap. Desktop chase changed from 2,261,007 triangles in 674 draws to 2,258,187 in 673. Recorded time to the first testable driving state went from 115.5 to 116.7 s on desktop and 122.0 to 117.5 s on touch with other jobs running. These single samples include shader compilation. They cannot establish a frame rate or loading improvement on Android.
 
 With the large controls raised 64 px, all 57 automatic and 57 manual layout checks kept the center of the road clear. At least 62.4% of the safe area remained open before starting directions. On foot the smallest open area at Pine Hills was 66.9% at 400 × 320. This was the only size where any of the walking interface entered the center sample region (90 grid samples, below the 160 limit).
+
+## Map and driving settings · 2027-01-02
+
+At Pine Hills, counted the destination buttons that fit completely below the header on opening each view. These include Harbor drive when Directions is selected. The map now keeps the chart visible when filtering for parking on desktop, which costs one visible garage row.
+
+| View in CSS pixels | Build 1798863763 | Build 1798865827 |
+| --- | ---: | ---: |
+| Directions at 320 × 568 | 0 | 1 |
+| Directions at 844 × 390 | 0 | 4 |
+| Directions at 768 × 1024 | 5 | 7 |
+| Directions at 1366 × 768 | 1 | 7 |
+| Parking at 1366 × 768 | 9 | 8 |
+| On foot at 844 × 390 | 0 | 3 |
+
+Rendered both packaged frontends in Chromium with the Integra facing Union Square in clear daylight. Directions kept the same geometry in both builds. At 320 × 568 it used 431 draws and 1,501,756 triangles. At 844 × 390 it used 692 draws and 2,370,187 triangles. At 1366 × 768 it used 674 draws and 2,258,251 triangles. The JS heap in landscape went from 562.0 to 565.8 MiB and on desktop from 565.4 to 563.8 MiB.
+
+Time to the first testable driving state was 99.3 → 110.1 s on desktop and 101.4 → 163.1 s in landscape. These are single cold software WebGL runs sharing four CPUs with other tests. They include shader compilation before the map opens. Repeat under equal load on a phone before drawing conclusions about startup or frame rate.
+
+On build 1798865827, measured elapsed time from the map button's click event to the chart entering the document with a measurable header. The first open took 87.2 ms on desktop and 161.8 ms on emulated touch. The next three took 17.2–26.7 ms and 28.9–38.9 ms respectively. These samples use the browser's real clock while the simulation clock is controlled. They exclude the time from the initial press to the click and from layout to display.

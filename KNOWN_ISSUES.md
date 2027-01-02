@@ -1,5 +1,7 @@
 # Known issues and outstanding checks
 
+- On a short phone in landscape, you may need to scroll the map to reach time and weather. Scroll back to the top to see the whole chart. On narrow screens the chart lives under **All**. The compact overview still has closely spaced bus and station markers. Use the magnifier near your position.
+
 - Narrow driving views use icons for the tools, map, camera and ignition. They retain accessible names. Walking uses 44 px action buttons, with extra rows at narrow widths or near long building names. The Pine Hills checks cover browser mouse and emulated touch input. Check actual touch reach, rotation and system insets on Android hardware. The remaining panels, garage and aircraft still need a cross-platform review.
 
 - Central Avenue and Market Green share one active drinking fountain at a time. Using another outlet transfers the flow to that bowl. Other walkers do not queue for a drink. The dimensions draw on accessibility guidance and have no formal compliance assessment.

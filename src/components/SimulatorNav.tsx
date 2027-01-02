@@ -89,7 +89,7 @@ export default function SimulatorNav({active, city, children, clean, restoreLabe
             aria-current={active==="fleet" ? "location" : undefined}>{car}</TouchLink>}
         <AircraftPicker active={active} city={city} status={pickerStatus} onChange={onPickerChange}>
           {open=><TouchButton className="sim-tab sim-aircraft" aria-haspopup="dialog"
-            aria-current={flying ? "page" : undefined} onClick={()=>open("here")}>
+            aria-current={flying ? "page" : undefined} onClick={e=>open("here",e.currentTarget)}>
             <Icon name="aircraft"/><span>Aircraft</span><Icon name="down"/>
           </TouchButton>}
         </AircraftPicker>

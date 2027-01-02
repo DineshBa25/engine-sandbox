@@ -17,13 +17,17 @@ MEASURE = """(panel,chartVisible)=>{
   const hit=e=>{
     const b=e.getBoundingClientRect();
     const target=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
-    if (!b.width || b.left<box.left-1 || b.right>box.right+1 || !e.contains(target))
+    if (b.width<43.9 || b.height<43.9 || b.left<box.left-1 || b.right>box.right+1 ||
+        b.top<box.top-1 || b.bottom>box.bottom+1 || e.scrollWidth>e.clientWidth+1 || !e.contains(target))
       errors.push(e.ariaLabel||e.textContent.trim().slice(0,24));
   };
   panel.querySelectorAll(".city-head button").forEach(hit);
   if(panel.scrollWidth>panel.clientWidth+1 || box.right>innerWidth+1 || box.bottom>innerHeight+1)
     errors.push("overflow");
   if (!chartVisible) return {errors};
+  const route=panel.querySelector('.harbor-drive');
+  if (route) hit(route);
+  if (getComputedStyle(panel).display==="grid") hit(panel.querySelector('.map-stop'));
   const r=chart.getBoundingClientRect();
   if (r.top<box.top || r.bottom>box.bottom || r.left<box.left || r.right>box.right)
     errors.push("clipped chart");
@@ -79,6 +83,22 @@ def check(browser, port, folder):
     def tap(label):
         page.get_by_role("button", name=label, exact=True).tap()
         page.evaluate("settle()")
+
+    # A change of travel mode must expose the tour without scrolling the
+    # driver past the chart. Check the same controls after rotation.
+    tap("All")
+    tap("Directions")
+    assert panel.locator(".harbor-drive").count()==1
+    for w,h in [(320,480), (400,320), *layout["VIEWS"]]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        info=panel.evaluate(MEASURE, True)
+        assert not info["errors"], (w,h,info)
+    panel.locator(".harbor-drive").press("Enter")
+    page.evaluate("settle()")
+    assert page.get_by_role("button", name="Open city map").evaluate("e=>e===document.activeElement")
+    tap("End directions")
+    tap("Open city map")
 
     for tools in [False, True]:
         if tools:

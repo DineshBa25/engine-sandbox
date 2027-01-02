@@ -1,4 +1,4 @@
-"""Switch to both aircraft from the driving map and keep paired play available."""
+"""Check all aircraft links on the driving map and exercise paired play."""
 import argparse
 from pathlib import Path
 import runpy
@@ -26,8 +26,8 @@ def check(browser,args):
     page.goto(base+"/?city&vehicle=integra")
     page.locator(".road-wheel").wait_for()
     page.evaluate("document.fonts.ready")
-    if args.capture:
-        page.evaluate("stepFrame()")
+    # Cold entry holds touches until the city preview closes.
+    page.evaluate("stepFrame()")
 
     def tap(label):
         page.get_by_role("button",name=label,exact=True).tap()
@@ -55,18 +55,23 @@ def check(browser,args):
             });
         }"""),(w,h)
         new_tab=i%2==1
-        tap("Open aircraft in a second tab" if new_tab else "Choose aircraft")
+        opener="Open aircraft in a second tab" if new_tab else "Choose aircraft"
+        tap(opener)
         assert picker.get_by_role("status").inner_text()==("Brakes on · New tab" if new_tab else "Brakes on")
         links=picker.get_by_role("link")
-        assert links.count()==2
-        assert links.evaluate_all("""(links,pair)=>links.every(a=>a.search==='?city' &&
-            (pair ? a.target==='_blank' && a.rel==='noopener' : !a.target))""",new_tab)
+        assert links.evaluate_all("""(links,pair)=>{
+            const routes=['/aircraft.html?city','/jet.html?city','/a380.html?alder'];
+            return links.length===routes.length && links.every((a,i)=>
+                a.pathname+a.search===routes[i] &&
+                (pair ? a.target==='_blank' && a.rel==='noopener' : !a.target));
+        }""",new_tab)
         if args.capture and i<2:
             picker.locator("img").evaluate_all("imgs=>Promise.all(imgs.map(img=>img.decode()))")
             page.screenshot(path=args.capture/f"chooser-{w}x{h}.png")
         page.keyboard.press("Escape")
         picker.wait_for(state="detached")
-        assert chart.is_visible() and chart.evaluate("e=>e.contains(document.activeElement)")
+        assert chart.is_visible()
+        assert chart.get_by_role("button",name=opener,exact=True).evaluate("e=>e===document.activeElement")
         print("map",w,h,"pair" if new_tab else "here","passed",flush=True)
     page.set_viewport_size({"width":400,"height":320})
     tap("Open aircraft in a second tab")

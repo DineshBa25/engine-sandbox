@@ -70,7 +70,7 @@ def check(browser, args, mode):
         button("Fly manually").tap()
     pedal.wait_for()
     page.evaluate("document.fonts.ready")
-    if args.capture:
+    if args.capture or drive:
         page.evaluate("stepFrame()")
     if args.scroll:
         def moved():

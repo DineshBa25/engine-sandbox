@@ -198,12 +198,14 @@ def check(browser, args):
         page.keyboard.down("w")
         page.keyboard.press("f")
         advance(15, bool(args.capture))
-        assert page.locator(".walk-pad").is_visible() and marker() == before
+        # The map covers the pad, but it must still own the held contact.
+        pad = page.locator(".walk-pad")
+        assert pad.count()==1 and pad.is_hidden() and marker() == before
         assert page.evaluate("car.brake===100 && !car.vehicleSpeed")
         if args.capture:
             page.screenshot(path=args.capture / f"map-{w}x{h}.png")
         flight["tap_while_holding"](page, cdp, [contact], button("Close city map"))
-        assert button("Open city map").is_visible()
+        assert button("Open city map").is_visible() and pad.is_visible()
         page.keyboard.down("w")  # repeat the key that went down behind the map
         advance(16)
         page.keyboard.up("w")
