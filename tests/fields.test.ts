@@ -27,6 +27,7 @@ import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
 import {appleStand,stand} from "../src/city/aviation/appleStand";
 import {insert} from "../src/city/aviation/appleTrays";
+import {orchardEdges} from "../src/city/aviation/orchardEdges";
 import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ,verge,vergeRows} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
@@ -400,6 +401,24 @@ test("the blooms clear the path, mailbox, cider counter and driving lanes",()=>{
   }
   assert.ok(roots>=drainRoots.length*3);
   border.dispose();rain.dispose();
+});
+
+test("picnic plants reach the ground and leave space to approach either seat",()=>{
+  const {geometry,groups}=orchardEdges(),position=geometry.attributes.position;
+  const yard=yards[0],x=picnicTable.x-yard.x,z=picnicTable.z-yard.z;
+  const patches=groups.filter(g=>g.box.min.x>31 && g.box.max.x<42 && g.box.min.z> -12);
+  assert.ok(patches.length>15);
+  for(const {box,full,middle,far} of patches){
+    assert.ok(full.length>middle.length && middle.length>far.length);
+    const centre=box.getCenter(new T.Vector3());
+    assert.ok(box.min.y<fieldRise(centre.x+yard.x,centre.z+yard.z)-yard.level-.09);
+    for(const i of full){
+      const u=position.getX(i)-x,v=position.getZ(i)-z;
+      assert.ok(Math.abs(Math.abs(u)-1.55)>.29 || Math.abs(v)>.89,"keep access from both sides");
+      if(Math.abs(v)<1.1 && Math.abs(u)<.96)assert.ok(position.getY(i)<.22,"stay below the bench");
+    }
+  }
+  geometry.dispose();
 });
 
 test("the wheat verge leaves walking room from the visitor loop to the mill brake",()=>{

@@ -2,6 +2,7 @@ import * as T from "three";
 import {seeded} from "../plan";
 import {driveOrchard,driveRows,gateOrchard,gateRows,fieldRise,pickingTrees,yards} from "./farmGround";
 import type {FlowerGroup} from "./farmFlowers";
+import {picnicVerge} from "./picnicVerge";
 import {sprays} from "./foliage";
 
 // Keep the detail on the shared leaf sheet. Within a few metres of a
@@ -80,6 +81,7 @@ export function orchardEdges(){
       }
     }
   }
+  picnicVerge(cover,runs,floor);
   const geometry=cover.finish(),source=geometry.index!.array as Uint16Array|Uint32Array;
   const point=new T.Vector3();
   const groups:FlowerGroup[]=runs.map(({first,middle,far},i)=>{

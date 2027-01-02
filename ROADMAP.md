@@ -1269,3 +1269,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Give the two end walls a roof frame, signs and lamps visible from the garden path.
 - [x] Support the fruit on pitched boards and keep the selected apple's skin and size in the basket.
 - [ ] Check both variety labels, the tap and automatic camera movement while reaching for the trays on a physical Android phone.
+
+### Orchard picnic
+
+- [x] Carry the lawn detail to the benches, leave the shortcut clear and light the grass from the parasol.
+- [x] Give the cut sunflowers folded leaves, overlapping rays and individual florets in the table draw.
+- [ ] Check the mower pattern, leaf movement and cloth detail while turning quickly at the table on a physical phone.

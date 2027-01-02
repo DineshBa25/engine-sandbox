@@ -4,6 +4,7 @@ import type {obstacles} from "../plan";
 import type {Lamp} from "./bayLights";
 import type {Batch} from "./bayPavement";
 import {fieldRise,orchardEntry as entry,pickingBoard,windmill,yards} from "./farmGround";
+import {picnicShade,picnicLight} from "./picnicVerge";
 import {arborLight} from "./orchardArbor";
 import {gardenLight} from "./gardenGate";
 import {bedLight} from "./porchBorder";
@@ -170,7 +171,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
     shader.uniforms.darkness=light.lamps;
     shader.uniforms.mill={value:mill};
     shader.uniforms.gardenBed={value:part==="garden"};
-    shader.vertexShader=yardLights+arborLight+entranceLight+gardenLight+bedLight+`
+    shader.vertexShader=yardLights+arborLight+entranceLight+gardenLight+bedLight+picnicLight+`
       uniform bool gardenBed;
       uniform float darkness;
       uniform vec3 mill;
@@ -211,6 +212,7 @@ export function lightCrops(mat:T.MeshLambertMaterial,light:Lighting,part:"straw"
             vSpill=darkness*.63*yardLight(position-mill);
             vec3 yard=position-mill+vec3(${(x-yards[0].x).toFixed(3)},${(millBase-yards[0].level).toFixed(3)},${(z-yards[0].z).toFixed(3)});
             if(abs(yard.x-32.)<5.)vSpill+=darkness*.62*trellisLight(yard);
+            if(yard.x>33. && yard.x<43.){ ${picnicShade} }
             if(yard.z< -90.)vSpill+=darkness*gatePool(yard);
             vSpill+=darkness*.79*aisleSpill(yard);
             if(abs(yard.z+62.)<15. && abs(yard.x)<11.)

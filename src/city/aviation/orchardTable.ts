@@ -7,6 +7,7 @@ import type {Lamp} from "./bayLights";
 import {surface,type Batch} from "./bayPavement";
 import type {FarmDetail} from "./farmDetail";
 import {picnicTable,yards} from "./farmGround";
+import {tableSunflowers} from "./tableSunflowers";
 import {parasolRoof} from "./orchardCover";
 
 const {x,z}=picnicTable,y=yards[0].level-.09;
@@ -99,21 +100,8 @@ function setting(b:Batch){
   b.addOwned(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),16),glaze,[0,base,-.909]);
   b.addOwned(new T.TorusGeometry(.046,.009,6,14).rotateY(Math.PI/2),glaze,[0,base+.126,-.98]);
   b.addOwned(new T.TorusGeometry(.041,.006,6,16).rotateX(Math.PI/2),cream,[0,base+.208,-.909]);
-  const petal=new T.SphereGeometry(1,6,4).scale(.014,.032,.008);
-  for(const d of [-1,0,1]){
-    const u=d*.096,h=base+(d===0 ? .433:d>0 ? .348:.31),v=-.91+d*.057;
-    b.span("#496129",[0,base+.164,-.91],[u*.3,base+.244,-.91+d*.016],.009);
-    b.span("#698030",[u*.3,base+.244,-.91+d*.016],[u,h,v],.009);
-    b.addOwned(new T.OctahedronGeometry(1).scale(.023,.012,.057).rotateX(.57),teal,[u*.53,base+.255,v+.048]);
-    const angle=1.57*d+.31;
-    const dir=new T.Quaternion().setFromEuler(new T.Euler(-.39,angle,0,"YXZ"));
-    for(let i=0;i<12;i++){
-      const rot=dir.clone().multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),i*Math.PI/6));
-      const p=new T.Vector3(0,.044,0).applyQuaternion(rot);
-      b.add(petal,i%3 ? "#fbc037":"#ffa620",[u+p.x,h+p.y,v+p.z],rot);
-    }
-    b.addOwned(new T.SphereGeometry(.031,10,6).scale(1,1,.58),"#663018",[u,h,v],dir);
-  }
+  tableSunflowers(b,base);
+
 }
 
 export function orchardTable(root:T.Group,solids:ReturnType<typeof obstacles>,light:Lighting,lamp:Lamp,detail?:FarmDetail){
@@ -141,7 +129,26 @@ export function orchardTable(root:T.Group,solids:ReturnType<typeof obstacles>,li
             vec2 stripe=mix(vec2(.5),smoothstep(vec2(-.17),vec2(.17),cos(st)),
               1.-smoothstep(vec2(.53),vec2(2.6),fwidth(st)));
             diffuseColor.rgb*=mix(vec3(1.),vec3(.68,.075,.065),.5*(stripe.x+stripe.y));
-          }else if(vColor.r>vColor.g*1.52){
+            // Narrow woven bands follow the hem over the edge of the table.
+            float hem=abs(abs(p.z)-.873);
+            float pixel=max(.0005,fwidth(hem));
+            float band=1.-smoothstep(.005,.006+pixel,abs(hem-.238));
+            float thread=1.-smoothstep(.001,.002+pixel,abs(hem-.222));
+            vec2 weave=st*27.;
+            vec2 fibres=cos(weave)*(1.-smoothstep(vec2(1.),vec2(3.1),fwidth(weave)));
+            diffuseColor.rgb*=1.+.082*(fibres.x+fibres.y);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.39,.04,.02),
+              (.85*band+.58*thread)*(1.-smoothstep(.005,.022,pixel)));
+          }else if(p.y>.774 && p.y<.99 && abs(p.z+.909)<.13 && vColor.b>.15 && vColor.g>vColor.r){
+            float h=p.y-.773;
+            float rim=min(abs(h-.048),abs(h-.109));
+            float aa=clamp(fwidth(h),.0005,.013);
+            float band=1.-smoothstep(.004,.005+aa,rim);
+            float stripe=1.-smoothstep(.001,.002+aa,abs(rim-.012));
+            diffuseColor.rgb*=.82+.23*sin(36.*h)+.047*sin(471.*h)*(1.-smoothstep(.002,.006,aa));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.942,.794,.512),band);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.019,.071,.074),stripe*.78);
+          }else if(vColor.r>vColor.g*1.52 && p.y<.77){
             float u=375.*p.x+3.7*sin(26.*p.x+3.9*p.z);
             diffuseColor.rgb*=.84+.16*sin(u)*(1.-smoothstep(.72,2.8,fwidth(u)));
           }

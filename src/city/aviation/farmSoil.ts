@@ -1,5 +1,6 @@
 import {tractorBeams,tractorShade} from "./tractorSite";
 import {orchardSoil} from "./orchardSoil";
+import {picnicLight,picnicLawn} from "./picnicVerge";
 import {lawnGrain,lawnFinish} from "./lawn";
 import {roadStone,stoneFinish,crushedStone} from "./roadStone";
 import {flowerSoil,flowerLight} from "./lavenderSoil";
@@ -262,6 +263,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
     shader.fragmentShader=`
       ${survey}
       ${valleyFunctions}
+      ${picnicLight}
       uniform sampler2D borderGrass, groveMap, wheelMarks, aggregateMap, lawnGrain;
       uniform float moisture, groveTime, groveCloud, gateSlide;
       uniform float canalClock;
@@ -691,6 +693,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
             float chipsLight=roadChips(yardPoint,footprint);
             vec3 sand=vec3(.398,.294,.173)*(.42+.93*chipsLight+.55*coarse.x);
             diffuseColor.rgb=mix(diffuseColor.rgb,sand,.91*fines);
+            ${picnicLawn}
           }
         }
         // A 125 mm chalk line belongs only to the signed parking space.
@@ -833,8 +836,7 @@ export function* fieldMaterial(mat:T.MeshStandardMaterial,land:T.BufferGeometry,
         if(fieldNight>.001 && abs(yardPoint.x-32.)<5. && abs(yardPoint.y+2.)<6.)
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*trellisLight(vec3(yardPoint.x,0.,yardPoint.y));
         if(fieldNight>.001 && max(picnic.x,picnic.y)<4.35){
-          vec2 bulb=picnic-vec2(1.04);
-          float glow=1.-smoothstep(.08,10.75,dot(bulb,bulb));
+          float glow=parasolPool(picnic);
           totalEmissiveRadiance+=fieldNight*diffuseColor.rgb*tungsten*(1.18*glow);
         }
         if(fieldNight>.001 && abs(service.x-2.)<5. && abs(service.y)<8.){

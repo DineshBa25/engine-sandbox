@@ -5224,3 +5224,19 @@ The offline viewer passed at 320 and 1,280 px. The divider, closer look and orig
 The end facing the parking bay was blank and nearly disappeared in rain. The apples were fixed above the crate floor. Framed both ends, lit the side signs and set the two varieties on slatted, inclined inserts. Orin and Honeycrisp now have separate skins, printed labels and actions. The barrel at the centre keeps the original cider service.
 
 The field and visibility suites passed 36 checks. The new check measures support against the slats, empties both trays, rejects duplicate claims and checks the six visible apple skins in the basket. Chromium replayed the approach from the parked Sierra in daylight and from the Integra in night rain. On the wet visit the tap filled a cup, **Sip cider** cleared it and both variety prompts appeared at their own trays.
+
+The simulator suite passed all 1,244 checks at `10fa057`. On the first visit the test expected the second variety's name while the three-second message about the first bite was still on screen. Replayed with the full message interval and saw Honeycrisp then Orin. The basket emptied, standing restored the point of approach and **Back to car** returned to the stationary Sierra. On the 320 px Performance run the camera lowered toward the selected fruit without dragging. Text recognition on the game canvas could identify CIDER and both names.
+
+Both cars drove the visitor circuit using emulated gamepad input in Chromium. The Sierra in daylight and Integra at night in rain both started their engines, passed the windmill and hay bales, rounded both bends and stopped in the marked space. Neither run reported a contact. The final positions were 35 and 37 mm from the initial parking positions. The lap used a controlled clock and selected render frames. This checks the path and input response. Phone frame rates remain unmeasured.
+
+Matched 30 pairs of views between the signed builds. Both offline comparison files passed their 320 and 1,280 px checks. The Android wrapper kept the same signer. Verified the public entry script, world script and four stylesheets byte for byte against the files in APK 1798849186.
+
+Promoted `10fa057` to main. The public page used the same 640 × 1,048 city buffer, 53 draws and 244,595 triangles as the 320 px APK replay at the side sign. Took a Honeycrisp and an Orin in that session without a page error. In the separate 320 px wet Performance lap, completed both bites at the table and returned to the parked Integra.
+
+### Lunch under the orchard trees · 2027-01-02
+
+Extended the short grass and worn soil past the cider stand to the picnic benches. Longer clover, fallen leaves and tufts follow the curve toward the first row of apples. The parasol lamps now illuminate the leaves as well as the ground. Each sunflower has a cut stem, folded leaves, two rows of rays and a raised seed head. The jug has painted rings and the cloth has woven borders.
+
+TypeScript, Vite and 37 field and visibility checks passed. The new planting check covers the gap to the bench, the path and the patches beneath the seats. APK 1798850590 contains 76 verified files including 20 GLB models. It keeps the previous signing certificate.
+
+Chromium walked from the parked Integra in night rain, collected both varieties, sat down, ate the Honeycrisp and Orin, stood up and walked back to the car. The seated view matched the previous camera angles in night rain and in daylight with the Sierra. These checks used emulated touch controls, a controlled clock and selected render frames.
