@@ -53,6 +53,13 @@ function HeadlightSettings({lights,model}:{lights:LampSwitch;model:VehicleModel}
   </section>;
 }
 
+export function RoadCamera({driver,camera}:{driver:boolean;camera:()=>void}) {
+  const view=driver ? "Chase":"Driver";
+  return <TouchButton className="road-camera" onClick={camera} title="Switch camera (C)" aria-label={view} aria-keyshortcuts="C">
+    <Icon name="camera"/><span>{view}</span>
+  </TouchButton>;
+}
+
 export function RoadHud({state,speed,driver,expand,camera,focused,headlights,model}:{
   headlights:LampSwitch;model:VehicleModel;
   focused:boolean;
@@ -69,7 +76,6 @@ export function RoadHud({state,speed,driver,expand,camera,focused,headlights,mod
   const direction=travelCue(state);
   const ignition=state.running ? "Stop engine" : "Start engine";
   const tools=focused ? "Show tools" : "Vehicle tools";
-  const view=driver ? "Chase":"Driver";
   return <div className="road-hud">
     <TouchButton className="road-tools" aria-label={tools} title={tools} onClick={expand}>
       <Icon name={focused ? "show" : "menu"}/><span>{tools}</span>
@@ -85,9 +91,7 @@ export function RoadHud({state,speed,driver,expand,camera,focused,headlights,mod
       <span aria-label="Gear" data-alert={state.rearAlert} data-front={state.frontAlert}>{gearLabel(state)}{symbol}</span>
       <span>{Math.round(state.engineRpm)} <small>RPM</small></span>
     </div>
-    {!focused && <TouchButton className="road-camera" onClick={camera} title="Switch camera (C)" aria-label={view} aria-keyshortcuts="C">
-      <Icon name="camera"/><span>{view}</span>
-    </TouchButton>}
+    {!focused && <RoadCamera driver={driver} camera={camera}/>}
     <TouchButton className="road-ignition" aria-label={ignition} title={ignition}
       aria-pressed={state.running} onClick={()=>document.getElementById("engineStart")?.click()}>
       <Icon name="ignition"/><span>{ignition}</span>

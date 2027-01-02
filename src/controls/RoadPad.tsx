@@ -24,11 +24,15 @@ function Settings({options, change, close, pad, manual, lights}:{
   const {tilt, controller} = pad;
   const dialog = useRef<HTMLDialogElement>(null);
   const [tuning, showTuning] = useState(false);
+  const settingsScroll = useRef(0);
   useLayoutEffect(()=>{
     const panel = dialog.current;
     if (!panel?.open) return;
-    panel.scrollTop = 0;
-    panel.querySelector<HTMLButtonElement>(tuning ? "header button" : ".tuning-link")?.focus({preventScroll:true});
+    panel.scrollTop = tuning ? 0 : settingsScroll.current;
+    const target = panel.querySelector<HTMLButtonElement>(tuning ? ".tuning-back" : ".tuning-link");
+    target?.focus({preventScroll:true});
+    // Rotation or a gamepad handover can change the height above the link.
+    if (!tuning) target?.scrollIntoView({block:"nearest"});
   },[tuning]);
   useLayoutEffect(()=>pad.hold("settings"),[pad]);
   useEffect(()=>{
@@ -37,7 +41,7 @@ function Settings({options, change, close, pad, manual, lights}:{
     panel.showModal();
     return watchHeldScroll(panel);
   },[]);
-  return <dialog className="pad-settings driving-settings" ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
+  return <dialog className="pad-settings driving-settings" data-tuning={tuning} ref={dialog} onClose={close} aria-label={tuning ? "Vehicle tuning" : "Driving controls"}
     onKeyDown={e=>e.stopPropagation()}>
     {tuning ? <TuningPanel back={()=>showTuning(false)} close={()=>dialog.current?.close()}/> : <>
       <header data-setting="Top"><RoadPanelTitle braking>Driving controls</RoadPanelTitle>
@@ -100,7 +104,10 @@ function Settings({options, change, close, pad, manual, lights}:{
           onChange={e=>change({...options,parkingGuides:e.target.checked})}/>
       </TouchCheckboxLabel>}
       <p className="touch-help">When stopped, tap the circled P to park. Tap again to release, then press the gas.</p>
-      <TuningLink open={()=>showTuning(true)}/>
+      <TuningLink open={()=>{
+        settingsScroll.current=dialog.current?.scrollTop ?? 0;
+        showTuning(true);
+      }}/>
       <TiltPanel tilt={tilt} onStart={controller.stop} compact={options.compactTilt}
         setCompact={compactTilt=>change({...options,compactTilt})}/>
       <ControllerPanel controller={controller} tilt={tilt} settings={options}
@@ -224,7 +231,10 @@ export function RoadControls({pad, manual, options, setOptions, lights}:{
         </AxisSlider>}
     <div className="pad-tools">
       <ControllerNotice status={controller}/>
-      <TouchButton onClick={()=>setEditing(true)} aria-label="Driving controls" title="Driving controls">
+      <TouchButton onClick={event=>{
+        event.currentTarget.focus({preventScroll:true});
+        setEditing(true);
+      }} aria-label="Driving controls" title="Driving controls">
         <Icon name="adjust"/>
       </TouchButton>
       <HornButton pad={pad}/>

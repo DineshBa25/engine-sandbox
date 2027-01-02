@@ -235,7 +235,7 @@ summary .sim-icon { color: var(--sim-dim); }
 }
 
 .drawer-deck-button {
-  min-height: 34px;
+  min-height: 44px;
   border: var(--sim-border);
   border-radius: 8px;
   padding: 0 12px;
@@ -379,7 +379,7 @@ summary .sim-icon { color: var(--sim-dim); }
 
 .dashboard-drawers .controls-advanced {
   grid-column: auto;
-  padding: 14px;
+  padding: 0;
 }
 
 .dashboard-drawers .rpm-readout span#rpmValue {
@@ -595,6 +595,8 @@ summary .sim-icon { color: var(--sim-dim); }
 
 .advanced-title {
   display: flex;
+  min-height: 46px;
+  padding-inline: 14px;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -608,12 +610,9 @@ summary .sim-icon { color: var(--sim-dim); }
   display: none;
 }
 
-.controls-advanced[open] .advanced-title {
-  margin-bottom: 14px;
-}
-
 .advanced-grid {
   display: grid;
+  padding: 0 14px 14px;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 16px;
 }
@@ -830,7 +829,7 @@ summary .sim-icon { color: var(--sim-dim); }
 .slider-row {
   display: grid;
   grid-template-columns: minmax(74px,1.3fr) minmax(58px,1fr) 48px;
-  min-height: 27px;
+  min-height: 44px;
   align-items: center;
   gap: 7px;
   font-size: 11px;
@@ -847,7 +846,7 @@ summary .sim-icon { color: var(--sim-dim); }
 
 .slider-row label {
   width: auto;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
 }
 
@@ -861,28 +860,10 @@ summary .sim-icon { color: var(--sim-dim); }
 .mini-slider {
   width: 100%;
   min-width: 0;
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  background: #303947;
-  border-radius: 999px;
-}
-
-.mini-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.mini-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--accent);
-  border: none;
+  margin: 0;
+  height: 44px;
+  cursor: pointer;
+  accent-color: var(--sim-hot);
 }
 
 
@@ -987,7 +968,6 @@ summary .sim-icon { color: var(--sim-dim); }
   }
 
   .drawer-deck-button {
-    min-height: 36px;
     padding: 0 13px;
   }
 
@@ -1032,30 +1012,12 @@ summary .sim-icon { color: var(--sim-dim); }
     gap: 16px 12px;
   }
 
-  .dashboard-drawers .controls-advanced {
-    padding: 12px;
-  }
-
   .advanced-grid {
     gap: 14px;
+    padding: 0 12px 12px;
   }
 
   .slider-row {
     grid-template-columns: minmax(75px, 1.25fr) minmax(60px, 1fr) 48px;
-    min-height: 32px;
-  }
-
-  .mini-slider {
-    height: 8px;
-  }
-
-  .mini-slider::-webkit-slider-thumb {
-    width: 18px;
-    height: 18px;
-  }
-
-  .mini-slider::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
   }
 }

@@ -5,7 +5,7 @@ import "./PowertrainExplorer.css";
 import { isPanelView, panelViews } from "./powertrain/integra/inspection";
 import { CityMap } from "../city/CityMap";
 import { StreetControls } from "../city/StreetControls";
-import { DriveActions, ParkingBrake, RoadHud } from "./DriveActions";
+import { DriveActions, ParkingBrake, RoadCamera, RoadHud } from "./DriveActions";
 import { Shifter } from "./Shifter";
 import { gearLabel, sticks } from "./powertrain/manual";
 import { roadMph, travelCue } from "./powertrain/driveReadings";
@@ -215,8 +215,13 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
     setDriving(!driving);
   };
   const selector = (
-    <label className="model-picker">
-      {vehicle.name}<Icon name="down"/>
+    <label className="model-picker" title={vehicle.name}>
+      {driving ? <>
+        <Icon name="vehicle"/>
+        <span className="model-name">{vehicle.name}</span>
+        <span className="model-short">{vehicle.label}</span>
+      </> : vehicle.name}
+      <Icon name="down"/>
       <select className="vehicle-selector" aria-label="Vehicle model" value={model}
         onChange={event => {
           if (event.target.value === "fleet") location.assign("./fleet.html?car=" + model);
@@ -248,10 +253,7 @@ export default function PowertrainExplorer({ street, model, paint, driving, setD
         {!street.pose && !roadView && (powertrainHudVisible ? (
           <SceneHeading context={driving ? "Port Alder" : "Vehicle studio"} title={selector}
             spec={driving ? undefined : model==="sierra" ? (v8 ? "Elevation · 5.3 L V8 · 10AT":"Elevation · 2.7 L I4") : vehicle.edition.split(" / ").join(" · ")}>
-              {driving && !exposed && (
-                <TouchButton onClick={()=>setDriverView(!driverView)} aria-pressed={driverView}
-                  title="Switch camera (C)">{driverView ? "Chase" : "Driver"}</TouchButton>
-              )}
+              {driving && !exposed && <RoadCamera driver={driverView} camera={()=>setDriverView(!driverView)}/>}
               {driving && !exposed && model==="integra" && (
                 <TouchButton aria-pressed={street.roofOpen} aria-keyshortcuts="O"
                   title={street.parking?.wash?.active ? "Moonroof closed for wash":weather()==="Rain" ? "Moonroof closes in rain" : "Slide moonroof (O)"}

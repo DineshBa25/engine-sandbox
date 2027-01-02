@@ -28,6 +28,14 @@ def check(page, base):
     def tap(name):
         page.get_by_role("button", name=name, exact=True).tap()
 
+    def focused(name):
+        button = page.get_by_role("button", name=name, exact=True)
+        assert button.evaluate("""e=>{
+            const r=e.getBoundingClientRect();
+            return e===document.activeElement && [r.top+2,r.bottom-2].every(y=>
+                e.contains(document.elementFromPoint(r.left+r.width/2,y)));
+        }"""),name
+
     def open_tuning():
         tap("Driving controls")
         tap("Vehicle tuning")
@@ -40,6 +48,13 @@ def check(page, base):
     tap("Vehicle tuning")
     page.wait_for_function("parked()")
     assert "Sierra" in dialog.inner_text()
+    assert page.evaluate("""()=>{
+        const names=panel=>Array.from(document.querySelectorAll(panel+' .tuning-group input'),
+            input=>[input.labels[0].textContent,input.min,input.max,input.step,input.ariaValueText]);
+        const road=names('dialog'), tools=names('.controls-advanced');
+        return road.length===13 && JSON.stringify(road)===JSON.stringify(tools);
+    }""")
+    focused("Back to driving controls")
     assert brake.input_value() == "100"
     brake.tap()
     assert 106 <= int(brake.input_value()) <= 114
@@ -53,12 +68,17 @@ def check(page, base):
     assert page.locator("#throttleRampUpValue").text_content() == "48%/s"
     tap("Back to driving controls")
     assert center.is_checked()
+    focused("Vehicle tuning")
     tap("Done")
+    page.locator("dialog.driving-settings").wait_for(state="detached")
+    focused("Driving controls")
     print("phone sliders and engineering readouts agree", flush=True)
 
     tap("Vehicle tools")
     tap("Show simulator panels")
     page.locator("summary", has_text="Advanced settings").tap()
+    assert page.locator(".controls-advanced .tuning-group input").evaluate_all(
+        "inputs=>inputs.length===13 && inputs.every(e=>e.getBoundingClientRect().height>=44)")
     engineering.press("End")
     assert engineering.input_value() == "180"
     tap("Hide simulator panels")

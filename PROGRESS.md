@@ -5310,3 +5310,17 @@ The suite passed 1,251 tests. TypeScript and the production build passed. Verifi
 On the public site, scrolled to the aircraft selector from Parking, closed the selector and map, checked driving settings and switched to walking. Reopening the map and rotating to landscape hid half the chart. The browser had restored the old scroll position. The opening layout effect now resets the map scroll while retaining the filter. Dismissing only the aircraft selector still preserves the current position and focus. Added a check for both cases in `scripts/check-map-aircraft.py`.
 
 The repeat passed on signed build 1798867195 with the same Sierra position. The list also opened at the top on returning to the car. On desktop, reopened Parking with both mouse and keyboard in the Integra, first in daylight and then at night in rain. Parking and Directions stayed selected.
+
+### Vehicle tools and tuning · 2027-01-02
+
+The model picker disappeared against bright sky. At 844 × 390 it was 26 px tall and Cutaway was 32 px tall. Both now have 44 px high controls in the existing row, and the camera uses the Road view icon and destination. On the engineering panel the Advanced settings target grew from 18 to 46 px high.
+
+Both panels now use the same 13 native sliders in the same order. In build 1798867195 Back left the selected link offscreen in 12 of 13 emulated touch layouts. In 1798868467 the link was visible in all 13 and closing restored focus to Driving controls. Checked the full vehicle, cutaway and tuning layouts in 41 viewport and inset combinations each. A separate Chromium run changed the Sierra through both panels, reloaded, switched vehicles, changed paint and reset tuning without losing the touch preference. The controls follow the [WAI slider keyboard pattern](https://www.w3.org/WAI/ARIA/apg/patterns/slider/) and [dialog focus guidance](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/).
+
+Verified both APK signature schemes against the previous signing certificate. Matched all 76 bundled files including 20 GLBs with the web build. The Android manifest requests no permissions. Tests used the extracted assets in Chromium and emulated touch. Physical Android WebView testing remains open.
+
+On the packaged frontend, held a brake pedal through tuning at eight sizes from 320 × 480 to 1366 × 768. The second finger moved Brake force to 161–163%. The matching engineering input updated and reset to 100%. After Done the original contact could no longer apply the brake. Checked the Go to list including Headlights, keyboard changes, Back and footer controls with simulated insets.
+
+On the A380, 738 and Skyhawk, visited each available setting before and after choosing the runway at 320 × 568, 568 × 320 and 844 × 390. The flap command changed from 2 to 3, 5 to 10 and 0 to 10 respectively and returned to its original setting. This exercise covered UI state with animation paused. It did not measure surface travel or flight dynamics.
+
+From the Sierra seat in Pine Hills at night in rain, opened Vehicle tools, adjusted the panel position with Go to, returned through Back and closed the dialog. Started the engine, accelerated, coasted and braked before Central Avenue. The stop was 23.64 m from the start with no blocked travel events in either build. Changed cameras and stopped the engine. This is a short control check. The full two-car Harbor drive round trip remains open.

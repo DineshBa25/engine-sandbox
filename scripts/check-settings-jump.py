@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 flight = runpy.run_path(str(Path(__file__).with_name("check-flight-view.py")))
 SAFE = {(w,h): values for w,h,*values in flight["insets"]["VIEWS"]}
-ROAD = ["Top", "One-thumb driving", "Driver cameras", "Vehicle tuning", "Tilt", "Gamepad",
+ROAD = ["Top", "Headlights", "One-thumb driving", "Driver cameras", "Vehicle tuning", "Tilt", "Gamepad",
         "Layout and size", "Pedal hold", "Pedal response", "Translucent controls", "Distance from edges",
         "Raise road controls", "Steering response", "City graphics"]
 FLIGHT = ["Top", "Runway camera", "Practice wind", "Yoke and rudder", "Fine lever control", "Tilt", "Gamepad",
@@ -99,7 +99,7 @@ def check(browser,args):
         for w,h in [(1366,768),(740,768),(1366,768)]:
             page.set_viewport_size({"width":w,"height":h})
             page.evaluate("settle()")
-            expected = ROAD if w==740 else ["Top","Driver cameras","Vehicle tuning","Gamepad",
+            expected = ROAD if w==740 else ["Top","Headlights","Driver cameras","Vehicle tuning","Gamepad",
                                            "Steering response","City graphics"]
             inspect(expected,[0]*4)
             jump("Driver cameras")
@@ -155,9 +155,16 @@ def check(browser,args):
             tap("Vehicle tuning")
             inspect(TUNING,insets)
             jump("Power and braking")
+            assert dialog.evaluate("""panel=>{
+              const top=panel.querySelector('header').getBoundingClientRect();
+              const action=panel.querySelector('.tuning-back'),b=action.getBoundingClientRect();
+              return top.bottom <= document.activeElement.getBoundingClientRect().top &&
+                b.width>=44 && b.height>=44 && action.contains(document.elementFromPoint(b.x+10,b.y+10));
+            }""")
             photo("tuning")
             tap("Back to driving controls")
             assert options()==ROAD, options()
+            assert dialog.evaluate(TARGET,"Vehicle tuning")["visible"]
         jump("Distance from edges")
         slider = dialog.get_by_role("slider",name="Distance from edges")
         start = int(slider.input_value())

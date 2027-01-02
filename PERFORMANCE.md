@@ -7148,3 +7148,24 @@ On build 1798865827, measured elapsed time from the map button's click event to 
 After switching from the Sierra to walking at 320 × 568 and rotating the open Parking map to 844 × 390, the scroll offset went from 718 px in build 1798865827 to 0 in build 1798867195. The header had hidden 98 px of the 192 px chart. The chart now starts 4 px below the header. Both runs used Chromium touch emulation with the same saved car position.
 
 Both matched frames used 223 draws and 863,650 triangles. The JS heap measured 556.9 and 553.4 MiB respectively.
+
+### Vehicle tools and tuning · 2027-01-02
+
+Compared the Integra in clear daylight in the packaged frontends from signed builds 1798867195 and 1798868467. Count a slider when its whole input fits in the dialog above the footer and a hit test at the center reaches the input.
+
+| View in CSS pixels | Sliders before scrolling, earlier | Updated |
+| --- | ---: | ---: |
+| 320 × 568 | 4 | 5 |
+| 390 × 844 | 7 | 11 |
+| 568 × 320 | 1 | 3 |
+| 844 × 390 | 2 | 4 |
+| 768 × 1024 | 10 | 13 |
+| 1366 × 768 | 6 | 10 |
+
+All 20 matched daylight frames retained the same draw and triangle counts, including shadow and mirror passes. At 844 × 390 the open tuning dialog used 691 draws and 2,367,993 triangles. JavaScript heap in that frame went from 564.8 to 563.7 MiB. At 1366 × 768 the dialog used 675 draws and 2,258,499 triangles, with 566.7 and 562.0 MiB respectively. These individual heap samples exclude graphics memory.
+
+Cold navigation to the first simulated driving state took 84.7 → 146.0 seconds on desktop and 85.9 → 154.4 seconds on emulated touch. Parallel test workloads differed across those runs, including the repository test suite during the second pair. Chromium used software WebGL with a controlled simulation clock and rendered selected frames. These runs cannot establish a startup or frame rate change on a phone.
+
+In the Sierra at night in rain, timing from the Vehicle tuning click event to measurable slider layout was 12.5, 48.0, 18.8 and 27.1 ms in the earlier build and 17.1, 12.5, 9.1 and 14.1 ms in the update. The four samples include first use. They do not measure input hardware, compositing or display latency. All six matched night frames retained their draw and triangle counts. At the stop, both used 1,046 draws and 2,761,486 triangles. JS heap was 573.1 and 578.7 MiB.
+
+Repeated the 844 × 390 Integra cold start sequentially after the other tests finished. Each used a fresh Chromium process and the same start position and simulation steps. The update ran first at 71.55 s and the earlier build followed at 79.18 s. The initial slowdown did not recur. One run each is insufficient to claim a speedup.

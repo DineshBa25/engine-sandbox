@@ -31,8 +31,8 @@ export function SettingsJump() {
     if(!panel || !section) return;
     const target=section.matches("button,h3") ? section : section.querySelector<HTMLElement>("input,button");
     target?.focus({preventScroll:true});
-    panel.scrollTop=section.matches("header") ? 0 :
-      panel.scrollTop+section.getBoundingClientRect().top-panel.getBoundingClientRect().top-10;
+    if (section.matches("header")) panel.scrollTop=0;
+    else section.scrollIntoView({block:"start"});
   }
 
   return <span className="settings-jump">Go to<Icon name="down"/>

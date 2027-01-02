@@ -10,6 +10,10 @@ For a drive from your current position, open **Map → Directions** and choose *
 
 On wide screens you can browse destinations beside the chart. On a narrow phone, choose **All** to bring back the chart, time and weather after filtering. Scroll down for more stops and the aircraft selector. Closing the selector takes you back to the same button. Reopening the map takes you to the top of the selected category.
 
+Open **Driving controls → Go to → Vehicle tuning** and press **Vehicle tuning**. The car stays braked while you adjust it. **Back** returns to the same spot in Driving controls. **Done** closes both panels. **Reset tuning** restores the current car's defaults and leaves your touch layout alone.
+
+The same sliders appear under **Vehicle tools → Show panels → Advanced settings**. They use the same order and units on desktop, mobile web and Android. Changes apply immediately and are saved separately for each car on that device.
+
 ## Run the simulator
 
 For a built copy, unzip the site and open a terminal in the folder containing `index.html`. Serve it over local HTTP so the browser can load the modules and models.
