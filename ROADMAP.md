@@ -14,7 +14,8 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [x] Share the driving, tuning and flight slider layout and pinned settings header. Correct the scope of City graphics and Brake response for all three aircraft.
 - [x] Check Harbor drive at Pine Hills on compact phones. Keep the full remaining distance and Walk in reach and show the next street on larger layouts.
 - [x] Enlarge Port Alder 18/36 to 1,740 × 60 m with paved shoulders. Verify a light A380 departure, rainy arrival, exit D and parking at W1. Check engine, wingtip, wheel and sign clearances, move visitor parking off the strip and preserve the Skyhawk and 738 routes.
-- [ ] Check a W1 turnaround, outbound taxi and departure sequence, service access and room for heavier departures before extending operations beyond the light short-field exercise.
+- [x] Widen W1 for service lanes, light the apron and let the A380 shut down, push back along D, hold short and depart on 18 after landing on 36.
+- [ ] Check pushing farther toward the 18 threshold to leave more wet braking room for an aborted takeoff. Assess longer runway options and ground access before offering heavier fuel loads at W1. Protect both approaches, Depot Road and the visitor entrance.
 - [x] Use the excess curb width for a second travel lane each way on the 33 blocks from Harbor Drive to Airport Road on Terminal, Exchange and Central. Preserve the residential stretches, bus route, taxi ranks and parking at destinations.
 - [x] Separate directions to the visitor bays from the taxi rank. Give the gate a marked exit, a path to the scope, lighting and signs visible from Terminal Road. Keep taxiway A clear.
 - [x] Carry two lanes each way over all 22 blocks of Airport Road. Recess the six taxi stops, the four visitor bays and the three parked cars. Check through traffic, parking and walking from both directions.

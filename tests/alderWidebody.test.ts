@@ -6,8 +6,8 @@ import {strip} from "../src/aircraft/flight";
 import {softSurface} from "../src/aircraft/widebody/airfield";
 import {arrivalExit,taxi} from "../src/aircraft/taxiways";
 import {standArc,wideStand} from "../src/aircraft/alderStand";
-import {onStand} from "../src/aircraft/widebody/alderTaxi";
-import {noseGear,span} from "../src/aircraft/widebody/dimensions";
+import {onStand,standStop,tractorPose} from "../src/aircraft/widebody/alderTaxi";
+import {length,noseGear,span} from "../src/aircraft/widebody/dimensions";
 import {pivot} from "../src/aircraft/widebody/taxiPath";
 
 test("Port Alder 36 supports all trucks, a light departure and a tow back from either side",()=>{
@@ -120,4 +120,87 @@ test("W1 rejects late turns, a moving reverse sleeve and a stale taxi command",(
   s.v=wideStand.x+5;
   s.acceptTaxi(entry.label);
   assert.ok(!s.taxiingIn && s.manual===m);
+});
+
+test("the A380 keeps the same airframe from 36 final through W1 and the departure on 18",()=>{
+  const s=new Circuit();
+  s.practice(true,0,0,"36");
+  const inbound=s.manual!,gear=s.gearState,cores=s.cores;
+  inbound.inputs.flareAssist=true;
+  for(let step=0;step<2400 && s.speed;step++){
+    if(s.height<12.2)inbound.throttle=0;
+    if(!s.height)inbound.inputs.brakes=1;
+    s.step(.05,1,1);
+  }
+  s.acceptTaxi("Taxi D to W1");
+  for(let i=0;i<3000 && s.taxiingIn;i++)s.step(.05,1,1);
+  assert.ok(s.canTurnAround && s.fuel.remaining>79000);
+  const parked=s.manual!,time=s.elapsed;
+  parked.park=false;
+  s.prepare18();
+  assert.equal(s.manual,parked);
+  parked.park=true;
+  parked.reverse=true;
+  assert.ok(!s.canTurnAround);
+  parked.reverse=false;
+  s.prepare18();
+  assert.ok(!s.pilot && s.parkBrake);
+  s.step(1);
+  assert.ok(s.fuel.remaining>79000);
+  let tug=tractorPose(s),held=false,cleared=false,start=false;
+  const engines=new Set<number>();
+  for(let i=0;i<5400 && !s.pilot;i++){
+    assert.ok(!s.canTakeControls && !s.canChooseRunway && !s.canLoad);
+    if(s.phase==="clear"){
+      assert.equal(s.tow,0);
+      assert.ok(s.fuel.remaining<=20000 && s.n1.every(n=>!n));
+      s.command();
+    }else if(s.phase==="hold"){
+      assert.ok(s.parkBrake && !s.speed);
+      const tail=s.u+pivot-length;
+      assert.ok(Math.abs(tail-wideStand.hold-3)<1e-6);
+      s.step(5,1,1);
+      assert.equal(s.u+pivot-length,tail);
+      held=true;
+      s.command();
+    }else if(s.phase==="release"){
+      assert.ok(held && s.parkBrake && !s.speed);
+      assert.equal(s.distance,standStop);
+      assert.equal(s.v,wideStand.x-wideStand.radius);
+      assert.ok(s.n1.every(n=>!n));
+      cleared=true;
+    }else if(s.phase==="start"){
+      assert.ok(cleared && s.parkBrake && s.tow===1);
+      if(!start){s.command();start=true;}
+      s.started.forEach((lit,index)=>{if(lit)engines.add(index);});
+    }
+    const {u,v,yaw}=s;
+    s.step(.05,1,1);
+    assert.ok(Math.hypot(s.u-u,s.v-v)<.101 && Math.abs(s.yaw-yaw)<.003);
+    const next=tractorPose(s);
+    assert.ok(Math.hypot(tug.u-next.u,tug.v-next.v)<.34);
+    if(s.tow===0){
+      assert.ok(Math.abs(next.u-s.u+(pivot-noseGear)*Math.sin(s.yaw))<.001);
+      assert.ok(Math.abs(next.v-s.v+(pivot-noseGear)*Math.cos(s.yaw))<.001);
+    }
+    tug=next;
+  }
+  assert.deepEqual([...engines],[1,2,0,3]);
+  assert.ok(s.gearState===gear && s.cores===cores && s.elapsed>time+180);
+  assert.equal(s.landingRunway,"18");
+  assert.equal(s.fuel.rotation,134);
+  const pilot=s.manual!;
+  assert.ok(pilot.park && !pilot.throttle && pilot.flap===2 && !pilot.failed);
+  assert.ok(s.n1.every(n=>n>=21));
+  pilot.park=false;
+  pilot.throttle=1;
+  for(let i=0;i<950 && s.height<10.7;i++){
+    if(s.airspeed*1.94384>=s.fuel.rotation)pilot.inputs.pitch=.85;
+    s.step(.05,1,1);
+    assert.equal(s.gearState.pavement.grass,0);
+  }
+  assert.ok(!pilot.failed && s.height>=10.7 && s.v<strip.start-350);
+  s.practice(false,0,0,"36");
+  assert.equal(s.outbound18,false);
+  assert.equal(s.landingRunway,"36");
 });

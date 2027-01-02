@@ -1,7 +1,7 @@
 import {SceneShader} from "../SceneShader";
 import * as T from "three";
 import { pavedHalfWidth,strip } from "./flight";
-import {standArc,standPath,standWidth,throat,wideStand} from "./alderStand";
+import {southPath,standArc,standPath,standWidth,throat,wideStand} from "./alderStand";
 import { arrivalExit,elbow,exits,jetStand,returnLane,taxi } from "./taxiways";
 import type { WeatherFront } from "../city/weather/conditions";
 
@@ -64,6 +64,7 @@ export function approachLights(world:T.Group,lamps:{value:number},front?:Weather
   for(let d=6;d<standArc+wideStand.stop-wideStand.radius-7;d+=6){
     const {u,v}=standPath(d);
     lens(v,.032,-u,u<wideStand.hold && d%12===0 ? "#ffcd4d":green,.095);
+    if(v-wideStand.x>1)lens(southPath(d).v,.032,-u,green,.095);
   }
   for(let i=0,z=-strip.halfWidth-1;z>returnLane.cz+1;i++,z-=5.5)
     lens(arrivalExit.x,.031,z,z>=taxi.hold && i%2===0 ? "#ffcd4d":green,.09);

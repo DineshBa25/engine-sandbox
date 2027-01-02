@@ -197,9 +197,12 @@ function navigation(c:Pen,s:Circuit){
     c.lineTo(x,y);
   };
   const plan=s.manual?.vacate;
-  if(s.taxiingIn){
+  if(s.taxiingIn || s.towing18){
     for(let d=0;d<s.toStop;d+=12)mark(s.taxiPose(d));
     mark(s.taxiPose(s.toStop));
+  }else if(s.alder && runway==="18"){
+    mark({u:0,v:s.v});
+    mark({u:0,v:strip.start});
   }else if(s.alder){
     c.strokeStyle=signal ? "#ff79fa":blue;
     c.setLineDash([9,5]);
@@ -265,7 +268,9 @@ function navigation(c:Pen,s:Circuit){
   const route=plan?.exit ? "BTV "+plan.name+"  /  "+Math.max(0,Math.round(plan.remaining(s)))+" M":
     signal && signal.d>0 ? "RWY "+signal.runway+"  /  "+(signal.d/1852).toFixed(1)+" NM":
     s.phase==="exit" || s.phase==="clearRunway" ? runway+"  /  "+s.exitName:
-    s.taxiingIn ? stand+"  /  "+Math.round(s.toStop)+" M":s.alder ? "PORT ALDER  /  36":"GANNET BAY  /  "+runway;
+    s.taxiingIn ? stand+"  /  "+Math.round(s.toStop)+" M":
+    s.towing18 && s.toStop>0 ? "RWY 18  /  "+Math.round(s.toStop)+" M":
+    (s.alder ? "PORT ALDER  /  ":"GANNET BAY  /  ")+runway;
   text(c,route,144,363,18,plan?.late ? orange:green);
 }
 
@@ -401,11 +406,12 @@ function systems(c:Pen,s:Circuit){
 }
 function flightPlan(c:Pen,s:Circuit){
   if(s.alder){
+    const south=s.landingRunway==="18";
     text(c,"F-PLN   PORT ALDER",144,21,20);
-    fill(c,grey,0,45,288,30);text(c,s.taxiingIn ? "TAXI    D → W1":"MANUAL    RWY 36",144,61,18,green);
-    text(c,"SOUTH INLET",144,117,18);
-    text(c,"360°     3.0°",144,155,18,green);
-    text(c,"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
+    fill(c,grey,0,45,288,30);text(c,s.taxiingIn ? "TAXI    D → W1":s.towing18 ? "W1 → D → 18":"MANUAL    RWY "+s.landingRunway,144,61,18,green);
+    text(c,south ? "DEPARTURE":"SOUTH INLET",144,117,18);
+    text(c,south ? "180°     VR "+s.fuel.rotation:"360°     3.0°",144,155,18,green);
+    text(c,south ? "FROM D  "+(strip.start-wideStand.x+wideStand.radius)+" M":"LENGTH  "+(strip.start-strip.end)+" M",144,211,18);
     text(c,"WIDTH     "+strip.halfWidth*2+" M",144,248,18);
     if(s.taxiingIn)text(c,Math.round(s.toStop)+" M TO W1",144,356,16,green);
     else text(c,"SHORT FIELD",144,356,16,orange);

@@ -7254,3 +7254,24 @@ The Sierra started at x −369 in daylight on the desktop web build at 1366 × 7
 The city geometry check counted 646 instanced meshes, down from 649. The previous APK contained 46,937,284 bytes of game assets. The new one contains 46,940,282. All 20 GLB files and all 11 stylesheets match the previous build byte for byte.
 
 The first playable frame took 99.4 and 155.4 seconds in the earlier and current Sierra runs. The corresponding Integra runs took 101.1 and 114.8 seconds. The current Sierra run shared the host with both test workers. These individual software rendering times under different loads cannot establish a startup regression or a device frame rate. In the separate parking runs it took 2,196 ms to close the map after selecting Paws Park, 578 ms for Alder Motors and 313 ms for the return destination. These times include browser automation and two animation frames. Android hardware latency and frame times remain unmeasured.
+
+## Port Alder · W1 turnaround · 2027-01-02
+
+The signed Android build 1798883346 contains 46,946,277 bytes of game assets across 76 files. Compared with 1798880859 the JavaScript grew 5,937 bytes and the CSS grew 58 bytes. All 20 GLB hashes match across the two builds. The apron still uses one 1,024 × 1,024 canvas texture. The four pools of light use a uniform in its wet pavement shader. The tractor is culled beyond 300 m or at 100 m height.
+
+Chromium ran the production desktop site at 1,366 × 768 by day and the extracted Android frontend at 844 × 390 in rain at night. Both used DPR 1. The clock advanced at controlled intervals with selected frames rasterized in software. The first simulation step, including page load, took 182.6 s and 154.9 s respectively. These runs shared CPU with the old build and the test suite. The old desktop and Android runs took 276.0 s and 86.3 s under different loads. Timing comparisons on this host do not predict phone performance.
+
+| W1 flight view | Draws | Triangles | JS heap in MB |
+| --- | ---: | ---: | ---: |
+| Desktop final on 36 | 468 | 841,266 | 587.4 |
+| Desktop turn onto D | 256 | 697,792 | 608.0 |
+| Desktop parked at W1 | 130 | 357,928 | 606.1 |
+| Desktop holding short of 18 | 125 | 385,928 | 601.2 |
+| Android frontend final on 36 | 462 | 660,726 | 584.3 |
+| Android frontend turn onto D | 262 | 765,000 | 593.6 |
+| Android frontend parked at W1 | 139 | 402,604 | 600.7 |
+| Android frontend holding short of 18 | 136 | 431,052 | 601.8 |
+
+The new-build figures count submitted WebGL calls and include instance counts. The earlier desktop comparison used Three.js render submissions and estimated 114 draws and 346,112 triangles at W1, with 612.5 MB in the JS heap. The two counters can differ when a submission draws nothing. The previous Android frontend used 599.8 MB in the same parked view. Moving traffic, rain and light states can vary between captures. These are single frames. Heap sizes exclude GPU allocations and Android runtime memory.
+
+Seven Playwright actions from preparation to parking brake release took a median of 285 ms on desktop and 226 ms under touch emulation. Individual actions ranged from 190 to 912 ms and 173 to 242 ms, respectively. The measurement includes locating the control, browser actionability checks, dispatch and waiting for the page to settle under load. It excludes the subsequent simulation step and measures no physical touch-to-display latency.

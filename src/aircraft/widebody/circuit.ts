@@ -18,7 +18,7 @@ import {strip} from "../flight";
 import {bay,departurePath,e4,lineupStation} from "../gannet";
 import {approachSignal,contactGradient,flareReduction,flareRun,glideAim,glideGradient,touchdownStation} from "./ils";
 import {ManualFlight} from "./manual";
-import {joinStand,onStand,standStop} from "./alderTaxi";
+import {hookTime,joinStand,onStand,pushFromStand,standStop,tailHold,tugClearTime} from "./alderTaxi";
 import {standArc} from "../alderStand";
 import {arc,base,courseU,downwind,east,routePose,smooth,west,type Runway} from "./circuitPath";
 import {arrivalFlaps,canGoAround,CircuitGuide,gearRun,glideStation,landingOffer} from "./circuitGuide";
@@ -82,12 +82,15 @@ const actions:Partial<Record<Phase,string>>={
 export class Circuit{
   // Both fields use east (u), south (v). The origin for 36 is the city origin.
   alder=false;
+  private push18:ReturnType<typeof pushFromStand>|undefined=undefined;
+  get outbound18(){return !!this.push18;}
+  get towing18(){return this.outbound18 && this.phase!=="manual";}
   phase:Phase="docked";
   private selectedRunway:Runway="27R";
   get runway(){return this.selectedRunway;}
   get eastbound(){return this.runway==="09L";}
   get canChooseRunway(){
-    return !this.passenger && (this.phase==="docked" || this.phase==="bridges" || this.phase==="clear");
+    return !this.alder && !this.passenger && (this.phase==="docked" || this.phase==="bridges" || this.phase==="clear");
   }
   chooseRunway(runway:Runway){
     // The direction of pushback commits the aircraft to its entry.
@@ -185,12 +188,19 @@ export class Circuit{
   }
   get parkBrake(){
     if(this.manual)return this.manual.park;
+    if(this.towing18)return this.phase!=="push";
     return this.phase==="docked" || this.phase==="bridges" || this.phase==="clear" ||
       this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
       this.phase==="parked" || this.phase==="shutdown" || this.phase==="off" ||
       this.phase==="boarding" || this.phase==="complete";
   }
   get prompt(){
+    if(this.towing18){
+      if(this.phase==="clear")return "Push back";
+      if(this.phase==="hold")return "Enter 18";
+      if(this.phase==="start" && !this.sequence)return "Start engines";
+      return;
+    }
     if(this.phase==="idle")return "Taxi to "+this.runway;
     return this.sequence && this.phase==="start" ? undefined:actions[this.phase];
   }
@@ -208,7 +218,7 @@ export class Circuit{
   }
   get exitName(){return this.plannedRoute?.name??(this.eastbound ? "E3":"E2");}
   get landingRunway(){
-    if(this.alder)return "36";
+    if(this.alder)return this.outbound18 && !approachSignal(this) ? "18":"36";
     const west=this.plannedRoute?.west;
     return approachSignal(this)?.runway??(west===undefined ? this.runway:west ? "27R":"09L");
   }
@@ -221,14 +231,26 @@ export class Circuit{
   }
   taxiPose(ahead=0){
     const d=this.distance+ahead;
+    if(this.push18)return this.push18(d);
     if(this.standArrival)return this.standArrival.pose(d);
     return this.arrival ? this.arrival.pose(d):inbound(d);
   }
   get caption(){
     if(this.alder){
       if(this.taxiingIn)return this.phase==="parking" ? "W1 · Parking":"Taxi D to W1";
+      if(this.towing18){
+        switch(this.phase){
+          case "shutdown":return "W1 · Shutting down";
+          case "off":return "W1 · Coupling tug";
+          case "clear":return "W1 · Tug connected";
+          case "push":return this.distance<tailHold ? "Pushback · D":"Lining up · 18";
+          case "hold":return "Holding short · 18";
+          case "release":return "18 · Tug clearing";
+          case "start":return "18 · Engine start";
+        }
+      }
       if(this.manual?.park && onStand(this))return "W1 · Park brake set";
-      return "Port Alder · 36";
+      return "Port Alder · "+this.landingRunway;
     }
     if(this.guide?.initial)return "Go-around · "+this.runway;
     if(this.guide?.leg==="final" && (Math.abs(this.v)>5 ||
@@ -247,6 +269,20 @@ export class Circuit{
   get standOption(){
     if(this.alder && this.canJoinTaxi)return joinStand(this,this.speed);
   }
+  get canTurnAround(){
+    return this.alder && this.canJoinTaxi && !!this.manual?.park && !this.speed &&
+      !this.manual.throttle && onStand(this);
+  }
+  prepare18(){
+    if(!this.canTurnAround)return;
+    this.push18=pushFromStand(this);
+    this.manual=undefined;
+    this.sequence=false;
+    this.distance=this.lever=this.thrust=0;
+    this.motion.slip=this.motion.lateral=0;
+    this.started.fill(false);
+    this.change("shutdown");
+  }
   get taxiOption(){
     if(this.alder || !this.canJoinTaxi)return;
     return taxiJoin(this.u,this.v,this.yaw,this.speed,this.arrival?.route);
@@ -257,6 +293,7 @@ export class Circuit{
     if(this.alder){
       const join=this.standOption;
       if(!join || label!==join.label)return;
+      this.push18=undefined;
       this.standArrival=join;
       this.distance=join.start;
       this.manual=undefined;
@@ -275,6 +312,7 @@ export class Circuit{
     this.change(join.phase);
   }
   get canTakeControls(){
+    if(this.towing18)return false;
     return !!this.guide || this.taxiingIn || ["idle","taxi","hold","lineup","ready","roll","climb","ridge","coast","turn","final","flare","land"].includes(this.phase);
   }
   get canGoAround(){return !this.alder && canGoAround(this);}
@@ -384,6 +422,11 @@ export class Circuit{
   }
   command(){
     if(this.passenger)return;
+    if(this.towing18){
+      if(this.phase==="clear" || this.phase==="hold")this.change("push");
+      else if(this.phase==="start" && !this.sequence){this.sequence=true;this.timer=0;}
+      return;
+    }
     switch(this.phase){
       case "docked":this.change("bridges");break;
       case "clear":this.change("push");break;
@@ -434,7 +477,7 @@ export class Circuit{
     this.timer+=dt;
     // Take the ground supply off line for pushback and restore it when
     // docking. Practice starts on the runway with engine power established.
-    const support=this.phase==="bridges" || this.phase==="clear" || this.phase==="push" ||
+    const support=this.towing18 || this.phase==="bridges" || this.phase==="clear" || this.phase==="push" ||
       this.phase==="release" || this.phase==="start" || this.phase==="idle" ||
       this.taxiingIn || this.approachingStand || this.phase==="parked" || this.phase==="shutdown" || this.phase==="off";
     const supplied=this.fuel.remaining>0;
@@ -479,7 +522,7 @@ export class Circuit{
       return;
     }
     const knots=this.airspeed*1.94384;
-    if(this.phase==="idle" || this.phase==="taxi")this.highLift.select(2,knots);
+    if(this.phase==="idle" || this.phase==="taxi" || (this.towing18 && this.phase==="start"))this.highLift.select(2,knots);
     if((this.phase==="climb" && this.height>255) || this.taxiingIn)this.highLift.select(0,knots);
     if(this.phase==="coast" || this.phase==="turn" || this.phase==="final")arrivalFlaps(this,glideStation-this.distance,knots);
     this.highLift.advance(dt,knots,this.height>0,this.pitch-Math.atan2(this.climbRate,this.airspeed));
@@ -491,17 +534,30 @@ export class Circuit{
         if(!this.bridge)this.change("clear");
         break;
       case "push":{
+        if(this.push18){
+          const short=this.distance<tailHold;
+          const done=this.ground(short ? tailHold:standStop,2,.42,dt);
+          Object.assign(this,this.push18(this.distance));
+          if(done)this.change(short ? "hold":"release");
+          break;
+        }
         const done=this.ground(pushEnd,2,.42,dt);
         Object.assign(this,pushPose(this.distance,this.eastbound ? -1:1));
         if(done)this.change("release");
         break;
       }
       case "release":
-        this.tow=smooth(this.timer/17);
+        this.tow=smooth(this.timer/(this.towing18 ? tugClearTime:17));
         if(this.tow===1)this.change("start");
         break;
       case "start":
-        if(this.n1.every(value=>value>=idle))this.change("idle");
+        if(this.n1.every(value=>value>=idle)){
+          if(!this.towing18)this.change("idle");
+          else if(this.highLift.flap===this.highLift.flapTarget && this.highLift.slat===this.highLift.slatTarget){
+            this.sequence=false;
+            this.enterManualFlight();
+          }
+        }
         break;
       case "taxi":
       case "lineup":{
@@ -611,7 +667,21 @@ export class Circuit{
         break;
       }
       case "shutdown":
-        if(this.n1.every(n=>n===0))this.change("off");
+        if(this.n1.every(n=>n===0)){
+          // The W1 service action explicitly selects the light dispatch.
+          // Compress the fuel exchange, keeping brake heat and flight time.
+          if(this.towing18){
+            this.fuel.block=20000;
+            this.fuel.used=0;
+          }
+          this.change("off");
+        }
+        break;
+      case "off":
+        if(this.towing18){
+          this.tow=1-smooth(this.timer/hookTime);
+          if(!this.tow && this.apu.available)this.change("clear");
+        }
         break;
       case "boarding":
         this.bridge=smooth(this.timer/8);

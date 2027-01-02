@@ -14,7 +14,7 @@ import { fieldEdges } from "./fieldEdges";
 import { stands } from "./traffic";
 import { kiosk, lookout } from "./pattern";
 import { visitorEntrance, paintVisitorDrive } from "./visitorEntrance";
-import {wideStand} from "../../aircraft/alderStand";
+import {standMasts,wideStand} from "../../aircraft/alderStand";
 import {approach,level} from "../inside/addresses";
 
 const steel="#415166",pale="#eeeeea",amber="#ffbf33",teal="#137d87";
@@ -70,6 +70,17 @@ function directions(city:City){
   for(const {name,x} of exits)board(name,x+34,taxi.hold-3,false);
   board("D",wideStand.x+wideStand.radius+16,taxi.hold-3,false);
   board("APRON",arrivalExit.x+2,taxi.parallel-24,true);
+  for(const s of [-1,1])for(const u of standMasts){
+    const x=wideStand.x+s*(wideStand.halfWidth-2),z=-u;
+    city.box("#a3a398",x,.42,z,1.26,.84,1.26);
+    city.part("column",steel,x,9.8,z,.36,18,.36);
+    city.box("#394553",x,18.8,z,.64,1.39,4.04);
+    for(const dz of [-1.4,-.47,.47,1.4]){
+      city.part("light","#fff7e1",x-s*.34,18.8,z+dz,.09,1.08,.79);
+    }
+    city.part("light","#ff4737",x,19.62,z,.22,.26,.22);
+    city.solids.add(x,z,1.26,1.26,19.75);
+  }
 }
 
 function ramp(city:City) {

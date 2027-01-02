@@ -20,6 +20,7 @@ import {sceneResolution} from "../../city/resolution";
 import {rainfall} from "../../city/weather/rain";
 import {bayPoint} from "../gannet";
 import {towModel} from "../jet/tractor";
+import {tractorPose} from "./alderTaxi";
 import {widebody} from "./airframe";
 import {exteriorViews} from "./externalCameras";
 import {signalLights} from "./signals";
@@ -87,6 +88,7 @@ function passenger(target:Preset):target is CabinView{return target==="Main deck
 export type Camera=Preset|"Tour";
 function guided(s:Circuit,rate:number):Preset{
   if(s.pilot)return "Cockpit";
+  if(s.towing18)return s.phase==="start" ? "Engines":s.phase==="push" || s.phase==="hold" ? "Tail cam":"Front";
   const phase=s.guide?.leg??s.phase;
   // Keep one continuous shot on accelerated playback. A chosen
   // inspection, cockpit or window camera always stays with its user.
@@ -399,7 +401,15 @@ export function flightScene(host:HTMLDivElement,s:Circuit,notify:()=>void,unavai
       jet.inlet(s.apu.door);
     }
     tug.root.visible=s.tow<1;
-    if(tug.root.visible){
+    if(s.alder){
+      const t=tractorPose(s);
+      tug.root.visible=s.height<100 && Math.hypot(t.v-s.v,t.u-s.u)<300;
+      if(tug.root.visible){
+        tug.root.position.set(t.v-s.v,-s.height,s.u-t.u);
+        tug.root.rotation.y=t.yaw;
+        tug.move(t.roll,t.steer,s.tow<1 && (s.elapsed*1.5)%1<.25);
+      }
+    }else if(tug.root.visible){
       // Clear the nose toward the apron on either pushback heading.
       const side=s.eastbound ? -1:1;
       const turn=T.MathUtils.smoothstep(s.tow,.06,.61)*Math.PI/2;

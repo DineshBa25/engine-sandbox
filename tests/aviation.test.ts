@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as T from "three";
 import { pavedHalfWidth,strip } from "../src/aircraft/flight";
-import { engines,length,span,trucks } from "../src/aircraft/widebody/dimensions";
-import { standPath,wideStand } from "../src/aircraft/alderStand";
-import { standStop } from "../src/aircraft/widebody/alderTaxi";
+import { engines,length,noseGear,span,trucks } from "../src/aircraft/widebody/dimensions";
+import { southPath,standArc,standPath,wideStand } from "../src/aircraft/alderStand";
+import { standStop,tractorPose } from "../src/aircraft/widebody/alderTaxi";
 import { pivot } from "../src/aircraft/widebody/taxiPath";
 import { sections } from "../src/aircraft/widebody/wingPlan";
 import { arrivalExit, elbow, exits, paved, returnLane, taxi } from "../src/aircraft/taxiways";
@@ -52,9 +52,9 @@ test("the full-size A380 clears the 36 corridor and the visitor bay stays outsid
   assert.ok(driver.z<taxi.parallel-22 && Math.abs(driver.x-exits[0].x)>8);
 });
 
-test("D to W1 keeps the engines and all wheel pairs over pavement and clears the airport obstacles",()=>{
-  for(let d=-50;d<=standStop;d+=.5){
-    const {u,v,yaw}=standPath(d),sn=Math.sin(yaw),cs=Math.cos(yaw);
+test("both D curves keep the engines and all wheel pairs on pavement and clear the apron masts",()=>{
+  for(const path of [standPath,southPath])for(let d=-50;d<=standStop;d+=.5){
+    const {u,v,yaw}=path(d),sn=Math.sin(yaw),cs=Math.cos(yaw);
     const station=(x:number,z:number)=>[v+(x-pivot)*cs+z*sn,-u-(x-pivot)*sn+z*cs] as const;
     for(const truck of trucks)for(const [i,dx] of truck.axles.entries()){
       for(const side of [-1,1]){
@@ -62,9 +62,11 @@ test("D to W1 keeps the engines and all wheel pairs over pavement and clears the
         assert.ok(paved(...wheel,truck.width/2));
       }
     }
-    for(const e of engines){
-      const point=station(e.x,e.z);
-      assert.ok(paved(...point,2));
+    // The engine coordinates mark the inlet. The rear of the cowl
+    // cuts closer to the inner corner as the main gear turns.
+    for(const e of engines)for(const aft of [0,1.2,2.45,3.01,4.32,5.36]){
+      const point=station(e.x+aft,e.z);
+      assert.ok(paved(...point,3.5)); // 2 m radius and 1.5 m spare
       assert.ok(!city.solids.blocked(...point,0,2));
     }
     const [,lead,trail]=sections[sections.length-1];
@@ -73,6 +75,23 @@ test("D to W1 keeps the engines and all wheel pairs over pavement and clears the
     for(let x=0;x<length;x+=4)assert.ok(!city.solids.blocked(...station(x,0),0,4));
   }
   assert.ok(wideStand.stop<wideStand.end-10);
+});
+
+test("the W1 tractor clears the nose, follows D and returns to its equipment box on pavement",()=>{
+  for(const phase of ["off","push","release"]){
+    for(let i=0;i<=640;i++){
+      const f=i/640;
+      const d=phase==="push" ? (1-f)*standStop:phase==="off" ? standStop:0;
+      const tractor=tractorPose({...southPath(d),phase,distance:standStop-d,
+        tow:phase==="push" ? 0:phase==="off" ? 1-f:f,
+        steering:d>0 && d<standArc ? Math.atan((pivot-noseGear)/wideStand.radius):0});
+      for(const body of [0,4.3,6.9,9.5]){
+        const x=tractor.v-body*Math.cos(tractor.yaw),z=-tractor.u+body*Math.sin(tractor.yaw);
+        assert.ok(paved(x,z,1.1));
+        assert.ok(!city.solids.blocked(x,z,0,1.15));
+      }
+    }
+  }
 });
 
 test("the circuit closes at flying speed without hitting buildings, crossing tracks or missing the landing zone",()=>{

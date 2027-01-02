@@ -205,8 +205,8 @@ function Flight(){
       startAt(runway);
     }}>Final {runway}</TouchButton>);
   const setup=<FlightSetup controls={controls} jet runway27 alder380={s.alder}>
-    {s.alder && <section className="flight-choice">Port Alder · 36
-      <small>Runway 36 · {(strip.start-strip.end).toLocaleString("en-US")} × {2*strip.halfWidth} m. Departure starts with 20 t of fuel. Use full thrust. On final, use idle at 40 ft and brake promptly after touchdown.</small>
+    {s.alder && <section className="flight-choice">Port Alder · 18/36
+      <small>{(strip.start-strip.end).toLocaleString("en-US")} × {2*strip.halfWidth} m. On final for 36, idle at 40 ft and brake promptly. Taxi D to W1 and set the brake. Prepare 18 shuts down the engines and sets 20 t of fuel. For either departure, use full thrust.</small>
     </section>}
     {s.canChooseRunway && <section className="flight-choice" data-setting="Circuit runway">
       Circuit runway
@@ -230,14 +230,17 @@ function Flight(){
     windZ:motion.east,windSouthKt:motion.south};
   const label=s.caption;
   const action=s.prompt && <TouchButton key={s.phase} className="primary" disabled={paused} onClick={command}>{s.prompt}</TouchButton>;
-  const status=s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
+  const status=s.towing18 && s.phase==="hold" ? "Check runway clear":
+    s.towing18 && s.phase==="clear" ? "20 t · Flaps 2 on start":
+    s.towing18 && s.phase==="release" ? "Park brake set":
+    s.check.axis ? `Check ${s.check.axis} · ${s.check.label}`:
     s.phase==="parking" ? s.toStop.toFixed(1)+" m to stop":
     view==="Main deck" || upper ? "Tap for aisle or window":
     view==="Panel" ? "Tap a display":view==="Fuel" && s.canLoad ? "Tap a fuel load":
     view==="Pedestal" ? manual ? "Drag speed brake or flaps":"Engine masters":
     view==="Cockpit" ? "Drag to look":undefined;
   const playback=!flight && <TouchButton aria-label="Playback speed" onClick={()=>rate(speed===1 ? 4:speed===4 ? 10:1)}>{speed}x speed</TouchButton>;
-  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight ? "Restart "+(s.alder ? "36":s.runway):"Fly manually"}</TouchButton>;
+  const startManual=<TouchButton onClick={()=>startAt("runway")}>{flight || s.alder ? "Restart "+(s.alder ? "36":s.runway):"Fly manually"}</TouchButton>;
   const rewind=flight?.canRewind && <TouchButton className={flight.failed ? "primary":undefined}
     title="Go back about 15 seconds in this flight" onClick={()=>{
       pilot.release();flight.rewind(s);scene.current?.invalidate();refresh();
@@ -256,6 +259,10 @@ function Flight(){
   const taxi=flight && (s.alder ? s.standOption:s.taxiOption);
   const offerTaxi=taxi && (taxi.start>=0 || flight?.touchdown!==undefined);
   function taxiButton(compact=false){
+    if(s.canTurnAround && !paused)return <TouchButton className="enter-terminal" aria-label="Prepare 18 with 20 t"
+      title="Shut down at W1, set 20 t of fuel and connect the tug for runway 18" onClick={()=>{
+        pilot.release();rate(1);s.prepare18();refresh();
+      }}>{compact ? "Prepare 18 · 20 t":<>W1<span>Prepare 18 · 20 t ›</span></>}</TouchButton>;
     if(!taxi || paused)return;
     const action=taxi.phase==="parked" ? "On stand":flight?.park ? "Release park":"Guidance";
     return <TouchButton key={taxi.label} className="enter-terminal" title={action+" · "+taxi.label} onClick={()=>{
@@ -279,7 +286,7 @@ function Flight(){
       {person ? <TerminalWalk p={person} sim={{paused,board,redraw:refresh,state:s,toggle:()=>pause(!paused)}}/> : hud ? <FlightHud controls={controls} data={data} guided={!flight} paused={paused} pause={()=>pause(!paused)}
         approach={manual && scene.current?.forwardView() && <ApproachScale signal={signal}/>}
         adjustments={adjust} warning={flight?.warning(s)}
-        advisory={visit || (offerTaxi && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
+        advisory={visit || ((s.canTurnAround || offerTaxi) && taxiButton()) || (stopped && recoveryButton(true)) || flight?.cue(s)}
         nav={nav} cameras={cameraBar} menu={<>
           {airport}
           {retry}

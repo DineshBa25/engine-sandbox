@@ -1,5 +1,5 @@
-import {standArc,standPath,wideStand} from "../alderStand";
-import {noseGear} from "./dimensions";
+import {southPath,standArc,standPath,tugHome,wideStand} from "../alderStand";
+import {length,noseGear} from "./dimensions";
 import {pivot} from "./taxiPath";
 
 export const standStop=standArc+wideStand.stop-wideStand.radius+noseGear-pivot;
@@ -52,4 +52,40 @@ export function joinStand({u,v,yaw}:Pose,speed:number){
 export function onStand({u,v,yaw}:Pose){
   return Math.abs(u-(wideStand.stop+noseGear-pivot))<.3 &&
     Math.abs(v-wideStand.x)<.4 && Math.cos(yaw+halfTurn)>.99999;
+}
+
+// Stop the tail three metres before the solid runway holding bar.
+export const tailHold=wideStand.stop+noseGear-length-wideStand.hold-3;
+const wheelbase=pivot-noseGear;
+const turnRadius=12;
+const lead=wideStand.radius-wheelbase-turnRadius;
+const bend=halfTurn*turnRadius;
+const returnLength=lead+bend+tugHome-turnRadius;
+export const tugClearTime=43,hookTime=12;
+
+// Preserve the pilot's original pose and yaw revolution on coupling.
+// Take out a small manual parking error before reaching the bend.
+export function pushFromStand(start:Pose){
+  const p=southPath(standStop),turn=Math.round((start.yaw-p.yaw)/(2*Math.PI))*2*Math.PI;
+  const du=start.u-p.u,dv=start.v-p.v,angle=start.yaw-p.yaw-turn;
+  return (distance:number)=>{
+    const pose=southPath(standStop-distance);
+    const t=Math.min(1,distance/36),blend=(1-t)**2*(1+2*t);
+    return {u:pose.u+blend*du,v:pose.v+blend*dv,yaw:pose.yaw+turn+blend*angle};
+  };
+}
+
+// The drawbar pivots at the nose gear. After release the tug drives
+// straight, turns onto D, then returns to the same marked equipment box.
+export function tractorPose(s:Pose & {phase:string;steering:number;tow:number;distance:number}){
+  if(s.phase==="release"){
+    const d=s.tow*returnLength,a=Math.min(halfTurn,Math.max(0,(d-lead)/turnRadius));
+    return {u:turnRadius*(1-Math.cos(a))+Math.max(0,d-lead-bend),
+      v:wideStand.x-turnRadius+Math.min(0,d-lead)+turnRadius*Math.sin(a),
+      yaw:-Math.PI+a,roll:d-standStop,steer:a>0 && a<halfTurn ? .24:0};
+  }
+  if(s.tow>=1)return {u:tugHome,v:wideStand.x,yaw:-halfTurn,roll:0,steer:0};
+  const u=s.u-wheelbase*Math.sin(s.yaw),v=s.v-wheelbase*Math.cos(s.yaw);
+  return {u:u+(tugHome-u)*s.tow,v:v+(wideStand.x-v)*s.tow,
+    yaw:s.yaw+s.steering,roll:(tugHome-wideStand.stop)*s.tow-s.distance,steer:0};
 }

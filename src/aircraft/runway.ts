@@ -71,13 +71,14 @@ function* pavement(random: () => number) {
       const tread=i%4<2 ? -1:1;
       c.fillRect(x-s*(300+random()*260),tread*(1+random()*6),-s*(10+random()*40),.22);
     }
-    // D turns right from 36. Its main-gear arc continues onto the
-    // adjoining taxi surface, clipped here by the edge of the texture.
+    // D receives a right turn from 36 and a pushback facing 18.
     const {x:exit,radius:r}=wideStand;
     c.fillStyle="#4c515a";
     c.fillRect(exit-throat,-pavedHalfWidth,2*throat,strip.shoulder+1);
     c.beginPath();
     c.arc(exit+r,-r,r,Math.PI/2,Math.PI);
+    c.moveTo(exit-r,0);
+    c.arc(exit-r,-r,r,Math.PI/2,0,true);
     c.lineWidth=.58;c.strokeStyle="#382c1d";c.stroke();
     c.lineWidth=.3;c.strokeStyle="#ffc345";c.stroke();
     for(const {x} of exits){
@@ -107,7 +108,7 @@ export function* buildRunway(world: T.Group, random: () => number, lamps:{value:
   runway.receiveShadow = true;
   approachLights(world,lamps,front);
   returnTaxiway(world,front);
-  wideApron(world,front);
+  wideApron(world,front,lamps);
   const amber = paint("#ffba27");
   for (const {x} of exits) {
     if(x!==arrivalExit.x)box(world,amber,[x,0,(taxi.apron-pavedHalfWidth)/2],[.25,.009,-taxi.apron-pavedHalfWidth]);

@@ -5,7 +5,7 @@
   .flight-hud[data-large=true] {
     --room:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 2 * var(--edge));
     --throw:min(49dvh,var(--room) - 144px,310px);
-    & .hud-options .go-around, & .hud-auto button { min-height:44px; }
+    & .hud-options .go-around, & .hud-auto button, & .hud-message .enter-terminal { min-height:44px; }
   }
   /* Use the clear area below trim and flaps. Even with a notch or
      a raised layout, keep the yoke marker below the centre sightline. */

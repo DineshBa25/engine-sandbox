@@ -76,7 +76,15 @@ In Road view, use the upper-left menu to open **Vehicle tools → Aircraft → A
 
 Port Alder has a 1,740 × 60 m runway with another 7.5 m of paved shoulder on each side. This is a short-field challenge with a light 20 t fuel load. For departure use full thrust and rotate at the displayed speed. To approach over the farms, choose **Flight menu → Final 36**. Try **Flare assist** in flight control settings. Bring thrust to idle at 40 ft and brake promptly on touchdown.
 
-To park, stay near the centreline and stop before the turn onto D. Leave thrust at idle and stow reverse. Choose **Taxi D to W1** to follow the lead-off to the widebody apron. Guidance stops the nose wheels at the mark and sets the parking brake. W1 is an arrival stand. Restart on 36 to depart again or select **Gannet Bay · B3** for pushback and a guided circuit. By car, **Airfield** takes you to visitor parking beside the terminal access lane.
+To park, stay near the centreline and stop before the turn onto D. Leave thrust at idle and stow reverse. Choose **Taxi D to W1** to follow the lead-off to the widebody apron. Guidance stops the nose wheels at the mark and sets the parking brake. By car, **Airfield** takes you to visitor parking beside the terminal access lane.
+
+To depart again from W1 in the same flight, keep the brake set and thrust at zero.
+
+1. Select **Prepare 18 · 20 t**. The engines shut down, the fuel load changes to 20 tonnes and the tug connects. You can use **Playback speed** during ground handling.
+2. Choose **Push back**. The tow stops short of the runway. Check both directions before selecting **Enter 18**.
+3. Once the tug clears, choose **Start engines**. Wait for all four engines to reach idle and the flaps to reach 2. At **Release park**, tap **Park** and apply full thrust. Rotate at the indicated speed. Runway 18 has 1,606 m left from this intersection.
+
+For a guided circuit choose **Gannet Bay · B3**. Switching airports begins a new flight.
 
 For a short visit, park, choose **Walk → Buildings** and search for **Orchard Farm**. Select **Orchard Farm / South Inlet** to arrive just outside the garden gate. Your vehicle stays where you parked it. Choose **Back to car** to return.
 
