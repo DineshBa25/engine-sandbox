@@ -8,6 +8,8 @@ Stop the car and choose **Walk**. The map stays on the left. Use **Back to car**
 
 For a drive from your current position, open **Map → Directions** and choose **Harbor drive** under **All** or **City**. **Fast travel** moves the car to a selected stop. The map and driving settings show **Brakes on** while they hold the car. Close either with **×** or **Esc**.
 
+In Road view the first line shows the next maneuver and how far away it is. At 360 px of road view width and up, the street name appears alongside it. The second line shows the destination and the distance remaining on this leg. On Harbor drive **2/5** means you are heading to the second stop.
+
 On wide screens you can browse destinations beside the chart. On a narrow phone, choose **All** to bring back the chart, time and weather after filtering. Scroll down for more stops and the aircraft selector. Closing the selector takes you back to the same button. Reopening the map takes you to the top of the selected category.
 
 Open **Driving controls → Go to → Vehicle tuning** and press **Vehicle tuning**. The car stays braked while you adjust it. **Back** returns to the same spot in Driving controls. **Done** closes both panels. **Reset tuning** restores the current car's defaults and leaves your touch layout alone.

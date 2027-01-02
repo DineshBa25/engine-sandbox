@@ -4,7 +4,7 @@ Start each checkpoint with the open defects and the latest measured results. Kee
 
 ## Current focus · One interface for desktop and Android
 
-Refine the current game before expanding it. Use the same visual language, controls and terminology in the desktop browser, mobile browser and packaged app. Adapt the spacing and input areas to the screen and input device. Leave the road and horizon visible. Keep the large transparent touch areas, keyboard shortcuts, controller support, tilt and saved preferences.
+Refine the existing game and expand the Port Alder airfield to accommodate the A380. Use the same visual language, controls and terminology in the desktop browser, mobile browser and packaged app. Adapt the spacing and input areas to the screen and input device. Leave the road and horizon visible. Keep the large transparent touch areas, keyboard shortcuts, controller support, tilt and saved preferences.
 
 - [x] Compare the driving and walking controls side by side, including the change between modes. Fix inconsistent labels, states, spacing and alignment.
 - [x] Align the city map and driving settings headers, keep the route reachable and check map controls with a keyboard and touch.
@@ -12,9 +12,12 @@ Refine the current game before expanding it. Use the same visual language, contr
 - [x] Share the camera action across Vehicle tools and Road view. Align the tuning sliders and units between the engineering and driving panels, keep the vehicle and brake status visible and restore focus on Back.
 - [x] Align the controller and tilt panels, keep both gamepad adjustments visible on short screens and preserve the gamepad when a motion request fails.
 - [x] Share the driving, tuning and flight slider layout and pinned settings header. Correct the scope of City graphics and Brake response for all three aircraft.
+- [x] Check Harbor drive at Pine Hills on compact phones. Keep the full remaining distance and Walk in reach and show the next street on larger layouts.
+- [ ] Enlarge Port Alder airport for the A380. Check runway length and width, shoulders, turn clearances, taxiways, stand and apron against all four engines, both wingtips and every wheel truck. Fly a departure and landing, check ground access, preserve the Skyhawk and 738 and keep streets connected.
+- [ ] Convert excess curb parking to a second working lane in each direction on busy streets. Start with continuous corridors. Keep appropriate bays at destinations and keep local streets two-way. Check merges, lane choices, crossing times, signs, parking, traffic and directions in both directions.
 - [ ] Check the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.
-- [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm. Keep expansion work on hold.
+- [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm.
 
 ## Existing city routes
 

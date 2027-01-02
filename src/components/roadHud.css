@@ -132,22 +132,50 @@
   width:var(--road-hit); height:var(--road-hit); font-size:0; gap:0; padding:0;
 }
 .vehicle-scene:has(.road-hud) .live-radio kbd { display:none; }
-/* Leave the row of buttons free even when a long route name is active. */
+/* Reserve the same space in the street action row as the directions
+   panel uses. Walk fits alongside it. Longer actions such as refuelling
+   wrap below it instead of covering the route or the close button. */
+.vehicle-scene:has(.road-hud) {
+  --route-width:min(268px, calc(100cqw - 2 * var(--road-edge) - 97px));
+}
+#root .vehicle-scene:has(.road-hud):has(.route-cue) .street-actions {
+  width:100%; pointer-events:none;
+  &::before {
+    content:""; flex:0 0 var(--route-width); height:var(--road-hit); margin-right:auto;
+  }
+  & > * { pointer-events:auto; }
+}
 .vehicle-scene:has(.road-hud) .route-cue {
   position:absolute; top:100%; left:calc(-6px - var(--road-primary));
-  width:min(255px, calc(100cqw - 2 * var(--road-edge) - 124px)); gap:4px;
+  width:var(--route-width); gap:3px; padding-left:9px;
   height:var(--road-hit); border-radius:10px; background:var(--road-tint);
 }
 .vehicle-scene:has(.road-hud) .route-cue div {
-  min-width:0; flex:1; gap:0; padding:0;
+  min-width:0; flex:1; gap:0 8px; padding:0;
 }
 .vehicle-scene:has(.road-hud) .route-cue :is(span,strong) {
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .vehicle-scene:has(.road-hud) .route-cue strong { font-size:12px; }
-.vehicle-scene:has(.road-hud) .route-street { display:none; }
+@container stage (width < 360px) {
+  .vehicle-scene:has(.road-hud) .route-street {
+    position:absolute; width:1px; height:1px; clip-path:inset(50%);
+  }
+}
+.vehicle-scene:has(.road-hud) .route-leg {
+  grid-column:1/-1; display:flex; gap:4px;
+  & > span + span { flex:none; }
+}
+@container stage (min-width:360px) {
+  .vehicle-scene:has(.road-hud) .route-cue div {
+    grid-template-columns:max-content minmax(0,1fr);
+  }
+  .vehicle-scene:has(.road-hud) .route-cue .route-street {
+    display:block; text-align:right; font-size:12px; color:#fff;
+  }
+}
 .vehicle-scene:has(.road-hud) .route-cue button {
-  width:var(--road-hit); height:var(--road-hit); padding:0;
+  flex:none; width:44px; height:var(--road-hit); padding:0;
 }
 #root .vehicle-scene:has(.road-hud) .vehicle-overlay { margin:0; bottom:var(--road-edge); }
 

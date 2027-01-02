@@ -71,8 +71,8 @@ export function chaseFraming(camera: PerspectiveCamera, mount: HTMLElement) {
     const span = stage.height * halfWidth;
     let top = stage.height;
     if (controls.querySelector(".road-wheel")?.getBoundingClientRect().width) {
-      // Wide landscape puts the horn and settings on opposite sides of a
-      // transparent grid track. Only the buttons themselves obscure the car.
+      // Only the buttons obscure the car. The rest of the track above
+      // the signals and shifter is transparent in wide landscape.
       for (const element of controls.querySelectorAll(".signal-buttons,.gear-buttons,.pad-tools button")) {
         const b = element.getBoundingClientRect();
         if (b.width && b.left < middle + span && b.right > middle - span)

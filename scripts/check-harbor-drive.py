@@ -9,6 +9,27 @@ fuel=runpy.run_path(str(Path(__file__).with_name("check-fuel.py")))
 views=fuel["views"]
 
 
+def check_cue(page,cue,label):
+    # A complete textContent check missed the clipped leg distance at 320px.
+    # Inspect the name and distance boxes and both controls on this row.
+    for w,h in [(320,568), (360,640), (568,320), (844,390)]:
+        page.set_viewport_size({"width":w,"height":h})
+        page.evaluate("settle()")
+        assert cue.evaluate("""(cue,width)=>{
+            const leg=cue.querySelector('.route-leg'), street=cue.querySelector('.route-street');
+            const visible=e=>e.clientWidth>1 && e.scrollWidth<=e.clientWidth;
+            const hit=e=>{
+                const r=e.getBoundingClientRect();
+                return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+            };
+            const walk=document.querySelector('.street-switch');
+            return leg.children.length===2 && [...leg.children].every(visible) &&
+                leg.lastElementChild.textContent.includes('km') &&
+                (width<360 || visible(street)) && hit(cue.querySelector('button')) && hit(walk) &&
+                cue.getBoundingClientRect().right<=walk.getBoundingClientRect().left;
+        }""",w),(w,h,label)
+
+
 def check(browser,args):
     page=browser.new_page(viewport={"width":844,"height":390},is_mobile=True,has_touch=True,
                           reduced_motion="reduce")
@@ -52,6 +73,8 @@ def check(browser,args):
     label=cue.inner_text()
     print("Pine Hills",origin,label.splitlines(),flush=True)
     assert "Turn right 50 m" in label and cue.locator(".route-street").text_content()=="Central Ave",label
+    if not args.before:
+        check_cue(page,cue,label)
     if args.capture:
         for w,h in ([(844,390)] if args.before else views["SIZES"]):
             page.set_viewport_size({"width":w,"height":h})

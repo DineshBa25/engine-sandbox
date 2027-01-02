@@ -7191,3 +7191,11 @@ Four matched daylight desktop frames and ten rainy night touch frames retained t
 In a UI check with graphics paused, six samples from Connect gamepad click to layout of both inputs took 170.4, 251.8, 21.7, 83.6, 31.6 and 68.2 ms before and 153.5, 90.5, 62.8, 76.0, 37.4 and 20.9 ms after. The median was 75.9 and 69.4 ms. The host was running other tests. This excludes controller hardware, compositing and display latency.
 
 Navigation to the first simulated driving state took 72.2 → 133.7 s on desktop and 73.8 → 146.2 s on touch. The second pair ran concurrently with the full unit suite. These Chromium runs used software WebGL with a stepped clock and selected rendered frames. They cannot establish device frame rates.
+
+With the other tests stopped, repeated the 844 × 390 Sierra cold start in rain at night. Build 1798870682 ran first in a fresh browser at 73.47 s. Build 1798868467 followed in a second fresh browser at 91.78 s. The initial slowdown did not recur. One sample per build does not establish a speedup.
+
+## Harbor drive directions · 2027-01-02
+
+Compared signed builds 1798870682 and 1798872606 at Pine Hills in Chromium, with a stepped clock and selected WebGL frames. Seven Sierra touch frames at DPR 2 and three Integra desktop frames at DPR 1 matched exactly in draw, mirror draw and triangle counts. At 320 × 568 the leg field went from 124 px for 136 px of content to 146 px with no overflow. The panel stayed 36 px tall. At 1366 × 768 the first rainy frame retained 737 draws including 167 mirror draws and 2,886,575 triangles. JS heap across the ten captures went from 556.9–571.4 to 556.5–568.6 MiB.
+
+With two other simulated drives running, scene initialization took 117.3 and 114.2 seconds on the emulated phone and 148.5 and 165.0 seconds on desktop respectively. The desktop sample was slower. Contention and software rendering limit this comparison. These timings do not establish device performance.

@@ -41,6 +41,8 @@
   border-radius:50%; border:3px solid var(--sim-hot);
 }
 .settings-range input:active { --sim-hot:#ffb49f; }
+/* On stacked rows leave the label and percentage clear of the ring. */
+.range-list .settings-range input[type=range]:focus-visible { outline-offset:-2px; }
 @container responses (width >= 300px) {
   .range-list .settings-range {
     grid-template-columns:var(--range-label,134px) minmax(0,1fr);

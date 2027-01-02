@@ -5338,3 +5338,13 @@ Used Chromium on the packaged frontend from signed APK 1798870682. Emulated touc
 All 1,252 tests passed. Verified APK v2 and v3 signatures with the existing certificate and compared all 76 assets including 20 GLBs with the web build. The manifest requested no Android permissions. A physical phone and hardware controllers remain untested.
 
 Both cars completed automatic shifts with a held brake at 11 touch sizes. The Sierra retained full braking while both horn tones started and stopped. The Integra kept steering through the horn, signals and both cameras, and kept the clutch through upshifts and downshifts. The old multitouch check expected a click for the horn, which is a press-and-hold control. It now observes the two Web Audio oscillators through press and release. This check measures the sound graph, not the acoustic quality. Go to reached the expected items on eight touch layouts and with the desktop window narrowed and restored.
+
+On the public /?city deployment of ab5d956, matched the main app, city, map, navigation and flight bundles against the signed package. Changed the gamepad trigger dead zone from 4% to 5%, rotated the phone and closed settings while holding the accelerator. The car waited for neutral with zero throttle. Started Harbor drive at Pine Hills, drove 23.80 m in the Sierra, stopped before Central Avenue, sounded the horn at full brake, parked, stopped the engine, walked and returned to the car. No blocked travel or browser errors occurred.
+
+## Harbor drive directions · 2027-01-02
+
+The driving display clipped the remaining distance at 320 px, hid the next street on desktop and let Walk overlap the directions with the radio on. Reserved a separate distance field and room for the close button, then made street actions wrap around the same panel width. Street names are visible from 360 px and remain available to screen readers at smaller widths.
+
+Verified signed build 1798872606 in Chromium with the Sierra in daylight and the Integra in rain at night. Selected Harbor drive from the map, changed cameras, used the radio, started the engine, drove and braked before Central Ave, closed directions, parked, walked and returned. The Sierra covered 23.90 m and the Integra 23.04 m without contact. Checked the phone layout at 320, 360, 568 and 844 px and compared tablet and desktop views. All five stop names fit at 320 px in a separate layout check. No physical phone was used.
+
+Type checking, the web build and 110 selected tests passed. Compared all 76 game files in the signed APK with the web output. The v2 and v3 signatures use the existing certificate.

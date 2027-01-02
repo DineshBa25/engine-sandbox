@@ -191,7 +191,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
       {!open && street && guide && <div className="route-cue">
         <div><strong>{guide.instruction}{guide.next>0 && " "+metric(guide.next)}</strong>
           {guide.street && <span className="route-street">{guide.street}</span>}
-          <span>{guide.stage && guide.stage+"/"+scenicStops.length+" · "}{guide.destination}{guide.metres>0 && " · "+metric(guide.metres)}</span>
+          <span className="route-leg">
+            <span>{guide.stage && guide.stage+"/"+scenicStops.length+" · "}{guide.destination}</span>
+            {guide.metres>0 && <span> · {metric(guide.metres)}</span>}
+          </span>
         </div>
         <TouchButton aria-label="End directions" onClick={()=>{
           street.guidance=undefined;
