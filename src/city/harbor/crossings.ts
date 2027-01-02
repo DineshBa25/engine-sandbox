@@ -1,7 +1,7 @@
 import type { RoadUser } from "../fleet/footprint";
 import { crossingCenter, crossingDepth, crownJunction, orchardJunction, pierJunctions, type Junction, type Lane } from "../junctions";
 import type { Resident } from "../people";
-import { curbHeight, curbRamp, rampOffset } from "../paving";
+import { curbHeight, curbRamp, rampOffset, walkWidth } from "../paving";
 import { halfRoad, type Point } from "../plan";
 
 // Distances follow the footpath from the shops (negative) to the
@@ -20,13 +20,24 @@ const onRoad=(v:number,dir:number)=>v*dir> -wait && v*dir<halfRoad+.32;
 const pulses=[1,0,2,0,1,0,2,0,3,0,3,0,0,0,0,0];
 const cycle=.8, warning=Math.ceil(2*halfRoad/1.067)+2;
 
+// The centre of the Marina sidewalk is closer to the kerb than the
+// ramp centreline. Ease between them on the level corner. This leaves
+// room to step to either side without walking along the grass.
+function marinaOffset(v:number){
+  const t=Math.min(1,Math.max(0,(-v-wait)/2));
+  return (walkWidth/2-rampOffset)*t*t*(3-2*t);
+}
+
 function route(arm:Lane,v:number,side:number) {
   if(arm.dz) {
     // Turn toward the guide just beyond the tactile strip. Keep the
     // other half of the landing open between the bench and the gate.
     const start=halfRoad+curbRamp.run+.48,r=1.05;
     const x=arm.from.x+start,z=arm.from.z+ramp,d=v-start;
-    if(d<=0)return {x:x+d,z:z+side,angle:0};
+    if(d<=0){
+      const slope=(marinaOffset(v+.05)-marinaOffset(v-.05))*10;
+      return {x:x+d,z:z+marinaOffset(v)+side,angle:Math.atan(slope)};
+    }
     const a=Math.min(Math.PI/2,d/r);
     return {x:x+r*Math.sin(a),z:z+r*(1-Math.cos(a))+d-r*a+side,angle:a};
   }
@@ -107,10 +118,13 @@ export function pierCrossings() {
       clearing:(node:Junction)=>boolean,vx:number,vz:number) {
     occupied.clear();
     for(const p of paths) {
-      if(p.pause>0) {
+      const resting=p.pause>0;
+      if(resting) {
         p.pause=Math.max(0,p.pause-dt);
         p.walking=false;
-        continue;
+        // The western stop is on a through sidewalk. A resting visitor
+        // can still move aside if someone is walking past.
+        if(!p.arm.dz || p.v>0)continue;
       }
       const {arm,dir,v}=p;
       // Express driver and walker offsets in the same local axes as
@@ -118,7 +132,7 @@ export function pierCrossings() {
       const x=arm.from.x+arm.dx*ramp,z=arm.from.z+arm.dz*ramp;
       const across=driver ? (arm.dz ? driver.z-z:driver.x-x):Infinity;
       const along=driver ? (arm.dz ? driver.x-x:z-driver.z):Infinity;
-      let next=v+dir*p.pace*dt;
+      let next=resting ? v:v+dir*p.pace*dt;
       if(v*dir<=-wait && next*dir>-wait) {
         // Wait behind the tactile strip for traffic already committed.
         // A moving player also needs time to see the crossing and stop.
@@ -131,11 +145,16 @@ export function pierCrossings() {
       const detour=driver && vx*vx+vz*vz<.01 && Math.abs(v)<halfRoad ?
         passStopped(driver,across,along-v,arm,dir):0;
       let target=detour;
-      if(!detour && walker && Math.abs(next)<wait+.9) {
-        const delta=arm.dz ? walker.z-z:walker.x-x;
+      if(!detour && walker && (arm.dz ? next:Math.abs(next))<wait+.9) {
+        const delta=arm.dz ? walker.z-z-marinaOffset(v):walker.x-x;
         const ahead=dir*((arm.dz ? walker.x-x:z-walker.z)-v);
-        if(Math.abs(delta)<1.1 && ahead> -1.15 && ahead<3.3)
-          target=(Math.sign(p.side) || (delta>=0 ? -1:1))*.88;
+        if(Math.abs(delta)<1.1 && ahead>(resting ? -3.3:-1.15) && ahead<3.3){
+          // During the bend, use the side on which the separation is
+          // already increasing, even if the centreline moves past us.
+          const away=arm.dz && v< -wait ? (p.side>delta ? 1:-1):
+            Math.sign(p.side) || (delta>=0 ? -1:1);
+          target=away*.88;
+        }
       }
       const side=p.side+Math.max(-dt,Math.min(dt,target-p.side));
       const pos=route(arm,next,side);

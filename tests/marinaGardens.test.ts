@@ -5,6 +5,7 @@ import {buildNow} from "../src/city/entry";
 import {greenBlock} from "../src/city/neighborhood";
 import {curbHeight,lawnHeight} from "../src/city/paving";
 import {marinaGardens} from "../src/city/park/marina";
+import {trailGuide} from "../src/city/orchardEntry";
 import {atMarina,board,marinaBlock,promenade,shelters} from "../src/city/park/marinaWalk";
 import {scenery} from "../src/city/scenery";
 
@@ -134,4 +135,18 @@ test("the opaque guide faces both directions and stays visible in the rear view"
   city.view.prepare(camera);
   show();
   assert.equal(guide.visible,false);
+  // The separate map across Southport is also a single front face.
+  camera.position.set(trailGuide.x,1.54,trailGuide.z-2);
+  camera.lookAt(trailGuide.x,1.54,trailGuide.z);
+  city.view.prepare(camera);
+  show();
+  assert.ok(guide.visible && guide.layers.test(camera.layers));
+  assert.equal(guide.geometry.drawRange.count,6);
+  const ray=new T.Raycaster();
+  ray.layers.mask=camera.layers.mask;
+  ray.setFromCamera(new T.Vector2(),camera);
+  const hits=ray.intersectObject(guide);
+  assert.equal(hits.length,1);
+  assert.ok(Math.abs(hits[0].face!.normal.z+1)<1e-6);
+  assert.ok(Math.abs(hits[0].distance-1.901)<.001);
 });

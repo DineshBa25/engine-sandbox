@@ -3,6 +3,7 @@ import { canvasMap } from "../aircraft/geometry";
 import { depotAirport, meadowJunctions, meadowPost, orchardJunction, stopBar, stopLanes } from "./junctions";
 import { walkDepth } from "./aviation/fieldWalks";
 import { halfRoad } from "./plan";
+import { walkWidth } from "./paving";
 import type { City } from "./scenery";
 import { roadName, streetAt } from "./streetNames";
 import type { streetBlades } from "./streetSigns";
@@ -51,9 +52,10 @@ export function stopSigns(city:City,blades:ReturnType<typeof streetBlades>) {
     const {to:n,dx,dz}=lane;
     const x=(u:number,v:number)=>n.x-u*dx-v*dz;
     const z=(u:number,v:number)=>n.z-u*dz+v*dx;
-    // The Depot walk starts at the curb. Keep the entire paved width
-    // clear by putting the eastbound assembly on the airfield verge.
-    const post=halfRoad+(n===depotAirport && dz<0 ? walkDepth+.48:.59);
+    // These sidewalks start at the curb. Set the posts back onto the
+    // verge so people can pass each other on the way to the ramps.
+    const walk=n===depotAirport && dz<0 ? walkDepth:n===orchardJunction && dx>0 ? walkWidth:0;
+    const post=halfRoad+(walk ? walk+.48:.59);
     const shared=dx!==0 && meadowJunctions.includes(n);
     const {x:px,z:pz}=shared ? meadowPost(n,dx):{x:x(stopBar,post),z:z(stopBar,post)};
     if(shared){

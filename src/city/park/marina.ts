@@ -67,7 +67,12 @@ function* guide(city:City){
     indices.push(n,n+1,n+2,n+2,n+1,n+3);
   }
   for(const s of [-1,1])panel(board.x,1.386,board.z+s*.113,3.12,.975,s,0,320);
+  const gardenCount=indices.length,offset=positions.length;
   panel(trailGuide.x,1.544,trailGuide.z-.099,2.316,1.4475,-1,336,640);
+  // The boards sit on opposite sides of the street. A single bounding
+  // box would include empty road in both the windscreen and the mirror.
+  const gardenBox=new T.Box3().setFromArray(positions.slice(0,offset));
+  const meadowBox=new T.Box3().setFromArray(positions.slice(offset));
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);
@@ -88,10 +93,16 @@ function* guide(city:City){
   sign.name="Marina Gardens • field guide";
   sign.renderOrder=-1;
   city.world.add(sign);
+  function visible(box:T.Box3){
+    const mask=city.view.streetMask(box);
+    return mask && city.view.detailDistance(box,mask)<245 ? mask:0;
+  }
   return ()=>{
-    const box=geometry.boundingBox!,mask=city.view.streetMask(box);
-    sign.visible=!!mask && city.view.detailDistance(box,mask)<245;
-    sign.layers.mask=mask;
+    const garden=visible(gardenBox),meadow=visible(meadowBox);
+    sign.layers.mask=garden|meadow;
+    sign.visible=!!sign.layers.mask;
+    const start=garden ? 0:gardenCount;
+    geometry.setDrawRange(start,(meadow ? indices.length:gardenCount)-start);
   };
 }
 

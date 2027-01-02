@@ -368,6 +368,29 @@ test("Southport warnings face both approaches and a returning flight preserves t
   }
 });
 
+test("a visitor returning to Marina Gardens passes a walker before the Southport ramp",()=>{
+  const arm=orchardJunction.exits.find(e=>e.dz===1)!;
+  for(const z of [-1139.906,-1140.75,-1141.28]){
+    const visitor=pierCrossings(),data=visitor.snapshot();
+    data.set([-10.39,-2,0,0],12);
+    visitor.restore(data);
+    const walker={x:728.85,z};
+    for(let i=0;i<90;i++){
+      visitor.step(.05,undefined,walker,()=>false,0,0);
+      visitor.draw(walker,p=>{
+        assert.ok(!city.solids.blocked(p.x,p.z,0,.3));
+        // The inside shoulder can dip onto the Marina Way curb ramp.
+        // Stay on the poured surface, clear of the road and raised lawn.
+        const top=city.pavingTops.height(p.x,p.z);
+        assert.ok(top!==undefined && top>0 && top<=curbHeight+1e-6);
+        if(i>22)assert.ok(Math.hypot(p.x-walker.x,p.z-walker.z)>.77);
+      });
+    }
+    assert.ok(visitor.snapshot()[12]<-13);
+    assert.ok(!visitor.occupied.has(arm));
+  }
+});
+
 test("Both Marina sidewalks cross Southport to lit, usable seats at Orchard Walk",()=>{
   const {x,z}=orchardJunction;
   assert.ok(city.solids.blocked(trailGuide.x,trailGuide.z,0,.3));
