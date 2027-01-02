@@ -7144,3 +7144,7 @@ Rendered both packaged frontends in Chromium with the Integra facing Union Squar
 Time to the first testable driving state was 99.3 → 110.1 s on desktop and 101.4 → 163.1 s in landscape. These are single cold software WebGL runs sharing four CPUs with other tests. They include shader compilation before the map opens. Repeat under equal load on a phone before drawing conclusions about startup or frame rate.
 
 On build 1798865827, measured elapsed time from the map button's click event to the chart entering the document with a measurable header. The first open took 87.2 ms on desktop and 161.8 ms on emulated touch. The next three took 17.2–26.7 ms and 28.9–38.9 ms respectively. These samples use the browser's real clock while the simulation clock is controlled. They exclude the time from the initial press to the click and from layout to display.
+
+After switching from the Sierra to walking at 320 × 568 and rotating the open Parking map to 844 × 390, the scroll offset went from 718 px in build 1798865827 to 0 in build 1798867195. The header had hidden 98 px of the 192 px chart. The chart now starts 4 px below the header. Both runs used Chromium touch emulation with the same saved car position.
+
+Both matched frames used 223 draws and 863,650 triangles. The JS heap measured 556.9 and 553.4 MiB respectively.

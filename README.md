@@ -8,7 +8,7 @@ Stop the car and choose **Walk**. The map stays on the left. Use **Back to car**
 
 For a drive from your current position, open **Map → Directions** and choose **Harbor drive** under **All** or **City**. **Fast travel** moves the car to a selected stop. The map and driving settings show **Brakes on** while they hold the car. Close either with **×** or **Esc**.
 
-On wide screens you can browse destinations beside the chart. On a narrow phone, choose **All** to bring back the chart, time and weather after filtering. Scroll down for more stops and the aircraft selector.
+On wide screens you can browse destinations beside the chart. On a narrow phone, choose **All** to bring back the chart, time and weather after filtering. Scroll down for more stops and the aircraft selector. Closing the selector takes you back to the same button. Reopening the map takes you to the top of the selected category.
 
 ## Run the simulator
 

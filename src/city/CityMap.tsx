@@ -117,6 +117,10 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
   const inCar = driving && !street?.pose;
   useLayoutEffect(()=>{
     if (!open) return;
+    // The panel stays mounted as the Map button. A browser may restore its
+    // previous scroll offset when it becomes scrollable again. Keep the
+    // selected category, but start each visit at the chart and first stop.
+    panel.current?.scrollTo(0,0);
     if (street) {
       // Opening and closing between animation frames must also cancel a walk
       // or look gesture. Keep road braking independent of on-foot travel.
@@ -128,9 +132,6 @@ export const CityMap = memo(function CityMap({ vehicle, travel, street, onFlight
       };
     }
     if (onFlightPause) {
-      // The same panel survives closing, travel and changes of orientation.
-      // Always reopen the flight chart at the top, above the destinations.
-      panel.current?.scrollTo(0,0);
       onFlightPause(true);
       return ()=>onFlightPause(false);
     }

@@ -8,6 +8,7 @@ Refine the current game before expanding it. Use the same visual language, contr
 
 - [x] Compare the driving and walking controls side by side, including the change between modes. Fix inconsistent labels, states, spacing and alignment.
 - [x] Align the city map and driving settings headers, keep the route reachable and check map controls with a keyboard and touch.
+- [x] Return to the selected category at the top after closing the map, including across walking and rotation.
 - [ ] Review Vehicle tools, the tuning panel, controller settings and the remaining dialogs for consistent actions, focus, dismissal and safe areas.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.
 - [ ] Refine existing Port Alder streets, buildings and interactions in place. Prioritize visible errors and difficult transitions on Harbor drive and at Orchard Farm. Keep expansion work on hold.

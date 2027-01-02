@@ -5304,3 +5304,9 @@ Checked the map in ten window sizes and twelve layouts with safe insets. With th
 Drove the first approach from Pine Hills with both vehicles. The Integra's cue counted down from 60 to 37 m toward Union Square in daylight. The Sierra faced the other way in nighttime rain and went from 50 to 26 m before Central Avenue. Stopped, reopened the map and ended guidance in both cars. The rest of the round trip remains open.
 
 The suite passed 1,251 tests. TypeScript and the production build passed. Verified the signing certificate, manifest and 76 packaged files in Android build 1798865827. Checked the packaged frontend in Chromium. Testing on a physical Android device is still pending.
+
+### Reopening Parking · 2027-01-02
+
+On the public site, scrolled to the aircraft selector from Parking, closed the selector and map, checked driving settings and switched to walking. Reopening the map and rotating to landscape hid half the chart. The browser had restored the old scroll position. The opening layout effect now resets the map scroll while retaining the filter. Dismissing only the aircraft selector still preserves the current position and focus. Added a check for both cases in `scripts/check-map-aircraft.py`.
+
+The repeat passed on signed build 1798867195 with the same Sierra position. The list also opened at the top on returning to the car. On desktop, reopened Parking with both mouse and keyboard in the Integra, first in daylight and then at night in rain. Parking and Directions stayed selected.

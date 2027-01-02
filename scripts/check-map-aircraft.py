@@ -73,7 +73,17 @@ def check(browser,args):
         assert chart.is_visible()
         assert chart.get_by_role("button",name=opener,exact=True).evaluate("e=>e===document.activeElement")
         print("map",w,h,"pair" if new_tab else "here","passed",flush=True)
+    # Dismissing only the chooser keeps its opener in view. Dismissing the
+    # whole map and returning in portrait should start the list at the top.
+    assert chart.evaluate("e=>e.scrollTop>0")
+    page.keyboard.press("Escape")
+    chart.wait_for(state="hidden")
+    page.set_viewport_size({"width":320,"height":568})
+    tap("Open city map")
+    assert chart.evaluate("e=>e.scrollTop===0")
     page.set_viewport_size({"width":400,"height":320})
+    chart.evaluate("e=>e.scrollTop=e.scrollHeight")
+    page.evaluate("settle()")
     tap("Open aircraft in a second tab")
     with context.expect_page() as opened:
         picker.get_by_role("link",name="Alder Air 738").tap()
