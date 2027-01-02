@@ -120,6 +120,7 @@ function entry(city:City){
     city.turfContact(u,z,.388,.41,.49,.83);
   }
   box(dark,x,1.39,z,3.18,1.09,.19,true);
+  city.view.solidBoard(x,1.39,z,3.18,1.09);
   box(trim,x,1.927,z,3.22,.044,.264,true);
   box(iron,x,1.992,z,3.31,.09,.325,true);
   box(iron,x,.844,z,3.22,.061,.244,true);

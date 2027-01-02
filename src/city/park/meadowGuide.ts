@@ -127,6 +127,7 @@ export function meadowFrame(city:City){
     shade.pool(a,v-.35,5.2,false,.52);
   }
   box(edge,x,1.547,z,2.46,1.62,.17,true);
+  city.view.solidBoard(x,1.547,z,2.46,1.62);
   for(const h of [.771,2.315])box(oak,x,h,z,2.61,.091,.229,true);
   box(cedar,x,2.406,z,3.048,.129,.254,true);
   for(const i of [-2,-1,0,1,2])box(edge,x+.633*i,2.491,z-.055,.098,.115,.642,true);

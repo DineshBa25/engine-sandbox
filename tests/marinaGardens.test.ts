@@ -150,3 +150,35 @@ test("the opaque guide faces both directions and stays visible in the rear view"
   assert.ok(Math.abs(hits[0].face!.normal.z+1)<1e-6);
   assert.ok(Math.abs(hits[0].distance-1.901)<.001);
 });
+
+test("the trail map hides distant blocks only within its backing and for the lens reading it",()=>{
+  const city=scenery(new T.Group());
+  buildNow(marinaGardens)(city);
+  const {x,z}=trailGuide,y=1.547;
+  const lens=new T.PerspectiveCamera(72,1.8,.05,2400);
+  const second=lens.clone();
+  for(const sign of [-1,1]){
+    lens.position.set(x,y,z-3*sign);
+    lens.lookAt(x,y,z);
+    const block=new T.Box3().setFromCenterAndSize(new T.Vector3(x,10,z+300*sign),new T.Vector3(120,20,40));
+    city.view.prepare(lens);
+    assert.equal(city.view.boxMask(block),1);
+    assert.equal(city.view.streetMask(block),0);
+    for(const shift of [[60,0,0],[-60,0,0],[0,60,0],[0,-80,0]] as const)
+      assert.equal(city.view.streetMask(block.clone().translate(new T.Vector3(...shift))),1);
+    // Neither the near face of the guide nor the trees above it disappear.
+    assert.equal(city.view.streetMask(new T.Box3().setFromCenterAndSize(
+      new T.Vector3(x,y,z),new T.Vector3(2.46,1.62,.17))),1);
+    second.position.set(x+2.5,y,z-3*sign);
+    second.lookAt(x+2.5,y,z);
+    city.view.prepare(lens,second);
+    const mask=city.view.streetMask(block);
+    assert.ok((second.layers.mask&mask) && !(lens.layers.mask&mask));
+    lens.near=3.05;
+    lens.updateProjectionMatrix();
+    city.view.prepare(lens);
+    assert.equal(city.view.streetMask(block),1);
+    lens.near=.05;
+    lens.updateProjectionMatrix();
+  }
+});

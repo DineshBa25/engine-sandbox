@@ -20,6 +20,12 @@ export function cityView(world:T.Group) {
     // Stay inside the actual float32 facade even at a grazing angle.
     walls.push(new T.Box3().setFromCenterAndSize(new T.Vector3(x,y,z),new T.Vector3(l,h,w)).expandByScalar(-.12));
   }
+  // For a permanent, opaque sign facing ±Z. Put the rectangle inside
+  // the timber backing so it works from either side, even without text.
+  function solidBoard(x:number,y:number,z:number,width:number,height:number){
+    const dx=width/2-.025,dy=height/2-.025;
+    walls.push(new T.Box3(new T.Vector3(x-dx,y-dy,z),new T.Vector3(x+dx,y+dy,z)));
+  }
   let frontScale=1,rearScale=1;
   let mirrored=false;
   const pending:(()=>void)[]=[];
@@ -202,7 +208,7 @@ export function cityView(world:T.Group) {
     if((mask&mirrorBit) && rearWalls.hides(box))mask&=~mirrorBit;
     return mask;
   }
-  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask,detailDistance,solidWall,streetMask};
+  return {defer,waitForCamera,prepare,sees,intersects,batch,fromCamera,streetRange,boxMask,detailDistance,solidWall,solidBoard,streetMask};
 }
 
 // A view back toward Port Alder from the fields can hit hundreds of
