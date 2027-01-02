@@ -1,9 +1,11 @@
 import * as T from "three";
 import {buildCanvasMap} from "../../aircraft/geometry";
 import {lawnHeight} from "../paving";
+import {trailGuide} from "../orchardEntry";
 import type {City} from "../scenery";
 import {board,promenade,shelters} from "./marinaWalk";
 import {gardenBeds} from "./marinaBeds";
+import {meadowChart,meadowFrame} from "./meadowGuide";
 
 const iron="#1e403d",trim="#d59a52",wood="#a66136",dark="#673920",stone="#947d64";
 
@@ -48,18 +50,27 @@ function enamel(c:CanvasRenderingContext2D){
 // The solid guide is an early depth occluder for the dozens of sprays
 // behind it. The full-size lettering keeps its own 4x oblique filtering.
 function* guide(city:City){
-  const map=yield* buildCanvasMap(1024,320,function*(c){enamel(c);});
+  // The garden and farm share a material and one draw. Leave a gutter
+  // between the two illustrations to keep mip filtering off the trim.
+  const map=yield* buildCanvasMap(1024,976,function*(c){
+    enamel(c);yield;
+    c.save();c.translate(0,336);meadowChart(c);c.restore();
+  });
   const geometry=new T.BufferGeometry();
-  const positions:number[]=[],uv:number[]=[];
-  for(const s of [-1,1]){
+  const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+  function panel(x:number,y:number,z:number,w:number,h:number,s:number,top:number,height:number){
+    const n=positions.length/3;
     for(const up of [0,1])for(const d of [-1,1]){
-      positions.push(board.x+1.56*d*s,1.386+(up-.5)*.975,board.z+s*.113);
-      uv.push(d>0 ? .998:.002,(2+up*316)/320);
+      positions.push(x+w*.5*d*s,y+(up-.5)*h,z);
+      uv.push(d>0 ? .998:.002,1-(top+2+(1-up)*(height-4))/976);
     }
+    indices.push(n,n+1,n+2,n+2,n+1,n+3);
   }
+  for(const s of [-1,1])panel(board.x,1.386,board.z+s*.113,3.12,.975,s,0,320);
+  panel(trailGuide.x,1.544,trailGuide.z-.099,2.316,1.4475,-1,336,640);
   geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
-  geometry.setIndex([0,1,2,2,1,3,4,5,6,6,5,7]);
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   const material=new T.MeshLambertMaterial({map});
@@ -174,6 +185,12 @@ function lantern(city:City,x:number,z:number){
 export function* marinaGardens(city:City){
   const {axis,first}=promenade;
   entry(city);
+  meadowFrame(city);
+  // A narrow windbreak beyond the map. All four trunks stand on
+  // the recessed farm ground, clear of the landing and road verge.
+  for(const [x,z,h,fir,spread] of [[752.5,-1125.8,8.3,0,7.1],[751.2,-1119.3,11.2,1,7.6],
+      [753.1,-1112.2,9.6,0,8.4],[752.2,-1102.4,10.6,0,8.6]])
+    city.tree(x,z,h,!!fir,fir ? "#42684b":h<9 ? "#638642":"#658049",{ground:-.09,spread});
   for(const seat of shelters)arbor(city,seat);
   for(const d of [1.28,10.39,20.6,31.86,42.6,51.12])
     for(const side of [-1,1])lantern(city,axis+side*1.74,first+d);

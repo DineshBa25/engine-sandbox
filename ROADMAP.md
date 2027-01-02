@@ -1211,6 +1211,10 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 
 ### Marina Gardens on the walk to Orchard Farm
 
+- [x] Give both Southport crossings paired warning signs, passive detection and pedestrian confirmation lamps. Preserve saved walks and flashes during a flight handoff.
+- [x] Connect the park sidewalk to the lit trail map. Keep the visitor on the roadside edge so the route between the map, bench and gate stays open.
+- [ ] Check the lanterns in motion on a physical Android phone at minimum and default resolution.
+
 - [x] Join the South Inlet parking bay to the park path, use the same grade for the paving and walking height, and light the route in rain.
 - [x] Build two cedar arbors with working benches, plant the borders and add an illustrated field guide. Check the park from both directions on foot.
 - [x] Reduce the submitted garden geometry separately for the driving and mirror cameras. Preserve nearby flowers and the resolution of the sign.

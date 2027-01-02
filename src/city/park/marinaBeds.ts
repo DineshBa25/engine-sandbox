@@ -2,6 +2,7 @@ import * as T from "three";
 import {cameraGroups} from "../partition";
 import {seeded} from "../plan";
 import {lawnHeight} from "../paving";
+import {trailBeds,trailGuide} from "../orchardEntry";
 import type {City} from "../scenery";
 import {marinaPlants} from "./marinaPlants";
 import {board,promenade,shelters} from "./marinaWalk";
@@ -66,8 +67,8 @@ export function* gardenBeds(city:City){
   // Three-dimensional blooms catch the sun when looking down the path.
   const petals=["#7269f0","#a796ff","#ffbc15","#fffdf2"].map(c=>new T.Color(c));
   const stem=new T.Color("#669040"),heart=new T.Color("#e68b16");
-  function bloom(x:number,z:number,tile:number,h:number){
-    const y=lawnHeight+h,lean=r()*.104-.052;
+  function bloom(x:number,z:number,tile:number,h:number,soil=lawnHeight){
+    const y=soil+h,lean=r()*.104-.052;
     const p=(u:number,v:number,d:number,col:T.Color,light=1)=>
       vertex(x+u,y+v,z+d,7,.5,.5,light,col);
     const i=p(lean,-h,0,stem,.56);
@@ -170,6 +171,30 @@ export function* gardenBeds(city:City){
       finishSpan();
     }
     yield;
+  }
+  // Continue the garden across the road in the low planters beside
+  // the map. Keep the taller camas at the back, clear of the lanterns.
+  for(const {x,z,side,soil} of trailBeds){
+    for(let i=0;i<9;i++){
+      const u=x+side*(i*.087-.412),v=z+.058*(i%2 ? 1:-1);
+      const a=r()*Math.PI,h=.27+r()*.152;
+      const tile=i%3;
+      spray(4,u,soil,v-.045,.396,h*.7,a,.88);
+      spray(tile,u,soil,v,.29,h+.13,a+1.41,1);
+      spray(3,u,soil,v-.138,.353,h*.61,a+.51,1.03,middleLayer);
+      bloom(u,v,tile,h+.15,soil);
+      bloom(u+.048,v-.146,i%2 ? 2:3,h*.67,soil);
+    }
+    finishSpan();
+  }
+  // Shorter wildflowers under the map, rooted beyond the raised pad.
+  for(let i=0;i<36;i++){
+    const x=trailGuide.x+(i-17.5)*.141,z=trailGuide.z+.72+r()*.62;
+    const a=r()*Math.PI,h=.43+r()*.27;
+    spray(i%4 ? 4:2,x,-.104,z,.72,h,a,.91);
+    spray(i%5 ? 3:1,x,-.104,z-.17,.63,h*.83,a+1.57,.94,middleLayer);
+    if(i%3===0)bloom(x,z-.11,i%4,h,-.093);
+    if(i%12===11)finishSpan();
   }
   const geometry=new T.BufferGeometry();
   geometry.setAttribute("position",new T.Float32BufferAttribute(position,3));

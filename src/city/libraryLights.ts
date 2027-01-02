@@ -106,6 +106,8 @@ export function libraryLights(city:City) {
   // A short sloped slab meets the compacted path at the western gate.
   // Account for the farm mesh's 9 cm recess below the street datum.
   const {x:start,z:gate,run,width}=trailhead;
+  for(const side of [-1,1])
+    city.shade.pool(trailhead.fence-.315,gate+side*trailhead.opening/2,4.35,false,.54);
   const drop=curbHeight+.09,len=Math.hypot(run,drop);
   const centre=start+run/2,mid=curbHeight-drop/2;
   const tilt=new Quaternion().setFromAxisAngle(new Vector3(0,0,1),-Math.atan2(drop,run));

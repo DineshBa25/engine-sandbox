@@ -1,6 +1,7 @@
 import {roseShade} from "./roseShade";
 import * as T from "three";
 import type {Lighting} from "../lighting";
+import {trailhead} from "../orchardEntry";
 import {finishes} from "./farmhouse";
 import {dairyGlow} from "./pastureLayout";
 import {pathGlow,slate} from "./kitchenWalk";
@@ -270,6 +271,20 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
       }
     `).replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
        totalEmissiveRadiance+=vec3(.93,.528,.178)*lighted;
+       // The gate uses the rail batch's survey coordinates even after
+       // rebasing. Cut off the warm spill above the two lantern hoods.
+       if(farmNight>.001 && abs(vFinish.x-${trailhead.fence})<3. &&
+          abs(vFinish.z-(${trailhead.z.toFixed(2)}))<4.){
+         vec3 gate=vFinish.xyz-vec3(${trailhead.fence},1.877,${trailhead.z.toFixed(2)});
+         vec3 d=vec3(gate.x+.315,gate.y,abs(gate.z)-${trailhead.opening/2});
+         float r=dot(d,d);
+         float warm=.41*(1.-smoothstep(.06,.47,d.y))*(1.-smoothstep(.85,5.,r))/(.18+r);
+         float strip=max(abs(gate.z)-1.18,0.);
+         float lip=max(abs(gate.x)-.19,0.);
+         float fall=1.101-gate.y;
+         warm+=.47*smoothstep(-.07,.08,fall)/(1.+5.*(lip*lip+strip*strip+fall*fall));
+         totalEmissiveRadiance+=farmNight*diffuseColor.rgb*vec3(1.,.613,.282)*warm;
+       }
        if(hasPorch && farmNight>.001 && approach.y<1.67 && style<16.5 &&
          abs(approach.z-bedBulb.z)<2.5 && abs(abs(approach.x)-bedBulb.x)<2.5){
          vec3 d=vec3(sign(approach.x)*bedBulb.x,bedBulb.yz)-approach;

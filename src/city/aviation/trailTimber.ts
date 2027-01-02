@@ -26,7 +26,21 @@ function arch(b:Batch,solids:Solids,lamp:Lamp){
     b.box(iron,[x+.187*s,3.039,z],.092,.093,2.516);
     b.box("#ffd688",[x+.19*s,2.978,z],.067,.04,2.461);
     lamp(-z,x+s*.22,2.95,"#ffe3a2",.59);
+    // Shielded square lantern on the approach face. The hood and
+    // fasteners stay inside the width of the stone plinth below.
+    const face=x-.315;
+    b.box(iron,[x-.147,1.866,u],.046,.417,.16);
+    b.box(iron,[x-.227,1.703,u],.165,.049,.085);
+    b.box(iron,[face,1.717,u],.224,.064,.238);
+    b.box("#ffd688",[face,1.877,u],.157,.254,.161);
+    for(const a of [-1,1])for(const d of [-1,1])
+      b.box(iron,[face+a*.087,1.873,u+d*.089],.024,.276,.024);
+    b.box(brass,[face,2.009,u],.234,.037,.241);
+    b.box(iron,[face,2.062,u],.315,.076,.315);
+    b.box(iron,[face,2.122,u],.131,.045,.14);
+    lamp(-u,face-.05,1.877,"#ffe1a5",.39);
     solids.add(x,u,.36,.36,3.43);
+    solids.add(face,u,.315,.315,2.15,1.68);
   }
   for(let i=-5;i<=5;i++)b.box(honey,[x,3.255,z+.332*i],1.14,.109,.115);
   b.box(iron,[x,2.724,z],.22,.584,2.84);

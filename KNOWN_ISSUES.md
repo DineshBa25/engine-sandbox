@@ -1325,7 +1325,7 @@ The cockpit, chase and walking captures use controlled inputs and software rende
 
 ### Meadow Trail
 
-South Inlet on the city map leads to the parking bay on Marina Way. Cross Southport Road on the marked crossing and turn toward the arch beside the bench. The seven outdoor boxes are scenery. The display with green shutters opens from the path. Stepping more than nine metres away closes it. Some bees are painted into the honeycomb. Only the foreground workers move. The display does not simulate a colony.
+South Inlet on the city map leads to the parking bay on Marina Way. Cross Southport Road on the marked crossing and turn toward the arch beside the bench. The amber lamps warn drivers about pedestrians. The small lamps on the back of the posts confirm that the warning is active. They offer no protected crossing interval. The illustrated map is fixed to the kiosk and shows the path from the gate to the hill bench. The seven outdoor boxes are scenery. The display with green shutters opens from the path. Stepping more than nine metres away closes it. Some bees are painted into the honeycomb. Only the foreground workers move. The display does not simulate a colony.
 
 Cars queue at the stop line beside the parking bay. The bay has no reserved gap for pulling out. Wait for an opening in traffic before steering back onto Marina Way. Southport traffic has priority. Stop before the crossing and check for traffic in both directions. Physical Android installation and sustained performance on this route still need checking.
 

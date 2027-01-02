@@ -1,6 +1,6 @@
 import * as T from "three";
 import { canvasMap } from "../aircraft/geometry";
-import { birchJunction, crossingCenter, depotBirch, markedJunctions, minorApproach, pierJunctions, ridgeJunction, type Junction } from "./junctions";
+import { birchJunction, crossingCenter, depotBirch, markedJunctions, minorApproach, orchardJunction, pierJunctions, ridgeJunction, type Junction } from "./junctions";
 import type { Crosswalks } from "./crosswalks";
 import { halfRoad } from "./plan";
 import { reflectiveSigns } from "./routeSigns";
@@ -81,22 +81,34 @@ export function markedWalks(city:City) {
     }
     if(site<0)return panel(0,1,0);
     // Separate the plaque from the diamond to fit a hooded beacon.
-    // Harbor Drive runs east-west. Only the arrow is handed.
+    // Only the arrow is handed. Use the same basis for signs, casings
+    // and lenses on east-west Harbor and north-south Southport.
     panel(0,.31,0,side<0);
     panel(.31,1,.24);
-    city.box("#242a2d",u+dx*.09,2.73,poleZ,.12,.202,.836,true);
-    city.box("#171e24",u+dx*.152,2.838,poleZ,.212,.024,.87,true);
+    function casing(color:string,depth:number,y:number,w:number,h:number,d:number,a=0){
+      city.box(color,u+dx*depth+dz*a,y,poleZ+dz*depth-dx*a,dx ? d:w,h,dx ? w:d,true);
+    }
+    casing("#242a2d",.09,2.73,.836,.202,.12);
+    casing("#171e24",.152,2.838,.87,.024,.212);
     for(const across of [-.236,.236]){
-      const z=poleZ-dx*across;
-      city.box("#683f12",u+dx*.156,2.73,z,.03,.112,.25,true);
-      const matrix=new T.Matrix4().makeRotationY(dx*Math.PI/2);
-      matrix.setPosition(u+dx*.18,2.73,z);
+      casing("#683f12",.156,2.73,.25,.112,.03,across);
+      const matrix=new T.Matrix4().makeRotationY(Math.atan2(dx,dz));
+      matrix.setPosition(u+dx*.18+dz*across,2.73,poleZ+dz*.18-dx*across);
       lenses.push({site,bit:across<0 ? 1:2,matrix});
+    }
+    if(node===orchardJunction){
+      // A small confirmation lamp faces the landing. It only reports
+      // beacon operation, never a protected WALK interval.
+      casing("#293236",-.066,1.42,.176,.235,.118);
+      casing("#543a22",-.128,1.42,.098,.05,.016);
+      const matrix=new T.Matrix4().makeRotationY(Math.atan2(0,-dz)).scale(new T.Vector3(.4,.4,1));
+      matrix.setPosition(u,1.42,poleZ-dz*.145);
+      lenses.push({site,bit:3,matrix});
     }
   }
   for(const node of markedJunctions)for(const {dx,dz} of node.exits){
     if(minorApproach(node,!!dx))continue;
-    const site=dx ? pierJunctions.indexOf(node):-1;
+    const site=dx ? pierJunctions.indexOf(node):node===orchardJunction ? pierJunctions.length:-1;
     sign(node,dx,dz,1,site);
     if(site>=0)sign(node,dx,dz,-1,site);
   }
@@ -118,7 +130,7 @@ export function markedWalks(city:City) {
   let previous=-1;
   return (people?:Crosswalks)=>{
     const pier=people?.pier;
-    const mask=pier ? pier.lamps(0)|(pier.lamps(1)<<2):0;
+    const mask=pier ? pier.lamps(0)|(pier.lamps(1)<<2)|(pier.lamps(2)<<4):0;
     if(mask===previous)return;
     previous=mask;
     amber.count=0;

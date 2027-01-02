@@ -8,7 +8,7 @@ import {crosswalks} from "../src/city/crosswalks";
 import {pierCrossings} from "../src/city/harbor/crossings";
 import {driverBody} from "../src/city/fleet/footprint";
 import {crownJunction,meadowJunctions,orchardJunction,pierJunctions,reverseLane,stopLanes} from "../src/city/junctions";
-import {orchardSeats,atOrchardSeat,trailhead} from "../src/city/orchardEntry";
+import {orchardSeats,atOrchardSeat,atTrailGuide,trailhead,trailGuide,trailBeds} from "../src/city/orchardEntry";
 import {rampOffset} from "../src/city/paving";
 import {districts} from "../src/city/districts";
 import {crossings,hasRamps,straightEastCurb,markedJunctions,lanes,marketStreet,pineAvenue,ridgeJunction,signalCycle,walkStart,type Junction} from "../src/city/junctions";
@@ -202,10 +202,11 @@ test("a through car stopped behind the Integra gives the Library crossing back t
   assert.ok(crossing && cleared && car.lane===next);
 });
 
-test("pedestrians cross both ways at the pier and Crown Center and traffic waits for them",()=>{
-  for(const [i,node] of [...pierJunctions,crownJunction].entries()){
-    const arm=node.exits.find(e=>e.dx===(i ? -1:1))!;
-    const lane=reverseLane(arm),next=node.exits.find(e=>e.dx===lane.dx)!;
+test("pedestrians cross both ways at the pier, Crown Center and Southport and traffic waits for them",()=>{
+  for(const [i,node] of [...pierJunctions,crownJunction,orchardJunction].entries()){
+    const east=node===orchardJunction;
+    const arm=node.exits.find(e=>east ? e.dz===1:e.dx===(i ? -1:1))!;
+    const lane=reverseLane(arm),next=node.exits.find(e=>e.dx===lane.dx && e.dz===lane.dz)!;
     const flow=cityTraffic(),car=flow.cars[0];
     flow.cars.length=1;
     const visitors=flow.pedestrians.pier;
@@ -223,16 +224,20 @@ test("pedestrians cross both ways at the pier and Crown Center and traffic waits
       visitors.draw(node,p=>{
         if(Math.abs(p.x-node.x)>49)return;
         assert.ok(!city.solids.blocked(p.x,p.z,0,.3),JSON.stringify(p));
-        if(node===crownJunction){
+        if(node===crownJunction || east){
           const surface=city.pavingTops.height(p.x,p.z)??0;
           assert.ok(Math.abs(p.height!-surface-.018)<1e-5,JSON.stringify(p));
         }
         assert.ok(!touchesCar(car,p.x,p.z,.32));
-        if(Math.abs(p.z-node.z)<halfRoad){
+        // A player leaving the map can retrace the path to the bench
+        // even when the visitor has stopped to read the other end.
+        if(east && p.z>trailhead.z-3.59)assert.ok(p.x<trailGuide.x-.85);
+        const station=east ? p.x-node.x:p.z-node.z;
+        if(Math.abs(station)<halfRoad){
           assert.ok(visitors.occupied.has(arm));
-          assert.ok(Math.abs(p.x-node.x-arm.dx*(halfRoad+rampOffset))<.01);
+          assert.ok(Math.abs((east ? p.z-node.z:p.x-node.x)-(arm.dx||arm.dz)*(halfRoad+rampOffset))<.01);
         }
-        if(Math.abs(p.z-node.z)<.1)directions.add(Math.sign(Math.sin(p.facing)));
+        if(Math.abs(station)<.1)directions.add(Math.sign(east ? Math.cos(p.facing):Math.sin(p.facing)));
       });
     }
     assert.equal(directions.size,2);
@@ -328,8 +333,53 @@ test("traffic already inside Southport yields before the far Orchard Walk stripe
   }
 });
 
+test("Southport warnings face both approaches and a returning flight preserves the active crossing",()=>{
+  const {x,z}=orchardJunction;
+  const mesh=city.world.getObjectByName("Harbor Drive crossing beacons") as T.InstancedMesh;
+  for(const side of [-1,1]){
+    const people=crosswalks(),{pier}=people;
+    const walker={x:x+side*(halfRoad+.45),z:z+side*(halfRoad+rampOffset)};
+    pier.step(.05,undefined,walker,()=>false,0,0);
+    lights(0,people);
+    assert.equal(pier.lamps(2),1);
+    const corners=new Set<string>();
+    for(let i=0;i<mesh.count;i++){
+      const m=new T.Matrix4();
+      mesh.getMatrixAt(i,m);
+      const [u,y,v]=new T.Vector3().setFromMatrixPosition(m).toArray();
+      const dz=Math.sign(v-z);
+      assert.ok(Math.abs(u-x)<9 && Math.abs(v-z)<13);
+      assert.ok(y>2 ? m.elements[10]*dz>.99:m.elements[10]*dz<-.99);
+      corners.add([Math.sign(u-x),dz,y>2].join());
+    }
+    assert.equal(corners.size,8);
+    const copy=pierCrossings(),now=pier.snapshot();
+    copy.restore(now);
+    assert.deepEqual(copy.snapshot(),now);
+    const legacy=Float32Array.of(...now.slice(0,12),.2,7,1,.4,3,0);
+    copy.restore(legacy);
+    assert.deepEqual(copy.snapshot().slice(16,22),legacy.slice(12));
+    assert.equal(copy.lamps(2),0);
+    // A moving car arriving from either direction holds the visitor.
+    for(let k=0;k<160;k++)
+      copy.step(.1,{x:x+side*1.9,z:z+10+side*17},undefined,()=>false,0,-side*8);
+    assert.equal(copy.occupied.has(orchardJunction.exits.find(e=>e.dz===1)!),false);
+    assert.equal(copy.snapshot()[12],-8.875);
+  }
+});
+
 test("Both Marina sidewalks cross Southport to lit, usable seats at Orchard Walk",()=>{
   const {x,z}=orchardJunction;
+  assert.ok(city.solids.blocked(trailGuide.x,trailGuide.z,0,.3));
+  for(const {x,z} of trailBeds)assert.ok(city.solids.blocked(x,z,0,.3));
+  for(const d of [1.2,2.76,3.85]){
+    const reader={x:trailGuide.x,z:trailGuide.z-d,heading:-Math.PI/2};
+    assert.equal(atTrailGuide(reader)?.action,"Read trail map");
+    assert.equal(atTrailGuide({...reader,heading:Math.PI}),undefined);
+    assert.ok(!city.solids.blocked(reader.x,reader.z,0,.38));
+  }
+  for(let u=x+9.35;u<trailhead.x;u+=.125)for(const v of [-.74,0,.74])
+    assert.ok(!city.solids.blocked(u,trailhead.z+v,0,.32));
   for(let i=0;i<32;i++){
     const t=(i+.5)/32,station=trailhead.x+trailhead.run*t;
     for(const dz of [-.82,0,.82]){
