@@ -4,12 +4,12 @@ import {canvasMap} from "../../aircraft/geometry";
 import {seeded} from "../plan";
 
 // Keep the same size and blush after the fruit leaves its spur.
-export type Harvest={size:number;tint:string};
+export type Harvest={size:number;tint:string;orin?:boolean};
 export const stalkHeight=.079;
 
-function peel(){
+function peel(mixed:boolean){
   const rand=seeded(65731);
-  const map=canvasMap(256,128,c=>{
+  const map=canvasMap(256,mixed ? 256:128,c=>{
     const blush=c.createLinearGradient(0,0,0,128);
     for(const [t,color] of [[0,"#61250e"],[.14,"#f7ad43"],[.26,"#fa6234"],
         [.5,"#da2821"],[.79,"#bc2424"],[.92,"#fd8034"],[1,"#732718"]] as const)
@@ -25,6 +25,25 @@ function peel(){
         c.beginPath();c.ellipse(x,y,r,h,angle,0,Math.PI*2);c.fill();
       }
     }
+    if(!mixed)return;
+    // The lower half of the same skin sheet holds the golden Orin.
+    // Clip the russet strokes to the second fruit, including at the seam.
+    c.save();
+    c.translate(0,128);
+    c.beginPath();c.rect(0,0,256,128);c.clip();
+    const gold=c.createLinearGradient(0,0,0,128);
+    for(const [at,tint] of [[0,"#865329"],[.12,"#b6ad47"],[.36,"#e3db67"],
+      [.65,"#c1ca4a"],[.91,"#91a63b"],[1,"#704629"]] as const)gold.addColorStop(at,tint);
+    c.fillStyle=gold;c.fillRect(0,0,256,128);
+    for(let i=0;i<860;i++){
+      const u=rand()*256,v=rand()*128,r=.26+rand()*.58;
+      const h=i<54 ? 2+rand()*5:r;
+      c.fillStyle=i%5 ? "#78481c9e":"#fffdc5ce";
+      for(const x of [u,u<128 ? u+256:u-256]){
+        c.beginPath();c.ellipse(x,v,r,h,.24,0,Math.PI*2);c.fill();
+      }
+    }
+    c.restore();
   });
   map.wrapS=T.RepeatWrapping;
   return map;
@@ -48,7 +67,7 @@ export function distantApples(source:T.InstancedMesh){
   return new T.InstancedMesh(geometry,source.material,source.instanceMatrix.count);
 }
 
-export function ripeApples(count:number){
+export function ripeApples(count:number,mixed=false){
   // Revolve a dimpled crown, rounded shoulders and a recessed calyx.
   const body=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(.001*r,.001*h)),sections);
   const {position,uv}=body.attributes;
@@ -76,9 +95,13 @@ export function ripeApples(count:number){
     stalk.attributes.uv.setXY(i,0,-1);
   }
   const shape=mergeGeometries([body,stalk])!;
-  const material=new T.MeshStandardMaterial({map:peel(),roughness:.39});
-  material.customProgramCacheKey=()=>"orchard-peel";
+  const material=new T.MeshStandardMaterial({map:peel(mixed),roughness:.39});
+  if(mixed)shape.setAttribute("orin",new T.InstancedBufferAttribute(new Uint8Array(count),1));
+  material.customProgramCacheKey=()=>mixed ? "orchard-cultivars":"orchard-peel";
   material.onBeforeCompile=s=>{
+    if(mixed)s.vertexShader="attribute float orin;\n"+s.vertexShader.replace(
+      "#include <uv_vertex>",`#include <uv_vertex>
+        if(vMapUv.y>=0.)vMapUv.y=.5*(1.-orin)+mix(.012,.488,vMapUv.y);`);
     s.fragmentShader=s.fragmentShader.replace("#include <map_fragment>",`#include <map_fragment>
         if(vMapUv.y<0.)diffuseColor.rgb=vec3(.11,.047,.009);`);
   };

@@ -25,7 +25,8 @@ import {berryPlot,berryBay,berryBayEdge,crossings,downstairs,farmFloor,fieldRise
 import {blueberryPlants,rowPosts} from "../src/city/aviation/blueberries";
 import {scenery} from "../src/city/scenery";
 import {sidewalks} from "../src/city/sidewalks";
-import {stand} from "../src/city/aviation/appleStand";
+import {appleStand,stand} from "../src/city/aviation/appleStand";
+import {insert} from "../src/city/aviation/appleTrays";
 import {arbor,pickingPath} from "../src/city/aviation/orchardArbor";
 import {gate as fieldGate,plot,ridge,rowZ,verge,vergeRows} from "../src/city/aviation/sunflowerPlot";
 import {driverBody} from "../src/city/fleet/footprint";
@@ -162,6 +163,52 @@ test("grower aisles stay open in rain and picking leaves the right vine bare",()
   assert.equal(basket.apples.count,0);
   basket.fill([],false,1);
   assert.equal(basket.bunches.count,0);
+  basket.dispose();
+});
+
+test("apples sit on the slats, leave the right tray and keep their variety at the picnic",()=>{
+  const c=new Proxy({}, {get:()=>()=>c});
+  Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>c})}});
+  const root=new T.Group(),update=appleStand(root,lighting(),obstacles(),()=>{});
+  const near=root.getObjectByName("Orchard Farm / apple trays") as T.InstancedMesh;
+  const far=root.getObjectByName(near.name+" / distant") as T.InstancedMesh;
+  const m=new T.Matrix4(),point=new T.Vector3(),vertices=near.geometry.attributes.position;
+  const normal=new T.Vector3(0,Math.cos(insert.angle),-Math.sin(insert.angle));
+  const slat=normal.dot(new T.Vector3(0,insert.y,insert.z));
+  for(let i=0;i<near.count;i++){
+    near.getMatrixAt(i,m);
+    let bottom=Infinity;
+    for(let j=0;j<vertices.count;j++){
+      point.fromBufferAttribute(vertices,j).applyMatrix4(m);
+      bottom=Math.min(bottom,normal.dot(point)-slat);
+    }
+    assert.ok(Math.abs(bottom)<1e-6);
+  }
+  const customer={...home.truck,...stand,z:stand.z-2};
+  const meet=(dx:number,now:number)=>{
+    const x=stand.x+dx;
+    return update(x,customer.z,{...customer,x},undefined,now);
+  };
+  const order=service(orderAt(meet(0,0)!,0),1);
+  assert.equal(update(stand.x+1,customer.z,{...customer,x:stand.x+1},order,1)?.action,"Pour cider");
+  const items:Purchase[]=[];
+  for(let i=0;i<80;i++){
+    const side=i%2 ? 1:-1,t=3+i;
+    const sale=meet(side,t)!;
+    assert.equal(sale.action,i%2 ? "Take Orin":"Take Honeycrisp");
+    assert.ok(sale.pick!());
+    assert.equal(meet(side,t+.21),undefined);
+    update(stand.x,stand.z-13,undefined,undefined,t+.6);
+    assert.ok(!near.visible && far.visible===(i<79));
+    assert.equal(far.count,79-i);
+    assert.equal(sale.pick!(),false);
+    items.push(sale.fruit!);
+  }
+  assert.equal(meet(1,84)?.action,"Pour cider");
+  assert.equal(meet(-1,84)?.action,"Pour cider");
+  const basket=orchardBasket();
+  basket.fill(items,true,1);
+  assert.deepEqual([...basket.apples.geometry.attributes.orin.array],[0,1,0,1,0,1]);
   basket.dispose();
 });
 

@@ -62,7 +62,7 @@ const radius=.059;
 const angleAt=(i:number)=>i*Math.PI*2/3+(i<3 ? Math.PI:0);
 
 export function orchardBasket(){
-  const {crate,shade}=basket(),apples=ripeApples(6);
+  const {crate,shade}=basket(),apples=ripeApples(6,true);
   const tomatoes=new T.InstancedMesh(tomato(),new T.MeshStandardMaterial({
     vertexColors:true,side:T.DoubleSide,roughness:.39}),6);
   tomatoes.name="Alder Valley / picked tomatoes";
@@ -123,6 +123,7 @@ export function orchardBasket(){
         const kind=item.item[3];
         const mesh=kind==="grapes" ? bunches:kind==="tomato" ? tomatoes:apples;
         const index=mesh.count++;
+        if(mesh===apples)apples.geometry.attributes.orin.setX(index,fruit.orin ? 1:0);
         mesh.setMatrixAt(index,matrix);
         mesh.setColorAt(index,color.set(fruit.tint).multiplyScalar(lit ? 1:.22));
         n++;
@@ -130,6 +131,7 @@ export function orchardBasket(){
       if(n===6)break;
     }
     shade(n);
+    apples.geometry.attributes.orin.needsUpdate=true;
     for(const mesh of crops){
       mesh.instanceMatrix.needsUpdate=true;
       mesh.instanceColor!.needsUpdate=true;

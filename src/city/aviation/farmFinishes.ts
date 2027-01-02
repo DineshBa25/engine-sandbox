@@ -10,6 +10,7 @@ import {beadboard} from "./porchRoof";
 import {flame,shadeColor,separation} from "./porchChairs";
 import {gateGlass,gardenLight,postShadow} from "./gardenGate";
 import {bedGlass,bedLight} from "./porchBorder";
+import {signBulb,signGlass} from "./standJoinery";
 import {entranceLight} from "./yardLamps";
 import {yards,orchardEntry} from "./farmGround";
 import type {Batch} from "./bayPavement";
@@ -47,11 +48,11 @@ for(const [n,group] of [
   ["#805a38","#a87141","#c18b54","#8d7048","#b39261","#95816b","#a87143","#99623b","#845631"],
   finishes.map(set=>set[2]),
   [...sandstone,...slate],
-  ["#945934","#89613d","#765138","#ac713d","#a06538","#b37941"], // posts and oak staves
+  ["#945934","#89613d","#765138","#ac713d","#a06538","#b37941","#9c3324","#b2402c","#99352b","#ab4935"], // uprights
   ["#ffd688"], // glass lanterns
   [sconceGlass],[pendantGlass],
   ["#374348"], // cross gables, seams run across the house
-  [gateGlass],[beadboard],[shadeColor],[bedGlass]
+  [gateGlass],[beadboard],[shadeColor],[bedGlass],[signGlass]
 ].entries()){
   for(const tint of group){
     const c=new T.Color(tint);
@@ -169,7 +170,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
         }else if(style<9.5){
           float grainLine=wood*33.+.35*sin(up*5.+wood*17.);
           diffuseColor.rgb*=1.-.26*joint(grainLine,.12);
-        }else if(style<10.5){
+        }else if(style<10.5 || style>17.5){
           lighted=farmNight;
         }else if(style>16.5){
           vec3 d=vec3(abs(vFinish.x),vFinish.yz)-bedBulb;
@@ -330,7 +331,7 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
          vec3 yard=vFinish.xyz+vec3(${standSite.x.toFixed(1)},0.,${standSite.z});
          totalEmissiveRadiance+=farmNight*diffuseColor.rgb*vec3(.82,.47,.206)*trellisLight(yard);
        }
-       if(atStand && farmNight>.001 && vFinish.y<2.11 && abs(vFinish.x)<2.01){
+       if(atStand && farmNight>.001 && vFinish.y<2.28 && abs(vFinish.x)<2.01){
          // The two copper shades face the fruit. Light falls across the
          // worktop and continues over its front edge onto the paving.
          vec3 d=vec3(abs(vFinish.x)-.998,1.93-vFinish.y,vFinish.z+.46);
@@ -340,6 +341,11 @@ export function farmFinishes(mesh:T.Mesh<T.BufferGeometry,T.MeshStandardMaterial
          float beam=smoothstep(-.15,.25,d.y)*(.65+.52*side)*(.42+.58*cosine)/(.58+dot(d,d));
          float edge=smoothstep(-.95,-.67,d.z)*smoothstep(.54,.88,d.y);
          if(vFinish.y<.88)beam*=1.-.79*edge;
+         if(abs(vFinish.x)>1.49){
+           vec3 q=vec3(abs(vFinish.x),vFinish.yz)-vec3(${signBulb.x},${signBulb.y},${signBulb.z});
+           float pool=(1.-smoothstep(.14,.6,length(q.xz)+.3*q.y))*smoothstep(.0,.12,-q.y);
+           beam+=pool*.56/(.25+dot(q,q));
+         }
          totalEmissiveRadiance+=farmNight*diffuseColor.rgb*vec3(1.02,.665,.32)*beam;
        }
        if(hasPorch && farmNight>.001 && vFinish.x<1.1 && vFinish.z>-.3 && vFinish.y<.72 && style<8.5){

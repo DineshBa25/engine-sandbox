@@ -1263,3 +1263,9 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Align the planted soil with the new wall and put longer grass and white clover along the edges of the lawn.
 - [x] Keep the gravel parking bay clear and the individual shoots in the existing garden draw.
 - [ ] Check fine texture and battery use while panning from the white gate to the lawn on an Android phone.
+
+### From the visitor bay to the picnic table
+
+- [x] Give the two end walls a roof frame, signs and lamps visible from the garden path.
+- [x] Support the fruit on pitched boards and keep the selected apple's skin and size in the basket.
+- [ ] Check both variety labels, the tap and automatic camera movement while reaching for the trays on a physical Android phone.

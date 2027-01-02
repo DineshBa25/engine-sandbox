@@ -5218,3 +5218,9 @@ All 1,243 tests passed before the final ground shader optimization. Rechecked Ty
 The 26 pairs matched in viewing angle and image dimensions. The daylight run covered 320 × 568, 390 × 844, 844 × 390, 1,024 × 768 and 1,280 × 720 CSS pixels, and the wet run used 844 × 390. Chromium used a controlled clock, rendered selected frames in software and emulated touch. Installation, sustained frame rate and power consumption still need a physical Android phone.
 
 The offline viewer passed at 320 and 1,280 px. The divider, closer look and original-size controls worked across all 16 selected pairs. The full file is 76.4 MB with the original screenshots embedded. The smaller 8.4 MB comparison includes just the view looking down below the wall, in daylight and in night rain. Its slider and zoom passed at both widths.
+
+### From the visitor bay to the cider stand · 2027-01-02
+
+The end facing the parking bay was blank and nearly disappeared in rain. The apples were fixed above the crate floor. Framed both ends, lit the side signs and set the two varieties on slatted, inclined inserts. Orin and Honeycrisp now have separate skins, printed labels and actions. The barrel at the centre keeps the original cider service.
+
+The field and visibility suites passed 36 checks. The new check measures support against the slats, empties both trays, rejects duplicate claims and checks the six visible apple skins in the basket. Chromium replayed the approach from the parked Sierra in daylight and from the Integra in night rain. On the wet visit the tap filled a cup, **Sip cider** cleared it and both variety prompts appeared at their own trays.

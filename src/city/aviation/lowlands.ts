@@ -387,7 +387,7 @@ export function* buildLowlands(root:T.Group,light:Lighting,solids:Solids,meadow?
     const lavenderStop=rack(x,z,seconds,walker);
     const hive=windowHive(x,z,seconds,walker);
     const tomato=harvest(walker);
-    const offer=stand(x,z,walker,order);
+    const offer=stand(x,z,walker,order,seconds);
     const field=gate(x,z,seconds,walker,driver);
     const mill=pump(x,z,seconds,walker);
     const tap=water(x,z,seconds,walker);

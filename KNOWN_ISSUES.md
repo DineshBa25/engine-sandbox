@@ -1374,3 +1374,7 @@ Daylight on the outer window panes uses a sky and tree tint. Cars and people pas
 The hydrangeas keep their summer colours in all weather. Only the nearest homestead has individual flower heads, within 82 m of its centre. The two low garden lights use a fixed falloff. They light the planting, stone, grass and adjacent porch surfaces, with no moving shadows from people. Check the transition between the flower silhouettes on a physical phone.
 
 The farmhouse lawns combine individual tufts with a repeating texture. The stems and leaves keep their shapes when a visitor walks over them. Footsteps do not permanently flatten the grass. Test the small clover heads and the angled view along the fence on Android with automatic resolution.
+
+### Cider stand
+
+The two trays hold 40 apples apiece. They stay picked while that world is loaded. A new world restocks both trays. The basket shows the first six pieces of picked fruit at a time. The side lamps light the timber and signs locally. A walking visitor does not cast a moving shadow across the panels.
