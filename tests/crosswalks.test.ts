@@ -24,7 +24,7 @@ import {pedestrianBrake} from "../src/components/powertrain/pedestrianBrake";
 import {integraLayout,unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
 import {pineCurb,garden} from "../src/city/architecture/pine";
 import {inlet} from "../src/city/drainage";
-import {bays} from "../src/city/taxi/routes";
+import {bays,nearbyRank} from "../src/city/taxi/routes";
 import {curbHeight,lawnHeight} from "../src/city/paving";
 import {curbside,streetSession,walkingCamera} from "../src/city/walk";
 import {passengerWalk} from "../src/city/airportBays";
@@ -50,6 +50,20 @@ market(city);
 viaduct(city);
 taxiStands(city);
 fieldEdges(city);
+
+test("stepping out between a visitor stall and a taxi uses the same Airport Road sidewalk",()=>{
+  for(const {lane,side,stalls:[bay]} of airportVisitors){
+    const taxi=bays.find(b=>b.lane===lane)!;
+    for(const offset of [0,5,7,9.8]){
+      const x=bay.x+side*offset;
+      const point=curbside({...home.truck,x,z:bay.z,heading:side>0 ? Math.PI:0},city.solids.blocked)!;
+      assert.equal(point.z,lane.from.z+side*passengerWalk);
+      assert.equal(city.pavingTops.height(point.x,point.z),curbHeight);
+      assert.equal(nearbyRank(point),taxi);
+      assert.ok(!city.solids.blocked(point.x,point.z,0,.45));
+    }
+  }
+});
 
 test("the whole pickup swings past the sign and curb into each Airport Road visitor space",()=>{
   assert.equal(airportVisitors.length,4);

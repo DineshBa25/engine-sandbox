@@ -1,75 +1,115 @@
-.street-actions .taxi-call, .cab-sheet, .cab-meter {
-  --cab: #ffca52;
-  background: #101c24f7;
-  color: #f2f6ff;
-  border: 1px solid #fff3;
-}
+.street-actions .taxi-call, .cab-sheet, .cab-meter { --cab:#ffca52; }
 .powertrain-viewport .street-actions .taxi-call {
-  background: var(--cab);
-  color: #17202a;
-  font-weight: 700;
+  background:var(--cab);
+  color:#17202a;
+  font-weight:750;
 }
-.taxi-call kbd { border-color: #17202a55; }
+.taxi-call kbd { border-color:#17202a55; }
+/* Keep the same two corners as walking. Give the chooser the space
+   below them, with only its destination list allowed to scroll. */
+.street-actions:has(.taxi-call[aria-expanded=true]) > :not(.street-switch,.taxi-call) { display:none; }
+.vehicle-scene:has(.city-map.expanded) :is(.cab-sheet,.cab-meter) { visibility:hidden; }
 .cab-sheet, .cab-meter {
   position:absolute;
   z-index:5;
-  right:var(--edge);
-  padding:16px;
-  border-radius:14px;
-  box-shadow:0 10px 34px #0b16284d;
-  width:min(365px,100% - 2 * var(--edge));
-  font:500 14px/1.35 sans-serif;
-  overflow:auto;
+  right:var(--road-edge);
+  bottom:var(--road-edge);
+  width:min(356px,100% - 2 * var(--road-edge));
+  max-height:min(var(--cab-limit,100%),100% - 2 * var(--road-edge) - var(--road-hit) - 8px);
+  border:var(--road-line);
+  border-radius:var(--road-radius);
+  box-shadow:var(--road-shadow);
+  background:#0c1827f2;
+  color:var(--sim-ink);
+  font:550 14px/1.35 var(--sim-font);
   overscroll-behavior:contain;
 }
-.cab-sheet { top:50%; transform:translateY(-50%); max-height:calc(100% - 44px); }
+.cab-sheet { display:flex; flex-direction:column; overflow:hidden; }
 .cab-sheet header, .cab-meter header, .cab-meter footer {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:12px;
+  gap:10px;
 }
-.cab-sheet header { padding-bottom:12px; }
+.cab-sheet header { padding:10px 12px; }
 .cab-sheet b, .cab-meter b {
   display:block;
   color:var(--cab);
-  font:600 11px/1.8 var(--mono);
+  font:650 11px/1.6 var(--mono);
   text-transform:uppercase;
-  letter-spacing:.1em;
+  letter-spacing:.04em;
 }
 .cab-sheet b:before, .cab-meter b:before {
   content:"";
   display:inline-block;
-  width:24px;
+  width:20px;
   height:8px;
-  margin-right:8px;
+  margin-right:7px;
   background:conic-gradient(var(--cab) 25%,transparent 0 50%,var(--cab) 0 75%,transparent 0) 0/8px 8px;
 }
-.cab-sheet strong,.cab-meter strong { font-size:18px; }
-.powertrain-viewport .cab-sheet .cab-stop {
+.cab-stops {
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#52697c #101820;
+}
+.cab-stops p { padding:0 12px; }
+.cab-stops .cab-stop {
   display:grid;
-  grid-template-columns:1fr auto 60px;
+  grid-template-columns:1fr auto 54px;
   width:100%;
-  height:45px;
-  padding:0 5px;
+  min-height:var(--road-hit);
+  padding-inline:12px;
   text-align:left;
-  font-weight:600;
+  font-weight:650;
   border:0;
   border-radius:0;
-  border-top:1px solid #ffffff20;
+  border-top:1px solid #ffffff24;
   background:none;
+  touch-action:pan-y;
 }
-.powertrain-viewport .cab-sheet .cab-stop:hover { background:#ffffff10; }
-.cab-sheet small,.cab-meter small { display:block; color:#b2c5d2; font:500 12px var(--mono); text-align:right; }
-.cab-sheet em,.cab-meter em { display:block; color:var(--cab); font:600 14px var(--mono); text-align:right; }
-.cab-meter { bottom:32px; left:50%; transform:translateX(-50%); max-height:calc(100% - 64px); width:min(420px,100% - 2 * var(--edge)); }
-.cab-meter progress { display:block; width:100%; height:6px; accent-color:var(--cab); margin:12px 0; }
-.cab-meter footer span { color:#d2dce3; font-size:13px; }
-.cab-questions { display:grid; gap:4px; margin-bottom:8px; }
-.cab-questions button { justify-content:flex-start; color:#ffe6ae; }
-.cab-meter .step-out { width:100%; margin-top:10px; background:var(--cab); color:#17202a; }
-@media(max-width:760px) { .cab-meter { bottom:70px; } }
-@media(max-height:530px) {
-  .cab-meter { bottom:10px; padding:10px; max-height:calc(100% - 20px); }
-  .powertrain-viewport .cab-questions button { height:32px; }
+.cab-stops .cab-stop:is(:hover,:focus-visible,:active) { background:#ffffff14; }
+.cab-stops .cab-stop:focus-visible { outline:2px solid var(--cab); outline-offset:-3px; }
+.cab-sheet small,.cab-meter small,.cab-sheet em,.cab-meter em {
+  display:block;
+  font:550 12px/1.4 var(--mono);
+  color:#c1d3e2;
+  text-align:right;
+  white-space:nowrap;
+}
+.cab-sheet em,.cab-meter em { color:var(--cab); font-size:14px; font-weight:700; }
+.cab-meter { display:grid; grid-template-columns:1fr auto; padding:10px 12px; gap:8px; overflow:auto; }
+.cab-meter > * { grid-column:1/-1; }
+.cab-meter strong { font-size:18px; }
+.cab-meter progress {
+  display:block;
+  width:100%;
+  height:4px;
+  border:none;
+  border-radius:3px;
+  background:#3c4c5a;
+  accent-color:var(--cab);
+  overflow:hidden;
+}
+.cab-meter progress::-webkit-progress-bar { background:#3c4c5a; }
+.cab-meter progress::-webkit-progress-value { background:var(--cab); }
+.cab-meter footer span { color:#e2ebf2; font-size:13px; }
+.cab-meter button { min-height:var(--road-hit); padding-inline:10px; }
+.cab-meter .step-out { background:var(--cab); color:#17202a; }
+/* When the four questions replace the message, Done sits beside the
+   fare. Both rows of answers fit even on a short landscape phone. */
+.cab-meter:has(.cab-questions) header { grid-column:1; }
+.cab-meter footer:has(.cab-questions) { display:contents; }
+.cab-questions + button { grid-area:1/2; }
+.cab-questions { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.cab-questions button { height:auto; padding:3px 6px; white-space:normal; background:#223144; }
+.cab-questions button:is(:hover,:active) { background:#344a62; }
+@container stage (max-width:400px) {
+  .cab-sheet { --cab-limit:64%; }
+  #root .vehicle-scene:has(.cab-meter) .street-switch { width:var(--road-hit); padding:0; }
+  .vehicle-scene:has(.cab-meter) .street-actions :is(.street-switch span,kbd) { display:none; }
+  .cab-meter { gap:6px; padding:9px; }
+  .cab-meter b { font-size:10px; }
+  .cab-meter strong { font-size:16px; }
+  .cab-questions button { font-size:12px; }
 }

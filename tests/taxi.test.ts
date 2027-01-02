@@ -63,6 +63,33 @@ test("six recessed airport pickups unload clear of traffic and feed the outside 
   }
 });
 
+test("the Airport Road cab follows its own lane across the junction and allows for merges",()=>{
+  const from=bays.find(b=>b.name==="Alder Motors" && b.lane.dx>0)!;
+  const plan=routeOptions(from,new Set()).find(r=>r.to.name==="Paws Park")!;
+  const [,exit,onward]=plan.path;
+  assert.ok(exit.outer && !turnSign(exit,onward));
+  for(const movement of ["parallel","same lane","merging out"]){
+    const flow=cityTraffic();
+    flow.cars.length=1;
+    const [other]=flow.cars,trip=flow.board(plan),cab=trip.car;
+    trip.phase="moving";
+    // The two centres are only 2.45 m apart longitudinally as the cab
+    // clears the far stripes. Only a parallel car is safely out of its way.
+    Object.assign(cab,{admitted:true,distance:from.lane.length+tangent-2.1,speed:12});
+    const next=movement==="same lane" ? onward : exit.to.exits.find(l=>turnSign(exit,l)<0)!;
+    Object.assign(other,{lane:exit,next,enteredOuter:movement!=="parallel",
+      distance:tangent+.35,speed:8});
+    locate(cab);
+    locate(other);
+    const x=cab.x;
+    flow.step(.1,0);
+    if(movement==="parallel"){
+      assert.ok(Math.abs(cab.x-x-1.2)<.001);
+      assert.equal(cab.speed,12);
+    }else assert.equal(cab.x,x,movement);
+  }
+});
+
 test("return trips use the opposite curb when the parked vehicle closes the original lane",()=>{
   const flow=cityTraffic();
   for(let i=0;i<50;i++) flow.step(.1,i/10,home.truck);

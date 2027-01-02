@@ -271,7 +271,7 @@ The second check covers the player approaching along the opposite lane. A car al
 
 Two lanes run each way on 22 blocks of Airport Road and on 33 blocks of Terminal Road, Central Avenue and Exchange Street between Airport Road and Harbor Drive. Through traffic holds its lane. Drivers move over for a turn or a taxi stop and yield for a gap. They can queue behind a stopped vehicle in their lane. Free overtaking and automatic changes around an obstruction remain open work.
 
-Taxis leaving a recessed stop on Airport Road may go around a block to avoid an immediate left turn across the other lane. There can be long waits for a gap at priority junctions. A simulated ride from Alder Motors to the opposite curb at Paws Park took 264 seconds for 832 m. The Sierra has about 12 cm to spare on each side when centred in a visitor bay. Approach slowly from the right lane and finish parallel to the curb.
+Taxis leaving a recessed stop on Airport Road may go around a block to avoid an immediate left turn across the other lane. The 832 m ride from Alder Motors to the opposite curb at Paws Park took 186 to 260 seconds in three traffic simulations. A queue on the near side or a blocked exit can still delay right turns. The Sierra has about 12 cm to spare on each side when centred in a visitor bay. Approach slowly from the right lane and finish parallel to the curb.
 
 The limits cover Library Street on the downtown side of the airport and Harbor Drive. Other streets retain the previous cruise model. The simulated sign finish has a small brightness floor and a limited peak to keep the lettering readable. Real sheeting performance and local legal compliance have not been measured. A bus or tall truck can temporarily hide the far-side arrow.
 

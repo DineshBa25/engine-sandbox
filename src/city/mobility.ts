@@ -257,6 +257,22 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     lastZ=z;
   }
 
+  function receivingLeader(car:Motorist) {
+    const queue=queues[car.next.index];
+    const last=queue[queue.length-1];
+    // Only the booked route tells us the next turn before we cross.
+    // Reserve both lanes for an unknown turn or an upcoming merge.
+    if(!last || !car.next.outer || trip?.car!==car)return last;
+    const outer=exitIsOuter(car);
+    const following=trip.path[trip.index+2];
+    const turn=following ? turnSign(car.next,following):1; // final stop is at the curb
+    if(turn && (turn>0)!==outer)return last;
+    for(let i=queue.length-1;i>=0;i--){
+      const other=queue[i];
+      if(other.lane!==car.next)continue;
+      if(outside(other)===outer || changeDirection(other) && other.distance-nose(other)<changeEnd)return other;
+    }
+  }
   function exitOpen(car:Motorist) {
     const onward=queues[car.next.index];
     const last=onward[onward.length-1];
@@ -336,7 +352,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const left=turnSign(car.lane,car.next)<0;
     if(!left && !stop)return false;
     // A right turn into the curb lane joins only the near stream.
-    // Check the full junction for a vehicle already crossing below.
+    // Check reserved paths separately in reserveJunctions.
     // The Westview approach also uses the longer gap for the highway.
     const fromStop=stop && to===ridgeJunction ? (left ? 7.5:6.5):0;
     if(left && driver && car.lane===marinaEnd && driverApproaching(orchardArm,driver,true))return true;
@@ -396,6 +412,12 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     return holds;
   }
 
+  // From a side stop, the turn into the curb lane stays entirely on
+  // the near half of the avenue. A left turn from the far side does not.
+  function separateRightTurn(turn:Motorist,straight:Motorist) {
+    return !!turn.next.outer && reverse[turn.next.index]===straight.lane.index &&
+      straight.next===throughExit[straight.lane.index] && mustStop(turn.lane) && turnSign(turn.lane,turn.next)>0;
+  }
   function reserveJunctions(seconds:number,driver:RoadUser|undefined,diverted:Lane|undefined,traction:number,walking?:Lane) {
     // Reserve the junction for the longest-waiting approach, but never
     // enter a blocked exit. Yellow is a stop unless already committed.
@@ -467,6 +489,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         // approach may follow its leader along the same curved path.
         let conflict = false;
         for (const other of crossing) {
+          if(separateRightTurn(car,other) || separateRightTurn(other,car))continue;
           // Stagger parallel entries enough to leave a merge gap in
           // the receiving block before either driver changes lanes.
           if(lane.outer && other.lane===lane && other.next===car.next && other.distance-car.distance<spacing(car,other)){
@@ -620,8 +643,7 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
         if (trip && car===trip.car && lane===trip.to.lane) gap=Math.min(gap,trip.to.distance-distance);
         if (ahead?.lane===lane) gap = Math.min(gap,ahead.distance-distance-spacing(car,ahead));
         if (through) {
-          const onward = queues[next.index];
-          const leader=onward[onward.length-1];
+          const leader=receivingLeader(car);
           if (leader?.lane===next) gap = Math.min(gap,remaining-tangent+turnLength(lane,next,!!car.bus)
             +leader.distance-laneStart-spacing(car,leader));
           if (ahead?.lane===next) gap = Math.min(gap,remaining-tangent+turnLength(lane,next,!!car.bus)

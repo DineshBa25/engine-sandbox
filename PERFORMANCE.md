@@ -7275,3 +7275,42 @@ Chromium ran the production desktop site at 1,366 × 768 by day and the extracte
 The new-build figures count submitted WebGL calls and include instance counts. The earlier desktop comparison used Three.js render submissions and estimated 114 draws and 346,112 triangles at W1, with 612.5 MB in the JS heap. The two counters can differ when a submission draws nothing. The previous Android frontend used 599.8 MB in the same parked view. Moving traffic, rain and light states can vary between captures. These are single frames. Heap sizes exclude GPU allocations and Android runtime memory.
 
 Seven Playwright actions from preparation to parking brake release took a median of 285 ms on desktop and 226 ms under touch emulation. Individual actions ranged from 190 to 912 ms and 173 to 242 ms, respectively. The measurement includes locating the control, browser actionability checks, dispatch and waiting for the page to settle under load. It excludes the subsequent simulation step and measures no physical touch-to-display latency.
+
+## Airport Road · right turns, cab following and small screens · 2027-01-02
+
+The comparison uses the released e9b1e4f simulation and the same seeded traffic with both changes. A 50 ms sweep exercised 29 stop approaches. At each, a stopped right turn could start 2.20 s sooner beside either lane of far-side through traffic. All 58 near-side trials and the 29 opposing left turns kept the previous timing. The separate occupied-crossing and blocked-exit tests passed. In 180 simulated seconds with transit running, 30,650 nearby body comparisons on Airport Road found no overlaps. The smallest separating gap in that sample was 0.783 m. The static bodies include all six stand positions and the three parked vehicles near Terminal.
+
+| Trip and departure time in the simulation | Earlier seconds | New seconds |
+| --- | ---: | ---: |
+| Airfield gate to Paws Park, 695 m | 249.2 | 174.6 |
+| Alder Motors to Paws Park, 832 m | 264.3 | 221.5 |
+| Paws Park to Airfield gate, 648 m | 125.4 | 111.1 |
+| Airfield gate to Paws Park, 1,015 m | 119.2 | 116.4 |
+| Alder Motors to Paws Park, 845 m | 135.0 | 145.4 |
+| Paws Park to Airfield gate, 622 m | 103.0 | 94.7 |
+| Alder Motors to Paws Park, 832 m, after 30 s | 233.5 | 259.8 |
+| Alder Motors to Paws Park, 845 m, after 30 s | 180.9 | 103.6 |
+| Alder Motors to Paws Park, 832 m, after 70 s | 231.3 | 186.0 |
+| Alder Motors to Paws Park, 845 m, after 70 s | 124.6 | 150.8 |
+
+Each trial used a fresh city with transit, a 100 ms step and a designated departure and arrival curb. The first six started at time zero. The shorter Alder Motors route uses the alternate Paws Park stop when the usual approach is closed. All ten cabs reached their assigned positions within 1 cm. Seven trips improved and three slowed. Mean travel time changed from 176.64 to 156.39 s. These fixed departures only sample part of the traffic cycle.
+
+On the 845 m trip starting after 30 s, a car 3.35 m across the lane divider and 2.45 m ahead made the cab drop from 12 to 0 m/s in one tick. In a replay changing only the destination-lane check, the cab held 12 m/s through the same encounter. The largest difference between measured travel and the trapezoidal speed estimate fell from 0.600 to 0.054 m per tick. The combined rule also changes the timing of other drivers, so the regression test places the two cars directly and separately checks a merge and a same-lane obstruction.
+
+### Browser rides from the same saved vehicle position
+
+Chromium with software WebGL ran a stepped simulation clock and rendered selected frames. Unpresented steps skipped draw submission. The runs opened the stop list, booked the 845 m ride, opened and closed Chat, changed seats, opened and closed Map and stayed aboard through arrival. The browser runs used one parked car and the regular simulated traffic. The isolated traffic trials above used a separate seeded start.
+
+| WebGL capture | Submitted draws | Triangles including instances | JS heap MB |
+| --- | ---: | ---: | ---: |
+| Sierra, 1366 × 768, first driving frame | 996 | 1,502,505 | 578.3 |
+| Sierra, passenger seat at first junction | 468 | 1,078,861 | 590.3 |
+| Sierra, parked taxi at Paws Park | 686 | 1,125,687 | 592.1 |
+| Integra, 844 × 390 in rain, earlier Android frontend | 642 | 1,608,812 | 583.8 |
+| Integra, same position and weather, city checkpoint | 642 | 1,608,812 | 583.2 |
+| Integra, passenger seat at first junction | 424 | 664,634 | 604.0 |
+| Integra, parked taxi at Paws Park | 483 | 1,239,073 | 598.3 |
+
+Both initial rainy driving frames used the same geometry. After walking to the nearer stand, the camera faced the opposite way so the ride frames show different geometry. The desktop session reached the first loaded position in 187 s and the touch session in 192 s. The earlier touch session took 188 s. Median wall times for the first seven browser actions including settling were 1,271 ms, 474 ms and 898 ms respectively. The actions include waits for React and slow software rendering under concurrent test loads. These timings cannot establish input latency or frame rate on a real handset.
+
+Touch checks covered 320 × 568, 390 × 844, 768 × 1024, 568 × 320 and 844 × 390. The chooser and chat checks inspected hit centres, bounding boxes, text overflow and separation from the map and action buttons. After scrolling to the final destination the close control remained reachable. The combined build limits the chooser height to 64% of the scene on narrow phones.

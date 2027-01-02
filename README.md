@@ -12,6 +12,8 @@ Between Airport Road and Harbor Drive, **Terminal Road**, **Exchange Street** an
 
 **Airport Road** has two lanes each way from Northpoint Road to Southport Road. For parking, choose **Map → City → Directions → Paws Park** or **Alder Motors**. Move into the right lane early. Pull into the white bay before the striped gap and the taxi stand, straighten the car and stop fully inside the lines. When **Arrived** appears, set the parking brake, stop the engine and choose **Walk**. If the entrance is across the street, use the crossing at the corner.
 
+At a yellow stand, choose **Taxi** (T) and pick a stop by distance and fare. Each side of Airport Road has its own pickup. The list scrolls below the departure name. During the ride, the meter shows the current street, the destination and how far you have left. **Passenger seat** and **Chase view** (C) switch cameras. Open **Map** to see the full route, or choose **Chat** to ask Maya about your stop. Select **Step out** (E) at the curb.
+
 For the runway lookout choose **Map → City → Directions → Airfield**. Follow the blue **Visitors** sign through the opening in the fence. After the double yellow line ends, follow the dotted curve to the left. Stop fully inside either white bay, set the parking brake and choose **Walk → Follow aircraft**. To drive back, use **Leave → Back to car** and select a city destination. Check behind you before reversing, turn on the open pavement and follow **City exit**. Stop before the marked crossing on Airport Road.
 
 To check which street you are on, open **Map → Zoom in on my position**. The dashboard shows the same street name when no route is active. At a junction the label follows the direction of the car. Off the street grid the map shows the surrounding area.

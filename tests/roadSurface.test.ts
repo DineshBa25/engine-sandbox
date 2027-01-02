@@ -852,6 +852,30 @@ test("a reserved turn at Willow waits if a driver pulls away on Library, then cl
   }
 });
 
+test("a stopped right turn onto Airport Road can share only the far-side through movement",()=>{
+  const lane=stopLanes.find(l=>l.to.x===-780 && l.to.z===-216 && l.dz===1)!;
+  const exit=lane.to.exits.find(l=>turnSign(lane,l)>0)!;
+  assert.ok(exit.outer);
+  for(const path of ["far","near","left"]) {
+    const flow=cityTraffic();
+    flow.cars.length=2;
+    const [turn,other]=flow.cars;
+    const main=lanes.find(l=>l.to===lane.to && (path==="near" ? l.dx===exit.dx:l.from===exit.to))!;
+    const next=main.to.exits.find(l=>path==="left" ? l.to===lane.from:l.dx===main.dx)!;
+    Object.assign(turn,{lane,next:exit,speed:0,cruise:9,distance:lane.length-stopBar-2.9});
+    Object.assign(other,{lane:main,next,speed:10,cruise:10,distance:main.length-26,enteredOuter:path!=="left"});
+    locate(turn);
+    locate(other);
+    let together=false;
+    for(let i=0;i<300 && (turn.lane===lane || other.lane===main);i++){
+      flow.step(.05,i*.05);
+      if(turn.lane===lane && other.lane===main && turn.admitted && other.admitted)together=true;
+    }
+    assert.equal(together,path==="far",path);
+    assert.ok(turn.lane===exit && other.lane===next);
+  }
+});
+
 test("a left turn off Airport Road yields across the opposing lane even on split city ticks",()=>{
   const lane=lanes.find(l=>l.to.x===-1110 && l.to.z===-216 && l.dx===1)!;
   const next=lane.to.exits.find(e=>e.dz===-1)!;

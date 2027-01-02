@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { StreetSession } from "./walk";
 import "./street.css";
-import { TaxiPanel } from "./taxi/TaxiPanel";
+import { TaxiCall, TaxiPanel } from "./taxi/TaxiPanel";
 import { Scorebar } from "./ballpark/Scorebar";
 import { DeckControls } from "./crown/DeckControls";
 import { atMotors, entrance, insideHall } from "./motors/lot";
@@ -262,12 +262,13 @@ export function StreetControls({street,speed,model,parkingBrake}:{
   return <>
     <AlbumViewer album={street.album}/>
     <div className={street.seat?.race ? "street-actions racing":"street-actions"}>
-      <TouchButton className="street-switch" aria-keyshortcuts="F" disabled={moving && !pose} onClick={()=>street.toggle=true}>
+      <TouchButton className="street-switch" aria-keyshortcuts="F" aria-label={pose ? "Back to car":undefined}
+        disabled={moving && !pose} onClick={()=>street.toggle=true}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {pose ? <path d="M2 18v-7l3-6h14l3 6v7h-3v-2H5v2zM2 11h20M5 13h3m8 0h3"/> :
             <><circle cx="14" cy="4" r="2"/><path d="m4 12 2-3 6-2 4 5h4M12 7l-2 7 5 3 1 5M10 14l-2 5-4 3"/></>}
         </svg>
-        {pose ? "Back to car" : moving ? "Stop to walk":"Walk"}<kbd aria-hidden="true">F</kbd>
+        {pose ? <span>Back to car</span> : moving ? "Stop to walk":"Walk"}<kbd aria-hidden="true">F</kbd>
       </TouchButton>
       {!pose && parkingBrake}
       {pose && <Buildings street={street}/>}
@@ -309,10 +310,9 @@ export function StreetControls({street,speed,model,parkingBrake}:{
         <button type="button" className="to-go" onClick={()=>street.offer=encounter.aid}>
           Offer {street.drink==="cider" ? "cider":isCan(street.drink) ? "drink":"coffee"} to {encounter.name}<kbd>G</kbd>
         </button>}
-      {pose && !busy && !reach && !street.chat && street.rank && <button type="button" className="taxi-call" aria-expanded={street.taxiMenu}
-        aria-keyshortcuts="T" onClick={()=>street.taxiMenu=!street.taxiMenu}>Taxi<kbd aria-hidden="true">T</kbd></button>}
-      {pose && street.trip && <button type="button" onClick={()=>street.changeSeat=true}>
-        {street.passenger ? "Chase view":"Passenger seat"}<kbd>C</kbd></button>}
+      {pose && !busy && !reach && !street.chat && street.rank && <TaxiCall street={street}/>}
+      {pose && street.trip && <TouchButton aria-keyshortcuts="C" onClick={()=>street.changeSeat=true}>
+        {street.passenger ? "Chase view":"Passenger seat"}<kbd aria-hidden="true">C</kbd></TouchButton>}
       {pose && aerial && <>
         <button type="button" onClick={()=>street.changeSeat=true}>
           {aerial.outside ? street.balloon ? "Basket":"Cabin":"Outside"}<kbd>C</kbd></button>
@@ -326,7 +326,7 @@ export function StreetControls({street,speed,model,parkingBrake}:{
           {street.launch.paused ? "Resume tour":"Pause tour"}</button>
       </>}
       {pose && street.trip && street.trip.phase!=="arrived" &&
-        <button type="button" onClick={()=>street.skip=true}>Skip ride</button>}
+        <TouchButton onClick={()=>street.skip=true}>Skip ride</TouchButton>}
       {tower?.deck && exploring && <button type="button" disabled={street.brewing}
         onClick={()=>tower.descend=true}>Ride down</button>}
       {pose && !busy && !street.chat && (street.seat || encounter?.place && carrying || seatAt(pose)) &&

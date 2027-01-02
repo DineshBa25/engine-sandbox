@@ -71,7 +71,7 @@
   z-index:4; pointer-events:none; display:flex; align-items:center; gap:6px;
 }
 .road-hud button, .road-tape,
-#root .vehicle-scene:has(.road-hud,.walk-pad) :is(.city-map:not(.expanded) .city-toggle,.street-actions .street-switch) {
+#root .vehicle-scene:has(.road-hud,.walk-pad,.cab-sheet,.cab-meter) :is(.city-map:not(.expanded) .city-toggle,.street-actions .street-switch) {
   border:var(--road-line); background:var(--road-tint); color:white; border-radius:var(--road-radius);
   text-shadow:0 1px 3px #050f20; box-shadow:var(--road-shadow);
   height:var(--road-hit);
@@ -196,7 +196,7 @@
   #root .vehicle-scene:has(.road-hud) .city-map:not(.expanded) .city-toggle span { display:inline; }
 }
 @media (hover:hover) {
-  #root .vehicle-scene:has(.road-hud,.walk-pad) :is(.road-hud > button,.city-map:not(.expanded) .city-toggle,.street-switch):hover {
+  #root .vehicle-scene:has(.road-hud,.walk-pad,.cab-sheet,.cab-meter) :is(.road-hud > button,.city-map:not(.expanded) .city-toggle,.street-switch):hover {
     background:#203448; border-color:#adc5de94;
   }
 }

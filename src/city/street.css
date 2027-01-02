@@ -148,20 +148,20 @@
   .street-chat { grid-area:1/2; }
   .street-actions {top:56px;}
 }
-/* On foot or on a bike the floating panel button would cover a street
+/* On foot, in a cab or on a bike the floating panel button would cover a street
    prompt or the bell. Keep panel access up with the other tools. */
 @media (max-width:760px) {
-  #root .drawers-hidden:has(.walk-pad,.cycle-card) .sim-tools .drawer-rail-toggle {
+  #root .drawers-hidden:has(.walk-pad,.cycle-card,.cab-sheet,.cab-meter) .sim-tools .drawer-rail-toggle {
     position:static; transform:none; width:clamp(33px,9vw,40px); height:36px;
     border-radius:10px;
   }
-  .drawers-hidden:has(.walk-pad,.cycle-card) .panel-icon { display:block; }
-  .drawers-hidden:has(.walk-pad,.cycle-card) .panel-chevron { display:none; }
+  .drawers-hidden:has(.walk-pad,.cycle-card,.cab-sheet,.cab-meter) .panel-icon { display:block; }
+  .drawers-hidden:has(.walk-pad,.cycle-card,.cab-sheet,.cab-meter) .panel-chevron { display:none; }
 }
 /* Walking has no vehicle title. Anchor both corners directly under the
    simulator header, including on desktops and tablets. Let long addresses
    wrap inside their own action and reserve the map's space on every row. */
-#root .vehicle-scene:has(.walk-pad) {
+#root .vehicle-scene:has(.walk-pad,.cab-sheet,.cab-meter) {
   --road-hit:44px;
   --map-space:222px;
   & .city-map:not(.expanded) {
@@ -207,13 +207,13 @@
   & .walk-pad button:active { background:#314456; border-color:#cee4f8; }
 }
 @container stage (max-width:759px) {
-  #root .vehicle-scene:has(.walk-pad) .city-map:not(.expanded),
-  #root .vehicle-scene:has(.walk-pad) .street-actions:not(.racing) { --map-space:var(--road-hit); }
-  #root .vehicle-scene:has(.walk-pad) .city-map:not(.expanded) .city-toggle {
+  #root .vehicle-scene:has(.walk-pad,.cab-sheet,.cab-meter) .city-map:not(.expanded),
+  #root .vehicle-scene:has(.walk-pad,.cab-sheet,.cab-meter) .street-actions:not(.racing) { --map-space:var(--road-hit); }
+  #root .vehicle-scene:has(.walk-pad,.cab-sheet,.cab-meter) .city-map:not(.expanded) .city-toggle {
     display:grid; place-items:center; width:var(--road-hit); padding:0;
     & :is(span,em) { display:none; }
   }
-  #root .vehicle-scene:has(.walk-pad) .street-actions:not(.racing) > button {
+  #root .vehicle-scene:has(.walk-pad,.cab-sheet,.cab-meter) .street-actions:not(.racing) > button {
     font-size:12px; padding-inline:8px;
   }
 }

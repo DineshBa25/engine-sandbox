@@ -24,9 +24,9 @@ import {valet} from "./parking/valet";
 import {parkingGuide} from "./parking/access";
 import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
-import { airfieldParking, halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
+import { airfieldParking, airportAxis, airportBay, halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
 import { visitorRows } from "./architecture/pineLayout";
-import { passengerWalk } from "./airportBays";
+import { passengerWalk, recessed } from "./airportBays";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
 import { coffeeStand } from "./harbor/boardwalk";
@@ -148,12 +148,20 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
   }
   const stop=byMural(driver,blocked)??byShop(driver,blocked);
   if(stop) return stop;
-  // Beside a white visitor stall the sidewalk centre can be less than
-  // 2.5 m away. Step a little farther onto the same sidewalk instead
-  // of discarding it in favour of the opposite side of the avenue.
+  // The airfield has no building lots. Follow the actual recess, even
+  // between the parking lines and the taxi, before looking across the road.
+  const airportSide=Math.sign(z-airportAxis);
+  if(Math.abs(Math.abs(z-airportAxis)-airportBay)<1 && recessed(x,airportSide)){
+    const foot=airportAxis+airportSide*passengerWalk;
+    for(const dx of [0,-.9,.9,-1.8,1.8]){
+      if(!blocked(x+dx,foot,0,.45))return {x:x+dx,z:foot};
+    }
+    return;
+  }
+  // On other streets, step a little farther onto the same sidewalk.
   for(const {lane,stalls,side} of visitorRows){
     if(!stalls.some(s=>x>=s.left && x<=s.right && Math.abs(z-s.z)<1))continue;
-    const foot=lane.from.z+side*(lane.outer ? passengerWalk:Math.max(halfRoad+1.28,side*(z-lane.from.z)+2.54));
+    const foot=lane.from.z+side*Math.max(halfRoad+1.28,side*(z-lane.from.z)+2.54);
     for(const dx of [0,-.9,.9,-1.8,1.8]){
       if(!blocked(x+dx,foot,0,.45))return {x:x+dx,z:foot};
     }
