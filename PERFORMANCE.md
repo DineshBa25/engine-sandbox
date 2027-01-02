@@ -6998,3 +6998,27 @@ In the rainy view facing the bed, at 1,688 × 780 image pixels, the 64 × 44 pat
 A separate replay walked from the Sierra to the lawn in each build, ending at (1173.077, −1042.694) with the same heading and pitch. Both used a 1,688 × 692 drawing buffer. The first recorded view after warm-up submitted 142 draws in each build. The bed added 7,170 flower triangles and 2,452 visible porch triangles, a 1.51% increase across all passes. Both runs ended at 707 geometries and 52 textures. The JavaScript heap after explicit garbage collection went from 552.5 to 554.7 MiB.
 
 The replay alternated the render order for two warm-up and 24 measured pairs. Each frame included a pixel readback. Separate frame medians were 1,924 and 1,960 ms. The new frame was quicker in 15 pairs and the median change within each pair was −3.2%. Individual frames ranged from 1,276 to 3,410 ms in software WebGL. This variation prevents a firm conclusion about a speed difference. Load times of 168.7 and 57.6 seconds included different concurrent work during start-up. Neither measure predicts Android frame rate or load time.
+
+### Orchard Farm lawn · 2027-01-01
+
+Compared the game files from Android builds 1798844320 and 1798847393 in Chromium at a device pixel ratio of two. The grass and bark occupy a single RG8 texture, 512 KiB for level zero and about 683 KiB including mipmaps. The full flower mesh now has 62,852 vertices and still uses 16-bit indices. Before culling, the extra stems, blades and clover account for 3,696 triangles close up, 1,344 at medium range and 144 in the distance. The ground uses its existing geometry.
+
+| View | Draws across all passes | Triangles | Textures |
+| --- | ---: | ---: | ---: |
+| Sierra in visitor parking | 786 → 786 | 900,225 → 901,119 | 26 → 27 |
+| Inside the Sierra, with mirrors | 994 → 994 | 1,788,696 → 1,789,068 | 92 → 93 |
+| Garden gate in night rain | 187 → 187 | 497,982 → 500,859 | 54 → 55 |
+| Looking down below the lamp in rain | 50 → 50 | 139,979 → 141,827 | 67 → 68 |
+| Along the wet lawn | 52 → 52 | 151,932 → 153,318 | 67 → 68 |
+
+In the original 1,688 × 780 screenshots, the 570 × 148 patch of wet grass starting at (596, 543) had a mean absolute difference of 2.11 → 4.98 between neighbouring pixels, averaging horizontal and vertical differences on a 0–255 grayscale. Mean brightness fell from 17.31% to 12.85%. The 160 × 38 patch at (796, 419) under the wall brightened from 12.95% to 22.66% where the excess soil was removed. An 86 × 33 sample on the stone at (932, 335) stayed at 40.78% brightness. These readings describe the local contrast and tone in these views.
+
+In daylight the same lawn sample went from 3.15 to 6.84 mean absolute difference and 29.43% to 24.32% brightness. The stone sample held at 6.16 and 39.0%. Turning to look along the fence, a 214 × 328 patch at (685, 348) went from 3.60 to 6.20 mean absolute difference. The 320 × 568 portrait view kept 45 draws with 100,197 → 101,583 triangles.
+
+The first version of the lawn, build 1798846043, shaded gravel and bark even when their coverage was zero. On a 1,688 × 692 drawing buffer, 24 paired software WebGL frames with pixel readback gave 775 → 870 ms separate medians. The median change within a pair was +17.3%. The final material skips these calculations where they have no effect. It samples both kinds of fine detail together and shades both at their shared edge. In the rainy close-up, 146 of 1,316,640 pixels differed from the first version. No colour channel changed by more than three levels out of 255.
+
+Replayed the walk from the Sierra to (1173.077, −1042.694) in 1798844320 and 1798847393. The two cameras matched in heading, pitch and resolution. The first close-ups after warm-up each submitted 52 draws. Triangles went from 113,729 to 115,577, with 703 geometries and 40 → 41 textures. The JavaScript heap after garbage collection went from 553.9 to 554.6 MiB. Loading took 103.9 and 65.7 seconds with different concurrent work, so these runs do not isolate a loading change.
+
+Alternated the order of the two builds, discarded four warm-up pairs and timed 48 more pairs with pixel readback. The new build finished first in 24 pairs. The median percentage change within each pair was +1.5%. The separate medians were 883 and 992 ms, and the overall range was 512–2,047 ms. The two medians and the median of the paired ratios measure different things. The spread makes small differences inconclusive. These are software WebGL measurements on the cloud host. Phone frame pacing still needs device testing.
+
+For a rotation check, captured six frames about 3.4° apart from the same eye position. Projected a 570 × 121 area of grass from the first image into each subsequent frame using the recorded camera matrices. The average absolute grayscale change along those fixed lines of sight was 0.49 → 2.18 levels out of 255. In the new build, 0.063% of samples changed by more than 24 levels. The finer grass has more variation during rotation. This short check covers one viewing angle and one drawing resolution.
