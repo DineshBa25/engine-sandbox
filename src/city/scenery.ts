@@ -114,7 +114,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
   const lastCell=Math.floor(edge/districtCell);
   const palette = new Map<string,T.Color>();
   const tiles: {mesh:T.InstancedMesh;range:number;streetDetail:boolean;ground:boolean;structural:number;
-    districts?:ReturnType<InstanceBatch["districts"]>}[]=[];
+    districts?:ReturnType<InstanceBatch["tile"]>["districts"]}[]=[];
   const object = new T.Object3D();
   function part(shape: Shape|"wallReturn"|"gradedApproach"|"shrub"|"blossom"|"maple"|"douglas", color: string, x: number, y: number, z: number,
     length: number, height: number, width: number, local = false, rotation?: T.Quaternion, bind?:Binding) {
@@ -243,19 +243,18 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
         shape === "wall" ? facade : shape === "home" ? home :
         shape==="fence" ? cedar:shape==="roof" || shape==="hip" ? roofs:
         shape==="trail" ? trail:shape === "sidewalk" ? paving : shape === "light" ? luminous : matte;
-      const mesh = instances.finish(shapes[shape],material,fittings);
       const range=local ? 185 : shape==="column" ? 850 : shape==="leaf" || shape==="pine" || shape==="fir" ? 1450 : 3900;
       const streetDetail=shape==="box" || shape==="column" || shape==="fence" || shape==="trail" ||
         shape==="sidewalk" || shape==="approach" || shape==="corner" || shape==="ramp" || shape==="apron";
       const ground=streetDetail && shape!=="box" && shape!=="column";
       // One sidewalk draw can cover all of Port Alder. Clip the broad
-      // static batches in runs, using both the main and rear cameras.
-      // Leave short-range fittings and their moving indices alone.
+      // batches in runs, using both the main and rear cameras. A local
+      // tile can hold several streets of gardens, fences and garage doors.
       const skyline=shape==="wall" || shape==="home" || shape==="roof" || shape==="hip";
       const pavedSurface=ground && shape!=="fence";
       const landscape=shape==="turf" || shape==="column" || shape==="leaf" || shape==="light";
-      const clip=!local && (skyline || pavedSurface || landscape || shape==="box") && instances.length>=180;
-      const districts=clip ? instances.districts(mesh,view.streetMask):undefined;
+      const clip=(skyline || pavedSurface || landscape || shape==="box") && instances.length+(fittings?.length??0)>=180;
+      const {mesh,districts}=instances.tile(shapes[shape],material,fittings,clip ? view.streetMask:undefined);
       tiles.push({mesh,range,streetDetail,ground,structural:instances.length,districts});
       world.add(mesh);
       yield;
@@ -281,7 +280,7 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
       mesh.count=distance<streetRange ? mesh.instanceMatrix.count:structural;
       mesh.layers.mask=mesh.count>0 && distance<limit && (!ground || distance<streetRange)
         ? view.streetMask(bounds,hazeDepth):0;
-      if(mesh.layers.mask && districts)mesh.layers.mask=districts(hazeDepth);
+      if(mesh.layers.mask && districts)mesh.layers.mask=districts(hazeDepth,distance<streetRange);
       mesh.visible=mesh.layers.mask!==0;
     }
   }

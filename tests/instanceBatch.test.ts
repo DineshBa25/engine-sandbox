@@ -9,12 +9,12 @@ test("the two lenses select whole blocks in order and restore the skyline withou
     const x=district*400+door*10;
     batch.add(new T.Matrix4().makeScale(8,4,5).setPosition(x,2,0),new T.Color(x/1800,.6,.4));
   }
-  const mesh=batch.finish(new T.BoxGeometry(),new T.MeshLambertMaterial());
+  let main=400,mirror=1200;
+  const {mesh,districts}=batch.tile(new T.BoxGeometry(),new T.MeshLambertMaterial(),undefined,
+    b=>(b.containsPoint(new T.Vector3(main-3,2,0)) ? 1:0) | (b.containsPoint(new T.Vector3(mirror,2,0)) ? 2:0));
+  const draw=(depth:number)=>districts!(depth,true);
   const transforms=mesh.instanceMatrix.array.slice(),colors=mesh.instanceColor!.array.slice();
   const bounds=mesh.boundingBox!.clone();
-  let main=400,mirror=1200;
-  const draw=batch.districts(mesh,b=>(b.containsPoint(new T.Vector3(main-3,2,0)) ? 1:0) |
-    (b.containsPoint(new T.Vector3(mirror,2,0)) ? 2:0))!;
   assert.equal(draw(100),3);
   assert.equal(mesh.count,16);
   assert.deepEqual(mesh.instanceMatrix.array.slice(0,128),transforms.slice(128,256));
@@ -40,18 +40,49 @@ test("returning from the farm restores the structural rows without moving a live
   for(const x of [4,350,780])walls.add(new T.Matrix4().makeTranslation(x,0,0),color);
   let move!:(matrix:T.Matrix4)=>void;
   doors.add(new T.Matrix4(),new T.Color("tan"),bind=>{move=bind;});
-  const mesh=walls.finish(cube,new T.MeshBasicMaterial(),doors);
-  const draw=walls.districts(mesh,bounds=>bounds.min.x>500 ? 1:0)!;
+  let returning=false;
+  const {mesh,districts}=walls.tile(cube,new T.MeshBasicMaterial(),doors,
+    bounds=>returning || bounds.min.x>500 ? 1:0);
   const positions=()=>[0,1,2,3].map(i=>mesh.instanceMatrix.array[16*i+12]);
-  mesh.count=walls.length;
-  draw(Infinity);
+  districts!(Infinity,false);
   assert.equal(mesh.count,1);
   assert.equal(positions()[0],780);
   move(new T.Matrix4().makeTranslation(77,0,0));
-  mesh.count=mesh.instanceMatrix.count;
-  draw(Infinity);
+  returning=true;
+  districts!(Infinity,true);
   assert.deepEqual(positions(),[4,350,780,77]);
   assert.equal(mesh.count,4);
+});
+
+test("a hidden garage can finish opening while the mirror draws a different door in its slot",()=>{
+  const blocks=new InstanceBatch(),doors=new InstanceBatch();
+  const set:((matrix:T.Matrix4)=>void)[]=[];
+  for(const x of [0,350,700])
+    doors.add(new T.Matrix4().makeTranslation(x,1,0),new T.Color(x/700,.5,.3),move=>set.push(move));
+  let front=350,rear=700;
+  const {mesh,districts}=blocks.tile(new T.BoxGeometry(),new T.MeshBasicMaterial(),doors,
+    b=>(b.containsPoint(new T.Vector3(front,3,0)) ? 1:0)|(b.containsPoint(new T.Vector3(rear,3,0)) ? 2:0));
+  const pose=(i:number)=>Array.from(mesh.instanceMatrix.array.slice(16*i+12,16*i+15));
+  assert.equal(districts!(800,true),3);
+  assert.equal(mesh.count,2);
+  mesh.instanceMatrix.clearUpdateRanges();
+  mesh.instanceColor!.clearUpdateRanges();
+  set[0](new T.Matrix4().makeTranslation(0,2,0));
+  assert.deepEqual(pose(0),[350,1,0]);
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[]);
+  set[1](new T.Matrix4().makeTranslation(350,2,0));
+  set[2](new T.Matrix4().makeTranslation(700,3,0));
+  front=0;
+  districts!(800,true);
+  assert.deepEqual(pose(0),[0,2,0]);
+  assert.deepEqual(pose(1),[700,3,0]);
+  assert.deepEqual(mesh.instanceMatrix.updateRanges,[{start:0,count:32}]);
+  assert.equal(districts!(800,false),0);
+  set[1](new T.Matrix4().makeTranslation(350,3,0));
+  rear=350;
+  assert.equal(districts!(800,true),3);
+  assert.deepEqual(pose(1),[350,3,0]);
+  assert.equal(mesh.instanceColor!.array[3],.5);
 });
 
 test("packed tiles copy transforms and linear colors across full and partial blocks",()=>{

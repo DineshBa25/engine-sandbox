@@ -3,14 +3,17 @@ import * as T from "three";
 // The final instance count isn't known until all districts have contributed.
 // Pack each tile into fixed blocks to avoid retaining a Matrix4 and Color per prop.
 const capacity = 256;
+// Include the full travel of overhead shutters and sliding gates.
+const travel = 3;
 type Block = {matrices:Float32Array; colors:Float32Array};
+type Mask = (bounds:T.Box3,depth:number)=>number;
+type Run = {bounds:T.Box3;source:number;start:number;count:number;matrices:T.TypedArray;tints:T.TypedArray};
 export type Binding = (set:(m:T.Matrix4)=>void)=>void;
 
 // Matrices and tints move as a pair. A view update can run without a
 // render in between, so keep any changes still waiting on the GPU.
 export function updateInstances(mesh:T.InstancedMesh,first:number,end:number){
-  const pending=mesh.instanceMatrix.updateRanges[0];
-  if(pending){
+  for(const pending of mesh.instanceMatrix.updateRanges){
     first=Math.min(first,pending.start/16);
     end=Math.max(end,(pending.start+pending.count)/16);
   }
@@ -56,37 +59,36 @@ export class InstanceBatch {
   // A city-wide batch can graze one camera at an empty corner while
   // the mirror sees a whole district. Keep the original order and full
   // bounds, but submit only consecutive runs visible to either camera.
-  // Moving fixtures and the optional fittings tail have fixed indices.
-  districts(mesh:T.InstancedMesh,mask:(bounds:T.Box3,depth:number)=>number){
-    if(this.moving)return;
+  private districts(mesh:T.InstancedMesh,mask:Mask,runs:Run[],fittings?:InstanceBatch){
     const matrix=new T.Matrix4(),box=new T.Box3(),local=mesh.geometry.boundingBox!;
     const transforms=mesh.instanceMatrix,colors=mesh.instanceColor!;
     transforms.setUsage(T.DynamicDrawUsage);
     colors.setUsage(T.DynamicDrawUsage);
-    const runs:{bounds:T.Box3;start:number;count:number;matrices:T.TypedArray;tints:T.TypedArray}[]=[];
-    for(let start=0;start<this.count;){
+    const structural=this.count;
+    for(let start=0;start<transforms.count;){
+      // Never mix the skyline with the fittings that go away at distance.
+      const limit=start<structural ? structural:transforms.count;
+      const moving=start<structural ? this.moving:fittings?.moving;
+      const offset=start<structural ? 0:structural;
       const bounds=new T.Box3();
       let end=start;
-      while(end<this.count && end-start<48){
+      while(end<limit && end-start<48){
         mesh.getMatrixAt(end,matrix);
         box.copy(local).applyMatrix4(matrix);
+        if(moving?.has(end-offset))box.expandByScalar(travel);
         if(end>start && (Math.max(bounds.max.x,box.max.x)-Math.min(bounds.min.x,box.min.x)>192 ||
           Math.max(bounds.max.z,box.max.z)-Math.min(bounds.min.z,box.min.z)>192))break;
         bounds.union(box);
         end++;
       }
-      runs.push({bounds,start,count:end-start,matrices:transforms.array.slice(16*start,16*end),
+      runs.push({bounds,source:start,start,count:end-start,matrices:transforms.array.slice(16*start,16*end),
         tints:colors.array.slice(3*start,3*end)});
       start=end;
     }
-    // A nearby street needs the optional fittings at their original
-    // indices. Restore the whole structural prefix on approach without
-    // rewriting the tail (which may carry moving doors).
-    return (depth:number)=>{
-      const whole=mesh.count>this.count;
+    return (depth:number,near:boolean)=>{
       let count=0,first=Infinity,end=0,passes=0;
       for(const run of runs){
-        const visible=whole ? mesh.layers.mask:mask(run.bounds,depth);
+        const visible=near || run.source<structural ? mask(run.bounds,depth):0;
         if(!visible){run.start=-1;continue;}
         passes|=visible;
         if(run.start!==count){
@@ -98,7 +100,7 @@ export class InstanceBatch {
         }
         count+=run.count;
       }
-      if(!whole)mesh.count=count;
+      mesh.count=count;
       if(end)updateInstances(mesh,first,end);
       return passes;
     };
@@ -129,21 +131,34 @@ export class InstanceBatch {
     }
   }
 
-  private connect(mesh:T.InstancedMesh,base:number){
+  private connect(mesh:T.InstancedMesh,base:number,runs:Run[]){
     if(!this.moving)return;
+    // Bindings are in insertion order. Locate the owning run once. Only
+    // its draw offset changes as the main and rear cameras turn.
+    let cursor=0;
     for(const [i,bind] of this.moving){
       const index=base+i;
+      while(cursor+1<runs.length && runs[cursor+1].source<=index)cursor++;
+      const run=runs[cursor],offset=run ? index-run.source:index;
       bind(m=>{
-        mesh.setMatrixAt(index,m);
-        mesh.instanceMatrix.addUpdateRange(index*16,16);
+        // A door can keep moving when another block occupies its old slot.
+        if(run){
+          m.toArray(run.matrices,offset*16);
+          if(run.start<0)return;
+        }
+        const dest=(run?.start??0)+offset;
+        mesh.setMatrixAt(dest,m);
+        mesh.instanceMatrix.addUpdateRange(dest*16,16);
         mesh.instanceMatrix.needsUpdate=true;
       });
     }
   }
 
-  // Fittings occupy the tail of the same draw as the larger structures.
-  // Hidden doors still receive updates in their original buffer slots.
   finish(geometry:T.BufferGeometry, material:T.Material, fittings?:InstanceBatch) {
+    return this.tile(geometry,material,fittings).mesh;
+  }
+
+  tile(geometry:T.BufferGeometry,material:T.Material,fittings?:InstanceBatch,mask?:Mask) {
     const count=this.count+(fittings?.count??0);
     const mesh = new T.InstancedMesh(geometry,material,count);
     const colors = new Float32Array(count*3);
@@ -154,12 +169,14 @@ export class InstanceBatch {
     mesh.receiveShadow = true;
     mesh.computeBoundingSphere();
     computeTileBox(mesh);
+    const runs:Run[]=[];
+    const districts=mask && this.districts(mesh,mask,runs,fittings);
     if (this.moving || fittings?.moving) {
-      mesh.boundingBox!.expandByScalar(3);
-      mesh.boundingSphere!.radius += 3;
-      this.connect(mesh,0);
-      fittings?.connect(mesh,this.count);
+      mesh.boundingBox!.expandByScalar(travel);
+      mesh.boundingSphere!.radius += travel;
+      this.connect(mesh,0,runs);
+      fittings?.connect(mesh,this.count,runs);
     }
-    return mesh;
+    return {mesh,districts};
   }
 }
