@@ -1,4 +1,4 @@
-import { airfieldJunction, bayOffsetAt, bayProgress, lanes, orchardJunction, reverseLane, ridgeJunction, turnSign, usesBay, type Junction, type Lane } from "./junctions";
+import { airfieldJunction, assignedTrack, bayOffsetAt, bayProgress, lanes, orchardJunction, reverseLane, ridgeJunction, turnSign, usesBay, type Junction, type Lane } from "./junctions";
 import { drivewayHalf, forecourt, station as fuelStation, stationBlock, stationExits } from "./fuel";
 import { airfieldParking, halfRoad, orchardParking, soundPier, terminalGate, type Point, type Pose } from "./plan";
 import { approachMetres, gateExit, guideToBay, onVisitorDrive, toAirfield } from "./aviation/visitorDrive";
@@ -300,8 +300,8 @@ function streetDirections(name:string,stop:Driver & {name:string}|undefined,thro
     const gap=distance(snapped,origin);
     state.points=[snapped];
     if(road.outer && route[1]){
-      const turn=turnSign(road,route[1]);
-      if(turn && road.length-d>22)state.points.push(onLane(road,road.length-18,turn>0 ? road.outer:road.offset));
+      const track=assignedTrack(road,route[1]);
+      if(track!==undefined && road.length-d>22)state.points.push(onLane(road,road.length-18,track));
     }
     if(bay) for(let i=0;i<=4;i++) {
       const u=road.length-road.leftBay!.entry+road.leftBay!.taper*i/4;

@@ -9,13 +9,16 @@ import { drivewayHalf, pumpLane, station, stationExits } from "../fuel";
 // The approach type belongs to the incoming lane, including the end
 // pointing against the block's drawing direction. Priority streets
 // have a zebra but no stop bar. The block carries the through lane count.
-const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6,turnsOnly=7;
+const priority=1,stop=2,dividedStop=3,signal=4,dividedSignal=5,pocket=6,turnsOnly=7,rightOnly=8;
 // Metres in the atlas. The last quarter of the turn-guide row holds
 // a single word mask with an unpainted border for mip filtering.
 export const stopStencil={center:14.25,width:3,height:3.5};
 export function approachPaint(lane:Lane){
   const divided=lane.offset===medianOffset;
-  if(lane.to.signal)return lane.leftBay ? pocket:divided ? dividedSignal:signal;
+  if(lane.to.signal){
+    if(lane.outer && lane.to.exits.some(e=>e.dx===lane.dx && e.dz===lane.dz && !e.outer))return rightOnly;
+    return lane.leftBay ? pocket:divided ? dividedSignal:signal;
+  }
   if(mustStop(lane)){
     // Drivers can continue across Airport Road into the private visitor
     // entrance even though through traffic cannot route across the apron.
@@ -79,9 +82,15 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
           // 3 m white stripes with a 9 m gap. Leave a solid approach
           // at each end and centre the wet wheel tracks in both lanes.
           float at=curbRun.x+${(halfRoad+inlet.setback).toFixed(1)};
-          float dash=coverage(mod(at-.5*ends.z+6.,12.)-6.,1.5,footprint.x);
+          // Where the curb lane ends at a signal, make the divider
+          // wider and dotted on the approach side only.
+          // The approach codes are interpolated by the rasterizer.
+          // Round before comparing or some scanlines use the other dash.
+          bool drop=floor((curbRun.y<0. ? ends.x:ends.y)+.5)==${rightOnly}.;
+          float period=drop ? 4.5:12.;
+          float dash=coverage(mod(at-.5*ends.z+.5*period,period)-.5*period,drop ? .75:1.5,footprint.x);
           float solid=coverage(min(at,ends.z-at),${stopBar+14},footprint.x);
-          lines.y+=coverage(d-${edge},.06,footprint.y)*max(solid,dash);
+          lines.y+=coverage(d-${edge},drop ? .1:.06,footprint.y)*max(solid,dash);
           float wear=1.-smoothstep(.03,.49,abs(abs(d-${outerOffset})-.79));
           diffuseColor.rgb*=1.-.17*wear*visible;
         }else if(ends.w>.5 && d>5. && d<6.2 && footprint.x<3.){
@@ -125,11 +134,14 @@ export function streetPaint(material:T.MeshStandardMaterial,span:number,height:n
       vec2 sx=dFdx(curbRun.yx)*wordScale,sy=dFdy(curbRun.yx)*wordScale;
       float centre=fourLane && right>${edge} ? ${outerOffset}:lane;
       vec2 word=vec2(right-centre,${stopBar+4}-along);
-      // At the ends of a corridor, mirror the same bent arrow into
-      // each compulsory turn. Keep both arrows behind the stop words.
-      if(kind==${turnsOnly}. && right>0. && abs(word.y+6.)<3. && stepSize.x<1.5){
+      // Mirror the arrow at a T. Give a dropping curb lane an advance
+      // arrow as well, leaving the inside lane open for through traffic.
+      bool turnLane=kind==${turnsOnly}. ? right>0.:kind==${rightOnly}. && right>${edge};
+      float arrowY=word.y+6.;
+      if(kind==${rightOnly}. && arrowY< -13.)arrowY+=26.;
+      if(turnLane && abs(arrowY)<3. && stepSize.x<1.5){
         float x=word.x*(right>${edge} ? 1.:-1.);
-        float y=word.y+6.;
+        float y=arrowY;
         float stem=max(abs(x)-.145,abs(y+1.2)-1.2);
         float bend=max(abs(length(vec2(x-.64,y))-.64)-.145,max(x-.64,-y));
         float tip=max(.45-x,x-1.38+1.48*abs(y-.64));

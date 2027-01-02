@@ -261,13 +261,14 @@ test("downtown construction yields after each newly placed lobby",()=>{
   assert.ok(lobbySteps.every(count=>count===1));
 });
 
-test("all four arterials clear street furniture, taxis and parking with the Sierra footprint",()=>{
+test("all six arterials clear the river, street furniture, taxis and parking with the Sierra footprint",()=>{
   const corridors=lanes.filter(l=>l.outer);
-  assert.equal(corridors.length,2*(33+22));
+  assert.equal(corridors.length,2*(33+22+20));
   for(const lane of corridors){
     for(let u=0;u<=lane.length;u+=.5){
       const x=lane.from.x+lane.dx*u-lane.dz*lane.outer!;
       const z=lane.from.z+lane.dz*u+lane.dx*lane.outer!;
+      assert.ok(!inWater(x,z,1.2),`open water at ${x}, ${z}`);
       assert.ok(!city.solids.blocked(x,z,0,1.2),`obstruction at ${x}, ${z}`);
       if(lane.dx)assert.ok(!bays.some(r=>Math.abs(x-r.x)<5.6 && Math.abs(z-r.z)<2.25));
     }

@@ -36,12 +36,14 @@ export function couriers(traffic:Motorist[]) {
 
 export function choice(rider:Rider,sign:number) {
   if(rider.admitted || rider.distance>rider.lane.length-stopBar) return;
+  const edge=rider.lane.to.exits.find(edge=>edge.to!==rider.lane.from && turnSign(rider.lane,edge)===sign);
+  if(!edge)return;
   if(committedToApproach(rider.lane,rider.distance)){
     if(rider.lane.outer){
-      if(outside(rider)!==(sign ? sign>0:!!rider.enteredOuter))return;
+      if(outside(rider)!==outside(rider,edge))return;
     }else if(usesBay(rider.lane,rider.next)!==(sign<0))return;
   }
-  return rider.lane.to.exits.find(edge=>edge.to!==rider.lane.from && turnSign(rider.lane,edge)===sign);
+  return edge;
 }
 
 export function steer(rider:Rider,sign:number) {

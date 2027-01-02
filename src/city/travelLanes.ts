@@ -1,4 +1,4 @@
-import {changeStart,turnSign, type Lane} from "./junctions";
+import {assignedTrack,changeStart,turnSign, type Lane} from "./junctions";
 import type {Motorist} from "./mobility";
 import {travelWidth} from "./plan";
 
@@ -6,11 +6,11 @@ import {travelWidth} from "./plan";
 // across, then straighten with room to queue at the next stop line.
 export const changeLength=38, changeEnd=changeStart+changeLength;
 
-export function outside(car:Motorist) {
+export function outside(car:Motorist,next=car.next) {
   if(!car.lane.outer)return false;
   if(car.lane===car.cabStop)return true;
-  const sign=turnSign(car.lane,car.next);
-  return sign ? sign>0:!!car.enteredOuter;
+  const track=assignedTrack(car.lane,next);
+  return track===undefined ? !!car.enteredOuter:track===car.lane.outer;
 }
 export function changeDirection(car:Motorist){
   if(!car.lane.outer || car.enteredOuter===undefined)return 0;

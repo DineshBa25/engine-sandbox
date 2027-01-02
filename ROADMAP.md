@@ -20,6 +20,7 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [x] Use the excess curb width for a second travel lane each way on the 33 blocks from Harbor Drive to Airport Road on Terminal, Exchange and Central. Preserve the residential stretches, bus route, taxi ranks and parking at destinations.
 - [x] Separate directions to the visitor bays from the taxi rank. Give the gate a marked exit, a path to the scope, lighting and signs visible from Terminal Road. Keep taxiway A clear.
 - [x] Carry two lanes each way over all 22 blocks of Airport Road. Recess the six taxi stops, the four visitor bays and the three parked cars. Check through traffic, parking and walking from both directions.
+- [x] Carry two lanes each way along both riverbanks from Airport Road to Ferry Boulevard. Keep the last blocks by Harbor Drive local. Align the right turn arrows, lane changes, map guidance and cyclist choices at both bridgeheads.
 - [x] Let a stopped driver at Northbank turn right when only the far through lanes are occupied. Check both directions, crosswalks and blocked exits. Keep the Alder Motors cab moving beside an independent queue.
 - [x] Use the same map and action row for walking and taxi rides. Keep the departure and close control visible as the list scrolls and return passengers to the correct sidewalk.
 - [ ] Reduce the remaining queues on the 832 m trip from Alder Motors to the opposite side of Paws Park. Compare several departure times and preserve space for lane changes.

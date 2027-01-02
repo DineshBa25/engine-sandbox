@@ -84,6 +84,12 @@ export function turnSign(a: Lane, b: Lane) {
 // the inside lane. There is still one route edge per block and direction.
 export const receivingOffset=(lane:Lane,sign:number)=>sign>0 && lane.outer ? lane.outer:lane.offset;
 export const approachOffset=(lane:Lane,sign:number)=>sign<0 && lane.leftBay ? 0:receivingOffset(lane,sign);
+// On a two-lane approach, through drivers can keep either track only
+// if both continue. Otherwise the curb lane must turn right.
+export function assignedTrack(lane:Lane,next:Lane){
+  const sign=turnSign(lane,next);
+  if(sign || !next.outer)return approachOffset(lane,sign);
+}
 export function usesBay(lane:Lane,next:Lane) {
   return !!lane.leftBay && turnSign(lane,next)<0;
 }

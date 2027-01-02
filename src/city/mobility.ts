@@ -1,5 +1,5 @@
 import { occupiedCrossing } from "./central";
-import { approachOffset, bayOffsetAt, bayProgress, baySlope, changeStart, compactBay, committedToApproach, crossingCenter, crossingDepth,
+import { approachOffset, assignedTrack, bayOffsetAt, bayProgress, baySlope, changeStart, compactBay, committedToApproach, crossingCenter, crossingDepth,
   crossings, junctions, lanes, mustStop, orchardJunction, ridgeJunction, signalColor, signalTime, stopBar, tangent, turnLead, turnLength,
   receivingOffset, turnRadius, turnShift, shiftLength, shiftProgress, shiftSlope, turnSign, usesBay, walkStart, type Junction, type Lane } from "./junctions";
 import { canMerge, dispatch, positionCab, readTrip, tripPacket, type Trip } from "./taxi/service";
@@ -265,8 +265,8 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     if(!last || !car.next.outer || trip?.car!==car)return last;
     const outer=exitIsOuter(car);
     const following=trip.path[trip.index+2];
-    const turn=following ? turnSign(car.next,following):1; // final stop is at the curb
-    if(turn && (turn>0)!==outer)return last;
+    const track=following ? assignedTrack(car.next,following):car.next.outer; // final stop is at the curb
+    if(track!==undefined && (track===car.next.outer)!==outer)return last;
     for(let i=queue.length-1;i>=0;i--){
       const other=queue[i];
       if(other.lane!==car.next)continue;

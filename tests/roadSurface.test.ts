@@ -37,7 +37,7 @@ test("the map and dashboard name both lanes, choose by heading and leave the air
   assert.notEqual(approachPaint(end(-27)),approachPaint(end(-490)));
 });
 
-test("the airport corridors keep two travel lanes to the waterfront and no extra tracks in residential blocks",()=>{
+test("the five airport corridors carry two lanes each way up to the waterfront or the last bridge",()=>{
   const road=roadSurface(),ends=road.getAttribute("approaches");
   const p=road.getAttribute("position");
   let distance=0;
@@ -46,12 +46,16 @@ test("the airport corridors keep two travel lanes to the waterfront and no extra
     distance+=Math.abs(p.getZ(i+2)-p.getZ(i));
   }
   road.dispose();
-  assert.equal(distance,3*(1224-11*2*halfRoad));
-  for(const axis of [-1220,-490,-27]){
+  assert.equal(distance,3*(1224-11*2*halfRoad)+2*(1084-10*2*halfRoad));
+  for(const axis of [-1220,-780,-630,-490,-27]){
+    const bank=axis===-780 || axis===-630;
     const street=lanes.filter(l=>l.dz && l.from.x===axis);
-    assert.equal(street.filter(l=>l.outer).length,22);
+    assert.equal(street.filter(l=>l.outer).length,bank ? 20:22);
     for(const lane of street){
-      if(lane.from.z>=108){assert.equal(lane.outer,undefined);continue;}
+      if(lane.from.z>=108 || bank && Math.min(lane.from.z,lane.to.z)<-1300){
+        assert.equal(lane.outer,undefined);
+        continue;
+      }
       assert.equal(lane.outer,lane.offset+travelWidth);
       assert.equal(lane.outer,reverseLane(lane).outer);
       assert.ok(lane.outer!+travelWidth/2<halfRoad-1);
@@ -60,6 +64,37 @@ test("the airport corridors keep two travel lanes to the waterfront and no extra
       guide.update({x,z,heading:-lane.dz*Math.PI/2});
       assert.ok(Math.hypot(guide.state.points[0].x-x,guide.state.points[0].z-z)<1e-6);
     }
+  }
+});
+
+test("at Ferry Boulevard the outside lane turns right and through drivers merge before the signal",()=>{
+  const flow=cityTraffic();
+  flow.cars.length=1;
+  const car=flow.cars[0];
+  for(const axis of [-780,-630]){
+    const lane=lanes.find(l=>l.from.x===axis && l.to.z===-1300 && l.dz===-1)!;
+    const next=lane.to.exits.find(l=>l.dz===-1)!;
+    const right=lane.to.exits.find(l=>turnSign(lane,l)>0)!;
+    assert.ok(lane.to.signal && !next.outer);
+    assert.notEqual(approachPaint(lane),approachPaint(reverseLane(next)));
+    Object.assign(car,{lane,next:right,enteredOuter:true,distance:changeEnd});
+    locate(car);
+    assert.equal(car.x,axis+lane.outer!);
+    Object.assign(car,{next,distance:12,admitted:false,speed:6,cruise:10});
+    locate(car);
+    assert.equal(car.x,axis+lane.outer!);
+    const blocked=driverBody({x:axis+lane.offset,z:lane.from.z-21,heading:Math.PI/2},"sierra");
+    for(let i=0;i<50;i++)flow.step(.05,i*.05,blocked);
+    assert.ok(car.blockedByPlayer && !car.speed);
+    assert.equal(car.x,axis+lane.outer!);
+    for(let i=0;i<1800 && car.lane===lane;i++){
+      const x=car.x,z=car.z;
+      flow.step(.05,2.5+i*.05);
+      assert.ok(Math.hypot(car.x-x,car.z-z)<.8);
+      if(car.lane===lane && car.distance>=changeEnd)assert.equal(car.x,axis+lane.offset);
+    }
+    assert.equal(car.lane,next);
+    assert.equal(car.x,axis+next.offset);
   }
 });
 

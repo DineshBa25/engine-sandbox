@@ -30,14 +30,18 @@ export const halfRoad = 8;
 export const pierWalk={start:wharves[2]+32.5,end:river.north,curb:avenues[0]-halfRoad,depth:2.12};
 // The same width in both directions accommodates a city bus. The river
 // crossings and Library Street have a painted median that clears rail piers.
-// The three continuous cross-town routes terminate at T intersections.
-// Their second lanes fit between the through traffic and the gutter.
+// A second lane fits between through traffic and the gutter.
 export const travelWidth = 3.35;
 export const localOffset = 1.85, medianOffset = 3.55;
 export const outerOffset=localOffset+travelWidth;
-const fourLaneStreets=new Set([-1220,-490,-27]); // Central, Exchange, Terminal
+// Central, Exchange and Terminal reach Harbor Drive. Northbank and
+// Riverwalk keep the short local bends beyond the Ferry Blvd bridge.
+const fourLaneStart=new Map([
+  [-1220,-1440],[-780,bridges[0]],[-630,bridges[0]],[-490,-1440],[-27,-1440]
+]);
 export function fourLaneBlock(x:number,fromZ:number,toZ:number){
-  return fourLaneStreets.has(x) && Math.min(fromZ,toZ)>=-1440 && Math.max(fromZ,toZ)<=-216;
+  const start=fourLaneStart.get(x);
+  return start!==undefined && Math.min(fromZ,toZ)>=start && Math.max(fromZ,toZ)<=-216;
 }
 export const laneCenter = (alongX: boolean, axis: number) =>
   (alongX ? bridges.includes(axis) : axis === -1000) ? medianOffset : localOffset;

@@ -7344,3 +7344,34 @@ Chromium captured the same flight sequence in daylight on desktop (1366 × 768) 
 | Touch, chase at 145 ft | 236 / 937,092 | 238 / 823,700 |
 
 The new release and climb views are 74 m farther north. The new release frame cost 53 more submissions on desktop and 45 more in the touch view. Both showed about 593 MiB of JS heap at brake release. Check frame pacing there on Android hardware. The emulated runs cannot establish device FPS or input latency.
+
+## Northbank Drive and Riverwalk Drive · Ferry Boulevard to Airport Road · 2027-01-02
+
+The two roads now carry four travel lanes for 1,084 m each. I compared the same generated traffic and bus routes at commit 859e69b and with the new lanes. Each run lasted 180 s at 100 ms per step. The traffic clock started at 0, 17 and 36 s to vary the signals. Time and entries cover the final 150 s on both roads, including their local ends. One vehicle below 0.3 m/s for one second counts as one stopped vehicle-second. A vehicle entering successive blocks contributes an entry on each block.
+
+| Clock offset | Northbank stopped vehicle-seconds | Riverwalk stopped vehicle-seconds | Both roads, share of vehicle time stopped | Block entries |
+| --- | ---: | ---: | ---: | ---: |
+| 0 s | 5,687.8 → 4,251.1 | 5,894.9 → 5,036.5 | 61.9% → 53.5% | 451 → 548 |
+| 17 s | 4,304.6 → 3,872.6 | 4,479.0 → 4,180.8 | 53.0% → 53.7% | 478 → 462 |
+| 36 s | 5,986.8 → 5,288.5 | 5,046.7 → 4,026.5 | 58.5% → 57.0% | 484 → 479 |
+
+Combined stopped time fell from 31,399.8 to 26,656.0 vehicle-seconds, down 15.1%. Route choices change as queues develop. At 17 s fewer vehicles entered and the share of time stopped rose slightly. On Northbank toward Airport Road at that offset, stopped time rose from 2,332.9 to 2,507.3 vehicle-seconds. An individual journey can still take longer.
+
+The new runs sampled 391,253 close pairs around both banks over the full 180 s at each offset. Oriented body rectangles stayed separated with at least 0.65 m on one tested axis. None of 2,337 transitions touching a two-lane block moved farther than a step at the new speed, within rounding. For the final 150 s at each offset, all 52 eastbound crossings and turns onto or across Ferry Boulevard used the corresponding lane. Independent route checks covered both initial lanes and all three exits at both lights. Each showed the expected track 18 m before the junction centre and the same turn choices for a committed rider.
+
+The approach shader uses the existing pavement batch. In the first desktop build, six of 57 sampled rows of the nearest white dash on Riverwalk Drive at Ferry Boulevard lost the paint. The exact comparison of an interpolated lane code chose the regular broken line on some rows. Rounding that code restored the stripe on all 57 rows with 19 to 23 bright pixels per row. Both captures used the same 1366 × 768 chase camera, eastbound at X = −624.8 m and Z = −1,231 m. The sample took rows 484 to 540 and counted a row when more than six pixels in the stripe had all three colour channels above 144.
+
+Frame samples below use Chromium with software WebGL. Each before and after pair used the same vehicle, saved pose, camera and weather. The traffic clock advanced between captures. The measurements count mirror and shadow draws as well as the main view. They cannot establish phone frame rates. The rainy Riverwalk frames came from the first signed build with both lanes (1798886978). The later correction affects the turn divider at Ferry Boulevard.
+
+| View | Renderer submissions | Estimated triangles | JS heap (MiB) |
+| --- | ---: | ---: | ---: |
+| Riverwalk, Integra in rain, chase | 552 → 552 | 1,566,544 → 1,566,544 | 557.7 → 560.9 |
+| Riverwalk, Integra in rain, driver | 945 → 945 | 2,875,609 → 2,904,573 | 565.0 → 560.9 |
+| Riverwalk, Integra in rain, stopped | 552 → 552 | 1,577,687 → 1,577,687 | 575.9 → 570.4 |
+| Ferry approach, Integra in daylight, chase | 421 → 412 | 1,174,602 → 1,160,552 | 556.2 → 557.3 |
+| Ferry approach, Integra in daylight, stopped | 436 → 437 | 1,241,736 → 1,241,768 | 571.8 → 569.2 |
+| Northbank, Sierra in daylight, chase | 849 → 849 | 1,369,360 → 1,369,360 | 554.4 → 554.6 |
+| Northbank, Sierra in daylight, driver | 1,092 → 1,092 | 2,479,983 → 2,479,983 | 556.1 → 561.1 |
+| Northbank, Sierra in daylight, stopped | 873 → 873 | 1,398,431 → 1,398,245 | 571.9 → 569.4 |
+
+The desktop Sierra driver's view included 133 mirror submissions in both builds. The last rainy Integra test, on the opposite bank using signed build 1798887506, placed both pedal targets fully in bounds through 320 × 568, 390 × 844, 768 × 1,024, 568 × 320 and 844 × 390. After rotation, touch at the top of each pedal reached 100% and release returned to zero. The car travelled 15.53 m before stopping in the curb lane. Chromium ran the packaged frontend with touch emulation. Physical WebView latency and frame pacing remain unmeasured.
