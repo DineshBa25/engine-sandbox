@@ -5380,3 +5380,21 @@ In a separate rainy night drive on signed build 1798872606, the Integra complete
 In Chromium using the signed build 1798878942 assets, the Integra selected Airfield at the Terminal Road stop line with 134 m to go. It drove through in rain at night, stopped in the first visitor bay without contact and received **Arrived**. The driver walked to the scope, followed an aircraft, returned to the car and chose Market Street. At 320 × 568, 390 × 844, 768 × 1024, 568 × 320 and 844 × 390 the new route cue cleared the other controls. The daytime web comparison used the Sierra and fast travel for matching parked views. Type checking and all 1,264 tests passed. The phone checks used emulation.
 
 A second run on the same signed build started the Sierra in the bay by day. The driver reversed 20.38 m, turned in the aisle, drove out toward Airport Road and stopped without contact. With the pickup's body offset and heading applied, its front was 0.90 m short of the stop line and 2.60 m short of the crossing. This run ended at the exit and did not continue to Market Street.
+
+## Airport Road from Northpoint Road to Southport Road · 2027-01-02
+
+Converted the continuous parking strips into two 3.35 m travel lanes each way over 3.44 km. Set back the curbs at the six taxi stops, the four visitor bays at Paws Park and Alder Motors and three parked cars by Terminal Road. The corner crossings, taxi waiting spots, walking paths, parking guides, road names and ground height now follow those openings.
+
+A first pass with the Sierra caught a parking sign with the front of the truck while the centre of the truck was clear. Moved the signs before the start of the openings and lengthened the approaches. Swept the full pickup body along all four paths, including both curbs. On signed build 1798880859 in Chromium the Sierra then pulled right into Paws Park from 45 m away. It stopped without contact, received **Arrived** and switched to walking with **Play fetch** available.
+
+In a separate 180 s traffic simulation, moving vehicles used all 88 lane segments. Recorded 55 distinct vehicles changing lanes and 100 turning right. The body checks in the 32 m band along Airport Road found no overlaps in 33,501 nearby pairs, including parked cars and cabs. All six taxi trips finished in 103 to 264.3 s. Two journeys to the opposite side of Paws Park took over four minutes.
+
+The southbound Integra used the right lane in rain at night. It parked at Alder Motors with **Arrived** and no contact, went to walking view, returned to the car and chose Market Street. The next instruction was a left on Exchange Street in 445 m. At 320 px the cue showed the manoeuvre, both distances and the destination. The street name remained available to assistive technology. Both cars also drove the inside lane from matching start positions before and after the change. These were separate local drives using Chromium with simulated touch and gamepad inputs. No physical phone was tested.
+
+Type checking, the production build and all 1,267 tests passed. Signed build 1798880859 retained the previous signing certificate. All 76 files extracted from the APK matched the web build.
+
+## Ground operation checks for the next pass
+
+At the Northbank stop, a right turn into the outer lane waited for a car going straight on the far side even though their paths did not intersect. In a separate trial that allowed these two movements at once, the turn began 2.2 seconds sooner. The same trial still held the turn for a car in the near stream and a car turning across it. Five of the six simulated taxi trips improved. One took 10.4 seconds longer. The trial changes traffic flow across the city and remains separate from the released rules.
+
+For W1, a geometry study reflected the inbound path across the centreline of taxiway D and checked the return sweep at 0.1 m intervals. The wheels and engine envelopes remained over pavement and the checked airframe points cleared the fixed obstacles. In a separate still-air simulation starting on 18 at x −1,546, the light 20 t fuel load crossed 10.7 m height with about 413 m to spare. With 80 t the height at the end was only 10.6 m. With 180 t the jet went off the end on its wheels. W1 has no playable pushback yet. A connected turnaround, tug clearance and the actual departure mass after arrival still need testing.

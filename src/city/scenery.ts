@@ -17,7 +17,7 @@ import {addresses as directory} from "./inside/addresses";
 import {roomCut} from "./inside/cut";
 import { cityView } from "./visibility";
 import * as T from "three";
-import { obstacles, seeded, streets, type Point } from "./plan";
+import { airportAxis, airportCurb, obstacles, seeded, streets, type Point } from "./plan";
 import { ridgeJunction } from "./junctions";
 import type { ParkingSpace } from "./fleet";
 import type { Salon } from "./parking/arrival/lounge";
@@ -161,8 +161,11 @@ export function scenery(world: T.Group, lamps={value:0}, front=weatherFront("Cle
     let col=shape==="fir" ? Math.round((x-ridgeJunction.x)/cell):cell ? Math.floor(x/cell):0;
     if(cell===districtCell && col===lastCell && x<=edge && edge%districtCell<32 &&
       (shape==="column" || shape==="pine" || shape==="leaf" || shape==="fence"))col--;
+    // A tile boundary runs down Airport Road's west gutter. Keep each
+    // block's curb paint and signposts together on both sides of the road.
+    const rowZ=local && shape==="box" && Math.abs(z-airportAxis)<=airportCurb+.1 ? airportAxis:z;
     const key = entrance ? shape+(local ? ":ridge:local":":ridge") :
-      cell ? shape + (local ? ":local:" : ":") + col + ":" + Math.floor(z/cell) : shape;
+      cell ? shape + (local ? ":local:" : ":") + col + ":" + Math.floor(rowZ/cell) : shape;
     let batch = batches.get(key);
     if (!batch) {
       batch = {shape,local,instances:new InstanceBatch()};

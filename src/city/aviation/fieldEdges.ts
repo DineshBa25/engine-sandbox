@@ -1,6 +1,7 @@
 import { birchLane, centralAvenue, viewingRoof } from "../central";
 import { cornerExtent, placeCorner, rampOffset, rampWidth, straightRamp } from "../curbRamps";
 import { halfRoad } from "../plan";
+import { recessed, splitWalk } from "../airportBays";
 import { airportRoad, depotRoad, depotWalk, fieldWalks, walkCenter, walkDepth } from "./fieldWalks";
 import { paintOverlook, runwayOverlook } from "./birch";
 import * as T from "three";
@@ -154,9 +155,15 @@ export function fieldEdges(city:City) {
       if(depot)placeCorner(city,a,at(halfRoad),1,side);
       let start=depot ? a+cornerExtent:a;
       function section(end:number){
-        const x=(start+end)/2,length=end-start;
-        part(depot || ramps.length ? "approach":"sidewalk",walk,x,curbHeight-.09,at(walkCenter),length,.18,walkDepth);
-        part("fieldStrip","#ded9c9",x,.055,at(halfRoad+.085),length,.022,.17);
+        function span(left:number,right:number,inset:number){
+          const x=(left+right)/2,length=right-left;
+          const width=walkDepth-inset+(inset ? .4:0);
+          part(depot || ramps.length || inset ? "approach":"sidewalk",walk,x,curbHeight-.09,
+            at(halfRoad+inset+width/2),length,.18,width);
+          if(!inset)part("fieldStrip","#ded9c9",x,.055,at(halfRoad+.085),length,.022,.17);
+        }
+        if(edge===airportRoad)splitWalk(start,end,side,span);
+        else span(start,end,0);
       }
       for(const x of ramps){
         section(x-rampWidth/2);
@@ -166,7 +173,7 @@ export function fieldEdges(city:City) {
       section(b);
       for(let x=a+18;x<b-12;x+=42) {
         if(side===1 && (Math.abs(x+83)<7 || Math.abs(x+276)<7 || Math.abs(x+56)<6))continue;
-        const z=at(10.68);
+        const z=at(side===1 && recessed(x,side) ? 10.88:10.68);
         box(metal,x,3.8,z,.132,7.6,.132,true);
         box(frame,x,.44,z,.252,.88,.252,true);
         box("#e1ae4b",x,.67,z,.26,.111,.26,true);
@@ -177,7 +184,7 @@ export function fieldEdges(city:City) {
         solids.add(x,z,.25,.25,7.6);
         // White curb reflectors on the traffic-facing edge of the verge.
         for(const offset of [-10,10]) {
-          if(ramps.some(u=>Math.abs(x+offset-u)<rampWidth/2))continue;
+          if(ramps.some(u=>Math.abs(x+offset-u)<rampWidth/2) || side===1 && recessed(x+offset,side))continue;
           box("#dcded8",x+offset,.348,z,.112,.695,.088,true);
           box(frame,x+offset,.553,z,.12,.191,.096,true);
           box("#f4dcad",x+offset,.573,z,.13,.079,.1,true);
@@ -187,7 +194,10 @@ export function fieldEdges(city:City) {
     if(side===1) {
       for(const [a,b] of [[firstPost,-279],[-273,-86],[-80,-37],[-17,120]])span(a,b,edge,side);
       // Taxi rank, terminal walkway and both sides of the vehicle gate.
-      for(const x of [-276,-83,-36,-18])sidewalk(x,-191.9,2,27.8);
+      for(const x of [-276,-83,-36,-18]){
+        const added=recessed(x,side) ? .4:0;
+        sidewalk(x,-191.9+added/2,2,27.8-added);
+      }
       board(-1279,edge,side,0);
       board(-706,edge,side,0);
       board(-56,edge,side,1);

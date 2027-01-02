@@ -8,6 +8,7 @@ export const changeLength=38, changeEnd=changeStart+changeLength;
 
 export function outside(car:Motorist) {
   if(!car.lane.outer)return false;
+  if(car.lane===car.cabStop)return true;
   const sign=turnSign(car.lane,car.next);
   return sign ? sign>0:!!car.enteredOuter;
 }

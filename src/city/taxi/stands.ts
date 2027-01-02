@@ -2,7 +2,7 @@ import * as T from "three";
 import { canvasMap } from "../../aircraft/geometry";
 import type { City } from "../scenery";
 import { curbHeight } from "../paving";
-import { halfRoad } from "../plan";
+import { airportAxis, airportCurb, airportEdge, halfRoad } from "../plan";
 import { bays, ranks } from "./routes";
 
 export function taxiStands(city:City) {
@@ -40,7 +40,9 @@ export function taxiStands(city:City) {
   for(const rank of bays) {
     const d=rank.lane.dx;
     const id=ranks.findIndex(r=>r.name===rank.name);
-    const x=rank.x+3.2*d,z=rank.lane.from.z+(halfRoad+.31)*d;
+    const inset=rank.lane.from.z===airportAxis;
+    const x=rank.x+(inset ? 10.4:3.2)*d,z=rank.lane.from.z+(halfRoad+.31)*d;
+    const depth=inset ? airportCurb-airportEdge-.12:2.56;
     part("column",iron,x,1.46,z,.097,2.92,.097);
     part("column",amber,x,.83,z,.107,.37,.107);
     part("column",iron,x,curbHeight+.17,z,.221,.34,.221);
@@ -49,12 +51,13 @@ export function taxiStands(city:City) {
     for(const side of [-1,1]) {
       plate(id,x-.447*d+side*.063,z+.448*d,0,-.749*side);
       plate(id,x,z+side*.067,.916*side,0);
-      box(amber,rank.x+side*3.48,.007,rank.z,.12,.008,2.56,true);
+      box(amber,rank.x+side*3.48,.007,rank.z,.12,.008,depth,true);
     }
-    box(amber,rank.x,.008,rank.z-1.22*d,6.96,.008,.12,true);
+    box(amber,rank.x,.008,rank.z-(depth/2-.06)*d,6.82,.008,.12,true);
     // The yellow return covers the 60 mm curb from the gutter up to
     // the walking surface. Extend 5 mm over each face to avoid flicker.
-    box(amber,rank.x,curbHeight/2,z-.22*d,7.04,curbHeight+.01,.19,true);
+    const curb=inset ? rank.lane.from.z+d*(airportCurb+.09):z-.22*d;
+    box(amber,rank.x,curbHeight/2,curb,7.04,curbHeight+.02,.19,true);
     city.solids.add(x,z,.19,.19,2.98);
   }
   const g=new T.BufferGeometry();

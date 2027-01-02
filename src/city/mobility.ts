@@ -30,7 +30,7 @@ export type Motorist = Point & {
   duty?:"responding"|"service";
   bus?:{elapsed:number};
   bike?:BicycleState;
-  cab?:boolean; curbTurn?:number; curbSignal?:number;
+  cab?:boolean; cabStop?:Lane; curbTurn?:number; curbSignal?:number;
 };
 
 const laneStart = tangent;
@@ -335,12 +335,13 @@ export function cityTraffic(parking:ParkingSpace[]=[],withTransit=false) {
     const {to,dx,dz}=car.lane;
     const left=turnSign(car.lane,car.next)<0;
     if(!left && !stop)return false;
-    // FHWA Case B. From a stop on Westview a right turn joins only
-    // the near stream. Crossing the median or turning left needs both.
+    // A right turn into the curb lane joins only the near stream.
+    // Check the full junction for a vehicle already crossing below.
+    // The Westview approach also uses the longer gap for the highway.
     const fromStop=stop && to===ridgeJunction ? (left ? 7.5:6.5):0;
     if(left && driver && car.lane===marinaEnd && driverApproaching(orchardArm,driver,true))return true;
     for(const exit of trafficExits(to)) {
-      if(fromStop && !left && exit===car.next)continue;
+      if((fromStop || car.next.outer) && !left && exit===car.next)continue;
       if(stop && !!exit.dx!==!!dx && approaching(exit,driver,false,fromStop))return true;
       if(left && exit.dx===dx && exit.dz===dz &&
         (approaching(exit,driver,true) || driver && startingOnGreen(exit,driver,seconds)))return true;

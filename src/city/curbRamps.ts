@@ -4,7 +4,8 @@ import { driveHalf, driveway, houseLots } from "./architecture/driveway";
 import { meadowGarden } from "./architecture/gardenTrees";
 import { crossings, hasRamps, markedJunctions, pineAvenue, straightEastCurb } from "./junctions";
 import { curbHeight as h, curbRamp, rampOffset, walkWidth } from "./paving";
-import { halfRoad, type Block, type Point as Location } from "./plan";
+import { airportAxis, halfRoad, type Block, type Point as Location } from "./plan";
+import {splitWalk} from "./airportBays";
 import type { City } from "./scenery";
 import type { groundShade } from "./shade";
 import { concreteFinish } from "./weather/concrete";
@@ -101,7 +102,10 @@ export function residentialWalk(city:City,block:Block,homes=false) {
       driveway(city,garage,edgeZ(s),-s);
       start=garage+driveHalf;
     }
-    slab(start,edgeX(1)-(b ? extent:0),v-walkWidth/2,v+walkWidth/2,a||b||!!drives.length);
+    const finish=edgeX(1)-(b ? extent:0);
+    if(axis===airportAxis && s===1){
+      splitWalk(start,finish,-1,(p,q,inset)=>slab(p,q,v-walkWidth/2,v+walkWidth/2-inset,true));
+    }else slab(start,finish,v-walkWidth/2,v+walkWidth/2,a||b||!!drives.length);
     slab(u-walkWidth/2,u+walkWidth/2,edgeZ(-1)+(c ? extent:walkWidth),edgeZ(1)-(d ? extent:walkWidth),c||d);
     if(a)placeCorner(city,edgeX(-1),edgeZ(s),1,-s);
     if(b)placeCorner(city,edgeX(1),edgeZ(s),-1,-s);
@@ -118,11 +122,16 @@ export function downtownWalk(city:City,left:number,right:number,near:number,far:
   function end(z:number,sign:number){
     const street=z-sign*halfRoad;
     const a=hasCorner(left-halfRoad,street),b=hasCorner(right+halfRoad,street);
-    if(!a && !b)return z;
+    const airport=street===airportAxis && sign===-1;
+    if(!a && !b && !airport)return z;
     if(a)placeCorner(city,left,z,1,sign);
     if(b)placeCorner(city,right,z,-1,sign);
     const middle=z+sign*walkWidth,inside=z+sign*extent;
-    slab(left+(a ? extent:0),right-(b ? extent:0),Math.min(z,middle),Math.max(z,middle),true);
+    const start=left+(a ? extent:0),end=right-(b ? extent:0);
+    if(airport){
+      splitWalk(start,end,-1,(p,q,inset)=>slab(p,q,middle,z-inset,true));
+      if(!a && !b)return middle;
+    }else slab(start,end,Math.min(z,middle),Math.max(z,middle),true);
     slab(left+(a ? walkWidth:0),right-(b ? walkWidth:0),Math.min(middle,inside),Math.max(middle,inside),true);
     return inside;
   }

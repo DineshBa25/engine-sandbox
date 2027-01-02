@@ -8,7 +8,8 @@ import { rooftops } from "./architecture/roofs";
 import { streetGardens } from "./architecture/gardenTrees";
 import { isBooks } from "./books/plan";
 import { bookshop } from "./books/interior";
-import { blocks, district, halfRoad, motors, paws, type Block } from "./plan";
+import { airportAxis, blocks, district, halfRoad, motors, paws, type Block } from "./plan";
+import { bayZ, parkedX } from "./airportBays";
 import { dogPark, planting } from "./park/grounds";
 import { motorHall, garden } from "./motors/hall";
 import type { City } from "./scenery";
@@ -161,13 +162,15 @@ function* skyline(city: City, b: Block, sign: ReturnType<typeof storefronts>["si
       city.shade.streetlight(pole,7.36,curb+side*1.59,side);
       city.shade.pool(cx,face+side*2,9,!shopfront,.73);
       if (random()<.55) {
-        const carZ = curb+side*1.4;
+        const terminal=side===1 && curb===airportAxis-halfRoad;
+        const carZ=terminal ? bayZ(-1):curb+side*1.4;
         random(); // Preserve the seeded lot sequence when changing vehicle finishes.
         if (bays.some(r=>Math.abs(r.x-cx)<15 && Math.abs(r.z-carZ)<1)) continue;
+        const carX=terminal ? parkedX(cx):cx;
         const body=bodies[modelFor(parkedId(city.parking.length),false,false)];
-        city.parking.push({x:cx,z:carZ,heading:side===1 ? Math.PI:0});
-        city.shade.building(cx,carZ,body.length,body.width,body.height);
-        solids.add(cx,carZ,body.length,body.width,body.height);
+        city.parking.push({x:carX,z:carZ,heading:side===1 ? Math.PI:0});
+        city.shade.building(carX,carZ,body.length,body.width,body.height);
+        solids.add(carX,carZ,body.length,body.width,body.height);
       }
     }
   }

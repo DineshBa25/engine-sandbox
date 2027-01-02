@@ -1,4 +1,5 @@
-import { avenues, halfRoad, roads, streets } from "./plan";
+import { airportAxis, airportCurb, avenues, halfRoad, roads, streets } from "./plan";
+import {recessed} from "./airportBays";
 import type { Lane } from "./junctions";
 
 const alongX=["Harbor Dr","Ferry Blvd","Marina Way","Dock St","Juniper Ave","Grand Ave",
@@ -21,6 +22,8 @@ export const streetAt=(x:number)=>alongZ[streets.indexOf(x)];
 // follow the vehicle's bearing, including when it is backing up.
 export function currentStreet(x:number,z:number,heading:number){
   const along=Math.abs(Math.cos(heading))>=Math.SQRT1_2;
+  if(Math.abs(z-airportAxis)<=airportCurb && recessed(x,Math.sign(z-airportAxis)))
+    return alongX[avenues.indexOf(airportAxis)];
   let cross:string|undefined;
   for(const road of roads){
     const dx=Math.abs(road.x-x),dz=Math.abs(road.z-z);

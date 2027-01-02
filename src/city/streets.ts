@@ -1,5 +1,7 @@
 import { birchLane, centralAvenue, centralBlocks } from "./central";
-import { bridges, halfRoad, river } from "./plan";
+import { airportAxis, airportCurb, airportEdge, bridges, halfRoad, river } from "./plan";
+import { airportStops, bayZ, openings, stallHalf, terminalCars } from "./airportBays";
+import { Quaternion, Vector3 } from "three";
 import type { City } from "./scenery";
 import { trafficLights } from "./signals";
 import { lamp, libraryLights } from "./libraryLights";
@@ -58,8 +60,36 @@ function centralStreet(city:City){
   }
 }
 
+function airportParking(city:City){
+  // Concrete extensions meet the asphalt at its edge. There is no
+  // underlying sidewalk, so the wheels stay at street height.
+  for(const {left,right,side} of openings){
+    const centre=(right+left)/2,length=right-left,depth=airportCurb-halfRoad;
+    city.part("approach","#575b61",centre,-.09,airportAxis+side*(halfRoad+depth/2),length,.18,depth);
+    city.box("#d5d0c6",centre,.055,airportAxis+side*(airportCurb+.04),length,.021,.08,true);
+  }
+  const width=airportCurb-airportEdge;
+  function white(x:number,side:number){
+    for(const s of [-1,1]){
+      city.box("#eeeadd",x+s*stallHalf,.007,bayZ(side),.11,.009,width-.18,true);
+      city.box("#eeeadd",x+s*(stallHalf-.54),.007,airportAxis+side*(airportEdge+.15),.91,.009,.11,true);
+    }
+    city.box("#f2ede3",x,.007,airportAxis+side*(airportCurb-.12),stallHalf*2-.12,.009,.095,true);
+  }
+  // Stripe the buffer between the last white corner and the taxi box.
+  // Leave the full approach before the visitor bay unmarked.
+  const diagonal=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),.6);
+  for(const {x} of airportStops)for(const side of [-1,1]){
+    white(x,side);
+    for(const d of [5.45,7.35,9.25])
+      city.part("box","#efe8d8",x+side*d,.007,bayZ(side),.14,.009,2.3,true,diagonal);
+  }
+  for(const x of terminalCars)white(x,-1);
+}
+
 export function streetNetwork(city: City) {
   pavement(city);
+  airportParking(city);
   for (const z of bridges) bridge(city,z);
   libraryLights(city);
   centralStreet(city);

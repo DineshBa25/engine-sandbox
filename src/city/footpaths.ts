@@ -1,9 +1,10 @@
-import { blocks, district, motors, paws, seeded, type Block, type Point } from "./plan";
+import { airportAxis, blocks, district, halfRoad, motors, paws, seeded, type Block, type Point } from "./plan";
 import { dogPosition, type Resident } from "./people";
 import { pavilionDepth,stationBlock } from "./fuel";
 import { marketCircuit } from "./park/marketCircuit";
 import type { RoadUser } from "./fleet/footprint";
 import type { City } from "./scenery";
+import { openings, passengerWalk } from "./airportBays";
 
 // Parameterise by distance, including the corner arcs. Preserve the same
 // period as a rectangular circuit so the population stays evenly staggered.
@@ -68,7 +69,15 @@ export function personAt(path:Path,i:number,time:number,side=path.people[i].side
     p.x-=side*Math.sin(facing);
     p.z+=side*Math.cos(facing);
   }
-  const x=p.x+block.x,z=p.z+block.z;
+  const x=p.x+block.x;
+  let z=p.z+block.z;
+  if(block.z+block.width/2===airportAxis-halfRoad && z>airportAxis-halfRoad-3) {
+    for(const r of openings){
+      if(r.side>0)continue;
+      const t=1-Math.min(1,Math.max(0,r.left-x,x-r.right)/5);
+      if(t>0)z=Math.min(z,airportAxis-passengerWalk+.75*(1-t*t*(3-2*t)));
+    }
+  }
   return {x,z,id,dog,walking:!visit?.stopped,running,
     sheltered:!!visit?.pos && pavilionDepth(x,z)>.48,
     stridePhase:travelled*Math.PI/(2*stride),

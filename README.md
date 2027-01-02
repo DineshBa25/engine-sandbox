@@ -10,6 +10,8 @@ For a drive from your current position, open **Map → Directions** and choose *
 
 Between Airport Road and Harbor Drive, **Terminal Road**, **Exchange Street** and **Central Avenue** carry two lanes each way. Both lanes continue through intermediate junctions. Take the inside lane to turn left or the curb lane to turn right. Stop before the crosswalk at each end. From Terminal Road you can also continue across Airport Road to reach the two white visitor bays. The short white parking guides still mark local streets in Pine Hills.
 
+**Airport Road** has two lanes each way from Northpoint Road to Southport Road. For parking, choose **Map → City → Directions → Paws Park** or **Alder Motors**. Move into the right lane early. Pull into the white bay before the striped gap and the taxi stand, straighten the car and stop fully inside the lines. When **Arrived** appears, set the parking brake, stop the engine and choose **Walk**. If the entrance is across the street, use the crossing at the corner.
+
 For the runway lookout choose **Map → City → Directions → Airfield**. Follow the blue **Visitors** sign through the opening in the fence. After the double yellow line ends, follow the dotted curve to the left. Stop fully inside either white bay, set the parking brake and choose **Walk → Follow aircraft**. To drive back, use **Leave → Back to car** and select a city destination. Check behind you before reversing, turn on the open pavement and follow **City exit**. Stop before the marked crossing on Airport Road.
 
 To check which street you are on, open **Map → Zoom in on my position**. The dashboard shows the same street name when no route is active. At a junction the label follows the direction of the car. Off the street grid the map shows the surrounding area.

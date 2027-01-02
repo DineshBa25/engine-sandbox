@@ -2,6 +2,7 @@ import { crossingCenter, crossingDepth, pineAvenue } from "../junctions";
 import { blocks, halfRoad } from "../plan";
 import { bays } from "../taxi/routes";
 import { driveHalf, houseLots } from "./driveway";
+import { airportStops, bayZ, entryLength, stallHalf } from "../airportBays";
 
 export const parking=8,drive=1,taxi=2,bed=3;
 const visibility=crossingCenter+crossingDepth/2+6.1;
@@ -80,5 +81,10 @@ export const pierVisitors=bays.filter(r=>r.name==="Harbor Pier").map(({name,lane
   });
   return {name,side,lane,stalls,signX:stalls[0].x-side*3.35};
 });
-export const visitorRows=[...pineVisitors,...pierVisitors];
+export const airportVisitors=airportStops.flatMap(stop=>bays.filter(b=>b.name===stop.name).map(({lane})=>{
+  const {x,name}=stop,side=lane.dx;
+  const stalls=[{x,z:bayZ(side),left:x-stallHalf,right:x+stallHalf,type:parking}];
+  return {name,side,lane,stalls,signX:x-side*(entryLength+2)};
+}));
+export const visitorRows=[...pineVisitors,...pierVisitors,...airportVisitors];
 export type VisitorRow=typeof visitorRows[number];

@@ -1,5 +1,5 @@
 import { stationBlock, stationExits } from "./fuel";
-import { avenues, fourLaneBlock, halfRoad, laneCenter, localOffset, meadowRoad, medianOffset, outerOffset, roads, streets, terminalGate, type Point } from "./plan";
+import { airportAxis, avenues, fourLaneBlock, halfRoad, laneCenter, localOffset, meadowRoad, medianOffset, outerOffset, roads, streets, terminalGate, type Point } from "./plan";
 
 export type Junction = Point & {
   index: number;
@@ -41,7 +41,7 @@ for (const road of roads) {
         const distance = Math.hypot(to.x-from.x,to.z-from.z);
         const lane = { index:lanes.length, from,to, dx:(to.x-from.x)/distance, dz:(to.z-from.z)/distance,
           offset:laneCenter(alongX,alongX ? z : x), length:distance, busy:b <= -216 && b >= -1440 && a > -2320 && a < 400,
-          outer:!alongX && fourLaneBlock(x,from.z,to.z) ? outerOffset:undefined,pairedBay:false };
+          outer:(alongX ? z===airportAxis:fourLaneBlock(x,from.z,to.z)) ? outerOffset:undefined,pairedBay:false };
         from.exits.push(lane);
         lanes.push(lane);
       }

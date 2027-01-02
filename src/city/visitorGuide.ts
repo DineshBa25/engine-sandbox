@@ -1,13 +1,14 @@
 import type {VisitorRow} from "./architecture/pineLayout";
 import type {Lane} from "./junctions";
 import type {Driver,Guidance} from "./navigation";
+import {airportEdge,airportCurb} from "./plan";
 
 export const pullIn=20;
 
 // Keep the turn onto Pine distinct from the short S-curve to the curb.
 // The same curve appears on the dash and on the city map.
 export function curbPath(lane:Lane,bay:{x:number;z:number},remaining=Infinity) {
-  const from=lane.from.z+lane.dx*lane.offset;
+  const from=lane.from.z+lane.dx*(lane.outer??lane.offset);
   const points=[];
   for(let i=0;i<=8;i++){
     const back=pullIn*(1-i/8);
@@ -37,11 +38,11 @@ export function atVisitorCurb(driver:Driver,run:VisitorRow,state:Guidance,throug
     return true;
   }
   const ahead=(bay.x-x)*side,across=(bay.z-z)*side;
-  const inset=1.32-halfZ;
+  const inset=(lane.outer ? (airportCurb-airportEdge)/2:1.32)-halfZ;
   const parallel=-c*side>0 && Math.abs(across)<=inset;
   const inside=parallel && x-halfX>=bay.left && x+halfX<=bay.right;
   state.street=undefined;
-  if(inside && (driver.speed??0)<.15){
+  if(inside && Math.abs(driver.speed??0)<.15){
     state.instruction="Arrived";
     state.points=[];
     state.next=state.metres=0;
@@ -49,6 +50,8 @@ export function atVisitorCurb(driver:Driver,run:VisitorRow,state:Guidance,throug
   }
   const point={x,z};
   const path=parallel ? []:curbPath(lane,bay,ahead);
+  if(!parallel && lane.outer && ahead>pullIn+12 && (z-lane.from.z)*side<lane.outer-1)
+    path.unshift({x:bay.x-side*(pullIn+12),z:lane.from.z+side*lane.outer});
   if(!path.length)path.push({x:bay.x,z:bay.z});
   state.points=[point,...path];
   state.metres=Math.round(Math.hypot(ahead,across));

@@ -17,7 +17,8 @@ Refine the existing game and expand the Port Alder airfield to accommodate the A
 - [ ] Check a W1 turnaround, outbound taxi and departure sequence, service access and room for heavier departures before extending operations beyond the light short-field exercise.
 - [x] Use the excess curb width for a second travel lane each way on the 33 blocks from Harbor Drive to Airport Road on Terminal, Exchange and Central. Preserve the residential stretches, bus route, taxi ranks and parking at destinations.
 - [x] Separate directions to the visitor bays from the taxi rank. Give the gate a marked exit, a path to the scope, lighting and signs visible from Terminal Road. Keep taxiway A clear.
-- [ ] Review Airport Road at the airfield taxi stand, Paws Park, Alder Motors and Depot Road. Keep pickups and parked vehicles clear of moving traffic. Check both directions before deciding where the second lane should continue.
+- [x] Carry two lanes each way over all 22 blocks of Airport Road. Recess the six taxi stops, the four visitor bays and the three parked cars. Check through traffic, parking and walking from both directions.
+- [ ] Reduce long waits on the route from Alder Motors to the opposite side of Paws Park. Check queue time and gaps at Northbank with through traffic and people crossing.
 - [x] Share the current street name between the zoomed map and dashboard. Check the car heading at crossings and keep road names off the runway and river.
 - [ ] Check the remaining dialogs for consistent actions, focus, dismissal and safe areas. Check touch scrolling, thumb reach and rotation on Android hardware.
 - [ ] Apply the same conventions to the vehicle studio, garage and all three flight decks. Check each aircraft's essential controls on a phone.

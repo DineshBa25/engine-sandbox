@@ -11,6 +11,7 @@ import { home,halfRoad } from "../src/city/plan";
 import { inlet } from "../src/city/drainage";
 import { scenery } from "../src/city/scenery";
 import { curbHeight } from "../src/city/paving";
+import {passengerWalk,recessed} from "../src/city/airportBays";
 
 test("the field fence keeps both public sidewalks and the apron entrance clear",t=>{
   const document=globalThis.document;
@@ -24,8 +25,12 @@ test("the field fence keeps both public sidewalks and the apron entrance clear",
     for(let x=-1740;x<=140;x++){
       const gate=side===1 && x>=-35 && x<=-19;
       if(gate)continue;
-      assert.ok(!city.solids.blocked(x,at(9.1),0,.65));
-      assert.equal(city.pavingTops.height(x,at(9.1)),curbHeight);
+      const bay=side===1 && recessed(x,side);
+      const foot=at(bay ? passengerWalk:9.1);
+      assert.ok(!city.solids.blocked(x,foot,0,.65));
+      assert.equal(city.pavingTops.height(x,foot),curbHeight);
+      if(bay && recessed(x-.01,side) && recessed(x+.01,side))
+        assert.equal(city.pavingTops.height(x,at(9.1)),undefined);
     }
     assert.ok(city.solids.blocked(-1128,at(14.4),0,.28));
     assert.equal(city.solids.beamReach(-1128,1,at(9),-1128,1,at(18)),1);

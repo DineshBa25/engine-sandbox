@@ -26,6 +26,7 @@ import { terraceLens } from "./highlands/telescope";
 import { swim, type Swim } from "./highlands/swim";
 import { airfieldParking, halfRoad, blocks, home, inWater, harbor, pier, pierWalk, onBoardwalk, soundPier, onSoundPier, deckHeight, walkableShore, type Point, type Pose } from "./plan";
 import { visitorRows } from "./architecture/pineLayout";
+import { passengerWalk } from "./airportBays";
 import { audience, counter as brewBar } from "./festival/show";
 import { atGate, boarding, nextCabin, rideStatus, type Ride } from "./harbor/ride";
 import { coffeeStand } from "./harbor/boardwalk";
@@ -152,7 +153,7 @@ export function curbside(driver:Pose,blocked:World["blocked"]) {
   // of discarding it in favour of the opposite side of the avenue.
   for(const {lane,stalls,side} of visitorRows){
     if(!stalls.some(s=>x>=s.left && x<=s.right && Math.abs(z-s.z)<1))continue;
-    const foot=lane.from.z+side*Math.max(halfRoad+1.28,side*(z-lane.from.z)+2.54);
+    const foot=lane.from.z+side*(lane.outer ? passengerWalk:Math.max(halfRoad+1.28,side*(z-lane.from.z)+2.54));
     for(const dx of [0,-.9,.9,-1.8,1.8]){
       if(!blocked(x+dx,foot,0,.45))return {x:x+dx,z:foot};
     }
@@ -504,7 +505,7 @@ export function walkingCamera(session:StreetSession,camera:T.PerspectiveCamera,c
         session.passenger=session.changeSeat=false;
         session.action=session.skip=false;
         // Look away from the road, toward the shops or the pier entrance.
-        const curb=[0,1,-1,2,-2,3,-3,4,-4].map(dx=>({...to.curb,x:to.x+dx}))
+        const curb=[0,1,-1,2,-2,3,-3,4,-4].map(dx=>({...to.curb,x:to.curb.x+dx}))
           .find(s=>!city.blocked(s.x,s.z,0,.36)) ?? to.curb;
         Object.assign(p,curb,{height:0,heading:atPark(curb) ? towardGate(curb):atMotors(curb) ? toDoors(curb):atStadium(curb) ? gateHeading(curb):-to.lane.dx*Math.PI/2,
           pitch:atStadium(curb) ? .259:0});

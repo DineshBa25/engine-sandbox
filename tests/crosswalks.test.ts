@@ -18,7 +18,7 @@ import {weatherFront} from "../src/city/weather/conditions";
 import {directions} from "../src/city/navigation";
 import {halfRoad,home,inWater,meadowRoad} from "../src/city/plan";
 import {drivewayGeometry,driveHalf} from "../src/city/architecture/driveway";
-import {bodies,modelFor,parkedId,roadModel} from "../src/city/fleet/specs";
+import {roadBodies,bodies,modelFor,parkedId,roadModel} from "../src/city/fleet/specs";
 import {centralAvenue,centralBlocks,atTrailSeat,trailSeat,occupiedCrossing} from "../src/city/central";
 import {pedestrianBrake} from "../src/components/powertrain/pedestrianBrake";
 import {integraLayout,unitsPerMetre,vehicleLayout} from "../src/components/powertrain/layout";
@@ -27,7 +27,9 @@ import {inlet} from "../src/city/drainage";
 import {bays} from "../src/city/taxi/routes";
 import {curbHeight,lawnHeight} from "../src/city/paving";
 import {curbside,streetSession,walkingCamera} from "../src/city/walk";
-import {pineVisitors,pierVisitors} from "../src/city/architecture/pineLayout";
+import {passengerWalk} from "../src/city/airportBays";
+import {curbPath} from "../src/city/visitorGuide";
+import {airportVisitors,pineVisitors,pierVisitors} from "../src/city/architecture/pineLayout";
 import {atPineStop,landing} from "../src/city/architecture/pineStop";
 import {sidewalkRoutes,walkers} from "../src/city/footpaths";
 import type {Resident} from "../src/city/people";
@@ -48,6 +50,30 @@ market(city);
 viaduct(city);
 taxiStands(city);
 fieldEdges(city);
+
+test("the whole pickup swings past the sign and curb into each Airport Road visitor space",()=>{
+  assert.equal(airportVisitors.length,4);
+  for(const {lane,side,stalls:[bay]} of airportVisitors){
+    const path=curbPath(lane,bay);
+    const foot=lane.from.z+side*passengerWalk;
+    assert.equal(city.pavingTops.height(bay.x,foot),curbHeight);
+    assert.ok(!city.solids.blocked(bay.x,foot,0,.45));
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];
+      const angle=Math.atan2(b.z-a.z,b.x-a.x);
+      const c=Math.cos(angle),s=Math.sin(angle);
+      for(let step=0;step<=10;step++) {
+        const x=a.x+(b.x-a.x)*step/10,z=a.z+(b.z-a.z)*step/10;
+        for(const end of [-1,0,1])for(const edge of [-1,1]){
+          const u=end*roadBodies.sierra.length/2,v=edge*roadBodies.sierra.width/2;
+          const px=x+c*u-s*v,pz=z+s*u+c*v;
+          assert.ok(!city.solids.blocked(px,pz,0,.12),`post at ${px},${pz}`);
+          if(end && Math.abs(x-bay.x)>5)assert.ok((city.pavingTops.height(px,pz)??0)<.01,`curb at ${px},${pz}`);
+        }
+      }
+    }
+  }
+});
 
 test("pier walkers wait for approaching drivers and use the same crossing after a handoff",()=>{
   const people=pierCrossings(),copy=pierCrossings();

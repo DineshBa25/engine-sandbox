@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { cityTraffic, locate } from "../src/city/mobility";
 import { bays, ranks, routeOptions, nearbyRank } from "../src/city/taxi/routes";
-import { signalColor, stopBar, tangent } from "../src/city/junctions";
-import { home } from "../src/city/plan";
+import { signalColor, stopBar, tangent, turnSign } from "../src/city/junctions";
+import { airportAxis, airportBay, home, outerOffset } from "../src/city/plan";
+import { positionCab } from "../src/city/taxi/service";
 import * as T from "three";
 import { streetSession, walkingCamera } from "../src/city/walk";
 import { unitsPerMetre } from "../src/components/powertrain/layout";
@@ -31,6 +32,35 @@ test("all ranks can reach every other bay without U-turns or blind cross-street 
   const options=routeOptions(ranks[0],new Set([avoid]));
   assert.ok(options.every(o=>!o.path.includes(avoid)));
   assert.equal(options.find(o=>o.to.name===ranks[6].name)?.to.lane.dx,1);
+});
+
+test("six recessed airport pickups unload clear of traffic and feed the outside lane on both tabs",()=>{
+  const stops=bays.filter(b=>b.lane.from.z===airportAxis);
+  assert.equal(stops.length,6);
+  const flow=cityTraffic(),remote=cityTraffic();
+  for(const from of stops){
+    const options=flow.options(from);
+    assert.equal(options.length,ranks.length-1);
+    for(const plan of options)assert.ok(turnSign(from.lane,plan.path[1])>=0);
+    const trip=flow.board(options[0]),cab=trip.car;
+    assert.ok(Math.abs(Math.abs(from.z-airportAxis)-airportBay)<1e-6);
+    let previous=airportBay;
+    for(let i=0;i<=28;i++){
+      cab.distance=from.distance+i*.5;
+      locate(cab);
+      positionCab(trip);
+      const v=(cab.z-airportAxis)*from.lane.dx;
+      assert.ok(v<=previous+1e-6 && v>outerOffset-1e-6);
+      previous=v;
+      if(i===9){
+        assert.ok(remote.restore(flow.snapshot()));
+        assert.ok(Math.abs(remote.trip!.car.z-cab.z)<.001);
+        assert.ok(Math.abs(remote.trip!.car.heading-cab.heading)<.001);
+      }
+    }
+    assert.ok(Math.abs(previous-outerOffset)<1e-6);
+    flow.endTrip();
+  }
 });
 
 test("return trips use the opposite curb when the parked vehicle closes the original lane",()=>{

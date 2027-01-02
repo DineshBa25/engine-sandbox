@@ -7235,3 +7235,22 @@ Chromium with software WebGL, comparing the same stop-line pose at x −28.85 an
 The Sierra retained 170 mirror draws in the driver view. The Integra used 161. The apron reuses its ground map. The visitor and flight school signs share a 512 × 512 texture. Build 1798876653 carried 46,929,498 bytes of web assets. Build 1798878942 carries 46,937,284 bytes. All 20 model files match exactly.
 
 The first playable Sierra frame took 92.5 s on the previous web build, 89.2 s on the initial gate build and 157.4 s in the final run alongside two CPU test workers. The corresponding Integra runs took 94.7 s, 78.3 s and 132.2 s. These are single wall-clock observations under different host loads. They cannot establish a startup speed change or Android loading time. From destination selection to map closure, the Sierra took 365 ms for Airfield and 510 ms for the return destination in the initial gate build. The Integra took 1,326 ms and 101 ms respectively in the final build. These intervals include browser automation and waiting for two animation frames. Physical touch latency, memory use and frame rate remain unmeasured.
+
+## Both directions on Airport Road · 2027-01-02
+
+The Sierra started at x −369 in daylight on the desktop web build at 1366 × 768. The Integra started at x −1,431 in rain at night on the frontend extracted from each signed APK at 844 × 390 with emulated touch and a device pixel ratio of two. Both used the same inside lane on the previous and updated versions so the road and passing vehicles can be compared. Chromium rendered selected frames in software WebGL and advanced the simulation between captures. Main draws exclude the mirror and shadow passes.
+
+| Frame | Main draws | Mirror draws | All draws | All triangles | JS heap in MB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sierra chase | 178 → 186 | 0 → 0 | 845 → 853 | 1,247,539 → 1,268,917 | 579.4 → 578.8 |
+| Sierra driver | 371 → 387 | 171 → 179 | 1,141 → 1,157 | 2,873,660 → 2,923,938 | 587.3 → 588.7 |
+| Sierra at 26 m | 169 → 169 | 0 → 0 | 836 → 836 | 1,199,735 → 1,200,243 | 593.5 → 594.9 |
+| Sierra at 62 m | 175 → 174 | 0 → 0 | 836 → 835 | 1,181,426 → 1,187,694 | 600.2 → 600.7 |
+| Integra chase | 169 → 169 | 0 → 0 | 635 → 635 | 1,606,094 → 1,606,062 | 585.0 → 587.1 |
+| Integra driver | 375 → 359 | 172 → 164 | 863 → 847 | 2,459,236 → 2,447,340 | 592.3 → 587.9 |
+| Integra at 26 m | 154 → 154 | 0 → 0 | 599 → 599 | 1,575,364 → 1,574,948 | 603.2 → 599.7 |
+| Integra at 62 m | 174 → 182 | 0 → 0 | 686 → 694 | 1,652,195 → 1,651,677 | 604.3 → 605.3 |
+
+The city geometry check counted 646 instanced meshes, down from 649. The previous APK contained 46,937,284 bytes of game assets. The new one contains 46,940,282. All 20 GLB files and all 11 stylesheets match the previous build byte for byte.
+
+The first playable frame took 99.4 and 155.4 seconds in the earlier and current Sierra runs. The corresponding Integra runs took 101.1 and 114.8 seconds. The current Sierra run shared the host with both test workers. These individual software rendering times under different loads cannot establish a startup regression or a device frame rate. In the separate parking runs it took 2,196 ms to close the map after selecting Paws Park, 578 ms for Alder Motors and 313 ms for the return destination. These times include browser automation and two animation frames. Android hardware latency and frame times remain unmeasured.

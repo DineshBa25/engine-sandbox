@@ -1,6 +1,6 @@
 import { lanes } from "../junctions";
 import type { Motorist } from "../mobility";
-import { bayOffset, itinerary, pullout, bays, type Itinerary } from "./routes";
+import { itinerary, pullout, bays, type Itinerary } from "./routes";
 
 export const fare=(m:number)=>"$"+(3+Math.round(m/100)*.25).toFixed(2);
 
@@ -13,7 +13,7 @@ export function dispatch(plan:Itinerary,id:number):Trip {
   const car:Motorist={
     id,lane:from.lane,next:path[1],distance:from.distance,x:from.x,z:from.z,heading:from.heading,
     speed:0,cruise:12,odometer:0,braking:true,wait:0,blockedByPlayer:false,admitted:false,
-    responder:false,cab:true,
+    responder:false,cab:true,cabStop:plan.to.lane,enteredOuter:!!from.lane.outer,
   };
   return {...plan,car,index:0,phase:"boarding"};
 }
@@ -33,7 +33,10 @@ export function positionCab(trip:Trip) {
   car.curbTurn=0;
   car.curbSignal=0;
   if(d>pullout) return;
-  const a=(bayOffset-car.lane.offset)*.5, k=Math.PI/pullout;
+  // Start from the actual lane track, including the end of a change
+  // into the curb lane on the short approach to the dealership.
+  const target=departing ? from:to;
+  const a=(target.z-car.z)*car.lane.dx*.5, k=Math.PI/pullout;
   const offset=a*(1+Math.cos(k*d));
   const slope=a*k*Math.sin(k*d)*(departing ? -1:1);
   car.z+=car.lane.dx*offset;

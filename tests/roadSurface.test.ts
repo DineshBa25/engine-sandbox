@@ -63,6 +63,34 @@ test("the airport corridors keep two travel lanes to the waterfront and no extra
   }
 });
 
+test("Airport Road has two painted lanes each way with no lateral jump at any through junction",()=>{
+  const road=roadSurface(),ends=road.getAttribute("approaches"),p=road.getAttribute("position");
+  const arms=lanes.filter(l=>l.dx && l.from.z===terminalGate.z);
+  assert.equal(arms.length,44);
+  const car={...cityTraffic().cars[0]};
+  for(const lane of arms){
+    assert.equal(lane.outer,localOffset+travelWidth);
+    const mid=(lane.from.x+lane.to.x)/2;
+    let painted=false;
+    for(let i=0;i<p.count;i+=4){
+      if(p.getZ(i)!==lane.from.z-halfRoad || p.getZ(i+1)!==lane.from.z+halfRoad ||
+        p.getX(i)>mid || p.getX(i+2)<mid)continue;
+      assert.equal(ends.getW(i),2);
+      painted=true;
+    }
+    assert.ok(painted);
+    const next=lane.to.exits.find(l=>l.dx===lane.dx);
+    if(!next)continue;
+    for(const enteredOuter of [false,true]){
+      Object.assign(car,{lane,next,distance:lane.length+tangent,enteredOuter});
+      locate(car);
+      assert.equal(exitIsOuter(car),enteredOuter);
+      assert.equal(car.z,next.from.z+next.dx*(enteredOuter ? next.outer!:next.offset));
+    }
+  }
+  road.dispose();
+});
+
 test("side by side traffic can pass a stopped inner lane without changing lanes at the next light",()=>{
   const flow=cityTraffic();
   flow.cars.length=2;

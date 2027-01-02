@@ -106,7 +106,7 @@ test("South Inlet directions finish at the Marina Way curb on either approach",(
   }
 });
 
-test("Pine Hills and Harbor Pier use the signed white stalls on the right, clear of each taxi stand",()=>{
+test("Pine Hills, Harbor Pier and both Airport Road destinations use white stalls clear of the taxis",()=>{
   assert.deepEqual(pineVisitors.map(r=>r.stalls.length),[2,1]);
   assert.deepEqual(pierVisitors.map(r=>r.stalls.length),[3,3]);
   for(const {name,side,lane,stalls} of visitorRows){
@@ -243,7 +243,8 @@ test("driving to the showroom gives correct turns, shorter distances and an arri
   for(const [x,z,heading,instruction,next] of [
     [-375,-424,0,"Turn left",115],[-454,-424,0,"Turn left",36],
     [-492,-390,-Math.PI/2,"Turn right",174],[-492,-301,-Math.PI/2,"Turn right",85],
-    [-645,-218,0,"Arrive",299],[-918,-218,0,"Arrive",26],[-929,-218,0,"Arrived",0]
+    [-645,-218,0,"Park right",290],[-918,-218,0,"Park right",18],[-929,-218,0,"Park right",9],
+    [-935,-224.04,0,"Arrived",0]
   ] as const) {
     guide.update({x,z,heading});
     assert.equal(guide.state.instruction,instruction);
