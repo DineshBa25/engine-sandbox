@@ -6,6 +6,7 @@ import type {City} from "../scenery";
 import {board,promenade,shelters} from "./marinaWalk";
 import {gardenBeds} from "./marinaBeds";
 import {meadowChart,meadowFrame} from "./meadowGuide";
+import {frameArt,guidePosts,sheetSize,strip} from "./guideFrame";
 
 const iron="#1e403d",trim="#d59a52",wood="#a66136",dark="#673920",stone="#947d64";
 
@@ -52,23 +53,27 @@ function enamel(c:CanvasRenderingContext2D){
 function* guide(city:City){
   // The garden and farm share a material and one draw. Leave a gutter
   // between the two illustrations to keep mip filtering off the trim.
-  const map=yield* buildCanvasMap(1024,976,function*(c){
+  const map=yield* buildCanvasMap(sheetSize,sheetSize,function*(c){
     enamel(c);yield;
-    c.save();c.translate(0,336);meadowChart(c);c.restore();
+    c.save();c.translate(0,336);meadowChart(c);c.restore();yield;
+    frameArt(c);
   });
   const geometry=new T.BufferGeometry();
   const positions:number[]=[],uv:number[]=[],indices:number[]=[];
+  const part={positions,uv,indices};
   function panel(x:number,y:number,z:number,w:number,h:number,s:number,top:number,height:number){
     const n=positions.length/3;
     for(const up of [0,1])for(const d of [-1,1]){
       positions.push(x+w*.5*d*s,y+(up-.5)*h,z);
-      uv.push(d>0 ? .998:.002,1-(top+2+(1-up)*(height-4))/976);
+      uv.push(d>0 ? .998:.002,1-(top+2+(1-up)*(height-4))/sheetSize);
     }
     indices.push(n,n+1,n+2,n+2,n+1,n+3);
   }
   for(const s of [-1,1])panel(board.x,1.386,board.z+s*.113,3.12,.975,s,0,320);
+  guidePosts(part,board.x,board.z,false);
   const gardenCount=indices.length,offset=positions.length;
   panel(trailGuide.x,1.544,trailGuide.z-.099,2.316,1.4475,-1,336,640);
+  guidePosts(part,trailGuide.x,trailGuide.z,true);
   // The boards sit on opposite sides of the street. A single bounding
   // box would include empty road in both the windscreen and the mirror.
   const gardenBox=new T.Box3().setFromArray(positions.slice(0,offset));
@@ -87,7 +92,9 @@ function* guide(city:City){
     shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",
       `#include <emissivemap_fragment>
       float pale=smoothstep(.13,.44,max(diffuseColor.r,diffuseColor.g));
-      totalEmissiveRadiance=mix(.26*pale,.69,lamps)*diffuseColor.rgb;`);
+      float enamel=step(${1-strip/sheetSize},vMapUv.y);
+      float fill=mix(.12+.10*lamps,mix(.26*pale,.69,lamps),enamel);
+      totalEmissiveRadiance=fill*diffuseColor.rgb;`);
   };
   const sign=new T.Mesh(geometry,material);
   sign.name="Marina Gardens • field guide";
@@ -111,9 +118,7 @@ function entry(city:City){
   const {box,part,solids}=city;
   for(const s of [-1,1]){
     const u=x+1.29*s;
-    box(stone,u,.37,z,.409,.48,.432,true);
     box("#d4bd98",u,.611,z,.448,.087,.468,true);
-    box(wood,u,1.321,z,.197,1.366,.221,true);
     box(iron,u,.697,z,.227,.124,.244,true);
     box(iron,u,2.041,z,.248,.082,.286,true);
     solids.add(u,z,.446,.467,2.08);

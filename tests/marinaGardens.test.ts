@@ -113,6 +113,7 @@ test("the opaque guide faces both directions and stays visible in the rear view"
   assert.ok(guide.renderOrder<beds.renderOrder && guide.material.depthWrite);
   assert.equal(guide.material.alphaTest,0);
   assert.equal(guide.material.map!.image.width,1024);
+  assert.equal(guide.material.map!.image.height,1024);
   assert.equal(guide.material.map!.anisotropy,4);
   const camera=new T.PerspectiveCamera(68,1.8,.02,1600);
   const mirror=camera.clone();
@@ -141,7 +142,16 @@ test("the opaque guide faces both directions and stays visible in the rear view"
   city.view.prepare(camera);
   show();
   assert.ok(guide.visible && guide.layers.test(camera.layers));
-  assert.equal(guide.geometry.drawRange.count,6);
+  // The illustrated face plus two cut timber posts and their stone bases.
+  // No pieces of the guide on the park side of the crossing are in range.
+  const {start,count}=guide.geometry.drawRange;
+  assert.equal(count,6+4*8*6);
+  for(let i=start;i<start+count;i++){
+    const v=guide.geometry.index!.getX(i);
+    assert.ok(Math.abs(guide.geometry.attributes.position.getX(v)-trailGuide.x)<1.5);
+    const t=guide.geometry.attributes.uv.getY(v);
+    assert.ok(i<start+6 ? t>48/1024:t<48/1024);
+  }
   const ray=new T.Raycaster();
   ray.layers.mask=camera.layers.mask;
   ray.setFromCamera(new T.Vector2(),camera);

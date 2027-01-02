@@ -1,3 +1,4 @@
+import {Quaternion,Vector3} from "three";
 import {flowerBench} from "../aviation/lavenderLayout";
 import {apiary,trailZ} from "../aviation/meadowTrail";
 import {trailBeds,trailGuide,trailhead} from "../orchardEntry";
@@ -29,7 +30,7 @@ export function meadowChart(c:CanvasRenderingContext2D){
   c.beginPath();c.rect(0,0,1280,800);c.clip();
   box(0,0,1280,800,ink);
   box(25,137,1230,620,"#fae8b2");
-  c.textAlign="left";label("Meadow Trail",41,99,85,paper,true);
+  c.textAlign="left";label("Meadow Trail",41,100,91,paper,true);
   c.textAlign="right";label("O R C H A R D   W A L K",1227,84,36,gold);
   c.save();c.beginPath();c.rect(25,137,1230,636);c.clip();
   // Warm sky, layered ridge silhouettes and the two field margins.
@@ -79,14 +80,14 @@ export function meadowChart(c:CanvasRenderingContext2D){
   box(hx-54,285,108,18,ink);box(hx-49,278,98,9,paper);box(hx-47,418,94,10,ink);
   c.textAlign="center";
   function tag(s:string,x:number,y:number,w:number){
-    box(x-w/2,y-48,w,64,ink);label(s,x,y,41,paper);
+    box(x-w/2,y-55,w,73,ink);label(s,x,y,48,paper);
   }
-  tag("Lavender Hill",228,218,342);
-  tag("Apiary",hive,554,184);
-  tag("You are here",1058,624,317);
+  tag("Lavender Hill",228,218,382);
+  tag("Apiary",hive,554,202);
+  tag("You are here",1054,624,371);
   box(25,682,1230,118,ink);
-  label("Lavender Hill   125 m",349,748,45,gold);
-  label("Apiary   35 m",975,748,45,gold);
+  label("Lavender Hill   125 m",397,748,50,gold);
+  label("Apiary   35 m",994,748,50,gold);
   for(const x of [59,737])shape(gold,[x+27,712],[x,732],[x+27,752],[x+27,738],[x+52,738],[x+52,726],[x+27,726]);
   c.restore();
   c.lineWidth=5;c.strokeStyle=gold;c.strokeRect(18,18,1244,764);
@@ -100,12 +101,13 @@ export function meadowFrame(city:City){
   const cedar="#a76032",oak="#d69750",iron="#1c3836",edge="#5c341e";
   for(const {x:u,z:v,width,depth,side,soil} of trailBeds){
     const post=x+side*1.304;
-    box("#8a7863",post,.402,z,.306,.694,.318,true);
     box("#c8ae84",post,.72,z,.343,.096,.377,true);
-    box(cedar,post,1.623,z,.197,1.78,.236,true);
     for(const y of [.84,2.24,2.49]){
       box(iron,post,y,z,.224,.094,.271,true);
-      box("#f1bb5c",post,y,z-.143,.045,.046,.023,true);
+      for(const face of [-1,1]){
+        box("#b28447",post,y,z+face*.14,.061,.061,.013,true);
+        box("#f1bb5c",post,y,z+face*.152,.036,.035,.017,true);
+      }
     }
     solids.add(post,z,.331,.364,2.55);
     box("#75624e",u,.217,v,width,.32,depth,true);
@@ -120,6 +122,7 @@ export function meadowFrame(city:City){
     part("light","#ffe5af",a,1.21,v,.159,.247,.157,true);
     for(const s of [-1,1])for(const t of [-1,1])
       box(iron,a+s*.087,1.219,v+t*.088,.024,.262,.025,true);
+    box(iron,a,1.25,v,.192,.014,.193,true);
     box(oak,a,1.34,v,.246,.052,.252,true);
     box(iron,a,1.4,v,.347,.083,.363,true);
     box(iron,a,1.456,v,.146,.048,.158,true);
@@ -131,11 +134,23 @@ export function meadowFrame(city:City){
   for(const h of [.771,2.315])box(oak,x,h,z,2.61,.091,.229,true);
   box(cedar,x,2.406,z,3.048,.129,.254,true);
   for(const i of [-2,-1,0,1,2])box(edge,x+.633*i,2.491,z-.055,.098,.115,.642,true);
-  box(iron,x,2.607,z-.055,3.24,.124,.736,true);
-  box(oak,x,2.644,z-.428,3.259,.043,.027,true);
+  // The standing seams run downhill, draining onto the grass at the
+  // back. Fascia and flashing project clear of the map and timber posts.
+  const pitch=.136,tilt=new Quaternion().setFromAxisAngle(new Vector3(1,0,0),pitch);
+  const rise=Math.cos(pitch),back=Math.sin(pitch);
+  function roof(color:string,u:number,t:number,width:number,h:number){
+    part("box",color,x+u,2.67+rise*t,z-.055+back*t,width,h,.901,true,tilt);
+  }
+  box(cedar,x,2.585,z-.055,3.24,.119,.736,true);
+  roof("#33605d",0,0,3.36,.082);
+  for(let i=-4;i<=4;i++)roof("#497a70",.408*i,.053,.026,.03);
+  box("#264a45",x,2.697,z-.509,3.37,.127,.027,true);
+  box("#d9a05e",x,2.638,z-.513,3.387,.028,.034,true);
+  box(iron,x,2.577,z+.397,3.366,.119,.032,true);
   box(iron,x,2.398,z-.228,2.42,.084,.208,true);
   part("light","#ffe0a3",x,2.348,z-.257,2.31,.024,.071,true);
   solids.add(x,z,2.46,.212,2.67);
+  solids.add(x,z-.055,3.37,.939,2.81,2.518);
   shade.building(x,z,2.96,.359,2.64);
   shade.pool(x,z-.89,6.1,false,.68);
 }
