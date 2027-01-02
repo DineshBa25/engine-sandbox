@@ -79,7 +79,7 @@ export function crewDoors(body:Body) {
       pivot.position.set(seams[i],0,pins*side);
       for(const child of pivot.children) child.position.sub(pivot.position);
     });
-    cards.forEach(assemble);
+    for(const card of cards)assemble(card);
     return cards;
   }
   return {pair:(side:number)=>pivots.get(side)!,finish};

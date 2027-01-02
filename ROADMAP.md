@@ -1275,3 +1275,8 @@ Compare a turn in both directions from the captain's seat, high fin and nose whe
 - [x] Carry the lawn detail to the benches, leave the shortcut clear and light the grass from the parasol.
 - [x] Give the cut sunflowers folded leaves, overlapping rays and individual florets in the table draw.
 - [ ] Check the mower pattern, leaf movement and cloth detail while turning quickly at the table on a physical phone.
+
+### Sierra in the orchard yard
+
+- [x] Group the rotating wheel hardware by finish. Keep the tire rings separate through cutaway and leave the caliper on the steering carrier.
+- [ ] Measure frame time while looking back at the parked truck from the cider path on an Android GPU.

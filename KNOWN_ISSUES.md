@@ -1380,3 +1380,7 @@ The farmhouse lawns combine individual tufts with a repeating texture. The stems
 The two trays hold 40 apples apiece. They stay picked while that world is loaded. A new world restocks both trays. The basket shows the first six pieces of picked fruit at a time. The side lamps light the timber and signs locally. A walking visitor does not cast a moving shadow across the panels.
 
 The small print on the side sign is softer in Performance mode at 320 CSS pixels. The large word **Cider** and both tray names remained legible in the test images. The worn paths around the picnic table are fixed and do not widen with use.
+
+### Looking back at the Sierra
+
+The view along the garden fence includes the truck, trees, cider stand and the city beyond. Grouping the wheel hardware reduces draw calls when a whole wheel is visible. At the edge of the screen, one visible spoke can bring in the entire alloy rim. Draw counts alone do not predict phone frame rate.

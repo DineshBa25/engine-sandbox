@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { vehicleLayout } from "../layout";
 import type { RoadMotion } from "../roadMotion";
 import { createRoadWheel } from "../roadWheel";
+import { assemble } from "../integra/assembly";
 import {
   createClutchPack,
   createRingGear,
@@ -252,6 +253,16 @@ export function pickupDriveline(
   const alloy = new THREE.MeshStandardMaterial({
     color: "#20242b", metalness: 0.76, roughness: 0.27, side: THREE.DoubleSide,
   });
+  function corner(side:number,x:number) {
+    const carrier=new THREE.Group();
+    carrier.position.set(x,vehicleLayout.wheelCenterY,side*vehicleLayout.wheelCenterZ);
+    const {wheel,caliper}=createRoadWheel(side,tireMaterial,alloy,brakeRotorMaterial,darkMetal,caliperMaterial);
+    // Spokes, lugs, rotor and hub turn together. The tire becomes
+    // transparent in cutaway, so its sidewalls still sort independently.
+    assemble(wheel,tireMaterial);
+    carrier.add(wheel,caliper);
+    return {carrier,wheel};
+  }
   const drivenWheels: THREE.Group[] = [];
   const wheelAssemblies: THREE.Group[] = [];
   const cvAxles: THREE.Object3D[] = [];
@@ -273,19 +284,9 @@ export function pickupDriveline(
       cvAxles.push(boot);
     });
 
-    const wheelAssembly = new THREE.Group();
-    wheelAssembly.position.set(vehicleLayout.rearAxleX, vehicleLayout.wheelCenterY, side * vehicleLayout.wheelCenterZ);
-    const { wheel, caliper } = createRoadWheel(
-      side,
-      tireMaterial,
-      alloy,
-      brakeRotorMaterial,
-      darkMetal,
-      caliperMaterial
-    );
-    wheelAssembly.add(wheel, caliper);
-    rearDriveline.add(wheelAssembly);
-    wheelAssemblies.push(wheelAssembly);
+    const {carrier,wheel}=corner(side,vehicleLayout.rearAxleX);
+    rearDriveline.add(carrier);
+    wheelAssemblies.push(carrier);
     drivenWheels.push(wheel);
   });
 
@@ -380,19 +381,9 @@ export function pickupDriveline(
       frontAxle.add(ballJoint);
     });
 
-    const wheelAssembly = new THREE.Group();
-    wheelAssembly.position.set(frontAxleX, vehicleLayout.wheelCenterY, side * vehicleLayout.wheelCenterZ);
-    const { wheel, caliper } = createRoadWheel(
-      side,
-      tireMaterial,
-      alloy,
-      brakeRotorMaterial,
-      darkMetal,
-      caliperMaterial
-    );
-    wheelAssembly.add(wheel, caliper);
-    frontAxle.add(wheelAssembly);
-    frontWheelAssemblies.push(wheelAssembly);
+    const {carrier,wheel}=corner(side,frontAxleX);
+    frontAxle.add(carrier);
+    frontWheelAssemblies.push(carrier);
     freeRollingWheels.push(wheel);
   });
 

@@ -5240,3 +5240,15 @@ Extended the short grass and worn soil past the cider stand to the picnic benche
 TypeScript, Vite and 37 field and visibility checks passed. The new planting check covers the gap to the bench, the path and the patches beneath the seats. APK 1798850590 contains 76 verified files including 20 GLB models. It keeps the previous signing certificate.
 
 Chromium walked from the parked Integra in night rain, collected both varieties, sat down, ate the Honeycrisp and Orin, stood up and walked back to the car. The seated view matched the previous camera angles in night rain and in daylight with the Sierra. These checks used emulated touch controls, a controlled clock and selected render frames.
+
+The full suite passed all 1,245 checks at `7538918`. The daylight walks in both builds returned to the stationary Sierra. Twelve matched image pairs used identical camera angles and window sizes. Reviewed the approaches and table at 320 × 568, 390 × 844, 844 × 390, 1,024 × 768 and 1,280 × 720. The offline comparison passed at 320 and 1,280 px.
+
+Promoted the farm update to main. The public URL first returned the previous build. Once the entry script, city script and four stylesheets matched the signed files, Chromium started at the visitor bay on the public site. The 320 px walk kept a 640 × 1,048 city buffer at the cider sign and approach to the bench. Picked both varieties, sat down, turned to landscape and ate both apples. The basket emptied without a page error.
+
+### Looking back at the parked Sierra · 2027-01-02
+
+The view past the white pickets submitted 356 draws for the truck. The main driving rig treated each spoke and lug separately. Grouped the metal pieces by finish at each corner, keeping the calipers, instanced tread and transparent cutaway layers separate.
+
+TypeScript, Vite and all 65 checks in the nine vehicle, companion, weather and suspension suites passed. An initial test command also tried to load generated browser chunks in Node. The repeat used only the nine test entry points. The APK retains its signing certificate. Checked all 76 bundled files for 1798852329.
+
+Opened and closed the V8 cutaway in the 844 × 390 touch studio in both builds. In the city the same emulated controller drove both laps past the windmill and barn. Both runs reached 3.79 m/s with no contacts and stopped within 36 mm of their original parking positions. The driver and chase cameras followed the two bends. The engine stopped and the player got out on the garden side in both runs.

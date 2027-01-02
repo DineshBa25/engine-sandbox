@@ -7038,3 +7038,13 @@ Alternated first renderer on each pair at 1,688 × 692, discarded four warm-up p
 Compared the packaged city from 1798849186 and 1798850590 in software Chromium. Both walked from the same Sierra to the table and sat facing the tree row with two apples. The 844 × 390 landscape viewport at DPR 2 used a 1,688 × 692 world buffer. At the same seat and pitch, total draws held at 72, textures at 30 and geometries at 550. Triangles went from 328,350 to 331,242 (+0.88%). JavaScript heap after collection was 554.57 → 555.08 MiB. Cold loads were 103.2 and 76.0 seconds under different concurrent loads.
 
 After four warm-up pairs, the alternating 24 pairs including readback took 44.65 and 44.11 seconds in total. Median frames were 1,730 and 1,642 ms. The median of the *paired* changes was +9.3% and the new scene finished first in eight pairs. Single samples ranged from 924 to 3,520 ms. The variation and disagreement between aggregate and paired timings leave the speed change inconclusive. These are software measurements. A phone GPU check is still open.
+
+### Sierra wheels at Orchard Farm · 2027-01-02
+
+Builds 1798850590 and 1798852329 use the same Sierra and tire contact model. Compared each metal finish, the caliper, five rubber sections and all 288 tread instances per corner under steering and unequal wheel speeds. The largest position change between corresponding triangle vertices was under 6.53 × 10⁻⁸ model units and the largest change in a normal was under 3.87 × 10⁻⁸. Each assembly retained 21,020 triangles and went from 34 draws to ten.
+
+With the 5.3 L V8 selected, the 844 × 390 touch studio rendered at 1,266 × 585. Opening and closing the cutaway changed WebGL draws from 961 → 865 with the body on, 925 → 829 with cutaway on and 961 → 865 after closing. Only four pixels differed between versions in each capture.
+
+In Chromium Auto at the visitor bay, the same 320 × 568 phone view produced a 640 × 1,136 buffer and 666,462 triangles in both builds. The truck went from 357 to 261 regular draws and from 350 to 254 depth draws for the shadow. Total draws went from **767 to 575**. Geometries decreased from 381 to 285. Both builds used 29 textures. The separate look back from the orchard and the road test use Performance mode.
+
+On the first bend the driver camera went from 736 to 594 draws, including mirrors and shadows. The truck itself contributed 524 → 380 draws and 386,472 triangles in both runs. On the second bend, chase went from 1,080 to 888 draws. At the end of the loop, draws dropped from 789 to 597 with 895,476 triangles in both builds. The two runs differ in heading by up to 0.0011 radians at the moving captures. Traffic and tire effects can differ slightly.

@@ -22,10 +22,11 @@ export function upholstery(group:T.Group) {
 
 // Batch rigid parts only: neither the cutaway nor the wheel animation
 // should have to update a vertex buffer. Keep glass separate for sorting.
-export function assemble(part:T.Group) {
+export function assemble(part:T.Group,keepSeparate?:T.Material) {
   const batches=new Map<T.Material,T.BufferGeometry[]>();
   for(const mesh of part.children.slice()) {
-    if (!(mesh instanceof T.Mesh) || mesh instanceof T.InstancedMesh || mesh.material.transparent || mesh.name) continue;
+    if (!(mesh instanceof T.Mesh) || mesh instanceof T.InstancedMesh || mesh.material.transparent || mesh.name ||
+        mesh.material===keepSeparate) continue;
     mesh.updateMatrix();
     const g=mesh.geometry.clone() as T.BufferGeometry;
     g.applyMatrix4(mesh.matrix);

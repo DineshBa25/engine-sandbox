@@ -22,6 +22,33 @@ function pickup(assembly:T.Group) {
   return {hubs:wheels.map(w=>w.parent!),layout:vehicleLayout};
 }
 
+test("Sierra wheel hardware rotates in three batches while tread, cutaway rubber and calipers stay independent",()=>{
+  const steel=new T.MeshStandardMaterial(),motion=roadMotion(3.804,4/scale,false);
+  const transparent=new Set<T.Material>();
+  const {wheels,update}=pickupDriveline(new T.Group(),new T.Group(),
+    {metal:steel,darkMetal:steel,statorMetal:steel,headMaterial:steel},
+    {revealWhenOpen:[],hideWhenOpen:[]},m=>transparent.add(m),()=>{},motion);
+  motion.turn(.31,1);
+  update(12,5,6,.1,3.42);
+  assert.equal(wheels.length,4);
+  for(const wheel of wheels){
+    const hub=wheel.parent!,front=hub.position.x===vehicleLayout.frontAxleX;
+    const side=hub.position.z>0 ? motion.left:motion.right;
+    const caliper=hub.children.find(part=>part!==wheel)!;
+    assert.equal(caliper.rotation.z,0);
+    assert.ok(Math.abs(hub.rotation.y-(front ? side.steer:0))<1e-6);
+    assert.ok(Math.abs(wheel.rotation.z-.6*(front ? side.front:side.rear))<1e-6);
+    const parts=wheel.children.filter((p):p is T.Mesh=>p instanceof T.Mesh);
+    const tread=parts.find(p=>p instanceof T.InstancedMesh) as T.InstancedMesh;
+    assert.equal(tread.count,72*4);
+    assert.ok(transparent.has(tread.material));
+    assert.equal(parts.filter(p=>p.material===tread.material && p!==tread).length,5);
+    const rigid=parts.filter(p=>p.material!==tread.material);
+    assert.equal(rigid.length,3);
+    assert.equal(new Set(rigid.map(p=>p.material)).size,3);
+  }
+});
+
 test("contact follows the paving through suspension bounce and fades off a single-wheel step",()=>{
   const rig=new T.Group(),body=new T.Group(),panel=new T.Group();
   panel.name="FrontLeftDoor";
